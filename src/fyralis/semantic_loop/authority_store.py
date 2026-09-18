@@ -113,9 +113,7 @@ class PostgresAuthorityBindingStore:
                 return None
             binding = self._version(cursor, tenant_id, binding_id, version)
         return (
-            binding
-            if self._references_visible(tenant_id, principal, snapshot, binding)
-            else None
+            binding if self._references_visible(tenant_id, principal, snapshot, binding) else None
         )
 
     def active_for_goal(
@@ -127,9 +125,7 @@ class PostgresAuthorityBindingStore:
         goal_id: str,
         at: datetime,
     ) -> tuple[AuthorityBindingVersion, ...]:
-        selected = self._goals.load(
-            tenant_id, principal, snapshot, goal_ids=(goal_id,), limit=1
-        )
+        selected = self._goals.load(tenant_id, principal, snapshot, goal_ids=(goal_id,), limit=1)
         if len(selected.goals) != 1:
             raise AuthorityBindingConflict("Goal is absent or inaccessible")
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:

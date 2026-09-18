@@ -71,9 +71,7 @@ class GoalGraphSnapshot(Contract):
     routes: tuple[GoalRouteVersion, ...] = ()
 
 
-def validate_goal_graph(
-    relations: tuple[GoalRelation, ...], routes: tuple[GoalRoute, ...]
-) -> None:
+def validate_goal_graph(relations: tuple[GoalRelation, ...], routes: tuple[GoalRoute, ...]) -> None:
     """Reject cycles while keeping inactive/rejected planning out of the active graph.
 
     An active Route's requirements are graph edges for its parent Goal. An alternative Route is a

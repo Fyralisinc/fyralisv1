@@ -23,9 +23,7 @@ def _publish_goals(store, tenant, viewer, run, op):
     )
 
 
-def test_graph_write_is_versioned_idempotent_and_scoped(
-    scenario, connection_factory
-):
+def test_graph_write_is_versioned_idempotent_and_scoped(scenario, connection_factory):
     tenant, viewer, _, context, store, run, op, *_ = scenario
     _publish_goals(store, tenant, viewer, run, op)
     graph = PostgresGoalGraphStore(connection_factory)
@@ -45,14 +43,17 @@ def test_graph_write_is_versioned_idempotent_and_scoped(
         expected_version=0,
     )
     assert first.version == 1
-    assert graph.write_relation(
-        tenant,
-        viewer,
-        context.snapshot,
-        command_id="add-relation",
-        relation=relation,
-        expected_version=99,
-    ) == first
+    assert (
+        graph.write_relation(
+            tenant,
+            viewer,
+            context.snapshot,
+            command_id="add-relation",
+            relation=relation,
+            expected_version=99,
+        )
+        == first
+    )
     route = GoalRoute(
         route_id="atlas-launch-route",
         parent_goal_id="goal-atlas",
@@ -83,9 +84,7 @@ def test_graph_write_is_versioned_idempotent_and_scoped(
         )
 
 
-def test_active_graph_cycles_are_rejected_at_persistence_boundary(
-    scenario, connection_factory
-):
+def test_active_graph_cycles_are_rejected_at_persistence_boundary(scenario, connection_factory):
     tenant, viewer, _, context, store, run, op, *_ = scenario
     _publish_goals(store, tenant, viewer, run, op)
     graph = PostgresGoalGraphStore(connection_factory)
@@ -164,7 +163,7 @@ def test_hidden_graph_neighbor_is_filtered_without_hiding_the_visible_goal(
                 expected_version=1,
                 desired_state="Resolve the private security blocker.",
                 operation_evidence_ids=(private.evidence_id,),
-                    supporting_evidence_ids=(sources[0].evidence_id, private.evidence_id),
+                supporting_evidence_ids=(sources[0].evidence_id, private.evidence_id),
                 inherit_prior_support=True,
             ),
         ),

@@ -89,8 +89,12 @@ class PostgresDecisionStore:
                 "(tenant_id,principal_id,command_id,decision_id,version,request_digest) "
                 "VALUES (%s,%s,%s,%s,%s,%s)",
                 (
-                    str(tenant_id), str(principal.principal_id), command_id,
-                    decision.decision_id, version, digest,
+                    str(tenant_id),
+                    str(principal.principal_id),
+                    command_id,
+                    decision.decision_id,
+                    version,
+                    digest,
                 ),
             )
             return self._version(cursor, tenant_id, decision.decision_id, version)
@@ -136,9 +140,7 @@ class PostgresDecisionStore:
                 raise DecisionConflict("Decision authority no longer covers the request")
             if authority.subject_object_id != actor_object_id:
                 raise DecisionConflict("Decision actor lacks named authority")
-            committed = current.model_dump(
-                exclude={"version", "created_at"}
-            ) | {
+            committed = current.model_dump(exclude={"version", "created_at"}) | {
                 "status": "committed",
                 "chosen_option_id": chosen_option_id,
                 "committed_by": actor_object_id,
@@ -167,9 +169,7 @@ class PostgresDecisionStore:
                 return None
             decision = self._version(cursor, tenant_id, decision_id, version)
         return (
-            decision
-            if self._references_visible(tenant_id, principal, snapshot, decision)
-            else None
+            decision if self._references_visible(tenant_id, principal, snapshot, decision) else None
         )
 
     def open(
@@ -207,7 +207,10 @@ class PostgresDecisionStore:
         decision: Decision,
     ) -> None:
         goals = self._goals.load(
-            tenant_id, principal, snapshot, goal_ids=decision.related_goal_ids,
+            tenant_id,
+            principal,
+            snapshot,
+            goal_ids=decision.related_goal_ids,
             limit=len(decision.related_goal_ids),
         )
         if {goal.goal_id for goal in goals.goals} != set(decision.related_goal_ids):
@@ -276,8 +279,12 @@ class PostgresDecisionStore:
             "(tenant_id,decision_id,version,authority_binding_id,decision_status,"
             "related_goal_ids,record) VALUES (%s,%s,%s,%s,%s,%s,%s)",
             (
-                str(tenant_id), decision.decision_id, version, decision.authority_binding_id,
-                decision.status, list(decision.related_goal_ids),
+                str(tenant_id),
+                decision.decision_id,
+                version,
+                decision.authority_binding_id,
+                decision.status,
+                list(decision.related_goal_ids),
                 Jsonb(decision.model_dump(mode="json")),
             ),
         )
@@ -297,8 +304,12 @@ class PostgresDecisionStore:
             "(tenant_id,principal_id,command_id,decision_id,version,request_digest) "
             "VALUES (%s,%s,%s,%s,%s,%s)",
             (
-                str(tenant_id), str(principal.principal_id), command_id,
-                decision_id, version, digest,
+                str(tenant_id),
+                str(principal.principal_id),
+                command_id,
+                decision_id,
+                version,
+                digest,
             ),
         )
 
@@ -313,7 +324,8 @@ class PostgresDecisionStore:
     def _current_version(cursor: Any, tenant_id: TenantId, decision_id: str) -> int:
         cursor.execute(
             "SELECT COALESCE(max(version),0) AS version FROM semantic_runs.decision_versions "
-            "WHERE tenant_id=%s AND decision_id=%s", (str(tenant_id), decision_id)
+            "WHERE tenant_id=%s AND decision_id=%s",
+            (str(tenant_id), decision_id),
         )
         return int(cursor.fetchone()["version"])
 

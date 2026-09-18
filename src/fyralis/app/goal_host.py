@@ -126,9 +126,7 @@ class GoalHostPolicy(Contract):
             and goal.owner_object_id in self.graph_owner_object_ids
         )
 
-    def authority_binding_authorizer(
-        self, principal: PrincipalContext, goal: GoalVersion
-    ) -> bool:
+    def authority_binding_authorizer(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
         return (
             principal == self.principal
             and goal.tenant_id == principal.tenant_id

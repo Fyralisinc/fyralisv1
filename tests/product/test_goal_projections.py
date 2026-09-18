@@ -214,9 +214,9 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
         },
     )
     assert restored_status == 200 and restored["version"] == 3
-    assert [
-        item["item_id"] for item in invoke(app, path="/waiting-on-you")[1]["items"]
-    ] == ["atlas-release"]
+    assert [item["item_id"] for item in invoke(app, path="/waiting-on-you")[1]["items"]] == [
+        "atlas-release"
+    ]
     commit_status, committed = invoke(
         app,
         path="/decisions/atlas-release/commit",
@@ -272,19 +272,11 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     assert focus["goal"]["goal_id"] == goal_id
     assert focus["gap"]["freshness"] == "unassessed"
     assert [item["version_id"] for item in focus["history"]] == [focus["goal"]["version_id"]]
-    assert [item["relation_id"] for item in focus["graph"]["relations"]] == [
-        "atlas-needs-security"
-    ]
-    assert [item["route_id"] for item in focus["graph"]["routes"]] == [
-        "atlas-security-route"
-    ]
-    child_focus_status, child_focus = invoke(
-        app, path=f"/goals/{child['goal']['goal_id']}/focus"
-    )
+    assert [item["relation_id"] for item in focus["graph"]["relations"]] == ["atlas-needs-security"]
+    assert [item["route_id"] for item in focus["graph"]["routes"]] == ["atlas-security-route"]
+    child_focus_status, child_focus = invoke(app, path=f"/goals/{child['goal']['goal_id']}/focus")
     assert child_focus_status == 200
-    assert [item["route_id"] for item in child_focus["graph"]["routes"]] == [
-        "atlas-security-route"
-    ]
+    assert [item["route_id"] for item in child_focus["graph"]["routes"]] == ["atlas-security-route"]
     assert not provider.requests
 
 

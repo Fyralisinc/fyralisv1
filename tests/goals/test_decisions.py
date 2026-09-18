@@ -55,17 +55,16 @@ def test_waiting_on_user_requires_open_matching_current_authority():
     assert item.user_object_id == "maya"
     assert item.type == "approval"
     assert item.blocking_goal_ids == ("atlas",)
-    assert waiting_on_user(
-        decision(status="obsolete"), binding(), created_at=now
-    ) is None
-    assert waiting_on_user(
-        decision(), binding(scope="decision"), created_at=now
-    ) is None
-    assert waiting_on_user(
-        decision(),
-        binding(valid_to=now + timedelta(seconds=1)),
-        created_at=now + timedelta(seconds=1),
-    ) is None
+    assert waiting_on_user(decision(status="obsolete"), binding(), created_at=now) is None
+    assert waiting_on_user(decision(), binding(scope="decision"), created_at=now) is None
+    assert (
+        waiting_on_user(
+            decision(),
+            binding(valid_to=now + timedelta(seconds=1)),
+            created_at=now + timedelta(seconds=1),
+        )
+        is None
+    )
 
 
 def test_decision_contract_rejects_unbounded_or_ambiguous_choice_receipts():
@@ -118,9 +117,7 @@ def test_decision_store_is_versioned_idempotent_and_requires_visible_references(
         ),
         expected_version=0,
     )
-    value = decision(
-        related_goal_ids=("atlas",), basis_evidence_ids=(sources[0].evidence_id,)
-    )
+    value = decision(related_goal_ids=("atlas",), basis_evidence_ids=(sources[0].evidence_id,))
     first = store.write(
         tenant,
         viewer,
@@ -132,16 +129,19 @@ def test_decision_store_is_versioned_idempotent_and_requires_visible_references(
         expected_version=0,
     )
     assert first.version == 1
-    assert store.write(
-        tenant,
-        viewer,
-        context.snapshot,
-        command_id="ask-maya",
-        decision=value,
-        authority=current_authority,
-        at=datetime(2026, 9, 17, tzinfo=UTC),
-        expected_version=99,
-    ) == first
+    assert (
+        store.write(
+            tenant,
+            viewer,
+            context.snapshot,
+            command_id="ask-maya",
+            decision=value,
+            authority=current_authority,
+            at=datetime(2026, 9, 17, tzinfo=UTC),
+            expected_version=99,
+        )
+        == first
+    )
     with pytest.raises(DecisionConflict, match="version changed"):
         store.write(
             tenant,

@@ -16,9 +16,7 @@ _MAX_BODY_BYTES = 65_536
 
 
 class _AuthorityBindingService(Protocol):
-    def write(
-        self, principal: PrincipalContext, request: AuthorityBindingWriteRequest
-    ) -> Any: ...
+    def write(self, principal: PrincipalContext, request: AuthorityBindingWriteRequest) -> Any: ...
 
 
 @dataclass(frozen=True)
@@ -84,9 +82,7 @@ class AuthorityBindingHttpApp:
             return None
         return parts[2], parts[4]
 
-    async def _body(
-        self, receive: Callable[[], Awaitable[dict[str, Any]]]
-    ) -> bytes | None:
+    async def _body(self, receive: Callable[[], Awaitable[dict[str, Any]]]) -> bytes | None:
         body = bytearray()
         while True:
             message = await receive()
@@ -99,9 +95,7 @@ class AuthorityBindingHttpApp:
             if not message.get("more_body", False):
                 return bytes(body)
 
-    def _write(
-        self, principal: PrincipalContext, route: tuple[str, str], body: bytes
-    ) -> _Response:
+    def _write(self, principal: PrincipalContext, route: tuple[str, str], body: bytes) -> _Response:
         goal_id, binding_id = route
         try:
             request = AuthorityBindingWriteRequest.model_validate_json(body)

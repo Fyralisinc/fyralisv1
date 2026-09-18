@@ -91,9 +91,7 @@ class GoalGraphHttpApp:
             return None
         return parts[2], parts[3], parts[4]
 
-    async def _body(
-        self, receive: Callable[[], Awaitable[dict[str, Any]]]
-    ) -> bytes | None:
+    async def _body(self, receive: Callable[[], Awaitable[dict[str, Any]]]) -> bytes | None:
         body = bytearray()
         while True:
             message = await receive()

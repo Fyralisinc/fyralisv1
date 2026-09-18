@@ -35545,6 +35545,418 @@
       "receipt"
     ]
   },
+  "fyralis.app.authority_bindings.AuthorityBindingWriteRequest": {
+    "$defs": {
+      "AuthorityBinding": {
+        "additionalProperties": false,
+        "description": "Evidence-grounded authority for a bounded product action, never inferred from a title.",
+        "properties": {
+          "basis_evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Basis Evidence Ids",
+            "type": "array"
+          },
+          "binding_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Binding Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "goal_route_edit",
+              "decision",
+              "approval",
+              "delegation"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "status": {
+            "default": "active",
+            "enum": [
+              "active",
+              "revoked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject_object_id": {
+            "title": "Subject Object Id",
+            "type": "string"
+          },
+          "target_goal_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Target Goal Ids",
+            "type": "array"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Valid To"
+          }
+        },
+        "required": [
+          "binding_id",
+          "subject_object_id",
+          "scope",
+          "target_goal_ids",
+          "rationale",
+          "basis_evidence_ids"
+        ],
+        "title": "AuthorityBinding",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "binding": {
+        "$ref": "#/$defs/AuthorityBinding"
+      },
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "expected_version": {
+        "minimum": 0,
+        "title": "Expected Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "command_id",
+      "expected_version",
+      "binding"
+    ]
+  },
+  "fyralis.app.decisions.DecisionCommitRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "chosen_option_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Chosen Option Id",
+        "type": "string"
+      },
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "expected_version": {
+        "minimum": 1,
+        "title": "Expected Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "command_id",
+      "expected_version",
+      "chosen_option_id"
+    ]
+  },
+  "fyralis.app.decisions.DecisionWriteRequest": {
+    "$defs": {
+      "Decision": {
+        "additionalProperties": false,
+        "description": "A person-specific choice request; it cannot mutate State or Goal structure itself.",
+        "properties": {
+          "authority_binding_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Authority Binding Id",
+            "type": "string"
+          },
+          "basis_evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Basis Evidence Ids",
+            "type": "array"
+          },
+          "blocking_reason": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Blocking Reason",
+            "type": "string"
+          },
+          "chosen_option_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Chosen Option Id"
+          },
+          "committed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Committed At"
+          },
+          "committed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Committed By"
+          },
+          "constraints": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Constraints",
+            "type": "array"
+          },
+          "decision_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/$defs/DecisionOption"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Options",
+            "type": "array"
+          },
+          "question": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "related_goal_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Related Goal Ids",
+            "type": "array"
+          },
+          "required_scope": {
+            "enum": [
+              "decision",
+              "approval",
+              "delegation"
+            ],
+            "title": "Required Scope",
+            "type": "string"
+          },
+          "status": {
+            "default": "open",
+            "enum": [
+              "open",
+              "committed",
+              "obsolete"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "question",
+          "blocking_reason",
+          "authority_binding_id",
+          "required_scope",
+          "related_goal_ids",
+          "options",
+          "basis_evidence_ids"
+        ],
+        "title": "Decision",
+        "type": "object"
+      },
+      "DecisionOption": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "option_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Option Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "option_id",
+          "description"
+        ],
+        "title": "DecisionOption",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "decision": {
+        "$ref": "#/$defs/Decision"
+      },
+      "expected_version": {
+        "minimum": 0,
+        "title": "Expected Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "command_id",
+      "expected_version",
+      "decision"
+    ]
+  },
+  "fyralis.app.decisions.WaitingOnUserQueue": {
+    "$defs": {
+      "WaitingOnUserItem": {
+        "additionalProperties": false,
+        "description": "Derived only from an unresolved decision with active, matching authority.",
+        "properties": {
+          "authority_binding_id": {
+            "title": "Authority Binding Id",
+            "type": "string"
+          },
+          "blocking_goal_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blocking Goal Ids",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "required_input": {
+            "title": "Required Input",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "decision",
+              "approval",
+              "delegation"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "user_object_id": {
+            "title": "User Object Id",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "user_object_id",
+          "type",
+          "title",
+          "why",
+          "blocking_goal_ids",
+          "authority_binding_id",
+          "required_input",
+          "created_at"
+        ],
+        "title": "WaitingOnUserItem",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "items": {
+        "items": {
+          "$ref": "#/$defs/WaitingOnUserItem"
+        },
+        "title": "Items",
+        "type": "array"
+      }
+    },
+    "required": [
+      "items"
+    ]
+  },
   "fyralis.app.goal_clarifications.GoalClarificationReceipt": {
     "additionalProperties": false,
     "properties": {
@@ -40619,6 +41031,170 @@
       "current_gap"
     ]
   },
+  "fyralis.app.goal_graph.GoalRelationWriteRequest": {
+    "$defs": {
+      "GoalRelation": {
+        "additionalProperties": false,
+        "properties": {
+          "child_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Child Goal Id",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Goal Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "relation_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Relation Id",
+            "type": "string"
+          },
+          "relation_type": {
+            "enum": [
+              "required_for",
+              "contributes_to"
+            ],
+            "title": "Relation Type",
+            "type": "string"
+          },
+          "status": {
+            "default": "active",
+            "enum": [
+              "active",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "relation_id",
+          "parent_goal_id",
+          "child_goal_id",
+          "relation_type",
+          "rationale"
+        ],
+        "title": "GoalRelation",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "expected_version": {
+        "minimum": 0,
+        "title": "Expected Version",
+        "type": "integer"
+      },
+      "relation": {
+        "$ref": "#/$defs/GoalRelation"
+      }
+    },
+    "required": [
+      "command_id",
+      "expected_version",
+      "relation"
+    ]
+  },
+  "fyralis.app.goal_graph.GoalRouteWriteRequest": {
+    "$defs": {
+      "GoalRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Goal Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "requirement_goal_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Requirement Goal Ids",
+            "type": "array"
+          },
+          "route_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Route Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "alternative",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "parent_goal_id",
+          "description",
+          "rationale",
+          "status"
+        ],
+        "title": "GoalRoute",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "expected_version": {
+        "minimum": 0,
+        "title": "Expected Version",
+        "type": "integer"
+      },
+      "route": {
+        "$ref": "#/$defs/GoalRoute"
+      }
+    },
+    "required": [
+      "command_id",
+      "expected_version",
+      "route"
+    ]
+  },
   "fyralis.app.goal_host.GoalHostPolicy": {
     "$defs": {
       "PrincipalContext": {
@@ -40670,6 +41246,15 @@
         "default": null,
         "title": "Actor Object Id"
       },
+      "authority_binding_owner_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Authority Binding Owner Object Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
       "clarification_owner_object_ids": {
         "default": [],
         "items": {
@@ -40679,12 +41264,30 @@
         "type": "array",
         "uniqueItems": true
       },
+      "decision_owner_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Decision Owner Object Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
       "declaration_owner_object_ids": {
         "default": [],
         "items": {
           "type": "string"
         },
         "title": "Declaration Owner Object Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "graph_owner_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Graph Owner Object Ids",
         "type": "array",
         "uniqueItems": true
       },
@@ -40726,6 +41329,15 @@
       },
       "principal": {
         "$ref": "#/$defs/PrincipalContext"
+      },
+      "product_goal_owner_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Product Goal Owner Object Ids",
+        "type": "array",
+        "uniqueItems": true
       },
       "refresh_owner_object_ids": {
         "default": [],
@@ -64921,6 +65533,202 @@
       "elapsed_milliseconds"
     ]
   },
+  "fyralis.semantic_loop.authority.AuthorityBinding": {
+    "additionalProperties": false,
+    "properties": {
+      "basis_evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 64,
+        "minItems": 1,
+        "title": "Basis Evidence Ids",
+        "type": "array"
+      },
+      "binding_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Binding Id",
+        "type": "string"
+      },
+      "rationale": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Rationale",
+        "type": "string"
+      },
+      "scope": {
+        "enum": [
+          "goal_route_edit",
+          "decision",
+          "approval",
+          "delegation"
+        ],
+        "title": "Scope",
+        "type": "string"
+      },
+      "status": {
+        "default": "active",
+        "enum": [
+          "active",
+          "revoked"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "subject_object_id": {
+        "title": "Subject Object Id",
+        "type": "string"
+      },
+      "target_goal_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 32,
+        "minItems": 1,
+        "title": "Target Goal Ids",
+        "type": "array"
+      },
+      "valid_from": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid From"
+      },
+      "valid_to": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid To"
+      }
+    },
+    "required": [
+      "binding_id",
+      "subject_object_id",
+      "scope",
+      "target_goal_ids",
+      "rationale",
+      "basis_evidence_ids"
+    ]
+  },
+  "fyralis.semantic_loop.authority.AuthorityBindingVersion": {
+    "additionalProperties": false,
+    "properties": {
+      "basis_evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 64,
+        "minItems": 1,
+        "title": "Basis Evidence Ids",
+        "type": "array"
+      },
+      "binding_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Binding Id",
+        "type": "string"
+      },
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "rationale": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Rationale",
+        "type": "string"
+      },
+      "scope": {
+        "enum": [
+          "goal_route_edit",
+          "decision",
+          "approval",
+          "delegation"
+        ],
+        "title": "Scope",
+        "type": "string"
+      },
+      "status": {
+        "default": "active",
+        "enum": [
+          "active",
+          "revoked"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "subject_object_id": {
+        "title": "Subject Object Id",
+        "type": "string"
+      },
+      "target_goal_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 32,
+        "minItems": 1,
+        "title": "Target Goal Ids",
+        "type": "array"
+      },
+      "valid_from": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid From"
+      },
+      "valid_to": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid To"
+      },
+      "version": {
+        "minimum": 1,
+        "title": "Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "binding_id",
+      "subject_object_id",
+      "scope",
+      "target_goal_ids",
+      "rationale",
+      "basis_evidence_ids",
+      "version",
+      "created_at"
+    ]
+  },
   "fyralis.semantic_loop.belief_reconciliation.BeliefReconciliationOutput": {
     "$defs": {
       "ContinueInvestigationCall": {
@@ -68142,6 +68950,412 @@
       "basis_evidence_handles"
     ]
   },
+  "fyralis.semantic_loop.decisions.Decision": {
+    "$defs": {
+      "DecisionOption": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "option_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Option Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "option_id",
+          "description"
+        ],
+        "title": "DecisionOption",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_binding_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Authority Binding Id",
+        "type": "string"
+      },
+      "basis_evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 64,
+        "minItems": 1,
+        "title": "Basis Evidence Ids",
+        "type": "array"
+      },
+      "blocking_reason": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Blocking Reason",
+        "type": "string"
+      },
+      "chosen_option_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Chosen Option Id"
+      },
+      "committed_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Committed At"
+      },
+      "committed_by": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Committed By"
+      },
+      "constraints": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 32,
+        "title": "Constraints",
+        "type": "array"
+      },
+      "decision_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Decision Id",
+        "type": "string"
+      },
+      "options": {
+        "items": {
+          "$ref": "#/$defs/DecisionOption"
+        },
+        "maxItems": 16,
+        "minItems": 1,
+        "title": "Options",
+        "type": "array"
+      },
+      "question": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Question",
+        "type": "string"
+      },
+      "related_goal_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 32,
+        "minItems": 1,
+        "title": "Related Goal Ids",
+        "type": "array"
+      },
+      "required_scope": {
+        "enum": [
+          "decision",
+          "approval",
+          "delegation"
+        ],
+        "title": "Required Scope",
+        "type": "string"
+      },
+      "status": {
+        "default": "open",
+        "enum": [
+          "open",
+          "committed",
+          "obsolete"
+        ],
+        "title": "Status",
+        "type": "string"
+      }
+    },
+    "required": [
+      "decision_id",
+      "question",
+      "blocking_reason",
+      "authority_binding_id",
+      "required_scope",
+      "related_goal_ids",
+      "options",
+      "basis_evidence_ids"
+    ]
+  },
+  "fyralis.semantic_loop.decisions.DecisionOption": {
+    "additionalProperties": false,
+    "properties": {
+      "description": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Description",
+        "type": "string"
+      },
+      "option_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Option Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "option_id",
+      "description"
+    ]
+  },
+  "fyralis.semantic_loop.decisions.DecisionVersion": {
+    "$defs": {
+      "DecisionOption": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "option_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Option Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "option_id",
+          "description"
+        ],
+        "title": "DecisionOption",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_binding_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Authority Binding Id",
+        "type": "string"
+      },
+      "basis_evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 64,
+        "minItems": 1,
+        "title": "Basis Evidence Ids",
+        "type": "array"
+      },
+      "blocking_reason": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Blocking Reason",
+        "type": "string"
+      },
+      "chosen_option_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Chosen Option Id"
+      },
+      "committed_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Committed At"
+      },
+      "committed_by": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Committed By"
+      },
+      "constraints": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 32,
+        "title": "Constraints",
+        "type": "array"
+      },
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "decision_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Decision Id",
+        "type": "string"
+      },
+      "options": {
+        "items": {
+          "$ref": "#/$defs/DecisionOption"
+        },
+        "maxItems": 16,
+        "minItems": 1,
+        "title": "Options",
+        "type": "array"
+      },
+      "question": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Question",
+        "type": "string"
+      },
+      "related_goal_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 32,
+        "minItems": 1,
+        "title": "Related Goal Ids",
+        "type": "array"
+      },
+      "required_scope": {
+        "enum": [
+          "decision",
+          "approval",
+          "delegation"
+        ],
+        "title": "Required Scope",
+        "type": "string"
+      },
+      "status": {
+        "default": "open",
+        "enum": [
+          "open",
+          "committed",
+          "obsolete"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "version": {
+        "minimum": 1,
+        "title": "Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "decision_id",
+      "question",
+      "blocking_reason",
+      "authority_binding_id",
+      "required_scope",
+      "related_goal_ids",
+      "options",
+      "basis_evidence_ids",
+      "version",
+      "created_at"
+    ]
+  },
+  "fyralis.semantic_loop.decisions.WaitingOnUserItem": {
+    "additionalProperties": false,
+    "properties": {
+      "authority_binding_id": {
+        "title": "Authority Binding Id",
+        "type": "string"
+      },
+      "blocking_goal_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Blocking Goal Ids",
+        "type": "array"
+      },
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "item_id": {
+        "title": "Item Id",
+        "type": "string"
+      },
+      "required_input": {
+        "title": "Required Input",
+        "type": "string"
+      },
+      "title": {
+        "title": "Title",
+        "type": "string"
+      },
+      "type": {
+        "enum": [
+          "decision",
+          "approval",
+          "delegation"
+        ],
+        "title": "Type",
+        "type": "string"
+      },
+      "user_object_id": {
+        "title": "User Object Id",
+        "type": "string"
+      },
+      "why": {
+        "title": "Why",
+        "type": "string"
+      }
+    },
+    "required": [
+      "item_id",
+      "user_object_id",
+      "type",
+      "title",
+      "why",
+      "blocking_goal_ids",
+      "authority_binding_id",
+      "required_input",
+      "created_at"
+    ]
+  },
   "fyralis.semantic_loop.goal_adoption.GoalAdoptionSelection": {
     "$defs": {
       "ReviewedGoalDuplicate": {
@@ -68552,6 +69766,406 @@
     "required": [
       "error_code",
       "proposal_digest"
+    ]
+  },
+  "fyralis.semantic_loop.goal_graph.GoalGraphSnapshot": {
+    "$defs": {
+      "GoalRelationVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "child_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Child Goal Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Goal Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "relation_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Relation Id",
+            "type": "string"
+          },
+          "relation_type": {
+            "enum": [
+              "required_for",
+              "contributes_to"
+            ],
+            "title": "Relation Type",
+            "type": "string"
+          },
+          "status": {
+            "default": "active",
+            "enum": [
+              "active",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "relation_id",
+          "parent_goal_id",
+          "child_goal_id",
+          "relation_type",
+          "rationale",
+          "version",
+          "created_at"
+        ],
+        "title": "GoalRelationVersion",
+        "type": "object"
+      },
+      "GoalRouteVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Goal Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "requirement_goal_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Requirement Goal Ids",
+            "type": "array"
+          },
+          "route_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Route Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "alternative",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "route_id",
+          "parent_goal_id",
+          "description",
+          "rationale",
+          "status",
+          "version",
+          "created_at"
+        ],
+        "title": "GoalRouteVersion",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "relations": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GoalRelationVersion"
+        },
+        "title": "Relations",
+        "type": "array"
+      },
+      "routes": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GoalRouteVersion"
+        },
+        "title": "Routes",
+        "type": "array"
+      }
+    },
+    "required": []
+  },
+  "fyralis.semantic_loop.goal_graph.GoalRelation": {
+    "additionalProperties": false,
+    "properties": {
+      "child_goal_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Child Goal Id",
+        "type": "string"
+      },
+      "parent_goal_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Parent Goal Id",
+        "type": "string"
+      },
+      "rationale": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Rationale",
+        "type": "string"
+      },
+      "relation_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Relation Id",
+        "type": "string"
+      },
+      "relation_type": {
+        "enum": [
+          "required_for",
+          "contributes_to"
+        ],
+        "title": "Relation Type",
+        "type": "string"
+      },
+      "status": {
+        "default": "active",
+        "enum": [
+          "active",
+          "closed"
+        ],
+        "title": "Status",
+        "type": "string"
+      }
+    },
+    "required": [
+      "relation_id",
+      "parent_goal_id",
+      "child_goal_id",
+      "relation_type",
+      "rationale"
+    ]
+  },
+  "fyralis.semantic_loop.goal_graph.GoalRelationVersion": {
+    "additionalProperties": false,
+    "properties": {
+      "child_goal_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Child Goal Id",
+        "type": "string"
+      },
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "parent_goal_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Parent Goal Id",
+        "type": "string"
+      },
+      "rationale": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Rationale",
+        "type": "string"
+      },
+      "relation_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Relation Id",
+        "type": "string"
+      },
+      "relation_type": {
+        "enum": [
+          "required_for",
+          "contributes_to"
+        ],
+        "title": "Relation Type",
+        "type": "string"
+      },
+      "status": {
+        "default": "active",
+        "enum": [
+          "active",
+          "closed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "version": {
+        "minimum": 1,
+        "title": "Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "relation_id",
+      "parent_goal_id",
+      "child_goal_id",
+      "relation_type",
+      "rationale",
+      "version",
+      "created_at"
+    ]
+  },
+  "fyralis.semantic_loop.goal_graph.GoalRoute": {
+    "additionalProperties": false,
+    "properties": {
+      "description": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Description",
+        "type": "string"
+      },
+      "parent_goal_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Parent Goal Id",
+        "type": "string"
+      },
+      "rationale": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Rationale",
+        "type": "string"
+      },
+      "requirement_goal_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 32,
+        "title": "Requirement Goal Ids",
+        "type": "array"
+      },
+      "route_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Route Id",
+        "type": "string"
+      },
+      "status": {
+        "enum": [
+          "active",
+          "alternative",
+          "rejected",
+          "superseded"
+        ],
+        "title": "Status",
+        "type": "string"
+      }
+    },
+    "required": [
+      "route_id",
+      "parent_goal_id",
+      "description",
+      "rationale",
+      "status"
+    ]
+  },
+  "fyralis.semantic_loop.goal_graph.GoalRouteVersion": {
+    "additionalProperties": false,
+    "properties": {
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "description": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Description",
+        "type": "string"
+      },
+      "parent_goal_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Parent Goal Id",
+        "type": "string"
+      },
+      "rationale": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Rationale",
+        "type": "string"
+      },
+      "requirement_goal_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 32,
+        "title": "Requirement Goal Ids",
+        "type": "array"
+      },
+      "route_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Route Id",
+        "type": "string"
+      },
+      "status": {
+        "enum": [
+          "active",
+          "alternative",
+          "rejected",
+          "superseded"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "version": {
+        "minimum": 1,
+        "title": "Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "route_id",
+      "parent_goal_id",
+      "description",
+      "rationale",
+      "status",
+      "version",
+      "created_at"
     ]
   },
   "fyralis.semantic_loop.goal_lookup.GoalLookupReceipt": {

@@ -72,14 +72,17 @@ def test_authority_write_is_versioned_and_requires_visible_goal_evidence_and_per
         expected_version=0,
     )
     assert first.version == 1
-    assert store.write(
-        tenant,
-        viewer,
-        context.snapshot,
-        command_id="authorize-maya",
-        binding=binding,
-        expected_version=99,
-    ) == first
+    assert (
+        store.write(
+            tenant,
+            viewer,
+            context.snapshot,
+            command_id="authorize-maya",
+            binding=binding,
+            expected_version=99,
+        )
+        == first
+    )
     assert store.active_for_goal(
         tenant,
         viewer,

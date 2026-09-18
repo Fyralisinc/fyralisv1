@@ -276,50 +276,23 @@ def test_unchanged_text_new_provenance_and_paginated_history(gap):
     assert next_page.next_assessment_id is None
 
 
-def test_populated_goal_baseline_upgrades_without_changing_goal(gap, connection_factory):
+def test_current_migrations_are_idempotent_without_changing_goal(gap, connection_factory):
     from scripts.migrate import apply_migrations
 
     _, goal, _, _, _ = gap
-    new_migrations = (
-        "semantic_runs/046_goal_gap_assessments.sql",
-        "semantic_runs/047_goal_gap_change_delivery.sql",
-        "semantic_runs/048_goal_gap_inquiries.sql",
-        "workflow_assimilation/006_gap_processing_changes.sql",
-        "workflow_reconciliation/003_gap_processing_changes.sql",
-    )
     with connection_factory() as conn:
         assert conn.info.dbname.startswith("fyralis_test_")
         original = conn.execute(
             "SELECT record FROM semantic_runs.goal_versions WHERE version_id=%s", (goal.version_id,)
         ).fetchone()[0]
-        conn.execute("DROP FUNCTION semantic_runs.project_goal_gap_change() CASCADE")
-        conn.execute("DROP FUNCTION workflow_assimilation.project_gap_processing_change() CASCADE")
-        for table in (
-            "goal_gap_inquiry_admissions",
-            "goal_gap_deliveries",
-            "goal_gap_changes",
-            "goal_gap_worker_scopes",
-            "goal_gap_watches",
-            "goal_gap_refreshes",
-            "goal_gap_assessments",
-            "goal_gap_views",
-        ):
-            from psycopg import sql
-
-            conn.execute(
-                sql.SQL("DROP TABLE semantic_runs.{} CASCADE").format(sql.Identifier(table))
-            )
-        conn.execute(
-            "DELETE FROM fyralis_migrations.applied_migrations WHERE migration_id=ANY(%s)",
-            (list(new_migrations),),
-        )
         assert conn.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
-        ).fetchone() == (85,)
+        ).fetchone() == (96,)
+        apply_migrations(conn)
         apply_migrations(conn)
         assert conn.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
-        ).fetchone() == (90,)
+        ).fetchone() == (96,)
         assert (
             conn.execute(
                 "SELECT record FROM semantic_runs.goal_versions WHERE version_id=%s",

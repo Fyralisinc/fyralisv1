@@ -38,7 +38,7 @@ def test_frozen_native_schema_accepts_later_inquiry_and_final_parser_checks_iden
     )
     latest = initial
     inquiry = ActivatedInvestigation(
-        handle=InvestigationHandle(token="h_later_inquiry"),
+        handle=InvestigationHandle(token="ih_later_inquiry"),
         focus_object_handles=initial.object_state_target_handles,
         question="Has Atlas approval been granted?",
         materiality="Approval controls launch.",
@@ -82,7 +82,7 @@ def test_frozen_native_schema_accepts_later_inquiry_and_final_parser_checks_iden
                 assert not result.is_error
 
         asyncio.run(invoke())
-        token = "h_forged" if action == "forged" else inquiry.handle.token
+        token = "ih_forged" if action == "forged" else inquiry.handle.token
         decision = {
             "investigation": token,
             "disposition": "keep_open" if action == "keep_open" else "resolved",

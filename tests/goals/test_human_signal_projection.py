@@ -51,7 +51,7 @@ def assert_native_projection(app, reader, evidence_id, expected):
     )
     packet = reconciliation_request(turn, identity_pending=True)
     assert next(e for e in packet.evidence if e.handle == item.handle).signal_type == expected
-    assert packet.signal_type_catalog_version == "signal-types-v9"
+    assert packet.signal_type_catalog_version == "signal-types-v10"
     basis = (IssuedEvidence(handle=item.handle, evidence_id=evidence_id),)
     assert (
         _admit_state_epistemic_form(

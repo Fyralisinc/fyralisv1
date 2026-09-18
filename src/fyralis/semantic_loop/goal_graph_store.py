@@ -54,9 +54,7 @@ class PostgresGoalGraphStore:
         )
         return GoalGraphSnapshot(
             relations=tuple(
-                item
-                for item in relations
-                if {item.parent_goal_id, item.child_goal_id} <= visible
+                item for item in relations if {item.parent_goal_id, item.child_goal_id} <= visible
             ),
             routes=tuple(
                 item
@@ -136,7 +134,9 @@ class PostgresGoalGraphStore:
             replay = cursor.fetchone()
             if replay is not None:
                 if (replay["entity_kind"], replay["entity_id"], replay["request_digest"]) != (
-                    kind, entity_id, digest
+                    kind,
+                    entity_id,
+                    digest,
                 ):
                     raise GoalGraphConflict("Goal graph command changed")
                 return self._version(cursor, tenant_id, kind, entity_id, int(replay["version"]))
@@ -296,10 +296,7 @@ class PostgresGoalGraphStore:
             "ORDER BY route_id,version DESC",
             (str(tenant_id),),
         )
-        return tuple(
-            PostgresGoalGraphStore._route_version(row)
-            for row in cursor.fetchall()
-        )
+        return tuple(PostgresGoalGraphStore._route_version(row) for row in cursor.fetchall())
 
     @staticmethod
     def _relations_for_goal(
@@ -334,10 +331,7 @@ class PostgresGoalGraphStore:
             ") AS current WHERE parent_goal_id=%s OR %s = ANY(requirement_goal_ids)",
             (str(tenant_id), goal_id, goal_id),
         )
-        return tuple(
-            PostgresGoalGraphStore._route_version(row)
-            for row in cursor.fetchall()
-        )
+        return tuple(PostgresGoalGraphStore._route_version(row) for row in cursor.fetchall())
 
     @staticmethod
     def _route_version(row: dict[str, Any]) -> GoalRouteVersion:

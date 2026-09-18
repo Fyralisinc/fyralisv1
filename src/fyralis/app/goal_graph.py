@@ -135,9 +135,7 @@ class GoalGraphService:
         if {item.goal_id for item in visible} != set(requested):
             raise GoalGraphDenied("Goal graph endpoints are absent or inaccessible")
         authorizer = self._reader_authorizer if reader else self._authorizer
-        if authorizer is None or any(
-            not authorizer(principal, goal) for goal in visible
-        ):
+        if authorizer is None or any(not authorizer(principal, goal) for goal in visible):
             raise GoalGraphDenied("Goal graph command is not authorized")
 
 

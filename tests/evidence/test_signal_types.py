@@ -22,7 +22,7 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         for item in native_source_profiles()
     }
 
-    assert catalog.version == "signal-types-v9"
+    assert catalog.version == "signal-types-v10"
     assert len(catalog.digest) == 64
     assert len(profile_keys) == 48
     assert {item.signal_type for item in catalog.definitions} == profile_keys | {
@@ -36,6 +36,7 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         "local_session.transcript.content",
         "human_goal_declaration.event.content",
         "human_goal_clarification.event.content",
+        "human_goal_outcome.event.content",
     }
     ceilings = {item.signal_type: item.epistemic_ceiling for item in catalog.definitions}
     assert (

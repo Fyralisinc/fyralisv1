@@ -344,9 +344,7 @@ class ProductGoalHttpApp:
             await self._send(send, 401, {"error": "authentication_required"})
             return
         try:
-            query = parse_qs(
-                scope.get("query_string", b"").decode("utf-8"), strict_parsing=True
-            )
+            query = parse_qs(scope.get("query_string", b"").decode("utf-8"), strict_parsing=True)
             allowed = (
                 {"cursor", "limit"}
                 if route in {"index", "review_queue", "company_projection"}

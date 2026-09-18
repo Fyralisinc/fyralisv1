@@ -58,9 +58,7 @@ class DecisionService:
         self._authorities, self._decisions = authorities, decisions
         self._authorizer, self._clock = authorizer, clock or SystemClock()
 
-    def create(
-        self, principal: PrincipalContext, request: DecisionWriteRequest
-    ) -> DecisionVersion:
+    def create(self, principal: PrincipalContext, request: DecisionWriteRequest) -> DecisionVersion:
         decision = request.decision
         if decision.status != "open":
             raise DecisionDenied("Only open Decisions may be created")

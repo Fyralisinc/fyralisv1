@@ -81,9 +81,7 @@ class DecisionHttpApp:
                     ):
                         await self._send(send, 400, {"error": "decision_path_mismatch"})
                         return
-                    result = await asyncio.to_thread(
-                        self._service.create, principal, write_request
-                    )
+                    result = await asyncio.to_thread(self._service.create, principal, write_request)
                 else:
                     commit_request = DecisionCommitRequest.model_validate_json(body)
                     result = await asyncio.to_thread(
