@@ -9615,3 +9615,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: malformed or unequal pairs fail before adjudication, and the provider-free CLI can
   prepare/verify artifacts without model authority. Exact overlay operator composition, live model
   egress and semantic scoring remain separate gates.
+
+## DEC-20260918-331 — Derive a PR overlay from sealed custody and canonical Evidence
+
+- Status: accepted as the smallest implementation consequence of DEC-322 through DEC-325 and
+  implemented provider-free in GH-K21; live PR acquisition and model execution remain gated.
+- Context: the ready-generation and registration primitives existed, but no operator boundary
+  proved that a head graph, PR relationship and issued Evidence all described the same exact pull
+  request. Accepting Evidence IDs or changed paths from CLI text would move authority to the
+  operator.
+- Decision: replay an already sealed PR custody artifact; require an exact same-Repository head and
+  still-current base composition; derive the head identity from the qualified base policy; stage
+  only provider-listed nonremoved head files; and resolve the current ready authored PR Evidence
+  from canonical storage while requiring its current provider-lifecycle Evidence to remain open.
+  Include renamed previous paths in the overlay exclusion manifest. Recheck authority, Evidence and
+  clean checkouts after the build, then register the ready graph and emit a content-free receipt.
+- Reason: this composes existing trusted facts without treating a checkout, CLI argument or model
+  text as source authority, and preserves default truth while supporting exact unmerged context.
+- Consequences: provider-free sealed custody can now become an idempotent registered overlay.
+  Failed or interrupted composition emits no success receipt; an unregistered ready generation is
+  retained but unreadable. Live capture, checkout creation, model egress, quality adjudication and
+  production activation remain separate gates.

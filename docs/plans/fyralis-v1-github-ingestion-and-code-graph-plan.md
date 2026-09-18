@@ -2651,3 +2651,28 @@ The immutable eligibility receipt records operational counts and explicitly sets
 GitHub operation occurs in this boundary. Actual execution remains blocked on a provider-free
 operator route that builds/registers the exact overlay, then exact external read authority and a
 separate model-egress/call-ceiling approval.
+
+## 86. GH-K21 provider-free exact PR-overlay composition
+
+The provider-free operator boundary now consumes an already sealed PR custody receipt, its exact
+acquisition authority, the current single-Repository default composition and separate clean base
+and head checkouts. It replays custody, requires a same-Repository head, proves the PR base is the
+still-current default generation, and derives the head generation by changing only commit and
+branch role in the qualified base policy.
+
+Only nonremoved head paths are staged into the ready generation. The overlay changed-path manifest
+is the union of provider current paths and renamed previous paths, so deleted files and old rename
+locations are excluded from the base side without being invented in the head graph. The PR's
+Evidence ID is resolved from the canonical current `READY_FOR_THINK` authored PR item and checked
+against its source-primary Repository commitment; the matching current provider-lifecycle Evidence
+must still say `open`. Neither identity nor lifecycle is accepted from an operator flag.
+
+Authority, Evidence identity and both checkouts are rechecked after graph construction. Registration
+occurs only for an exact ready generation under the still-current authority, and the immutable
+content-free receipt records zero model calls and zero Think runs. Exact retries are idempotent.
+Build interruption may leave an unregistered ready generation as historical data; it cannot become
+default truth or readable overlay authority.
+
+This closes provider-free composition from pre-existing sealed custody. It does not acquire PR data
+from GitHub, create checkouts, authorize provider reads, run the paired model comparison or activate
+production. A live capture/operator wrapper remains the next external-read gate.

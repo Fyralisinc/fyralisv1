@@ -203,9 +203,40 @@ cross-file semantics or production readiness.
 
 ## Exact-PR comparison preparation and verification
 
-This is not yet a command for acquiring or registering an overlay. Use it only after a separately
-qualified provider-free path has produced a sealed `github-pull-code-overlay-v1` artifact and the
-matching frozen V3 Think preflight. Preparing the plan makes zero model calls:
+The provider-free registration command starts from already sealed PR custody; it does not contact
+GitHub or create either checkout. Prepare private (`0600`) canonical JSON files for the exact
+`GitHubInstallationAuthorityV1` used to seal custody and its
+`GitHubPullCodeContextCustodyReceiptV1`. Preserve their SHA-256 values. Use separate clean detached
+checkouts at the provider-recorded base and head commits, then run:
+
+```bash
+PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py compose-pr-overlay \
+  --qualification-root '/absolute/protected/github-trial/qualification' \
+  --acquisition-authority '/absolute/protected/github-trial/pull/acquisition-authority.json' \
+  --acquisition-authority-sha256 '<exact-sha256>' \
+  --pull-custody-root '/absolute/protected/github-trial/pull/custody' \
+  --pull-custody-receipt '/absolute/protected/github-trial/pull/custody-receipt.json' \
+  --pull-custody-receipt-sha256 '<exact-sha256>' \
+  --base-repository-root '/absolute/github-trial/repository-base' \
+  --head-repository-root '/absolute/github-trial/repository-head' \
+  --composition-receipt '/absolute/protected/github-trial/composed/repository-composition-receipt.json' \
+  --composition-receipt-sha256 '<exact-sha256>' \
+  --database-url-env FYRALIS_GITHUB_TRIAL_DATABASE_URL \
+  --output '/absolute/protected/github-trial/pull/overlay-composition-receipt.json'
+```
+
+The command resolves the authored PR Evidence and current open provider-lifecycle Evidence from the
+canonical database; it has no Evidence-ID, lifecycle, changed-path, Repository, commit or generation
+override. It builds only provider-listed nonremoved head files as a ready graph and registers the
+effective base-minus-changed plus head-changed view.
+Its success receipt contains no source or code and reports zero model calls and Think runs.
+
+Live acquisition and sealing of these inputs still require separately authorized exact Repository/
+PR read access. Do not manually synthesize them from a PR page or use this provider-free command to
+claim live compatibility.
+
+After registration, use the following comparison-plan command only with the matching frozen V3
+Think preflight. Preparing the plan makes zero model calls:
 
 ```bash
 PYTHONPATH=src:. .venv/bin/python scripts/verify_github_exact_pr_comparison.py prepare \

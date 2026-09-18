@@ -17001,3 +17001,30 @@ Lifecycle accounting:
 - Schema/migration/dependency: unchanged.
 - Deferred: an operator command that builds/registers an exact PR overlay from sealed custody, the
   actual paired model run, semantic adjudication, production transport and activation.
+
+## 2026-09-18 — Completed GH-K21 provider-free exact PR-overlay composition
+
+Tests first required the missing operator boundary to replay sealed PR custody, bind the current
+ready authored PR Evidence from canonical storage, build only changed head files as a ready graph,
+preserve deleted and old rename paths for base exclusion, register the exact overlay and replay
+idempotently. Disposable PostgreSQL proof covers the real Evidence importer, default graph,
+changed-file head graph and registry. Authority narrowing after build fails before a success
+receipt.
+
+`run_github_company_trial.py compose-pr-overlay` accepts only digest-pinned private contracts and
+separate clean exact base/head checkouts. It makes no GitHub request and exposes no model or Think
+flag. The acquisition authority and sealed custody remain inputs because provider access was not
+authorized in this boundary.
+
+Lifecycle accounting:
+
+- Added: one composition service, PostgreSQL canonical-Evidence resolver, read-only checkout
+  verifier, content-free receipt, disabled operator subcommand, provider-free tests and closeout
+  report.
+- Modified: the GitHub plan, company-trial runbook and current implementation records.
+- Superseded, retired or deleted: nothing.
+- Preserved: default graph promotion, current V2 retrieval, custody bytes, historical generations,
+  Evidence/State semantics and every external/model/production gate.
+- Schema/migration/dependency: unchanged.
+- Deferred: live PR acquisition and checkout preparation, external read authority, paired model
+  execution, semantic quality adjudication, production custody/transport and activation.

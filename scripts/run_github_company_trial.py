@@ -27,6 +27,12 @@ from fyralis.app.github_effective_overlay import (
 from fyralis.app.github_explicit_snapshot_reader import GitHubPostgresSnapshotReaderV1
 from fyralis.app.github_overlay_registry import GitHubPullOverlayRegistryV1
 from fyralis.app.github_pull_overlay import GitHubPullOverlaySelectorV1
+from fyralis.app.github_pull_overlay_composition import (
+    GitHubPullOverlayCompositionError,
+    GitHubPullOverlayCompositionServiceV1,
+    LocalGitExactCheckoutVerifierV1,
+    PostgresGitHubPullEvidenceResolverV1,
+)
 from fyralis.app.github_repository_composition import (
     GitHubMultiRepositoryCompositionReceiptV1,
     GitHubMultiRepositoryCompositionServiceV1,
@@ -57,7 +63,14 @@ from fyralis.code_index import (
     CodeIndexIntegrityError,
     CodeIndexServiceV1,
 )
-from fyralis.connectors import NormalizationOutputKindV1, NormalizationOutputV1
+from fyralis.connectors import (
+    GitHubInstallationAuthorityV1,
+    GitHubPullCodeContextCustodyReceiptV1,
+    NormalizationOutputKindV1,
+    NormalizationOutputV1,
+    TrialFileCustody,
+)
+from fyralis.connectors.runtime import TrialCustodyConflict
 from fyralis.evidence import RevisionCapability, SourceDescriptor
 from fyralis.foundation import (
     AccessLabel,
@@ -126,6 +139,23 @@ def build_parser() -> argparse.ArgumentParser:
     compose.add_argument("--max-observations", type=int, default=2_000_000)
     compose.add_argument("--max-evidence", type=int, default=5_000_000)
     compose.add_argument("--assimilation-batch-size", type=int, default=10)
+
+    overlay = commands.add_parser(
+        "compose-pr-overlay",
+        help="build and register one sealed provider-free pull-request head overlay",
+    )
+    overlay.add_argument("--qualification-root", type=Path, required=True)
+    overlay.add_argument("--acquisition-authority", type=Path, required=True)
+    overlay.add_argument("--acquisition-authority-sha256", required=True)
+    overlay.add_argument("--pull-custody-root", type=Path, required=True)
+    overlay.add_argument("--pull-custody-receipt", type=Path, required=True)
+    overlay.add_argument("--pull-custody-receipt-sha256", required=True)
+    overlay.add_argument("--base-repository-root", type=Path, required=True)
+    overlay.add_argument("--head-repository-root", type=Path, required=True)
+    overlay.add_argument("--composition-receipt", type=Path, required=True)
+    overlay.add_argument("--composition-receipt-sha256", required=True)
+    overlay.add_argument("--database-url-env", required=True)
+    overlay.add_argument("--output", type=Path, required=True)
 
     preflight = commands.add_parser(
         "think-preflight", help="freeze the exact ready GitHub Evidence batches"
@@ -532,6 +562,16 @@ def _composition_receipt(
     return GitHubRepositoryCompositionReceiptV1.model_validate_json(raw, strict=True)
 
 
+def _exact_contract_file(path: Path, expected_digest: str, label: str) -> bytes:
+    raw = _private_file(path, label)
+    if (
+        _SHA256.fullmatch(expected_digest) is None
+        or hashlib.sha256(raw).hexdigest() != expected_digest
+    ):
+        raise ValueError(f"{label} digest does not match")
+    return raw
+
+
 def _github_evidence_repository_ids(
     connection_factory: Callable[[], Connection[Any]],
     bundle: GitHubCombinedQualificationV1,
@@ -690,6 +730,59 @@ def _compose(args: argparse.Namespace) -> None:
     )
 
 
+def _compose_pr_overlay(args: argparse.Namespace) -> None:
+    bundle = load_qualification_bundle(
+        _external(args.qualification_root, "GitHub qualification root")
+    )
+    acquisition = GitHubInstallationAuthorityV1.model_validate_json(
+        _exact_contract_file(
+            _external(args.acquisition_authority, "GitHub acquisition authority"),
+            args.acquisition_authority_sha256,
+            "GitHub acquisition authority",
+        ),
+        strict=True,
+    )
+    custody_receipt = GitHubPullCodeContextCustodyReceiptV1.model_validate_json(
+        _exact_contract_file(
+            _external(args.pull_custody_receipt, "GitHub pull custody receipt"),
+            args.pull_custody_receipt_sha256,
+            "GitHub pull custody receipt",
+        ),
+        strict=True,
+    )
+    composition = _composition_receipt(
+        _external(args.composition_receipt, "GitHub composition receipt"),
+        args.composition_receipt_sha256,
+    )
+    if not isinstance(composition, GitHubRepositoryCompositionReceiptV1):
+        raise ValueError("GitHub PR overlay requires one Repository composition receipt")
+    if composition.provider_repository_id != bundle.repository_id:
+        raise ValueError("GitHub PR overlay qualification and composition differ")
+    connection_factory = _connect(_database_url(args.database_url_env))
+    result = GitHubPullOverlayCompositionServiceV1(
+        index_builder=CodeIndexServiceV1(connection_factory),
+        overlay_registry=GitHubPullOverlayRegistryV1(connection_factory),
+        evidence_resolver=PostgresGitHubPullEvidenceResolverV1(connection_factory),
+        checkout_verifier=LocalGitExactCheckoutVerifierV1(),
+    ).run(
+        TrialFileCustody(_external(args.pull_custody_root, "GitHub pull custody root")),
+        custody_receipt=custody_receipt,
+        acquisition_authority=acquisition,
+        github_authority_reader=lambda: bundle.authority,
+        code_authority_reader=lambda: bundle.code_authority,
+        default_composition=composition,
+        base_identity=bundle.identity,
+        base_checkout_root=_external(args.base_repository_root, "GitHub base checkout"),
+        head_checkout_root=_external(args.head_repository_root, "GitHub head checkout"),
+        receipt_path=_external(args.output, "GitHub pull overlay receipt"),
+    )
+    print(
+        "GitHub PR overlay composed: "
+        f"pull={result.pull_number} changed_paths={len(result.changed_paths)} "
+        f"indexed_head_paths={len(result.indexed_head_paths)} model_calls=0"
+    )
+
+
 def _think_preflight(args: argparse.Namespace) -> None:
     bundle = _combined_qualification(args.qualification_root)
     output = _external(args.output, "GitHub Think preflight receipt")
@@ -784,6 +877,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.command == "compose":
             _compose(args)
+        elif args.command == "compose-pr-overlay":
+            _compose_pr_overlay(args)
         elif args.command == "think-preflight":
             _think_preflight(args)
         elif args.command == "think-scripted":
@@ -794,9 +889,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (
         OSError,
         CodeIndexIntegrityError,
+        GitHubPullOverlayCompositionError,
         GitHubRepositoryCompositionError,
         psycopg.Error,
         TrialSourceImportError,
+        TrialCustodyConflict,
         ValidationError,
         ValueError,
     ):

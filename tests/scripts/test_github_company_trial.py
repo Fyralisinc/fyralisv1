@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from fyralis.app.github_pull_overlay_composition import LocalGitExactCheckoutVerifierV1
 from fyralis.connectors import NormalizationOutputKindV1
 from fyralis.connectors.github import GitHubCollectionV1
 from fyralis.foundation import HandleKind, PrincipalContext, PrincipalId
@@ -202,6 +203,43 @@ def test_compose_cli_accepts_paired_repeated_repositories() -> None:
     assert args.repository_root == [Path("/tmp/r-501"), Path("/tmp/r-902")]
 
 
+def test_pr_overlay_cli_requires_sealed_inputs_and_separate_exact_checkouts() -> None:
+    args = run_github_company_trial.build_parser().parse_args(
+        [
+            "compose-pr-overlay",
+            "--qualification-root",
+            "/tmp/qualification",
+            "--acquisition-authority",
+            "/tmp/acquisition.json",
+            "--acquisition-authority-sha256",
+            "a" * 64,
+            "--pull-custody-root",
+            "/tmp/pull-custody",
+            "--pull-custody-receipt",
+            "/tmp/pull-receipt.json",
+            "--pull-custody-receipt-sha256",
+            "b" * 64,
+            "--base-repository-root",
+            "/tmp/base",
+            "--head-repository-root",
+            "/tmp/head",
+            "--composition-receipt",
+            "/tmp/composition.json",
+            "--composition-receipt-sha256",
+            "c" * 64,
+            "--database-url-env",
+            "FYRALIS_TEST_DATABASE_URL",
+            "--output",
+            "/tmp/overlay.json",
+        ]
+    )
+
+    assert args.command == "compose-pr-overlay"
+    assert args.base_repository_root == Path("/tmp/base")
+    assert args.head_repository_root == Path("/tmp/head")
+    assert not hasattr(args, "acknowledge_external_model_data_egress")
+
+
 def test_load_bundle_rejects_extra_or_changed_normalized_artifacts(tmp_path: Path) -> None:
     receipt, _ = _write_bundle(tmp_path)
     normalized_root = receipt.parent / "normalized"
@@ -238,6 +276,19 @@ def test_checkout_rejects_wrong_commit_and_untracked_files(tmp_path: Path) -> No
     (repository / "untracked.rs").write_text("pub fn untracked() {}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="clean checkout"):
         run_github_company_trial.verify_exact_checkout(repository, commit)
+
+
+def test_overlay_checkout_verifier_is_read_only_exact_and_clean(tmp_path: Path) -> None:
+    repository = tmp_path / "repository"
+    commit = _repository(repository)
+    verifier = LocalGitExactCheckoutVerifierV1()
+
+    assert verifier.verify(repository.resolve(), commit) == commit
+    with pytest.raises(ValueError, match="expected commit"):
+        verifier.verify(repository.resolve(), "b" * 40)
+    (repository / "untracked.rs").write_text("pub fn untracked() {}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="clean checkout"):
+        verifier.verify(repository.resolve(), commit)
 
 
 def test_cli_requires_explicit_live_model_acknowledgments() -> None:
