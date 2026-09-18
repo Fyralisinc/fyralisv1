@@ -34,11 +34,11 @@ The authoritative machine-readable rule is `dependencies.json`, enforced by
 `public_api_snapshot.json`. Runtime source imports rooted at `fyraliscore`, `services`,
 `lib.shared`, or `lib.observability` are rejected; documentation is outside that source scan.
 
-The generic code-extraction migration keeps the same boundary. CX-0 exposes only a public,
-source-independent blob/chunk contract from `fyralis.code_index` and exercises CocoIndex Core in a
-provider-free qualification test. CocoIndex is development-only at this boundary and is not imported
-by runtime source. Later CX composition may place a networkless adapter inside `code_index`, but
-CocoIndex may never supply tenant, Repository, commit, access, generation, Evidence or model
+The generic code-extraction migration keeps the same boundary. CX-0 exposes a public,
+source-independent blob/chunk contract from `fyralis.code_index`. CX-1 adds one lazy, networkless
+CocoIndex Core adapter and an optional `code-index` package extra, but does not compose it into the
+active generation builder. Architecture rules reject `cocoindex` imports outside that exact adapter
+file. CocoIndex may never supply tenant, Repository, commit, access, generation, Evidence or model
 authority; those remain Fyralis-owned contracts and checks.
 
 PR 1A through PR 1C add no core dependency edge. The `app` package owns the installed

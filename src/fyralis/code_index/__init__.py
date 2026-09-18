@@ -1,3 +1,11 @@
+from fyralis.code_index.cocoindex_adapter import (
+    COCOINDEX_EXTRACTOR_ID_V1,
+    COCOINDEX_VERSION_V1,
+    DEFAULT_COCOINDEX_CHUNKING_POLICY_V1,
+    CocoIndexChunkingPolicyV1,
+    CocoIndexCodeAnalyzerV1,
+    derive_cocoindex_chunking_policy_digest_v1,
+)
 from fyralis.code_index.embedding import (
     JINA_CODE_MODEL_DIGEST_V1,
     JINA_CODE_MODEL_DIMENSIONS_V1,
@@ -81,7 +89,10 @@ from fyralis.code_index.types import (
 )
 
 __all__ = [
+    "COCOINDEX_EXTRACTOR_ID_V1",
+    "COCOINDEX_VERSION_V1",
     "CODE_FILE_SELECTION_POLICY_DIGEST_V1",
+    "DEFAULT_COCOINDEX_CHUNKING_POLICY_V1",
     "DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1",
     "GO_CHUNKING_POLICY_DIGEST_V1",
     "GO_GRAMMAR_BUNDLE_DIGEST_V1",
@@ -104,6 +115,8 @@ __all__ = [
     "SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1",
     "SCIP_PYTHON_NPM_TARBALL_SHA256_V1",
     "SCIP_PYTHON_VERSION_V1",
+    "CocoIndexChunkingPolicyV1",
+    "CocoIndexCodeAnalyzerV1",
     "CodeBlobAnalysisV1",
     "CodeChunkExtractionModeV1",
     "CodeChunkV1",
@@ -143,6 +156,7 @@ __all__ = [
     "canonical_code_blob_analysis_bytes_v1",
     "canonical_code_embedding_input_bytes_v1",
     "canonical_code_index_generation_identity_bytes_v1",
+    "derive_cocoindex_chunking_policy_digest_v1",
     "derive_code_embedding_input_digest_v1",
     "derive_code_index_generation_id_v1",
     "derive_dependency_resolver_policy_digest_v1",

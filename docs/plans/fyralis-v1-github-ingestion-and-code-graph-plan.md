@@ -2918,3 +2918,28 @@ comparison path owned by the GitHub extraction migration: after CX-3 scale/retri
 the losing generic path must be deleted. Language-specific symbol enrichment may survive only when
 its measured retrieval value and capability label are explicit; otherwise its code and direct
 grammar dependency are removed. Historical receipts and reports remain evidence.
+
+## 97. CX-1 networkless CocoIndex blob-analysis adapter
+
+CX-1 adds one pure `fyralis.code_index` adapter over exact-pinned CocoIndex Core `1.0.23`. The
+adapter accepts only a filename, Unicode source text and strict `CocoIndexChunkingPolicyV1`; it
+returns the CX-0 `CodeBlobAnalysisV1`. It lazily imports CocoIndex, verifies the installed version,
+forces anonymous usage tracking off before package initialization and performs no file, provider,
+database or model I/O. The dependency is exposed through the `code-index` optional package extra
+and remains repeated in the development group so the normal provider-free test environment
+qualifies it.
+
+The policy binds byte-based target size, minimum size and overlap into a domain-separated digest.
+The adapter records exact Unicode character and UTF-8 byte spans and independently validates each
+returned source position and the completed analysis. The syntax-aware capability label is tied to
+the exact built-in Tree-sitter matrix of version `1.0.23`; detected languages without that
+capability, such as Zig in this version, are explicitly labeled `separator_fallback`. Exact version
+drift or a missing optional dependency fails closed.
+
+The architecture checker now permits direct or constant dynamic `cocoindex` imports only from
+`code_index/cocoindex_adapter.py`. The public package remains importable without initializing
+CocoIndex because loading is lazy. Network-denial, telemetry, version-drift, missing-dependency,
+policy, deterministic replay, Unicode, fallback and empty-source tests pass. CX-1 does not wire the
+adapter into `CodeIndexServiceV1`, alter a generation identity, write storage, build a GitHub graph,
+change retrieval/Think or activate a deployment. CX-2 must prove exact conversion and parity inside
+the existing generation lifecycle before any active-path switch.

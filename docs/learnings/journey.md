@@ -6,11 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-18
-- The CocoIndex migration is at CX-0 only. A versioned source-independent blob/chunk contract and
-  immutable eight-language/fallback qualification corpus pass against exact-pinned CocoIndex
-  `1.0.23` with usage tracking disabled. CocoIndex remains a development-only qualification
-  dependency; the existing owned extractor is still the sole runtime path, and no generation,
-  retrieval, persistence, GitHub, model or production composition changed.
+- The CocoIndex migration is at CX-1. The CX-0 blob/chunk contract and immutable corpus now have a
+  strict networkless adapter over exact-pinned CocoIndex `1.0.23`, exposed through an optional
+  `code-index` package extra. Architecture permits the dependency only inside that adapter. The
+  existing owned extractor is still the sole active generation path; no retrieval, persistence,
+  GitHub, model or production composition changed.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17301,3 +17301,35 @@ Lifecycle accounting:
 - Schema/migration/configuration: unchanged; CocoIndex is not in a runtime extra or deployed image.
 - Deferred: CX-1 networkless adapter, CX-2 composition/parity, CX-3 representative scale/retrieval
   qualification, deletion of the losing generic path, and every provider/model/production gate.
+
+## 2026-09-18 — CX-1 networkless CocoIndex adapter complete
+
+Tests first specified a pure filename/source/policy adapter and an exclusive dependency boundary.
+`CocoIndexCodeAnalyzerV1` now lazily loads exact version `1.0.23`, forces usage tracking off before
+package initialization, applies a digest-bound byte-size policy and returns the CX-0 blob analysis.
+It independently checks CocoIndex source positions and then validates the complete Unicode and
+UTF-8 source reconstruction. Known grammar capability is version-bound; a detected language with
+no built-in grammar is reported as separator fallback rather than syntax-aware.
+
+The `code-index` optional package extra carries the exact dependency for opt-in runtime packaging;
+the development group retains the same pin for normal qualification. The architecture checker
+allows direct or constant dynamic `cocoindex` imports only from the adapter. A built wheel exposes
+the extra correctly. Across code-index and architecture tests, 157 pass and 23 PostgreSQL tests are
+skipped because local PostgreSQL is unavailable. Strict mypy, targeted Ruff, architecture, public
+contracts, release inputs and isolated package build pass. Repository-wide formatting remains
+explicitly non-green on 75 pre-existing unrelated files.
+
+Lifecycle accounting:
+
+- Added: one pure adapter, strict chunking policy, policy digest, optional package extra, exclusive
+  external-import rule and adapter/architecture tests.
+- Modified: public exports/snapshot, dependency lock and CX records.
+- Superseded: CX-0's qualification-only dependency position; the adapter is now packageable but not
+  composed.
+- Retired or deleted: no runtime path or dependency in CX-1.
+- Preserved: the owned active analyzer, all generation/persistence/retrieval/Think behavior, exact
+  GitHub authority, schemas, migrations, deployed configuration and historical evidence.
+- Compatibility path: the owned generic path remains intentionally active under TODO-089 until
+  CX-2 parity and CX-3 scale/retrieval evidence permit one-path cleanup.
+- Deferred: generation conversion/composition, persistence parity, representative scale/retrieval,
+  old-path deletion, provider access, model calls and production activation.

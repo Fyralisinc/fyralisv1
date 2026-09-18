@@ -9728,8 +9728,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260918-336 — Use CocoIndex Core for generic splitting, not Fyralis authority
 
-- Status: accepted by the project/change owner; CX-0 contract and provider-free qualification
-  implemented. Runtime composition remains unauthorized until the later CX gates pass.
+- Status: accepted by the project/change owner; CX-0 contract/qualification and CX-1 networkless
+  adapter implemented. Generation composition remains unauthorized until the later CX gates pass.
 - Context: Fyralis must support companies with heterogeneous and presently unknown language
   portfolios. Maintaining an owned language grammar and splitter matrix as the generic product
   path would make language breadth a permanent Fyralis responsibility. CocoIndex Core already
@@ -9743,8 +9743,10 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Code Plus, and do not use the CocoIndex incremental engine as Fyralis's generation control plane.
 - Reason: this assigns generic parser breadth to a maintained open-source dependency without
   weakening Fyralis's source, snapshot, access or publication guarantees.
-- Consequences: CX-0 pins CocoIndex only for development qualification. The current owned extractor
-  remains the sole runtime path until a networkless adapter, parity composition and scale/retrieval
-  gates pass. The losing generic path must then be deleted; language-specific enrichment survives
-  only when measured value and an explicit capability label justify it. No model call, schema,
-  migration, provider access or production activation is authorized by this decision.
+- Consequences: CX-1 exposes exact-pinned CocoIndex through an optional runtime extra and one
+  networkless, telemetry-disabled adapter, while retaining the pin in development qualification.
+  The current owned extractor remains the sole active generation path until parity composition and
+  scale/retrieval gates pass. The losing generic path must then be deleted; language-specific
+  enrichment survives only when measured value and an explicit capability label justify it. No
+  model call, schema, migration, provider access or production activation is authorized by this
+  decision.

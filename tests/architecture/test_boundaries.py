@@ -86,6 +86,16 @@ def test_code_index_contracts_are_isolated_from_runtime_and_canonical_layers() -
     }
 
 
+def test_only_the_code_index_adapter_may_import_cocoindex() -> None:
+    allowed = FIXTURE_SOURCE / "code_index" / "cocoindex_adapter.py"
+    forbidden = FIXTURE_SOURCE / "code_index" / "forbidden_cocoindex.py"
+
+    assert check_file(allowed, FIXTURE_SOURCE) == []
+    assert {item.message for item in check_file(forbidden, FIXTURE_SOURCE)} == {
+        "external import cocoindex is restricted to code_index/cocoindex_adapter.py"
+    }
+
+
 def test_trial_provider_connectors_cannot_import_canonical_or_runtime_layers() -> None:
     expected = {
         "connectors cannot import later/unapproved component app",

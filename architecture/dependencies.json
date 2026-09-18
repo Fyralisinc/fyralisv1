@@ -35,6 +35,9 @@
     "lib.shared",
     "lib.observability"
   ],
+  "external_import_owners": {
+    "cocoindex": ["code_index/cocoindex_adapter.py"]
+  },
   "scoped_forbidden_imports": {
     "connectors/jira": ["fyralis.evidence"],
     "connectors/github": [

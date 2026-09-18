@@ -1140,6 +1140,36 @@
       "evidence_id"
     ]
   },
+  "fyralis.code_index.cocoindex_adapter.CocoIndexChunkingPolicyV1": {
+    "additionalProperties": false,
+    "properties": {
+      "chunk_overlap": {
+        "default": 160,
+        "minimum": 0,
+        "title": "Chunk Overlap",
+        "type": "integer"
+      },
+      "chunk_size": {
+        "default": 1600,
+        "minimum": 1,
+        "title": "Chunk Size",
+        "type": "integer"
+      },
+      "min_chunk_size": {
+        "default": 640,
+        "minimum": 1,
+        "title": "Min Chunk Size",
+        "type": "integer"
+      },
+      "schema_version": {
+        "const": "cocoindex-chunking-policy-v1",
+        "default": "cocoindex-chunking-policy-v1",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": []
+  },
   "fyralis.code_index.types.CodeBlobAnalysisV1": {
     "$defs": {
       "CodeChunkExtractionModeV1": {

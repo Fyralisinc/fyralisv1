@@ -14,6 +14,7 @@ from fyralis.answering import (
     ReleasedCitation,
 )
 from fyralis.code_index import (
+    CocoIndexChunkingPolicyV1,
     CodeBlobAnalysisV1,
     CodeChunkV1,
     CodeEdgeV1,
@@ -220,6 +221,7 @@ EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
     GitHubPrimaryRepositoryClaimV1,
     GitHubSecretReferenceV1,
     GitHubWorkRecordV1,
+    CocoIndexChunkingPolicyV1,
     CodeBlobAnalysisV1,
     ExtractedCodeChunkV1,
     CodeIndexGenerationIdentityV1,

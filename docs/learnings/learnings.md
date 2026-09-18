@@ -6244,3 +6244,15 @@ blob-analysis contract. Never accept tenant, Repository, commit or access facts 
 Qualify determinism, Unicode spans, fallback behavior and required language breadth before runtime
 composition, then delete the losing generic path after parity and scale gates rather than retaining
 two accidental architectures.
+
+## LRN-20260918-CODE-INDEX-56 — Optional parser adapters must not make the base package import optional
+
+An optional code-index dependency is only optional if importing Fyralis's public contracts does not
+initialize or require it. Exporting an adapter whose module eagerly imported CocoIndex would make
+every `fyralis.code_index` consumer depend on the extra and could enable dependency startup behavior
+before the operator selected the feature.
+
+Future guardrail: keep the adapter module itself dependency-free, verify the exact installed version
+at the operation boundary, disable external telemetry before a lazy import and fail with a clear
+missing-extra error. Pair the package extra with an architecture rule that gives the dependency one
+owner file, and test the built wheel metadata as well as the in-tree environment.
