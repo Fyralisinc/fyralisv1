@@ -129,6 +129,24 @@ export const fixtureCompany: CompanyProjection = {
     { goal_id: "soc2", reason: "unassessed" },
     { goal_id: "acme", reason: "stale" },
   ],
+  material_changes: [
+    {
+      change_id: "goal:atlas-v1",
+      goal_id: "atlas",
+      summary: "Atlas launch Goal changed",
+      occurred_at: "2026-09-18T08:00:00Z",
+      unread: true,
+    },
+  ],
+  capabilities: [
+    {
+      object_id: "rook",
+      statement: "The team can execute enterprise launches.",
+      strength: "strong",
+      confidence: "high",
+      evidence_ids: ["atlas-legal-review"],
+    },
+  ],
 };
 export const fixtureWaiting: WaitingItem[] = [
   {

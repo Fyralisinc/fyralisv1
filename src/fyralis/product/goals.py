@@ -8,6 +8,7 @@ from typing import Any, Literal, Protocol
 from urllib.parse import parse_qs
 from uuid import uuid4
 
+from psycopg import Connection
 from pydantic import SecretStr
 
 from fyralis.app import (
@@ -32,6 +33,7 @@ from fyralis.semantic_loop import (
     GoalStoreConflict,
     GoalVersion,
     PostgresGoalStore,
+    PostgresObjectLocalStateStore,
 )
 
 
@@ -51,6 +53,22 @@ class ProductGoalSummary(Contract):
 class ProductGoalAttention(Contract):
     goal_id: str
     reason: Literal["unassessed", "stale", "unavailable"]
+
+
+class ProductMaterialChange(Contract):
+    change_id: str
+    goal_id: str
+    summary: str
+    occurred_at: str
+    unread: bool
+
+
+class ProductCapability(Contract):
+    object_id: ObjectId
+    statement: str
+    strength: str
+    confidence: str
+    evidence_ids: tuple[str, ...]
 
 
 class ProductGoalIndex(Contract):
@@ -88,6 +106,8 @@ class ProductCompanyProjection(Contract):
     review_queue: ProductGoalReviewQueue
     graph: GoalGraphSnapshot
     attention: tuple[ProductGoalAttention, ...]
+    material_changes: tuple[ProductMaterialChange, ...]
+    capabilities: tuple[ProductCapability, ...]
 
 
 GoalReadAuthorizer = Callable[[PrincipalContext, GoalVersion], bool]
@@ -107,13 +127,25 @@ class ProductGoalService:
         goals: PostgresGoalStore,
         gaps: _GoalGaps,
         graph: GoalGraphService,
+        object_states: PostgresObjectLocalStateStore,
+        connect: Callable[[], Connection[Any]],
         authorizer: GoalReadAuthorizer,
     ) -> None:
-        self._retrieval, self._goals, self._gaps, self._graph, self._authorizer = (
+        (
+            self._retrieval,
+            self._goals,
+            self._gaps,
+            self._graph,
+            self._states,
+            self._connect,
+            self._authorizer,
+        ) = (
             retrieval,
             goals,
             gaps,
             graph,
+            object_states,
+            connect,
             authorizer,
         )
 
@@ -216,6 +248,33 @@ class ProductGoalService:
             limit=limit,
         )
         review_items = self._review_items(principal, index)
+        read_ids = self._read_notification_ids(principal)
+        changes = tuple(
+            ProductMaterialChange(
+                change_id="goal:" + goal.version_id,
+                goal_id=goal.goal_id,
+                summary=goal.desired_state,
+                occurred_at=goal.updated_at,
+                unread=("goal:" + goal.version_id) not in read_ids,
+            )
+            for goal in sorted(index.goals, key=lambda item: item.updated_at, reverse=True)
+        )
+        object_ids = tuple(
+            sorted({value for goal in index.goals for value in goal.grounded_object_ids}, key=str)
+        )
+        state = self._states.load(principal.tenant_id, principal, index.snapshot, object_ids)
+        capabilities = tuple(
+            ProductCapability(
+                object_id=target.object_id,
+                statement=entry.statement,
+                strength=entry.capability.strength,
+                confidence=entry.capability.confidence,
+                evidence_ids=tuple(str(value) for value in entry.full_support_evidence_ids),
+            )
+            for target in state.targets
+            for entry in (target.current.active_entries if target.current else ())
+            if entry.capability is not None
+        )
         attention: list[ProductGoalAttention] = []
         for item in review_items:
             freshness = item.gap.freshness
@@ -239,7 +298,31 @@ class ProductGoalService:
             ),
             graph=self._graph.read_many(principal, tuple(goal.goal_id for goal in index.goals)),
             attention=tuple(attention),
+            material_changes=changes,
+            capabilities=capabilities,
         )
+
+    def mark_notification_read(self, principal: PrincipalContext, notification_id: str) -> None:
+        if not notification_id.startswith("goal:"):
+            raise ValueError("Unknown notification")
+        with self._connect() as connection:
+            connection.execute(
+                "INSERT INTO semantic_runs.product_notification_reads "
+                "(tenant_id,principal_id,notification_id) VALUES (%s,%s,%s) "
+                "ON CONFLICT DO NOTHING",
+                (str(principal.tenant_id), str(principal.principal_id), notification_id),
+            )
+
+    def _read_notification_ids(self, principal: PrincipalContext) -> set[str]:
+        with self._connect() as connection:
+            return {
+                row[0]
+                for row in connection.execute(
+                    "SELECT notification_id FROM semantic_runs.product_notification_reads "
+                    "WHERE tenant_id=%s AND principal_id=%s",
+                    (str(principal.tenant_id), str(principal.principal_id)),
+                )
+            }
 
     def _review_items(
         self, principal: PrincipalContext, index: ProductGoalIndex
@@ -353,12 +436,18 @@ class ProductGoalHttpApp:
         path = str(scope.get("path", ""))
         goal_id: str | None = None
         route: str | None
+        notification_id: str | None = None
         if path == "/goals":
             route = "index"
         elif path in {"/company/home", "/company/projection"}:
             route = "company_projection"
         elif path == "/company/review-queue":
             route = "review_queue"
+        elif path == "/events":
+            route = "events"
+        elif path.startswith("/notifications/") and path.endswith("/read"):
+            notification_id = path.removeprefix("/notifications/").removesuffix("/read")
+            route = "notification_read" if notification_id else None
         elif path.startswith("/goals/") and path.endswith("/focus"):
             goal_id = path.removeprefix("/goals/").removesuffix("/focus")
             route = "focus" if bool(goal_id) and "/" not in goal_id else None
@@ -367,8 +456,9 @@ class ProductGoalHttpApp:
         if route is None:
             await self._send(send, 404, {"error": "not_found"})
             return
-        if scope.get("method") != "GET":
-            await self._send(send, 405, {"error": "method_not_allowed"}, allow="GET")
+        expected_method = "POST" if route == "notification_read" else "GET"
+        if scope.get("method") != expected_method:
+            await self._send(send, 405, {"error": "method_not_allowed"}, allow=expected_method)
             return
         headers = {
             key.decode("latin-1").lower(): value.decode("latin-1")
@@ -397,6 +487,22 @@ class ProductGoalHttpApp:
                 | ProductGoalFocus
                 | ProductGoalReviewQueue
             )
+            if route == "notification_read":
+                assert notification_id is not None
+                await asyncio.to_thread(
+                    self._service.mark_notification_read, principal, notification_id
+                )
+                await self._send(send, 200, {"notification_id": notification_id, "unread": False})
+                return
+            if route == "events":
+                home = await asyncio.to_thread(
+                    self._service.company_projection,
+                    principal,
+                    owner_object_ids=self._owners,
+                    company_name=self._company_name,
+                )
+                await self._send_event(send, home.goal_index.publication_sequence)
+                return
             if route == "index":
                 result = await asyncio.to_thread(
                     self._service.index,
@@ -432,6 +538,28 @@ class ProductGoalHttpApp:
             await self._send(send, 400, {"error": "invalid_goal_read"})
         except Exception:
             await self._send(send, 500, {"error": "goal_read_unavailable"})
+
+    @staticmethod
+    async def _send_event(
+        send: Callable[[dict[str, Any]], Awaitable[None]], publication_sequence: int
+    ) -> None:
+        body = (
+            "retry: 15000\nevent: invalidate\ndata: "
+            + json.dumps({"publication_sequence": publication_sequence})
+            + "\n\n"
+        ).encode()
+        await send(
+            {
+                "type": "http.response.start",
+                "status": 200,
+                "headers": [
+                    (b"content-type", b"text/event-stream"),
+                    (b"cache-control", b"no-cache"),
+                    (b"content-length", str(len(body)).encode()),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": body})
 
     @staticmethod
     async def _send(
@@ -471,6 +599,8 @@ class ProductGoalApiHttpApp:
                 goals=runtime.goals,
                 gaps=runtime.goal_gaps,
                 graph=runtime.goal_graphs,
+                object_states=runtime.object_states,
+                connect=runtime.connect,
                 authorizer=policy.product_goal_authorizer,
             ),
             authenticate=self._legacy.authenticate,
@@ -533,6 +663,8 @@ class ProductGoalApiHttpApp:
             or (path == "/company/home" and scope.get("method") == "GET")
             or (path == "/company/projection" and scope.get("method") == "GET")
             or (path == "/company/review-queue" and scope.get("method") == "GET")
+            or (path == "/events" and scope.get("method") == "GET")
+            or (path.startswith("/notifications/") and path.endswith("/read"))
             or (path.startswith("/goals/") and path.endswith("/focus"))
         ):
             await self._product(scope, receive, send)

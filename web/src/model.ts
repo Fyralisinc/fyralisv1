@@ -83,6 +83,20 @@ export interface CompanyProjection {
     goal_id: string;
     reason: "unassessed" | "stale" | "unavailable";
   }[];
+  material_changes: {
+    change_id: string;
+    goal_id: string;
+    summary: string;
+    occurred_at: string;
+    unread: boolean;
+  }[];
+  capabilities: {
+    object_id: string;
+    statement: string;
+    strength: string;
+    confidence: string;
+    evidence_ids: string[];
+  }[];
 }
 
 export interface WaitingItem {

@@ -6,6 +6,7 @@ import type {
   GraphRelation,
 } from "../model";
 import { useUI } from "../state/ui";
+import { api } from "../api/client";
 import {
   useCommitDecision,
   useAsk,
@@ -15,6 +16,7 @@ import {
   useFocus,
   useLogin,
   useOutcomes,
+  useProductEvents,
   useScenarios,
   useSession,
   useTransitionDelegation,
@@ -136,6 +138,7 @@ export function App() {
 }
 
 function ProductApp() {
+  useProductEvents();
   const company = useCompany();
   const waiting = useWaiting();
   const ui = useUI();
@@ -170,6 +173,8 @@ function ProductApp() {
     [visibleGoals, relations, reviewIds],
   );
   const selected = goals.find((goal) => goal.goal_id === ui.selectedGoalId);
+  const unread =
+    company.data?.material_changes.filter((item) => item.unread).length ?? 0;
   const citations =
     focus.data?.gap.answer?.segments.flatMap((segment) => segment.citations) ??
     [];
@@ -198,8 +203,8 @@ function ProductApp() {
           <button onClick={() => ui.setUtility("delegations")}>
             Delegations
           </button>
-          <button>
-            Notifications <span className="count">0</span>
+          <button onClick={() => ui.setUtility("notifications")}>
+            Notifications <span className="count">{unread}</span>
           </button>
           <span className="avatar">{initials}</span>
         </div>
@@ -383,6 +388,27 @@ function ProductApp() {
                   </div>
                 </section>
               )}
+              {company.data?.capabilities.some((item) =>
+                selected.grounded_object_ids.includes(item.object_id),
+              ) && (
+                <section>
+                  <label>Capabilities</label>
+                  <div className="history-list">
+                    {company.data.capabilities
+                      .filter((item) =>
+                        selected.grounded_object_ids.includes(item.object_id),
+                      )
+                      .map((item) => (
+                        <article key={`${item.object_id}:${item.statement}`}>
+                          <strong>{item.statement}</strong>
+                          <span>
+                            {item.strength} · {item.confidence} confidence
+                          </span>
+                        </article>
+                      ))}
+                  </div>
+                </section>
+              )}
               <div className="inspector-actions">
                 <button onClick={() => ui.setUtility("scenarios")}>
                   Choose route
@@ -526,9 +552,37 @@ function ProductApp() {
             <h2>
               {ui.utility === "scenarios"
                 ? "Route scenarios"
-                : "Delegated authority"}
+                : ui.utility === "delegations"
+                  ? "Delegated authority"
+                  : "Notifications"}
             </h2>
-            {ui.utility === "scenarios" ? (
+            {ui.utility === "notifications" ? (
+              <div className="record-list">
+                {company.data?.material_changes.map((change) => (
+                  <article key={change.change_id}>
+                    <div>
+                      <strong>{change.summary}</strong>
+                      <p>{new Date(change.occurred_at).toLocaleString()}</p>
+                      <span className="record-status">
+                        {change.unread ? "new" : "read"}
+                      </span>
+                    </div>
+                    {change.unread && (
+                      <div className="row-actions">
+                        <button
+                          onClick={async () => {
+                            await api.markNotificationRead(change.change_id);
+                            await company.refetch();
+                          }}
+                        >
+                          Mark read
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            ) : ui.utility === "scenarios" ? (
               <div className="record-list">
                 {scenarios.data?.map((scenario) => (
                   <article key={scenario.scenario_id}>

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 import {
@@ -28,6 +29,19 @@ export function useSession() {
         : api.session(),
     retry: false,
   });
+}
+export function useProductEvents() {
+  const client = useQueryClient();
+  useEffect(() => {
+    if (fixture()) return;
+    const events = new EventSource("/api/events", { withCredentials: true });
+    const invalidate = () => {
+      void client.invalidateQueries({ queryKey: ["company"] });
+      void client.invalidateQueries({ queryKey: ["waiting"] });
+    };
+    events.addEventListener("invalidate", invalidate);
+    return () => events.close();
+  }, [client]);
 }
 
 export function useLogin() {

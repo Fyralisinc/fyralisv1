@@ -274,6 +274,20 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     assert [item["route_id"] for item in company["graph"]["routes"]] == ["atlas-security-route"]
     assert company["company_name"] == "Rook Systems"
     assert {item["reason"] for item in company["attention"]} == {"unassessed"}
+    assert len(company["material_changes"]) == 2
+    assert all(item["unread"] for item in company["material_changes"])
+    notification_id = company["material_changes"][0]["change_id"]
+    assert invoke(app, path=f"/notifications/{notification_id}/read", method="POST") == (
+        200,
+        {"notification_id": notification_id, "unread": False},
+    )
+    refreshed = invoke(app, path="/company/home")[1]
+    assert (
+        next(
+            item for item in refreshed["material_changes"] if item["change_id"] == notification_id
+        )["unread"]
+        is False
+    )
     home_status, home = invoke(app, path="/company/home")
     assert home_status == 200
     assert home["company_name"] == company["company_name"]

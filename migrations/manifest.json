@@ -121,7 +121,8 @@
         "semantic_runs/053_authority_bindings.sql",
         "semantic_runs/054_decisions.sql",
         "semantic_runs/055_scenarios.sql",
-        "semantic_runs/056_delegations.sql"
+        "semantic_runs/056_delegations.sql",
+        "semantic_runs/057_product_notifications.sql"
       ]
     },
     {

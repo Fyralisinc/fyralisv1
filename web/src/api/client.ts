@@ -73,6 +73,10 @@ export const api = {
       },
     ),
   company: () => request<CompanyProjection>("/company/home"),
+  markNotificationRead: (id: string) =>
+    request(`/notifications/${encodeURIComponent(id)}/read`, {
+      method: "POST",
+    }),
   focus: (goalId: string) =>
     request<GoalFocus>(`/goals/${encodeURIComponent(goalId)}/focus`),
   waiting: async () =>

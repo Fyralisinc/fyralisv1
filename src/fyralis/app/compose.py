@@ -72,6 +72,7 @@ class RuntimeApplication:
     """One authoritative composition of the implemented PostgreSQL runtime."""
 
     config: SemanticExecutionConfig
+    connect: ConnectionFactory
     workflow_lease_duration: timedelta
     evidence: EvidenceLedger
     objects: ObjectRegistry
@@ -341,6 +342,7 @@ def compose_runtime(
         connect, authorizer=goal_declaration_authorizer, clock=clock
     )
     return RuntimeApplication(
+        connect=connect,
         goal_outcomes=GoalOutcomeService(
             connect,
             answering=answering,

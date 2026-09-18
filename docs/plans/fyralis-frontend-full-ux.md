@@ -49,7 +49,8 @@ company identity, graph, conservative presentation conditions and explicit mecha
 reasons. `ProductGoalBrowserHttpApp` composes the product API with an HttpOnly session, exact-Origin
 CSRF enforcement and server-owned bearer forwarding.
 
-Material-change semantics, durable notification read state, push invalidation and a richer
-capability projection are not fabricated in React. They require named backend contracts before the
-remaining UI can be truthful. External changes require refresh until that product event contract
-exists.
+The remaining product contracts are now implemented: Goal-version material changes, durable
+per-principal notification acknowledgements, an authenticated SSE invalidation stream, and
+authorized localized capability projections. Notifications are derived views over authoritative
+Goal versions; acknowledgement never mutates Goal history. Capability cards are emitted only from
+visible active State entries with admitted capability assessments.

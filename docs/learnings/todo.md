@@ -1624,3 +1624,9 @@ frontend does not derive these meanings or mount placeholder APIs. Resume with m
 classification first, then notification persistence and SSE fan-out; capability presentation should
 reuse localized State only after its product projection and access rules are specified. See
 [frontend plan](../plans/fyralis-frontend-full-ux.md).
+
+2026-09-18 completion: the frontend event and intelligence contracts above are implemented. Goal
+versions now produce material-change notifications with durable per-principal read receipts; the
+browser subscribes to authenticated SSE invalidation; and visible localized State capability
+assessments are projected without granting action authority. No broader semantic notification
+classifier or independent capability store was introduced.
