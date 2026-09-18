@@ -3037,3 +3037,23 @@ search and cleanup of only the losing generic chunk path after this switched sui
 retain Python/Rust/Go symbol enrichment, historical receipt compatibility and all exact snapshot,
 authority, overlay and retrieval behavior. Provider access, model calls, Think semantics, production
 packaging and activation remain outside this boundary.
+
+## 101. CX-5 post-selection cleanup audit and regression
+
+The complete producer/consumer search rejects the earlier assumption that all owned code can be
+deleted immediately after selection. Python/Rust/Go analyzers and grammar packages are active
+dependencies of CocoIndex symbol/relationship enrichment. The Python service profile also hosts the
+strict SCIP import lane; multi-language generation identities remain in Go semantic qualification;
+and the old public qualifier reproduces the exact frozen baseline used by CX-3 source verification.
+
+CX-5 therefore retires owned profiles only as generic application selection. An architecture
+regression scans every `fyralis.app` module and the GitHub company-trial composition script and
+rejects legacy selection/grammar/chunk-policy constant imports. Specialized code-index owners and
+historical qualification remain explicit. No runtime source, dependency, schema, migration or
+evidence artifact is deleted merely to satisfy a planned cleanup label.
+
+Removal resumes only after the SCIP and Go semantic candidates are either migrated to the selected
+CocoIndex generation or explicitly retired, and after source-provenance verification no longer
+requires old-profile recomputation. Direct Tree-sitter grammar packages remain while selected
+symbol enrichment imports them. This is the smallest one-active-generic-profile architecture and
+does not authorize deployed activation, provider access or model use.

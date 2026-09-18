@@ -1,3 +1,4 @@
+import ast
 import inspect
 from pathlib import Path
 
@@ -167,3 +168,28 @@ def test_github_v1_code_search_compatibility_surface_is_retired() -> None:
     mcp_source = (ROOT / "src/fyralis/providers/codex_search_mcp.py").read_text()
     assert 'name="search_code"' not in mcp_source
     assert '"github-code-context-use-v1"' not in mcp_source
+
+
+def test_active_github_application_paths_do_not_select_legacy_chunk_profiles() -> None:
+    forbidden = {
+        "CODE_FILE_SELECTION_POLICY_DIGEST_V1",
+        "MULTI_LANGUAGE_CODE_FILE_SELECTION_POLICY_DIGEST_V1",
+        "PYTHON_GRAMMAR_BUNDLE_DIGEST_V1",
+        "MULTI_LANGUAGE_GRAMMAR_BUNDLE_DIGEST_V1",
+        "PYTHON_CHUNKING_POLICY_DIGEST_V1",
+        "MULTI_LANGUAGE_CHUNKING_POLICY_DIGEST_V1",
+    }
+    paths = (
+        *sorted((ROOT / "src/fyralis/app").glob("*.py")),
+        ROOT / "scripts/run_github_company_trial.py",
+    )
+
+    for path in paths:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        imported = {
+            alias.name
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+            for alias in node.names
+        }
+        assert imported.isdisjoint(forbidden), path.relative_to(ROOT)

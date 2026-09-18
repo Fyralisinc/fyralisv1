@@ -46,6 +46,13 @@ reject `cocoindex` imports outside that exact adapter file. CocoIndex may
 never supply tenant, Repository, commit, access, generation, Evidence or model authority; those
 remain Fyralis-owned contracts and checks.
 
+CX-5 enforces one active generic application profile: app modules and the company-trial composition
+cannot import the legacy owned-profile selection/grammar/chunk-policy constants. The owned
+Python/Rust/Go analyzers and grammar packages remain intentional code-index internals because the
+selected CocoIndex profile uses them for exact symbol/relationship enrichment. Dormant SCIP, Go
+semantic and exact-baseline qualification profiles are explicit specialized owners, not active
+generic application alternatives.
+
 PR 1A through PR 1C add no core dependency edge. The `app` package owns the installed
 inspection/migration/role CLI, the closed role catalog, strict environment settings, and the
 fail-closed role-process boundary. PR 1C keeps migration-ledger verification and the proposed

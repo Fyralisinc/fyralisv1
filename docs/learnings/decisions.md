@@ -9728,7 +9728,7 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260918-336 — Use CocoIndex Core for generic splitting, not Fyralis authority
 
-- Status: accepted by the project/change owner; CX-0 through CX-4 implemented. Representative local
+- Status: accepted by the project/change owner; CX-0 through CX-5 implemented. Representative local
   qualification passed and the disabled company-trial composition now selects the exact profile.
   Deployed/production activation remains unauthorized.
 - Context: Fyralis must support companies with heterogeneous and presently unknown language
@@ -9753,6 +9753,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   candidate's node-ID domains so the shared cache rebinder reproduces the exact same graph. A
   CX-4 changes only the explicit company-trial composition, carries diagnostic capability into its
   receipts and passes the application/overlay regression gates. A separate cleanup boundary must
-  delete the losing generic chunk path and unused direct grammar dependencies while retaining
-  measured Python/Rust/Go symbol enrichment. No model call, database migration, provider access or
-  production activation is authorized by this decision.
+  remove a losing generic application selector. CX-5's consumer audit proves the analyzers and
+  direct grammar packages remain active dependencies of measured symbol enrichment, while the old
+  service profiles still host dormant SCIP/Go semantic and exact-baseline qualification lanes.
+  Those items remain until migrated or explicitly retired; an architecture regression prevents
+  active application re-selection. No model call, database migration, provider access or production
+  activation is authorized by this decision.

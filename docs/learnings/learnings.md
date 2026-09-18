@@ -6294,3 +6294,15 @@ Future guardrail: when switching an extraction profile, carry its name and diagn
 through every operator-visible aggregate receipt and verify that it agrees with the exact generation
 identity. Preserve historical decoding with explicit defaults, but never let a compatibility field
 silently overstate a weaker dependency capability.
+
+## LRN-20260918-CODE-INDEX-60 — Delete a losing path only after separating shared enrichment
+
+An old generic generation profile can lose application selection while its parser remains an active
+enrichment provider. In this migration, Python/Rust/Go Tree-sitter analyzers no longer own generic
+chunks, but they still produce exact symbols and relationships inside the selected CocoIndex graph.
+The same contracts also support dormant semantic qualification lanes.
+
+Future guardrail: search by behavior and dependency, not by old profile name. Distinguish active
+selection, shared enrichment, specialized capability and historical evidence. Retire the selector
+immediately, prevent regression with an architecture test, and delete implementation/dependencies
+only after every remaining owner is migrated or explicitly retired.

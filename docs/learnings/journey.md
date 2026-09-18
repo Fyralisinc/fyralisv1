@@ -6,14 +6,16 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-18
-- The CocoIndex migration is at CX-4. The exact-pinned networkless adapter has an opt-in
+- The CocoIndex migration is at CX-5. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
   retained Alpen tree now prove staging, promotion, replay, graph integrity, 885/926-file coverage
   and 6/6 frozen lexical probes. CX-3 also corrected cache-rebound node-ID determinism. The explicit
   disabled GitHub company-trial composition now selects the new profile for default and PR-overlay
   graphs and reports diagnostic capability honestly. No deployed composition, provider, model or
-  production activation changed; the owned generic path remains only pending CX-5 cleanup.
+  production activation changed. A complete cleanup audit confirms the analyzers/grammars remain
+  active symbol-enrichment dependencies and the old service profiles have explicit dormant semantic
+  qualification owners; a regression prevents any active application from reselecting them.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17455,3 +17457,34 @@ Lifecycle accounting:
 - Schema/migration/deployed configuration: unchanged; receipt JSON is additive and defaulted.
 - Deferred: losing-path/dependency cleanup, wider language scale, provider/customer access, model
   use and production packaging/activation.
+
+## 2026-09-18 — CX-5 cleanup audit preserved required enrichment
+
+The required producer/consumer search found no active application or composition selector for the
+owned profiles after CX-4. It also showed that source deletion would be incorrect: the selected
+CocoIndex analyzer directly invokes the owned Python/Rust/Go analyzers, and their grammar packages
+produce the exact symbols and relationships retained in the representative graph. The Python
+service profile hosts strict SCIP import; multi-language identities remain in Go semantic
+qualification; and the old public qualifier reproduces the CX-3 frozen provenance baseline.
+
+Tests first added an architecture regression over every app module and the company-trial script.
+It rejects all legacy profile-selection, grammar-bundle and chunk-policy constant imports from
+active application paths while allowing explicit code-index/qualification owners. Deletion is
+deferred to exact migration-or-retirement gates instead of breaking qualified capabilities.
+
+The resulting 264-test scoped suite passes against disposable migrated PostgreSQL. Targeted Ruff,
+strict runtime-source typing, architecture, public-contract, release-input and diff checks remain
+green under the same explicitly recorded repository-wide formatting and legacy test-typing limits.
+
+Lifecycle accounting:
+
+- Added: one active-application profile-selection regression and one consumer-audit report.
+- Modified: plan, decision, TODO, architecture, learning and current-position records only.
+- Superseded: “delete all owned analyzer/dependency code after CX-4” as an unsafe cleanup assumption.
+- Retired: owned profiles as generic application selection; CX-4 already removed that producer.
+- Deleted: nothing, because every proposed source/dependency target has an evidenced current owner.
+- Preserved: selected CocoIndex chunks, Python/Rust/Go enrichment, dormant SCIP/Go qualification,
+  exact public baseline evidence and all generation/access/overlay behavior.
+- Schema/migration/configuration/runtime: unchanged.
+- Deferred: specialized-profile removal until each owner is migrated or explicitly retired;
+  provider/model/production gates remain unchanged.
