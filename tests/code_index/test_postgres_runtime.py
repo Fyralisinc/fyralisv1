@@ -257,6 +257,28 @@ def test_cocoindex_profile_builds_broad_chunks_and_preserves_python_symbols(
     assert service.search_exact_symbol("checkpoint", authority=_authority(), limit=5)
 
 
+def test_cocoindex_profile_does_not_treat_optional_enrichment_failure_as_chunk_failure(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    root.mkdir()
+    (root / "incomplete.py").write_text("def incomplete(:\n    pass\n", encoding="utf-8")
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+
+    receipt = service.build(root, identity=_identity(cocoindex=True), authority=_authority())
+
+    assert receipt.selected_files == 1
+    assert receipt.parsed_files == 1
+    assert receipt.failed_files == 0
+    assert receipt.tree_sitter_complete is True
+    assert receipt.syntax_diagnostics_available is False
+    assert receipt.chunk_count >= 1
+    assert receipt.symbol_count == 0
+    assert service.search_lexical("incomplete", authority=_authority(), limit=5)
+
+
 def test_build_promote_search_rebuild_and_incremental_blob_reuse(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,

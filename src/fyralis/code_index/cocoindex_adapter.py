@@ -401,12 +401,10 @@ class CocoIndexStructuralAnalyzerV1:
         )
         edges = list(self._chunk_edges(generation_id, path, chunks))
         symbols: tuple[CodeSymbolV1, ...] = ()
-        parse_errors: tuple[str, ...] = ()
         language = blob_analysis.detected_language
         if language in self._symbol_analyzers:
             enrichment = self._symbol_analyzers[language].analyze(generation_id, path, source)
             symbols = enrichment.symbols
-            parse_errors = enrichment.parse_error_digests
             edges.extend(
                 self._remap_enrichment_edges(
                     generation_id=generation_id,
@@ -418,7 +416,11 @@ class CocoIndexStructuralAnalyzerV1:
             chunks=chunks,
             symbols=symbols,
             edges=tuple(sorted(edges, key=lambda item: item.edge_id)),
-            parse_error_digests=parse_errors,
+            # CocoIndex owns generic chunk extraction in this profile. The owned
+            # language analyzers add symbols and relationships opportunistically;
+            # their diagnostics must not turn successfully extracted chunks into
+            # a failed file claim.
+            parse_error_digests=(),
         )
 
     @staticmethod

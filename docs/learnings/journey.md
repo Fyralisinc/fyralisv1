@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-18
-- The CocoIndex migration is at CX-5. The exact-pinned networkless adapter has an opt-in
+- The CocoIndex migration is at CX-6. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
   retained Alpen tree now prove staging, promotion, replay, graph integrity, 885/926-file coverage
@@ -15,7 +15,13 @@ dated journey entries are append-only and preserve what happened, including mist
   graphs and reports diagnostic capability honestly. No deployed composition, provider, model or
   production activation changed. A complete cleanup audit confirms the analyzers/grammars remain
   active symbol-enrichment dependencies and the old service profiles have explicit dormant semantic
-  qualification owners; a regression prevents any active application from reselecting them.
+  qualification owners; a regression prevents any active application from reselecting them. A
+  retained-private-snapshot rehearsal now proves the selected profile over 2,622 files: all 2,324
+  selected files produced searchable generic chunks, with 33,667 chunks, 7,632 symbols and 121,223
+  edges. It also corrected optional symbol-enrichment failures so they cannot falsely mark successful
+  generic extraction failed. The six-Evidence downstream preflight and one scripted Think batch
+  complete with zero external model calls. This remains local evidence, not current provider,
+  live-model, deployment or production qualification.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17488,3 +17494,49 @@ Lifecycle accounting:
 - Schema/migration/configuration/runtime: unchanged.
 - Deferred: specialized-profile removal until each owner is migrated or explicitly retired;
   provider/model/production gates remain unchanged.
+
+## 2026-09-18 — CX-6 retained-private-snapshot rehearsal complete
+
+The provider-free rehearsal reused the previously authorized sealed qualification and clean exact
+checkout for private `Fyralisinc/fyralisv1` at
+`a20340c4d6bced681b869a20950f3a5fc494cd6f`. It made no provider request and no external model call.
+The first attempt failed before graph publication when the local root filesystem filled during a
+PostgreSQL write. Only disposable Docker build cache and unreferenced image layers were pruned; no
+source, credential, receipt, database volume or running service was targeted. The failed receipt and
+attempt directory remain evidence.
+
+A fresh database then composed the six retained Evidence items and exposed one falsely failed file:
+CocoIndex had produced searchable generic chunks, but optional Python symbol enrichment rejected
+syntax accepted by CPython. Tests first fixed the boundary so generic extraction owns parsed/failed
+coverage and optional enrichment cannot downgrade it. The analysis-cache policy changed to prevent
+reuse of the old gating interpretation. A diagnostic `py_compile` created one untracked bytecode
+file in the retained checkout; that generated file was deleted and the affected run rejected. The
+final proof used another fresh database and a clean exact checkout.
+
+The final content-free receipt reports 2,622 files, 2,324 selected and parsed files, 298 exclusions,
+zero failures, 33,667 chunks, 7,632 symbols and 121,223 edges under `cocoindex_core_v1`, with syntax
+diagnostics explicitly unavailable. Access-checked lexical retrieval returned five bounded `retry`
+locations, and exact-symbol retrieval resolved `EvidenceCandidate`. Think preflight froze one batch
+containing all six Evidence items; the scripted no-change provider completed it in one physical call
+with zero external calls and no State effect. No live-model quality claim follows.
+
+The 290-test scoped code-index, GitHub application, Think-handoff and architecture suite passes
+against disposable PostgreSQL. Targeted Ruff format/lint, strict mypy over all 224 runtime source
+files, architecture, public-contract, release-input and diff checks pass. The previously recorded
+repository-wide pytest and formatting baselines were not rerun or relabeled green.
+
+Lifecycle accounting:
+
+- Added: two regression tests, one CX-6 report and retained content-free local receipts.
+- Modified: CocoIndex enrichment-to-extraction semantics, its cache-policy identity, the governing
+  plan and lifecycle records.
+- Superseded: optional language-enrichment parse errors as a generic extraction-failure signal and
+  any cached analysis produced under that interpretation.
+- Retired or deleted: no source/runtime path, schema, migration, historical receipt or dependency.
+  The two superseded disposable rehearsal databases were deleted after their receipts were retained.
+- Preserved: generic chunks, successful symbol enrichment, exact snapshot/generation authority,
+  access filtering, PR overlays, Evidence semantics, Think behavior and every production gate.
+- Configuration/deployment: unchanged; the selected company-trial path remains explicit and
+  production/deployed activation remains disabled.
+- Deferred: current live-provider qualification, wider representative customer scale, symbol-
+  enrichment coverage measurement, live-model quality, production SLO/recovery and deployment.

@@ -99,7 +99,7 @@ _MULTI_LANGUAGE_ANALYZER_POLICY_DIGEST_V1 = hashlib.sha256(
 ).hexdigest()
 _COCOINDEX_ANALYZER_POLICY_DIGEST_V1 = hashlib.sha256(
     (
-        "fyralis-cocoindex-generation-analyzer-v1:"
+        "fyralis-cocoindex-generation-analyzer-v2:optional-enrichment-non-gating:"
         + COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1
         + ":"
         + COCOINDEX_CHUNKING_POLICY_DIGEST_V1

@@ -9728,7 +9728,7 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260918-336 — Use CocoIndex Core for generic splitting, not Fyralis authority
 
-- Status: accepted by the project/change owner; CX-0 through CX-5 implemented. Representative local
+- Status: accepted by the project/change owner; CX-0 through CX-6 implemented. Representative local
   qualification passed and the disabled company-trial composition now selects the exact profile.
   Deployed/production activation remains unauthorized.
 - Context: Fyralis must support companies with heterogeneous and presently unknown language
@@ -9759,3 +9759,6 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Those items remain until migrated or explicitly retired; an architecture regression prevents
   active application re-selection. No model call, database migration, provider access or production
   activation is authorized by this decision.
+  CX-6 further specifies that those language-specific analyzers are non-gating enrichment inside
+  the CocoIndex profile: successful generic chunks remain parsed and searchable when enrichment
+  cannot produce symbols. The cache-policy version prevents reuse of the superseded gating result.

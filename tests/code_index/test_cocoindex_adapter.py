@@ -178,6 +178,17 @@ def test_generation_adapter_supports_new_syntax_language_without_claiming_symbol
     assert any("canRetry" in chunk.text for chunk in analysis.chunks)
 
 
+def test_generation_adapter_keeps_generic_chunks_when_optional_symbol_enrichment_fails() -> None:
+    source = b"def incomplete(:\n    pass\n"
+
+    analysis = CocoIndexStructuralAnalyzerV1().analyze(GENERATION_ID, "src/incomplete.py", source)
+
+    assert analysis.chunks
+    assert analysis.symbols == ()
+    assert analysis.parse_error_digests == ()
+    assert any("def incomplete" in chunk.text for chunk in analysis.chunks)
+
+
 def test_cocoindex_inventory_selects_only_exact_syntax_capability(tmp_path: Path) -> None:
     root = tmp_path
     (root / "retry.ts").write_text("export const retryLimit = 8;\n", encoding="utf-8")

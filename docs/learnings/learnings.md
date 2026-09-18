@@ -6306,3 +6306,17 @@ Future guardrail: search by behavior and dependency, not by old profile name. Di
 selection, shared enrichment, specialized capability and historical evidence. Retire the selector
 immediately, prevent regression with an architecture test, and delete implementation/dependencies
 only after every remaining owner is migrated or explicitly retired.
+
+## LRN-20260918-CODE-INDEX-61 — Optional enrichment cannot redefine generic extraction failure
+
+The selected CocoIndex profile successfully produced generic chunks for a CPython-valid private
+Repository file, while the separately retained Python Tree-sitter analyzer rejected syntax within
+that file and produced no symbols. Propagating the enrichment diagnostics into the generic result
+made the operator receipt report one failed file even though its code was searchable. That mixed
+two capability boundaries and understated usable coverage.
+
+Future guardrail: let the selected generic extractor own extraction success. Treat language-
+specific symbols and relationships as labeled optional enrichment unless a separate contract makes
+them mandatory. Version the analysis-cache policy whenever this interpretation changes, and prove
+the corrected semantics on both a synthetic disagreement and a real exact snapshot. Continue to
+report diagnostic availability separately; zero extraction failures is not a syntax-clean claim.

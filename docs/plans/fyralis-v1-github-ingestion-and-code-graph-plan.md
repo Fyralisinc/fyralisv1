@@ -3057,3 +3057,28 @@ CocoIndex generation or explicitly retired, and after source-provenance verifica
 requires old-profile recomputation. Direct Tree-sitter grammar packages remain while selected
 symbol enrichment imports them. This is the smallest one-active-generic-profile architecture and
 does not authorize deployed activation, provider access or model use.
+
+## 102. CX-6 retained-private-snapshot rehearsal and enrichment correction
+
+CX-6 rehearses the selected profile against the previously authorized, retained exact checkout of
+the private `Fyralisinc/fyralisv1` Repository. It performs no new provider read and no external
+model call. A fresh migrated disposable PostgreSQL database must compose the six retained GitHub
+Evidence items, build the exact default-commit graph, freeze the resulting Think batch and complete
+one scripted no-change batch. The checkout must be clean at the authorized commit, receipts must
+remain content-free and all production/deployed paths remain disabled.
+
+The first completed build exposed a contract defect: generic CocoIndex chunks were published for a
+CPython-valid file, but the optional owned Python symbol analyzer reported parse errors and caused
+the aggregate receipt to label that searchable file failed. Under this profile, `parsed_files`
+means that generic chunks were successfully extracted and published; the receipt separately states
+that syntax diagnostics are unavailable. Python/Rust/Go symbol and relationship enrichment is
+therefore non-gating. An enrichment parse failure may omit that file's exact symbols and enriched
+relationships, but it must not discard or mislabel the generic chunks. The blob-analysis cache
+policy changes so stale gating results cannot be reused.
+
+Tests must prove the behavior at the adapter and real PostgreSQL service boundaries. The exact
+private rehearsal must then report zero failed selected files, exercise access-checked lexical and
+exact-symbol retrieval, and complete the scripted downstream handoff with zero external calls.
+This gate proves local composition and retrieval on one retained private snapshot. It does not
+qualify current provider acquisition, production scale/SLOs, optional enrichment completeness,
+live-model quality, deployment or production activation.
