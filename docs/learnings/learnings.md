@@ -6157,3 +6157,14 @@ question or internal Evidence identity.
 Future guardrail: record source-free selection provenance per need alongside exact excerpt
 provenance, validate need-to-excerpt accounting before success, and version the writer when the
 durable receipt gains required audit meaning. Do not infer PR selection from a commit SHA alone.
+
+## LRN-20260918-CODE-INDEX-49 — GitHub issue and pull IDs are not a shared identity namespace
+
+GitHub's Issues and Pull Requests endpoints returned different numeric IDs for the same live PR.
+Provider-free fixtures had used the same synthetic ID in both shapes, hiding a resolver that could
+never bind real authored/lifecycle Evidence to exact pull custody.
+
+Future guardrail: test cross-endpoint joins with deliberately different row IDs. Use the provider's
+stable Repository ID plus PR number under trusted tenant/source authority as the shared identity,
+and retain endpoint-specific IDs only as provenance. Continue validating canonical signal type,
+source-primary commitment, readiness and current lifecycle after the join.

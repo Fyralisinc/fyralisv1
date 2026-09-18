@@ -135,10 +135,11 @@ def _default_composition(work, code) -> GitHubRepositoryCompositionReceiptV1:  #
     )
 
 
-def _open_outputs(root: Path):  # type: ignore[no-untyped-def]
+def _open_outputs(root: Path, *, provider_issue_id: int = 94001):  # type: ignore[no-untyped-def]
     work = page("work_items.json", GitHubCollectionV1.WORK_ITEMS)
     items = [dict(item) for item in work.items]
     pull = next(item for item in items if isinstance(item.get("pull_request"), dict))
+    pull["id"] = provider_issue_id
     pull["state"] = "open"
     raw = json.dumps(items, ensure_ascii=False, sort_keys=True).encode()
     work = GitHubRawPageV1(
@@ -165,7 +166,7 @@ def test_provider_free_composition_builds_only_changed_head_files_and_registers_
 ) -> None:
     base_root, head_root = _repositories(tmp_path)
     work = GitHubTrialImporterV1(connection_factory, clock=FrozenClock(instant)).run(
-        _open_outputs(tmp_path / "work-capture"),
+        _open_outputs(tmp_path / "work-capture", provider_issue_id=95001),
         authority=trusted(),
         active_descriptor=descriptor(),
         receipt_path=tmp_path / "work.json",

@@ -161,7 +161,9 @@ class PostgresGitHubPullEvidenceResolverV1:
         provider_pull_request_id: int,
     ) -> tuple[EvidenceId, ...]:
         installation = authority.installation
-        source_item_key = f"pull-request/{provider_pull_request_id}"
+        if provider_pull_request_id < 1:
+            raise GitHubPullOverlayCompositionError("GitHub pull provider identity is invalid")
+        source_locator = f"github:repository:{repository_id}:pull:{pull_number}"
         with self._connect() as connection, connection.transaction():
             connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
             rows = connection.execute(
@@ -173,7 +175,7 @@ class PostgresGitHubPullEvidenceResolverV1:
                   ON item.tenant_id=source_item.tenant_id
                  AND item.evidence_id=source_item.current_head_evidence_id
                 WHERE source_item.tenant_id=%s AND source_item.source_instance_id=%s
-                  AND source_item.source_item_key=ANY(%s::text[])
+                  AND item.source_locator=%s
                   AND EXISTS (
                     SELECT 1 FROM evidence.route_outbox AS route
                     JOIN evidence.route_readiness AS readiness
@@ -187,16 +189,37 @@ class PostgresGitHubPullEvidenceResolverV1:
                 (
                     str(installation.tenant_id),
                     str(installation.source_instance_id),
-                    [source_item_key, f"{source_item_key}/provider-lifecycle"],
+                    source_locator,
                 ),
             ).fetchall()
-        by_key = {str(row[0]): row for row in rows}
-        if set(by_key) != {source_item_key, f"{source_item_key}/provider-lifecycle"}:
+        by_signal_type: dict[str, tuple[Any, ...]] = {}
+        for row in rows:
+            try:
+                attributes = {str(item[0]): str(item[1]) for item in row[3]}
+            except (TypeError, ValueError, IndexError) as error:
+                raise GitHubPullOverlayCompositionError(
+                    "GitHub pull Evidence attributes are invalid"
+                ) from error
+            signal_type = attributes.get("native_signal_type")
+            if signal_type not in {
+                "github.pull_request.authored_content",
+                "github.pull_request.provider_lifecycle",
+            }:
+                continue
+            if signal_type in by_signal_type:
+                raise GitHubPullOverlayCompositionError(
+                    "GitHub pull has ambiguous current Evidence"
+                )
+            by_signal_type[signal_type] = row
+        if set(by_signal_type) != {
+            "github.pull_request.authored_content",
+            "github.pull_request.provider_lifecycle",
+        }:
             raise GitHubPullOverlayCompositionError(
                 "GitHub pull lacks current READY_FOR_THINK authored or lifecycle Evidence"
             )
-        row = by_key[source_item_key]
-        lifecycle_row = by_key[f"{source_item_key}/provider-lifecycle"]
+        row = by_signal_type["github.pull_request.authored_content"]
+        lifecycle_row = by_signal_type["github.pull_request.provider_lifecycle"]
         try:
             attributes = {str(item[0]): str(item[1]) for item in row[3]}
             lifecycle = {str(item[0]): str(item[1]) for item in lifecycle_row[3]}

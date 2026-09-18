@@ -17053,3 +17053,37 @@ Lifecycle accounting:
 - Deferred: exact base/head checkout preparation, refreshed canonical composition at the exact PR
   base, GH-K21 overlay composition, paired model execution, semantic adjudication, production
   custody/transport and activation.
+
+## 2026-09-18 — Completed GH-K23 exact live PR-overlay composition
+
+The owner approved correcting the locally trusted GitHub organization ID to the provider-reported
+`282171586` and advancing installation authority to generation 2. Fresh bounded captures sealed the
+current default commit and disposable PR #3 without mixing generation-1 evidence. A fresh
+disposable PostgreSQL database imported six ready Evidence items. Its default graph parsed 615 of
+616 selected files; the retained `src/fyralis/providers/codex_cli.py` parse failure keeps default
+Tree-sitter completeness false. Exact clean base/head checkouts then produced and registered a
+two-path PR overlay: two parsed files, zero failures, seven symbols, 32 edges and nine chunks.
+
+The first composition attempt failed safely because the resolver assumed that GitHub's issue ID and
+pull-request ID were one namespace. The live authored/lifecycle Evidence used issue ID `5497948000`
+while exact pull custody used pull ID `4567362694`. A PostgreSQL regression reproduced that shape
+before the resolver was changed to select under tenant/source authority by exact Repository/PR
+locator and validate the two expected native signal types and source-primary commitment. The
+successful replay made no model call or Think run.
+
+Lifecycle accounting:
+
+- Added: one cross-endpoint-ID regression, generation-2 live/canonical/graph artifacts and a
+  closeout report.
+- Modified: canonical PR Evidence resolution now uses the trusted source locator and typed
+  attributes rather than deriving an Issues-API key from a Pulls-API ID.
+- Superseded: the generation-1 local account authority and provider-ID equality assumption.
+- Retired or deleted: no historical artifact; the incorrect source-item-key derivation is removed
+  from the active resolver.
+- Preserved: pull-endpoint provider ID provenance, tenant/source/repository authority, readiness,
+  open-lifecycle checks, exact checkouts, default graph, source text custody and all model/production
+  gates.
+- Schema/migration/dependency/configuration: no repository schema, migration or dependency change;
+  generation 2 is isolated local trial authority and the disposable database remains local.
+- Deferred: preflight freezing, paired control/candidate model execution, semantic adjudication,
+  the unrelated default `codex_cli.py` parse failure, production custody/transport and activation.

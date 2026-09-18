@@ -9636,3 +9636,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Failed or interrupted composition emits no success receipt; an unregistered ready generation is
   retained but unreadable. Live capture, checkout creation, model egress, quality adjudication and
   production activation remain separate gates.
+
+## DEC-20260918-332 — Join cross-endpoint PR evidence by trusted locator, not provider row ID
+
+- Status: accepted and implemented in GH-K23 from live provider evidence.
+- Context: GitHub represents one pull request through both Issues and Pull Requests APIs. The live
+  authored/lifecycle records carried the issue row ID, while exact base/head custody carried a
+  different pull row ID. Treating those provider IDs as equal made valid canonical Evidence
+  unreachable.
+- Decision: resolve current ready PR Evidence under exact tenant and source authority using the
+  canonical `github:repository:<id>:pull:<number>` locator. Require exactly one authored native
+  signal and one provider-lifecycle native signal, then validate pull number, open state and every
+  source-primary Repository commitment. Preserve the pull-endpoint ID in custody and receipts, but
+  do not derive an Issues-API source-item key from it.
+- Reason: Repository ID plus PR number is the provider's stable cross-endpoint identity already
+  embedded in the trusted canonical locator; endpoint-specific database row IDs are provenance,
+  not a shared join key.
+- Consequences: live canonical Evidence can authorize the exact overlay without weakening tenant,
+  source, readiness, lifecycle or Repository checks. Missing or duplicate typed Evidence still
+  fails closed. No schema, migration, normalizer or wire-contract change is required.

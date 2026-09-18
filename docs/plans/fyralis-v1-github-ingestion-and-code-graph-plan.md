@@ -2700,3 +2700,32 @@ database, compose/register an overlay, contact a model, run Think, write to GitH
 production compatibility. Exact checkouts and current-base canonical composition remain separate
 inputs to GH-K21; the paired comparison still requires explicit model-egress and call-ceiling
 approval.
+
+## 88. GH-K23 exact live PR-overlay composition
+
+A disposable PR based directly on the current default commit now proves the full pre-model overlay
+path. Generation-2 authority corrects the installation's trusted organization ID from an earlier
+misconfiguration using GitHub's selected-Repository owner metadata; all generation-1 artifacts are
+retained but cannot mix with the new capture. The refreshed default qualification normalized the
+open PR's authored and provider-lifecycle records, imported both as ready canonical Evidence and
+built the exact default-commit graph before overlay composition.
+
+Live composition exposed that GitHub's Issues and Pull Requests APIs assign different provider IDs
+to the same pull request. Canonical authored/lifecycle Evidence originates from the Issues API,
+whereas exact base/head custody originates from the Pull Requests API. The resolver therefore no
+longer invents an Evidence source-item key from the pull-endpoint ID. It selects current ready
+Evidence under exact tenant and source authority by the trusted Repository-and-PR source locator,
+then still requires exactly one authored record and one current open lifecycle record with the
+expected number and source-primary Repository commitment. Duplicate or missing typed records fail
+closed. The pull-endpoint ID remains preserved in custody and the overlay receipt as provider
+provenance.
+
+PR #3 composed from default commit `a20340c4d6bced681b869a20950f3a5fc494cd6f` to head
+`d434db476b335140dd72b40d32423acdb2cb3067`. Both changed Python paths were parsed into a ready
+registered head generation with zero failed files, seven symbols, 32 structural edges and nine
+chunks. The receipt records zero model calls and zero Think runs. This completes exact live capture,
+canonical-Evidence binding, changed-file graph construction and overlay registration; it does not
+authorize the paired model comparison, semantic quality judgment, production transport or
+activation. The default graph parsed 615 of 616 selected files; the existing
+`src/fyralis/providers/codex_cli.py` parse failure remains an explicit completeness limitation and
+prevents a whole-default-graph completeness claim, but it does not intersect either PR #3 path.

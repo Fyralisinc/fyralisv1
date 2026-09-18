@@ -230,6 +230,9 @@ canonical database; it has no Evidence-ID, lifecycle, changed-path, Repository, 
 override. It builds only provider-listed nonremoved head files as a ready graph and registers the
 effective base-minus-changed plus head-changed view.
 Its success receipt contains no source or code and reports zero model calls and Think runs.
+GitHub's Issues and Pull Requests API row IDs may differ for one PR; composition joins them only by
+the exact trusted Repository/PR locator and then revalidates native signal type, pull number,
+source-primary Repository commitment, readiness and open lifecycle.
 
 With separately authorized exact Repository/PR read access, acquire and seal one open PR using the
 same authority identifiers as the default qualification:
