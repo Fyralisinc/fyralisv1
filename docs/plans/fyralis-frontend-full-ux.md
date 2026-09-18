@@ -40,3 +40,16 @@ in `docs/learnings/todo.md` rather than mounting empty routes or feature flags.
 Each slice requires strict TypeScript, formatting, focused unit/component checks, a production build,
 backend contract checks and one provider-free browser flow using real product-host responses. Model
 quality, deployed operation and browser mechanics remain separate proof claims.
+
+## Implemented position — 2026-09-18
+
+The React shell, Goal Map, Focus, Waiting-on-You, Decision, Scenario, Delegation, grounded Ask,
+Evidence citation, Goal history and Outcome Contract reads are implemented. `/company/home` supplies
+company identity, graph, conservative presentation conditions and explicit mechanical attention
+reasons. `ProductGoalBrowserHttpApp` composes the product API with an HttpOnly session, exact-Origin
+CSRF enforcement and server-owned bearer forwarding.
+
+Material-change semantics, durable notification read state, push invalidation and a richer
+capability projection are not fabricated in React. They require named backend contracts before the
+remaining UI can be truthful. External changes require refresh until that product event contract
+exists.

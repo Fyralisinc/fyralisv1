@@ -53,6 +53,7 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     project = register_object(seed.objects, tenant, "Atlas", "project", kind=ObjectKind.PROJECT)
     policy = GoalHostPolicy(
         principal=viewer,
+        company_name="Rook Systems",
         actor_object_id=actor.object_id,
         declaration_owner_object_ids=frozenset({owner.object_id}),
         graph_owner_object_ids=frozenset({owner.object_id}),
@@ -271,6 +272,13 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
         "atlas-needs-security"
     ]
     assert [item["route_id"] for item in company["graph"]["routes"]] == ["atlas-security-route"]
+    assert company["company_name"] == "Rook Systems"
+    assert {item["reason"] for item in company["attention"]} == {"unassessed"}
+    home_status, home = invoke(app, path="/company/home")
+    assert home_status == 200
+    assert home["company_name"] == company["company_name"]
+    assert home["attention"] == company["attention"]
+    assert home["graph"] == company["graph"]
 
     status, focus = invoke(app, path=f"/goals/{goal_id}/focus")
     assert status == 200

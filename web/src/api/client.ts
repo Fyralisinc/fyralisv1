@@ -3,9 +3,12 @@ import type {
   DecisionVersion,
   DelegationVersion,
   GoalFocus,
+  OutcomeContract,
   ScenarioVersion,
   WaitingItem,
 } from "../model";
+
+let csrfToken: string | undefined;
 
 export class ApiError extends Error {
   constructor(
@@ -17,9 +20,16 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const method = (init?.method ?? "GET").toUpperCase();
   const response = await fetch(`/api${path}`, {
     credentials: "same-origin",
-    headers: { Accept: "application/json", ...init?.headers },
+    headers: {
+      Accept: "application/json",
+      ...(method !== "GET" && method !== "HEAD" && csrfToken
+        ? { "X-Fyralis-CSRF": csrfToken }
+        : {}),
+      ...init?.headers,
+    },
     ...init,
   });
   const body = await response
@@ -31,7 +41,38 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  company: () => request<CompanyProjection>("/company/projection"),
+  session: async () => {
+    const session = await request<{ authenticated: true; csrf_token: string }>(
+      "/session",
+    );
+    csrfToken = session.csrf_token;
+    return session;
+  },
+  login: async (operatorSecret: string) => {
+    const session = await request<{ authenticated: true; csrf_token: string }>(
+      "/session",
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${operatorSecret}` },
+      },
+    );
+    csrfToken = session.csrf_token;
+    return session;
+  },
+  logout: async () => {
+    await request<{ authenticated: false }>("/session", { method: "DELETE" });
+    csrfToken = undefined;
+  },
+  ask: (question: string, goalId?: string) =>
+    request<{ answer: string; goal_id: string | null; replayed: boolean }>(
+      "/ask",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, goal_id: goalId }),
+      },
+    ),
+  company: () => request<CompanyProjection>("/company/home"),
   focus: (goalId: string) =>
     request<GoalFocus>(`/goals/${encodeURIComponent(goalId)}/focus`),
   waiting: async () =>
@@ -84,4 +125,10 @@ export const api = {
         }),
       },
     ),
+  outcomes: async (goalId: string) =>
+    (
+      await request<{ items: OutcomeContract[] }>(
+        `/goals/${encodeURIComponent(goalId)}/expectations`,
+      )
+    ).items,
 };

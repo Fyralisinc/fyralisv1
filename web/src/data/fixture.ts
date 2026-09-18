@@ -87,6 +87,7 @@ const fixtureGraph = {
   routes: [],
 };
 export const fixtureCompany: CompanyProjection = {
+  company_name: "Rook Systems",
   goal_index: { goals: fixtureGoals, next_cursor: null },
   review_queue: {
     items: ["atlas", "soc2", "acme"].map((id) => ({
@@ -99,11 +100,35 @@ export const fixtureCompany: CompanyProjection = {
             : "Current Gap needs review.",
         freshness: "current",
         refresh_state: "idle",
+        assessed_at: "2026-09-18T08:00:00Z",
+        answer:
+          id === "atlas"
+            ? {
+                segments: [
+                  {
+                    text: "Legal approval and rollback verification remain.",
+                    factual: true,
+                    citations: [
+                      {
+                        evidence_id: "atlas-legal-review",
+                        source_locator: "slack://rook/atlas-launch/42",
+                        document_title: "Atlas launch review",
+                      },
+                    ],
+                  },
+                ],
+              }
+            : null,
       },
     })),
     next_cursor: null,
   },
   graph: fixtureGraph,
+  attention: [
+    { goal_id: "atlas", reason: "stale" },
+    { goal_id: "soc2", reason: "unassessed" },
+    { goal_id: "acme", reason: "stale" },
+  ],
 };
 export const fixtureWaiting: WaitingItem[] = [
   {
@@ -171,6 +196,8 @@ export const fixtureFocus = (id: string): GoalFocus => ({
     text: "No current assessed Gap.",
     freshness: "unassessed",
     refresh_state: "idle",
+    assessed_at: null,
+    answer: null,
   },
   history: [],
   graph: fixtureGraph,

@@ -14,10 +14,49 @@ import type {
   ScenarioVersion,
 } from "../model";
 
-const fixture = () =>
+export const fixture = () =>
   import.meta.env.DEV &&
   new URLSearchParams(window.location.search).has("fixture");
 const resolved = <T>(value: T) => Promise.resolve(value);
+
+export function useSession() {
+  return useQuery({
+    queryKey: ["session"],
+    queryFn: () =>
+      fixture()
+        ? resolved({ authenticated: true as const, csrf_token: "fixture" })
+        : api.session(),
+    retry: false,
+  });
+}
+
+export function useLogin() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (secret: string) => api.login(secret),
+    onSuccess: (session) => client.setQueryData(["session"], session),
+  });
+}
+
+export function useAsk() {
+  return useMutation({
+    mutationFn: ({
+      question,
+      goalId,
+    }: {
+      question: string;
+      goalId?: string;
+    }) =>
+      fixture()
+        ? resolved({
+            answer:
+              "Legal approval and rollback verification are the current recorded Gap for Atlas.",
+            goal_id: goalId ?? null,
+            replayed: false,
+          })
+        : api.ask(question, goalId),
+  });
+}
 
 export function useCompany() {
   return useQuery({
@@ -36,6 +75,13 @@ export function useFocus(goalId?: string) {
     queryKey: ["focus", goalId],
     queryFn: () =>
       fixture() ? resolved(fixtureFocus(goalId!)) : api.focus(goalId!),
+    enabled: Boolean(goalId),
+  });
+}
+export function useOutcomes(goalId?: string) {
+  return useQuery({
+    queryKey: ["outcomes", goalId],
+    queryFn: () => (fixture() ? resolved([]) : api.outcomes(goalId!)),
     enabled: Boolean(goalId),
   });
 }

@@ -27,6 +27,7 @@ class GoalHostPolicy(Contract):
     """
 
     principal: PrincipalContext
+    company_name: str = "Company"
     actor_object_id: ObjectId | None = None
     declaration_owner_object_ids: frozenset[ObjectId] = frozenset()
     clarification_owner_object_ids: frozenset[ObjectId] = frozenset()

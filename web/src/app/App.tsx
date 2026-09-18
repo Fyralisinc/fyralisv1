@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type {
   GoalCondition,
   GoalNodeModel,
@@ -8,11 +8,15 @@ import type {
 import { useUI } from "../state/ui";
 import {
   useCommitDecision,
+  useAsk,
   useCompany,
   useDecision,
   useDelegations,
   useFocus,
+  useLogin,
+  useOutcomes,
   useScenarios,
+  useSession,
   useTransitionDelegation,
   useTransitionScenario,
   useWaiting,
@@ -82,16 +86,69 @@ function focusedGoalIds(selectedGoalId: string, relations: GraphRelation[]) {
 }
 
 export function App() {
+  const session = useSession();
+  const login = useLogin();
+  const [operatorSecret, setOperatorSecret] = useState("");
+  if (session.isLoading)
+    return (
+      <div className="session-screen">
+        <p>Opening Fyralis…</p>
+      </div>
+    );
+  if (session.isError)
+    return (
+      <main className="session-screen">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            login.mutate(operatorSecret, {
+              onSuccess: () => setOperatorSecret(""),
+            });
+          }}
+        >
+          <span className="brand-mark">F</span>
+          <h1>Open Fyralis</h1>
+          <p>
+            Enter the operator access secret to start a protected browser
+            session.
+          </p>
+          <input
+            autoFocus
+            type="password"
+            autoComplete="current-password"
+            aria-label="Operator access secret"
+            value={operatorSecret}
+            onChange={(event) => setOperatorSecret(event.target.value)}
+          />
+          <button
+            className="primary"
+            disabled={!operatorSecret || login.isPending}
+          >
+            {login.isPending ? "Opening…" : "Continue"}
+          </button>
+          {login.isError && (
+            <p className="local-error">The access secret was not accepted.</p>
+          )}
+        </form>
+      </main>
+    );
+  return <ProductApp />;
+}
+
+function ProductApp() {
   const company = useCompany();
   const waiting = useWaiting();
   const ui = useUI();
   const focus = useFocus(ui.selectedGoalId);
+  const outcomes = useOutcomes(ui.selectedGoalId);
   const decision = useDecision(ui.selectedDecisionId);
   const commitDecision = useCommitDecision();
   const scenarios = useScenarios();
   const transitionScenario = useTransitionScenario();
   const delegations = useDelegations();
   const transitionDelegation = useTransitionDelegation();
+  const ask = useAsk();
+  const [question, setQuestion] = useState("");
   const goals = company.data?.goal_index.goals ?? [];
   const reviewIds = useMemo(
     () =>
@@ -113,6 +170,16 @@ export function App() {
     [visibleGoals, relations, reviewIds],
   );
   const selected = goals.find((goal) => goal.goal_id === ui.selectedGoalId);
+  const citations =
+    focus.data?.gap.answer?.segments.flatMap((segment) => segment.citations) ??
+    [];
+  const companyName = company.data?.company_name ?? "Company";
+  const initials = companyName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
   return (
     <div className="app-shell">
@@ -120,7 +187,7 @@ export function App() {
         <div className="brand">
           <span className="brand-mark">F</span>
           <strong>Fyralis</strong>
-          <button>Rook Systems⌄</button>
+          <button>{companyName}⌄</button>
         </div>
         <button className="ask-top" onClick={() => ui.setAskOpen(true)}>
           ⌕ <span>Ask, navigate, or make a change…</span>
@@ -134,7 +201,7 @@ export function App() {
           <button>
             Notifications <span className="count">0</span>
           </button>
-          <span className="avatar">SC</span>
+          <span className="avatar">{initials}</span>
         </div>
       </header>
       <div className={`workspace ${ui.inspectorOpen ? "has-inspector" : ""}`}>
@@ -266,8 +333,60 @@ export function App() {
                 <label>Updated</label>
                 <p>{new Date(selected.updated_at).toLocaleString()}</p>
               </section>
+              {citations.length > 0 && (
+                <section>
+                  <label>Evidence</label>
+                  <div className="evidence-list">
+                    {citations.map((citation) => (
+                      <article key={citation.evidence_id}>
+                        <strong>
+                          {citation.document_title ?? "Source evidence"}
+                        </strong>
+                        <span>
+                          {citation.source_locator ?? citation.evidence_id}
+                        </span>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              )}
+              {focus.data && focus.data.history.length > 0 && (
+                <section>
+                  <label>Goal history</label>
+                  <div className="history-list">
+                    {focus.data.history.map((version) => (
+                      <article key={version.version_id}>
+                        <strong>{version.desired_state}</strong>
+                        <span>
+                          {new Date(version.updated_at).toLocaleString()}
+                        </span>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              )}
+              {outcomes.data && outcomes.data.length > 0 && (
+                <section>
+                  <label>Outcome contracts</label>
+                  <div className="history-list">
+                    {outcomes.data.map((item) => (
+                      <article key={item.expectation.expectation_id}>
+                        <strong>
+                          {item.expectation.context.immediate_effect}
+                        </strong>
+                        <span>
+                          {item.status} ·{" "}
+                          {item.latest_assessment?.status ?? "not assessed"}
+                        </span>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              )}
               <div className="inspector-actions">
-                <button>Choose route</button>
+                <button onClick={() => ui.setUtility("scenarios")}>
+                  Choose route
+                </button>
                 <button className="primary" onClick={() => ui.setAskOpen(true)}>
                   Ask Fyralis
                 </button>
@@ -283,8 +402,22 @@ export function App() {
           aria-modal="true"
           aria-label="Ask Fyralis"
         >
-          <div className="ask-panel">
-            <button className="close" onClick={() => ui.setAskOpen(false)}>
+          <form
+            className="ask-panel"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (question.trim())
+                ask.mutate({
+                  question: question.trim(),
+                  goalId: selected?.goal_id,
+                });
+            }}
+          >
+            <button
+              type="button"
+              className="close"
+              onClick={() => ui.setAskOpen(false)}
+            >
               ×
             </button>
             <span>✦</span>
@@ -296,12 +429,19 @@ export function App() {
                   ? `Ask about ${selected.desired_state}…`
                   : "Ask Fyralis anything about your company…"
               }
+              value={question}
+              onChange={(event) => setQuestion(event.target.value)}
             />
-            <p>
-              Ask orchestration is not connected yet. Navigation and current
-              projections remain available.
-            </p>
-          </div>
+            {ask.isPending && (
+              <p>Searching current authorized company evidence…</p>
+            )}
+            {ask.data && <div className="ask-answer">{ask.data.answer}</div>}
+            {ask.isError && (
+              <p className="local-error">
+                Fyralis could not release a grounded answer.
+              </p>
+            )}
+          </form>
         </div>
       )}
       {ui.selectedDecisionId && (

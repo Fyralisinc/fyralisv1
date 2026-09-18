@@ -1,0 +1,160 @@
+"""Browser session boundary for the bearer-authenticated product host."""
+
+import json
+import secrets
+from collections.abc import Awaitable, Callable, Mapping
+from typing import Any
+
+from pydantic import SecretStr
+
+_MUTATING = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+
+
+class ProductBrowserSessionApp:
+    """Exchange an operator bearer once, then use an origin-bound HttpOnly session."""
+
+    def __init__(
+        self,
+        app: Callable[..., Awaitable[None]],
+        *,
+        bearer_secret: SecretStr,
+        origin: str,
+        secure_cookie: bool = True,
+        token_factory: Callable[[], str] | None = None,
+    ) -> None:
+        self._app = app
+        self._bearer = bearer_secret
+        self._origin = origin.rstrip("/")
+        self._secure_cookie = secure_cookie
+        self._token_factory = token_factory or (lambda: secrets.token_urlsafe(32))
+        self._sessions: dict[str, str] = {}
+
+    async def __call__(
+        self,
+        scope: Mapping[str, Any],
+        receive: Callable[[], Awaitable[dict[str, Any]]],
+        send: Callable[[dict[str, Any]], Awaitable[None]],
+    ) -> None:
+        if scope.get("type") != "http":
+            await self._app(scope, receive, send)
+            return
+        headers = self._headers(scope)
+        path, method = str(scope.get("path", "")), str(scope.get("method", "GET")).upper()
+        if path == "/session":
+            if method == "POST":
+                await self._bootstrap(headers, send)
+            elif method == "GET":
+                await self._status(headers, send)
+            elif method == "DELETE":
+                await self._logout(headers, send)
+            else:
+                await self._json(send, 405, {"error": "method_not_allowed"})
+            return
+
+        session = self._session(headers)
+        if session is None:
+            await self._json(send, 401, {"error": "authentication_required"})
+            return
+        _, csrf = session
+        if method in _MUTATING and (
+            headers.get("origin") != self._origin
+            or not secrets.compare_digest(headers.get("x-fyralis-csrf", ""), csrf)
+        ):
+            await self._json(send, 403, {"error": "csrf_required"})
+            return
+        forwarded = dict(scope)
+        forwarded["headers"] = [
+            (key, value)
+            for key, value in scope.get("headers", ())
+            if key.lower() != b"authorization"
+        ] + [(b"authorization", ("Bearer " + self._bearer.get_secret_value()).encode("ascii"))]
+        await self._app(forwarded, receive, send)
+
+    async def _bootstrap(
+        self, headers: Mapping[str, str], send: Callable[[dict[str, Any]], Awaitable[None]]
+    ) -> None:
+        if headers.get("origin") != self._origin:
+            await self._json(send, 403, {"error": "origin_denied"})
+            return
+        supplied = headers.get("authorization", "")
+        expected = "Bearer " + self._bearer.get_secret_value()
+        if not secrets.compare_digest(supplied, expected):
+            await self._json(send, 401, {"error": "authentication_required"})
+            return
+        token, csrf = self._token_factory(), self._token_factory()
+        if not token or not csrf:
+            await self._json(send, 500, {"error": "session_unavailable"})
+            return
+        self._sessions[token] = csrf
+        flags = "; Path=/; HttpOnly; SameSite=Strict"
+        if self._secure_cookie:
+            flags += "; Secure"
+        await self._json(
+            send,
+            201,
+            {"authenticated": True, "csrf_token": csrf},
+            extra_headers=[(b"set-cookie", f"fyralis_session={token}{flags}".encode())],
+        )
+
+    async def _status(
+        self, headers: Mapping[str, str], send: Callable[[dict[str, Any]], Awaitable[None]]
+    ) -> None:
+        session = self._session(headers)
+        if session is None:
+            await self._json(send, 401, {"error": "authentication_required"})
+            return
+        await self._json(send, 200, {"authenticated": True, "csrf_token": session[1]})
+
+    async def _logout(
+        self, headers: Mapping[str, str], send: Callable[[dict[str, Any]], Awaitable[None]]
+    ) -> None:
+        session = self._session(headers)
+        if session is not None:
+            self._sessions.pop(session[0], None)
+        flags = "; Path=/; HttpOnly; SameSite=Strict; Max-Age=0"
+        if self._secure_cookie:
+            flags += "; Secure"
+        await self._json(
+            send,
+            200,
+            {"authenticated": False},
+            extra_headers=[(b"set-cookie", f"fyralis_session={flags}".encode())],
+        )
+
+    def _session(self, headers: Mapping[str, str]) -> tuple[str, str] | None:
+        cookies = dict(
+            item.strip().partition("=")[::2]
+            for item in headers.get("cookie", "").split(";")
+            if "=" in item
+        )
+        token = cookies.get("fyralis_session", "")
+        csrf = self._sessions.get(token)
+        return (token, csrf) if csrf is not None else None
+
+    @staticmethod
+    def _headers(scope: Mapping[str, Any]) -> dict[str, str]:
+        return {
+            key.decode("latin-1").lower(): value.decode("latin-1")
+            for key, value in scope.get("headers", ())
+        }
+
+    @staticmethod
+    async def _json(
+        send: Callable[[dict[str, Any]], Awaitable[None]],
+        status: int,
+        payload: Mapping[str, Any],
+        *,
+        extra_headers: list[tuple[bytes, bytes]] | None = None,
+    ) -> None:
+        body = json.dumps(payload, separators=(",", ":")).encode()
+        headers = [
+            (b"content-type", b"application/json; charset=utf-8"),
+            (b"content-length", str(len(body)).encode()),
+            (b"cache-control", b"no-store"),
+            (b"x-content-type-options", b"nosniff"),
+        ] + (extra_headers or [])
+        await send({"type": "http.response.start", "status": status, "headers": headers})
+        await send({"type": "http.response.body", "body": body})
+
+
+__all__ = ["ProductBrowserSessionApp"]

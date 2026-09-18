@@ -83,7 +83,7 @@ describe("Fyralis product shell", () => {
   it("accepts a route scenario from its contextual workspace", async () => {
     const user = userEvent.setup();
     renderApp();
-    await user.click(screen.getByRole("button", { name: "Scenarios" }));
+    await user.click(await screen.findByRole("button", { name: "Scenarios" }));
     await user.click(
       await screen.findByRole("button", { name: "Accept route" }),
     );
@@ -91,5 +91,23 @@ describe("Fyralis product shell", () => {
     expect(
       screen.queryByRole("button", { name: "Accept route" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("asks a grounded company question in context", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Ask Fyralis anything about your company/i,
+      }),
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "Ask Fyralis" }),
+      "Why is Atlas blocked?",
+    );
+    await user.keyboard("{Enter}");
+    expect(
+      await screen.findByText(/Legal approval and rollback verification/i),
+    ).toBeVisible();
   });
 });

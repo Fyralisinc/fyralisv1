@@ -41546,6 +41546,11 @@
         "type": "array",
         "uniqueItems": true
       },
+      "company_name": {
+        "default": "Company",
+        "title": "Company Name",
+        "type": "string"
+      },
       "decision_owner_object_ids": {
         "default": [],
         "items": {

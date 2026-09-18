@@ -4,7 +4,7 @@ import asyncio
 import base64
 import json
 from collections.abc import Awaitable, Callable, Mapping
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 from urllib.parse import parse_qs
 from uuid import uuid4
 
@@ -24,6 +24,8 @@ from fyralis.app import (
     ScenarioHttpApp,
 )
 from fyralis.foundation import Contract, ObjectId, PrincipalContext, RunId
+from fyralis.product.ask import ProductAskHttpApp
+from fyralis.product.session import ProductBrowserSessionApp
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval, RetrievalSnapshot
 from fyralis.semantic_loop import (
     GoalGraphSnapshot,
@@ -43,6 +45,12 @@ class ProductGoalSummary(Contract):
     close_reason: str | None = None
     grounded_object_ids: tuple[ObjectId, ...]
     updated_at: str
+    presentation_condition: Literal["inferred", "achieved", "unknown"]
+
+
+class ProductGoalAttention(Contract):
+    goal_id: str
+    reason: Literal["unassessed", "stale", "unavailable"]
 
 
 class ProductGoalIndex(Contract):
@@ -75,9 +83,11 @@ class ProductGoalReviewQueue(Contract):
 class ProductCompanyProjection(Contract):
     """Current Goal and review surfaces; semantic Attention is intentionally separate."""
 
+    company_name: str
     goal_index: ProductGoalIndex
     review_queue: ProductGoalReviewQueue
     graph: GoalGraphSnapshot
+    attention: tuple[ProductGoalAttention, ...]
 
 
 GoalReadAuthorizer = Callable[[PrincipalContext, GoalVersion], bool]
@@ -195,6 +205,7 @@ class ProductGoalService:
         principal: PrincipalContext,
         *,
         owner_object_ids: frozenset[ObjectId],
+        company_name: str = "Company",
         cursor: str | None = None,
         limit: int = 20,
     ) -> ProductCompanyProjection:
@@ -204,15 +215,30 @@ class ProductGoalService:
             cursor=cursor,
             limit=limit,
         )
+        review_items = self._review_items(principal, index)
+        attention: list[ProductGoalAttention] = []
+        for item in review_items:
+            freshness = item.gap.freshness
+            if freshness == "unassessed":
+                reason: Literal["unassessed", "stale", "unavailable"] = "unassessed"
+            elif freshness == "stale":
+                reason = "stale"
+            elif freshness == "unavailable":
+                reason = "unavailable"
+            else:
+                continue
+            attention.append(ProductGoalAttention(goal_id=item.goal.goal_id, reason=reason))
         return ProductCompanyProjection(
+            company_name=company_name,
             goal_index=index,
             review_queue=ProductGoalReviewQueue(
                 snapshot=index.snapshot,
                 publication_sequence=index.publication_sequence,
-                items=self._review_items(principal, index),
+                items=review_items,
                 next_cursor=index.next_cursor,
             ),
             graph=self._graph.read_many(principal, tuple(goal.goal_id for goal in index.goals)),
+            attention=tuple(attention),
         )
 
     def _review_items(
@@ -292,6 +318,13 @@ class ProductGoalService:
             close_reason=goal.close_reason,
             grounded_object_ids=goal.grounded_object_ids,
             updated_at=goal.created_at.isoformat(),
+            presentation_condition=(
+                "inferred"
+                if goal.standing == "inferred"
+                else "achieved"
+                if goal.status == "closed" and goal.close_reason == "achieved"
+                else "unknown"
+            ),
         )
 
 
@@ -304,8 +337,10 @@ class ProductGoalHttpApp:
         *,
         authenticate: Callable[[Mapping[str, str]], PrincipalContext | None],
         owner_object_ids: frozenset[ObjectId],
+        company_name: str = "Company",
     ) -> None:
         self._service, self._authenticate, self._owners = service, authenticate, owner_object_ids
+        self._company_name = company_name
 
     async def __call__(
         self,
@@ -320,7 +355,7 @@ class ProductGoalHttpApp:
         route: str | None
         if path == "/goals":
             route = "index"
-        elif path == "/company/projection":
+        elif path in {"/company/home", "/company/projection"}:
             route = "company_projection"
         elif path == "/company/review-queue":
             route = "review_queue"
@@ -383,6 +418,7 @@ class ProductGoalHttpApp:
                     self._service.company_projection,
                     principal,
                     owner_object_ids=self._owners,
+                    company_name=self._company_name,
                     cursor=query.get("cursor", [None])[0],
                     limit=int(query.get("limit", ["20"])[0]),
                 )
@@ -439,6 +475,7 @@ class ProductGoalApiHttpApp:
             ),
             authenticate=self._legacy.authenticate,
             owner_object_ids=policy.product_goal_owner_object_ids,
+            company_name=policy.company_name,
         )
         self._graph = GoalGraphHttpApp(
             runtime.goal_graphs,
@@ -463,6 +500,10 @@ class ProductGoalApiHttpApp:
             authenticate=self._legacy.authenticate,
             actor_object_id=policy.actor_object_id,
         )
+        self._ask = ProductAskHttpApp(
+            runtime.answering,
+            authenticate=self._legacy.authenticate,
+        )
 
     async def __call__(
         self,
@@ -471,6 +512,9 @@ class ProductGoalApiHttpApp:
         send: Callable[[dict[str, Any]], Awaitable[None]],
     ) -> None:
         path = str(scope.get("path", ""))
+        if scope["type"] == "http" and path == "/ask":
+            await self._ask(scope, receive, send)
+            return
         if scope["type"] == "http" and (path == "/delegations" or path.startswith("/delegations/")):
             await self._delegations(scope, receive, send)
             return
@@ -486,6 +530,7 @@ class ProductGoalApiHttpApp:
             return
         if scope["type"] == "http" and (
             (path == "/goals" and scope.get("method") == "GET")
+            or (path == "/company/home" and scope.get("method") == "GET")
             or (path == "/company/projection" and scope.get("method") == "GET")
             or (path == "/company/review-queue" and scope.get("method") == "GET")
             or (path.startswith("/goals/") and path.endswith("/focus"))
@@ -501,3 +546,23 @@ class ProductGoalApiHttpApp:
                 await self._authority(scope, receive, send)
                 return
         await self._legacy(scope, receive, send)
+
+
+class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
+    """Ready-to-mount browser host with cookie/CSRF and the full product API."""
+
+    def __init__(
+        self,
+        runtime: RuntimeApplication,
+        *,
+        bearer_secret: SecretStr,
+        policy: GoalHostPolicy,
+        origin: str,
+        secure_cookie: bool = True,
+    ) -> None:
+        super().__init__(
+            ProductGoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy),
+            bearer_secret=bearer_secret,
+            origin=origin,
+            secure_cookie=secure_cookie,
+        )

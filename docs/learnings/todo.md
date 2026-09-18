@@ -1613,3 +1613,14 @@ shows that the existing Goal, State, Gap, Investigation, capability, and outcome
 express the required user-visible behavior. No product cache, event fan-out, scenario store, graph
 store, or automatic inference is introduced in advance. See
 [product foundation plan](../plans/fyralis-v1-product-foundation.md).
+
+### 2026-09-18 — Frontend event and intelligence contracts
+
+Decision, Scenario, Delegation and grounded Ask product surfaces are now implemented, superseding
+those items in the 2026-09-17 deferral. Owner: full-product frontend. Material-change semantics,
+durable per-user notification read state, push invalidation and a dedicated capability projection
+remain deferred until each has an authoritative backend contract and a named core proof gate. The
+frontend does not derive these meanings or mount placeholder APIs. Resume with material-change
+classification first, then notification persistence and SSE fan-out; capability presentation should
+reuse localized State only after its product projection and access rules are specified. See
+[frontend plan](../plans/fyralis-frontend-full-ux.md).

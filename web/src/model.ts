@@ -25,6 +25,18 @@ export interface GapRead {
   text: string | null;
   freshness: "unassessed" | "current" | "stale" | "unavailable";
   refresh_state: "idle" | "pending" | "running" | "failed";
+  assessed_at?: string | null;
+  answer?: {
+    segments: {
+      text: string;
+      factual: boolean;
+      citations: {
+        evidence_id: string;
+        source_locator?: string | null;
+        document_title?: string | null;
+      }[];
+    }[];
+  } | null;
 }
 
 export interface GraphRelation {
@@ -63,9 +75,14 @@ export interface ReviewItem {
   gap: GapRead;
 }
 export interface CompanyProjection {
+  company_name: string;
   goal_index: GoalIndex;
   review_queue: { items: ReviewItem[]; next_cursor: string | null };
   graph: GraphSnapshot;
+  attention: {
+    goal_id: string;
+    reason: "unassessed" | "stale" | "unavailable";
+  }[];
 }
 
 export interface WaitingItem {
@@ -118,6 +135,19 @@ export interface DelegationVersion {
   status: "proposed" | "accepted" | "revoked";
   version: number;
   created_at: string;
+}
+export interface OutcomeContract {
+  expectation: {
+    expectation_id: string;
+    accepted_at: string;
+    context: {
+      chosen_next: string;
+      immediate_effect: string;
+      expectation: { observation: string; expected_by: string };
+    };
+  };
+  status: "open" | "settled" | "cancelled";
+  latest_assessment?: { status: string; freshness: string } | null;
 }
 
 export interface GoalNodeModel {
