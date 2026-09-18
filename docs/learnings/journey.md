@@ -6,13 +6,14 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-18
-- The CocoIndex migration is at CX-3. The exact-pinned networkless adapter has an opt-in
+- The CocoIndex migration is at CX-4. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
   retained Alpen tree now prove staging, promotion, replay, graph integrity, 885/926-file coverage
-  and 6/6 frozen lexical probes. CX-3 also corrected cache-rebound node-ID determinism. The existing
-  owned profile remains selected by every app and deployed composition; no provider, model or
-  production activation changed.
+  and 6/6 frozen lexical probes. CX-3 also corrected cache-rebound node-ID determinism. The explicit
+  disabled GitHub company-trial composition now selects the new profile for default and PR-overlay
+  graphs and reports diagnostic capability honestly. No deployed composition, provider, model or
+  production activation changed; the owned generic path remains only pending CX-5 cleanup.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17412,3 +17413,45 @@ Lifecycle accounting:
   profile and proves its application regressions. TODO-089 owns the subsequent cleanup.
 - Deferred: app-profile selection, old-path/dependency cleanup, broader language scale, provider or
   customer reads, model use and production activation.
+
+## 2026-09-18 — CX-4 company-trial profile selection complete
+
+Tests first required the GitHub qualification bundle to produce the exact CocoIndex identity and
+the end-to-end company-trial composition to report the selected extraction capability. The existing
+composition root now uses the qualified policy digests; its identity already propagates through
+single- and multi-Repository default graphs and exact PR base/head overlays, so no parallel runtime
+path was introduced.
+
+Single- and multi-Repository composition receipts add defaulted extraction-profile and syntax-
+diagnostic fields. Historical receipts remain strict-compatible as owned-profile receipts. New
+company-trial receipts state `cocoindex_core_v1` and diagnostics unavailable, and composition rejects
+a build receipt whose profile disagrees with the exact generation identity. The existing completeness
+field remains for compatibility but is no longer the only capability signal.
+
+The 263-test scoped provider-free and disposable-PostgreSQL suite passes for profile selection,
+code-index and architecture contracts, repository composition,
+multi-Repository operation, exact PR overlays, access-filtered retrieval, Think preflight and
+scripted zero-egress Think. No provider or model was contacted. The profile switch creates new exact
+generation IDs, so the runbook requires a fresh database/output and rebuilding authorized overlays;
+old receipts remain historical evidence.
+
+Targeted Ruff format/lint, strict mypy over all 224 runtime source files and the changed script,
+architecture, public-contract, release-input and diff checks pass. A nonstandard strict-mypy run
+that also included legacy test modules remains explicitly non-green on 18 pre-existing test-typing
+errors; it is not reported as a green suite. The known repository-wide formatting baseline is also
+not relabeled green.
+
+Lifecycle accounting:
+
+- Added: two additive composition-receipt capability fields, identity/profile correlation tests and
+  one CX-4 report.
+- Modified: only the disabled company-trial identity selection, composition receipt projection,
+  tests, runbook and lifecycle records.
+- Superseded: the owned generic profile as the company-trial chunk source and its old exact
+  generation IDs. Historical receipts and graphs are not rewritten.
+- Retired or deleted: nothing in CX-4; cleanup is isolated to CX-5.
+- Preserved: Python/Rust/Go symbol enrichment, all GitHub source/Evidence/access authority, atomic
+  generation publication, PR overlay semantics, retrieval, Think behavior and production gates.
+- Schema/migration/deployed configuration: unchanged; receipt JSON is additive and defaulted.
+- Deferred: losing-path/dependency cleanup, wider language scale, provider/customer access, model
+  use and production packaging/activation.

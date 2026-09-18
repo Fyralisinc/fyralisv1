@@ -6282,3 +6282,15 @@ Future guardrail: every cached generation-scoped value must be created and rebou
 canonical identity derivation. Test an identical second build after the first result has entered the
 real cache, not only direct analyzer replay or a different-commit reuse case. Keep the same-generation
 graph-digest conflict check fail-closed; fix the producer instead of weakening the integrity gate.
+
+## LRN-20260918-CODE-INDEX-59 — Profile selection must survive into operator-visible receipts
+
+A generation ID cryptographically binds extraction policy, but an operator should not need to
+reverse-engineer that ID to understand a completeness claim. The legacy composition receipt exposed
+only `tree_sitter_complete`, which means all selected analyses published; for CocoIndex it does not
+mean that syntax diagnostics were available.
+
+Future guardrail: when switching an extraction profile, carry its name and diagnostic capability
+through every operator-visible aggregate receipt and verify that it agrees with the exact generation
+identity. Preserve historical decoding with explicit defaults, but never let a compatibility field
+silently overstate a weaker dependency capability.

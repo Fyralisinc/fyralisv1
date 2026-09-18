@@ -37,10 +37,12 @@ The authoritative machine-readable rule is `dependencies.json`, enforced by
 The generic code-extraction migration keeps the same boundary. CX-0 exposes a public,
 source-independent blob/chunk contract from `fyralis.code_index`. CX-1 adds one lazy, networkless
 CocoIndex Core adapter and an optional `code-index` package extra. CX-2 adds an exact identity-gated
-profile to the existing generation service, but no application or deployed configuration selects it
-yet. CX-3 qualifies that opt-in profile on the exact retained Alpen tree: 885/926 selected files,
+profile to the existing generation service, but no deployed configuration selects it. CX-3 qualifies
+that opt-in profile on the exact retained Alpen tree: 885/926 selected files,
 deterministic cached replay, zero dangling graph references and 6/6 frozen lexical probes under
-local resource bounds. Architecture rules reject `cocoindex` imports outside that exact adapter file. CocoIndex may
+local resource bounds. CX-4 selects it only in the explicit disabled company-trial composition;
+composition receipts carry the extraction profile and diagnostic capability. Architecture rules
+reject `cocoindex` imports outside that exact adapter file. CocoIndex may
 never supply tenant, Repository, commit, access, generation, Evidence or model authority; those
 remain Fyralis-owned contracts and checks.
 

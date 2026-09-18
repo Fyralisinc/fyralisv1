@@ -52,13 +52,11 @@ from fyralis.app.source_trial import (
 )
 from fyralis.app.source_trial_github import GitHubTrialImporterV1
 from fyralis.code_index import (
+    COCOINDEX_CHUNKING_POLICY_DIGEST_V1,
+    COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
+    COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1,
+    COCOINDEX_GRAMMAR_PROFILE_V1,
     DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
-    GO_GRAMMAR_ID_V1,
-    MULTI_LANGUAGE_CHUNKING_POLICY_DIGEST_V1,
-    MULTI_LANGUAGE_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
-    MULTI_LANGUAGE_GRAMMAR_BUNDLE_DIGEST_V1,
-    PYTHON_GRAMMAR_ID_V1,
-    RUST_GRAMMAR_ID_V1,
     CodeIndexAuthorityV1,
     CodeIndexGenerationIdentityV1,
     CodeIndexIntegrityError,
@@ -350,12 +348,10 @@ def load_qualification_bundle(root: Path) -> GitHubQualificationBundleV1:
         provider_repository_id=repository_id,
         repository_commit_sha=commit_sha,
         branch_role="default",
-        file_selection_policy_digest=MULTI_LANGUAGE_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
-        tree_sitter_grammar_bundle_digest=MULTI_LANGUAGE_GRAMMAR_BUNDLE_DIGEST_V1,
-        tree_sitter_grammars=tuple(
-            sorted((GO_GRAMMAR_ID_V1, PYTHON_GRAMMAR_ID_V1, RUST_GRAMMAR_ID_V1))
-        ),
-        chunking_policy_digest=MULTI_LANGUAGE_CHUNKING_POLICY_DIGEST_V1,
+        file_selection_policy_digest=COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
+        tree_sitter_grammar_bundle_digest=COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1,
+        tree_sitter_grammars=COCOINDEX_GRAMMAR_PROFILE_V1,
+        chunking_policy_digest=COCOINDEX_CHUNKING_POLICY_DIGEST_V1,
         scip_indexer_matrix_digest=None,
         dependency_resolver_policy_digest=DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
         embedding_model_digest=None,

@@ -27,6 +27,9 @@ mutually exclusive with the control flag. Default company operation keeps code S
 5. Clone the approved Repository outside this checkout using the tester's existing GitHub access.
    The trial command accepts only a clean checkout at the exact commit returned by GitHub. It will
    not index modified or untracked files.
+6. Install the qualified parser extra with `uv sync --frozen --extra code-index`. The company-trial
+   composition selects exact-pinned CocoIndex Core; a base installation without that extra fails
+   closed when graph construction begins.
 
 The local checkout is a temporary company-test custody mechanism. Production must replace it with
 an immutable, versioned snapshot acquired under the GitHub installation authority; do not describe
@@ -89,7 +92,16 @@ This produces:
 - `repository-composition-receipt.json`: aligned work corpus and exact-commit Level-1 graph proof.
 
 Neither receipt contains source content or code. A nonzero `code_failed_files`, or
-`code_tree_sitter_complete=false`, blocks a claim that the structural graph is complete.
+`code_tree_sitter_complete=false`, blocks a claim that the structural graph was fully published.
+New receipts state `code_extraction_profile=cocoindex_core_v1` and
+`code_syntax_diagnostics_available=false`: successful chunking is not proof that every source file
+is syntax-clean. Existing owned-profile receipts remain historical evidence and default to
+`owned_tree_sitter_v1` with diagnostics available when read by current code.
+
+The CocoIndex profile has a different exact generation identity. After upgrading from an older
+owned-profile trial, use a fresh migrated disposable database and a fresh output directory. Do not
+reuse an old composition receipt or PR overlay; rebuild the exact default generation first, then
+rebuild any still-authorized overlays against that new base generation.
 
 For several Repositories, repeat paired flags in the same order. The command verifies each pair,
 then canonicalizes the aggregate by Repository ID:
@@ -174,7 +186,7 @@ company trial even when a receipt exists.
 ## Current graph boundary
 
 The compose stage builds and aligns the exact-commit Level-1 structural graph. During the live
-State-only v52/v34 turn, the model receives its normal Evidence/State context first. It may call the
+State-only v53/v35 turn, the model receives its normal Evidence/State context first. It may call the
 private `search_code_v2` tool at most twice per model session. Each of its one to four bounded
 questions must cite opaque Evidence handles already visible in that frozen turn. Candidate queries
 are bounded, questions receive fair shared-budget coverage, and no excerpt can exceed 6,000

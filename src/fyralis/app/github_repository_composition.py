@@ -14,6 +14,7 @@ from fyralis.app.source_trial import (
     _atomic_receipt,
 )
 from fyralis.code_index import (
+    COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
     CodeIndexAuthorityV1,
     CodeIndexBuildReceiptV1,
@@ -88,6 +89,10 @@ class GitHubRepositoryCompositionReceiptV1(Contract):
     code_chunk_count: NonNegativeInteger
     code_symbol_count: NonNegativeInteger
     code_edge_count: NonNegativeInteger
+    code_extraction_profile: Literal["owned_tree_sitter_v1", "cocoindex_core_v1"] = (
+        "owned_tree_sitter_v1"
+    )
+    code_syntax_diagnostics_available: bool = True
     code_tree_sitter_complete: bool
     link_authority: Literal["repository_scope_only"] = "repository_scope_only"
 
@@ -101,6 +106,15 @@ class GitHubRepositoryCompositionReceiptV1(Contract):
             raise ValueError("GitHub composition parse counts do not cover selected files")
         if self.code_tree_sitter_complete != (self.code_failed_files == 0):
             raise ValueError("GitHub composition Tree-sitter completeness does not match failures")
+        if self.code_extraction_profile == "owned_tree_sitter_v1" and not (
+            self.code_syntax_diagnostics_available
+        ):
+            raise ValueError("owned GitHub composition requires syntax diagnostics")
+        if (
+            self.code_extraction_profile == "cocoindex_core_v1"
+            and self.code_syntax_diagnostics_available
+        ):
+            raise ValueError("CocoIndex GitHub composition does not expose syntax diagnostics")
         return self
 
 
@@ -124,6 +138,10 @@ class GitHubRepositoryCodeCompositionV1(Contract):
     code_chunk_count: NonNegativeInteger
     code_symbol_count: NonNegativeInteger
     code_edge_count: NonNegativeInteger
+    code_extraction_profile: Literal["owned_tree_sitter_v1", "cocoindex_core_v1"] = (
+        "owned_tree_sitter_v1"
+    )
+    code_syntax_diagnostics_available: bool = True
     code_tree_sitter_complete: bool
 
     @model_validator(mode="after")
@@ -134,6 +152,15 @@ class GitHubRepositoryCodeCompositionV1(Contract):
             raise ValueError("GitHub code parse counts do not cover selected files")
         if self.code_tree_sitter_complete != (self.code_failed_files == 0):
             raise ValueError("GitHub Tree-sitter completeness does not match failures")
+        if self.code_extraction_profile == "owned_tree_sitter_v1" and not (
+            self.code_syntax_diagnostics_available
+        ):
+            raise ValueError("owned GitHub code product requires syntax diagnostics")
+        if (
+            self.code_extraction_profile == "cocoindex_core_v1"
+            and self.code_syntax_diagnostics_available
+        ):
+            raise ValueError("CocoIndex GitHub code product does not expose syntax diagnostics")
         return self
 
 
@@ -245,6 +272,17 @@ class GitHubMultiRepositoryCompositionServiceV1:
                 raise GitHubRepositoryCompositionError(
                     "GitHub multi-Repository code receipt does not match the exact generation"
                 )
+            expected_profile = (
+                "cocoindex_core_v1"
+                if identity.file_selection_policy_digest
+                == COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1
+                else "owned_tree_sitter_v1"
+            )
+            if code_receipt.extraction_profile != expected_profile:
+                raise GitHubRepositoryCompositionError(
+                    "GitHub multi-Repository code receipt profile does not match "
+                    "the exact generation"
+                )
             code_products.append(
                 GitHubRepositoryCodeCompositionV1(
                     provider_repository_id=identity.provider_repository_id,
@@ -260,6 +298,8 @@ class GitHubMultiRepositoryCompositionServiceV1:
                     code_chunk_count=code_receipt.chunk_count,
                     code_symbol_count=code_receipt.symbol_count,
                     code_edge_count=code_receipt.edge_count,
+                    code_extraction_profile=code_receipt.extraction_profile,
+                    code_syntax_diagnostics_available=(code_receipt.syntax_diagnostics_available),
                     code_tree_sitter_complete=code_receipt.tree_sitter_complete,
                 )
             )
@@ -392,6 +432,16 @@ class GitHubRepositoryCompositionServiceV1:
             raise GitHubRepositoryCompositionError(
                 "GitHub composition code receipt does not match the exact generation"
             )
+        expected_profile = (
+            "cocoindex_core_v1"
+            if identity.file_selection_policy_digest
+            == COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1
+            else "owned_tree_sitter_v1"
+        )
+        if code_receipt.extraction_profile != expected_profile:
+            raise GitHubRepositoryCompositionError(
+                "GitHub composition code receipt profile does not match the exact generation"
+            )
 
         receipt = GitHubRepositoryCompositionReceiptV1(
             tenant_id=identity.tenant_id,
@@ -415,6 +465,8 @@ class GitHubRepositoryCompositionServiceV1:
             code_chunk_count=code_receipt.chunk_count,
             code_symbol_count=code_receipt.symbol_count,
             code_edge_count=code_receipt.edge_count,
+            code_extraction_profile=code_receipt.extraction_profile,
+            code_syntax_diagnostics_available=code_receipt.syntax_diagnostics_available,
             code_tree_sitter_complete=code_receipt.tree_sitter_complete,
         )
         _atomic_receipt(composition_receipt_path, receipt)

@@ -3010,3 +3010,30 @@ identity and rerun application/PR-overlay regressions. Only after that boundary 
 generic chunk path and unused direct grammar dependencies be deleted. Python/Rust/Go symbol
 enrichment remains until a separate measured decision says otherwise. Provider access, customer
 data, embeddings policy, model/Think behavior and production activation are unchanged.
+
+## 100. CX-4 company-trial profile selection
+
+CX-4 changes the existing explicit, disabled GitHub company-trial composition root to derive exact
+default-branch generations with the qualified CocoIndex file-selection, grammar-capability and
+chunk-policy digests. That identity already flows into single-Repository, multi-Repository and PR
+overlay composition, so no second graph architecture or runtime branch is added. Deployed roles and
+production configuration remain unchanged.
+
+The composition receipt retains schema version V1 for historical compatibility and adds defaulted
+`code_extraction_profile` and `code_syntax_diagnostics_available` fields to both single- and
+multi-Repository code products. Historical receipts resolve to the owned profile with diagnostics
+available. New receipts report `cocoindex_core_v1` and diagnostics unavailable. Composition checks
+that the build receipt's profile agrees with the exact generation identity before publication, so a
+stale or substituted owned-profile result cannot masquerade as the selected candidate.
+
+Provider-free tests cover the selected identity, exact profile/receipt correlation, real disposable-
+PostgreSQL composition, multi-Repository operation, PR overlays, access-filtered retrieval, Think
+preflight and scripted zero-egress Think. The profile switch deliberately changes generation IDs.
+Old company-trial receipts and overlays remain historical evidence; operators must build into a fresh
+disposable database/output directory and reconstruct authorized overlays against the new base.
+
+CX-4 does not delete the old extractor or direct grammar dependencies. CX-5 owns producer/consumer
+search and cleanup of only the losing generic chunk path after this switched suite passes. It must
+retain Python/Rust/Go symbol enrichment, historical receipt compatibility and all exact snapshot,
+authority, overlay and retrieval behavior. Provider access, model calls, Think semantics, production
+packaging and activation remain outside this boundary.

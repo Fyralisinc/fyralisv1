@@ -7,6 +7,12 @@ from pathlib import Path
 import pytest
 
 from fyralis.app.github_pull_overlay_composition import LocalGitExactCheckoutVerifierV1
+from fyralis.code_index import (
+    COCOINDEX_CHUNKING_POLICY_DIGEST_V1,
+    COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
+    COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1,
+    COCOINDEX_GRAMMAR_PROFILE_V1,
+)
 from fyralis.connectors import NormalizationOutputKindV1
 from fyralis.connectors.github import GitHubCollectionV1
 from fyralis.foundation import HandleKind, PrincipalContext, PrincipalId
@@ -140,6 +146,13 @@ def test_load_bundle_reconstructs_exact_authority_and_outputs(tmp_path: Path) ->
     assert bundle.repository_id == 501
     assert bundle.commit_sha == "a" * 40
     assert bundle.authority.installation.tenant_id == "tenant-synthetic"
+    assert (
+        bundle.identity.file_selection_policy_digest
+        == COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1
+    )
+    assert bundle.identity.tree_sitter_grammar_bundle_digest == COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1
+    assert bundle.identity.tree_sitter_grammars == COCOINDEX_GRAMMAR_PROFILE_V1
+    assert bundle.identity.chunking_policy_digest == COCOINDEX_CHUNKING_POLICY_DIGEST_V1
     assert len(bundle.outputs) == count
     assert all(
         item.kind is NormalizationOutputKindV1.NORMALIZED_ENVELOPE for item in bundle.outputs
@@ -514,6 +527,8 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
     preflight_value = json.loads(preflight.read_text())
     think = json.loads(scripted.read_text())
     assert composition["code_tree_sitter_complete"] is True
+    assert composition["code_extraction_profile"] == "cocoindex_core_v1"
+    assert composition["code_syntax_diagnostics_available"] is False
     assert composition["work_ready_routes"] == composition["work_evidence_count"]
     assert (
         preflight_value["controls"]["semantic_config"]["prompt_version"]

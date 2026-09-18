@@ -264,6 +264,8 @@ def test_composition_binds_work_evidence_and_code_generation_at_repository_scope
     assert receipt.work_ready_routes == 5
     assert receipt.code_generation_id == derive_code_index_generation_id_v1(identity)
     assert receipt.code_selected_files == 1
+    assert receipt.code_extraction_profile == "owned_tree_sitter_v1"
+    assert receipt.code_syntax_diagnostics_available is True
     assert receipt.link_authority == "repository_scope_only"
     assert importer.calls == builder.calls == 1
     assert receipt_path.stat().st_mode & 0o777 == 0o600
@@ -400,6 +402,32 @@ def test_changed_code_receipt_for_same_identity_is_rejected_without_combined_rec
     combined = tmp_path / "composition.json"
 
     with pytest.raises(GitHubRepositoryCompositionError, match="generation"):
+        service.run(
+            _outputs(tmp_path / "capture"),
+            repository_root=tmp_path,
+            authority=trusted(),
+            code_authority=_code_authority(),
+            active_descriptor=descriptor(),
+            identity=identity,
+            work_receipt_path=tmp_path / "work.json",
+            composition_receipt_path=combined,
+        )
+
+    assert not combined.exists()
+
+
+def test_code_receipt_profile_must_match_the_exact_generation_identity(tmp_path: Path) -> None:
+    identity = _identity()
+    mismatched = _code_receipt(identity).model_copy(
+        update={
+            "extraction_profile": "cocoindex_core_v1",
+            "syntax_diagnostics_available": False,
+        }
+    )
+    service = GitHubRepositoryCompositionServiceV1(_Importer(_work_receipt()), _Builder(mismatched))
+    combined = tmp_path / "composition.json"
+
+    with pytest.raises(GitHubRepositoryCompositionError, match="profile"):
         service.run(
             _outputs(tmp_path / "capture"),
             repository_root=tmp_path,
