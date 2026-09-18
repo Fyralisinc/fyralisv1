@@ -14,6 +14,7 @@ from fyralis.semantic_loop import (
     GoalVersion,
     PostgresAuthorityBindingStore,
     PostgresDecisionStore,
+    PostgresDelegationStore,
     PostgresGoalStore,
     WaitingOnUserItem,
     waiting_on_user,
@@ -51,11 +52,12 @@ class DecisionService:
         goals: PostgresGoalStore,
         authorities: PostgresAuthorityBindingStore,
         decisions: PostgresDecisionStore,
+        delegations: PostgresDelegationStore,
         authorizer: DecisionAuthorizer | None = None,
         clock: Clock | None = None,
     ) -> None:
         self._retrieval, self._goals = retrieval, goals
-        self._authorities, self._decisions = authorities, decisions
+        self._authorities, self._decisions, self._delegations = authorities, decisions, delegations
         self._authorizer, self._clock = authorizer, clock or SystemClock()
 
     def create(self, principal: PrincipalContext, request: DecisionWriteRequest) -> DecisionVersion:
@@ -105,8 +107,21 @@ class DecisionService:
             snapshot,
             binding_id=decision.authority_binding_id,
         )
-        if authority is None or authority.subject_object_id != actor_object_id:
+        if authority is None:
             raise DecisionDenied("Actor lacks current Decision authority")
+        delegation = None
+        if authority.subject_object_id != actor_object_id:
+            delegation = self._delegations.accepted_for_parent(
+                principal.tenant_id,
+                principal,
+                snapshot,
+                parent=authority,
+                actor_object_id=actor_object_id,
+                required_goal_ids=decision.related_goal_ids,
+                at=self._clock.now(),
+            )
+            if delegation is None or delegation.scope != decision.required_scope:
+                raise DecisionDenied("Actor lacks current Decision authority")
         return self._decisions.commit(
             principal.tenant_id,
             principal,
@@ -116,6 +131,7 @@ class DecisionService:
             chosen_option_id=request.chosen_option_id,
             actor_object_id=actor_object_id,
             authority=authority,
+            delegation=delegation,
             at=self._clock.now(),
             expected_version=request.expected_version,
         )
@@ -135,9 +151,28 @@ class DecisionService:
                 snapshot,
                 binding_id=decision.authority_binding_id,
             )
-            if authority is None or authority.subject_object_id != actor_object_id:
+            if authority is None:
                 continue
-            item = waiting_on_user(decision, authority, created_at=at)
+            effective = authority
+            if authority.subject_object_id != actor_object_id:
+                delegation = self._delegations.accepted_for_parent(
+                    principal.tenant_id,
+                    principal,
+                    snapshot,
+                    parent=authority,
+                    actor_object_id=actor_object_id,
+                    required_goal_ids=decision.related_goal_ids,
+                    at=at,
+                )
+                if delegation is None or delegation.scope != decision.required_scope:
+                    continue
+                effective = authority.model_copy(
+                    update={
+                        "subject_object_id": actor_object_id,
+                        "target_goal_ids": delegation.target_goal_ids,
+                    }
+                )
+            item = waiting_on_user(decision, effective, created_at=at)
             if item is not None:
                 items.append(item.model_copy(update={"created_at": decision.created_at}))
         return WaitingOnUserQueue(items=tuple(items))

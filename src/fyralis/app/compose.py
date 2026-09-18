@@ -8,6 +8,7 @@ from psycopg import Connection
 from fyralis.answering import PostgresGoalGapStore, QuestionAnsweringService
 from fyralis.app.authority_bindings import AuthorityBindingAuthorizer, AuthorityBindingService
 from fyralis.app.decisions import DecisionAuthorizer, DecisionService
+from fyralis.app.delegations import DelegationAuthorizer, DelegationService
 from fyralis.app.goal_clarifications import GoalClarificationService
 from fyralis.app.goal_declarations import GoalDeclarationAuthorizer, GoalDeclarationService
 from fyralis.app.goal_gap_worker import GoalGapWorker, GoalGapWorkerAuthorizer
@@ -16,6 +17,7 @@ from fyralis.app.goal_graph import GoalGraphAuthorizer, GoalGraphService
 from fyralis.app.goal_next import GoalNextService
 from fyralis.app.goal_outcomes import GoalOutcomeService
 from fyralis.app.learning_worker import BackgroundLearningWorker
+from fyralis.app.scenarios import ScenarioAuthorizer, ScenarioService
 from fyralis.connectors import PostgresDocumentCheckpoints
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Clock
@@ -31,12 +33,14 @@ from fyralis.semantic_loop import (
     DeadlineModel,
     PostgresAuthorityBindingStore,
     PostgresDecisionStore,
+    PostgresDelegationStore,
     PostgresGoalGraphStore,
     PostgresGoalStore,
     PostgresInvestigationStore,
     PostgresLearningStateWriter,
     PostgresObjectLocalStateStore,
     PostgresRunJournal,
+    PostgresScenarioStore,
     PostgresScientificLearningLoop,
     ReconciliationSemanticModel,
     RunCapability,
@@ -81,6 +85,10 @@ class RuntimeApplication:
     authority_binding_service: AuthorityBindingService
     decisions: PostgresDecisionStore
     decision_service: DecisionService
+    delegations: PostgresDelegationStore
+    delegation_service: DelegationService
+    scenarios: PostgresScenarioStore
+    scenario_service: ScenarioService
     goal_graphs: GoalGraphService
     goal_declarations: GoalDeclarationService
     goal_clarifications: GoalClarificationService
@@ -130,6 +138,8 @@ def compose_runtime(
     goal_graph_reader_authorizer: GoalGraphAuthorizer | None = None,
     authority_binding_authorizer: AuthorityBindingAuthorizer | None = None,
     decision_authorizer: DecisionAuthorizer | None = None,
+    delegation_authorizer: DelegationAuthorizer | None = None,
+    scenario_authorizer: ScenarioAuthorizer | None = None,
     goal_gap_config: SemanticExecutionConfig | None = None,
     goal_outcome_authorizer: GoalGapAuthorizer | None = None,
     goal_outcome_observation_authorizer: GoalDeclarationAuthorizer | None = None,
@@ -238,6 +248,8 @@ def compose_runtime(
     graph = PostgresGoalGraphStore(connect)
     authority_bindings = PostgresAuthorityBindingStore(connect)
     decisions = PostgresDecisionStore(connect)
+    delegations = PostgresDelegationStore(connect)
+    scenarios = PostgresScenarioStore(connect)
     semantic_loop = SemanticLoop(
         selected_model,
         retrieval,
@@ -373,7 +385,26 @@ def compose_runtime(
             goals=goals,
             authorities=authority_bindings,
             decisions=decisions,
+            delegations=delegations,
             authorizer=decision_authorizer,
+            clock=clock,
+        ),
+        delegations=delegations,
+        delegation_service=DelegationService(
+            retrieval=retrieval,
+            goals=goals,
+            authorities=authority_bindings,
+            delegations=delegations,
+            authorizer=delegation_authorizer,
+            clock=clock,
+        ),
+        scenarios=scenarios,
+        scenario_service=ScenarioService(
+            retrieval=retrieval,
+            goals=goals,
+            gaps=goal_gaps,
+            scenarios=scenarios,
+            authorizer=scenario_authorizer,
             clock=clock,
         ),
         goal_clarifications=GoalClarificationService(

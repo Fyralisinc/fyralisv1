@@ -32,6 +32,7 @@ class Decision(Contract):
     status: DecisionStatus = "open"
     chosen_option_id: str | None = None
     committed_by: ObjectId | None = None
+    committed_via_delegation_id: str | None = None
     committed_at: datetime | None = None
 
     @model_validator(mode="after")
@@ -49,7 +50,7 @@ class Decision(Contract):
                 raise ValueError("Committed decision requires choice, actor, and timestamp")
             if self.chosen_option_id not in option_ids:
                 raise ValueError("Committed choice must be a declared option")
-        elif any(value is not None for value in committed):
+        elif any(value is not None for value in (*committed, self.committed_via_delegation_id)):
             raise ValueError("Only committed decisions may have a choice receipt")
         return self
 

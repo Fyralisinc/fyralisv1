@@ -25,6 +25,7 @@ class AuthorityBinding(Contract):
     target_goal_ids: Annotated[tuple[str, ...], Field(min_length=1, max_length=32)]
     rationale: Annotated[str, Field(min_length=1, max_length=2000)]
     basis_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1, max_length=64)]
+    delegable: bool = False
     status: AuthorityStatus = "active"
     valid_from: datetime | None = None
     valid_to: datetime | None = None

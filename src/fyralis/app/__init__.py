@@ -18,6 +18,15 @@ from fyralis.app.decisions import (
     DecisionWriteRequest,
     WaitingOnUserQueue,
 )
+from fyralis.app.delegation_http import DelegationHttpApp
+from fyralis.app.delegations import (
+    DelegationAuthorizer,
+    DelegationDenied,
+    DelegationList,
+    DelegationProposalRequest,
+    DelegationService,
+    DelegationTransitionRequest,
+)
 from fyralis.app.goal_clarifications import (
     GoalClarificationConflict,
     GoalClarificationDenied,
@@ -70,6 +79,16 @@ from fyralis.app.goal_outcomes import (
     GoalOutcomeService,
 )
 from fyralis.app.identity_ingestion import IdentityIngestionResult, SourceIdentityIngestor
+from fyralis.app.scenario_http import ScenarioHttpApp
+from fyralis.app.scenarios import (
+    ScenarioAuthorizer,
+    ScenarioComparisonView,
+    ScenarioDenied,
+    ScenarioGoalImpact,
+    ScenarioService,
+    ScenarioTransitionRequest,
+    ScenarioWriteRequest,
+)
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 
 __all__ = [
@@ -85,6 +104,13 @@ __all__ = [
     "DecisionHttpApp",
     "DecisionService",
     "DecisionWriteRequest",
+    "DelegationAuthorizer",
+    "DelegationDenied",
+    "DelegationHttpApp",
+    "DelegationList",
+    "DelegationProposalRequest",
+    "DelegationService",
+    "DelegationTransitionRequest",
     "GapInquiryAdmission",
     "GapSupportingQuestion",
     "GoalApiHttpApp",
@@ -127,6 +153,14 @@ __all__ = [
     "IdentityIngestionResult",
     "ReviseGoalRequest",
     "RuntimeApplication",
+    "ScenarioAuthorizer",
+    "ScenarioComparisonView",
+    "ScenarioDenied",
+    "ScenarioGoalImpact",
+    "ScenarioHttpApp",
+    "ScenarioService",
+    "ScenarioTransitionRequest",
+    "ScenarioWriteRequest",
     "SharedIdentityBatchRunner",
     "SourceIdentityIngestor",
     "WaitingOnUserQueue",

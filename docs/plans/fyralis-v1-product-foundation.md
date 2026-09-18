@@ -47,8 +47,8 @@ historical receipts and migrations permanently.
 
 Define and prove sparse Goal relationships and Routes with one shared Goal example before adding
 persistence. Gap remains a versioned natural-language question/answer synthesis; it has no fixed
-structured-condition schema. Attention, notifications, scenarios, delegation, and command
-interpretation remain product work after that core gate.
+structured-condition schema. Attention, notifications, and command interpretation remain product
+work after that core gate. Route scenarios and bounded delegation are implemented below.
 
 ### Goal graph core gate — complete
 
@@ -96,8 +96,9 @@ work surface while semantic attention and authority-backed Waiting-on-You remain
 
 `GET /company/projection` returns the Goal index and review queue together from one bounded,
 frozen index read. This is the initial product-semantic read for a company overview; it does not
-rename the review queue to Attention or conceal that semantic prioritization, user authority,
-notifications, decisions, and delegation remain unimplemented.
+rename the review queue to Attention or conceal that semantic prioritization and notifications
+remain unimplemented. Explicit authority, Decisions, Waiting-on-You, Route scenarios, and bounded
+delegation are implemented below.
 
 ### Authority core — complete
 
@@ -154,3 +155,44 @@ become visible atomically. Revocation or expiry also removes the item without re
 Decision, and exact commit retries return the original committed version. This phase does not mutate
 State, Route, Gap, Attention, or notifications: the current Decision options contain descriptions,
 not authorized mutation programs, so applying business changes would invent execution semantics.
+
+### Route Scenario lifecycle — complete
+
+Migration 055 adds immutable Scenario versions and principal-scoped command receipts. A Scenario is
+one explicit, bounded set of proposed Route replacements with the exact live Route version each
+proposal was based on. Draft creation and comparison never mutate the current graph. Comparison
+returns the current and proposed Routes plus the current authorized Goal Gaps affected by them, so
+the product can show an alternative and its known consequences without creating a second company
+truth store or claiming simulated company State.
+
+Only the creating actor may edit, accept, or reject a Scenario. Acceptance takes the same tenant
+graph transaction lock as ordinary Route writes, rechecks every expected Route version, validates
+the complete resulting graph, publishes all proposed Route versions, and records the accepted
+Scenario version in one transaction. A stale base rejects the whole command. Exact retries return
+the original receipt. Rejection records history and changes no Route. Accepted Route rows retain the
+Scenario identifier that produced them. Existing Route history, failed receipts, and direct Route
+commands remain supported; no compatibility writer, worker, model call, State mutation, or Gap
+refresh is introduced.
+
+### Bounded Delegation lifecycle — complete
+
+Migration 056 adds immutable Delegation versions and principal-scoped command receipts. An
+Authority binding opts into delegation with `delegable=true`; existing bindings remain
+non-delegable by default. Its named Person may propose a child Delegation with the same scope, a
+subset of the parent's Goals and a validity interval contained by the parent. The named delegate
+must explicitly accept it. The delegator may revoke a proposed or accepted Delegation, including
+after the parent becomes inactive, so stale records can always be closed.
+
+An accepted Delegation participates in the existing Waiting-on-You and Decision commit paths only
+while both it and its exact parent Authority are current, active and delegable. It never survives
+parent revocation, expiry, replacement with `delegable=false`, or narrowed Goal coverage. A delegated
+commit atomically rechecks both records and stores the trusted delegate plus the Delegation id on
+the immutable Decision version. Delegations cannot name another Delegation as a parent, so this
+first contract cannot recursively broaden authority. It grants no Route, State, Goal, Gap,
+notification, or generic execution permission outside the matching Decision scope.
+
+Provider-free product proof covers draft isolation, comparison, stale-base rejection, atomic Route
+publication, rejection, command replay, owner-only edits, broader-scope rejection, wrong-actor
+acceptance, delegated Waiting-on-You, delegated commit attribution, parent revocation/restoration,
+child revocation, access-policy denial, and zero model requests. Migrations 055 and 056 are additive;
+no prior schema, receipt, authority, Decision, or graph version is retired.

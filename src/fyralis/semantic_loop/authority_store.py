@@ -227,6 +227,9 @@ class PostgresAuthorityBindingStore:
         record = dict(row["record"])
         record["target_goal_ids"] = tuple(record["target_goal_ids"])
         record["basis_evidence_ids"] = tuple(record["basis_evidence_ids"])
+        for field in ("valid_from", "valid_to"):
+            if isinstance(record.get(field), str):
+                record[field] = datetime.fromisoformat(record[field].replace("Z", "+00:00"))
         return AuthorityBindingVersion.model_validate(
             {**record, "version": row["version"], "created_at": row["created_at"]}
         )

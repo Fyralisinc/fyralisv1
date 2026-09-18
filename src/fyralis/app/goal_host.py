@@ -38,6 +38,8 @@ class GoalHostPolicy(Contract):
     graph_owner_object_ids: frozenset[ObjectId] = frozenset()
     authority_binding_owner_object_ids: frozenset[ObjectId] = frozenset()
     decision_owner_object_ids: frozenset[ObjectId] = frozenset()
+    delegation_owner_object_ids: frozenset[ObjectId] = frozenset()
+    scenario_owner_object_ids: frozenset[ObjectId] = frozenset()
     product_goal_owner_object_ids: frozenset[ObjectId] = frozenset()
 
     @model_validator(mode="after")
@@ -49,6 +51,8 @@ class GoalHostPolicy(Contract):
             or self.graph_owner_object_ids
             or self.authority_binding_owner_object_ids
             or self.decision_owner_object_ids
+            or self.delegation_owner_object_ids
+            or self.scenario_owner_object_ids
         ) and self.actor_object_id is None:
             raise ValueError("Human write permission requires a trusted actor Person Object ID")
         return self
@@ -138,6 +142,20 @@ class GoalHostPolicy(Contract):
             principal == self.principal
             and goal.tenant_id == principal.tenant_id
             and goal.owner_object_id in self.decision_owner_object_ids
+        )
+
+    def delegation_authorizer(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
+        return (
+            principal == self.principal
+            and goal.tenant_id == principal.tenant_id
+            and goal.owner_object_id in self.delegation_owner_object_ids
+        )
+
+    def scenario_authorizer(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
+        return (
+            principal == self.principal
+            and goal.tenant_id == principal.tenant_id
+            and goal.owner_object_id in self.scenario_owner_object_ids
         )
 
 

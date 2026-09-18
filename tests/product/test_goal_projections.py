@@ -339,4 +339,47 @@ def test_product_goal_index_requires_explicit_server_scope(connection_factory):
     )
     assert decision_status == 403
     assert decision_body == {"error": "decision_denied"}
+    scenario_status, scenario_body = invoke(
+        app,
+        path="/scenarios",
+        method="POST",
+        body={
+            "command_id": "forged-scenario",
+            "expected_version": 0,
+            "scenario_id": "forged-scenario",
+            "title": "Forged Scenario",
+            "description": "This host has no Scenario grant.",
+            "route_changes": [
+                {
+                    "expected_version": 0,
+                    "route": {
+                        "route_id": "forged-route",
+                        "parent_goal_id": "goal-one",
+                        "description": "Forged route.",
+                        "rationale": "No grant exists.",
+                        "status": "active",
+                    },
+                }
+            ],
+        },
+    )
+    assert scenario_status == 403
+    assert scenario_body == {"error": "scenario_denied"}
+    delegation_status, delegation_body = invoke(
+        app,
+        path="/delegations",
+        method="POST",
+        body={
+            "command_id": "forged-delegation",
+            "expected_version": 0,
+            "delegation_id": "forged-delegation",
+            "parent_binding_id": "forged-approval",
+            "delegate_object_id": "forged-person",
+            "scope": "approval",
+            "target_goal_ids": ["goal-one"],
+            "rationale": "This host has no Delegation grant.",
+        },
+    )
+    assert delegation_status == 403
+    assert delegation_body == {"error": "delegation_denied"}
     assert not provider.requests

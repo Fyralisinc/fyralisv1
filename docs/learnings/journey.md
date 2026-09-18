@@ -16809,3 +16809,27 @@ rerun. No new capability writer, scheduler, executor or cross-Goal index was int
 and five-batch Learning remain unchanged. Active Next v4 generation and duplicated clarification
 custody were replaced; historical contracts/migrations/receipts remain. Full proof and cleanup
 accounting: [report](../reports/goal-outcome-feedback-20260917.md).
+
+
+## 2026-09-17 — Route Scenarios and bounded Delegation delivered
+
+Implemented the two remaining explicit product workflows on `codex/product-foundation`. Scenario
+drafts persist complete Route changes and base versions without touching the live graph. Comparison
+returns current and proposed Routes with affected authorized Gaps. Acceptance shares the graph lock,
+rejects stale bases, validates the complete DAG, and publishes the Routes and accepted Scenario in
+one transaction; rejection preserves the draft history without graph changes.
+
+Authority bindings now opt into delegation explicitly. A proposed child keeps the parent's scope,
+narrows its Goal/time bounds, requires the named delegate to accept, and cannot become a parent.
+Accepted children derive Waiting-on-You and may commit matching Decisions. Each commit rechecks the
+current parent and child under the authority lock and records the Delegation id. Parent invalidation
+removes the effect immediately; the original delegator can still revoke the child record.
+
+Added migrations 055/056, authenticated product routes, application services, stores, immutable
+receipts, public contracts and provider-free end-to-end coverage. Existing direct Route, Authority
+and Decision flows remain active. No State/Gap mutation, notification worker, semantic Attention,
+model call, feature flag, compatibility writer or second truth store was added. Historical versions,
+receipts and unrelated working-tree artifacts remain preserved. Material semantics are recorded in
+DEC-20260917-002 and DEC-20260917-003. The complete repository gate passed 2,318 tests in
+1,331.50 seconds after focused product proof. A final audit then made multi-child Delegation
+selection Goal-aware; strict typing and ten focused product/authority tests passed.

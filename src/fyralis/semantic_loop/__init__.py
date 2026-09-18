@@ -62,6 +62,13 @@ from fyralis.semantic_loop.decisions import (
     decision_scope,
     waiting_on_user,
 )
+from fyralis.semantic_loop.delegation_store import DelegationConflict, PostgresDelegationStore
+from fyralis.semantic_loop.delegations import (
+    Delegation,
+    DelegationStatus,
+    DelegationVersion,
+    delegation_is_active,
+)
 from fyralis.semantic_loop.errors import (
     CitationAdmissionError,
     GroundingAdmissionError,
@@ -158,6 +165,15 @@ from fyralis.semantic_loop.prompts import (
 )
 from fyralis.semantic_loop.runtime import (
     SemanticLoop,
+)
+from fyralis.semantic_loop.scenario_store import PostgresScenarioStore, ScenarioConflict
+from fyralis.semantic_loop.scenarios import (
+    Scenario,
+    ScenarioComparison,
+    ScenarioRouteChange,
+    ScenarioRouteComparison,
+    ScenarioStatus,
+    ScenarioVersion,
 )
 from fyralis.semantic_loop.scientific_learning import (
     LearningDiscoveryOutput,
@@ -541,14 +557,28 @@ __all__ += [
     "DecisionScope",
     "DecisionStatus",
     "DecisionVersion",
+    "Delegation",
+    "DelegationConflict",
+    "DelegationStatus",
+    "DelegationVersion",
     "GoalNextAction",
     "GoalNextAnswer",
     "GoalNextContext",
     "GoalNextGoal",
     "GoalNextGoalCandidate",
     "GoalNextQuestion",
+    "PostgresDelegationStore",
+    "PostgresScenarioStore",
+    "Scenario",
+    "ScenarioComparison",
+    "ScenarioConflict",
+    "ScenarioRouteChange",
+    "ScenarioRouteComparison",
+    "ScenarioStatus",
+    "ScenarioVersion",
     "WaitingOnUserItem",
     "decision_scope",
+    "delegation_is_active",
     "validate_goal_next",
     "waiting_on_user",
 ]

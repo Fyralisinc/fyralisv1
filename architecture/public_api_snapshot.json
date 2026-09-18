@@ -35566,6 +35566,11 @@
             "title": "Binding Id",
             "type": "string"
           },
+          "delegable": {
+            "default": false,
+            "title": "Delegable",
+            "type": "boolean"
+          },
           "rationale": {
             "maxLength": 2000,
             "minLength": 1,
@@ -35756,6 +35761,18 @@
             ],
             "default": null,
             "title": "Committed By"
+          },
+          "committed_via_delegation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Committed Via Delegation Id"
           },
           "constraints": {
             "default": [],
@@ -35955,6 +35972,271 @@
     },
     "required": [
       "items"
+    ]
+  },
+  "fyralis.app.delegations.DelegationList": {
+    "$defs": {
+      "DelegationVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Accepted At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "delegate_object_id": {
+            "title": "Delegate Object Id",
+            "type": "string"
+          },
+          "delegation_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Delegation Id",
+            "type": "string"
+          },
+          "delegator_object_id": {
+            "title": "Delegator Object Id",
+            "type": "string"
+          },
+          "parent_binding_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Binding Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revoked At"
+          },
+          "scope": {
+            "enum": [
+              "goal_route_edit",
+              "decision",
+              "approval",
+              "delegation"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "status": {
+            "default": "proposed",
+            "enum": [
+              "proposed",
+              "accepted",
+              "revoked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target_goal_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Target Goal Ids",
+            "type": "array"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Valid To"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "delegation_id",
+          "parent_binding_id",
+          "delegator_object_id",
+          "delegate_object_id",
+          "scope",
+          "target_goal_ids",
+          "rationale",
+          "version",
+          "created_at"
+        ],
+        "title": "DelegationVersion",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "items": {
+        "items": {
+          "$ref": "#/$defs/DelegationVersion"
+        },
+        "title": "Items",
+        "type": "array"
+      }
+    },
+    "required": [
+      "items"
+    ]
+  },
+  "fyralis.app.delegations.DelegationProposalRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "delegate_object_id": {
+        "title": "Delegate Object Id",
+        "type": "string"
+      },
+      "delegation_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Delegation Id",
+        "type": "string"
+      },
+      "expected_version": {
+        "minimum": 0,
+        "title": "Expected Version",
+        "type": "integer"
+      },
+      "parent_binding_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Parent Binding Id",
+        "type": "string"
+      },
+      "rationale": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Rationale",
+        "type": "string"
+      },
+      "scope": {
+        "enum": [
+          "goal_route_edit",
+          "decision",
+          "approval",
+          "delegation"
+        ],
+        "title": "Scope",
+        "type": "string"
+      },
+      "target_goal_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 32,
+        "minItems": 1,
+        "title": "Target Goal Ids",
+        "type": "array"
+      },
+      "valid_from": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid From"
+      },
+      "valid_to": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid To"
+      }
+    },
+    "required": [
+      "command_id",
+      "expected_version",
+      "delegation_id",
+      "parent_binding_id",
+      "delegate_object_id",
+      "scope",
+      "target_goal_ids",
+      "rationale"
+    ]
+  },
+  "fyralis.app.delegations.DelegationTransitionRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "expected_version": {
+        "minimum": 1,
+        "title": "Expected Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "command_id",
+      "expected_version"
     ]
   },
   "fyralis.app.goal_clarifications.GoalClarificationReceipt": {
@@ -41282,6 +41564,15 @@
         "type": "array",
         "uniqueItems": true
       },
+      "delegation_owner_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Delegation Owner Object Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
       "graph_owner_object_ids": {
         "default": [],
         "items": {
@@ -41347,10 +41638,3326 @@
         "title": "Refresh Owner Object Ids",
         "type": "array",
         "uniqueItems": true
+      },
+      "scenario_owner_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Scenario Owner Object Ids",
+        "type": "array",
+        "uniqueItems": true
       }
     },
     "required": [
       "principal"
+    ]
+  },
+  "fyralis.app.scenarios.ScenarioComparisonView": {
+    "$defs": {
+      "CandidateBackendSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "dimensions": {
+            "minimum": 1,
+            "title": "Dimensions",
+            "type": "integer"
+          },
+          "generation_id": {
+            "minLength": 1,
+            "title": "Generation Id",
+            "type": "string"
+          },
+          "indexed_evidence_sequence": {
+            "minimum": 0,
+            "title": "Indexed Evidence Sequence",
+            "type": "integer"
+          },
+          "indexed_semantic_version": {
+            "minimum": 0,
+            "title": "Indexed Semantic Version",
+            "type": "integer"
+          },
+          "model_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Model Digest",
+            "type": "string"
+          },
+          "model_id": {
+            "minLength": 1,
+            "title": "Model Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "generation_id",
+          "model_id",
+          "model_digest",
+          "dimensions",
+          "indexed_semantic_version",
+          "indexed_evidence_sequence"
+        ],
+        "title": "CandidateBackendSnapshot",
+        "type": "object"
+      },
+      "GapInquiryAdmission": {
+        "additionalProperties": false,
+        "properties": {
+          "questions": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GapSupportingQuestion"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "rejection_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Rejection Code"
+          },
+          "status": {
+            "enum": [
+              "none",
+              "admitted",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "GapInquiryAdmission",
+        "type": "object"
+      },
+      "GapSupportingQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "assessed_inquiry_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Assessed Inquiry Revision"
+          },
+          "investigation_id": {
+            "title": "Investigation Id",
+            "type": "string"
+          },
+          "materiality": {
+            "title": "Materiality",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "resolution_need": {
+            "title": "Resolution Need",
+            "type": "string"
+          }
+        },
+        "required": [
+          "investigation_id",
+          "question",
+          "resolution_need",
+          "materiality"
+        ],
+        "title": "GapSupportingQuestion",
+        "type": "object"
+      },
+      "GoalExpectationDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "evaluation_horizon": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Evaluation Horizon"
+          },
+          "observation_basis": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Observation Basis",
+            "type": "string"
+          },
+          "parent_effect": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Parent Effect",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent_effect",
+          "observation_basis"
+        ],
+        "title": "GoalExpectationDraft",
+        "type": "object"
+      },
+      "GoalGapAnswerDetails": {
+        "additionalProperties": false,
+        "properties": {
+          "next_review_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Review At"
+          },
+          "review_basis_evidence": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "title": "Review Basis Evidence",
+            "type": "array"
+          },
+          "review_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Review Reason"
+          },
+          "supporting_inquiries": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalGapInquiryProposal"
+            },
+            "maxItems": 3,
+            "title": "Supporting Inquiries",
+            "type": "array"
+          }
+        },
+        "title": "GoalGapAnswerDetails",
+        "type": "object"
+      },
+      "GoalGapInquiryProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_evidence": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Basis Evidence",
+            "type": "array"
+          },
+          "focus_objects": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Focus Objects",
+            "type": "array"
+          },
+          "materiality": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Materiality",
+            "type": "string"
+          },
+          "novelty_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Novelty Reason"
+          },
+          "question": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "resolution_need": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Resolution Need",
+            "type": "string"
+          },
+          "reuse_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reuse Investigation Id"
+          },
+          "reviewed_investigation_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Reviewed Investigation Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "question",
+          "materiality",
+          "resolution_need",
+          "focus_objects",
+          "basis_evidence"
+        ],
+        "title": "GoalGapInquiryProposal",
+        "type": "object"
+      },
+      "GoalGapRead": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GroundedAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "assessed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Assessed At"
+          },
+          "assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Assessment Id"
+          },
+          "freshness": {
+            "default": "unassessed",
+            "enum": [
+              "unassessed",
+              "current",
+              "stale",
+              "unavailable"
+            ],
+            "title": "Freshness",
+            "type": "string"
+          },
+          "goal_version_id": {
+            "title": "Goal Version Id",
+            "type": "string"
+          },
+          "inquiry_admission": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GapInquiryAdmission"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "question_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Question Run Id"
+          },
+          "refresh_state": {
+            "default": "idle",
+            "enum": [
+              "idle",
+              "pending",
+              "running",
+              "failed"
+            ],
+            "title": "Refresh State",
+            "type": "string"
+          },
+          "root_question_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Root Question Id"
+          },
+          "supporting_questions": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GapSupportingQuestion"
+            },
+            "title": "Supporting Questions",
+            "type": "array"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text"
+          },
+          "text_revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text Revision Id"
+          }
+        },
+        "required": [
+          "goal_version_id"
+        ],
+        "title": "GoalGapRead",
+        "type": "object"
+      },
+      "GoalGapRejection": {
+        "additionalProperties": false,
+        "properties": {
+          "error_code": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Error Code",
+            "type": "string"
+          },
+          "proposal_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Proposal Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error_code",
+          "proposal_digest"
+        ],
+        "title": "GoalGapRejection",
+        "type": "object"
+      },
+      "GoalNextAction": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_evidence": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Basis Evidence",
+            "type": "array"
+          },
+          "capability_entry_version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Capability Entry Version Ids",
+            "type": "array"
+          },
+          "constraints": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Constraints",
+            "type": "string"
+          },
+          "existing_work_state_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Existing Work State Version Id"
+          },
+          "expectation": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalExpectationDraft"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "intended_effect": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Intended Effect",
+            "type": "string"
+          },
+          "no_expectation_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "No Expectation Reason"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "state_entry_version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "State Entry Version Ids",
+            "type": "array"
+          },
+          "statement": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          },
+          "subject_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "title": "Subject Handles",
+            "type": "array"
+          },
+          "type": {
+            "const": "action",
+            "default": "action",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statement",
+          "intended_effect",
+          "rationale",
+          "constraints",
+          "subject_handles",
+          "state_entry_version_ids",
+          "capability_entry_version_ids",
+          "basis_evidence"
+        ],
+        "title": "GoalNextAction",
+        "type": "object"
+      },
+      "GoalNextAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "recommendation": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "action": "#/$defs/GoalNextAction",
+                    "goal": "#/$defs/GoalNextGoal",
+                    "question": "#/$defs/GoalNextQuestion"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/GoalNextQuestion"
+                  },
+                  {
+                    "$ref": "#/$defs/GoalNextAction"
+                  },
+                  {
+                    "$ref": "#/$defs/GoalNextGoal"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Recommendation"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "no_next",
+              "insufficient_context"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "GoalNextAnswer",
+        "type": "object"
+      },
+      "GoalNextGoal": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_evidence": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Basis Evidence",
+            "type": "array"
+          },
+          "desired_state": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Desired State",
+            "type": "string"
+          },
+          "existing_goal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Existing Goal Id"
+          },
+          "expectation": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalExpectationDraft"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "no_expectation_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "No Expectation Reason"
+          },
+          "owner_handle": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "type": {
+            "const": "goal",
+            "default": "goal",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "desired_state",
+          "rationale",
+          "owner_handle",
+          "basis_evidence"
+        ],
+        "title": "GoalNextGoal",
+        "type": "object"
+      },
+      "GoalNextQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_evidence": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Basis Evidence",
+            "type": "array"
+          },
+          "focus_objects": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Focus Objects",
+            "type": "array"
+          },
+          "materiality": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Materiality",
+            "type": "string"
+          },
+          "novelty_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Novelty Reason"
+          },
+          "purpose": {
+            "enum": [
+              "factual",
+              "owner_choice"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "resolution_need": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Resolution Need",
+            "type": "string"
+          },
+          "reuse_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reuse Investigation Id"
+          },
+          "reviewed_investigation_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Reviewed Investigation Ids",
+            "type": "array"
+          },
+          "type": {
+            "const": "question",
+            "default": "question",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "materiality",
+          "resolution_need",
+          "focus_objects",
+          "basis_evidence",
+          "purpose",
+          "rationale"
+        ],
+        "title": "GoalNextQuestion",
+        "type": "object"
+      },
+      "GoalOutcomeAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "concurrent_changes": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Concurrent Changes",
+            "type": "string"
+          },
+          "disposition": {
+            "enum": [
+              "continue_observing",
+              "settle",
+              "cancel"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "disposition_reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Disposition Reason",
+            "type": "string"
+          },
+          "execution_basis": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "title": "Execution Basis",
+            "type": "array"
+          },
+          "execution_outcome": {
+            "enum": [
+              "completed",
+              "partially_completed",
+              "failed",
+              "abandoned",
+              "still_active",
+              "unknown"
+            ],
+            "title": "Execution Outcome",
+            "type": "string"
+          },
+          "execution_summary": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Execution Summary",
+            "type": "string"
+          },
+          "immediate_effect": {
+            "$ref": "#/$defs/GoalOutcomeLayer"
+          },
+          "observation_sufficiency": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Observation Sufficiency",
+            "type": "string"
+          },
+          "parent_effect": {
+            "$ref": "#/$defs/GoalOutcomeLayer"
+          }
+        },
+        "required": [
+          "execution_outcome",
+          "execution_summary",
+          "immediate_effect",
+          "parent_effect",
+          "observation_sufficiency",
+          "concurrent_changes",
+          "disposition",
+          "disposition_reason"
+        ],
+        "title": "GoalOutcomeAnswer",
+        "type": "object"
+      },
+      "GoalOutcomeLayer": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_evidence": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "title": "Basis Evidence",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "partially_supported",
+              "not_supported",
+              "inconclusive"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "summary"
+        ],
+        "title": "GoalOutcomeLayer",
+        "type": "object"
+      },
+      "GoalRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Goal Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "requirement_goal_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Requirement Goal Ids",
+            "type": "array"
+          },
+          "route_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Route Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "alternative",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "parent_goal_id",
+          "description",
+          "rationale",
+          "status"
+        ],
+        "title": "GoalRoute",
+        "type": "object"
+      },
+      "GoalRouteVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Goal Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "requirement_goal_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Requirement Goal Ids",
+            "type": "array"
+          },
+          "route_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Route Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "alternative",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "route_id",
+          "parent_goal_id",
+          "description",
+          "rationale",
+          "status",
+          "version",
+          "created_at"
+        ],
+        "title": "GoalRouteVersion",
+        "type": "object"
+      },
+      "GroundedAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage_statement": {
+            "minLength": 1,
+            "title": "Coverage Statement",
+            "type": "string"
+          },
+          "goal_gap": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalGapAnswerDetails"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "goal_gap_rejection": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalGapRejection"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "goal_history_complete": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Goal History Complete"
+          },
+          "goal_history_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Goal History Version Ids",
+            "type": "array"
+          },
+          "goal_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Goal Id"
+          },
+          "goal_next": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "goal_outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalOutcomeAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "goal_processing_warnings": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Goal Processing Warnings",
+            "type": "array"
+          },
+          "goal_publication_sequence": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Goal Publication Sequence"
+          },
+          "goal_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Goal Version Id"
+          },
+          "question": {
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "question_run_id": {
+            "title": "Question Run Id",
+            "type": "string"
+          },
+          "rendered_text": {
+            "minLength": 1,
+            "title": "Rendered Text",
+            "type": "string"
+          },
+          "replayed": {
+            "default": false,
+            "title": "Replayed",
+            "type": "boolean"
+          },
+          "resolved_object_names": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Resolved Object Names",
+            "type": "array"
+          },
+          "searches": {
+            "minimum": 0,
+            "title": "Searches",
+            "type": "integer"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/$defs/ReleasedAnswerSegment"
+            },
+            "minItems": 1,
+            "title": "Segments",
+            "type": "array"
+          },
+          "semantic_calls": {
+            "minimum": 1,
+            "title": "Semantic Calls",
+            "type": "integer"
+          },
+          "snapshot": {
+            "$ref": "#/$defs/RetrievalSnapshot"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "question_run_id",
+          "question",
+          "segments",
+          "coverage_statement",
+          "rendered_text",
+          "snapshot",
+          "resolved_object_names",
+          "semantic_calls",
+          "searches"
+        ],
+        "title": "GroundedAnswer",
+        "type": "object"
+      },
+      "HandleKind": {
+        "enum": [
+          "evidence",
+          "object",
+          "proposition",
+          "source_instance"
+        ],
+        "title": "HandleKind",
+        "type": "string"
+      },
+      "ReleasedAnswerSegment": {
+        "additionalProperties": false,
+        "properties": {
+          "citations": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ReleasedCitation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "factual": {
+            "title": "Factual",
+            "type": "boolean"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "factual"
+        ],
+        "title": "ReleasedAnswerSegment",
+        "type": "object"
+      },
+      "ReleasedCitation": {
+        "additionalProperties": false,
+        "properties": {
+          "document_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Document Key"
+          },
+          "document_revision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Document Revision Key"
+          },
+          "document_title": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Document Title"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "handle": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "heading_path": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Heading Path",
+            "type": "array"
+          },
+          "section_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Key"
+          },
+          "section_kind": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Kind"
+          },
+          "section_ordinal": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Ordinal"
+          },
+          "source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Locator"
+          }
+        },
+        "required": [
+          "handle",
+          "evidence_id"
+        ],
+        "title": "ReleasedCitation",
+        "type": "object"
+      },
+      "RetrievalSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "access_policy_version": {
+            "minimum": 1,
+            "title": "Access Policy Version",
+            "type": "integer"
+          },
+          "access_scope_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Access Scope Digest",
+            "type": "string"
+          },
+          "binding_cutoff_sequence": {
+            "minimum": 0,
+            "title": "Binding Cutoff Sequence",
+            "type": "integer"
+          },
+          "candidate_backend": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CandidateBackendSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "candidate_backend_omission": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Candidate Backend Omission"
+          },
+          "compiler_version": {
+            "default": "deterministic-query-v3",
+            "minLength": 1,
+            "title": "Compiler Version",
+            "type": "string"
+          },
+          "document_catalog_version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Document Catalog Version",
+            "type": "integer"
+          },
+          "document_entitlement_version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Document Entitlement Version",
+            "type": "integer"
+          },
+          "evidence_cutoff_sequence": {
+            "minimum": 0,
+            "title": "Evidence Cutoff Sequence",
+            "type": "integer"
+          },
+          "frozen_at": {
+            "format": "date-time",
+            "title": "Frozen At",
+            "type": "string"
+          },
+          "fusion_version": {
+            "default": "integer-rrf-v4",
+            "minLength": 1,
+            "title": "Fusion Version",
+            "type": "string"
+          },
+          "object_cutoff_version": {
+            "minimum": 0,
+            "title": "Object Cutoff Version",
+            "type": "integer"
+          },
+          "program_version": {
+            "default": "retrieval-algebra-v3",
+            "minLength": 1,
+            "title": "Program Version",
+            "type": "string"
+          },
+          "scope_id": {
+            "title": "Scope Id",
+            "type": "string"
+          },
+          "semantic_cutoff_version": {
+            "minimum": 0,
+            "title": "Semantic Cutoff Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scope_id",
+          "frozen_at",
+          "evidence_cutoff_sequence",
+          "semantic_cutoff_version",
+          "object_cutoff_version",
+          "binding_cutoff_sequence",
+          "access_policy_version",
+          "access_scope_digest"
+        ],
+        "title": "RetrievalSnapshot",
+        "type": "object"
+      },
+      "RunHandle": {
+        "additionalProperties": false,
+        "description": "An opaque run-local reference issued to the semantic model.",
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/HandleKind"
+          },
+          "token": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ],
+        "title": "RunHandle",
+        "type": "object"
+      },
+      "ScenarioComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "affected_goal_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Affected Goal Ids",
+            "type": "array"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/$defs/ScenarioRouteComparison"
+            },
+            "title": "Routes",
+            "type": "array"
+          },
+          "scenario": {
+            "$ref": "#/$defs/ScenarioVersion"
+          }
+        },
+        "required": [
+          "scenario",
+          "routes",
+          "affected_goal_ids"
+        ],
+        "title": "ScenarioComparison",
+        "type": "object"
+      },
+      "ScenarioGoalImpact": {
+        "additionalProperties": false,
+        "properties": {
+          "gap": {
+            "$ref": "#/$defs/GoalGapRead"
+          },
+          "goal_id": {
+            "title": "Goal Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal_id",
+          "gap"
+        ],
+        "title": "ScenarioGoalImpact",
+        "type": "object"
+      },
+      "ScenarioRouteChange": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "route": {
+            "$ref": "#/$defs/GoalRoute"
+          }
+        },
+        "required": [
+          "expected_version",
+          "route"
+        ],
+        "title": "ScenarioRouteChange",
+        "type": "object"
+      },
+      "ScenarioRouteComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalRouteVersion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expected_version": {
+            "minimum": 0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "proposed": {
+            "$ref": "#/$defs/GoalRoute"
+          }
+        },
+        "required": [
+          "expected_version",
+          "current",
+          "proposed"
+        ],
+        "title": "ScenarioRouteComparison",
+        "type": "object"
+      },
+      "ScenarioVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Accepted At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "creator_object_id": {
+            "title": "Creator Object Id",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "rejected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Rejected At"
+          },
+          "route_changes": {
+            "items": {
+              "$ref": "#/$defs/ScenarioRouteChange"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Route Changes",
+            "type": "array"
+          },
+          "scenario_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "status": {
+            "default": "draft",
+            "enum": [
+              "draft",
+              "accepted",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "creator_object_id",
+          "title",
+          "description",
+          "route_changes",
+          "version",
+          "created_at"
+        ],
+        "title": "ScenarioVersion",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "comparison": {
+        "$ref": "#/$defs/ScenarioComparison"
+      },
+      "impacts": {
+        "items": {
+          "$ref": "#/$defs/ScenarioGoalImpact"
+        },
+        "title": "Impacts",
+        "type": "array"
+      }
+    },
+    "required": [
+      "comparison",
+      "impacts"
+    ]
+  },
+  "fyralis.app.scenarios.ScenarioGoalImpact": {
+    "$defs": {
+      "CandidateBackendSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "dimensions": {
+            "minimum": 1,
+            "title": "Dimensions",
+            "type": "integer"
+          },
+          "generation_id": {
+            "minLength": 1,
+            "title": "Generation Id",
+            "type": "string"
+          },
+          "indexed_evidence_sequence": {
+            "minimum": 0,
+            "title": "Indexed Evidence Sequence",
+            "type": "integer"
+          },
+          "indexed_semantic_version": {
+            "minimum": 0,
+            "title": "Indexed Semantic Version",
+            "type": "integer"
+          },
+          "model_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Model Digest",
+            "type": "string"
+          },
+          "model_id": {
+            "minLength": 1,
+            "title": "Model Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "generation_id",
+          "model_id",
+          "model_digest",
+          "dimensions",
+          "indexed_semantic_version",
+          "indexed_evidence_sequence"
+        ],
+        "title": "CandidateBackendSnapshot",
+        "type": "object"
+      },
+      "GapInquiryAdmission": {
+        "additionalProperties": false,
+        "properties": {
+          "questions": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GapSupportingQuestion"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "rejection_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Rejection Code"
+          },
+          "status": {
+            "enum": [
+              "none",
+              "admitted",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "GapInquiryAdmission",
+        "type": "object"
+      },
+      "GapSupportingQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "assessed_inquiry_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Assessed Inquiry Revision"
+          },
+          "investigation_id": {
+            "title": "Investigation Id",
+            "type": "string"
+          },
+          "materiality": {
+            "title": "Materiality",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "resolution_need": {
+            "title": "Resolution Need",
+            "type": "string"
+          }
+        },
+        "required": [
+          "investigation_id",
+          "question",
+          "resolution_need",
+          "materiality"
+        ],
+        "title": "GapSupportingQuestion",
+        "type": "object"
+      },
+      "GoalExpectationDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "evaluation_horizon": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Evaluation Horizon"
+          },
+          "observation_basis": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Observation Basis",
+            "type": "string"
+          },
+          "parent_effect": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Parent Effect",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent_effect",
+          "observation_basis"
+        ],
+        "title": "GoalExpectationDraft",
+        "type": "object"
+      },
+      "GoalGapAnswerDetails": {
+        "additionalProperties": false,
+        "properties": {
+          "next_review_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Review At"
+          },
+          "review_basis_evidence": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "title": "Review Basis Evidence",
+            "type": "array"
+          },
+          "review_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Review Reason"
+          },
+          "supporting_inquiries": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalGapInquiryProposal"
+            },
+            "maxItems": 3,
+            "title": "Supporting Inquiries",
+            "type": "array"
+          }
+        },
+        "title": "GoalGapAnswerDetails",
+        "type": "object"
+      },
+      "GoalGapInquiryProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_evidence": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Basis Evidence",
+            "type": "array"
+          },
+          "focus_objects": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Focus Objects",
+            "type": "array"
+          },
+          "materiality": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Materiality",
+            "type": "string"
+          },
+          "novelty_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Novelty Reason"
+          },
+          "question": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "resolution_need": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Resolution Need",
+            "type": "string"
+          },
+          "reuse_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reuse Investigation Id"
+          },
+          "reviewed_investigation_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Reviewed Investigation Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "question",
+          "materiality",
+          "resolution_need",
+          "focus_objects",
+          "basis_evidence"
+        ],
+        "title": "GoalGapInquiryProposal",
+        "type": "object"
+      },
+      "GoalGapRead": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GroundedAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "assessed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Assessed At"
+          },
+          "assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Assessment Id"
+          },
+          "freshness": {
+            "default": "unassessed",
+            "enum": [
+              "unassessed",
+              "current",
+              "stale",
+              "unavailable"
+            ],
+            "title": "Freshness",
+            "type": "string"
+          },
+          "goal_version_id": {
+            "title": "Goal Version Id",
+            "type": "string"
+          },
+          "inquiry_admission": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GapInquiryAdmission"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "question_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Question Run Id"
+          },
+          "refresh_state": {
+            "default": "idle",
+            "enum": [
+              "idle",
+              "pending",
+              "running",
+              "failed"
+            ],
+            "title": "Refresh State",
+            "type": "string"
+          },
+          "root_question_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Root Question Id"
+          },
+          "supporting_questions": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GapSupportingQuestion"
+            },
+            "title": "Supporting Questions",
+            "type": "array"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text"
+          },
+          "text_revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Text Revision Id"
+          }
+        },
+        "required": [
+          "goal_version_id"
+        ],
+        "title": "GoalGapRead",
+        "type": "object"
+      },
+      "GoalGapRejection": {
+        "additionalProperties": false,
+        "properties": {
+          "error_code": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Error Code",
+            "type": "string"
+          },
+          "proposal_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Proposal Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error_code",
+          "proposal_digest"
+        ],
+        "title": "GoalGapRejection",
+        "type": "object"
+      },
+      "GoalNextAction": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_evidence": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Basis Evidence",
+            "type": "array"
+          },
+          "capability_entry_version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Capability Entry Version Ids",
+            "type": "array"
+          },
+          "constraints": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Constraints",
+            "type": "string"
+          },
+          "existing_work_state_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Existing Work State Version Id"
+          },
+          "expectation": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalExpectationDraft"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "intended_effect": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Intended Effect",
+            "type": "string"
+          },
+          "no_expectation_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "No Expectation Reason"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "state_entry_version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "State Entry Version Ids",
+            "type": "array"
+          },
+          "statement": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          },
+          "subject_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "title": "Subject Handles",
+            "type": "array"
+          },
+          "type": {
+            "const": "action",
+            "default": "action",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statement",
+          "intended_effect",
+          "rationale",
+          "constraints",
+          "subject_handles",
+          "state_entry_version_ids",
+          "capability_entry_version_ids",
+          "basis_evidence"
+        ],
+        "title": "GoalNextAction",
+        "type": "object"
+      },
+      "GoalNextAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "recommendation": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "action": "#/$defs/GoalNextAction",
+                    "goal": "#/$defs/GoalNextGoal",
+                    "question": "#/$defs/GoalNextQuestion"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/GoalNextQuestion"
+                  },
+                  {
+                    "$ref": "#/$defs/GoalNextAction"
+                  },
+                  {
+                    "$ref": "#/$defs/GoalNextGoal"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Recommendation"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "no_next",
+              "insufficient_context"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "GoalNextAnswer",
+        "type": "object"
+      },
+      "GoalNextGoal": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_evidence": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Basis Evidence",
+            "type": "array"
+          },
+          "desired_state": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Desired State",
+            "type": "string"
+          },
+          "existing_goal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Existing Goal Id"
+          },
+          "expectation": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalExpectationDraft"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "no_expectation_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "No Expectation Reason"
+          },
+          "owner_handle": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "type": {
+            "const": "goal",
+            "default": "goal",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "desired_state",
+          "rationale",
+          "owner_handle",
+          "basis_evidence"
+        ],
+        "title": "GoalNextGoal",
+        "type": "object"
+      },
+      "GoalNextQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_evidence": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Basis Evidence",
+            "type": "array"
+          },
+          "focus_objects": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Focus Objects",
+            "type": "array"
+          },
+          "materiality": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Materiality",
+            "type": "string"
+          },
+          "novelty_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Novelty Reason"
+          },
+          "purpose": {
+            "enum": [
+              "factual",
+              "owner_choice"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "resolution_need": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Resolution Need",
+            "type": "string"
+          },
+          "reuse_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reuse Investigation Id"
+          },
+          "reviewed_investigation_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Reviewed Investigation Ids",
+            "type": "array"
+          },
+          "type": {
+            "const": "question",
+            "default": "question",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "materiality",
+          "resolution_need",
+          "focus_objects",
+          "basis_evidence",
+          "purpose",
+          "rationale"
+        ],
+        "title": "GoalNextQuestion",
+        "type": "object"
+      },
+      "GoalOutcomeAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "concurrent_changes": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Concurrent Changes",
+            "type": "string"
+          },
+          "disposition": {
+            "enum": [
+              "continue_observing",
+              "settle",
+              "cancel"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "disposition_reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Disposition Reason",
+            "type": "string"
+          },
+          "execution_basis": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "title": "Execution Basis",
+            "type": "array"
+          },
+          "execution_outcome": {
+            "enum": [
+              "completed",
+              "partially_completed",
+              "failed",
+              "abandoned",
+              "still_active",
+              "unknown"
+            ],
+            "title": "Execution Outcome",
+            "type": "string"
+          },
+          "execution_summary": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Execution Summary",
+            "type": "string"
+          },
+          "immediate_effect": {
+            "$ref": "#/$defs/GoalOutcomeLayer"
+          },
+          "observation_sufficiency": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Observation Sufficiency",
+            "type": "string"
+          },
+          "parent_effect": {
+            "$ref": "#/$defs/GoalOutcomeLayer"
+          }
+        },
+        "required": [
+          "execution_outcome",
+          "execution_summary",
+          "immediate_effect",
+          "parent_effect",
+          "observation_sufficiency",
+          "concurrent_changes",
+          "disposition",
+          "disposition_reason"
+        ],
+        "title": "GoalOutcomeAnswer",
+        "type": "object"
+      },
+      "GoalOutcomeLayer": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_evidence": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "title": "Basis Evidence",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "partially_supported",
+              "not_supported",
+              "inconclusive"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "summary"
+        ],
+        "title": "GoalOutcomeLayer",
+        "type": "object"
+      },
+      "GroundedAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage_statement": {
+            "minLength": 1,
+            "title": "Coverage Statement",
+            "type": "string"
+          },
+          "goal_gap": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalGapAnswerDetails"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "goal_gap_rejection": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalGapRejection"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "goal_history_complete": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Goal History Complete"
+          },
+          "goal_history_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Goal History Version Ids",
+            "type": "array"
+          },
+          "goal_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Goal Id"
+          },
+          "goal_next": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "goal_outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalOutcomeAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "goal_processing_warnings": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Goal Processing Warnings",
+            "type": "array"
+          },
+          "goal_publication_sequence": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Goal Publication Sequence"
+          },
+          "goal_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Goal Version Id"
+          },
+          "question": {
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "question_run_id": {
+            "title": "Question Run Id",
+            "type": "string"
+          },
+          "rendered_text": {
+            "minLength": 1,
+            "title": "Rendered Text",
+            "type": "string"
+          },
+          "replayed": {
+            "default": false,
+            "title": "Replayed",
+            "type": "boolean"
+          },
+          "resolved_object_names": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Resolved Object Names",
+            "type": "array"
+          },
+          "searches": {
+            "minimum": 0,
+            "title": "Searches",
+            "type": "integer"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/$defs/ReleasedAnswerSegment"
+            },
+            "minItems": 1,
+            "title": "Segments",
+            "type": "array"
+          },
+          "semantic_calls": {
+            "minimum": 1,
+            "title": "Semantic Calls",
+            "type": "integer"
+          },
+          "snapshot": {
+            "$ref": "#/$defs/RetrievalSnapshot"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "question_run_id",
+          "question",
+          "segments",
+          "coverage_statement",
+          "rendered_text",
+          "snapshot",
+          "resolved_object_names",
+          "semantic_calls",
+          "searches"
+        ],
+        "title": "GroundedAnswer",
+        "type": "object"
+      },
+      "HandleKind": {
+        "enum": [
+          "evidence",
+          "object",
+          "proposition",
+          "source_instance"
+        ],
+        "title": "HandleKind",
+        "type": "string"
+      },
+      "ReleasedAnswerSegment": {
+        "additionalProperties": false,
+        "properties": {
+          "citations": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ReleasedCitation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "factual": {
+            "title": "Factual",
+            "type": "boolean"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "factual"
+        ],
+        "title": "ReleasedAnswerSegment",
+        "type": "object"
+      },
+      "ReleasedCitation": {
+        "additionalProperties": false,
+        "properties": {
+          "document_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Document Key"
+          },
+          "document_revision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Document Revision Key"
+          },
+          "document_title": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Document Title"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "handle": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "heading_path": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Heading Path",
+            "type": "array"
+          },
+          "section_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Key"
+          },
+          "section_kind": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Kind"
+          },
+          "section_ordinal": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Ordinal"
+          },
+          "source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Locator"
+          }
+        },
+        "required": [
+          "handle",
+          "evidence_id"
+        ],
+        "title": "ReleasedCitation",
+        "type": "object"
+      },
+      "RetrievalSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "access_policy_version": {
+            "minimum": 1,
+            "title": "Access Policy Version",
+            "type": "integer"
+          },
+          "access_scope_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Access Scope Digest",
+            "type": "string"
+          },
+          "binding_cutoff_sequence": {
+            "minimum": 0,
+            "title": "Binding Cutoff Sequence",
+            "type": "integer"
+          },
+          "candidate_backend": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CandidateBackendSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "candidate_backend_omission": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Candidate Backend Omission"
+          },
+          "compiler_version": {
+            "default": "deterministic-query-v3",
+            "minLength": 1,
+            "title": "Compiler Version",
+            "type": "string"
+          },
+          "document_catalog_version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Document Catalog Version",
+            "type": "integer"
+          },
+          "document_entitlement_version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Document Entitlement Version",
+            "type": "integer"
+          },
+          "evidence_cutoff_sequence": {
+            "minimum": 0,
+            "title": "Evidence Cutoff Sequence",
+            "type": "integer"
+          },
+          "frozen_at": {
+            "format": "date-time",
+            "title": "Frozen At",
+            "type": "string"
+          },
+          "fusion_version": {
+            "default": "integer-rrf-v4",
+            "minLength": 1,
+            "title": "Fusion Version",
+            "type": "string"
+          },
+          "object_cutoff_version": {
+            "minimum": 0,
+            "title": "Object Cutoff Version",
+            "type": "integer"
+          },
+          "program_version": {
+            "default": "retrieval-algebra-v3",
+            "minLength": 1,
+            "title": "Program Version",
+            "type": "string"
+          },
+          "scope_id": {
+            "title": "Scope Id",
+            "type": "string"
+          },
+          "semantic_cutoff_version": {
+            "minimum": 0,
+            "title": "Semantic Cutoff Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scope_id",
+          "frozen_at",
+          "evidence_cutoff_sequence",
+          "semantic_cutoff_version",
+          "object_cutoff_version",
+          "binding_cutoff_sequence",
+          "access_policy_version",
+          "access_scope_digest"
+        ],
+        "title": "RetrievalSnapshot",
+        "type": "object"
+      },
+      "RunHandle": {
+        "additionalProperties": false,
+        "description": "An opaque run-local reference issued to the semantic model.",
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/HandleKind"
+          },
+          "token": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ],
+        "title": "RunHandle",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "gap": {
+        "$ref": "#/$defs/GoalGapRead"
+      },
+      "goal_id": {
+        "title": "Goal Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "goal_id",
+      "gap"
+    ]
+  },
+  "fyralis.app.scenarios.ScenarioTransitionRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "expected_version": {
+        "minimum": 1,
+        "title": "Expected Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "command_id",
+      "expected_version"
+    ]
+  },
+  "fyralis.app.scenarios.ScenarioWriteRequest": {
+    "$defs": {
+      "GoalRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Goal Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "requirement_goal_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Requirement Goal Ids",
+            "type": "array"
+          },
+          "route_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Route Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "alternative",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "parent_goal_id",
+          "description",
+          "rationale",
+          "status"
+        ],
+        "title": "GoalRoute",
+        "type": "object"
+      },
+      "ScenarioRouteChange": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "route": {
+            "$ref": "#/$defs/GoalRoute"
+          }
+        },
+        "required": [
+          "expected_version",
+          "route"
+        ],
+        "title": "ScenarioRouteChange",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "description": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Description",
+        "type": "string"
+      },
+      "expected_version": {
+        "minimum": 0,
+        "title": "Expected Version",
+        "type": "integer"
+      },
+      "route_changes": {
+        "items": {
+          "$ref": "#/$defs/ScenarioRouteChange"
+        },
+        "maxItems": 32,
+        "minItems": 1,
+        "title": "Route Changes",
+        "type": "array"
+      },
+      "scenario_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Scenario Id",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 500,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      }
+    },
+    "required": [
+      "command_id",
+      "expected_version",
+      "scenario_id",
+      "title",
+      "description",
+      "route_changes"
     ]
   },
   "fyralis.app.source_trial.CompanySourceImportReceiptV1": {
@@ -65551,6 +69158,11 @@
         "title": "Binding Id",
         "type": "string"
       },
+      "delegable": {
+        "default": false,
+        "title": "Delegable",
+        "type": "boolean"
+      },
       "rationale": {
         "maxLength": 2000,
         "minLength": 1,
@@ -65647,6 +69259,11 @@
         "format": "date-time",
         "title": "Created At",
         "type": "string"
+      },
+      "delegable": {
+        "default": false,
+        "title": "Delegable",
+        "type": "boolean"
       },
       "rationale": {
         "maxLength": 2000,
@@ -69036,6 +72653,18 @@
         "default": null,
         "title": "Committed By"
       },
+      "committed_via_delegation_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Committed Via Delegation Id"
+      },
       "constraints": {
         "default": [],
         "items": {
@@ -69213,6 +72842,18 @@
         "default": null,
         "title": "Committed By"
       },
+      "committed_via_delegation_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Committed Via Delegation Id"
+      },
       "constraints": {
         "default": [],
         "items": {
@@ -69353,6 +72994,260 @@
       "blocking_goal_ids",
       "authority_binding_id",
       "required_input",
+      "created_at"
+    ]
+  },
+  "fyralis.semantic_loop.delegations.Delegation": {
+    "additionalProperties": false,
+    "properties": {
+      "accepted_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Accepted At"
+      },
+      "delegate_object_id": {
+        "title": "Delegate Object Id",
+        "type": "string"
+      },
+      "delegation_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Delegation Id",
+        "type": "string"
+      },
+      "delegator_object_id": {
+        "title": "Delegator Object Id",
+        "type": "string"
+      },
+      "parent_binding_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Parent Binding Id",
+        "type": "string"
+      },
+      "rationale": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Rationale",
+        "type": "string"
+      },
+      "revoked_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Revoked At"
+      },
+      "scope": {
+        "enum": [
+          "goal_route_edit",
+          "decision",
+          "approval",
+          "delegation"
+        ],
+        "title": "Scope",
+        "type": "string"
+      },
+      "status": {
+        "default": "proposed",
+        "enum": [
+          "proposed",
+          "accepted",
+          "revoked"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "target_goal_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 32,
+        "minItems": 1,
+        "title": "Target Goal Ids",
+        "type": "array"
+      },
+      "valid_from": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid From"
+      },
+      "valid_to": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid To"
+      }
+    },
+    "required": [
+      "delegation_id",
+      "parent_binding_id",
+      "delegator_object_id",
+      "delegate_object_id",
+      "scope",
+      "target_goal_ids",
+      "rationale"
+    ]
+  },
+  "fyralis.semantic_loop.delegations.DelegationVersion": {
+    "additionalProperties": false,
+    "properties": {
+      "accepted_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Accepted At"
+      },
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "delegate_object_id": {
+        "title": "Delegate Object Id",
+        "type": "string"
+      },
+      "delegation_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Delegation Id",
+        "type": "string"
+      },
+      "delegator_object_id": {
+        "title": "Delegator Object Id",
+        "type": "string"
+      },
+      "parent_binding_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Parent Binding Id",
+        "type": "string"
+      },
+      "rationale": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Rationale",
+        "type": "string"
+      },
+      "revoked_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Revoked At"
+      },
+      "scope": {
+        "enum": [
+          "goal_route_edit",
+          "decision",
+          "approval",
+          "delegation"
+        ],
+        "title": "Scope",
+        "type": "string"
+      },
+      "status": {
+        "default": "proposed",
+        "enum": [
+          "proposed",
+          "accepted",
+          "revoked"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "target_goal_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 32,
+        "minItems": 1,
+        "title": "Target Goal Ids",
+        "type": "array"
+      },
+      "valid_from": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid From"
+      },
+      "valid_to": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid To"
+      },
+      "version": {
+        "minimum": 1,
+        "title": "Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "delegation_id",
+      "parent_binding_id",
+      "delegator_object_id",
+      "delegate_object_id",
+      "scope",
+      "target_goal_ids",
+      "rationale",
+      "version",
       "created_at"
     ]
   },
@@ -75541,6 +79436,861 @@
       "state_version",
       "supporting_evidence_ids",
       "effect_digest",
+      "created_at"
+    ]
+  },
+  "fyralis.semantic_loop.scenarios.Scenario": {
+    "$defs": {
+      "GoalRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Goal Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "requirement_goal_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Requirement Goal Ids",
+            "type": "array"
+          },
+          "route_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Route Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "alternative",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "parent_goal_id",
+          "description",
+          "rationale",
+          "status"
+        ],
+        "title": "GoalRoute",
+        "type": "object"
+      },
+      "ScenarioRouteChange": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "route": {
+            "$ref": "#/$defs/GoalRoute"
+          }
+        },
+        "required": [
+          "expected_version",
+          "route"
+        ],
+        "title": "ScenarioRouteChange",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "accepted_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Accepted At"
+      },
+      "creator_object_id": {
+        "title": "Creator Object Id",
+        "type": "string"
+      },
+      "description": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Description",
+        "type": "string"
+      },
+      "rejected_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Rejected At"
+      },
+      "route_changes": {
+        "items": {
+          "$ref": "#/$defs/ScenarioRouteChange"
+        },
+        "maxItems": 32,
+        "minItems": 1,
+        "title": "Route Changes",
+        "type": "array"
+      },
+      "scenario_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Scenario Id",
+        "type": "string"
+      },
+      "status": {
+        "default": "draft",
+        "enum": [
+          "draft",
+          "accepted",
+          "rejected"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 500,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      }
+    },
+    "required": [
+      "scenario_id",
+      "creator_object_id",
+      "title",
+      "description",
+      "route_changes"
+    ]
+  },
+  "fyralis.semantic_loop.scenarios.ScenarioComparison": {
+    "$defs": {
+      "GoalRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Goal Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "requirement_goal_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Requirement Goal Ids",
+            "type": "array"
+          },
+          "route_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Route Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "alternative",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "parent_goal_id",
+          "description",
+          "rationale",
+          "status"
+        ],
+        "title": "GoalRoute",
+        "type": "object"
+      },
+      "GoalRouteVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Goal Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "requirement_goal_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Requirement Goal Ids",
+            "type": "array"
+          },
+          "route_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Route Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "alternative",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "route_id",
+          "parent_goal_id",
+          "description",
+          "rationale",
+          "status",
+          "version",
+          "created_at"
+        ],
+        "title": "GoalRouteVersion",
+        "type": "object"
+      },
+      "ScenarioRouteChange": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "route": {
+            "$ref": "#/$defs/GoalRoute"
+          }
+        },
+        "required": [
+          "expected_version",
+          "route"
+        ],
+        "title": "ScenarioRouteChange",
+        "type": "object"
+      },
+      "ScenarioRouteComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalRouteVersion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expected_version": {
+            "minimum": 0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "proposed": {
+            "$ref": "#/$defs/GoalRoute"
+          }
+        },
+        "required": [
+          "expected_version",
+          "current",
+          "proposed"
+        ],
+        "title": "ScenarioRouteComparison",
+        "type": "object"
+      },
+      "ScenarioVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Accepted At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "creator_object_id": {
+            "title": "Creator Object Id",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "rejected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Rejected At"
+          },
+          "route_changes": {
+            "items": {
+              "$ref": "#/$defs/ScenarioRouteChange"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Route Changes",
+            "type": "array"
+          },
+          "scenario_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "status": {
+            "default": "draft",
+            "enum": [
+              "draft",
+              "accepted",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "creator_object_id",
+          "title",
+          "description",
+          "route_changes",
+          "version",
+          "created_at"
+        ],
+        "title": "ScenarioVersion",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "affected_goal_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Affected Goal Ids",
+        "type": "array"
+      },
+      "routes": {
+        "items": {
+          "$ref": "#/$defs/ScenarioRouteComparison"
+        },
+        "title": "Routes",
+        "type": "array"
+      },
+      "scenario": {
+        "$ref": "#/$defs/ScenarioVersion"
+      }
+    },
+    "required": [
+      "scenario",
+      "routes",
+      "affected_goal_ids"
+    ]
+  },
+  "fyralis.semantic_loop.scenarios.ScenarioRouteChange": {
+    "$defs": {
+      "GoalRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Goal Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "requirement_goal_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Requirement Goal Ids",
+            "type": "array"
+          },
+          "route_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Route Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "alternative",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "parent_goal_id",
+          "description",
+          "rationale",
+          "status"
+        ],
+        "title": "GoalRoute",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "expected_version": {
+        "minimum": 0,
+        "title": "Expected Version",
+        "type": "integer"
+      },
+      "route": {
+        "$ref": "#/$defs/GoalRoute"
+      }
+    },
+    "required": [
+      "expected_version",
+      "route"
+    ]
+  },
+  "fyralis.semantic_loop.scenarios.ScenarioRouteComparison": {
+    "$defs": {
+      "GoalRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Goal Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "requirement_goal_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Requirement Goal Ids",
+            "type": "array"
+          },
+          "route_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Route Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "alternative",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "parent_goal_id",
+          "description",
+          "rationale",
+          "status"
+        ],
+        "title": "GoalRoute",
+        "type": "object"
+      },
+      "GoalRouteVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Goal Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "requirement_goal_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Requirement Goal Ids",
+            "type": "array"
+          },
+          "route_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Route Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "alternative",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "route_id",
+          "parent_goal_id",
+          "description",
+          "rationale",
+          "status",
+          "version",
+          "created_at"
+        ],
+        "title": "GoalRouteVersion",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "current": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/GoalRouteVersion"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "expected_version": {
+        "minimum": 0,
+        "title": "Expected Version",
+        "type": "integer"
+      },
+      "proposed": {
+        "$ref": "#/$defs/GoalRoute"
+      }
+    },
+    "required": [
+      "expected_version",
+      "current",
+      "proposed"
+    ]
+  },
+  "fyralis.semantic_loop.scenarios.ScenarioVersion": {
+    "$defs": {
+      "GoalRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parent Goal Id",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "requirement_goal_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Requirement Goal Ids",
+            "type": "array"
+          },
+          "route_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Route Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "alternative",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "parent_goal_id",
+          "description",
+          "rationale",
+          "status"
+        ],
+        "title": "GoalRoute",
+        "type": "object"
+      },
+      "ScenarioRouteChange": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "route": {
+            "$ref": "#/$defs/GoalRoute"
+          }
+        },
+        "required": [
+          "expected_version",
+          "route"
+        ],
+        "title": "ScenarioRouteChange",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "accepted_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Accepted At"
+      },
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "creator_object_id": {
+        "title": "Creator Object Id",
+        "type": "string"
+      },
+      "description": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Description",
+        "type": "string"
+      },
+      "rejected_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Rejected At"
+      },
+      "route_changes": {
+        "items": {
+          "$ref": "#/$defs/ScenarioRouteChange"
+        },
+        "maxItems": 32,
+        "minItems": 1,
+        "title": "Route Changes",
+        "type": "array"
+      },
+      "scenario_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Scenario Id",
+        "type": "string"
+      },
+      "status": {
+        "default": "draft",
+        "enum": [
+          "draft",
+          "accepted",
+          "rejected"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 500,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "version": {
+        "minimum": 1,
+        "title": "Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "scenario_id",
+      "creator_object_id",
+      "title",
+      "description",
+      "route_changes",
+      "version",
       "created_at"
     ]
   },

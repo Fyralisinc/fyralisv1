@@ -3,6 +3,46 @@
 Material behavioral and architectural choices are recorded here with stable IDs. Entries are
 append-only; when a decision changes, mark its status and add a new superseding decision.
 
+## DEC-20260917-002 — Keep scenarios hypothetical until atomic Route acceptance
+
+- Status: accepted
+- Context: the product needs to compare alternative plans without letting an exploration become
+  current company truth or pretending to simulate unsupported State and capability effects.
+- Decision: represent a Scenario as a versioned set of explicit Route changes and their expected
+  base versions. Drafts are isolated. Acceptance rechecks the bases and publishes every Route plus
+  the accepted Scenario version in one graph-locked transaction.
+- Rationale: Route is already the system's explicit planning contract, so this provides useful,
+  falsifiable alternatives without a parallel graph or invented causal engine.
+- Alternatives: clone the company model per Scenario; store free-form scenario prose; apply each
+  Route independently.
+- Consequences: comparison can show current/proposed Routes and affected current Gaps, but it cannot
+  claim predicted State changes. A stale Route rejects the entire acceptance.
+- Revisit when: a separately qualified causal model can produce evidence-bounded State or capability
+  consequences with a precise acceptance contract.
+- Evidence: `src/fyralis/semantic_loop/scenario_store.py` and
+  `tests/product/test_scenarios_and_delegations.py`.
+
+## DEC-20260917-003 — Derive bounded delegation from one explicit authority binding
+
+- Status: accepted
+- Context: a person must be able to hand a specific Decision responsibility to another person
+  without creating role inference, transitive authority, or a second permission system.
+- Decision: make delegation an accepted, versioned child record of one current Authority binding.
+  It must retain the parent's scope, narrow its Goal set and validity, and cannot itself be a parent.
+  The parent must explicitly opt in with `delegable=true`.
+- Rationale: effective authority can be revalidated from one original grant and one explicit child,
+  while the immutable Decision receipt records exactly which Delegation was used.
+- Alternatives: create another independent Authority binding; infer delegation from messages;
+  permit recursive delegation chains.
+- Consequences: parent revocation, expiry, narrowing, or disabling delegation immediately removes
+  the child's effect. The child remains separately revocable for lifecycle closure. It affects only
+  matching Waiting-on-You and Decision commit paths.
+- Revisit when: an evidenced product requirement needs multi-hop delegation or a delegated mutation
+  other than a declared Decision option.
+- Evidence: `src/fyralis/semantic_loop/delegation_store.py`,
+  `src/fyralis/semantic_loop/decision_store.py`, and
+  `tests/product/test_scenarios_and_delegations.py`.
+
 ## DEC-20260917-001 — Derive Waiting-on-You from explicit open decisions and current authority
 
 - Status: accepted

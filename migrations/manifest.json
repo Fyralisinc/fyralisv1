@@ -119,7 +119,9 @@
         "semantic_runs/051_goal_outcomes.sql",
         "semantic_runs/052_goal_graph.sql",
         "semantic_runs/053_authority_bindings.sql",
-        "semantic_runs/054_decisions.sql"
+        "semantic_runs/054_decisions.sql",
+        "semantic_runs/055_scenarios.sql",
+        "semantic_runs/056_delegations.sql"
       ]
     },
     {

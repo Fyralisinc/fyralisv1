@@ -39,7 +39,7 @@ def test_local_main_migration_history_upgrades_without_rewriting_sql(
         after = connection.execute(
             "SELECT component,migration_id,checksum FROM fyralis_migrations.applied_migrations"
         ).fetchall()
-        assert len(after) == 96
+        assert len(after) == 98
         assert set(before) <= set(after)
 
 

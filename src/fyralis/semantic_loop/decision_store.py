@@ -14,6 +14,7 @@ from fyralis.foundation import ObjectId, PrincipalContext, TenantId
 from fyralis.retrieval import RetrievalSnapshot
 from fyralis.semantic_loop.authority import AuthorityBindingVersion, authority_is_active
 from fyralis.semantic_loop.decisions import Decision, DecisionVersion, waiting_on_user
+from fyralis.semantic_loop.delegations import DelegationVersion, delegation_is_active
 from fyralis.semantic_loop.goal_store import PostgresGoalStore
 
 
@@ -112,9 +113,11 @@ class PostgresDecisionStore:
         authority: AuthorityBindingVersion,
         at: datetime,
         expected_version: int,
+        delegation: DelegationVersion | None = None,
     ) -> DecisionVersion:
         digest = hashlib.sha256(
-            f"{decision_id}\0{chosen_option_id}\0{actor_object_id}".encode()
+            f"{decision_id}\0{chosen_option_id}\0{actor_object_id}\0"
+            f"{'' if delegation is None else delegation.delegation_id}".encode()
         ).hexdigest()
         with (
             self._connect() as connection,
@@ -123,6 +126,15 @@ class PostgresDecisionStore:
         ):
             self._lock(cursor, tenant_id)
             self._validate_current_authority(cursor, tenant_id, authority, at=at)
+            if delegation is not None:
+                self._validate_current_delegation(
+                    cursor,
+                    tenant_id,
+                    delegation,
+                    authority=authority,
+                    actor_object_id=actor_object_id,
+                    at=at,
+                )
             replay = self._command(cursor, tenant_id, principal, command_id)
             if replay is not None:
                 if (replay["decision_id"], replay["request_digest"]) != (decision_id, digest):
@@ -138,12 +150,20 @@ class PostgresDecisionStore:
                 raise DecisionConflict("Decision authority changed")
             if waiting_on_user(current, authority, created_at=at) is None:
                 raise DecisionConflict("Decision authority no longer covers the request")
-            if authority.subject_object_id != actor_object_id:
+            if delegation is not None and (
+                delegation.scope != current.required_scope
+                or not set(current.related_goal_ids).issubset(delegation.target_goal_ids)
+            ):
+                raise DecisionConflict("Decision Delegation does not cover the request")
+            if authority.subject_object_id != actor_object_id and delegation is None:
                 raise DecisionConflict("Decision actor lacks named authority")
             committed = current.model_dump(exclude={"version", "created_at"}) | {
                 "status": "committed",
                 "chosen_option_id": chosen_option_id,
                 "committed_by": actor_object_id,
+                "committed_via_delegation_id": (
+                    None if delegation is None else delegation.delegation_id
+                ),
                 "committed_at": at,
             }
             value = Decision.model_validate(committed)
@@ -256,6 +276,43 @@ class PostgresDecisionStore:
         )
         if current != authority or not authority_is_active(current, at=at):
             raise DecisionConflict("Decision authority is no longer current")
+
+    @staticmethod
+    def _validate_current_delegation(
+        cursor: Any,
+        tenant_id: TenantId,
+        delegation: DelegationVersion,
+        *,
+        authority: AuthorityBindingVersion,
+        actor_object_id: ObjectId,
+        at: datetime,
+    ) -> None:
+        cursor.execute(
+            "SELECT record,version,created_at FROM semantic_runs.delegation_versions "
+            "WHERE tenant_id=%s AND delegation_id=%s ORDER BY version DESC LIMIT 1",
+            (str(tenant_id), delegation.delegation_id),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise DecisionConflict("Decision Delegation is absent")
+        record = dict(row["record"])
+        record["target_goal_ids"] = tuple(record["target_goal_ids"])
+        for field in ("valid_from", "valid_to", "accepted_at", "revoked_at"):
+            if isinstance(record.get(field), str):
+                record[field] = datetime.fromisoformat(record[field].replace("Z", "+00:00"))
+        current = DelegationVersion.model_validate(
+            {**record, "version": row["version"], "created_at": row["created_at"]}
+        )
+        if (
+            current != delegation
+            or not delegation_is_active(current, at=at)
+            or current.parent_binding_id != authority.binding_id
+            or current.delegate_object_id != actor_object_id
+            or current.scope != authority.scope
+            or not authority.delegable
+            or not set(current.target_goal_ids).issubset(authority.target_goal_ids)
+        ):
+            raise DecisionConflict("Decision Delegation is no longer current")
 
     @staticmethod
     def _command(

@@ -287,12 +287,12 @@ def test_current_migrations_are_idempotent_without_changing_goal(gap, connection
         ).fetchone()[0]
         assert conn.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
-        ).fetchone() == (96,)
+        ).fetchone() == (98,)
         apply_migrations(conn)
         apply_migrations(conn)
         assert conn.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
-        ).fetchone() == (96,)
+        ).fetchone() == (98,)
         assert (
             conn.execute(
                 "SELECT record FROM semantic_runs.goal_versions WHERE version_id=%s",

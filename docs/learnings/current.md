@@ -1,5 +1,15 @@
 # Current implementation context
 
+Updated 2026-09-17 (Route Scenarios and bounded Delegation): product API now supports isolated,
+versioned Route alternatives with deterministic comparison and atomic acceptance, plus explicit
+authority delegation with delegate acceptance, revocation, dynamic Waiting-on-You and attributed
+Decision commit. Migrations 055/056 are additive. Provider-free integration, policy denial,
+migration replay, static checks and the public contract gate pass. Draft Scenarios do not mutate
+the graph, Delegations cannot broaden or outlive parent authority, and neither path calls a model or
+mutates company State. The complete repository gate passed 2,318 tests in 1,331.50 seconds. See the
+[product foundation plan](../plans/fyralis-v1-product-foundation.md). A final audit then made
+multi-child selection Goal-aware; strict typing and ten focused product/authority tests passed.
+
 Updated 2026-09-17 (Outcome story passed): synthetic live source/Goal/Gap/Next, outcome assessment,
 feedback, correction, reopening, immutable history and no-call replay pass semantic review.
 Audit ingestion used explicit operator-assisted recovery; correction ingestion completed normally.

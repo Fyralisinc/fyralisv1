@@ -125,6 +125,7 @@ class PostgresGoalGraphStore:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
+            self._lock(cursor, tenant_id)
             cursor.execute(
                 "SELECT entity_kind,entity_id,version,request_digest "
                 "FROM semantic_runs.goal_graph_commands "
@@ -206,6 +207,13 @@ class PostgresGoalGraphStore:
                 ),
             )
             return self._version(cursor, tenant_id, kind, entity_id, version)
+
+    @staticmethod
+    def _lock(cursor: Any, tenant_id: TenantId) -> None:
+        cursor.execute(
+            "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+            ("fyralis-goal-graph:" + str(tenant_id),),
+        )
 
     def _visible_goals(
         self,

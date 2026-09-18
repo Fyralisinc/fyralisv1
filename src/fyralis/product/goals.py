@@ -13,6 +13,7 @@ from pydantic import SecretStr
 from fyralis.app import (
     AuthorityBindingHttpApp,
     DecisionHttpApp,
+    DelegationHttpApp,
     GoalApiHttpApp,
     GoalGapDenied,
     GoalGapRead,
@@ -20,6 +21,7 @@ from fyralis.app import (
     GoalGraphService,
     GoalHostPolicy,
     RuntimeApplication,
+    ScenarioHttpApp,
 )
 from fyralis.foundation import Contract, ObjectId, PrincipalContext, RunId
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval, RetrievalSnapshot
@@ -449,6 +451,16 @@ class ProductGoalApiHttpApp:
             authenticate=self._legacy.authenticate,
             actor_object_id=policy.actor_object_id,
         )
+        self._delegations = DelegationHttpApp(
+            runtime.delegation_service,
+            authenticate=self._legacy.authenticate,
+            actor_object_id=policy.actor_object_id,
+        )
+        self._scenarios = ScenarioHttpApp(
+            runtime.scenario_service,
+            authenticate=self._legacy.authenticate,
+            actor_object_id=policy.actor_object_id,
+        )
 
     async def __call__(
         self,
@@ -457,6 +469,12 @@ class ProductGoalApiHttpApp:
         send: Callable[[dict[str, Any]], Awaitable[None]],
     ) -> None:
         path = str(scope.get("path", ""))
+        if scope["type"] == "http" and (path == "/delegations" or path.startswith("/delegations/")):
+            await self._delegations(scope, receive, send)
+            return
+        if scope["type"] == "http" and (path == "/scenarios" or path.startswith("/scenarios/")):
+            await self._scenarios(scope, receive, send)
+            return
         if scope["type"] == "http" and (
             path == "/waiting-on-you"
             or (path.startswith("/decisions/") and path.endswith("/commit"))
