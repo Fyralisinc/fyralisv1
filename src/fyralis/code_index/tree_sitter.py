@@ -64,6 +64,7 @@ class StructuralAnalysisV1:
     symbols: tuple[CodeSymbolV1, ...]
     edges: tuple[CodeEdgeV1, ...]
     parse_error_digests: tuple[str, ...]
+    enrichment_error_digests: tuple[str, ...] = ()
 
 
 PythonStructuralAnalysisV1 = StructuralAnalysisV1

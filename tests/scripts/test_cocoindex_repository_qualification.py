@@ -103,6 +103,9 @@ def test_qualification_matches_baseline_builds_replays_and_retrieves_broad_langu
         "typescript": 1,
     }
     assert receipt["cocoindex"]["exclusion_reasons"] == {"unsupported_syntax_language": 1}
+    assert receipt["cocoindex"]["symbol_enrichment_eligible_files"] == 2
+    assert receipt["cocoindex"]["symbol_enrichment_completed_files"] == 2
+    assert receipt["cocoindex"]["symbol_enrichment_failed_files"] == 0
     assert all(probe["matched_expected_path"] for probe in receipt["retrieval_probes"])
     assert all("text" not in probe for probe in receipt["retrieval_probes"])
     assert "return 'ready'" not in json.dumps(receipt)

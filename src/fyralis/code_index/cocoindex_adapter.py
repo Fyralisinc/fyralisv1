@@ -359,6 +359,10 @@ class CocoIndexStructuralAnalyzerV1:
     def blob_analyzer(self) -> CocoIndexCodeAnalyzerV1:
         return self._analyzer
 
+    @property
+    def symbol_enrichment_languages(self) -> frozenset[str]:
+        return frozenset(self._symbol_analyzers)
+
     def analyze(self, generation_id: str, path: str, source: bytes) -> StructuralAnalysisV1:
         if type(source) is not bytes:
             raise TypeError("CocoIndex structural source must be exact bytes")
@@ -401,10 +405,12 @@ class CocoIndexStructuralAnalyzerV1:
         )
         edges = list(self._chunk_edges(generation_id, path, chunks))
         symbols: tuple[CodeSymbolV1, ...] = ()
+        enrichment_errors: tuple[str, ...] = ()
         language = blob_analysis.detected_language
         if language in self._symbol_analyzers:
             enrichment = self._symbol_analyzers[language].analyze(generation_id, path, source)
             symbols = enrichment.symbols
+            enrichment_errors = enrichment.parse_error_digests
             edges.extend(
                 self._remap_enrichment_edges(
                     generation_id=generation_id,
@@ -421,6 +427,7 @@ class CocoIndexStructuralAnalyzerV1:
             # their diagnostics must not turn successfully extracted chunks into
             # a failed file claim.
             parse_error_digests=(),
+            enrichment_error_digests=enrichment_errors,
         )
 
     @staticmethod

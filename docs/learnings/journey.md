@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-18
-- The CocoIndex migration is at CX-6. The exact-pinned networkless adapter has an opt-in
+- The CocoIndex migration is at CX-7. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
   retained Alpen tree now prove staging, promotion, replay, graph integrity, 885/926-file coverage
@@ -20,8 +20,10 @@ dated journey entries are append-only and preserve what happened, including mist
   selected files produced searchable generic chunks, with 33,667 chunks, 7,632 symbols and 121,223
   edges. It also corrected optional symbol-enrichment failures so they cannot falsely mark successful
   generic extraction failed. The six-Evidence downstream preflight and one scripted Think batch
-  complete with zero external model calls. This remains local evidence, not current provider,
-  live-model, deployment or production qualification.
+  complete with zero external model calls. Additive receipt telemetry now shows the retained
+  snapshot completed optional Python/Rust/Go symbol enrichment for 615 of 616 eligible files while
+  keeping the one remaining file generically searchable. This remains local evidence, not current
+  provider, live-model, deployment or production qualification.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17540,3 +17542,43 @@ Lifecycle accounting:
   production/deployed activation remains disabled.
 - Deferred: current live-provider qualification, wider representative customer scale, symbol-
   enrichment coverage measurement, live-model quality, production SLO/recovery and deployment.
+
+## 2026-09-18 — CX-7 optional enrichment coverage complete
+
+Tests first specified additive, nullable coverage for optional symbol enrichment. New CocoIndex
+build receipts distinguish eligible, completed and failed Python/Rust/Go enrichment from generic
+chunk extraction, retain separate content-free enrichment-error digests and reject partial or
+incoherent counts. Historical receipts decode all three fields as unknown. Single- and multi-
+Repository composition receipts, PR-overlay receipts and the local qualification receipt project
+the counts without changing their V1 schema versions.
+
+A fresh disposable build of the clean retained private V1 snapshot measured 616 eligible files,
+615 completed enrichments and one failed enrichment, while all 2,324 selected files remained
+generically parsed and searchable. It reproduced 33,667 chunks, 7,632 symbols and 121,223 edges.
+The graph digest changed because analyses now retain labeled enrichment diagnostics; the cache-
+policy identity changed so older unlabeled cache rows cannot be reused. Historical CX-6 receipts
+remain immutable evidence.
+
+The 294-test scoped code-index, GitHub application, qualification, Think-handoff and architecture
+suite passes against disposable PostgreSQL. Targeted Ruff format/lint, strict mypy over all 224
+runtime files plus the changed qualification script, architecture, public-contract, release-input
+and diff checks pass. The previously recorded repository-wide pytest and formatting baselines were
+not rerun or relabeled green.
+
+Lifecycle accounting:
+
+- Added: labeled analysis diagnostics; nullable build, composition, PR-overlay and qualification
+  coverage fields; focused contract, adapter, PostgreSQL and company-trial tests; one content-free
+  CX-7 report.
+- Modified: the CocoIndex analysis cache policy, graph digest inputs, receipt projection, plan and
+  lifecycle records.
+- Superseded: unobservable optional-enrichment loss and CX-6 cache rows that omitted the diagnostic
+  label. Historical receipts are not rewritten.
+- Retired or deleted: the final explicitly disposable CX-7 database after its protected receipts
+  were sealed; no source/runtime path, schema, migration, dependency or historical artifact.
+- Preserved: generic chunks and file-success counts, exact authority, retrieval behavior, Evidence,
+  Think semantics, PR overlays and all production gates.
+- Configuration/deployment: unchanged; no provider or model was contacted and no deployed path was
+  activated.
+- Deferred: broader-language symbols, customer-scale enrichment thresholds, live provider/model
+  qualification, production SLO/recovery and deployment.

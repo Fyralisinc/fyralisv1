@@ -64,6 +64,26 @@ class GitHubCodeIndexBuilderV1(Protocol):
     ) -> CodeIndexBuildReceiptV1: ...
 
 
+def _validate_enrichment_coverage(
+    *,
+    profile: str,
+    selected_files: int,
+    eligible_files: int | None,
+    completed_files: int | None,
+    failed_files: int | None,
+) -> None:
+    values = (eligible_files, completed_files, failed_files)
+    if any(value is None for value in values):
+        if not all(value is None for value in values):
+            raise ValueError("GitHub symbol enrichment counts must be wholly present or absent")
+        return
+    assert eligible_files is not None and completed_files is not None and failed_files is not None
+    if profile != "cocoindex_core_v1":
+        raise ValueError("GitHub symbol enrichment coverage requires the CocoIndex profile")
+    if eligible_files != completed_files + failed_files or eligible_files > selected_files:
+        raise ValueError("GitHub symbol enrichment counts are incoherent")
+
+
 class GitHubRepositoryCompositionReceiptV1(Contract):
     """Content-free proof of two aligned products, not a PR-to-code relationship."""
 
@@ -93,6 +113,9 @@ class GitHubRepositoryCompositionReceiptV1(Contract):
         "owned_tree_sitter_v1"
     )
     code_syntax_diagnostics_available: bool = True
+    code_symbol_enrichment_eligible_files: NonNegativeInteger | None = None
+    code_symbol_enrichment_completed_files: NonNegativeInteger | None = None
+    code_symbol_enrichment_failed_files: NonNegativeInteger | None = None
     code_tree_sitter_complete: bool
     link_authority: Literal["repository_scope_only"] = "repository_scope_only"
 
@@ -115,6 +138,13 @@ class GitHubRepositoryCompositionReceiptV1(Contract):
             and self.code_syntax_diagnostics_available
         ):
             raise ValueError("CocoIndex GitHub composition does not expose syntax diagnostics")
+        _validate_enrichment_coverage(
+            profile=self.code_extraction_profile,
+            selected_files=self.code_selected_files,
+            eligible_files=self.code_symbol_enrichment_eligible_files,
+            completed_files=self.code_symbol_enrichment_completed_files,
+            failed_files=self.code_symbol_enrichment_failed_files,
+        )
         return self
 
 
@@ -142,6 +172,9 @@ class GitHubRepositoryCodeCompositionV1(Contract):
         "owned_tree_sitter_v1"
     )
     code_syntax_diagnostics_available: bool = True
+    code_symbol_enrichment_eligible_files: NonNegativeInteger | None = None
+    code_symbol_enrichment_completed_files: NonNegativeInteger | None = None
+    code_symbol_enrichment_failed_files: NonNegativeInteger | None = None
     code_tree_sitter_complete: bool
 
     @model_validator(mode="after")
@@ -161,6 +194,13 @@ class GitHubRepositoryCodeCompositionV1(Contract):
             and self.code_syntax_diagnostics_available
         ):
             raise ValueError("CocoIndex GitHub code product does not expose syntax diagnostics")
+        _validate_enrichment_coverage(
+            profile=self.code_extraction_profile,
+            selected_files=self.code_selected_files,
+            eligible_files=self.code_symbol_enrichment_eligible_files,
+            completed_files=self.code_symbol_enrichment_completed_files,
+            failed_files=self.code_symbol_enrichment_failed_files,
+        )
         return self
 
 
@@ -300,6 +340,15 @@ class GitHubMultiRepositoryCompositionServiceV1:
                     code_edge_count=code_receipt.edge_count,
                     code_extraction_profile=code_receipt.extraction_profile,
                     code_syntax_diagnostics_available=(code_receipt.syntax_diagnostics_available),
+                    code_symbol_enrichment_eligible_files=(
+                        code_receipt.symbol_enrichment_eligible_files
+                    ),
+                    code_symbol_enrichment_completed_files=(
+                        code_receipt.symbol_enrichment_completed_files
+                    ),
+                    code_symbol_enrichment_failed_files=(
+                        code_receipt.symbol_enrichment_failed_files
+                    ),
                     code_tree_sitter_complete=code_receipt.tree_sitter_complete,
                 )
             )
@@ -467,6 +516,9 @@ class GitHubRepositoryCompositionServiceV1:
             code_edge_count=code_receipt.edge_count,
             code_extraction_profile=code_receipt.extraction_profile,
             code_syntax_diagnostics_available=code_receipt.syntax_diagnostics_available,
+            code_symbol_enrichment_eligible_files=(code_receipt.symbol_enrichment_eligible_files),
+            code_symbol_enrichment_completed_files=(code_receipt.symbol_enrichment_completed_files),
+            code_symbol_enrichment_failed_files=code_receipt.symbol_enrichment_failed_files,
             code_tree_sitter_complete=code_receipt.tree_sitter_complete,
         )
         _atomic_receipt(composition_receipt_path, receipt)

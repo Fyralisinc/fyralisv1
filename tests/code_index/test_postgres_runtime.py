@@ -250,6 +250,10 @@ def test_cocoindex_profile_builds_broad_chunks_and_preserves_python_symbols(
     assert first.tree_sitter_complete is True
     assert first.extraction_profile == "cocoindex_core_v1"
     assert first.syntax_diagnostics_available is False
+    assert first.symbol_enrichment_eligible_files == 1
+    assert first.symbol_enrichment_completed_files == 1
+    assert first.symbol_enrichment_failed_files == 0
+    assert first.symbol_enrichment_error_digests == ()
     assert first.chunk_count >= 3
     assert first.symbol_count == 1
     assert replay.reused_blob_analyses == 3
@@ -274,6 +278,10 @@ def test_cocoindex_profile_does_not_treat_optional_enrichment_failure_as_chunk_f
     assert receipt.failed_files == 0
     assert receipt.tree_sitter_complete is True
     assert receipt.syntax_diagnostics_available is False
+    assert receipt.symbol_enrichment_eligible_files == 1
+    assert receipt.symbol_enrichment_completed_files == 0
+    assert receipt.symbol_enrichment_failed_files == 1
+    assert receipt.symbol_enrichment_error_digests
     assert receipt.chunk_count >= 1
     assert receipt.symbol_count == 0
     assert service.search_lexical("incomplete", authority=_authority(), limit=5)

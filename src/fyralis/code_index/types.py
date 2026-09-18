@@ -557,6 +557,10 @@ class CodeIndexBuildReceiptV1(Contract):
         "owned_tree_sitter_v1"
     )
     syntax_diagnostics_available: bool = True
+    symbol_enrichment_eligible_files: NonNegativeInteger | None = None
+    symbol_enrichment_completed_files: NonNegativeInteger | None = None
+    symbol_enrichment_failed_files: NonNegativeInteger | None = None
+    symbol_enrichment_error_digests: tuple[Sha256Hex, ...] = ()
     tree_sitter_complete: bool
     scip_enabled: bool = False
     scip_complete: bool = False
@@ -597,6 +601,25 @@ class CodeIndexBuildReceiptV1(Contract):
             raise ValueError("owned Tree-sitter extraction requires syntax diagnostics")
         if self.extraction_profile == "cocoindex_core_v1" and self.syntax_diagnostics_available:
             raise ValueError("CocoIndex Core extraction does not expose syntax diagnostics")
+        enrichment_counts = (
+            self.symbol_enrichment_eligible_files,
+            self.symbol_enrichment_completed_files,
+            self.symbol_enrichment_failed_files,
+        )
+        if any(value is None for value in enrichment_counts):
+            if not all(value is None for value in enrichment_counts):
+                raise ValueError("symbol enrichment counts must be wholly present or absent")
+            if self.symbol_enrichment_error_digests:
+                raise ValueError("absent symbol enrichment coverage cannot report errors")
+        else:
+            eligible, completed, failed = enrichment_counts
+            assert eligible is not None and completed is not None and failed is not None
+            if self.extraction_profile != "cocoindex_core_v1":
+                raise ValueError("symbol enrichment coverage is specific to CocoIndex Core")
+            if eligible != completed + failed or eligible > self.selected_files:
+                raise ValueError("symbol enrichment counts are incoherent")
+            if (failed == 0) != (not self.symbol_enrichment_error_digests):
+                raise ValueError("symbol enrichment failures must match error diagnostics")
         if self.scip_complete and not self.scip_enabled:
             raise ValueError("SCIP cannot be complete when it is disabled")
         if not self.scip_enabled and (

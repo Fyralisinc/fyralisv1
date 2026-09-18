@@ -302,6 +302,9 @@ def qualify_repository_v1(
         "exclusion_reasons": exclusion_reasons,
         "extraction_profile": receipt.extraction_profile,
         "syntax_diagnostics_available": receipt.syntax_diagnostics_available,
+        "symbol_enrichment_eligible_files": receipt.symbol_enrichment_eligible_files,
+        "symbol_enrichment_completed_files": receipt.symbol_enrichment_completed_files,
+        "symbol_enrichment_failed_files": receipt.symbol_enrichment_failed_files,
     }
     return {
         "schema_version": 1,

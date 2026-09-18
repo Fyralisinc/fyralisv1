@@ -172,6 +172,9 @@ def test_generation_adapter_supports_new_syntax_language_without_claiming_symbol
         GENERATION_ID, "contracts/RetryVault.sol", source
     )
 
+    assert CocoIndexStructuralAnalyzerV1().symbol_enrichment_languages == frozenset(
+        {"go", "python", "rust"}
+    )
     assert analysis.chunks
     assert analysis.symbols == ()
     assert analysis.parse_error_digests == ()
@@ -186,6 +189,7 @@ def test_generation_adapter_keeps_generic_chunks_when_optional_symbol_enrichment
     assert analysis.chunks
     assert analysis.symbols == ()
     assert analysis.parse_error_digests == ()
+    assert analysis.enrichment_error_digests
     assert any("def incomplete" in chunk.text for chunk in analysis.chunks)
 
 

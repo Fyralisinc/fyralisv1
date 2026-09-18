@@ -3082,3 +3082,24 @@ exact-symbol retrieval, and complete the scripted downstream handoff with zero e
 This gate proves local composition and retrieval on one retained private snapshot. It does not
 qualify current provider acquisition, production scale/SLOs, optional enrichment completeness,
 live-model quality, deployment or production activation.
+
+## 103. CX-7 optional symbol-enrichment coverage
+
+CX-7 makes the non-gating boundary from CX-6 observable. New CocoIndex build receipts report the
+number of selected Python/Rust/Go files eligible for retained symbol enrichment, how many completed
+that enrichment and how many failed it. Enrichment-error digests remain content-free and distinct
+from generic extraction errors. Single- and multi-Repository composition receipts, PR-overlay
+receipts and the local qualification receipt project the three counts so operators do not need
+direct database access to assess graph depth.
+
+The fields are additive and nullable: historical V1 receipts decode them as unknown rather than
+claiming zero eligible files. New count sets must be wholly present, must partition eligible files
+and cannot exceed selected files. Only the CocoIndex profile may emit them. The analysis-cache
+policy changes because cached CX-6 analyses did not retain labeled enrichment diagnostics; existing
+generation receipts remain historical evidence and a fresh database/generation build is required
+for the new measurement.
+
+This boundary does not make enrichment mandatory, change generic chunk selection, alter retrieval
+ranking, add a migration or contact a provider/model. A failed enrichment file remains generically
+searchable but lacks that analyzer's exact symbols and structural relationships. Production SLOs,
+customer-scale coverage and decisions about broader symbol extraction remain separate gates.

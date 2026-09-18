@@ -529,6 +529,9 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
     assert composition["code_tree_sitter_complete"] is True
     assert composition["code_extraction_profile"] == "cocoindex_core_v1"
     assert composition["code_syntax_diagnostics_available"] is False
+    assert composition["code_symbol_enrichment_eligible_files"] == 1
+    assert composition["code_symbol_enrichment_completed_files"] == 1
+    assert composition["code_symbol_enrichment_failed_files"] == 0
     assert composition["work_ready_routes"] == composition["work_evidence_count"]
     assert (
         preflight_value["controls"]["semantic_config"]["prompt_version"]

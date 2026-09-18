@@ -98,6 +98,13 @@ class GitHubPullOverlayCompositionReceiptV1(Contract):
     chunk_count: NonNegativeInteger
     symbol_count: NonNegativeInteger
     edge_count: NonNegativeInteger
+    extraction_profile: Literal["owned_tree_sitter_v1", "cocoindex_core_v1"] = (
+        "owned_tree_sitter_v1"
+    )
+    syntax_diagnostics_available: bool = True
+    symbol_enrichment_eligible_files: NonNegativeInteger | None = None
+    symbol_enrichment_completed_files: NonNegativeInteger | None = None
+    symbol_enrichment_failed_files: NonNegativeInteger | None = None
     tree_sitter_complete: bool
     status: Literal["ready_registered"] = "ready_registered"
     model_calls_external: Literal[0] = 0
@@ -113,6 +120,29 @@ class GitHubPullOverlayCompositionReceiptV1(Contract):
             raise ValueError("GitHub overlay Tree-sitter completeness does not match failures")
         if not set(self.indexed_head_paths).issubset(self.changed_paths):
             raise ValueError("GitHub overlay indexed paths must be changed paths")
+        if self.extraction_profile == "owned_tree_sitter_v1" and not (
+            self.syntax_diagnostics_available
+        ):
+            raise ValueError("owned GitHub overlay requires syntax diagnostics")
+        if self.extraction_profile == "cocoindex_core_v1" and self.syntax_diagnostics_available:
+            raise ValueError("CocoIndex GitHub overlay does not expose syntax diagnostics")
+        enrichment_counts = (
+            self.symbol_enrichment_eligible_files,
+            self.symbol_enrichment_completed_files,
+            self.symbol_enrichment_failed_files,
+        )
+        if any(value is None for value in enrichment_counts):
+            if not all(value is None for value in enrichment_counts):
+                raise ValueError(
+                    "GitHub overlay symbol enrichment counts must be wholly present or absent"
+                )
+        else:
+            eligible, completed, failed = enrichment_counts
+            assert eligible is not None and completed is not None and failed is not None
+            if self.extraction_profile != "cocoindex_core_v1":
+                raise ValueError("GitHub overlay enrichment coverage requires CocoIndex")
+            if eligible != completed + failed or eligible > self.selected_files:
+                raise ValueError("GitHub overlay symbol enrichment counts are incoherent")
         return self
 
 
@@ -448,6 +478,11 @@ class GitHubPullOverlayCompositionServiceV1:
             chunk_count=build.chunk_count,
             symbol_count=build.symbol_count,
             edge_count=build.edge_count,
+            extraction_profile=build.extraction_profile,
+            syntax_diagnostics_available=build.syntax_diagnostics_available,
+            symbol_enrichment_eligible_files=build.symbol_enrichment_eligible_files,
+            symbol_enrichment_completed_files=build.symbol_enrichment_completed_files,
+            symbol_enrichment_failed_files=build.symbol_enrichment_failed_files,
             tree_sitter_complete=build.tree_sitter_complete,
         )
         _atomic_receipt(receipt_path, result)

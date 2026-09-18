@@ -216,6 +216,11 @@ def test_provider_free_composition_builds_only_changed_head_files_and_registers_
     )
     assert receipt.indexed_head_paths == ("src/café_policy.go", "src/new_name.go")
     assert receipt.evidence_count == 1
+    assert receipt.extraction_profile == "owned_tree_sitter_v1"
+    assert receipt.syntax_diagnostics_available is True
+    assert receipt.symbol_enrichment_eligible_files is None
+    assert receipt.symbol_enrichment_completed_files is None
+    assert receipt.symbol_enrichment_failed_files is None
     overlays = registry.active_overlays(_code_authority())
     assert len(overlays) == 1
     assert overlays[0].head_generation_id == receipt.head_generation_id

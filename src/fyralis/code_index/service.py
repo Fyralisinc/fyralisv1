@@ -99,7 +99,7 @@ _MULTI_LANGUAGE_ANALYZER_POLICY_DIGEST_V1 = hashlib.sha256(
 ).hexdigest()
 _COCOINDEX_ANALYZER_POLICY_DIGEST_V1 = hashlib.sha256(
     (
-        "fyralis-cocoindex-generation-analyzer-v2:optional-enrichment-non-gating:"
+        "fyralis-cocoindex-generation-analyzer-v3:labeled-optional-enrichment:"
         + COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1
         + ":"
         + COCOINDEX_CHUNKING_POLICY_DIGEST_V1
@@ -145,6 +145,7 @@ def _analysis_json(value: StructuralAnalysisV1) -> dict[str, object]:
         "symbols": [item.model_dump(mode="json") for item in value.symbols],
         "edges": [item.model_dump(mode="json") for item in value.edges],
         "parse_error_digests": list(value.parse_error_digests),
+        "enrichment_error_digests": list(value.enrichment_error_digests),
     }
 
 
@@ -166,6 +167,9 @@ def _analysis_from_json(value: object) -> StructuralAnalysisV1:
                 for item in value["edges"]
             ),
             parse_error_digests=tuple(str(item) for item in value["parse_error_digests"]),
+            enrichment_error_digests=tuple(
+                str(item) for item in value.get("enrichment_error_digests", ())
+            ),
         )
     except (KeyError, TypeError, ValueError) as error:
         raise CodeIndexIntegrityError("cached code analysis is invalid") from error
@@ -447,6 +451,34 @@ class CodeIndexServiceV1:
         )
         parsed = sum(not analysis.parse_error_digests for analysis in analyses.values())
         failed = len(analyses) - parsed
+        enrichment_eligible = (
+            sum(
+                entry.file.language in self._cocoindex_analyzer.symbol_enrichment_languages
+                for entry in inventory
+                if not entry.file.excluded
+            )
+            if cocoindex_profile
+            else None
+        )
+        enrichment_failed = (
+            sum(bool(analysis.enrichment_error_digests) for analysis in analyses.values())
+            if cocoindex_profile
+            else None
+        )
+        enrichment_completed = (
+            enrichment_eligible - enrichment_failed
+            if enrichment_eligible is not None and enrichment_failed is not None
+            else None
+        )
+        enrichment_errors = tuple(
+            sorted(
+                {
+                    digest
+                    for analysis in analyses.values()
+                    for digest in analysis.enrichment_error_digests
+                }
+            )
+        )
         chunks = tuple(item for path in sorted(analyses) for item in analyses[path].chunks)
         symbols = tuple(item for path in sorted(analyses) for item in analyses[path].symbols)
         structural_edges = tuple(item for path in sorted(analyses) for item in analyses[path].edges)
@@ -545,6 +577,10 @@ class CodeIndexServiceV1:
                 "cocoindex_core_v1" if cocoindex_profile else "owned_tree_sitter_v1"
             ),
             syntax_diagnostics_available=not cocoindex_profile,
+            symbol_enrichment_eligible_files=enrichment_eligible,
+            symbol_enrichment_completed_files=enrichment_completed,
+            symbol_enrichment_failed_files=enrichment_failed,
+            symbol_enrichment_error_digests=enrichment_errors,
             tree_sitter_complete=failed == 0,
             scip_enabled=scip_enabled,
             scip_complete=scip_enabled,

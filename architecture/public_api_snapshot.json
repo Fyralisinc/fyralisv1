@@ -2116,6 +2116,54 @@
         "title": "Symbol Count",
         "type": "integer"
       },
+      "symbol_enrichment_completed_files": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Symbol Enrichment Completed Files"
+      },
+      "symbol_enrichment_eligible_files": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Symbol Enrichment Eligible Files"
+      },
+      "symbol_enrichment_error_digests": {
+        "default": [],
+        "items": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "title": "Symbol Enrichment Error Digests",
+        "type": "array"
+      },
+      "symbol_enrichment_failed_files": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Symbol Enrichment Failed Files"
+      },
       "syntax_diagnostics_available": {
         "default": true,
         "title": "Syntax Diagnostics Available",

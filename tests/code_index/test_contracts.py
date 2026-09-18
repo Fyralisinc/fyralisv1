@@ -309,9 +309,51 @@ def test_build_receipt_distinguishes_extraction_from_syntax_diagnostics() -> Non
     assert owned.syntax_diagnostics_available is True
     assert cocoindex.tree_sitter_complete is True
     assert cocoindex.syntax_diagnostics_available is False
+    assert cocoindex.symbol_enrichment_eligible_files is None
+    assert cocoindex.symbol_enrichment_completed_files is None
+    assert cocoindex.symbol_enrichment_failed_files is None
     with pytest.raises(ValidationError, match="does not expose syntax diagnostics"):
         CodeIndexBuildReceiptV1.model_validate(
             {**cocoindex.model_dump(mode="python"), "syntax_diagnostics_available": True},
+            strict=True,
+        )
+
+
+def test_build_receipt_validates_optional_symbol_enrichment_coverage() -> None:
+    receipt = CodeIndexBuildReceiptV1.model_validate(
+        {
+            "generation_id": "gix_v1_" + "1" * 64,
+            "status": "current",
+            "graph_digest": "2" * 64,
+            "total_files": 2,
+            "selected_files": 2,
+            "parsed_files": 2,
+            "excluded_files": 0,
+            "failed_files": 0,
+            "reused_blob_analyses": 0,
+            "analyzed_blobs": 2,
+            "chunk_count": 2,
+            "symbol_count": 1,
+            "edge_count": 2,
+            "extraction_profile": "cocoindex_core_v1",
+            "syntax_diagnostics_available": False,
+            "symbol_enrichment_eligible_files": 1,
+            "symbol_enrichment_completed_files": 0,
+            "symbol_enrichment_failed_files": 1,
+            "symbol_enrichment_error_digests": ("3" * 64,),
+            "tree_sitter_complete": True,
+            "error_digests": (),
+        },
+        strict=True,
+    )
+
+    assert receipt.symbol_enrichment_failed_files == 1
+    with pytest.raises(ValidationError, match="enrichment counts"):
+        CodeIndexBuildReceiptV1.model_validate(
+            {
+                **receipt.model_dump(mode="python"),
+                "symbol_enrichment_completed_files": 1,
+            },
             strict=True,
         )
 
