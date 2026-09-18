@@ -9548,8 +9548,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260918-327 — Bind the V2 executor from each frozen turn, not process-global handles
 
-- Status: accepted as the smallest implementation consequence of DEC-326 and implemented
-  provider-free in GH-K15; no live model, Think activation or production claim is implied.
+- Status: accepted as the smallest implementation consequence of DEC-326, implemented
+  provider-free in GH-K15 and accepted by one bounded required-tool live provider run in GH-K16.
+  No production activation or general model-egress authority is implied.
 - Decision: the provider may receive a trusted V2 executor factory that is invoked once for the
   exact `SemanticTurnRequest`. GitHub composition recomputes opaque handles from canonical GitHub
   Evidence plus the turn's frozen tenant/Retrieval snapshot and retains only handles actually
@@ -9563,5 +9564,6 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: company-trial V2 composition is usable without changing or exposing the semantic
   request contract, mixed-source turns do not grant cross-source code authority, and invented
   handles fail in the resolver. The provider still exposes only one code-tool version per session.
-  Live provider-schema acceptance, natural tool-use quality and final V1 deletion remain later
-  gates.
+  The live provider accepted and used the V2 schema, but the run did not prove quality uplift.
+  Final V1 deletion remains blocked on restoring source-free per-excerpt provenance parity in the
+  durable V2 journal.

@@ -2576,3 +2576,19 @@ provider-free-qualified V2 composition; it does not run a model, activate Think,
 claim live provider-schema/quality compatibility. The V1 implementation remains only as historical
 compatibility code pending the separately authorized live V2 gate and cleanup under
 TODO-20260917-088.
+
+## 81. GH-K16 bounded live V2 provider gate
+
+The project/change owner authorized one required-code-context live batch over the same four private
+Repository Evidence items and exact commit used by the V1 comparison, with a ceiling of five
+physical model calls. The V2 provider contract was accepted by the live model: one batch completed
+after one semantic repair, using two physical model calls and one `search_code_v2` call per attempt.
+All routes published and one admitted State effect retained only Evidence-supported lifecycle facts
+and attributed author reports. No code excerpt became Evidence or an independent verification claim.
+
+This proves bounded live provider-schema and required-tool behavior, not quality uplift or
+production operation. Review found that the retained V2 use journal has run/call identity, counts
+and request/result digests but lacks V1's source-free per-excerpt Repository/commit/generation/path/
+line/digest provenance. V1 retirement remains blocked until that audit parity is restored and
+proved. The exact receipt inventory and claim boundary are recorded in
+`docs/reports/github-v2-live-think-20260918.md`.

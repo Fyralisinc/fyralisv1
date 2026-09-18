@@ -16856,3 +16856,37 @@ Lifecycle accounting:
   exact access/snapshot/path enforcement, historical receipts and disabled production composition.
 - Deferred: external provider-schema/model-quality qualification, V1 deletion, live PR acquisition,
   Think activation and production deployment.
+
+## 2026-09-18 — Ran GH-K16 bounded live V2 provider gate
+
+The project/change owner explicitly authorized one required-code-context live Think batch over four
+private `Fyralisinc/fyralisv1` Evidence items at exact commit
+`a20340c4d6bced681b869a20950f3a5fc494cd6f`, with external model egress and a maximum of five
+physical calls. A fresh disposable PostgreSQL database was migrated and recomposed from the
+preserved qualification before execution. Composition and preflight reproduced the earlier exact
+digests; the prior scripted database was not reused.
+
+The V2 run completed one batch with two successful model calls and two required
+`search_code_v2` calls. Attempt one entered the permitted semantic repair because its Object State
+target was not named; attempt two passed admission. Four routes published and one State effect
+added ten entries: two provider-backed pull-request lifecycle facts and eight explicitly attributed
+author reports. Code remained interpretation context and did not become Evidence or independent
+verification.
+
+Self-review found an audit-parity gap. The V2 use journal retained semantic-run/call identity,
+counts and request/result digests without questions or source text, but it did not retain V1's
+source-free excerpt provenance. The exact returned paths therefore cannot be reconstructed from the
+journal alone. Provider-schema/required-tool behavior passed, while final V1 removal remains
+blocked until V2 provenance is restored and proved.
+
+Lifecycle accounting:
+
+- Added: one protected live V2 receipt, two protected V2 use records and this narrow evidence
+  report.
+- Modified: the recorded status of the V2 live-provider gate and the V1 cleanup prerequisite.
+- Superseded, retired or deleted: nothing; V1 remains deliberately preserved.
+- Schema/migration/dependency/runtime code: unchanged.
+- Preserved: exact Evidence/State authority, route idempotency, bounded calls, protected private
+  artifacts, disabled production composition and the known incomplete Tree-sitter claim.
+- Deferred: V2 per-excerpt provenance parity, final V1 deletion, controlled quality comparison,
+  production activation and further model egress.

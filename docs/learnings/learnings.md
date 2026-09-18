@@ -6134,3 +6134,15 @@ Future guardrail: prove model-facing retrieval with at least one real stored gra
 it. Reduce natural language to a small deterministic query plan, keep every snapshot/path/result
 budget intact, and retain a test in which only the extracted identifier matches. Transport and
 authority tests do not by themselves prove that a normal question can retrieve code.
+
+## LRN-20260918-CODE-INDEX-47 — A result digest is not a durable provenance record
+
+The first live V2 run proved that the provider could call the new tool, but its content-free journal
+retained only request/result digests and aggregate counts. Unlike V1, it did not retain the
+Repository, commit, generation, path, line range and content digest for each returned excerpt, so
+the exact context shown to the model could not be audited from the journal alone.
+
+Future guardrail: treat model-facing compatibility and durable audit parity as separate gates. Keep
+questions and source text out of the journal, but retain canonical source-free provenance for every
+excerpt and bind it to the semantic run, provider attempt and tool-call ordinal. Compare replacement
+artifacts field by field before deleting a compatibility path.
