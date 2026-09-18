@@ -9658,7 +9658,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260918-333 — Search a selected PR's changed head before its unchanged base
 
-- Status: accepted and implemented provider-free in GH-K26; no new model run, production
+- Status: accepted; initially implemented per route in GH-K26 and completed across the assembled
+  need in GH-K28 after GH-K27 exposed the cross-route gap. No further model run, production
   activation or quality-uplift claim is authorized.
 - Context: the first exact-PR candidate correctly selected PR #3 and returned its two changed head
   files, but it also returned five broad default-generation files. Those unchanged files exhausted
@@ -9677,3 +9678,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   changed-path exclusion, limits and provenance stay intact. Search ranking changes without a wire,
   schema, migration or dependency change; historical journals and the failed GH-K25 pair remain
   immutable evidence. Any repeated model comparison still needs fresh explicit authorization.
+
+## DEC-20260918-334 — Arbitrate PR fallback across all retrieval routes
+
+- Status: accepted and implemented provider-free in GH-K28 from the failed GH-K27 gate; no model
+  rerun is authorized.
+- Context: GH-K26 staged lexical and exact-symbol search independently. In GH-K27, lexical search
+  matched the changed PR head while exact-symbol search missed the head and fell back to the base.
+  The context assembler then merged two valid head excerpts with two base excerpts, contradicting
+  DEC-333's need-level intent and failing the exact-head verifier again.
+- Decision: after lexical and exact-symbol searches complete for one Evidence-selected PR need,
+  inspect their combined results before adding excerpts or structural seeds. If either route has an
+  exact head-generation hit, discard every base-generation fallback from both routes. Retain base
+  results only when neither route matched the changed head.
+- Reason: fallback is a decision about whether the need can be answered from changed code, not an
+  independent entitlement for each retrieval algorithm. Route-local fallback can reintroduce the
+  same noise that need-level head priority was designed to remove.
+- Consequences: lexical, exact-symbol and structural context now share one coherent snapshot side
+  whenever changed code answers the need. The underlying reads remain authority checked and the
+  exact base fallback remains available after a complete cross-route head miss. No wire, schema,
+  migration, dependency, Evidence or State contract changes. The failed GH-K27 artifacts remain
+  evidence, and any validation with a model needs new explicit authority.

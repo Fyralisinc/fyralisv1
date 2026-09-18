@@ -556,14 +556,25 @@ class GitHubEffectiveCodeContextV2:
         for ordinal, (lexical_need, exact_need, selection) in enumerate(
             zip(lexical.needs, exact.needs, selections.selections, strict=True), 1
         ):
-            for hit in lexical_need.hits:
+            lexical_hits = lexical_need.hits
+            exact_hits = exact_need.hits
+            if selection.unmerged and any(
+                hit.generation_id == selection.code_generation_id
+                for hit in (*lexical_hits, *exact_hits)
+            ):
+                lexical_hits = tuple(
+                    hit for hit in lexical_hits if hit.generation_id == selection.code_generation_id
+                )
+                exact_hits = tuple(
+                    hit for hit in exact_hits if hit.generation_id == selection.code_generation_id
+                )
+            for hit in lexical_hits:
                 add(ordinal, "lexical", hit)
-            for hit in exact_need.hits:
+            for hit in exact_hits:
                 add(ordinal, "exact_symbol", hit)
             seeds = tuple(
                 dict.fromkeys(
-                    (item.generation_id, item.node_key)
-                    for item in (*lexical_need.hits, *exact_need.hits)
+                    (item.generation_id, item.node_key) for item in (*lexical_hits, *exact_hits)
                 )
             )[:8]
             for key in seeds:

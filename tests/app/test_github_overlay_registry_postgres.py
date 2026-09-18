@@ -198,6 +198,26 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
         item.path == "src/retry.py" and item.repository_commit_sha == "a" * 40
         for item in effective_context.excerpts
     )
+    cross_route_request = InlineCodeSearchRequestV2(
+        needs=(
+            InlineCodeSearchNeedV2(
+                question="return stable_helper", evidence_ids=(EvidenceId("ev_pr_94"),)
+            ),
+        )
+    )
+    cross_route_context = GitHubEffectiveCodeContextV2(
+        selector=type(
+            "StaticSelector",
+            (),
+            {"select": lambda _self, _request: selections},
+        )(),
+        search=GitHubEffectiveOverlaySearchV1(reader),
+    ).search(cross_route_request)
+    assert cross_route_context.excerpts
+    assert all(
+        item.path == "src/retry.py" and item.repository_commit_sha == "b" * 40
+        for item in cross_route_context.excerpts
+    )
     exact_request = InlineCodeSearchRequestV2(
         needs=(
             InlineCodeSearchNeedV2(

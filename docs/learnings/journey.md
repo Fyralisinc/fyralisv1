@@ -17171,3 +17171,38 @@ Lifecycle accounting:
 - Schema/migration/dependency/configuration: unchanged.
 - Deferred: any new paired model run pending a new frozen plan and explicit authority, plus the
   default parser failure, richer graph semantics and production activation.
+
+## 2026-09-18 — GH-K27 pair failed safely; completed GH-K28 cross-route arbitration
+
+The owner authorized one new exact-PR pair with `gpt-5.6-sol` medium and a five-call ceiling per
+arm. Fresh identical disposable clones each began with six pending Evidence routes, zero State
+effects and one active overlay. Control and candidate each completed in one clean physical call,
+using two of the authorized ten aggregate calls. The authorization is consumed and closed.
+
+Strict verification failed and emitted no eligibility receipt. The candidate's one V4 journal
+record contained four excerpts and 14,675 characters: both changed head files followed by two
+default-generation files. GH-K26 correctly staged lexical and exact-symbol searches individually,
+but the exact route could fall back to base even after lexical had found the head. Their later merge
+reintroduced mixed-generation context.
+
+Read-only State comparison found no uplift: control retained nine entries across PR #1, PR #2, PR
+#3 and all captured lifecycles; candidate retained two entries for PR #1 and PR #2 and omitted PR
+#3 plus lifecycle. No rerun occurred.
+
+Tests first then moved the head/base decision to the context assembly boundary. If either lexical
+or exact-symbol results contain the selected head generation, every base fallback is removed before
+adding excerpts or structural seeds. Unit and real PostgreSQL regressions prove the cross-route
+shape and preserve complete-head-miss fallback.
+
+Lifecycle accounting:
+
+- Added: retained GH-K27 receipts/journal, cross-route unit/PostgreSQL regressions and a closeout
+  report.
+- Modified: effective PR context assembly plus decision, plan, journey, learning and TODO records.
+- Superseded: route-local fallback as complete enforcement of need-level head priority.
+- Retired or deleted: nothing; both failed live pairs remain immutable evidence.
+- Preserved: exact tenant/Repository/snapshot authority, default search, base-only fallback,
+  structural provenance and every production gate.
+- Schema/migration/dependency/configuration: unchanged.
+- Deferred: any further model comparison until a new plan and explicit authority, plus the default
+  parser failure, richer graph semantics and production activation.

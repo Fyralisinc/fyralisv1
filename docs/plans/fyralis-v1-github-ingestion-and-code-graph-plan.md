@@ -2801,3 +2801,39 @@ GH-K26 does not retroactively make GH-K25 eligible and does not claim semantic u
 run would require a newly frozen plan plus explicit model-egress and physical-call authorization.
 The default graph's unrelated parser failure and all production transport/activation gates remain
 open.
+
+## 92. GH-K27 post-correction exact-PR pair — executed, not eligible
+
+The owner authorized a fresh pair using `gpt-5.6-sol` at medium reasoning with five physical calls
+per arm and ten aggregate. Fresh control and candidate databases were cloned from the same
+untouched six-Evidence composition. Each arm completed one clean batch in one physical call, so the
+authorization consumed two calls total and is closed.
+
+The strict verifier again failed safely and emitted no eligibility receipt. The candidate journal
+contained four excerpts totaling 14,675 characters: both exact changed-head files plus two
+default-generation files. GH-K26 staged lexical and exact-symbol routes separately. Lexical search
+found changed code, while exact-symbol search independently missed the head and fell back to base;
+the context assembler merged both route results. This is a composition defect, not authority or
+snapshot substitution.
+
+Read-only State review provides no quality-uplift evidence. The control produced three effects and
+nine entries covering reported PR #1, PR #2 and PR #3 scope plus all three open lifecycles. The
+candidate produced one effect and two entries covering only PR #1 and PR #2; it omitted PR #3 and
+all lifecycle entries despite receiving PR #3 code. The failed pair is retained as evidence and
+must not be rerun under the consumed authorization.
+
+## 93. GH-K28 cross-route need-level head arbitration
+
+The provider-free correction applies DEC-333 after lexical and exact-symbol outcomes converge. For
+an unmerged PR need, any exact head-generation hit in either route removes base-generation fallback
+from both routes before excerpts or structural seeds are assembled. Base context survives only
+when neither route reaches the changed head.
+
+A focused fake-reader regression reproduces lexical-head plus exact-base behavior. A disposable
+PostgreSQL regression uses a real head lexical match and a real unchanged-base exact symbol and
+proves the assembled context contains only the head snapshot. Existing base-only fallback,
+deletion, replacement, structural, provenance and authority tests remain green.
+
+GH-K28 makes no retroactive eligibility or quality claim for GH-K27. It changes no wire contract,
+schema, migration, dependency, Evidence or State behavior and makes no model call. Another paired
+run, if valuable, requires a new immutable plan and fresh explicit model-egress/call authority.

@@ -310,6 +310,36 @@ def test_v2_context_composes_evidence_selection_search_symbols_and_neighbors() -
     assert result.total_excerpt_characters == sum(len(item.text) for item in result.excerpts)
 
 
+def test_v2_context_does_not_merge_base_fallback_when_another_route_matches_head() -> None:
+    class _SplitRouteReader(_Reader):
+        def search_exact_symbol_chunks_snapshot(self, query, **arguments):
+            self.calls.append({"query": query, **arguments})
+            if arguments["include_paths"]:
+                return ()
+            return (
+                _hit(
+                    arguments["generation_id"],
+                    arguments["repository_commit_sha"],
+                    "src/stable.py",
+                    "e",
+                ),
+            )
+
+    request = _request("What retry defaults does this pull request implement?", "ev_pr_94")
+    context = GitHubEffectiveCodeContextV2(
+        selector=_selector(_overlay()),
+        search=GitHubEffectiveOverlaySearchV1(_SplitRouteReader()),
+        maximum_excerpts=8,
+        maximum_excerpt_characters=20_000,
+    )
+
+    result = context.search(request)
+
+    assert result.excerpts
+    assert {item.path for item in result.excerpts} == {"src/provider.py"}
+    assert all(item.repository_commit_sha == "4" * 40 for item in result.excerpts)
+
+
 def test_v2_context_plans_bounded_queries_from_natural_language() -> None:
     class _NaturalLanguageReader(_Reader):
         def search_lexical_snapshot(self, query, **arguments):

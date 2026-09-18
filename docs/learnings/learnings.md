@@ -6192,3 +6192,16 @@ Future guardrail: search the Evidence-selected changed head first and stop when 
 back to base-minus-changed only when the changed side has no result. Keep structural traversal on
 the seed's snapshot side until precise, qualified cross-generation relationships exist. Prove both
 priority and fallback with real snapshot storage before spending another model call.
+
+## LRN-20260918-CODE-INDEX-52 — Fallback policy belongs above retrieval-route composition
+
+Lexical and exact-symbol retrieval each satisfied their local changed-head-first rule, yet their
+combined result violated the intended need-level policy: lexical found the head while exact-symbol
+fell back to base, and the assembler merged both. Route-local correctness did not imply composed
+context correctness.
+
+Future guardrail: test policy at the layer where all model-visible routes converge. For a selected
+PR need, arbitrate lexical and exact-symbol outcomes together before creating structural seeds or
+excerpts. If any route reaches the changed head, remove base fallback across every route. Include a
+real PostgreSQL case where one route finds head code and another finds only a base symbol before
+authorizing a paid comparison.
