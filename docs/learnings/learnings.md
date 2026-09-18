@@ -6269,3 +6269,16 @@ Future guardrail: bind the exact grammar-capability matrix, exclude fallback lan
 that requires syntax awareness and record diagnostic availability separately from extraction
 completion. Preserve stronger language-specific diagnostics as labeled enrichment where they exist.
 Do not invent parser-clean evidence from deterministic chunks alone.
+
+## LRN-20260918-CODE-INDEX-58 — Cache rebinding and first-build identity must share one derivation
+
+A deterministic extractor is not sufficient for deterministic generation replay. The initial
+CocoIndex conversion used profile-specific chunk and topology-edge ID domains, while the shared
+cache rebinder used the canonical graph domains. Both outputs described the same source and spans,
+but their node identities differed, so the existing same-generation conflict check correctly
+rejected replay.
+
+Future guardrail: every cached generation-scoped value must be created and rebound with one
+canonical identity derivation. Test an identical second build after the first result has entered the
+real cache, not only direct analyzer replay or a different-commit reuse case. Keep the same-generation
+graph-digest conflict check fail-closed; fix the producer instead of weakening the integrity gate.

@@ -371,8 +371,19 @@ class CocoIndexStructuralAnalyzerV1:
             CodeChunkV1(
                 chunk_id="chunk_v1_"
                 + _graph_digest(
-                    b"fyralis-cocoindex-code-chunk-v1",
-                    [generation_id, path, item.chunk_id],
+                    b"fyralis-code-chunk-v1",
+                    [
+                        generation_id,
+                        path,
+                        ("cocoindex", item.chunk_id),
+                        item.start_line,
+                        (
+                            max(item.start_line, item.end_line - 1)
+                            if item.end_column == 1
+                            else item.end_line
+                        ),
+                        item.content_digest,
+                    ],
                 ),
                 generation_id=generation_id,
                 path=path,
@@ -518,7 +529,7 @@ class CocoIndexStructuralAnalyzerV1:
             target: CodeNodeReferenceV1,
         ) -> None:
             edge_id = "edge_v1_" + _graph_digest(
-                b"fyralis-cocoindex-code-edge-v1",
+                b"fyralis-code-edge-v1",
                 [
                     generation_id,
                     source.model_dump(mode="json"),

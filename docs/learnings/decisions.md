@@ -9728,8 +9728,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260918-336 — Use CocoIndex Core for generic splitting, not Fyralis authority
 
-- Status: accepted by the project/change owner; CX-0 through CX-2 implemented provider-free and on
-  disposable PostgreSQL. Default/deployed profile activation remains unauthorized until CX-3.
+- Status: accepted by the project/change owner; CX-0 through CX-3 implemented and representative
+  local qualification passed on disposable PostgreSQL. Default/deployed profile activation remains
+  unauthorized pending a separate selected-profile boundary.
 - Context: Fyralis must support companies with heterogeneous and presently unknown language
   portfolios. Maintaining an owned language grammar and splitter matrix as the generic product
   path would make language breadth a permanent Fyralis responsibility. CocoIndex Core already
@@ -9747,6 +9748,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   composition on the owned profile. CocoIndex supplies the only chunks in its profile; owned
   Python/Rust/Go parsing survives only as symbol/relationship enrichment remapped onto those chunks.
   Syntax-aware selection is limited to the dependency's exact grammar matrix because its splitter
-  does not expose syntax diagnostics. CX-3 must prove scale and retrieval value before changing the
-  active profile and deleting the losing generic chunk path. No model call, database migration,
-  provider access or production activation is authorized by this decision.
+  does not expose syntax diagnostics. CX-3 proved representative scale, exact replay, graph
+  integrity and bounded lexical retrieval value on the retained Alpen tree. It also corrected the
+  candidate's node-ID domains so the shared cache rebinder reproduces the exact same graph. A
+  separate boundary must change the selected application profile and rerun its regressions before
+  deleting the losing generic chunk path. No model call, database migration, provider access or
+  production activation is authorized by this decision.

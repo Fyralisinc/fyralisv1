@@ -6,11 +6,13 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-18
-- The CocoIndex migration is at CX-2. The exact-pinned networkless adapter now has an opt-in
+- The CocoIndex migration is at CX-3. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
-  graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL proves staging,
-  promotion, reuse and retrieval parity. The existing owned profile remains selected by every app
-  and deployed composition; no provider, model or production activation changed.
+  graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
+  retained Alpen tree now prove staging, promotion, replay, graph integrity, 885/926-file coverage
+  and 6/6 frozen lexical probes. CX-3 also corrected cache-rebound node-ID determinism. The existing
+  owned profile remains selected by every app and deployed composition; no provider, model or
+  production activation changed.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17372,3 +17374,41 @@ Lifecycle accounting:
   owned profile defaults. TODO-089 owns deletion after CX-3 and a separate selected-profile switch.
 - Deferred: representative large-repository scale/retrieval qualification, application profile
   selection, old generic path/dependency cleanup and every provider/model/production gate.
+
+## 2026-09-18 — CX-3 representative CocoIndex qualification complete
+
+Tests first added an exact-baseline, resource-bounded local qualification runner and exposed a real
+same-generation replay defect. Candidate chunks and topology edges had profile-specific ID domains,
+while the shared cache rebinder correctly used the canonical graph domains. The second build
+therefore computed a different graph digest and failed closed. The analyzer now uses the canonical
+chunk and edge domains with the same exact fields as the rebinder, and the regression proves exact
+replay through migrated PostgreSQL.
+
+The retained `alpenlabs/alpen` tree was reverified byte-for-byte against its earlier exact public
+receipt before use; no provider was contacted. The CocoIndex profile selected and published 885 of
+926 files across seven languages, retained all 11,428 Rust/Python symbols, stored 5,555 chunks and
+47,237 edges with no dangling references and passed six frozen lexical probes. Build plus exact
+replay took 28.135896 seconds and observed 763,883,520 bytes process peak RSS under the local
+300-second/2-GB bounds. This is representative local evidence, not a production SLO or syntax-clean
+claim.
+
+The 262-test scoped code-index, architecture and relevant GitHub application suite passes against
+disposable migrated PostgreSQL. Targeted Ruff format/lint, strict mypy, architecture, public-contract,
+release-input and diff checks also pass. The previously recorded repository-wide formatting baseline
+was not relabeled green.
+
+Lifecycle accounting:
+
+- Added: one reusable local qualification runner, one strict probe contract, a six-query immutable
+  Alpen fixture, provider-free/PostgreSQL tests and a versioned report.
+- Modified: CocoIndex node/edge ID derivation plus plan, decision, TODO, architecture, learning and
+  current-position records.
+- Superseded: CX-2's unqualified assumption that its profile-specific IDs were cache-replay-safe;
+  the canonical domains are now the only candidate-profile graph identity.
+- Retired or deleted: no active runtime, schema, migration, historical receipt or extractor path.
+- Preserved: the app-selected owned profile, exact snapshot/access/generation authority, PR
+  overlays, embeddings policy, model/Think behavior and every production gate.
+- Compatibility path: the owned generic path remains selected only until CX-4 changes the exact app
+  profile and proves its application regressions. TODO-089 owns the subsequent cleanup.
+- Deferred: app-profile selection, old-path/dependency cleanup, broader language scale, provider or
+  customer reads, model use and production activation.

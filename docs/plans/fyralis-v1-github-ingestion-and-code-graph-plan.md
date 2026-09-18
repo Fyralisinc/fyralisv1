@@ -2981,3 +2981,32 @@ GitHub generation/overlay/composition suite passes unchanged. CX-2 does not alte
 profile, deployed configuration, GitHub acquisition, PR policy, retrieval ranking, model input or
 Think. CX-3 must qualify representative repository scale and retrieval quality before the active
 profile changes or the owned generic chunk path is deleted.
+
+## 99. CX-3 representative CocoIndex scale and retrieval qualification
+
+CX-3 uses the retained `alpenlabs/alpen` source tree from the earlier exact public qualification;
+it performs no new provider read. Before building the candidate profile, the qualification runner
+recomputes the complete owned graph and requires byte-for-byte equality with the frozen baseline
+receipt. It then builds the exact opt-in CocoIndex generation in freshly migrated disposable
+PostgreSQL, repeats the identical build, checks stored graph references and executes six frozen
+content-free lexical probes. Elapsed time and process peak RSS are bounded observations rather than
+production SLOs.
+
+The gate passed at exact commit `3ff81c5b69ee3d791e11c62dc272ed5989b81e6c`: 885/926 files were
+selected across Rust, Python, TOML, YAML, Bash, Markdown and JSON, all 11,428 existing Rust/Python
+symbols were retained, 5,555 chunks and 47,237 edges were published with zero dangling references,
+and all six probes found their expected path. Build plus exact replay took 28.135896 seconds with a
+763,883,520-byte process peak-RSS observation under the frozen 300-second/2-GB local bounds.
+
+The first test also exposed and closed a cache-identity defect: CocoIndex chunks and topology edges
+had used profile-specific ID domains that the shared generation rebinder could not reproduce.
+Candidate nodes now use the existing canonical graph ID domains and exact inputs; same-generation
+replay and the representative run are deterministic. The profile was never active, so no migration
+or stored-production compatibility path is required.
+
+CX-3 is representative local engineering evidence, not production qualification. The application
+still selects the owned profile. A separate CX-4 boundary may switch the selected application
+identity and rerun application/PR-overlay regressions. Only after that boundary passes may the losing
+generic chunk path and unused direct grammar dependencies be deleted. Python/Rust/Go symbol
+enrichment remains until a separate measured decision says otherwise. Provider access, customer
+data, embeddings policy, model/Think behavior and production activation are unchanged.
