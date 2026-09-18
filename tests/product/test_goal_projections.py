@@ -180,6 +180,7 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     )
     assert decision_status == 200
     assert decision["version"] == 1
+    assert invoke(app, path="/decisions/atlas-release") == (200, decision)
     waiting_status, waiting = invoke(app, path="/waiting-on-you")
     assert waiting_status == 200
     assert [item["item_id"] for item in waiting["items"]] == ["atlas-release"]
@@ -266,6 +267,10 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     assert company_status == 200
     assert company["goal_index"]["goals"] == index["goals"]
     assert company["review_queue"]["items"] == queue["items"]
+    assert [item["relation_id"] for item in company["graph"]["relations"]] == [
+        "atlas-needs-security"
+    ]
+    assert [item["route_id"] for item in company["graph"]["routes"]] == ["atlas-security-route"]
 
     status, focus = invoke(app, path=f"/goals/{goal_id}/focus")
     assert status == 200

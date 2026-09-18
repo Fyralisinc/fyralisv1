@@ -64,6 +64,8 @@ class DecisionHttpApp:
                     principal,
                     actor_object_id=self._actor_object_id,
                 )
+            elif route[0] == "get":
+                result = await asyncio.to_thread(self._service.get, principal, route[1])
             else:
                 if headers.get("content-type", "").partition(";")[0].strip() != "application/json":
                     await self._send(send, 415, {"error": "json_required"})
@@ -106,6 +108,8 @@ class DecisionHttpApp:
         parts = path.split("/")
         if path == "/waiting-on-you" and method == "GET":
             return ("waiting",)
+        if len(parts) == 3 and parts[1] == "decisions" and parts[2] and method == "GET":
+            return ("get", parts[2])
         if len(parts) == 5 and parts[1] == "goals" and parts[3] == "decisions" and method == "PUT":
             return ("create", parts[2], parts[4]) if parts[2] and parts[4] else None
         if (

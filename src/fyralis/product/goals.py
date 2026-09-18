@@ -77,6 +77,7 @@ class ProductCompanyProjection(Contract):
 
     goal_index: ProductGoalIndex
     review_queue: ProductGoalReviewQueue
+    graph: GoalGraphSnapshot
 
 
 GoalReadAuthorizer = Callable[[PrincipalContext, GoalVersion], bool]
@@ -211,6 +212,7 @@ class ProductGoalService:
                 items=self._review_items(principal, index),
                 next_cursor=index.next_cursor,
             ),
+            graph=self._graph.read_many(principal, tuple(goal.goal_id for goal in index.goals)),
         )
 
     def _review_items(
@@ -477,7 +479,7 @@ class ProductGoalApiHttpApp:
             return
         if scope["type"] == "http" and (
             path == "/waiting-on-you"
-            or (path.startswith("/decisions/") and path.endswith("/commit"))
+            or path.startswith("/decisions/")
             or ("/decisions/" in path and path.startswith("/goals/"))
         ):
             await self._decisions(scope, receive, send)

@@ -86,6 +86,17 @@ class DecisionService:
             expected_version=request.expected_version,
         )
 
+    def get(self, principal: PrincipalContext, decision_id: str) -> DecisionVersion:
+        snapshot = self._snapshot(principal)
+        decision = self._decisions.current(
+            principal.tenant_id, principal, snapshot, decision_id=decision_id
+        )
+        if decision is None or not self._goals_authorized(
+            principal, snapshot, decision.related_goal_ids
+        ):
+            raise DecisionDenied("Decision is absent or inaccessible")
+        return decision
+
     def commit(
         self,
         principal: PrincipalContext,

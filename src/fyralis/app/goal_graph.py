@@ -67,6 +67,25 @@ class GoalGraphService:
         self._authorized_goals(principal, snapshot, (goal_id,), reader=True)
         return self._graph.load(principal.tenant_id, principal, snapshot, goal_id=goal_id)
 
+    def read_many(
+        self, principal: PrincipalContext, goal_ids: tuple[str, ...]
+    ) -> GoalGraphSnapshot:
+        requested = tuple(dict.fromkeys(goal_ids))
+        if not requested:
+            return GoalGraphSnapshot()
+        snapshot = self._bootstrap(principal, "Read the visible company Goal structure.")
+        self._authorized_goals(principal, snapshot, requested, reader=True)
+        relations: dict[str, GoalRelationVersion] = {}
+        routes: dict[str, GoalRouteVersion] = {}
+        for goal_id in requested:
+            local = self._graph.load(principal.tenant_id, principal, snapshot, goal_id=goal_id)
+            relations.update((item.relation_id, item) for item in local.relations)
+            routes.update((item.route_id, item) for item in local.routes)
+        return GoalGraphSnapshot(
+            relations=tuple(relations[key] for key in sorted(relations)),
+            routes=tuple(routes[key] for key in sorted(routes)),
+        )
+
     def write_relation(
         self, principal: PrincipalContext, request: GoalRelationWriteRequest
     ) -> GoalRelationVersion:

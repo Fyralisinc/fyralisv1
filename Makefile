@@ -60,3 +60,7 @@ frontend-check:
 	npx --yes prettier@3.6.2 --check demo/rook/web
 	node --input-type=module --check < demo/rook/web/app.js
 	node --input-type=module --check < demo/rook/web/data.js
+	cd web && npm run format:check
+	cd web && npm run typecheck
+	cd web && npm test
+	cd web && npm run build

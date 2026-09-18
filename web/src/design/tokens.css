@@ -1,0 +1,38 @@
+:root {
+  font-family:
+    Inter,
+    ui-sans-serif,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: #13151a;
+  background: #f6f7f9;
+  font-synthesis: none;
+  --paper: #f6f7f9;
+  --surface: #fff;
+  --line: #e5e7eb;
+  --muted: #7d838e;
+  --ink: #17191e;
+  --violet: #6e63f6;
+  --green: #168c5c;
+  --amber: #b97b13;
+  --red: #d7434f;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  color: inherit;
+}

@@ -1,0 +1,42 @@
+# Full product frontend
+
+Authorized 2026-09-18. The production frontend follows the Structured Goal Map specification and
+uses `/Users/rachinkalakheti/Downloads/index (1).html` as a visual and interaction reference only.
+The prototype's embedded data and browser-side semantic behavior are not authoritative.
+
+## Boundary
+
+`web/` owns rendering, responsive layout, animation and ephemeral interaction state. TanStack Query
+owns cached server projections. `fyralis.product` owns browser transport and product projections.
+Evidence, State, Goals, Gap, graph, authority, Decisions, Scenarios and Delegations remain core
+authority; React must not infer importance, blockers, permissions or company truth.
+
+## Delivery order
+
+1. Establish the React/TypeScript build, design tokens, typed API boundary and current-contract
+   fixture.
+2. Deliver the shell, truthful current Goal map, Goal Focus, Waiting-on-You, Decision, Route
+   Scenario and Delegation surfaces against existing APIs.
+3. Add a browser-safe same-origin session boundary; never ship the operator bearer in production.
+4. Add the semantic `/company/home` and enriched Goal Focus projections, then replace mechanical
+   map inclusion with backend Attention and presentation assessments.
+5. Add material changes, notifications and SSE invalidation.
+6. Add Ask with runtime-validated UI actions and separately confirmed typed mutations.
+7. Add Evidence, temporal projection, capabilities, Outcome Contracts and contextual intelligence.
+8. Qualify the exact Atlas browser flow, accessibility, responsive layouts and performance.
+
+## Lifecycle
+
+Add `web/`, product projection/browser contracts, focused migrations only when a proved persistent
+product receipt is necessary, and frontend checks to the repository gate. Modify product transport
+and composition without adding frontend dependencies to core packages. Preserve the operator API,
+all historical migrations/receipts and `demo/rook/web` until production visual parity. Retire the
+prototype only after equivalent visual regression coverage; retire the shallow company projection
+only after the production home contract has no legacy consumers. Record deferred advanced surfaces
+in `docs/learnings/todo.md` rather than mounting empty routes or feature flags.
+
+## Proof gates
+
+Each slice requires strict TypeScript, formatting, focused unit/component checks, a production build,
+backend contract checks and one provider-free browser flow using real product-host responses. Model
+quality, deployed operation and browser mechanics remain separate proof claims.
