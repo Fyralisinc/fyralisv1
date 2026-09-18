@@ -17028,3 +17028,28 @@ Lifecycle accounting:
 - Schema/migration/dependency: unchanged.
 - Deferred: live PR acquisition and checkout preparation, external read authority, paired model
   execution, semantic quality adjudication, production custody/transport and activation.
+
+## 2026-09-18 — Completed GH-K22 bounded live PR-custody qualification
+
+The previously authorized private `Fyralisinc/fyralisv1` read scope was used to qualify one exact
+open same-Repository pull request through a dedicated fail-closed wrapper. PR #2 sealed 50 changed
+files at base `74d2d40db00f629326640aaadce367b2cf0038fa` and head
+`b0e6dda1b0af554fa57dbae76af2f21406047c77`; deterministic replay reproduced the typed custody
+receipt and artifact digests. No credential or source content was printed, and no provider write,
+database write, model call or Think run occurred.
+
+Lifecycle accounting:
+
+- Added: one bounded live-read wrapper, sanitized tests, a content-free qualification receipt,
+  runbook instructions and a closeout report.
+- Modified: the GitHub plan and current exact-PR qualification status.
+- Superseded: the preliminary local PR #2 capture by a versioned final artifact; the preliminary
+  directory remains preserved as historical local evidence.
+- Retired or deleted: nothing.
+- Preserved: existing App/token contracts, sealed raw custody, canonical Evidence/State semantics,
+  default graph composition, provider-free GH-K21 behavior and every model/production gate.
+- Schema/migration/dependency/configuration: unchanged; the wrapper is operator-invoked and has no
+  deployed enablement.
+- Deferred: exact base/head checkout preparation, refreshed canonical composition at the exact PR
+  base, GH-K21 overlay composition, paired model execution, semantic adjudication, production
+  custody/transport and activation.

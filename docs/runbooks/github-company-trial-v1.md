@@ -231,9 +231,33 @@ override. It builds only provider-listed nonremoved head files as a ready graph 
 effective base-minus-changed plus head-changed view.
 Its success receipt contains no source or code and reports zero model calls and Think runs.
 
-Live acquisition and sealing of these inputs still require separately authorized exact Repository/
-PR read access. Do not manually synthesize them from a PR page or use this provider-free command to
-claim live compatibility.
+With separately authorized exact Repository/PR read access, acquire and seal one open PR using the
+same authority identifiers as the default qualification:
+
+```bash
+PYTHONPATH=src:. .venv/bin/python scripts/run_github_pull_overlay_live_qualification.py \
+  --tenant-id '<local-company-id>' \
+  --source-instance-id 'github:<installation-id>' \
+  --connector-installation-id 'github-installation-<installation-id>' \
+  --installation-generation 1 \
+  --app-id '<app-id>' \
+  --installation-id '<installation-id>' \
+  --account-id '<organization-or-user-id>' \
+  --account-type organization \
+  --repository-id '<repository-id>' \
+  --pull-number '<pull-number>' \
+  --private-key-path '/absolute/protected/github-app-private-key.pem' \
+  --output-root '/absolute/protected/github-trial/pull' \
+  --acknowledge-live-read
+```
+
+The output directory must be new and private. Preserve `acquisition-authority.json`,
+`custody-receipt.json`, `qualification-receipt.json` and `capture/` together. The success receipt
+contains no source content and explicitly claims no database write, GitHub write, model egress,
+Think activation or production qualification. The wrapper rejects closed PRs and fork heads. It
+does not create the exact base/head checkouts or write canonical Evidence; those remain independent
+GH-K21 prerequisites. Do not manually synthesize custody from a PR page or use this live component
+proof to claim end-to-end or production compatibility.
 
 After registration, use the following comparison-plan command only with the matching frozen V3
 Think preflight. Preparing the plan makes zero model calls:

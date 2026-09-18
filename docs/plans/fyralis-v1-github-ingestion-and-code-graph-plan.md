@@ -2676,3 +2676,27 @@ default truth or readable overlay authority.
 This closes provider-free composition from pre-existing sealed custody. It does not acquire PR data
 from GitHub, create checkouts, authorize provider reads, run the paired model comparison or activate
 production. A live capture/operator wrapper remains the next external-read gate.
+
+## 87. GH-K22 bounded live PR-custody qualification
+
+The owner-authorized one-Repository read boundary now has a dedicated live wrapper for one exact
+pull request. It mints a selected-Repository installation token through the existing GitHub App,
+records rate-limit snapshots, acquires the pull relationship and complete changed-file list, and
+seals the raw provider responses under the exact installation authority. The wrapper accepts no
+provider token, Repository name, branch or commit from an operator.
+
+Success requires an acknowledged live read, a private App key, an open pull request, a same-
+Repository head, distinct base/head commits and at least one changed file. The immutable
+content-free qualification receipt binds the authority, provider update time, exact commits,
+changed-file count, relationship/capture digests and artifact hashes. Raw provider bytes remain
+only in the private custody directory. Replaying custody and its receipt must reproduce the same
+typed relationship before the artifact is used by GH-K21.
+
+The authorized private `Fyralisinc/fyralisv1` qualification sealed PR #2 with 50 changed files,
+base `74d2d40db00f629326640aaadce367b2cf0038fa` and head
+`b0e6dda1b0af554fa57dbae76af2f21406047c77`. This proves bounded acquisition and deterministic
+custody for that exact observation only. It does not create checkouts, write Evidence or a
+database, compose/register an overlay, contact a model, run Think, write to GitHub or establish
+production compatibility. Exact checkouts and current-base canonical composition remain separate
+inputs to GH-K21; the paired comparison still requires explicit model-egress and call-ceiling
+approval.
