@@ -17113,3 +17113,33 @@ Lifecycle accounting:
 - Schema/migration/dependency/configuration: unchanged; the export is an operator artifact only.
 - Deferred: comparison-plan preparation, two model arms, semantic adjudication, default-graph parser
   cleanup, production custody/transport and activation.
+
+## 2026-09-18 — GH-K25 exact-PR pair executed; eligibility failed
+
+The owner's one-pair authorization was consumed. Control and candidate each completed the identical
+six-Evidence batch in one clean `gpt-5.6-sol` medium call, using two of the aggregate ten-call hard
+ceiling. Control emitted no code journal. Candidate made one required V2 code call, selected the
+unmerged PR #3 snapshot and returned seven excerpts totaling the 30,000-character ceiling.
+
+Strict verification failed because only two excerpts came from the planned PR head generation; five
+unchanged paths came from the exact default generation. This is consistent with the implemented
+effective view but inconsistent with GH-K20's all-head comparison rule. No eligibility receipt was
+written and no post-hoc contract relaxation or additional model run occurred.
+
+Read-only State review found a real but mixed effect. Candidate accurately stated the code-defined
+retry defaults and exhaustion boundary that control correctly left unresolved. Candidate also
+omitted some open-state/operator details retained by control and searched several unrelated large
+default files. This is evidence of target-claim value plus poor retrieval focus, not a justified
+overall quality-uplift claim.
+
+Lifecycle accounting:
+
+- Added: retained control/candidate receipts, empty control journal, one V4 candidate journal,
+  failed-verification evidence and a closeout report.
+- Modified: the qualification status and next provider-free design gate only.
+- Superseded, retired or deleted: nothing; the frozen V1 plan and failed pair remain evidence.
+- Preserved: both disposable databases, exact custody/graphs, State histories, call receipts and all
+  production/activation gates.
+- Schema/migration/dependency/runtime: unchanged.
+- Deferred: decide changed-head-only assay retrieval versus a versioned base-plus-head verifier,
+  implement and prove that choice provider-free, then seek fresh approval for any new model pair.

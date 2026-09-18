@@ -2749,3 +2749,31 @@ frozen over all six ready Evidence items as one batch with 7,440 mandatory-conte
 five-physical-call per-arm ceiling. Preflight and export made zero model calls and consumed no
 route. Preparing or executing the paired comparison remains blocked on explicit approval of model,
 reasoning effort, external content egress and the aggregate physical-call ceiling.
+
+## 90. GH-K25 authorized exact-PR pair — executed, not eligible
+
+The owner authorized one control and one required-code candidate over the frozen PR #3 batch using
+`gpt-5.6-sol` at medium reasoning, with five physical calls per arm and ten total. Both arms
+completed cleanly in one call, consuming two calls total. The control used no code tool. The
+candidate made one in-session `search_code_v2` call whose trusted selector chose the unmerged PR #3
+overlay and returned both changed head files.
+
+The strict eligibility verifier rejected the pair because that same effective-view result also
+included five unchanged files from the default generation. Runtime overlay semantics intentionally
+search default-minus-changed plus head-changed code, whereas the GH-K20 comparison contract required
+every candidate excerpt to use the planned head commit/generation. The failed verification produced
+no success receipt. Do not weaken or reinterpret that frozen gate after seeing the result.
+
+Read-only semantic adjudication is informative but not a passed comparison. The candidate correctly
+derived the fixture's three-attempt default, two-second exponential base, ten-second cap and
+exhaustion after the third failure; the control conservatively said those details required source
+inspection. The candidate nevertheless retrieved 30,000 characters including unrelated default
+files and omitted some open-lifecycle/operator details retained by the control. Therefore the run
+shows useful target-code grounding alongside a material retrieval-precision and State-focus cost,
+not overall quality uplift.
+
+Before another run, choose and prove one coherent contract: constrain PR-specific retrieval to
+changed-head paths for this assay, or version the comparison gate to authorize and verify the full
+effective view by binding both exact base and head generations plus changed-path partition. That
+decision and implementation are provider-free; any new model pair requires fresh explicit
+authorization.

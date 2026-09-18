@@ -6168,3 +6168,15 @@ Future guardrail: test cross-endpoint joins with deliberately different row IDs.
 stable Repository ID plus PR number under trusted tenant/source authority as the shared identity,
 and retain endpoint-specific IDs only as provenance. Continue validating canonical signal type,
 source-primary commitment, readiness and current lifecycle after the join.
+
+## LRN-20260918-CODE-INDEX-50 — Effective-view semantics and assay provenance must agree
+
+The first exact-PR pair selected the correct overlay and returned both changed head files, but the
+effective reader also returned unchanged default-generation files. The comparison verifier required
+every excerpt to be from the head generation, so two clean model arms were still ineligible.
+
+Future guardrail: freeze the intended intervention before a paid run. A changed-code assay should
+constrain retrieval to changed head paths. A full PR effective-view assay must bind the exact base
+and head identities and verify the changed-path partition. Never relax a frozen verifier after
+seeing output, and treat large unrelated default excerpts as a retrieval-quality defect even when
+their provenance is valid.
