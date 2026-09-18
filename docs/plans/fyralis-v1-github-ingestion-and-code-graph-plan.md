@@ -2943,3 +2943,41 @@ policy, deterministic replay, Unicode, fallback and empty-source tests pass. CX-
 adapter into `CodeIndexServiceV1`, alter a generation identity, write storage, build a GitHub graph,
 change retrieval/Think or activate a deployment. CX-2 must prove exact conversion and parity inside
 the existing generation lifecycle before any active-path switch.
+
+## 98. CX-2 exact-generation composition and retrieval parity
+
+CX-2 adds an opt-in CocoIndex generation profile without changing the default application profile.
+The generation identity must bind the exact CocoIndex `1.0.23` grammar-capability digest, generic
+syntax-language selection policy, default chunking-policy digest and one profile marker. Any mixed
+or partial identity fails the existing profile gate. The existing cache, staging transaction,
+same-generation conflict detection, atomic promotion, installation authority, access reconciliation,
+embedding, PR overlay and retrieval code remain shared and unchanged.
+
+Only CocoIndex's 38 exact built-in Tree-sitter languages are selected by this profile. A filename
+that CocoIndex detects but cannot parse with a built-in grammar is excluded as
+`unsupported_syntax_language`; unknown extensions remain `unsupported_language`. This is deliberate:
+`RecursiveSplitter` exposes deterministic chunks but not syntax-error diagnostics, so fallback
+content cannot honestly satisfy the existing Tree-sitter-completeness gate. The lower-level CX-1
+adapter still supports explicit separator fallback outside generation publication.
+
+`CocoIndexStructuralAnalyzerV1` converts exact blob chunks into the existing generation-scoped
+`CodeChunkV1` graph. Each file contains its chunks, and ordered chunks receive exact previous/next
+edges. Python, Rust and Go retain the owned analyzers only as symbol/relationship enrichment; their
+chunks are replaced by CocoIndex chunks and their exact relationships are deterministically remapped
+to overlapping generic chunks where possible. This preserves exact-symbol search and useful Level-1
+structure without inserting duplicate old/new chunks into lexical or vector retrieval. Other
+languages receive chunks and file/sequential graph structure but do not claim symbols.
+
+The additive build receipt fields `extraction_profile` and `syntax_diagnostics_available` prevent
+the legacy `tree_sitter_complete` field from implying diagnostics CocoIndex does not expose.
+Historical receipts default to `owned_tree_sitter_v1` with diagnostics available; the new profile
+records `cocoindex_core_v1` and diagnostics unavailable. No database schema or migration is needed
+because the receipt is already stored as versioned JSON.
+
+Provider-free and disposable-PostgreSQL gates prove deterministic conversion, TypeScript and
+Solidity coverage, Python symbol preservation, authority-bound generation publication, exact replay,
+cross-commit blob-analysis reuse, lexical retrieval and exact-symbol retrieval. The broader relevant
+GitHub generation/overlay/composition suite passes unchanged. CX-2 does not alter the app's selected
+profile, deployed configuration, GitHub acquisition, PR policy, retrieval ranking, model input or
+Think. CX-3 must qualify representative repository scale and retrieval quality before the active
+profile changes or the owned generic chunk path is deleted.

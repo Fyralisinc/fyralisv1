@@ -6256,3 +6256,16 @@ Future guardrail: keep the adapter module itself dependency-free, verify the exa
 at the operation boundary, disable external telemetry before a lazy import and fail with a clear
 missing-extra error. Pair the package extra with an architecture rule that gives the dependency one
 owner file, and test the built wheel metadata as well as the in-tree environment.
+
+## LRN-20260918-CODE-INDEX-57 — Syntax-aware chunking does not imply syntax diagnostics
+
+CocoIndex's recursive splitter uses Tree-sitter where its pinned core has a grammar, but its public
+chunk result does not expose parse-error nodes. It will return useful chunks for malformed source.
+Treating successful splitting as proof that source syntax is clean would silently weaken the legacy
+coverage meaning; treating every file as failed would make useful broad-language retrieval
+unpublishable.
+
+Future guardrail: bind the exact grammar-capability matrix, exclude fallback languages from any gate
+that requires syntax awareness and record diagnostic availability separately from extraction
+completion. Preserve stronger language-specific diagnostics as labeled enrichment where they exist.
+Do not invent parser-clean evidence from deterministic chunks alone.

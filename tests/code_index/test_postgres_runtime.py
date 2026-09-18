@@ -11,6 +11,10 @@ import pytest
 from psycopg import Connection
 
 from fyralis.code_index import (
+    COCOINDEX_CHUNKING_POLICY_DIGEST_V1,
+    COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
+    COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1,
+    COCOINDEX_GRAMMAR_PROFILE_V1,
     CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
     GO_GRAMMAR_ID_V1,
@@ -66,6 +70,7 @@ def _identity(
     repository: int = 501,
     dependency_mappings: tuple[CodeRepositoryMappingV1, ...] | None = None,
     multi_language: bool = False,
+    cocoindex: bool = False,
     branch_role: Literal["default", "pull_request_head_overlay"] = "default",
 ):
     return CodeIndexGenerationIdentityV1(
@@ -76,22 +81,30 @@ def _identity(
         repository_commit_sha=commit,
         branch_role=branch_role,
         file_selection_policy_digest=(
-            MULTI_LANGUAGE_CODE_FILE_SELECTION_POLICY_DIGEST_V1
+            COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1
+            if cocoindex
+            else MULTI_LANGUAGE_CODE_FILE_SELECTION_POLICY_DIGEST_V1
             if multi_language
             else CODE_FILE_SELECTION_POLICY_DIGEST_V1
         ),
         tree_sitter_grammar_bundle_digest=(
-            MULTI_LANGUAGE_GRAMMAR_BUNDLE_DIGEST_V1
+            COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1
+            if cocoindex
+            else MULTI_LANGUAGE_GRAMMAR_BUNDLE_DIGEST_V1
             if multi_language
             else PYTHON_GRAMMAR_BUNDLE_DIGEST_V1
         ),
         tree_sitter_grammars=(
-            tuple(sorted((GO_GRAMMAR_ID_V1, PYTHON_GRAMMAR_ID_V1, RUST_GRAMMAR_ID_V1)))
+            COCOINDEX_GRAMMAR_PROFILE_V1
+            if cocoindex
+            else tuple(sorted((GO_GRAMMAR_ID_V1, PYTHON_GRAMMAR_ID_V1, RUST_GRAMMAR_ID_V1)))
             if multi_language
             else (PYTHON_GRAMMAR_ID_V1,)
         ),
         chunking_policy_digest=(
-            MULTI_LANGUAGE_CHUNKING_POLICY_DIGEST_V1
+            COCOINDEX_CHUNKING_POLICY_DIGEST_V1
+            if cocoindex
+            else MULTI_LANGUAGE_CHUNKING_POLICY_DIGEST_V1
             if multi_language
             else PYTHON_CHUNKING_POLICY_DIGEST_V1
         ),
@@ -201,6 +214,46 @@ def test_multi_language_profile_builds_and_searches_rust_go_and_python(
     assert service.search_exact_symbol("BlockVerifier.Verify", authority=_authority(), limit=5)
     rust = service.search_exact_symbol("BlockVerifier::verify", authority=_authority(), limit=5)
     assert {item.qualified_name for item in rust} == {"consensus::BlockVerifier::verify"}
+    assert service.search_exact_symbol("checkpoint", authority=_authority(), limit=5)
+
+
+def test_cocoindex_profile_builds_broad_chunks_and_preserves_python_symbols(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    root.mkdir()
+    (root / "retry.ts").write_text(
+        "export function retryLimit(): number { return 8; }\n", encoding="utf-8"
+    )
+    (root / "RetryVault.sol").write_text(
+        "contract RetryVault { uint256 public retryLimit = 8; }\n", encoding="utf-8"
+    )
+    (root / "checkpoint.py").write_text(
+        "def checkpoint() -> int:\n    return 42\n", encoding="utf-8"
+    )
+    (root / "future.zig").write_text("pub fn main() void {}\n", encoding="utf-8")
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+
+    first = service.build(root, identity=_identity(cocoindex=True), authority=_authority())
+    replay = service.build(
+        root,
+        identity=_identity("b" * 40, cocoindex=True),
+        authority=_authority(),
+    )
+
+    assert first.selected_files == 3
+    assert first.excluded_files == 1
+    assert first.parsed_files == 3
+    assert first.failed_files == 0
+    assert first.tree_sitter_complete is True
+    assert first.extraction_profile == "cocoindex_core_v1"
+    assert first.syntax_diagnostics_available is False
+    assert first.chunk_count >= 3
+    assert first.symbol_count == 1
+    assert replay.reused_blob_analyses == 3
+    assert service.search_lexical("retryLimit", authority=_authority(), limit=10)
     assert service.search_exact_symbol("checkpoint", authority=_authority(), limit=5)
 
 

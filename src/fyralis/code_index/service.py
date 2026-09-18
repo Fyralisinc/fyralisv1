@@ -7,6 +7,13 @@ from typing import Any, Literal, Protocol
 
 from psycopg import Connection
 
+from fyralis.code_index.cocoindex_adapter import (
+    COCOINDEX_CHUNKING_POLICY_DIGEST_V1,
+    COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
+    COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1,
+    COCOINDEX_GRAMMAR_PROFILE_V1,
+    CocoIndexStructuralAnalyzerV1,
+)
 from fyralis.code_index.embedding import (
     JINA_CODE_MODEL_DIGEST_V1,
     JINA_CODE_MODEL_DIMENSIONS_V1,
@@ -88,6 +95,14 @@ _MULTI_LANGUAGE_ANALYZER_POLICY_DIGEST_V1 = hashlib.sha256(
         "fyralis-multi-language-analyzer-v1:tree-sitter==0.25.2:"
         "tree-sitter-go==0.25.0:tree-sitter-python==0.25.0:"
         "tree-sitter-rust==0.24.2:" + MULTI_LANGUAGE_CHUNKING_POLICY_DIGEST_V1
+    ).encode()
+).hexdigest()
+_COCOINDEX_ANALYZER_POLICY_DIGEST_V1 = hashlib.sha256(
+    (
+        "fyralis-cocoindex-generation-analyzer-v1:"
+        + COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1
+        + ":"
+        + COCOINDEX_CHUNKING_POLICY_DIGEST_V1
     ).encode()
 ).hexdigest()
 _EMBEDDING_BATCH_SIZE_V1 = 8
@@ -268,6 +283,7 @@ class CodeIndexServiceV1:
             "rust": RustStructuralAnalyzerV1(),
             "go": GoStructuralAnalyzerV1(),
         }
+        self._cocoindex_analyzer = CocoIndexStructuralAnalyzerV1()
 
     def build(
         self,
@@ -298,18 +314,28 @@ class CodeIndexServiceV1:
             == tuple(sorted((GO_GRAMMAR_ID_V1, PYTHON_GRAMMAR_ID_V1, RUST_GRAMMAR_ID_V1)))
             and identity.chunking_policy_digest == MULTI_LANGUAGE_CHUNKING_POLICY_DIGEST_V1
         )
-        if not python_profile and not multi_profile:
+        cocoindex_profile = (
+            identity.file_selection_policy_digest == COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1
+            and identity.tree_sitter_grammar_bundle_digest == COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1
+            and identity.tree_sitter_grammars == COCOINDEX_GRAMMAR_PROFILE_V1
+            and identity.chunking_policy_digest == COCOINDEX_CHUNKING_POLICY_DIGEST_V1
+        )
+        if not python_profile and not multi_profile and not cocoindex_profile:
             raise ValueError(
                 "code indexing supports only a pinned Python structural capability "
-                "or exact pinned multi-language structural capability profile"
+                "or exact pinned multi-language or CocoIndex structural capability profile"
             )
         enabled_languages = (
             frozenset({"python", "rust", "go"}) if multi_profile else frozenset({"python"})
         )
         analyzer_policy_digest = (
-            _MULTI_LANGUAGE_ANALYZER_POLICY_DIGEST_V1
-            if multi_profile
-            else _ANALYZER_POLICY_DIGEST_V1
+            _COCOINDEX_ANALYZER_POLICY_DIGEST_V1
+            if cocoindex_profile
+            else (
+                _MULTI_LANGUAGE_ANALYZER_POLICY_DIGEST_V1
+                if multi_profile
+                else _ANALYZER_POLICY_DIGEST_V1
+            )
         )
         dependency_enabled = (
             identity.dependency_resolver_policy_digest != DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1
@@ -350,7 +376,14 @@ class CodeIndexServiceV1:
             raise ValueError("code embedding model requires an embedding-enabled generation")
         generation_id = derive_code_index_generation_id_v1(identity)
         inventory = inventory_repository_v1(
-            root, generation_id, enabled_languages=enabled_languages
+            root,
+            generation_id,
+            enabled_languages=enabled_languages,
+            path_selector=(
+                self._cocoindex_analyzer.blob_analyzer.select_syntax_path
+                if cocoindex_profile
+                else None
+            ),
         )
         dependency_analysis: ManifestDependencyAnalysisV1 | None = None
         if dependency_enabled:
@@ -385,8 +418,12 @@ class CodeIndexServiceV1:
             existing = cached.get((entry.file.blob_digest, entry.file.path))
             if existing is None:
                 assert entry.file.language is not None
-                analysis = self._analyzers[entry.file.language].analyze(
-                    generation_id, entry.file.path, entry.content
+                analysis = (
+                    self._cocoindex_analyzer.analyze(generation_id, entry.file.path, entry.content)
+                    if cocoindex_profile
+                    else self._analyzers[entry.file.language].analyze(
+                        generation_id, entry.file.path, entry.content
+                    )
                 )
                 cache_writes[(entry.file.blob_digest, entry.file.path)] = analysis
                 analyzed += 1
@@ -504,6 +541,10 @@ class CodeIndexServiceV1:
             chunk_count=len(chunks),
             symbol_count=len(symbols),
             edge_count=len(edges),
+            extraction_profile=(
+                "cocoindex_core_v1" if cocoindex_profile else "owned_tree_sitter_v1"
+            ),
+            syntax_diagnostics_available=not cocoindex_profile,
             tree_sitter_complete=failed == 0,
             scip_enabled=scip_enabled,
             scip_complete=scip_enabled,

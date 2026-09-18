@@ -1,10 +1,13 @@
 import hashlib
 import os
 import stat
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 from fyralis.code_index.types import CodeFileV1
+
+CodePathSelectorV1 = Callable[[str], "CodePathSelectionV1"]
 
 _EXCLUDED_DIRECTORIES = frozenset(
     {".git", ".hg", ".svn", ".venv", "node_modules", "vendor", "dist", "build"}
@@ -69,6 +72,7 @@ def inventory_repository_v1(
     maximum_inventory_files: int = 100_000,
     maximum_inventory_bytes: int = 2_000_000_000,
     enabled_languages: frozenset[str] = frozenset({"python"}),
+    path_selector: CodePathSelectorV1 | None = None,
 ) -> tuple[CodeInventoryEntryV1, ...]:
     if maximum_file_bytes < 1 or maximum_inventory_files < 1 or maximum_inventory_bytes < 1:
         raise ValueError("code inventory bounds must be positive")
@@ -88,7 +92,15 @@ def inventory_repository_v1(
                 raise ValueError("code repository exceeds the file inventory bound")
             absolute = directory_path / filename
             relative = absolute.relative_to(resolved_root).as_posix()
-            selection = select_code_path_v1(relative, enabled_languages=enabled_languages)
+            selection = (
+                select_code_path_v1(relative, enabled_languages=enabled_languages)
+                if path_selector is None
+                else path_selector(relative)
+            )
+            if type(selection) is not CodePathSelectionV1 or (
+                (selection.language is None) == (selection.exclusion_reason is None)
+            ):
+                raise ValueError("code path selector returned an invalid decision")
             exclusion = selection.exclusion_reason
             content: bytes | None = None
             metadata = absolute.lstat()
@@ -122,11 +134,11 @@ def inventory_repository_v1(
                             exclusion = "invalid_utf8"
                         else:
                             content = raw
-                elif exclusion == "unsupported_language":
+                elif exclusion in {"unsupported_language", "unsupported_syntax_language"}:
                     try:
                         raw.decode("utf-8", errors="strict")
                     except UnicodeDecodeError:
-                        exclusion = "unsupported_language_binary"
+                        exclusion = f"{exclusion}_binary"
             entries.append(
                 CodeInventoryEntryV1(
                     file=CodeFileV1(

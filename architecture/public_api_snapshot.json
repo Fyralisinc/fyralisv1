@@ -1988,6 +1988,15 @@
         "title": "Excluded Files",
         "type": "integer"
       },
+      "extraction_profile": {
+        "default": "owned_tree_sitter_v1",
+        "enum": [
+          "owned_tree_sitter_v1",
+          "cocoindex_core_v1"
+        ],
+        "title": "Extraction Profile",
+        "type": "string"
+      },
       "failed_files": {
         "minimum": 0,
         "title": "Failed Files",
@@ -2106,6 +2115,11 @@
         "minimum": 0,
         "title": "Symbol Count",
         "type": "integer"
+      },
+      "syntax_diagnostics_available": {
+        "default": true,
+        "title": "Syntax Diagnostics Available",
+        "type": "boolean"
       },
       "total_files": {
         "minimum": 0,

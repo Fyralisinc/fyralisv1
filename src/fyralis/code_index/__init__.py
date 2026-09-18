@@ -1,9 +1,14 @@
 from fyralis.code_index.cocoindex_adapter import (
+    COCOINDEX_CHUNKING_POLICY_DIGEST_V1,
+    COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     COCOINDEX_EXTRACTOR_ID_V1,
+    COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1,
+    COCOINDEX_GRAMMAR_PROFILE_V1,
     COCOINDEX_VERSION_V1,
     DEFAULT_COCOINDEX_CHUNKING_POLICY_V1,
     CocoIndexChunkingPolicyV1,
     CocoIndexCodeAnalyzerV1,
+    CocoIndexStructuralAnalyzerV1,
     derive_cocoindex_chunking_policy_digest_v1,
 )
 from fyralis.code_index.embedding import (
@@ -89,7 +94,11 @@ from fyralis.code_index.types import (
 )
 
 __all__ = [
+    "COCOINDEX_CHUNKING_POLICY_DIGEST_V1",
+    "COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1",
     "COCOINDEX_EXTRACTOR_ID_V1",
+    "COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1",
+    "COCOINDEX_GRAMMAR_PROFILE_V1",
     "COCOINDEX_VERSION_V1",
     "CODE_FILE_SELECTION_POLICY_DIGEST_V1",
     "DEFAULT_COCOINDEX_CHUNKING_POLICY_V1",
@@ -117,6 +126,7 @@ __all__ = [
     "SCIP_PYTHON_VERSION_V1",
     "CocoIndexChunkingPolicyV1",
     "CocoIndexCodeAnalyzerV1",
+    "CocoIndexStructuralAnalyzerV1",
     "CodeBlobAnalysisV1",
     "CodeChunkExtractionModeV1",
     "CodeChunkV1",

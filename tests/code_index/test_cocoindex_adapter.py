@@ -3,20 +3,30 @@ import os
 import socket
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
 from fyralis.code_index import (
+    COCOINDEX_CHUNKING_POLICY_DIGEST_V1,
+    COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     COCOINDEX_EXTRACTOR_ID_V1,
+    COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1,
+    COCOINDEX_GRAMMAR_PROFILE_V1,
     COCOINDEX_VERSION_V1,
     CocoIndexChunkingPolicyV1,
     CocoIndexCodeAnalyzerV1,
+    CocoIndexStructuralAnalyzerV1,
     CodeChunkExtractionModeV1,
+    CodeEdgeRelationshipV1,
     canonical_code_blob_analysis_bytes_v1,
     derive_cocoindex_chunking_policy_digest_v1,
+    inventory_repository_v1,
     validate_code_blob_analysis_source_v1,
 )
+
+GENERATION_ID = "gix_v1_" + "a" * 64
 
 
 def test_public_code_index_import_does_not_initialize_cocoindex() -> None:
@@ -99,6 +109,108 @@ def test_adapter_reports_unknown_language_fallback_and_empty_source() -> None:
     assert empty.blob_digest == hashlib.sha256(b"").hexdigest()
     assert empty.chunks == ()
     validate_code_blob_analysis_source_v1(empty, "")
+
+
+def test_generation_adapter_converts_chunks_and_preserves_qualified_symbol_enrichment() -> None:
+    source = (
+        "class CaféLimiter:\n"
+        "    def resume(self, checkpoint: str) -> str:\n"
+        "        return checkpoint\n\n"
+        "def top_level() -> CaféLimiter:\n"
+        "    return CaféLimiter()\n"
+    ).encode()
+    analyzer = CocoIndexStructuralAnalyzerV1(
+        analyzer=CocoIndexCodeAnalyzerV1(
+            policy=CocoIndexChunkingPolicyV1(
+                chunk_size=80,
+                min_chunk_size=30,
+                chunk_overlap=10,
+            )
+        )
+    )
+
+    analysis = analyzer.analyze(GENERATION_ID, "src/résumé.py", source)
+    replay = analyzer.analyze(GENERATION_ID, "src/résumé.py", source)
+
+    assert analysis == replay
+    assert analysis.chunks
+    assert {symbol.qualified_name for symbol in analysis.symbols} == {
+        "src.résumé.CaféLimiter",
+        "src.résumé.CaféLimiter.resume",
+        "src.résumé.top_level",
+    }
+    assert all(chunk.structural_path[0] == "cocoindex" for chunk in analysis.chunks)
+    assert any(edge.relationship is CodeEdgeRelationshipV1.NEXT for edge in analysis.edges)
+    assert any(
+        edge.relationship in {CodeEdgeRelationshipV1.PARENT, CodeEdgeRelationshipV1.CHILD}
+        for edge in analysis.edges
+    )
+    node_keys = (
+        {chunk.chunk_id for chunk in analysis.chunks}
+        | {symbol.symbol_id for symbol in analysis.symbols}
+        | {"src/résumé.py"}
+    )
+    assert all(
+        edge.source.node_key in node_keys
+        and (edge.target is None or edge.target.node_key in node_keys)
+        for edge in analysis.edges
+    )
+
+
+def test_generation_adapter_supports_new_syntax_language_without_claiming_symbols() -> None:
+    source = (
+        b"pragma solidity ^0.8.20;\n"
+        b"contract RetryVault {\n"
+        b"  uint256 public retryLimit = 8;\n"
+        b"  function canRetry(uint256 attempt) external view returns (bool) {\n"
+        b"    return attempt < retryLimit;\n"
+        b"  }\n"
+        b"}\n"
+    )
+
+    analysis = CocoIndexStructuralAnalyzerV1().analyze(
+        GENERATION_ID, "contracts/RetryVault.sol", source
+    )
+
+    assert analysis.chunks
+    assert analysis.symbols == ()
+    assert analysis.parse_error_digests == ()
+    assert any("canRetry" in chunk.text for chunk in analysis.chunks)
+
+
+def test_cocoindex_inventory_selects_only_exact_syntax_capability(tmp_path: Path) -> None:
+    root = tmp_path
+    (root / "retry.ts").write_text("export const retryLimit = 8;\n", encoding="utf-8")
+    (root / "vault.sol").write_text("contract Vault {}\n", encoding="utf-8")
+    (root / "future.zig").write_text("pub fn main() void {}\n", encoding="utf-8")
+    (root / "notes.txt").write_text("not code\n", encoding="utf-8")
+    analyzer = CocoIndexCodeAnalyzerV1()
+
+    inventory = inventory_repository_v1(
+        root,
+        GENERATION_ID,
+        path_selector=analyzer.select_syntax_path,
+    )
+
+    assert {item.file.path: item.file.language for item in inventory} == {
+        "future.zig": None,
+        "notes.txt": None,
+        "retry.ts": "typescript",
+        "vault.sol": "solidity",
+    }
+    assert {
+        item.file.path: item.file.exclusion_reason for item in inventory if item.file.excluded
+    } == {
+        "future.zig": "unsupported_syntax_language",
+        "notes.txt": "unsupported_language",
+    }
+    assert (
+        derive_cocoindex_chunking_policy_digest_v1(CocoIndexChunkingPolicyV1())
+        == COCOINDEX_CHUNKING_POLICY_DIGEST_V1
+    )
+    assert len(COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1) == 64
+    assert len(COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1) == 64
+    assert COCOINDEX_GRAMMAR_PROFILE_V1 == ("cocoindex-core@1.0.23",)
 
 
 def test_policy_is_strict_bounded_and_digest_sensitive() -> None:

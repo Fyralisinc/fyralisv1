@@ -6,11 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-18
-- The CocoIndex migration is at CX-1. The CX-0 blob/chunk contract and immutable corpus now have a
-  strict networkless adapter over exact-pinned CocoIndex `1.0.23`, exposed through an optional
-  `code-index` package extra. Architecture permits the dependency only inside that adapter. The
-  existing owned extractor is still the sole active generation path; no retrieval, persistence,
-  GitHub, model or production composition changed.
+- The CocoIndex migration is at CX-2. The exact-pinned networkless adapter now has an opt-in
+  generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
+  graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL proves staging,
+  promotion, reuse and retrieval parity. The existing owned profile remains selected by every app
+  and deployed composition; no provider, model or production activation changed.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17333,3 +17333,42 @@ Lifecycle accounting:
   CX-2 parity and CX-3 scale/retrieval evidence permit one-path cleanup.
 - Deferred: generation conversion/composition, persistence parity, representative scale/retrieval,
   old-path deletion, provider access, model calls and production activation.
+
+## 2026-09-18 — CX-2 CocoIndex generation composition and parity complete
+
+Tests first specified broad syntax-language inventory, generation-scoped conversion, retained
+Python symbols, TypeScript/Solidity chunks, exact profile identity and real database retrieval.
+Implementation adds a profile that selects the 38 Tree-sitter grammars built into exact CocoIndex
+`1.0.23`, converts only its chunks into the existing graph and creates exact file containment and
+previous/next relationships. Detected languages without a built-in grammar remain explicitly
+excluded from generation rather than weakening Tree-sitter coverage semantics.
+
+Python, Rust and Go owned analyzers now act only as optional enrichment inside this profile. Their
+symbols and exact relationships are retained, and chunk relationships are deterministically mapped
+onto overlapping CocoIndex chunks. Their old chunks never enter the new profile, preventing
+duplicate lexical/vector candidates. The build receipt gains additive, defaulted profile and
+syntax-diagnostic capability fields because CocoIndex splitting does not expose syntax-error
+diagnostics. Historical receipts continue to validate as owned-profile receipts.
+
+The scoped provider-free suite and relevant GitHub app/composition regressions passed 259 tests
+against a disposable migrated PostgreSQL database. All 24 code-index PostgreSQL tests passed,
+including the new profile's build, atomic promotion, replay, cross-commit blob reuse, lexical search
+and Python exact-symbol search. Strict mypy and the public-contract snapshot also pass. No model,
+GitHub provider or external company data was accessed.
+
+Lifecycle accounting:
+
+- Added: exact CocoIndex generation-profile constants, detector-driven inventory selection, graph
+  conversion/remapping, capability-aware receipt fields and database parity tests.
+- Modified: `CodeIndexServiceV1` recognizes one additional exact identity; existing profiles and
+  query/storage code are unchanged.
+- Superseded: none in active composition. Within the opt-in profile, CocoIndex chunks supersede the
+  owned chunks while useful Python/Rust/Go symbol enrichment is deliberately preserved.
+- Retired or deleted: nothing before CX-3 evidence.
+- Preserved: database schema/migrations, generation/cache/promotion authority, access reconciliation,
+  PR overlays, embeddings, retrieval ranking, app-selected profile, model/Think behavior and all
+  historical artifacts.
+- Compatibility path: historical receipt JSON omits the two additive fields and resolves to the
+  owned profile defaults. TODO-089 owns deletion after CX-3 and a separate selected-profile switch.
+- Deferred: representative large-repository scale/retrieval qualification, application profile
+  selection, old generic path/dependency cleanup and every provider/model/production gate.

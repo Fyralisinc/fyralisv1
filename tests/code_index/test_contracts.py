@@ -14,6 +14,7 @@ from fyralis.code_index import (
     CodeFileV1,
     CodeGraphCoverageV1,
     CodeIndexAuthorityV1,
+    CodeIndexBuildReceiptV1,
     CodeIndexGenerationIdentityV1,
     CodeIndexGenerationStatusV1,
     CodeIndexGenerationV1,
@@ -274,6 +275,45 @@ def test_coverage_never_turns_partial_analysis_into_complete_analysis() -> None:
         CodeGraphCoverageV1(**{**coverage.model_dump(), "parsed_files": 11})
     with pytest.raises(ValidationError, match="SCIP cannot be complete"):
         CodeGraphCoverageV1(**{**coverage.model_dump(), "scip_complete": True})
+
+
+def test_build_receipt_distinguishes_extraction_from_syntax_diagnostics() -> None:
+    value = {
+        "generation_id": "gix_v1_" + "1" * 64,
+        "status": "current",
+        "graph_digest": "2" * 64,
+        "total_files": 1,
+        "selected_files": 1,
+        "parsed_files": 1,
+        "excluded_files": 0,
+        "failed_files": 0,
+        "reused_blob_analyses": 0,
+        "analyzed_blobs": 1,
+        "chunk_count": 1,
+        "symbol_count": 0,
+        "edge_count": 1,
+        "tree_sitter_complete": True,
+        "error_digests": (),
+    }
+    owned = CodeIndexBuildReceiptV1.model_validate(value, strict=True)
+    cocoindex = CodeIndexBuildReceiptV1.model_validate(
+        {
+            **value,
+            "extraction_profile": "cocoindex_core_v1",
+            "syntax_diagnostics_available": False,
+        },
+        strict=True,
+    )
+
+    assert owned.extraction_profile == "owned_tree_sitter_v1"
+    assert owned.syntax_diagnostics_available is True
+    assert cocoindex.tree_sitter_complete is True
+    assert cocoindex.syntax_diagnostics_available is False
+    with pytest.raises(ValidationError, match="does not expose syntax diagnostics"):
+        CodeIndexBuildReceiptV1.model_validate(
+            {**cocoindex.model_dump(mode="python"), "syntax_diagnostics_available": True},
+            strict=True,
+        )
 
 
 def test_contract_fixtures_are_immutable_and_contain_no_source_code_or_credentials() -> None:

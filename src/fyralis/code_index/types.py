@@ -553,6 +553,10 @@ class CodeIndexBuildReceiptV1(Contract):
     chunk_count: NonNegativeInteger
     symbol_count: NonNegativeInteger
     edge_count: NonNegativeInteger
+    extraction_profile: Literal["owned_tree_sitter_v1", "cocoindex_core_v1"] = (
+        "owned_tree_sitter_v1"
+    )
+    syntax_diagnostics_available: bool = True
     tree_sitter_complete: bool
     scip_enabled: bool = False
     scip_complete: bool = False
@@ -587,6 +591,12 @@ class CodeIndexBuildReceiptV1(Contract):
             raise ValueError("code-index receipt analysis counts do not cover selection")
         if self.tree_sitter_complete != (self.failed_files == 0):
             raise ValueError("code-index receipt completeness does not match failures")
+        if self.extraction_profile == "owned_tree_sitter_v1" and not (
+            self.syntax_diagnostics_available
+        ):
+            raise ValueError("owned Tree-sitter extraction requires syntax diagnostics")
+        if self.extraction_profile == "cocoindex_core_v1" and self.syntax_diagnostics_available:
+            raise ValueError("CocoIndex Core extraction does not expose syntax diagnostics")
         if self.scip_complete and not self.scip_enabled:
             raise ValueError("SCIP cannot be complete when it is disabled")
         if not self.scip_enabled and (
