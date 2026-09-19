@@ -11564,7 +11564,7 @@ deferred under TODO-20260809-012.
 
 ## 2026-09-19 — Constrained sequential promotion replaces generic counts behind an opt-in gate
 
-Eight human-sized commits implement the accepted CSEP plan. The executable core uses bounded
+Nine human-sized commits implement the accepted CSEP plan. The executable core uses bounded
 integer likelihood intervals, concave source-family caps, Kish effective-root and Hill/Simpson
 source-diversity predicates, a deterministic medoid plus global weakest-edge veto, and an
 upper-bound canonical-novelty veto. Trusted `evidence_lineage.v1` collapses bot copies across apps;
