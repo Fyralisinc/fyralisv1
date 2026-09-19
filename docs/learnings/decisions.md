@@ -7329,3 +7329,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Lifecycle: source-profile v1/v2 history, scenario-quality v1, migrations, reviews and receipts
   remain preserved. Scenario-quality v2 supersedes only current repeated-project expectations.
   There is no dual write, schema cleanup or production traffic change.
+
+## DEC-20260919-263 — Replace generic promotion counts with constrained sequential evidence
+
+- Status: accepted for staged implementation; only the C0 contract/fixture gate is initially
+  authorized. Later authority changes require their named plan gates.
+- Preserve the profile-authorized verified-identifier path. Replace only the generic
+  three-item/two-source-instance sufficiency rule with CSEP: fixed-point likelihood intervals,
+  trusted causal roots, conservative source families, concave dependence caps, effective evidence
+  and diversity, a bounded signed observation graph and an existing-Object novelty veto.
+- Runtime parameters are immutable versioned artifacts learned initially only from verified matches,
+  verified conflicts and accepted safety fixtures. Online learning, using CSEP promotions as truth,
+  probabilistic auto-linking to an existing Object and automatic provisional splitting are outside
+  this authorization.
+- Activate by Object kind through `legacy_v3`, `csep_shadow` and `csep_active`, beginning with
+  projects. Shadow mode has no canonical authority. Historical v3 operations and
+  `qualified_independent_evidence` remain immutable/readable; `ObjectRegistry` remains the only
+  canonical writer.
+- Evidence: `docs/plans/fyralis-v1-constrained-sequential-evidence-promotion-implementation-plan.md`
+  and `benchmarks/entity_resolution_promotion_v1`.

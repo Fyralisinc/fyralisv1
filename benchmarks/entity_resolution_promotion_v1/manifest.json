@@ -1,0 +1,9 @@
+{
+  "benchmark_version": "fyralis-er-promotion-v1",
+  "schema_version": 1,
+  "case_count": 10,
+  "files": {
+    "README.md": "fd05f2c22950afb95d5ff4c76d0baf3fe9db5b1a48036c899c25fb9d7af691ee",
+    "cases.json": "75242d9b37c379fac2fbe8190f356ba441eafee007b16d8138f0e6571644040b"
+  }
+}

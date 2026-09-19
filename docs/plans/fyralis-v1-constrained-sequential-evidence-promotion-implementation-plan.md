@@ -3,8 +3,8 @@
 ## Execution contract
 
 - Intended implementer: `gpt-5.6-sol` at medium reasoning.
-- Status: proposed implementation plan; no runtime authority changes are authorized by this
-  document alone.
+- Status: accepted implementation plan; implementation started 2026-09-19. Runtime authority
+  changes remain gated chunk-by-chunk below.
 - Parent architecture:
   `docs/plans/fyralis-v1-consolidated-hybrid-er-implementation-plan.md`.
 - Target subsystem: deterministic provisional-identity evaluation and promotion in
