@@ -1,0 +1,98 @@
+{
+  "request": {
+    "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+    "question": "Why is Atlas not ready to launch on September 30, and which dates, forecasts, and approvals should I distinguish?"
+  },
+  "response": {
+    "answer": "The September 30, 2026 date is Rook Systems\u2019 declared launch target for Project Atlas, not evidence that Atlas has launched or is ready to launch. [Evidence ev_82df1b39ab0abe53459d49b224769492]\nAtlas is not currently ready because checkpoint fencing failed in the rollback drill, the repeat drill is scheduled for October 2, and no passing result has yet been recorded. Engineering\u2019s independent launch forecast is October 15, 2026. [Evidence ev_82df1b39ab0abe53459d49b224769492]\nLegal approval is complete, but it does not waive rollback readiness; neither the actual launch nor an exception has been approved. [Evidence ev_82df1b39ab0abe53459d49b224769492]\nKeep four items distinct: the company\u2019s September 30 launch target; Sales\u2019 separate, unrenegotiated September 30 customer promise; Engineering\u2019s October 15 forecast; and the October 2 repeat-drill date. None substitutes for a passing rollback-readiness result or launch authorization. [Evidence ev_82df1b39ab0abe53459d49b224769492]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 1 and semantic watermark 0.",
+    "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+    "replayed": false,
+    "segments": [
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_8cbbd7453d32e586d9c4bd84"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          }
+        ],
+        "factual": true,
+        "text": "The September 30, 2026 date is Rook Systems\u2019 declared launch target for Project Atlas, not evidence that Atlas has launched or is ready to launch."
+      },
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_8cbbd7453d32e586d9c4bd84"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          }
+        ],
+        "factual": true,
+        "text": "Atlas is not currently ready because checkpoint fencing failed in the rollback drill, the repeat drill is scheduled for October 2, and no passing result has yet been recorded. Engineering\u2019s independent launch forecast is October 15, 2026."
+      },
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_8cbbd7453d32e586d9c4bd84"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          }
+        ],
+        "factual": true,
+        "text": "Legal approval is complete, but it does not waive rollback readiness; neither the actual launch nor an exception has been approved."
+      },
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_8cbbd7453d32e586d9c4bd84"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          }
+        ],
+        "factual": true,
+        "text": "Keep four items distinct: the company\u2019s September 30 launch target; Sales\u2019 separate, unrenegotiated September 30 customer promise; Engineering\u2019s October 15 forecast; and the October 2 repeat-drill date. None substitutes for a passing rollback-readiness result or launch authorization."
+      }
+    ]
+  },
+  "status": 200
+}

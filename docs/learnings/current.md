@@ -1,5 +1,11 @@
 # Current implementation context
 
+Updated 2026-09-18 (frontend live-model qualification): a fresh isolated source-to-React flow passed
+with automatic identity, State, Goal, real Search, cited answer release, crash recovery and visible
+browser output. Five calls used 118,775 input and 4,766 output tokens. The first browser Ask exposed
+JSON mutations dropping CSRF; the shared client header merge is repaired and covered. See the
+[live-model report](../reports/frontend-live-model-qualification-20260918.md).
+
 Updated 2026-09-18 (remaining browser boundaries): the real browser now passes through Vite's proxy,
 the cookie/CSRF product host and a freshly migrated PostgreSQL database. Live interaction proved
 login, Goal Focus, notification acknowledgement, SSE-driven external Goal refresh and sign-out with

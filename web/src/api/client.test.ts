@@ -67,4 +67,24 @@ describe("product API client", () => {
       new ApiError(502, "invalid_pagination"),
     );
   });
+
+  it("preserves content type and adds session CSRF to JSON mutations", async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        json({ authenticated: true, csrf_token: "session-csrf" }),
+      )
+      .mockResolvedValueOnce(
+        json({ answer: "Grounded answer", goal_id: "goal-1", replayed: false }),
+      );
+    vi.stubGlobal("fetch", fetch);
+
+    await api.login("operator-secret");
+    await api.ask("Why is Atlas blocked?", "goal-1");
+
+    const headers = new Headers(fetch.mock.calls[1][1]?.headers);
+    expect(headers.get("Content-Type")).toBe("application/json");
+    expect(headers.get("X-Fyralis-CSRF")).toBe("session-csrf");
+    expect(fetch.mock.calls[1][1]?.credentials).toBe("same-origin");
+  });
 });

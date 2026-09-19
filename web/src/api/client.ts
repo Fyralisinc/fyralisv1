@@ -21,16 +21,14 @@ export class ApiError extends Error {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const method = (init?.method ?? "GET").toUpperCase();
+  const headers = new Headers(init?.headers);
+  headers.set("Accept", "application/json");
+  if (method !== "GET" && method !== "HEAD" && csrfToken)
+    headers.set("X-Fyralis-CSRF", csrfToken);
   const response = await fetch(`/api${path}`, {
-    credentials: "same-origin",
-    headers: {
-      Accept: "application/json",
-      ...(method !== "GET" && method !== "HEAD" && csrfToken
-        ? { "X-Fyralis-CSRF": csrfToken }
-        : {}),
-      ...init?.headers,
-    },
     ...init,
+    credentials: "same-origin",
+    headers,
   });
   const body = await response
     .json()

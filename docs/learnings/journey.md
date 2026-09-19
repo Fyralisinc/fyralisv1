@@ -16872,3 +16872,30 @@ qualifications, not hidden local claims. See the
 [continuation report](../reports/full-product-remaining-qualification-20260918.md). No decision,
 TODO or reusable semantic lesson record changed because this work resolved a concrete dev-proxy
 defect and added proof without changing architecture or agreeing to defer product behavior.
+
+## 2026-09-18 — Live model reached the real React Ask surface
+
+Ran the existing bounded source pilot on a fresh isolated database and then mounted the preserved
+result behind the production browser boundary. Live identity and assimilation created exactly Rook
+Systems and Project Atlas, four independent State entries and one declared launch Goal. The source
+question forced Search, cited the recovered source, survived an injected post-commit crash with zero
+recovery calls and replayed without another call.
+
+The first actual React Ask exposed a client defect before any frontend model call: caller-supplied
+JSON headers replaced the already-built Accept/CSRF headers, so the browser host correctly returned
+`403 csrf_required`. Reordered the shared request construction to merge headers explicitly and added
+a regression covering content type, CSRF and same-origin credentials. The repaired React request
+then forced Search and displayed an HTTP-200 cited answer that correctly separated the September 30
+company target, separate Sales promise, October 15 Engineering forecast, October 2 repeat drill,
+completed Legal approval, missing rollback readiness and absent launch/exception approval. Browser
+console capture was clean and sign-out returned to login.
+
+Five live calls used 118,775 reported input and 4,766 output tokens, well within the two bounded
+allowances. Frontend 24/24, TypeScript, formatting, build and product 10/10 pass. Preserved exact
+requests/responses, telemetry, HTTP receipt, runtime bytes and a database dump under the two
+`artifacts/frontend-live-model-*` bundles. No schema, migration, core authority, provider contract,
+feature flag or worker changed. This qualifies one representative local live source-to-frontend
+slice, not sealed-corpus repeatability, live connector freshness, deployment, load or continuous
+production operation. See the
+[live-model report](../reports/frontend-live-model-qualification-20260918.md). No decision, TODO or
+reusable core semantic lesson changed; the defect and proof boundary are fully closed here.

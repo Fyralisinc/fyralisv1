@@ -70,3 +70,8 @@ The remaining local boundary checks also pass: actual loopback HTTP through Uvic
 concurrent sessions, clean restart expiry, EventSource-driven client invalidation, configurable
 Vite proxying, and a real browser/Vite/product-host/fresh-PostgreSQL flow. See the
 [continuation report](../reports/full-product-remaining-qualification-20260918.md).
+
+The bounded live-model gate now also passes from source ingestion through identity, State, Goal,
+forced Search, cited answer release and the real React Ask surface. Its first browser submission
+found and repaired JSON mutations dropping CSRF. See the
+[live-model report](../reports/frontend-live-model-qualification-20260918.md).

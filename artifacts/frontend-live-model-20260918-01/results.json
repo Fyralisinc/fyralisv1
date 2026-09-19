@@ -1,0 +1,17 @@
+{
+  "answer_cites_normalized_source": true,
+  "answer_searches": 1,
+  "counts": {
+    "goal_versions": 1,
+    "identity_runs": 1,
+    "objects": 2,
+    "state_versions": 4
+  },
+  "elapsed_seconds": 83.58498791605234,
+  "injected_crash": [
+    "after_state_commit"
+  ],
+  "mechanical_gate_passed": true,
+  "question_search_new_results": 1,
+  "recovery_physical_calls": 0
+}
