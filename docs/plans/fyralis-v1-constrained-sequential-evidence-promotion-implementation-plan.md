@@ -3,8 +3,10 @@
 ## Execution contract
 
 - Intended implementer: `gpt-5.6-sol` at medium reasoning.
-- Status: accepted implementation plan; implementation started 2026-09-19. Runtime authority
-  changes remain gated chunk-by-chunk below.
+- Status: implemented through C7 on 2026-09-19 with provider-free shadow qualification and clean
+  PostgreSQL 17/pgvector migration/replay proof. The active project path is opt-in and requires a
+  persisted, current CSEP assessment; default composition remains `legacy_v3`. Production traffic,
+  runtime self-learning and activation for non-project kinds remain outside this qualification.
 - Parent architecture:
   `docs/plans/fyralis-v1-consolidated-hybrid-er-implementation-plan.md`.
 - Target subsystem: deterministic provisional-identity evaluation and promotion in

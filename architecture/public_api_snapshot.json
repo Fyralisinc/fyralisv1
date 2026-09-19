@@ -1959,6 +1959,666 @@
       "locator"
     ]
   },
+  "fyralis.entity_resolution.promotion_assessment.PromotionAssessmentRecord": {
+    "$defs": {
+      "PromotionAssessmentMode": {
+        "enum": [
+          "legacy_v3",
+          "csep_shadow",
+          "csep_active"
+        ],
+        "title": "PromotionAssessmentMode",
+        "type": "string"
+      },
+      "PromotionCandidateScore": {
+        "properties": {
+          "lower_micro_nats": {
+            "title": "Lower Micro Nats",
+            "type": "integer"
+          },
+          "object_id": {
+            "title": "Object Id",
+            "type": "string"
+          },
+          "upper_micro_nats": {
+            "title": "Upper Micro Nats",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "object_id",
+          "lower_micro_nats",
+          "upper_micro_nats"
+        ],
+        "title": "PromotionCandidateScore",
+        "type": "object"
+      },
+      "PromotionDecision": {
+        "enum": [
+          "promote_new_object",
+          "remain_ambiguous"
+        ],
+        "title": "PromotionDecision",
+        "type": "string"
+      },
+      "PromotionMathAssessment": {
+        "properties": {
+          "assessment_digest": {
+            "title": "Assessment Digest",
+            "type": "string"
+          },
+          "best_existing_candidate": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PromotionCandidateScore"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cohesion_lower_micro_nats": {
+            "title": "Cohesion Lower Micro Nats",
+            "type": "integer"
+          },
+          "decision": {
+            "$ref": "#/$defs/PromotionDecision"
+          },
+          "effective_root_denominator": {
+            "title": "Effective Root Denominator",
+            "type": "integer"
+          },
+          "effective_root_numerator": {
+            "title": "Effective Root Numerator",
+            "type": "integer"
+          },
+          "medoid_root_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medoid Root Id"
+          },
+          "minimum_medoid_edge_micro_nats": {
+            "title": "Minimum Medoid Edge Micro Nats",
+            "type": "integer"
+          },
+          "policy_digest": {
+            "title": "Policy Digest",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/$defs/PromotionReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "source_diversity_denominator": {
+            "title": "Source Diversity Denominator",
+            "type": "integer"
+          },
+          "source_diversity_numerator": {
+            "title": "Source Diversity Numerator",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "decision",
+          "reasons",
+          "cohesion_lower_micro_nats",
+          "effective_root_numerator",
+          "effective_root_denominator",
+          "source_diversity_numerator",
+          "source_diversity_denominator",
+          "medoid_root_id",
+          "minimum_medoid_edge_micro_nats",
+          "best_existing_candidate",
+          "policy_digest",
+          "assessment_digest"
+        ],
+        "title": "PromotionMathAssessment",
+        "type": "object"
+      },
+      "PromotionReason": {
+        "enum": [
+          "conflicting_verified_identifiers",
+          "incompatible_kind",
+          "incomplete_evidence",
+          "incomplete_candidate_search",
+          "below_cohesion_threshold",
+          "existing_object_not_excluded",
+          "insufficient_effective_evidence",
+          "insufficient_source_diversity",
+          "weak_graph_edge",
+          "semantic_only_support",
+          "qualified_sequential_evidence"
+        ],
+        "title": "PromotionReason",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access_policy_version": {
+        "minimum": 1,
+        "title": "Access Policy Version",
+        "type": "integer"
+      },
+      "assessment_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Assessment Digest",
+        "type": "string"
+      },
+      "assessment_id": {
+        "minLength": 1,
+        "title": "Assessment Id",
+        "type": "string"
+      },
+      "binding_cutoff": {
+        "minimum": 0,
+        "title": "Binding Cutoff",
+        "type": "integer"
+      },
+      "calibration_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Calibration Digest",
+        "type": "string"
+      },
+      "calibration_id": {
+        "minLength": 1,
+        "title": "Calibration Id",
+        "type": "string"
+      },
+      "calibration_version": {
+        "minLength": 1,
+        "title": "Calibration Version",
+        "type": "string"
+      },
+      "candidate_assessments": {
+        "items": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": "Candidate Assessments",
+        "type": "array"
+      },
+      "candidate_search_truncated": {
+        "title": "Candidate Search Truncated",
+        "type": "boolean"
+      },
+      "command_id": {
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "decision": {
+        "$ref": "#/$defs/PromotionDecision"
+      },
+      "evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Evidence Ids",
+        "type": "array"
+      },
+      "evidence_set_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Evidence Set Digest",
+        "type": "string"
+      },
+      "expected_current_decision_id": {
+        "title": "Expected Current Decision Id",
+        "type": "string"
+      },
+      "hard_conflicts": {
+        "items": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "title": "Hard Conflicts",
+        "type": "array"
+      },
+      "math_assessment": {
+        "$ref": "#/$defs/PromotionMathAssessment"
+      },
+      "mode": {
+        "$ref": "#/$defs/PromotionAssessmentMode"
+      },
+      "object_registry_version": {
+        "minimum": 0,
+        "title": "Object Registry Version",
+        "type": "integer"
+      },
+      "policy_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Policy Digest",
+        "type": "string"
+      },
+      "policy_id": {
+        "minLength": 1,
+        "title": "Policy Id",
+        "type": "string"
+      },
+      "policy_version": {
+        "minLength": 1,
+        "title": "Policy Version",
+        "type": "string"
+      },
+      "principal_compartments": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Principal Compartments",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "principal_id": {
+        "title": "Principal Id",
+        "type": "string"
+      },
+      "provisional_identity_id": {
+        "title": "Provisional Identity Id",
+        "type": "string"
+      },
+      "reasons": {
+        "items": {
+          "$ref": "#/$defs/PromotionReason"
+        },
+        "title": "Reasons",
+        "type": "array"
+      },
+      "recorded_at": {
+        "format": "date-time",
+        "title": "Recorded At",
+        "type": "string"
+      },
+      "request_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Request Digest",
+        "type": "string"
+      },
+      "roots": {
+        "items": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": "Roots",
+        "type": "array"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "verified_references": {
+        "items": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "title": "Verified References",
+        "type": "array"
+      }
+    },
+    "required": [
+      "assessment_id",
+      "tenant_id",
+      "provisional_identity_id",
+      "expected_current_decision_id",
+      "command_id",
+      "request_digest",
+      "evidence_ids",
+      "evidence_set_digest",
+      "object_registry_version",
+      "binding_cutoff",
+      "policy_id",
+      "policy_version",
+      "policy_digest",
+      "calibration_id",
+      "calibration_version",
+      "calibration_digest",
+      "mode",
+      "decision",
+      "reasons",
+      "verified_references",
+      "hard_conflicts",
+      "roots",
+      "candidate_assessments",
+      "candidate_search_truncated",
+      "math_assessment",
+      "assessment_digest",
+      "principal_id",
+      "principal_compartments",
+      "access_policy_version",
+      "recorded_at"
+    ]
+  },
+  "fyralis.entity_resolution.promotion_assessment.RecordPromotionAssessmentRequest": {
+    "$defs": {
+      "PrincipalContext": {
+        "additionalProperties": false,
+        "properties": {
+          "compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "policy_version": {
+            "minimum": 1,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "principal_id": {
+            "title": "Principal Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "principal_id",
+          "policy_version"
+        ],
+        "title": "PrincipalContext",
+        "type": "object"
+      },
+      "PromotionAssessmentMode": {
+        "enum": [
+          "legacy_v3",
+          "csep_shadow",
+          "csep_active"
+        ],
+        "title": "PromotionAssessmentMode",
+        "type": "string"
+      },
+      "PromotionCandidateScore": {
+        "properties": {
+          "lower_micro_nats": {
+            "title": "Lower Micro Nats",
+            "type": "integer"
+          },
+          "object_id": {
+            "title": "Object Id",
+            "type": "string"
+          },
+          "upper_micro_nats": {
+            "title": "Upper Micro Nats",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "object_id",
+          "lower_micro_nats",
+          "upper_micro_nats"
+        ],
+        "title": "PromotionCandidateScore",
+        "type": "object"
+      },
+      "PromotionDecision": {
+        "enum": [
+          "promote_new_object",
+          "remain_ambiguous"
+        ],
+        "title": "PromotionDecision",
+        "type": "string"
+      },
+      "PromotionMathAssessment": {
+        "properties": {
+          "assessment_digest": {
+            "title": "Assessment Digest",
+            "type": "string"
+          },
+          "best_existing_candidate": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PromotionCandidateScore"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cohesion_lower_micro_nats": {
+            "title": "Cohesion Lower Micro Nats",
+            "type": "integer"
+          },
+          "decision": {
+            "$ref": "#/$defs/PromotionDecision"
+          },
+          "effective_root_denominator": {
+            "title": "Effective Root Denominator",
+            "type": "integer"
+          },
+          "effective_root_numerator": {
+            "title": "Effective Root Numerator",
+            "type": "integer"
+          },
+          "medoid_root_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medoid Root Id"
+          },
+          "minimum_medoid_edge_micro_nats": {
+            "title": "Minimum Medoid Edge Micro Nats",
+            "type": "integer"
+          },
+          "policy_digest": {
+            "title": "Policy Digest",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/$defs/PromotionReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "source_diversity_denominator": {
+            "title": "Source Diversity Denominator",
+            "type": "integer"
+          },
+          "source_diversity_numerator": {
+            "title": "Source Diversity Numerator",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "decision",
+          "reasons",
+          "cohesion_lower_micro_nats",
+          "effective_root_numerator",
+          "effective_root_denominator",
+          "source_diversity_numerator",
+          "source_diversity_denominator",
+          "medoid_root_id",
+          "minimum_medoid_edge_micro_nats",
+          "best_existing_candidate",
+          "policy_digest",
+          "assessment_digest"
+        ],
+        "title": "PromotionMathAssessment",
+        "type": "object"
+      },
+      "PromotionReason": {
+        "enum": [
+          "conflicting_verified_identifiers",
+          "incompatible_kind",
+          "incomplete_evidence",
+          "incomplete_candidate_search",
+          "below_cohesion_threshold",
+          "existing_object_not_excluded",
+          "insufficient_effective_evidence",
+          "insufficient_source_diversity",
+          "weak_graph_edge",
+          "semantic_only_support",
+          "qualified_sequential_evidence"
+        ],
+        "title": "PromotionReason",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "binding_cutoff": {
+        "minimum": 0,
+        "title": "Binding Cutoff",
+        "type": "integer"
+      },
+      "calibration_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Calibration Digest",
+        "type": "string"
+      },
+      "calibration_id": {
+        "minLength": 1,
+        "title": "Calibration Id",
+        "type": "string"
+      },
+      "calibration_version": {
+        "minLength": 1,
+        "title": "Calibration Version",
+        "type": "string"
+      },
+      "candidate_assessments": {
+        "default": [],
+        "items": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": "Candidate Assessments",
+        "type": "array"
+      },
+      "candidate_search_truncated": {
+        "default": false,
+        "title": "Candidate Search Truncated",
+        "type": "boolean"
+      },
+      "evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 64,
+        "minItems": 1,
+        "title": "Evidence Ids",
+        "type": "array"
+      },
+      "evidence_set_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Evidence Set Digest",
+        "type": "string"
+      },
+      "expected_current_decision_id": {
+        "title": "Expected Current Decision Id",
+        "type": "string"
+      },
+      "hard_conflicts": {
+        "default": [],
+        "items": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "title": "Hard Conflicts",
+        "type": "array"
+      },
+      "math_assessment": {
+        "$ref": "#/$defs/PromotionMathAssessment"
+      },
+      "mode": {
+        "$ref": "#/$defs/PromotionAssessmentMode"
+      },
+      "object_registry_version": {
+        "minimum": 0,
+        "title": "Object Registry Version",
+        "type": "integer"
+      },
+      "policy_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Policy Digest",
+        "type": "string"
+      },
+      "policy_id": {
+        "minLength": 1,
+        "title": "Policy Id",
+        "type": "string"
+      },
+      "policy_version": {
+        "minLength": 1,
+        "title": "Policy Version",
+        "type": "string"
+      },
+      "principal": {
+        "$ref": "#/$defs/PrincipalContext"
+      },
+      "provisional_identity_id": {
+        "title": "Provisional Identity Id",
+        "type": "string"
+      },
+      "roots": {
+        "items": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": "Roots",
+        "type": "array"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "verified_references": {
+        "default": [],
+        "items": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "title": "Verified References",
+        "type": "array"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "provisional_identity_id",
+      "expected_current_decision_id",
+      "evidence_ids",
+      "evidence_set_digest",
+      "object_registry_version",
+      "binding_cutoff",
+      "policy_id",
+      "policy_version",
+      "policy_digest",
+      "calibration_id",
+      "calibration_version",
+      "calibration_digest",
+      "mode",
+      "roots",
+      "math_assessment",
+      "principal"
+    ]
+  },
   "fyralis.entity_resolution.types.AliasAssertion": {
     "$defs": {
       "AliasAssertionStatus": {
@@ -6571,6 +7231,15 @@
         ],
         "title": "EntityResolutionRuntimeActivation",
         "type": "string"
+      },
+      "PromotionAssessmentMode": {
+        "enum": [
+          "legacy_v3",
+          "csep_shadow",
+          "csep_active"
+        ],
+        "title": "PromotionAssessmentMode",
+        "type": "string"
       }
     },
     "additionalProperties": false,
@@ -6619,6 +7288,10 @@
         "minLength": 1,
         "title": "Profile Selection Version",
         "type": "string"
+      },
+      "promotion_assessment_mode": {
+        "$ref": "#/$defs/PromotionAssessmentMode",
+        "default": "legacy_v3"
       }
     },
     "required": [
@@ -9538,6 +10211,32 @@
       "principal": {
         "$ref": "#/$defs/PrincipalContext"
       },
+      "promotion_assessment_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Promotion Assessment Digest"
+      },
+      "promotion_assessment_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Promotion Assessment Id"
+      },
       "provisional_identity_id": {
         "title": "Provisional Identity Id",
         "type": "string"
@@ -9584,6 +10283,7 @@
         "enum": [
           "qualified_native_identifier",
           "qualified_independent_evidence",
+          "qualified_sequential_evidence",
           "reviewed"
         ],
         "title": "PromotionAuthorizationBasis",
@@ -11667,6 +12367,7 @@
         "enum": [
           "qualified_native_identifier",
           "qualified_independent_evidence",
+          "qualified_sequential_evidence",
           "reviewed"
         ],
         "title": "PromotionAuthorizationBasis",
@@ -11818,6 +12519,32 @@
       "principal_id": {
         "title": "Principal Id",
         "type": "string"
+      },
+      "promotion_assessment_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Promotion Assessment Digest"
+      },
+      "promotion_assessment_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Promotion Assessment Id"
       },
       "promotion_policy_digest": {
         "pattern": "^[a-f0-9]{64}$",
@@ -12492,6 +13219,7 @@
         "enum": [
           "qualified_native_identifier",
           "qualified_independent_evidence",
+          "qualified_sequential_evidence",
           "reviewed"
         ],
         "title": "PromotionAuthorizationBasis",
@@ -12912,6 +13640,32 @@
           "principal_id": {
             "title": "Principal Id",
             "type": "string"
+          },
+          "promotion_assessment_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Promotion Assessment Digest"
+          },
+          "promotion_assessment_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Promotion Assessment Id"
           },
           "promotion_policy_digest": {
             "pattern": "^[a-f0-9]{64}$",
@@ -15672,6 +16426,7 @@
         "enum": [
           "qualified_native_identifier",
           "qualified_independent_evidence",
+          "qualified_sequential_evidence",
           "reviewed"
         ],
         "title": "PromotionAuthorizationBasis",
@@ -15799,6 +16554,32 @@
       },
       "principal": {
         "$ref": "#/$defs/PrincipalContext"
+      },
+      "promotion_assessment_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Promotion Assessment Digest"
+      },
+      "promotion_assessment_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Promotion Assessment Id"
       },
       "promotion_policy_digest": {
         "pattern": "^[a-f0-9]{64}$",

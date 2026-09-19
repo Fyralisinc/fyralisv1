@@ -4712,3 +4712,13 @@ Future guardrail: after exact-reference lookup misses, allow a connector-verifie
 to form and promote independently of weak similarity candidates. Never use lexical, fuzzy,
 embedding or model similarity to transfer the verified reference to an existing Object; subsequent
 evidence with the same reference must resolve through exact binding.
+
+## LRN-20260919-320 — A medoid does not by itself prevent transitive identity chains
+
+A complete three-node graph with strong A-B and B-C edges but a contradictory A-C edge selects B
+as its medoid and passes every medoid-incident threshold. The representative is useful for stable
+explanation, but it cannot prove mutual compatibility.
+
+Future guardrail: for bounded identity families, retain a deterministic medoid for explanation but
+gate promotion on the global weakest lower-bound edge. Keep the full graph bounded, and abstain
+instead of inferring transitive identity from pairwise similarity.

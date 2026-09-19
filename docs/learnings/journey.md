@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-17
+- Last updated: 2026-09-19
 - Current newcomer documentation position: three code-grounded guides under `docs/onboarding/`
   now provide approximately 25-minute technical reading paths for whole-repository navigation,
   ordinary/large-document ingestion, and the current State-first model/memory layer. They follow
@@ -74,6 +74,12 @@ dated journey entries are append-only and preserve what happened, including mist
   `docs/plans/fyralis-v1-zero-seed-entity-resolution-implementation-plan.md`; and its implemented
   hybrid deterministic/isolated-LLM successor is specified in
   `docs/plans/fyralis-v1-consolidated-hybrid-er-implementation-plan.md`
+- The constrained sequential promotion successor is implemented under
+  `docs/plans/fyralis-v1-constrained-sequential-evidence-promotion-implementation-plan.md`.
+  Fixed-point scoring, causal-root lineage, dependence caps, effective evidence/diversity,
+  all-pairs cohesion, novelty vetoes, frozen calibration, append-only assessments and opt-in
+  project authority are present. Default runtime behavior remains `legacy_v3`; production and
+  non-project activation are not claimed.
 - Current entity-resolution implementation position: branch
   `feature/zero-seed-entity-resolution` preserves the user's pre-existing documentation and starts
   the approved zero-seed implementation. M0 freezes the unchanged external `EvidenceCandidate`
@@ -11555,3 +11561,27 @@ run prove first-occurrence promotion, second-occurrence exact linking, one share
 attachment to the pre-existing lexical Object. No schema, migration, compatibility path,
 deployment or production traffic changed. `todo.md` required no status change; production remains
 deferred under TODO-20260809-012.
+
+## 2026-09-19 — Constrained sequential promotion replaces generic counts behind an opt-in gate
+
+Eight human-sized commits implement the accepted CSEP plan. The executable core uses bounded
+integer likelihood intervals, concave source-family caps, Kish effective-root and Hill/Simpson
+source-diversity predicates, a deterministic medoid plus global weakest-edge veto, and an
+upper-bound canonical-novelty veto. Trusted `evidence_lineage.v1` collapses bot copies across apps;
+unverified sources get distinct fallback roots but one conservative family. Lexical, fuzzy and
+optional embedding measurements produce one joint name bucket, and embedding/LLM-only support
+cannot authorize promotion.
+
+Offline calibration accepts only verified matches, verified conflicts and accepted safety
+fixtures, rejects identity-root leakage and regenerates byte-exactly. Migrations 012 and 013 add
+append-only assessments and assessment provenance on the existing promotion saga without rewriting
+historical v3 operations. Active project promotion is opt-in, verified identifiers retain
+precedence, and every assessment is rechecked against the current provisional decision, Evidence
+set, Registry version, binding cutoff, digest and candidate-search completeness before the sole
+ObjectRegistry writer runs.
+
+Provider-free shadow fixtures report zero unsafe promotions, zero copied-evidence promotions and
+one expected novelty veto. A disposable PostgreSQL 17/pgvector cluster applied and replayed all 13
+ER migrations; the complete ER plus migration suite passed, as did Ruff and strict mypy. The v1
+calibration remains intentionally sparse, default composition remains `legacy_v3`, and production
+or non-project activation remains deferred under TODO-20260919-071.

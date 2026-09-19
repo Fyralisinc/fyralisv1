@@ -7332,8 +7332,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260919-263 — Replace generic promotion counts with constrained sequential evidence
 
-- Status: accepted for staged implementation; only the C0 contract/fixture gate is initially
-  authorized. Later authority changes require their named plan gates.
+- Status: implemented as a staged, opt-in project capability; provider-free shadow safety and fresh
+  PostgreSQL migration/replay are proven. Default composition remains `legacy_v3`, and no
+  production activation is claimed.
 - Preserve the profile-authorized verified-identifier path. Replace only the generic
   three-item/two-source-instance sufficiency rule with CSEP: fixed-point likelihood intervals,
   trusted causal roots, conservative source families, concave dependence caps, effective evidence
