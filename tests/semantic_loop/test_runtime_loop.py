@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from datetime import datetime
+from types import SimpleNamespace
 
 import pytest
 from psycopg import Connection
@@ -83,6 +84,7 @@ from fyralis.semantic_loop.runtime import (
     _admission_context,
     _ExecutionState,
     _merge_evidence_hydration,
+    _question_requires_evidence_search,
     _select_object_state_history,
 )
 from fyralis_evaluation import (
@@ -98,6 +100,29 @@ from tests.retrieval.conftest import (
     remember,
 )
 from tests.support.semantic_loop_runtime_loop import _run_request, _seed_assimilation
+
+
+def test_goal_orientation_guidance_does_not_force_irrelevant_evidence_search() -> None:
+    orientation = (
+        "\nSelected pursuit (orientation, not independent Evidence):\n"
+        '{"desired_state":"Launch Atlas"}'
+        "\nCompare authorized target history and Search original Evidence."
+    )
+    current = SimpleNamespace(
+        mode=RunMode.QUESTION,
+        context=SimpleNamespace(
+            trigger=SimpleNamespace(question="What is Atlas's current status?" + orientation)
+        ),
+    )
+    historical = SimpleNamespace(
+        mode=RunMode.QUESTION,
+        context=SimpleNamespace(
+            trigger=SimpleNamespace(question="What is Atlas's target history?" + orientation)
+        ),
+    )
+
+    assert not _question_requires_evidence_search(current)
+    assert _question_requires_evidence_search(historical)
 
 
 def _add_state_entry(

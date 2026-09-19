@@ -1,5 +1,14 @@
 # Current implementation context
 
+Updated 2026-09-19 (expanded frontend live-model matrix): a later Atlas update revised three
+existing State entries without creating an Object or Goal version. Three real React questions now
+pass for current status, dated change and launch authority with complete factual citations and a
+clean browser console. Receipt review found internal Goal-history guidance forcing irrelevant
+Search; the classifier now evaluates only the user question. The final matrix used four calls
+instead of six, kept explicit source-audit Search meaningful, replayed the update with zero calls
+and restored its database dump exactly. See the
+[matrix report](../reports/frontend-live-model-matrix-qualification-20260919.md).
+
 Updated 2026-09-18 (frontend live-model qualification): a fresh isolated source-to-React flow passed
 with automatic identity, State, Goal, real Search, cited answer release, crash recovery and visible
 browser output. Five calls used 118,775 input and 4,766 output tokens. The first browser Ask exposed

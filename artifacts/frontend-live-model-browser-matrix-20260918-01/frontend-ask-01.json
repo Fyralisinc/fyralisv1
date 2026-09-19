@@ -1,0 +1,113 @@
+{
+  "request": {
+    "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+    "question": "What is Atlas's current readiness, forecast, customer promise, and launch status after the October 2 update?"
+  },
+  "response": {
+    "answer": "Readiness improved: on October 2, Atlas completed the repeat rollback drill and checkpoint fencing passed; legal approval remained complete. Atlas nevertheless had not launched, and no launch exception had been approved. [Evidence ev_e11dd68ac40b8631d1d7bf5ecb13a632]\nEngineering's current forecast is October 10, replacing October 15. This is a forecast, not confirmation of launch. [Evidence ev_e11dd68ac40b8631d1d7bf5ecb13a632]\nSales renegotiated the customer promise from September 30 to October 12. That promise remains distinct from Engineering's October 10 forecast. [Evidence ev_e11dd68ac40b8631d1d7bf5ecb13a632]\nThe CEO-approved September 30 launch goal was not revised by the October 2 update. Because Atlas still had not launched on October 2, the declared target had not been achieved; the drill result is execution progress, while the unchanged target is intent rather than progress. [Evidence ev_82df1b39ab0abe53459d49b224769492] [Evidence ev_e11dd68ac40b8631d1d7bf5ecb13a632]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 2 and semantic watermark 0. Coverage limitations: ambiguous_time_phrase.",
+    "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+    "replayed": false,
+    "segments": [
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_e11dd68ac40b8631d1d7bf5ecb13a632",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a6b309b28217c6ec40085aa0"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/updates/atlas-october-2"
+          }
+        ],
+        "factual": true,
+        "text": "Readiness improved: on October 2, Atlas completed the repeat rollback drill and checkpoint fencing passed; legal approval remained complete. Atlas nevertheless had not launched, and no launch exception had been approved."
+      },
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_e11dd68ac40b8631d1d7bf5ecb13a632",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a6b309b28217c6ec40085aa0"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/updates/atlas-october-2"
+          }
+        ],
+        "factual": true,
+        "text": "Engineering's current forecast is October 10, replacing October 15. This is a forecast, not confirmation of launch."
+      },
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_e11dd68ac40b8631d1d7bf5ecb13a632",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a6b309b28217c6ec40085aa0"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/updates/atlas-october-2"
+          }
+        ],
+        "factual": true,
+        "text": "Sales renegotiated the customer promise from September 30 to October 12. That promise remains distinct from Engineering's October 10 forecast."
+      },
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_5186cb45cc343450687c1583"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          },
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_e11dd68ac40b8631d1d7bf5ecb13a632",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a6b309b28217c6ec40085aa0"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/updates/atlas-october-2"
+          }
+        ],
+        "factual": true,
+        "text": "The CEO-approved September 30 launch goal was not revised by the October 2 update. Because Atlas still had not launched on October 2, the declared target had not been achieved; the drill result is execution progress, while the unchanged target is intent rather than progress."
+      }
+    ]
+  },
+  "status": 200
+}

@@ -75,3 +75,15 @@ The bounded live-model gate now also passes from source ingestion through identi
 forced Search, cited answer release and the real React Ask surface. Its first browser submission
 found and repaired JSON mutations dropping CSRF. See the
 [live-model report](../reports/frontend-live-model-qualification-20260918.md).
+
+## Expanded live trajectory qualification — 2026-09-19
+
+A later Engineering and Sales update now proves State revision and history through the same React
+surface. Three questions cover current status, dated change and launch authority. They correctly
+preserve the unchanged Goal, the revised Engineering forecast and Sales promise, the passed
+rollback drill, and the absence of launch or exception approval. Receipt review found that appended
+Goal-reading guidance was incorrectly forcing Search for ordinary questions; Search classification
+now uses only the user-authored question. The final matrix uses direct answers when visible State and
+Evidence are complete and a relevant Search for an explicit original-source comparison. Exact
+update replay uses zero calls and the preserved database dump restores successfully. See the
+[matrix qualification report](../reports/frontend-live-model-matrix-qualification-20260919.md).

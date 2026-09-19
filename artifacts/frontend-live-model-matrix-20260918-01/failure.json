@@ -1,0 +1,7 @@
+{
+  "database_recovery": "original restored from verified pre-attempt dump; retry uses separate clone",
+  "error": "unknown signal type 'project.status.update'",
+  "error_type": "SignalTypeCatalogError",
+  "physical_calls": 0,
+  "stage": "pre_model_signal_type_validation"
+}

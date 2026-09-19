@@ -16899,3 +16899,33 @@ slice, not sealed-corpus repeatability, live connector freshness, deployment, lo
 production operation. See the
 [live-model report](../reports/frontend-live-model-qualification-20260918.md). No decision, TODO or
 reusable core semantic lesson changed; the defect and proof boundary are fully closed here.
+
+## 2026-09-19 — Later Atlas update and frontend live-model matrix qualified
+
+Extended the preserved Rook Systems case with an October 2 Engineering and Sales update. The live
+assimilation reused Rook Systems and Project Atlas, revised the three existing forecast, customer
+promise and readiness/authorization State entries, preserved predecessor history and left the
+declared September 30 Goal unchanged. The first fixture attempt used an unregistered signal type and
+was rejected before a model call; the source database was restored and the corrected attempt ran in
+a separate clone. Both receipts remain preserved.
+
+Three questions then ran through React, Vite and the cookie/CSRF product host. Current status,
+September-to-October change and launch authority were all correct and fully cited. Receipt review
+found one quality defect despite correct final text: Goal-reading guidance appended to the question
+caused the Search classifier to see its own `history` wording and force Search for every Goal
+question. The historical comparison then spent that forced round asking for the answer schema.
+Changed classification to inspect only the user-authored question and added a regression that keeps
+real historical questions forced to Search. The live rerun answered complete current questions
+directly and used one focused Search for an explicit original-source comparison, reducing the matrix
+from six calls to four. Browser console capture remained clean.
+
+Exact update replay used zero calls and writes. A custom database dump restored to two Objects,
+seven State versions, one Goal version and two Evidence items. The final update-plus-browser phase
+used five calls, 184,725 input and 4,833 output tokens. Sixty-eight semantic-runtime, 26
+answering/product and 24 frontend tests passed, as did typing, formatting, build, Ruff and diff
+checks. No schema, migration, authority boundary, public contract, feature flag, worker or
+compatibility path changed. Temporary servers, browser tab and restore database were removed; the
+matrix database, failures and unrelated local work remain preserved. See the
+[matrix report](../reports/frontend-live-model-matrix-qualification-20260919.md). No decisions or
+TODO changed because the repair restores the intended existing boundary and leaves no agreed
+deferral.

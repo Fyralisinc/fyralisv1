@@ -7054,3 +7054,15 @@ revealed that merely rendering its prompt missed a schema-generation crash cause
 Goal tools. Test the actual provider schema/parser for reduced repair contexts. Also exercise
 historical feedback after an inquiry resolves: strict current-open equality is a freshness check,
 not a historical access check. Preserve current Evidence/compartment authorization in both paths.
+
+### 2026-09-19 — Classify user intent before appending trusted orientation
+
+Internal context can contain the same trigger words used by a user-intent classifier. Goal reading
+appended history and Search guidance to the question before the runtime decided whether Search must
+be the first action, so every Goal question looked historical. The released answers could still be
+correct while the model spent a required Search on an irrelevant protocol question. Keep the raw
+user request distinct from trusted orientation and classify only that request; then inspect tool
+receipts as well as final prose during live qualification.
+
+Evidence: [frontend live-model matrix](../reports/frontend-live-model-matrix-qualification-20260919.md)
+and `test_goal_orientation_guidance_does_not_force_irrelevant_evidence_search`.

@@ -3982,7 +3982,14 @@ def _question_requires_evidence_search(request: SemanticRunRequest) -> bool:
 
     if request.mode != RunMode.QUESTION:
         return False
-    question = " ".join((request.context.trigger.question or "").casefold().split())
+    raw_question = request.context.trigger.question or ""
+    # Goal reading appends trusted orientation and history guidance to the user's question.
+    # Classify the user's request, not that internal guidance, when deciding whether Search
+    # must be the first model action.
+    raw_question = raw_question.partition(
+        "\nSelected pursuit (orientation, not independent Evidence):\n"
+    )[0]
+    question = " ".join(raw_question.casefold().split())
     words = set(re.findall(r"[a-z]+", question))
     if "original" in words and words & {
         "record",

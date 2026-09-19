@@ -1,0 +1,12 @@
+{
+  "cached_input_tokens": 0,
+  "input_tokens": 82227,
+  "mcp_response_bytes": 0,
+  "output_bytes": 4333,
+  "output_tokens": 2711,
+  "physical_calls": 6,
+  "prompt_bytes": 128815,
+  "reasoning_output_tokens": 1550,
+  "reported_turns": 6,
+  "response_schema_bytes": 5103
+}
