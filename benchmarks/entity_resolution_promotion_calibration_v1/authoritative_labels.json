@@ -1,0 +1,29 @@
+{
+  "configuration": {
+    "alpha_m": 2,
+    "beta_m": 2,
+    "alpha_u": 2,
+    "beta_u": 2,
+    "confidence_z_milli": 1645,
+    "minimum_bucket_samples": 2
+  },
+  "kind_policies": [
+    {
+      "object_kind": "project",
+      "prior_lower_micro_nats": -250000,
+      "promotion_threshold_micro_nats": 350000,
+      "novelty_veto_threshold_micro_nats": 200000,
+      "positive_family_cap_micro_nats": 900000,
+      "minimum_effective_roots": 2,
+      "minimum_effective_source_families": 2,
+      "minimum_medoid_edge_micro_nats": 0
+    }
+  ],
+  "labels": [
+    {"label_id":"fit-1","split":"fit","identity_roots":["verified-project:1"],"label_authority":"verified_match","outcome":"same","feature_buckets":{"name":"exact","context":"strong_overlap"},"source_reliability_class":"registered-connector"},
+    {"label_id":"fit-2","split":"fit","identity_roots":["verified-project:2"],"label_authority":"verified_match","outcome":"same","feature_buckets":{"name":"exact","context":"weak_overlap"},"source_reliability_class":"registered-connector"},
+    {"label_id":"fit-3","split":"fit","identity_roots":["verified-project:3","verified-project:4"],"label_authority":"verified_conflict","outcome":"different","feature_buckets":{"name":"exact","context":"no_overlap"},"source_reliability_class":"registered-connector"},
+    {"label_id":"fit-4","split":"fit","identity_roots":["fixture:copy-1","fixture:copy-2"],"label_authority":"accepted_safety_fixture","outcome":"different","feature_buckets":{"name":"weak","context":"strong_overlap"},"source_reliability_class":"registered-connector"},
+    {"label_id":"qual-1","split":"qualification","identity_roots":["qualification:atlas"],"label_authority":"accepted_safety_fixture","outcome":"same","feature_buckets":{"name":"strong","context":"strong_overlap"},"source_reliability_class":"registered-connector"}
+  ]
+}
