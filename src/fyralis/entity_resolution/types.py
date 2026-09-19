@@ -1152,6 +1152,7 @@ class ProvisionalResolutionKind(StrEnum):
 class PromotionAuthorizationBasis(StrEnum):
     QUALIFIED_NATIVE_IDENTIFIER = "qualified_native_identifier"
     QUALIFIED_INDEPENDENT_EVIDENCE = "qualified_independent_evidence"
+    QUALIFIED_SEQUENTIAL_EVIDENCE = "qualified_sequential_evidence"
     REVIEWED = "reviewed"
 
 
@@ -1454,6 +1455,8 @@ class PromoteProvisionalIdentityRequest(Contract):
     principal: PrincipalContext
     review_decision_id: ReviewDecisionId | None = None
     target_object_id: ObjectId | None = None
+    promotion_assessment_id: NonEmpty | None = None
+    promotion_assessment_digest: Digest | None = None
 
     @model_validator(mode="after")
     def valid_promotion(self) -> PromoteProvisionalIdentityRequest:
@@ -1461,6 +1464,10 @@ class PromoteProvisionalIdentityRequest(Contract):
             raise ValueError("promotion Principal and request tenant must match")
         if self.target_object_id is not None and self.review_decision_id is None:
             raise ValueError("canonical consolidation requires reviewed authorization")
+        if (self.promotion_assessment_id is None) != (self.promotion_assessment_digest is None):
+            raise ValueError("promotion assessment ID and digest must be supplied together")
+        if self.review_decision_id is not None and self.promotion_assessment_id is not None:
+            raise ValueError("reviewed promotion cannot claim CSEP authority")
         return self
 
 
@@ -2002,6 +2009,8 @@ class RecordProvisionalResolutionRequest(Contract):
     target_provisional_identity_id: ProvisionalIdentityId | None = None
     expected_target_decision_id: ProvisionalDecisionId | None = None
     registration_source_reference: SourceReferenceInput | None = None
+    promotion_assessment_id: NonEmpty | None = None
+    promotion_assessment_digest: Digest | None = None
 
     @model_validator(mode="after")
     def valid_resolution(self) -> RecordProvisionalResolutionRequest:
@@ -2020,6 +2029,13 @@ class RecordProvisionalResolutionRequest(Contract):
                 raise ValueError("reviewed provisional resolution requires its decision")
         elif self.review_decision_id is not None:
             raise ValueError("qualified provisional resolution cannot claim review authority")
+        sequential = (
+            self.authorization_basis == PromotionAuthorizationBasis.QUALIFIED_SEQUENTIAL_EVIDENCE
+        )
+        if sequential != (self.promotion_assessment_id is not None):
+            raise ValueError("sequential authorization requires exactly one assessment")
+        if (self.promotion_assessment_id is None) != (self.promotion_assessment_digest is None):
+            raise ValueError("promotion assessment ID and digest must be supplied together")
         if self.authorization_basis == PromotionAuthorizationBasis.QUALIFIED_NATIVE_IDENTIFIER:
             if (
                 self.resolution_kind != ProvisionalResolutionKind.PROMOTE_NEW_OBJECT
@@ -2074,6 +2090,8 @@ class ProvisionalResolutionOperation(Contract):
     target_provisional_identity_id: ProvisionalIdentityId | None = None
     expected_target_decision_id: ProvisionalDecisionId | None = None
     registration_source_reference: SourceReferenceInput | None = None
+    promotion_assessment_id: NonEmpty | None = None
+    promotion_assessment_digest: Digest | None = None
     command_id: NonEmpty
     request_digest: Digest
     principal_id: PrincipalId
@@ -2105,6 +2123,8 @@ class ProvisionalResolutionOperation(Contract):
             target_provisional_identity_id=self.target_provisional_identity_id,
             expected_target_decision_id=self.expected_target_decision_id,
             registration_source_reference=self.registration_source_reference,
+            promotion_assessment_id=self.promotion_assessment_id,
+            promotion_assessment_digest=self.promotion_assessment_digest,
             principal=PrincipalContext(
                 tenant_id=self.tenant_id,
                 principal_id=self.principal_id,

@@ -61,7 +61,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 62
+        assert count is not None and count[0] == 64
         learning_mode = connection.execute(
             """
             SELECT pg_get_constraintdef(oid)
@@ -332,7 +332,8 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
                    to_regclass('entity_resolution.runtime_binding_predecessors'),
                    to_regclass('entity_resolution.ambiguity_cases'),
                    to_regclass('entity_resolution.ambiguity_attempts'),
-                   to_regclass('entity_resolution.ambiguity_effects')
+                   to_regclass('entity_resolution.ambiguity_effects'),
+                   to_regclass('entity_resolution.promotion_assessments')
             """
         ).fetchone()
         assert er_tables == (
@@ -359,6 +360,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
             "entity_resolution.ambiguity_cases",
             "entity_resolution.ambiguity_attempts",
             "entity_resolution.ambiguity_effects",
+            "entity_resolution.promotion_assessments",
         )
         binding_explanation_columns = {
             row[0]

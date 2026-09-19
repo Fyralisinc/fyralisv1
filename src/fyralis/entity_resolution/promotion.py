@@ -6,6 +6,7 @@ from typing import Protocol
 
 from fyralis.entity_resolution.api import (
     ExtractionReader,
+    PromotionAssessmentStore,
     ProvisionalIdentityStore,
     ReviewStore,
 )
@@ -24,6 +25,8 @@ from fyralis.entity_resolution.profiles import (
     DEFAULT_SOURCE_IDENTITY_PROFILES,
     SourceIdentityProfileCatalog,
 )
+from fyralis.entity_resolution.promotion_assessment import promotion_evidence_set_digest
+from fyralis.entity_resolution.promotion_math import PromotionDecision
 from fyralis.entity_resolution.types import (
     CompleteProvisionalResolutionRequest,
     ConsolidateProvisionalIdentitiesRequest,
@@ -31,6 +34,7 @@ from fyralis.entity_resolution.types import (
     ExtractionMethod,
     MentionObservationId,
     PromoteProvisionalIdentityRequest,
+    PromotionAssessmentMode,
     PromotionAuthorizationBasis,
     PromotionEvidenceSummary,
     ProvisionalBindingPlanItem,
@@ -68,9 +72,7 @@ from fyralis.objects import (
     SourceReferenceInput,
 )
 
-_PROMOTION_QUALIFICATION_DIGEST = (
-    "c7661fbc3dac2e152fef9e4788ce3458fdc4b46bd0f34dbebbf48466f47c21ef"
-)
+_PROMOTION_QUALIFICATION_DIGEST = "c7661fbc3dac2e152fef9e4788ce3458fdc4b46bd0f34dbebbf48466f47c21ef"
 
 QUALIFIED_PROVISIONAL_PROMOTION_POLICY = ProvisionalPromotionPolicy(
     policy_id="zero-seed-provisional-promotion",
@@ -151,6 +153,8 @@ class ProvisionalPromotionService:
         policy: ProvisionalPromotionPolicy = QUALIFIED_PROVISIONAL_PROMOTION_POLICY,
         resolver_version: str = "provisional-promotion-v1",
         fault_injector: PromotionFaultInjector | None = None,
+        assessment_store: PromotionAssessmentStore | None = None,
+        assessment_mode: PromotionAssessmentMode = PromotionAssessmentMode.LEGACY_V3,
     ) -> None:
         if not resolver_version.strip():
             raise ValueError("resolver_version cannot be blank")
@@ -170,6 +174,10 @@ class ProvisionalPromotionService:
             }
         )
         self._fault_injector = fault_injector
+        self._assessment_store = assessment_store
+        self._assessment_mode = assessment_mode
+        if assessment_mode != PromotionAssessmentMode.LEGACY_V3 and assessment_store is None:
+            raise ValueError("CSEP shadow/active mode requires an assessment store")
 
     def evaluate(
         self,
@@ -199,9 +207,7 @@ class ProvisionalPromotionService:
                 key=_source_reference_key,
             )
         )
-        evidence_ids = tuple(
-            sorted({item.evidence_id for _, item in observations}, key=str)
-        )
+        evidence_ids = tuple(sorted({item.evidence_id for _, item in observations}, key=str))
         independence_keys = {item.independence_key for _, item in observations}
         source_instances = self._source_instances(observations, request.principal)
         rule = self._rule(provisional.source_profile_id, provisional.candidate_kind)
@@ -209,9 +215,7 @@ class ProvisionalPromotionService:
             self._verified_reference(member, observation, request.principal) == references[0]
             for member, observation in observations
         )
-        native_qualified = (
-            rule.single_verified_identifier_allowed and every_observation_verified
-        )
+        native_qualified = rule.single_verified_identifier_allowed and every_observation_verified
         independent_qualified = (
             rule.independent_evidence_allowed
             and len(independence_keys) >= rule.minimum_independent_source_items
@@ -288,16 +292,26 @@ class ProvisionalPromotionService:
                     principal=request.principal,
                 )
             )
-            if not summary.qualified_for_automatic_promotion:
+            if (
+                summary.authorization_basis
+                == PromotionAuthorizationBasis.QUALIFIED_NATIVE_IDENTIFIER
+            ):
+                basis = summary.authorization_basis
+                registration_reference = summary.verified_source_references[0]
+            elif (
+                self._assessment_mode == PromotionAssessmentMode.CSEP_ACTIVE
+                and provisional.candidate_kind == ObjectKind.PROJECT
+            ):
+                self._validate_active_assessment(request, provisional)
+                basis = PromotionAuthorizationBasis.QUALIFIED_SEQUENTIAL_EVIDENCE
+                registration_reference = None
+            elif not summary.qualified_for_automatic_promotion:
                 raise ProvisionalPromotionRejected(summary.qualification_reason)
-            if summary.authorization_basis is None:
+            elif summary.authorization_basis is None:
                 raise ProvisionalPromotionRejected("qualified promotion lost its basis")
-            basis = summary.authorization_basis
-            registration_reference = (
-                summary.verified_source_references[0]
-                if basis == PromotionAuthorizationBasis.QUALIFIED_NATIVE_IDENTIFIER
-                else None
-            )
+            else:
+                basis = summary.authorization_basis
+                registration_reference = None
         resolution_kind = (
             ProvisionalResolutionKind.PROMOTE_NEW_OBJECT
             if request.target_object_id is None
@@ -338,11 +352,57 @@ class ProvisionalPromotionService:
                 review_decision_id=(None if review is None else review[0].review_decision_id),
                 target_object_id=request.target_object_id,
                 registration_source_reference=registration_reference,
+                promotion_assessment_id=(
+                    request.promotion_assessment_id
+                    if basis == PromotionAuthorizationBasis.QUALIFIED_SEQUENTIAL_EVIDENCE
+                    else None
+                ),
+                promotion_assessment_digest=(
+                    request.promotion_assessment_digest
+                    if basis == PromotionAuthorizationBasis.QUALIFIED_SEQUENTIAL_EVIDENCE
+                    else None
+                ),
                 principal=request.principal,
             ),
             command_id,
         )
         return self._complete_operation(operation, request.principal)
+
+    def _validate_active_assessment(
+        self,
+        request: PromoteProvisionalIdentityRequest,
+        provisional: ProvisionalIdentity,
+    ) -> None:
+        if (
+            self._assessment_store is None
+            or request.promotion_assessment_id is None
+            or request.promotion_assessment_digest is None
+        ):
+            raise ProvisionalPromotionRejected("active CSEP promotion requires its assessment")
+        assessment = self._assessment_store.get(
+            request.tenant_id,
+            request.promotion_assessment_id,
+            request.principal,
+        )
+        if assessment is None:
+            raise ProvisionalPromotionRejected("CSEP assessment is absent or inaccessible")
+        family = self._family(provisional, request.principal)
+        observations = self._family_observations(family, request.principal)
+        evidence_ids = tuple(sorted({item.evidence_id for _, item in observations}, key=str))
+        if (
+            assessment.mode != PromotionAssessmentMode.CSEP_ACTIVE
+            or assessment.decision != PromotionDecision.PROMOTE_NEW_OBJECT
+            or assessment.provisional_identity_id != provisional.provisional_identity_id
+            or assessment.expected_current_decision_id != provisional.current_decision_id
+            or assessment.evidence_ids != evidence_ids
+            or assessment.evidence_set_digest != promotion_evidence_set_digest(evidence_ids)
+            or assessment.object_registry_version
+            != self._objects.object_registry_version(request.tenant_id)
+            or assessment.binding_cutoff != self._objects.binding_watermark(request.tenant_id)
+            or assessment.assessment_digest != request.promotion_assessment_digest
+            or assessment.candidate_search_truncated
+        ):
+            raise ProvisionalPromotionRejected("CSEP assessment is stale or not promotable")
 
     def consolidate(
         self,
@@ -683,8 +743,7 @@ class ProvisionalPromotionService:
     ) -> set[str]:
         if self._evidence is None:
             return {
-                observation.independence_key.split(":", 1)[0]
-                for _, observation in observations
+                observation.independence_key.split(":", 1)[0] for _, observation in observations
             }
         source_instances: set[str] = set()
         for member, observation in observations:
@@ -780,8 +839,7 @@ class ProvisionalPromotionService:
             )
         else:
             valid = (
-                decision.disposition
-                == ReviewDisposition.APPROVE_PROVISIONAL_CONSOLIDATION
+                decision.disposition == ReviewDisposition.APPROVE_PROVISIONAL_CONSOLIDATION
                 and decision.selected_object_id == request.target_object_id
                 and decision.selected_provisional_identity_id is None
             )
@@ -899,6 +957,8 @@ class ProvisionalPromotionService:
             or operation.resolution_kind != expected_kind
             or operation.review_decision_id != request.review_decision_id
             or operation.target_object_id != request.target_object_id
+            or operation.promotion_assessment_id != request.promotion_assessment_id
+            or operation.promotion_assessment_digest != request.promotion_assessment_digest
             or not _principal_matches(operation, request.principal)
         ):
             raise ProvisionalCommandConflict("promotion command replay changed its request")

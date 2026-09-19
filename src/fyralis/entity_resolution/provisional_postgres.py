@@ -79,9 +79,9 @@ from fyralis.objects import (
 
 ConnectionFactory = Callable[[], Connection[Any]]
 _MAX_OBSERVATIONS = 64
-_RESOLUTION_EFFECT_ADAPTER: TypeAdapter[
+_RESOLUTION_EFFECT_ADAPTER: TypeAdapter[ObjectMutationResult | BindingMutationResult] = TypeAdapter(
     ObjectMutationResult | BindingMutationResult
-] = TypeAdapter(ObjectMutationResult | BindingMutationResult)
+)
 
 
 class ProvisionalFaultInjector(Protocol):
@@ -568,9 +568,7 @@ class PostgresProvisionalIdentityStore:
             )
             if current is None:
                 raise ProvisionalTransitionConflict("provisional identity has no current decision")
-            if current["provisional_decision_id"] != str(
-                request.expected_current_decision_id
-            ):
+            if current["provisional_decision_id"] != str(request.expected_current_decision_id):
                 raise ProvisionalTransitionConflict(
                     "provisional transition must name the exact current decision"
                 )
@@ -727,8 +725,7 @@ class PostgresProvisionalIdentityStore:
             )
             if (
                 source is None
-                or source["provisional_decision_id"]
-                != str(request.expected_source_decision_id)
+                or source["provisional_decision_id"] != str(request.expected_source_decision_id)
                 or source["status"] != ProvisionalIdentityStatus.OPEN.value
             ):
                 raise ProvisionalResolutionConflict(
@@ -742,8 +739,7 @@ class PostgresProvisionalIdentityStore:
                 )
                 if (
                     target is None
-                    or target["provisional_decision_id"]
-                    != str(request.expected_target_decision_id)
+                    or target["provisional_decision_id"] != str(request.expected_target_decision_id)
                     or target["status"] != ProvisionalIdentityStatus.OPEN.value
                 ):
                     raise ProvisionalResolutionConflict(
@@ -782,11 +778,12 @@ class PostgresProvisionalIdentityStore:
                     qualification_digest, binding_plan_json, review_decision_id,
                     target_object_id, target_provisional_identity_id,
                     expected_target_decision_id, registration_source_reference_json,
+                    promotion_assessment_id, promotion_assessment_digest,
                     command_id, request_digest, principal_id, principal_compartments,
                     access_policy_version, created_at
                 ) VALUES (
                     %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, %s, %s, %s, %s
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
                 )
                 """,
                 (
@@ -820,10 +817,10 @@ class PostgresProvisionalIdentityStore:
                     (
                         None
                         if request.registration_source_reference is None
-                        else Jsonb(
-                            request.registration_source_reference.model_dump(mode="json")
-                        )
+                        else Jsonb(request.registration_source_reference.model_dump(mode="json"))
                     ),
+                    request.promotion_assessment_id,
+                    request.promotion_assessment_digest,
                     command_id,
                     request_digest,
                     str(request.principal.principal_id),
@@ -1016,8 +1013,7 @@ class PostgresProvisionalIdentityStore:
                     )
                 return identity
             if (
-                current["provisional_decision_id"]
-                != str(operation.expected_source_decision_id)
+                current["provisional_decision_id"] != str(operation.expected_source_decision_id)
                 or current["status"] != ProvisionalIdentityStatus.OPEN.value
             ):
                 raise ProvisionalResolutionConflict(
@@ -1249,9 +1245,7 @@ def _identity_from_row(row: dict[str, Any]) -> ProvisionalIdentity:
         status=ProvisionalIdentityStatus(row["status"]),
         status_reason=row["status_reason"],
         canonical_object_id=(
-            None
-            if row["canonical_object_id"] is None
-            else ObjectId(row["canonical_object_id"])
+            None if row["canonical_object_id"] is None else ObjectId(row["canonical_object_id"])
         ),
         target_provisional_identity_id=(
             None
@@ -1384,12 +1378,8 @@ def _resolution_operation_from_row(row: dict[str, Any]) -> ProvisionalResolution
     return ProvisionalResolutionOperation(
         resolution_operation_id=row["resolution_operation_id"],
         tenant_id=TenantId(row["tenant_id"]),
-        source_provisional_identity_id=ProvisionalIdentityId(
-            row["source_provisional_identity_id"]
-        ),
-        expected_source_decision_id=ProvisionalDecisionId(
-            row["expected_source_decision_id"]
-        ),
+        source_provisional_identity_id=ProvisionalIdentityId(row["source_provisional_identity_id"]),
+        expected_source_decision_id=ProvisionalDecisionId(row["expected_source_decision_id"]),
         resolution_kind=ProvisionalResolutionKind(row["resolution_kind"]),
         authorization_basis=PromotionAuthorizationBasis(row["authorization_basis"]),
         promotion_policy_id=row["promotion_policy_id"],
@@ -1397,8 +1387,7 @@ def _resolution_operation_from_row(row: dict[str, Any]) -> ProvisionalResolution
         promotion_policy_digest=row["promotion_policy_digest"],
         qualification_digest=row["qualification_digest"],
         binding_plan=tuple(
-            ProvisionalBindingPlanItem.model_validate(item)
-            for item in row["binding_plan_json"]
+            ProvisionalBindingPlanItem.model_validate(item) for item in row["binding_plan_json"]
         ),
         review_decision_id=(
             None
@@ -1419,10 +1408,10 @@ def _resolution_operation_from_row(row: dict[str, Any]) -> ProvisionalResolution
             else ProvisionalDecisionId(row["expected_target_decision_id"])
         ),
         registration_source_reference=(
-            None
-            if reference_json is None
-            else SourceReferenceInput.model_validate(reference_json)
+            None if reference_json is None else SourceReferenceInput.model_validate(reference_json)
         ),
+        promotion_assessment_id=row["promotion_assessment_id"],
+        promotion_assessment_digest=row["promotion_assessment_digest"],
         command_id=row["command_id"],
         request_digest=row["request_digest"],
         principal_id=PrincipalId(row["principal_id"]),
@@ -1529,9 +1518,7 @@ def _validate_resolution_effect(
         if request.effect_key == f"binding:{item.ordinal:02d}"
         and request.object_command_id == item.object_command_id
     )
-    if len(matching_plan) != 1 or not isinstance(
-        request.object_result, BindingMutationResult
-    ):
+    if len(matching_plan) != 1 or not isinstance(request.object_result, BindingMutationResult):
         raise ProvisionalResolutionConflict(
             "binding effect does not match exactly one planned Object command"
         )
@@ -1604,8 +1591,7 @@ def _validate_resolution_completion(
         if (
             request.status != ProvisionalIdentityStatus.CONSOLIDATED
             or request.canonical_object_id is not None
-            or request.target_provisional_identity_id
-            != operation.target_provisional_identity_id
+            or request.target_provisional_identity_id != operation.target_provisional_identity_id
         ):
             raise ProvisionalResolutionConflict(
                 "provisional consolidation completion changed its target"
@@ -1616,8 +1602,7 @@ def _validate_resolution_completion(
     if operation.resolution_kind == ProvisionalResolutionKind.PROMOTE_NEW_OBJECT:
         if (
             object_effect is None
-            or object_effect.effect_kind
-            != ProvisionalResolutionEffectKind.OBJECT_REGISTRATION
+            or object_effect.effect_kind != ProvisionalResolutionEffectKind.OBJECT_REGISTRATION
             or not isinstance(object_effect.object_result, ObjectMutationResult)
         ):
             raise ProvisionalResolutionConflict(
@@ -1644,9 +1629,7 @@ def _validate_resolution_completion(
         raise ProvisionalResolutionConflict(
             "canonical resolution completion disagrees with its Object result"
         )
-    expected_binding_keys = {
-        f"binding:{item.ordinal:02d}" for item in operation.binding_plan
-    }
+    expected_binding_keys = {f"binding:{item.ordinal:02d}" for item in operation.binding_plan}
     if set(by_key) != expected_binding_keys:
         raise ProvisionalResolutionConflict(
             "canonical resolution has not recorded every planned binding effect"
@@ -1690,9 +1673,7 @@ def _insert_formation_command(
     )
 
 
-def _formation_command(
-    cursor: Any, tenant_id: TenantId, command_id: str
-) -> dict[str, Any] | None:
+def _formation_command(cursor: Any, tenant_id: TenantId, command_id: str) -> dict[str, Any] | None:
     cursor.execute(
         """
         SELECT * FROM entity_resolution.provisional_formation_commands
@@ -1770,9 +1751,7 @@ def _load_observation(
 
 def _observation_from_row(row: dict[str, Any]) -> ProvisionalObservation:
     return ProvisionalObservation(
-        provisional_observation_id=ProvisionalObservationId(
-            row["provisional_observation_id"]
-        ),
+        provisional_observation_id=ProvisionalObservationId(row["provisional_observation_id"]),
         tenant_id=TenantId(row["tenant_id"]),
         provisional_identity_id=ProvisionalIdentityId(row["provisional_identity_id"]),
         observation_id=row["observation_id"],
@@ -1799,9 +1778,7 @@ def _observation_command(
     return cast(dict[str, Any] | None, cursor.fetchone())
 
 
-def _transition_command(
-    cursor: Any, tenant_id: TenantId, command_id: str
-) -> dict[str, Any] | None:
+def _transition_command(cursor: Any, tenant_id: TenantId, command_id: str) -> dict[str, Any] | None:
     cursor.execute(
         """
         SELECT * FROM entity_resolution.provisional_transition_commands

@@ -428,6 +428,13 @@ class PromotionAssessmentStore(Protocol):
         command_id: str,
     ) -> PromotionAssessmentRecord: ...
 
+    def get(
+        self,
+        tenant_id: TenantId,
+        assessment_id: str,
+        principal: PrincipalContext,
+    ) -> PromotionAssessmentRecord | None: ...
+
 
 class ReviewStore(Protocol):
     def record_review_case(

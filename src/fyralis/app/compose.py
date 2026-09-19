@@ -273,6 +273,7 @@ def compose_runtime(
             provisional_store,
             policy=QUALIFIED_ZERO_SEED_PROVISIONAL_FORMATION_POLICY,
         )
+        promotion_assessments = PostgresPromotionAssessmentStore(connect, clock=clock)
         promotions = ProvisionalPromotionService(
             provisional_store,
             er_store,
@@ -280,8 +281,13 @@ def compose_runtime(
             objects,
             evidence_reader=evidence,
             profiles=profiles,
+            assessment_store=(
+                None
+                if entity_resolution_config.promotion_assessment_mode.value == "legacy_v3"
+                else promotion_assessments
+            ),
+            assessment_mode=entity_resolution_config.promotion_assessment_mode,
         )
-        promotion_assessments = PostgresPromotionAssessmentStore(connect, clock=clock)
         ambiguity_effects = AmbiguityEffectRouter(
             ambiguity_store,
             er_store,

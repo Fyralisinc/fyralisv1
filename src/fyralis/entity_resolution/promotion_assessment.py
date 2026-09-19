@@ -65,6 +65,8 @@ class RecordPromotionAssessmentRequest(Contract):
             raise ValueError("assessment Principal and tenant must match")
         if tuple(sorted(set(self.evidence_ids), key=str)) != self.evidence_ids:
             raise ValueError("assessment Evidence IDs must be unique and ordered")
+        if self.evidence_set_digest != promotion_evidence_set_digest(self.evidence_ids):
+            raise ValueError("assessment Evidence-set digest does not match its IDs")
         if self.mode == PromotionAssessmentMode.LEGACY_V3:
             raise ValueError("legacy mode does not persist a CSEP assessment")
         if self.candidate_search_truncated and (
@@ -215,6 +217,23 @@ class PostgresPromotionAssessmentStore:
             assert row is not None
             return _record_from_row(row)
 
+    def get(
+        self,
+        tenant_id: TenantId,
+        assessment_id: str,
+        principal: PrincipalContext,
+    ) -> PromotionAssessmentRecord | None:
+        if principal.tenant_id != tenant_id:
+            return None
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                "SELECT * FROM entity_resolution.promotion_assessments "
+                "WHERE tenant_id = %s AND assessment_id = %s",
+                (str(tenant_id), assessment_id),
+            )
+            row = cursor.fetchone()
+            return None if row is None else _record_from_row(row)
+
 
 def _record_from_row(row: dict[str, Any]) -> PromotionAssessmentRecord:
     best = None
@@ -275,3 +294,7 @@ def _digest(value: object) -> str:
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
     ).hexdigest()
+
+
+def promotion_evidence_set_digest(evidence_ids: tuple[EvidenceId, ...]) -> str:
+    return _digest([str(item) for item in evidence_ids])

@@ -5,7 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from fyralis.entity_resolution.promotion_assessment import RecordPromotionAssessmentRequest
+from fyralis.entity_resolution.promotion_assessment import (
+    RecordPromotionAssessmentRequest,
+    promotion_evidence_set_digest,
+)
 from fyralis.entity_resolution.promotion_math import (
     PromotionMathInput,
     PromotionMathPolicy,
@@ -16,6 +19,7 @@ from fyralis.entity_resolution.promotion_math import (
 from fyralis.entity_resolution.types import (
     EntityResolutionRuntimeActivation,
     EntityResolutionRuntimeConfig,
+    PromoteProvisionalIdentityRequest,
     PromotionAssessmentMode,
     ProvisionalDecisionId,
     ProvisionalIdentityId,
@@ -40,7 +44,9 @@ def _request(mode: PromotionAssessmentMode) -> RecordPromotionAssessmentRequest:
         provisional_identity_id=ProvisionalIdentityId("provisional-1"),
         expected_current_decision_id=ProvisionalDecisionId("decision-1"),
         evidence_ids=(EvidenceId("evidence-1"), EvidenceId("evidence-2")),
-        evidence_set_digest="a" * 64,
+        evidence_set_digest=promotion_evidence_set_digest(
+            (EvidenceId("evidence-1"), EvidenceId("evidence-2"))
+        ),
         object_registry_version=1,
         binding_cutoff=1,
         policy_id="policy",
@@ -89,8 +95,36 @@ def test_migration_012_is_forward_only_and_manifested() -> None:
     er = next(item for item in manifest["components"] if item["name"] == "entity_resolution")
     migration = "entity_resolution/012_constrained_promotion_assessments.sql"
 
-    assert er["migrations"][-1] == migration
+    assert migration in er["migrations"]
     sql = (ROOT / "migrations" / migration).read_text()
     assert "ON DELETE RESTRICT" in sql
     assert "ON DELETE CASCADE" not in sql
     assert "promotion_assessments" in sql
+
+
+def test_active_promotion_request_requires_complete_assessment_provenance() -> None:
+    tenant_id = TenantId("tenant-a")
+    principal = PrincipalContext(
+        tenant_id=tenant_id,
+        principal_id=PrincipalId("worker"),
+        policy_version=1,
+    )
+
+    with pytest.raises(ValueError, match="ID and digest"):
+        PromoteProvisionalIdentityRequest(
+            tenant_id=tenant_id,
+            provisional_identity_id=ProvisionalIdentityId("provisional-1"),
+            expected_current_decision_id=ProvisionalDecisionId("decision-1"),
+            promotion_assessment_id="assessment-1",
+            principal=principal,
+        )
+
+
+def test_migration_013_adds_sequential_authority_without_rewriting_history() -> None:
+    path = ROOT / "migrations/entity_resolution/013_sequential_promotion_authority.sql"
+    sql = path.read_text()
+
+    assert "qualified_sequential_evidence" in sql
+    assert "promotion_assessment_id" in sql
+    assert "ON DELETE RESTRICT" in sql
+    assert "UPDATE entity_resolution.provisional_resolution_operations" not in sql
