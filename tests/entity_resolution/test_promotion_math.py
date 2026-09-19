@@ -187,3 +187,35 @@ def test_semantic_only_support_cannot_promote() -> None:
     result = score_promotion(_input(roots), POLICY)
     assert result.decision == PromotionDecision.REMAIN_AMBIGUOUS
     assert PromotionReason.SEMANTIC_ONLY_SUPPORT in result.reasons
+
+
+def test_one_strong_root_plus_many_weak_roots_fails_effective_evidence() -> None:
+    roots = (
+        _root("strong", "family-a", 10_000),
+        *tuple(_root(f"weak-{index}", f"family-{index}", 1) for index in range(8)),
+    )
+    policy = PromotionMathPolicy("p", "1", 0, 1, 500, 100_000, 2, 2, 0)
+
+    result = score_promotion(_input(roots), policy)
+    assert PromotionReason.INSUFFICIENT_EFFECTIVE_EVIDENCE in result.reasons
+
+
+def test_three_roots_in_one_correlated_family_fail_diversity() -> None:
+    roots = (_root("a", "same"), _root("b", "same"), _root("c", "same"))
+
+    result = score_promotion(_input(roots), POLICY)
+    assert PromotionReason.INSUFFICIENT_SOURCE_DIVERSITY in result.reasons
+
+
+def test_transitive_similarity_chain_fails_global_weakest_edge_guard() -> None:
+    roots = (_root("a", "x"), _root("b", "y"), _root("c", "z"))
+    pairs = (
+        PromotionPairScore("a", "b", 500, 500),
+        PromotionPairScore("a", "c", -100, -100),
+        PromotionPairScore("b", "c", 500, 500),
+    )
+
+    result = score_promotion(PromotionMathInput(roots, pairs), POLICY)
+    assert result.medoid_root_id == "b"
+    assert result.minimum_medoid_edge_micro_nats == -100
+    assert PromotionReason.WEAK_GRAPH_EDGE in result.reasons

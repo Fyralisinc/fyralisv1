@@ -7348,3 +7348,13 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   canonical writer.
 - Evidence: `docs/plans/fyralis-v1-constrained-sequential-evidence-promotion-implementation-plan.md`
   and `benchmarks/entity_resolution_promotion_v1`.
+
+## DEC-20260919-264 — Use the global weakest graph edge as the CSEP chain veto
+
+- Status: implemented in the pure CSEP scorer.
+- The planned medoid remains the stable representative and explanation anchor, but the cohesion
+  veto uses the weakest lower-bound edge across the complete bounded graph. A medoid-only check
+  admits the plan's own A-B/B-C/weak-A-C counterexample whenever B is the medoid.
+- The family remains capped at 64 roots, so retaining the already-computed all-pairs minimum adds no
+  asymptotic work. This is deliberately stricter: any mutually incompatible pair keeps the
+  provisional identity ambiguous instead of relying on transitive similarity.

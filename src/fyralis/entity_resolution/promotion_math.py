@@ -353,14 +353,10 @@ def _medoid_and_weakest_edge(
         scores[pair.right_root_id] += pair.lower_micro_nats
         pair_lookup[(pair.left_root_id, pair.right_root_id)] = pair
     medoid = min(scores, key=lambda root_id: (-scores[root_id], root_id))
-    incident = (
-        pair_lookup[
-            (medoid, root.root_id) if medoid < root.root_id else (root.root_id, medoid)
-        ].lower_micro_nats
-        for root in roots
-        if root.root_id != medoid
-    )
-    return medoid, min(incident)
+    # A medoid-only minimum cannot reject A-B/B-C chains when B is the medoid.
+    # The bounded graph is small, so retain the medoid for explanation and use the
+    # global weakest edge as the conservative cohesion veto.
+    return medoid, min(pair.lower_micro_nats for pair in pair_lookup.values())
 
 
 def _require_nonempty(value: str, name: str) -> None:
