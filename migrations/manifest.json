@@ -41,7 +41,8 @@
         "entity_resolution/008_identity_lifecycle.sql",
         "entity_resolution/009_runtime_jobs.sql",
         "entity_resolution/010_ambiguity_adjudication.sql",
-        "entity_resolution/011_automatic_resolution_effects.sql"
+        "entity_resolution/011_automatic_resolution_effects.sql",
+        "entity_resolution/012_constrained_promotion_assessments.sql"
       ]
     },
     {

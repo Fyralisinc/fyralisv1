@@ -887,9 +887,7 @@ class DecideReviewCaseRequest(Contract):
         if not (selected_object or alias or consolidation) and self.selected_object_id is not None:
             raise ValueError("review disposition does not accept a selected Object")
         if consolidation:
-            if (self.selected_object_id is None) == (
-                self.selected_provisional_identity_id is None
-            ):
+            if (self.selected_object_id is None) == (self.selected_provisional_identity_id is None):
                 raise ValueError(
                     "provisional consolidation requires exactly one canonical or provisional target"
                 )
@@ -1323,9 +1321,7 @@ class ProvisionalIdentity(Contract):
             if self.resolution_operation_id is None:
                 raise ValueError("promoted provisional requires its resolution operation")
         elif self.status == ProvisionalIdentityStatus.CONSOLIDATED:
-            if (self.canonical_object_id is None) == (
-                self.target_provisional_identity_id is None
-            ):
+            if (self.canonical_object_id is None) == (self.target_provisional_identity_id is None):
                 raise ValueError("consolidated provisional requires exactly one target")
             if self.resolution_operation_id is None:
                 raise ValueError("consolidated provisional requires its resolution operation")
@@ -1485,9 +1481,7 @@ class ConsolidateProvisionalIdentitiesRequest(Contract):
             raise ValueError("consolidation Principal and request tenant must match")
         if len(set(self.provisional_identity_ids)) != 2:
             raise ValueError("provisional consolidation requires two distinct identities")
-        if tuple(sorted(self.provisional_identity_ids, key=str)) != (
-            self.provisional_identity_ids
-        ):
+        if tuple(sorted(self.provisional_identity_ids, key=str)) != (self.provisional_identity_ids):
             raise ValueError("provisional consolidation identities must be stably ordered")
         return self
 
@@ -1794,6 +1788,18 @@ class EntityResolutionRuntimeDisposition(StrEnum):
     LLM_RESOLVED = "llm_resolved"
 
 
+class PromotionAssessmentMode(StrEnum):
+    LEGACY_V3 = "legacy_v3"
+    CSEP_SHADOW = "csep_shadow"
+    CSEP_ACTIVE = "csep_active"
+
+    @property
+    def persistence_value(self) -> str:
+        if self == PromotionAssessmentMode.LEGACY_V3:
+            raise ValueError("legacy mode has no persisted CSEP assessment")
+        return "shadow" if self == PromotionAssessmentMode.CSEP_SHADOW else "active"
+
+
 class EntityResolutionRuntimeConfig(Contract):
     """Explicit, versioned activation for the Evidence-to-ER runtime seam."""
 
@@ -1805,6 +1811,7 @@ class EntityResolutionRuntimeConfig(Contract):
     candidate_generator_version: NonEmpty = "hybrid-candidates-v3"
     exact_resolver_version: NonEmpty = "explainable-exact-v1"
     profile_selection_version: NonEmpty = "latest-explicit-or-generic-v1"
+    promotion_assessment_mode: PromotionAssessmentMode = PromotionAssessmentMode.LEGACY_V3
 
 
 class ProcessEvidenceResolutionRequest(Contract):
@@ -2006,9 +2013,7 @@ class RecordProvisionalResolutionRequest(Contract):
             raise ValueError("provisional binding plan ordinals must be contiguous")
         if len({item.observation_id for item in self.binding_plan}) != len(self.binding_plan):
             raise ValueError("provisional binding plan observations must be unique")
-        if len({item.object_command_id for item in self.binding_plan}) != len(
-            self.binding_plan
-        ):
+        if len({item.object_command_id for item in self.binding_plan}) != len(self.binding_plan):
             raise ValueError("provisional binding plan Object commands must be unique")
         if self.authorization_basis == PromotionAuthorizationBasis.REVIEWED:
             if self.review_decision_id is None:
@@ -2160,9 +2165,7 @@ class CompleteProvisionalResolutionRequest(Contract):
             if self.canonical_object_id is None or self.target_provisional_identity_id is not None:
                 raise ValueError("promotion completion requires one canonical Object")
         elif self.status == ProvisionalIdentityStatus.CONSOLIDATED:
-            if (self.canonical_object_id is None) == (
-                self.target_provisional_identity_id is None
-            ):
+            if (self.canonical_object_id is None) == (self.target_provisional_identity_id is None):
                 raise ValueError("consolidation completion requires exactly one target")
         else:
             raise ValueError("resolution completion must promote or consolidate")
@@ -2230,9 +2233,7 @@ class ProvisionalCandidate(Contract):
     candidate_kind: ObjectKind
     proposed_name: NonEmpty
     basis: ProvisionalCandidateBasis
-    supporting_evidence_ids: Annotated[
-        tuple[EvidenceId, ...], Field(min_length=1, max_length=64)
-    ]
+    supporting_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1, max_length=64)]
 
     @model_validator(mode="after")
     def stable_evidence(self) -> ProvisionalCandidate:

@@ -30,6 +30,7 @@ from fyralis.entity_resolution import (
     PostgresAmbiguityStore,
     PostgresEntityResolutionRuntimeStore,
     PostgresIdentityLifecycleStore,
+    PostgresPromotionAssessmentStore,
     PostgresProvisionalIdentityStore,
     ProvisionalIdentityService,
     ProvisionalPromotionService,
@@ -99,6 +100,7 @@ class EntityResolutionApplication:
     lifecycle: IdentityLifecycleService
     provisionals: ProvisionalIdentityService
     promotions: ProvisionalPromotionService
+    promotion_assessments: PostgresPromotionAssessmentStore
 
 
 @dataclass(frozen=True)
@@ -279,6 +281,7 @@ def compose_runtime(
             evidence_reader=evidence,
             profiles=profiles,
         )
+        promotion_assessments = PostgresPromotionAssessmentStore(connect, clock=clock)
         ambiguity_effects = AmbiguityEffectRouter(
             ambiguity_store,
             er_store,
@@ -326,6 +329,7 @@ def compose_runtime(
             lifecycle=lifecycle,
             provisionals=provisionals,
             promotions=promotions,
+            promotion_assessments=promotion_assessments,
         )
     memory = MemoryLedger(connect, clock=clock)
     retrieval = PostgresRetrieval(connect, candidate_backend=candidate_backend, clock=clock)
@@ -360,9 +364,7 @@ def compose_runtime(
         if belief_reconciliation_model is None
         else ReconciliationSemanticModel(belief_reconciliation_model, model)
     )
-    referenced_state_evidence_hydrator = (
-        None if belief_reconciliation_model is None else retrieval
-    )
+    referenced_state_evidence_hydrator = None if belief_reconciliation_model is None else retrieval
     semantic_loop = SemanticLoop(
         selected_model,
         retrieval,

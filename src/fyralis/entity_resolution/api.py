@@ -1,5 +1,9 @@
 from typing import Protocol
 
+from fyralis.entity_resolution.promotion_assessment import (
+    PromotionAssessmentRecord,
+    RecordPromotionAssessmentRequest,
+)
 from fyralis.entity_resolution.types import (
     AmbiguityAttempt,
     AmbiguityCase,
@@ -415,6 +419,15 @@ class ProvisionalPromoter(Protocol):
         request: ConsolidateProvisionalIdentitiesRequest,
         command_id: str,
     ) -> ProvisionalResolutionResult: ...
+
+
+class PromotionAssessmentStore(Protocol):
+    def record(
+        self,
+        request: RecordPromotionAssessmentRequest,
+        command_id: str,
+    ) -> PromotionAssessmentRecord: ...
+
 
 class ReviewStore(Protocol):
     def record_review_case(

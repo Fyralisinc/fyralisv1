@@ -147,6 +147,11 @@ from fyralis.entity_resolution.promotion import (
     PromotionFaultInjector,
     ProvisionalPromotionService,
 )
+from fyralis.entity_resolution.promotion_assessment import (
+    PostgresPromotionAssessmentStore,
+    PromotionAssessmentRecord,
+    RecordPromotionAssessmentRequest,
+)
 from fyralis.entity_resolution.provisional import (
     QUALIFIED_PROVISIONAL_FORMATION_POLICY,
     QUALIFIED_ZERO_SEED_PROVISIONAL_FORMATION_POLICY,
@@ -259,6 +264,7 @@ from fyralis.entity_resolution.types import (
     OpenReviewCaseRequest,
     ProcessEvidenceResolutionRequest,
     PromoteProvisionalIdentityRequest,
+    PromotionAssessmentMode,
     PromotionAuthorizationBasis,
     PromotionEvidenceSummary,
     ProposeAliasAssertionRequest,
@@ -481,9 +487,12 @@ __all__ = [
     "PostgresAmbiguityStore",
     "PostgresEntityResolutionRuntimeStore",
     "PostgresIdentityLifecycleStore",
+    "PostgresPromotionAssessmentStore",
     "PostgresProvisionalIdentityStore",
     "ProcessEvidenceResolutionRequest",
     "PromoteProvisionalIdentityRequest",
+    "PromotionAssessmentMode",
+    "PromotionAssessmentRecord",
     "PromotionAuthorizationBasis",
     "PromotionEvidenceSummary",
     "PromotionFaultInjector",
@@ -535,6 +544,7 @@ __all__ = [
     "RecordExtractionRequest",
     "RecordIdentityConstraintRequest",
     "RecordIdentityDependencyRequest",
+    "RecordPromotionAssessmentRequest",
     "RecordProvisionalIdentityRequest",
     "RecordProvisionalObservationRequest",
     "RecordProvisionalResolutionEffectRequest",
