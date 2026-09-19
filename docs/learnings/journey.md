@@ -16851,3 +16851,24 @@ hardcoded migration-count assertion. After deriving the count from the authorita
 clean aggregate rerun passed 2,323 tests. Frontend formatting, strict typing, 22 state tests,
 production build, Ruff, mypy, architecture, contracts and package installation also pass. See the
 [qualification report](../reports/full-product-state-qualification-20260918.md).
+
+## 2026-09-18 — Remaining live browser boundaries qualified
+
+Closed the locally executable gaps left by the full state matrix. A real browser exercised the
+React application through Vite, `ProductGoalBrowserHttpApp`, and a fresh fully migrated PostgreSQL
+database. It logged in, opened Goal Focus, acknowledged a notification, received an external Goal
+through the current 15-second SSE reconnect, rendered both Goals after leaving Focus, and signed
+out. Console capture was clean. Focused regressions prove EventSource invalidation, concurrent
+session isolation, cross-session CSRF denial, independent logout, restart expiry and actual Uvicorn
+loopback HTTP. Ten product tests, 23 frontend tests, TypeScript, formatting, build, Ruff and diff
+checks pass.
+
+Corrected the Vite proxy to honor the already documented `FYRALIS_API_ORIGIN` and aligned its stated
+default with port 8765. No core runtime, schema, migration, authority contract, provider path or
+production deployment machinery changed. The existing full-suite result at `56903ce3` remains the
+aggregate proof; this continuation is the narrower network/browser proof. Shared multi-process
+sessions, live-model quality, external TLS/load and deployed operation remain separate deployment
+qualifications, not hidden local claims. See the
+[continuation report](../reports/full-product-remaining-qualification-20260918.md). No decision,
+TODO or reusable semantic lesson record changed because this work resolved a concrete dev-proxy
+defect and added proof without changing architecture or agreeing to defer product behavior.

@@ -65,3 +65,8 @@ session logout CSRF, frozen cursor replay, cross-page loading and notification a
 missing responsive Waiting access, narrow-screen overlap, inert Waiting collapse, and misleading
 partial-failure states. No core authority moved into React and the established page size remains 20.
 See [the qualification report](../reports/full-product-state-qualification-20260918.md).
+
+The remaining local boundary checks also pass: actual loopback HTTP through Uvicorn, isolated
+concurrent sessions, clean restart expiry, EventSource-driven client invalidation, configurable
+Vite proxying, and a real browser/Vite/product-host/fresh-PostgreSQL flow. See the
+[continuation report](../reports/full-product-remaining-qualification-20260918.md).

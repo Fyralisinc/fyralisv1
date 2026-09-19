@@ -1,6 +1,11 @@
 import asyncio
+import http.client
 import json
+import socket
+import threading
+import time
 
+import uvicorn
 from pydantic import SecretStr
 
 from fyralis.product import ProductBrowserSessionApp
@@ -154,3 +159,123 @@ def test_browser_session_rejects_bad_bootstrap_and_ignores_malformed_cookies():
     )
     assert invoke(app, "GET", "/session", ((b"cookie", b"broken; a=b"),))[0] == 401
     assert invoke(app, "PUT", "/session")[0] == 405
+
+
+def test_browser_sessions_are_isolated_and_do_not_survive_process_restart():
+    downstream = Downstream()
+    tokens = iter(("session-a", "csrf-a", "session-b", "csrf-b"))
+    app = ProductBrowserSessionApp(
+        downstream,
+        bearer_secret=SecretStr(SECRET),
+        origin=ORIGIN,
+        secure_cookie=False,
+        token_factory=lambda: next(tokens),
+    )
+    login_headers = (
+        (b"origin", ORIGIN.encode()),
+        (b"authorization", f"Bearer {SECRET}".encode()),
+    )
+    first = invoke(app, "POST", "/session", login_headers)
+    second = invoke(app, "POST", "/session", login_headers)
+    first_cookie = first[1]["set-cookie"].split(";", 1)[0]
+    second_cookie = second[1]["set-cookie"].split(";", 1)[0]
+
+    assert invoke(app, "GET", "/session", ((b"cookie", first_cookie.encode()),))[0] == 200
+    assert invoke(app, "GET", "/session", ((b"cookie", second_cookie.encode()),))[0] == 200
+    assert (
+        invoke(
+            app,
+            "POST",
+            "/scenarios",
+            (
+                (b"cookie", second_cookie.encode()),
+                (b"origin", ORIGIN.encode()),
+                (b"x-fyralis-csrf", b"csrf-a"),
+            ),
+        )[0]
+        == 403
+    )
+    assert (
+        invoke(
+            app,
+            "DELETE",
+            "/session",
+            (
+                (b"cookie", first_cookie.encode()),
+                (b"origin", ORIGIN.encode()),
+                (b"x-fyralis-csrf", b"csrf-a"),
+            ),
+        )[0]
+        == 200
+    )
+    assert invoke(app, "GET", "/session", ((b"cookie", second_cookie.encode()),))[0] == 200
+
+    restarted = ProductBrowserSessionApp(
+        downstream,
+        bearer_secret=SecretStr(SECRET),
+        origin=ORIGIN,
+        secure_cookie=False,
+    )
+    assert (
+        invoke(restarted, "GET", "/session", ((b"cookie", second_cookie.encode()),))[0]
+        == 401
+    )
+
+
+def test_browser_session_boundary_serves_real_http_over_loopback():
+    downstream = Downstream()
+    tokens = iter(("network-session", "network-csrf"))
+    app = ProductBrowserSessionApp(
+        downstream,
+        bearer_secret=SecretStr(SECRET),
+        origin="http://127.0.0.1:5173",
+        secure_cookie=False,
+        token_factory=lambda: next(tokens),
+    )
+    with socket.socket() as reservation:
+        reservation.bind(("127.0.0.1", 0))
+        port = reservation.getsockname()[1]
+    server = uvicorn.Server(
+        uvicorn.Config(
+            app,
+            host="127.0.0.1",
+            port=port,
+            access_log=False,
+            log_level="error",
+        )
+    )
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    deadline = time.monotonic() + 5
+    while not server.started and thread.is_alive() and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert server.started
+
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+    try:
+        connection.request(
+            "POST",
+            "/session",
+            headers={
+                "Origin": "http://127.0.0.1:5173",
+                "Authorization": f"Bearer {SECRET}",
+            },
+        )
+        login = connection.getresponse()
+        login_payload = json.loads(login.read())
+        assert login.status == 201
+        cookie = login.getheader("Set-Cookie").split(";", 1)[0]
+        assert login_payload["csrf_token"] == "network-csrf"
+
+        connection.request("GET", "/company/home", headers={"Cookie": cookie})
+        home = connection.getresponse()
+        assert home.status == 200
+        assert json.loads(home.read()) == {"ok": True}
+        assert dict(downstream.calls[-1]["headers"])[b"authorization"] == (
+            f"Bearer {SECRET}".encode()
+        )
+    finally:
+        connection.close()
+        server.should_exit = True
+        thread.join(timeout=5)
+    assert not thread.is_alive()

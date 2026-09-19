@@ -21,8 +21,29 @@ type Route = (
 ) => Promise<Response> | Response;
 
 class EventSourceStub {
-  addEventListener() {}
-  close() {}
+  static instances: EventSourceStub[] = [];
+  readonly listeners = new Map<string, EventListener[]>();
+  closed = false;
+
+  constructor(
+    readonly url: string,
+    readonly options?: EventSourceInit,
+  ) {
+    EventSourceStub.instances.push(this);
+  }
+
+  addEventListener(type: string, listener: EventListener) {
+    this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
+  }
+
+  emit(type: string) {
+    for (const listener of this.listeners.get(type) ?? [])
+      listener(new Event(type));
+  }
+
+  close() {
+    this.closed = true;
+  }
 }
 
 const json = (status: number, body: unknown) =>
@@ -80,6 +101,7 @@ function renderApp() {
 
 describe("Fyralis product state handling", () => {
   beforeEach(() => {
+    EventSourceStub.instances = [];
     window.history.replaceState({}, "", "/");
     useUI.setState({
       selectedGoalId: undefined,
@@ -198,6 +220,30 @@ describe("Fyralis product state handling", () => {
     expect(
       rendered.container.querySelector(".waiting-rail.collapsed"),
     ).not.toBeNull();
+  });
+
+  it("refreshes server projections when the authenticated event stream invalidates them", async () => {
+    let companyCalls = 0;
+    let waitingCalls = 0;
+    installApi((path, method, init) => {
+      if (path === "/api/company/home") companyCalls += 1;
+      if (path === "/api/waiting-on-you") waitingCalls += 1;
+      return defaultRoute(path, method, init);
+    });
+    renderApp();
+
+    await screen.findByText("Structured Goal Map");
+    await waitFor(() => expect(EventSourceStub.instances).toHaveLength(1));
+    expect(EventSourceStub.instances[0].url).toBe("/api/events");
+    expect(EventSourceStub.instances[0].options).toEqual({
+      withCredentials: true,
+    });
+    EventSourceStub.instances[0].emit("invalidate");
+
+    await waitFor(() => {
+      expect(companyCalls).toBeGreaterThanOrEqual(2);
+      expect(waitingCalls).toBeGreaterThanOrEqual(2);
+    });
   });
 
   it("labels focus and outcome failures instead of claiming there is no Gap", async () => {

@@ -1,5 +1,12 @@
 # Current implementation context
 
+Updated 2026-09-18 (remaining browser boundaries): the real browser now passes through Vite's proxy,
+the cookie/CSRF product host and a freshly migrated PostgreSQL database. Live interaction proved
+login, Goal Focus, notification acknowledgement, SSE-driven external Goal refresh and sign-out with
+no browser warnings or errors. Session isolation, process-restart expiry and actual loopback HTTP
+also have focused regressions. The Vite proxy now honors `FYRALIS_API_ORIGIN`. See the
+[continuation report](../reports/full-product-remaining-qualification-20260918.md).
+
 Updated 2026-09-18 (full browser-product state qualification): the current React/product boundary
 has provider-free coverage for every represented UI state, real PostgreSQL-backed browser-host
 integration, and desktop/tablet/mobile browser journeys. Repairs protect logout with Origin/CSRF,
