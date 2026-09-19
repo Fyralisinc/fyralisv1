@@ -13,6 +13,7 @@ const goal = (
   desired: string,
   standing = "declared",
   presentation_condition: GoalSummary["presentation_condition"] = "moving",
+  grounded_object_ids: string[] = [],
 ): GoalSummary => ({
   goal_id: id,
   version_id: `${id}-v1`,
@@ -21,7 +22,7 @@ const goal = (
   standing,
   status: "active",
   close_reason: null,
-  grounded_object_ids: [],
+  grounded_object_ids,
   updated_at: "2026-09-18T08:00:00Z",
   presentation_condition,
 });
@@ -34,6 +35,7 @@ export const fixtureGoals = [
     "Atlas is live for enterprise customers",
     "declared",
     "blocked",
+    ["rook"],
   ),
   goal("pipeline", "Enterprise pipeline reaches 3.1× coverage"),
   goal("soc2", "SOC2 readiness is established", "inferred", "inferred"),

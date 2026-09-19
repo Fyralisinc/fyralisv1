@@ -302,8 +302,29 @@ class ProductGoalService:
             capabilities=capabilities,
         )
 
-    def mark_notification_read(self, principal: PrincipalContext, notification_id: str) -> None:
-        if not notification_id.startswith("goal:"):
+    def mark_notification_read(
+        self,
+        principal: PrincipalContext,
+        notification_id: str,
+        *,
+        owner_object_ids: frozenset[ObjectId],
+    ) -> None:
+        cursor: str | None = None
+        visible = False
+        while True:
+            page = self.index(
+                principal,
+                owner_object_ids=owner_object_ids,
+                cursor=cursor,
+                limit=20,
+            )
+            if notification_id in {"goal:" + goal.version_id for goal in page.goals}:
+                visible = True
+                break
+            cursor = page.next_cursor
+            if cursor is None:
+                break
+        if not visible:
             raise ValueError("Unknown notification")
         with self._connect() as connection:
             connection.execute(
@@ -353,7 +374,7 @@ class ProductGoalService:
         try:
             padded = cursor + "=" * (-len(cursor) % 4)
             payload = json.loads(base64.urlsafe_b64decode(padded).decode("utf-8"))
-            snapshot = RetrievalSnapshot.model_validate(payload["snapshot"])
+            snapshot = RetrievalSnapshot.model_validate_json(json.dumps(payload["snapshot"]))
             publication = int(payload["publication_sequence"])
             after = str(payload["after_goal_id"])
         except (KeyError, TypeError, ValueError, UnicodeError, json.JSONDecodeError) as error:
@@ -364,12 +385,15 @@ class ProductGoalService:
     def _bootstrap(
         self, principal: PrincipalContext, snapshot: RetrievalSnapshot | None = None
     ) -> RetrievalSnapshot:
+        scope_id = (
+            snapshot.scope_id if snapshot is not None else RunId("product-goals:" + uuid4().hex)
+        )
         return self._retrieval.bootstrap(
             principal.tenant_id,
             principal,
             BootstrapRequest(
                 mode=BootstrapMode.ANSWER,
-                scope_id=RunId("product-goals:" + uuid4().hex),
+                scope_id=scope_id,
                 question="Read authorized product Goal projections.",
                 snapshot=snapshot,
             ),
@@ -490,7 +514,10 @@ class ProductGoalHttpApp:
             if route == "notification_read":
                 assert notification_id is not None
                 await asyncio.to_thread(
-                    self._service.mark_notification_read, principal, notification_id
+                    self._service.mark_notification_read,
+                    principal,
+                    notification_id,
+                    owner_object_ids=self._owners,
                 )
                 await self._send(send, 200, {"notification_id": notification_id, "unread": False})
                 return

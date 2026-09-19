@@ -277,9 +277,11 @@ def test_unchanged_text_new_provenance_and_paginated_history(gap):
 
 
 def test_current_migrations_are_idempotent_without_changing_goal(gap, connection_factory):
-    from scripts.migrate import apply_migrations
+    from fyralis.app.migrations import load_migration_bundle
+    from scripts.migrate import MIGRATIONS, apply_migrations
 
     _, goal, _, _, _ = gap
+    expected_migration_count = load_migration_bundle(MIGRATIONS).migration_count
     with connection_factory() as conn:
         assert conn.info.dbname.startswith("fyralis_test_")
         original = conn.execute(
@@ -287,12 +289,12 @@ def test_current_migrations_are_idempotent_without_changing_goal(gap, connection
         ).fetchone()[0]
         assert conn.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
-        ).fetchone() == (98,)
+        ).fetchone() == (expected_migration_count,)
         apply_migrations(conn)
         apply_migrations(conn)
         assert conn.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
-        ).fetchone() == (98,)
+        ).fetchone() == (expected_migration_count,)
         assert (
             conn.execute(
                 "SELECT record FROM semantic_runs.goal_versions WHERE version_id=%s",

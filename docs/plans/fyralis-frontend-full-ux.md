@@ -54,3 +54,14 @@ per-principal notification acknowledgements, an authenticated SSE invalidation s
 authorized localized capability projections. Notifications are derived views over authoritative
 Goal versions; acknowledgement never mutates Goal history. Capability cards are emitted only from
 visible active State entries with admitted capability assessments.
+
+## Full state qualification — 2026-09-18
+
+The browser product has now been exercised across every state represented by its current contracts:
+session and recovery, populated/empty/error/paginated company projections, Goal conditions and
+Focus, Waiting and Decisions, Scenarios, Delegations, Ask, notifications, capabilities, outcomes,
+SSE invalidation, mutation conflicts, and desktop/tablet/mobile layouts. The qualification repaired
+session logout CSRF, frozen cursor replay, cross-page loading and notification authorization,
+missing responsive Waiting access, narrow-screen overlap, inert Waiting collapse, and misleading
+partial-failure states. No core authority moved into React and the established page size remains 20.
+See [the qualification report](../reports/full-product-state-qualification-20260918.md).

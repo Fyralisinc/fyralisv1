@@ -101,5 +101,56 @@ def test_browser_session_requires_origin_and_csrf_for_mutation_and_logout_revoke
         ),
     )
     assert allowed[0] == 200
-    assert invoke(app, "DELETE", "/session", ((b"cookie", cookie.encode()),))[0] == 200
+    assert invoke(app, "DELETE", "/session", ((b"cookie", cookie.encode()),))[0] == 403
+    assert invoke(app, "GET", "/company/projection", ((b"cookie", cookie.encode()),))[0] == 200
+    assert (
+        invoke(
+            app,
+            "DELETE",
+            "/session",
+            (
+                (b"cookie", cookie.encode()),
+                (b"origin", b"https://attacker.example"),
+                (b"x-fyralis-csrf", b"csrf-token"),
+            ),
+        )[0]
+        == 403
+    )
+    assert (
+        invoke(
+            app,
+            "DELETE",
+            "/session",
+            (
+                (b"cookie", cookie.encode()),
+                (b"origin", ORIGIN.encode()),
+                (b"x-fyralis-csrf", b"csrf-token"),
+            ),
+        )[0]
+        == 200
+    )
     assert invoke(app, "GET", "/company/projection", ((b"cookie", cookie.encode()),))[0] == 401
+    assert invoke(app, "DELETE", "/session", ((b"cookie", cookie.encode()),))[0] == 401
+
+
+def test_browser_session_rejects_bad_bootstrap_and_ignores_malformed_cookies():
+    downstream = Downstream()
+    app = ProductBrowserSessionApp(
+        downstream,
+        bearer_secret=SecretStr(SECRET),
+        origin=ORIGIN,
+        token_factory=lambda: "token",
+    )
+
+    assert invoke(app, "POST", "/session")[0] == 403
+    assert (
+        invoke(
+            app,
+            "POST",
+            "/session",
+            ((b"origin", ORIGIN.encode()), (b"authorization", b"Bearer wrong")),
+        )[0]
+        == 401
+    )
+    assert invoke(app, "GET", "/session", ((b"cookie", b"broken; a=b"),))[0] == 401
+    assert invoke(app, "PUT", "/session")[0] == 405

@@ -6,12 +6,14 @@ interface UIState {
   waitingOpen: boolean;
   askOpen: boolean;
   selectedDecisionId?: string;
-  utility?: "scenarios" | "delegations" | "notifications";
+  utility?: "waiting" | "scenarios" | "delegations" | "notifications";
   selectGoal: (goalId?: string) => void;
   toggleWaiting: () => void;
   setAskOpen: (open: boolean) => void;
   openDecision: (decisionId?: string) => void;
-  setUtility: (utility?: "scenarios" | "delegations" | "notifications") => void;
+  setUtility: (
+    utility?: "waiting" | "scenarios" | "delegations" | "notifications",
+  ) => void;
 }
 
 export const useUI = create<UIState>((set) => ({

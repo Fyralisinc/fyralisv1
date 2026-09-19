@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type {
   GoalCondition,
   GoalNodeModel,
@@ -6,7 +7,7 @@ import type {
   GraphRelation,
 } from "../model";
 import { useUI } from "../state/ui";
-import { api } from "../api/client";
+import { ApiError } from "../api/client";
 import {
   useCommitDecision,
   useAsk,
@@ -15,6 +16,8 @@ import {
   useDelegations,
   useFocus,
   useLogin,
+  useLogout,
+  useMarkNotificationRead,
   useOutcomes,
   useProductEvents,
   useScenarios,
@@ -97,6 +100,22 @@ export function App() {
         <p>Opening Fyralis…</p>
       </div>
     );
+  if (
+    session.isError &&
+    (!(session.error instanceof ApiError) || session.error.status !== 401)
+  )
+    return (
+      <main className="session-screen">
+        <div className="session-unavailable">
+          <span className="brand-mark">F</span>
+          <h1>Fyralis is temporarily unavailable</h1>
+          <p>The protected browser session could not be reached.</p>
+          <button className="primary" onClick={() => session.refetch()}>
+            Retry
+          </button>
+        </div>
+      </main>
+    );
   if (session.isError)
     return (
       <main className="session-screen">
@@ -138,6 +157,7 @@ export function App() {
 }
 
 function ProductApp() {
+  const queryClient = useQueryClient();
   useProductEvents();
   const company = useCompany();
   const waiting = useWaiting();
@@ -151,7 +171,43 @@ function ProductApp() {
   const delegations = useDelegations();
   const transitionDelegation = useTransitionDelegation();
   const ask = useAsk();
+  const markNotificationRead = useMarkNotificationRead();
+  const logout = useLogout();
   const [question, setQuestion] = useState("");
+  const sessionExpired = [
+    company.error,
+    waiting.error,
+    focus.error,
+    outcomes.error,
+    decision.error,
+    scenarios.error,
+    delegations.error,
+    ask.error,
+    commitDecision.error,
+    transitionScenario.error,
+    transitionDelegation.error,
+    markNotificationRead.error,
+    logout.error,
+  ].some((error) => error instanceof ApiError && error.status === 401);
+  useEffect(() => {
+    if (sessionExpired)
+      void queryClient.resetQueries({ queryKey: ["session"], exact: true });
+  }, [queryClient, sessionExpired]);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        ui.setAskOpen(true);
+      } else if (event.key === "Escape") {
+        if (ui.askOpen) ui.setAskOpen(false);
+        else if (ui.selectedDecisionId) ui.openDecision(undefined);
+        else if (ui.utility) ui.setUtility(undefined);
+        else if (ui.inspectorOpen) ui.selectGoal(undefined);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [ui]);
   const goals = company.data?.goal_index.goals ?? [];
   const reviewIds = useMemo(
     () =>
@@ -199,6 +255,13 @@ function ProductApp() {
           <kbd>⌘ K</kbd>
         </button>
         <div className="top-actions">
+          <button
+            className="waiting-mobile"
+            aria-label={`Open Waiting on You, ${waiting.data?.length ?? 0} items`}
+            onClick={() => ui.setUtility("waiting")}
+          >
+            Waiting <span className="count">{waiting.data?.length ?? 0}</span>
+          </button>
           <button onClick={() => ui.setUtility("scenarios")}>Scenarios</button>
           <button onClick={() => ui.setUtility("delegations")}>
             Delegations
@@ -206,10 +269,20 @@ function ProductApp() {
           <button onClick={() => ui.setUtility("notifications")}>
             Notifications <span className="count">{unread}</span>
           </button>
+          <button onClick={() => logout.mutate()} disabled={logout.isPending}>
+            {logout.isPending ? "Signing out…" : "Sign out"}
+          </button>
+          {logout.isError && (
+            <span className="top-error" role="status">
+              Sign out failed. Try again.
+            </span>
+          )}
           <span className="avatar">{initials}</span>
         </div>
       </header>
-      <div className={`workspace ${ui.inspectorOpen ? "has-inspector" : ""}`}>
+      <div
+        className={`workspace ${ui.inspectorOpen ? "has-inspector" : ""} ${ui.waitingOpen ? "" : "waiting-collapsed"}`}
+      >
         <aside className={`waiting-rail ${ui.waitingOpen ? "" : "collapsed"}`}>
           <button className="rail-heading" onClick={ui.toggleWaiting}>
             <strong>Waiting on You</strong>
@@ -218,6 +291,7 @@ function ProductApp() {
           {waiting.isError && (
             <p className="local-error">Waiting items unavailable.</p>
           )}
+          {waiting.isLoading && <p className="rail-state">Loading…</p>}
           {waiting.data?.map((item) => (
             <button
               className="wait-card"
@@ -229,6 +303,9 @@ function ProductApp() {
               <span>{item.why}</span>
             </button>
           ))}
+          {!waiting.isLoading && !waiting.isError && !waiting.data?.length && (
+            <p className="rail-state">Nothing needs your input right now.</p>
+          )}
           <p className="rail-note">
             Only work that cannot proceed without your input appears here.
           </p>
@@ -248,6 +325,11 @@ function ProductApp() {
             <div className="map-message error">
               The company projection could not be loaded.{" "}
               <button onClick={() => company.refetch()}>Retry</button>
+            </div>
+          )}
+          {!company.isLoading && !company.isError && nodes.length === 0 && (
+            <div className="map-message">
+              No Goals are visible yet. Add or authorize a Goal to begin.
             </div>
           )}
           <svg
@@ -327,7 +409,9 @@ function ProductApp() {
                 <p>
                   {focus.isLoading
                     ? "Loading current Gap…"
-                    : (focus.data?.gap.text ?? "No current assessed Gap.")}
+                    : focus.isError
+                      ? "Current Goal details are temporarily unavailable."
+                      : (focus.data?.gap.text ?? "No current assessed Gap.")}
                 </p>
               </section>
               <section>
@@ -388,6 +472,11 @@ function ProductApp() {
                   </div>
                 </section>
               )}
+              {outcomes.isError && (
+                <p className="local-error">
+                  Outcome contracts are temporarily unavailable.
+                </p>
+              )}
               {company.data?.capabilities.some((item) =>
                 selected.grounded_object_ids.includes(item.object_id),
               ) && (
@@ -432,17 +521,20 @@ function ProductApp() {
             className="ask-panel"
             onSubmit={(event) => {
               event.preventDefault();
-              if (question.trim())
+              if (question.trim()) {
+                ask.reset();
                 ask.mutate({
                   question: question.trim(),
                   goalId: selected?.goal_id,
                 });
+              }
             }}
           >
             <button
               type="button"
               className="close"
               onClick={() => ui.setAskOpen(false)}
+              aria-label="Close Ask Fyralis"
             >
               ×
             </button>
@@ -481,6 +573,7 @@ function ProductApp() {
             <button
               className="close"
               onClick={() => ui.openDecision(undefined)}
+              aria-label="Close decision workspace"
             >
               ×
             </button>
@@ -545,18 +638,58 @@ function ProductApp() {
           aria-label={`${ui.utility} workspace`}
         >
           <div className="work-panel utility-panel">
-            <button className="close" onClick={() => ui.setUtility(undefined)}>
+            <button
+              className="close"
+              onClick={() => ui.setUtility(undefined)}
+              aria-label={`Close ${ui.utility} workspace`}
+            >
               ×
             </button>
             <small className="eyebrow">Company workspace</small>
             <h2>
-              {ui.utility === "scenarios"
-                ? "Route scenarios"
-                : ui.utility === "delegations"
-                  ? "Delegated authority"
-                  : "Notifications"}
+              {ui.utility === "waiting"
+                ? "Waiting on You"
+                : ui.utility === "scenarios"
+                  ? "Route scenarios"
+                  : ui.utility === "delegations"
+                    ? "Delegated authority"
+                    : "Notifications"}
             </h2>
-            {ui.utility === "notifications" ? (
+            {ui.utility === "waiting" ? (
+              <div className="record-list">
+                {waiting.isLoading && <p>Loading work that needs you…</p>}
+                {waiting.isError && (
+                  <p className="local-error">
+                    Waiting items are temporarily unavailable.
+                  </p>
+                )}
+                {waiting.data?.map((item) => (
+                  <article key={item.item_id}>
+                    <div>
+                      <strong>{item.title}</strong>
+                      <p>{item.why}</p>
+                      <span className="record-status">{item.type}</span>
+                    </div>
+                    <div className="row-actions">
+                      <button
+                        className="primary"
+                        onClick={() => {
+                          ui.setUtility(undefined);
+                          ui.openDecision(item.item_id);
+                        }}
+                      >
+                        Open
+                      </button>
+                    </div>
+                  </article>
+                ))}
+                {!waiting.isLoading &&
+                  !waiting.isError &&
+                  !waiting.data?.length && (
+                    <p>Nothing needs your input right now.</p>
+                  )}
+              </div>
+            ) : ui.utility === "notifications" ? (
               <div className="record-list">
                 {company.data?.material_changes.map((change) => (
                   <article key={change.change_id}>
@@ -570,20 +703,41 @@ function ProductApp() {
                     {change.unread && (
                       <div className="row-actions">
                         <button
-                          onClick={async () => {
-                            await api.markNotificationRead(change.change_id);
-                            await company.refetch();
-                          }}
+                          disabled={
+                            markNotificationRead.isPending &&
+                            markNotificationRead.variables === change.change_id
+                          }
+                          onClick={() =>
+                            markNotificationRead.mutate(change.change_id)
+                          }
                         >
-                          Mark read
+                          {markNotificationRead.isPending &&
+                          markNotificationRead.variables === change.change_id
+                            ? "Saving…"
+                            : "Mark read"}
                         </button>
                       </div>
                     )}
                   </article>
                 ))}
+                {!company.isLoading &&
+                  !company.data?.material_changes.length && (
+                    <p>No material changes are currently visible.</p>
+                  )}
+                {markNotificationRead.isError && (
+                  <p className="local-error">
+                    The notification could not be updated. Try again.
+                  </p>
+                )}
               </div>
             ) : ui.utility === "scenarios" ? (
               <div className="record-list">
+                {scenarios.isLoading && <p>Loading route scenarios…</p>}
+                {scenarios.isError && (
+                  <p className="local-error">
+                    Route scenarios are temporarily unavailable.
+                  </p>
+                )}
                 {scenarios.data?.map((scenario) => (
                   <article key={scenario.scenario_id}>
                     <div>
@@ -594,6 +748,7 @@ function ProductApp() {
                     {scenario.status === "draft" && (
                       <div className="row-actions">
                         <button
+                          disabled={transitionScenario.isPending}
                           onClick={() =>
                             transitionScenario.mutate({
                               scenario,
@@ -605,6 +760,7 @@ function ProductApp() {
                         </button>
                         <button
                           className="primary"
+                          disabled={transitionScenario.isPending}
                           onClick={() =>
                             transitionScenario.mutate({
                               scenario,
@@ -621,9 +777,21 @@ function ProductApp() {
                 {!scenarios.isLoading && !scenarios.data?.length && (
                   <p>No route scenarios are currently open.</p>
                 )}
+                {transitionScenario.isError && (
+                  <p className="local-error">
+                    The route changed or could not be updated. Refresh and try
+                    again.
+                  </p>
+                )}
               </div>
             ) : (
               <div className="record-list">
+                {delegations.isLoading && <p>Loading delegated authority…</p>}
+                {delegations.isError && (
+                  <p className="local-error">
+                    Delegated authority is temporarily unavailable.
+                  </p>
+                )}
                 {delegations.data?.map((delegation) => (
                   <article key={delegation.delegation_id}>
                     <div>
@@ -635,6 +803,7 @@ function ProductApp() {
                       {delegation.status === "proposed" && (
                         <button
                           className="primary"
+                          disabled={transitionDelegation.isPending}
                           onClick={() =>
                             transitionDelegation.mutate({
                               delegation,
@@ -647,6 +816,7 @@ function ProductApp() {
                       )}
                       {delegation.status === "accepted" && (
                         <button
+                          disabled={transitionDelegation.isPending}
                           onClick={() =>
                             transitionDelegation.mutate({
                               delegation,
@@ -662,6 +832,12 @@ function ProductApp() {
                 ))}
                 {!delegations.isLoading && !delegations.data?.length && (
                   <p>No delegations are currently visible.</p>
+                )}
+                {transitionDelegation.isError && (
+                  <p className="local-error">
+                    The delegation changed or could not be updated. Refresh and
+                    try again.
+                  </p>
                 )}
               </div>
             )}

@@ -109,8 +109,15 @@ class ProductBrowserSessionApp:
         self, headers: Mapping[str, str], send: Callable[[dict[str, Any]], Awaitable[None]]
     ) -> None:
         session = self._session(headers)
-        if session is not None:
-            self._sessions.pop(session[0], None)
+        if session is None:
+            await self._json(send, 401, {"error": "authentication_required"})
+            return
+        if headers.get("origin") != self._origin or not secrets.compare_digest(
+            headers.get("x-fyralis-csrf", ""), session[1]
+        ):
+            await self._json(send, 403, {"error": "csrf_required"})
+            return
+        self._sessions.pop(session[0], None)
         flags = "; Path=/; HttpOnly; SameSite=Strict; Max-Age=0"
         if self._secure_cookie:
             flags += "; Secure"

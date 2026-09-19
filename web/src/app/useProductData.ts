@@ -44,11 +44,45 @@ export function useProductEvents() {
   }, [client]);
 }
 
+export function useMarkNotificationRead() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (notificationId: string) =>
+      fixture()
+        ? resolved({ notification_id: notificationId, unread: false })
+        : api.markNotificationRead(notificationId),
+    onSuccess: (_result, notificationId) => {
+      if (fixture())
+        client.setQueryData(["company"], {
+          ...fixtureCompany,
+          material_changes: fixtureCompany.material_changes.map((item) =>
+            item.change_id === notificationId
+              ? { ...item, unread: false }
+              : item,
+          ),
+        });
+      else void client.invalidateQueries({ queryKey: ["company"] });
+    },
+  });
+}
+
 export function useLogin() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (secret: string) => api.login(secret),
     onSuccess: (session) => client.setQueryData(["session"], session),
+  });
+}
+
+export function useLogout() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: api.logout,
+    onSuccess: () => {
+      client.removeQueries({ queryKey: ["company"] });
+      client.removeQueries({ queryKey: ["waiting"] });
+      void client.resetQueries({ queryKey: ["session"], exact: true });
+    },
   });
 }
 

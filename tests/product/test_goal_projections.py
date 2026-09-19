@@ -43,6 +43,32 @@ def invoke(app, *, path, method="GET", body=None, query=b""):
     return sent[0]["status"], json.loads(sent[1]["body"])
 
 
+def invoke_raw(app, *, path, method="GET"):
+    sent = []
+
+    async def receive():
+        return {"type": "http.request", "body": b""}
+
+    async def send(message):
+        sent.append(message)
+
+    asyncio.run(
+        app(
+            {
+                "type": "http",
+                "path": path,
+                "method": method,
+                "query_string": b"",
+                "headers": [(b"authorization", ("Bearer " + TOKEN).encode())],
+            },
+            receive,
+            send,
+        )
+    )
+    headers = {key.decode(): value.decode() for key, value in sent[0]["headers"]}
+    return sent[0]["status"], headers, sent[1]["body"].decode()
+
+
 def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_factory):
     tenant = TenantId("product-goal-projection")
     viewer = principal(tenant)
@@ -277,6 +303,10 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     assert len(company["material_changes"]) == 2
     assert all(item["unread"] for item in company["material_changes"])
     notification_id = company["material_changes"][0]["change_id"]
+    assert invoke(app, path="/notifications/goal:forged-version/read", method="POST") == (
+        400,
+        {"error": "invalid_goal_read"},
+    )
     assert invoke(app, path=f"/notifications/{notification_id}/read", method="POST") == (
         200,
         {"notification_id": notification_id, "unread": False},
@@ -293,6 +323,11 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     assert home["company_name"] == company["company_name"]
     assert home["attention"] == company["attention"]
     assert home["graph"] == company["graph"]
+    event_status, event_headers, event_body = invoke_raw(app, path="/events")
+    assert event_status == 200
+    assert event_headers["content-type"] == "text/event-stream"
+    assert "event: invalidate" in event_body
+    assert "publication_sequence" in event_body
 
     status, focus = invoke(app, path=f"/goals/{goal_id}/focus")
     assert status == 200
@@ -304,6 +339,41 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     child_focus_status, child_focus = invoke(app, path=f"/goals/{child['goal']['goal_id']}/focus")
     assert child_focus_status == 200
     assert [item["route_id"] for item in child_focus["graph"]["routes"]] == ["atlas-security-route"]
+
+    for ordinal in range(19):
+        assert (
+            invoke(
+                app,
+                path="/goals",
+                method="POST",
+                body={
+                    "command_id": f"declare-pagination-{ordinal}",
+                    "owner_object_id": str(owner.object_id),
+                    "desired_state": f"Pagination Goal {ordinal} is complete.",
+                    "grounded_object_ids": [str(project.object_id)],
+                },
+            )[0]
+            == 201
+        )
+    first_page = invoke(app, path="/company/home", query=b"limit=20")[1]
+    assert len(first_page["goal_index"]["goals"]) == 20
+    assert first_page["goal_index"]["next_cursor"] is not None
+    second_status, second_page = invoke(
+        app,
+        path="/company/home",
+        query=("limit=20&cursor=" + first_page["goal_index"]["next_cursor"]).encode(),
+    )
+    assert second_status == 200, (first_page["goal_index"]["next_cursor"], second_page)
+    assert len(second_page["goal_index"]["goals"]) == 1
+    second_page_notification = second_page["material_changes"][0]["change_id"]
+    assert (
+        invoke(
+            app,
+            path=f"/notifications/{second_page_notification}/read",
+            method="POST",
+        )[0]
+        == 200
+    )
     assert not provider.requests
 
 

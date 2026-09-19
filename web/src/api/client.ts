@@ -40,6 +40,64 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+async function company(): Promise<CompanyProjection> {
+  const pages: CompanyProjection[] = [];
+  const seen = new Set<string>();
+  let cursor: string | null = null;
+  do {
+    const suffix: string = cursor
+      ? `?limit=20&cursor=${encodeURIComponent(cursor)}`
+      : "?limit=20";
+    const page: CompanyProjection = await request<CompanyProjection>(
+      `/company/home${suffix}`,
+    );
+    pages.push(page);
+    cursor = page.goal_index.next_cursor;
+    if (cursor && seen.has(cursor))
+      throw new ApiError(502, "invalid_pagination");
+    if (cursor) seen.add(cursor);
+  } while (cursor);
+  const first = pages[0];
+  const unique = <T>(items: T[], key: (item: T) => string) => [
+    ...new Map(items.map((item) => [key(item), item])).values(),
+  ];
+  return {
+    ...first,
+    goal_index: {
+      ...first.goal_index,
+      goals: pages.flatMap((page) => page.goal_index.goals),
+      next_cursor: null,
+    },
+    review_queue: {
+      ...first.review_queue,
+      items: pages.flatMap((page) => page.review_queue.items),
+      next_cursor: null,
+    },
+    graph: {
+      relations: unique(
+        pages.flatMap((page) => page.graph.relations),
+        (item) => item.relation_id,
+      ),
+      routes: unique(
+        pages.flatMap((page) => page.graph.routes),
+        (item) => item.route_id,
+      ),
+    },
+    attention: unique(
+      pages.flatMap((page) => page.attention),
+      (item) => `${item.goal_id}:${item.reason}`,
+    ),
+    material_changes: unique(
+      pages.flatMap((page) => page.material_changes),
+      (item) => item.change_id,
+    ),
+    capabilities: unique(
+      pages.flatMap((page) => page.capabilities),
+      (item) => `${item.object_id}:${item.statement}`,
+    ),
+  };
+}
+
 export const api = {
   session: async () => {
     const session = await request<{ authenticated: true; csrf_token: string }>(
@@ -72,7 +130,7 @@ export const api = {
         body: JSON.stringify({ question, goal_id: goalId }),
       },
     ),
-  company: () => request<CompanyProjection>("/company/home"),
+  company,
   markNotificationRead: (id: string) =>
     request(`/notifications/${encodeURIComponent(id)}/read`, {
       method: "POST",

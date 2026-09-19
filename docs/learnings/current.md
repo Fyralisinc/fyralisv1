@@ -1,5 +1,14 @@
 # Current implementation context
 
+Updated 2026-09-18 (full browser-product state qualification): the current React/product boundary
+has provider-free coverage for every represented UI state, real PostgreSQL-backed browser-host
+integration, and desktop/tablet/mobile browser journeys. Repairs protect logout with Origin/CSRF,
+authorize notification receipts, load every frozen 20-item page, replay strict Retrieval cursors,
+surface empty/error/conflict/session-expiry states, and make Waiting and Goal navigation usable on
+narrow screens. The final frontend gate passed 22 tests and a production build; the clean aggregate
+Python/demo rerun passed 2,323 tests. No live-model, deployment, or production-operation claim is
+made. See the [qualification report](../reports/full-product-state-qualification-20260918.md).
+
 Updated 2026-09-17 (Route Scenarios and bounded Delegation): product API now supports isolated,
 versioned Route alternatives with deterministic comparison and atomic acceptance, plus explicit
 authority delegation with delegate acceptance, revocation, dynamic Waiting-on-You and attributed

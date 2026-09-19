@@ -55,6 +55,9 @@ describe("Fyralis product shell", () => {
         "Legal approval and rollback verification remain.",
       ),
     ).toBeVisible();
+    expect(
+      screen.getByText("The team can execute enterprise launches."),
+    ).toBeVisible();
     expect(screen.getByText("Structured Goal Map")).toBeVisible();
   });
 
@@ -80,6 +83,23 @@ describe("Fyralis product shell", () => {
     ).toBeVisible();
   });
 
+  it("opens Waiting-on-You from the responsive entry point", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Open Waiting on You, 1 items",
+      }),
+    );
+    expect(
+      screen.getByRole("dialog", { name: "waiting workspace" }),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    expect(
+      await screen.findByRole("dialog", { name: "Decision workspace" }),
+    ).toBeVisible();
+  });
+
   it("accepts a route scenario from its contextual workspace", async () => {
     const user = userEvent.setup();
     renderApp();
@@ -91,6 +111,31 @@ describe("Fyralis product shell", () => {
     expect(
       screen.queryByRole("button", { name: "Accept route" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("accepts and then revokes delegated authority", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(
+      await screen.findByRole("button", { name: "Delegations" }),
+    );
+    await user.click(await screen.findByRole("button", { name: "Accept" }));
+    expect(await screen.findByText("accepted")).toBeVisible();
+    await user.click(await screen.findByRole("button", { name: "Revoke" }));
+    expect(await screen.findByText("revoked")).toBeVisible();
+  });
+
+  it("acknowledges a material change and updates its unread count", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(
+      await screen.findByRole("button", { name: /Notifications\s*1/i }),
+    );
+    await user.click(await screen.findByRole("button", { name: "Mark read" }));
+    expect(await screen.findByText("read")).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: /Notifications\s*0/i }),
+    ).toBeVisible();
   });
 
   it("asks a grounded company question in context", async () => {

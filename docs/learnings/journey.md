@@ -16833,3 +16833,21 @@ receipts and unrelated working-tree artifacts remain preserved. Material semanti
 DEC-20260917-002 and DEC-20260917-003. The complete repository gate passed 2,318 tests in
 1,331.50 seconds after focused product proof. A final audit then made multi-child Delegation
 selection Goal-aware; strict typing and ten focused product/authority tests passed.
+
+## 2026-09-18 — Full frontend/backend product-state qualification
+
+Exercised every state represented by the current browser product contracts across component/API
+tests, a PostgreSQL-backed browser-host flow, and real desktop/tablet/mobile browser journeys. The
+work found and repaired unprotected logout, arbitrary notification acknowledgements, first-page-only
+company loading, two frozen-cursor replay defects, inert Waiting collapse, misleading partial-error
+copy, missing sign-out, clipped/overlapping mobile layout, and unreachable mobile Waiting work.
+
+The existing product/core boundary remains unchanged: React renders and coordinates server
+projections, while core contracts retain Goal, Gap, graph, authority, Decision, Scenario,
+Delegation, Evidence, capability and outcome truth. The page size remains 20; the client now follows
+all frozen pages. No provider call, compatibility path, feature flag, replacement migration, or
+independent event system was introduced. The first full run passed 2,322 tests and exposed one stale
+hardcoded migration-count assertion. After deriving the count from the authoritative manifest, the
+clean aggregate rerun passed 2,323 tests. Frontend formatting, strict typing, 22 state tests,
+production build, Ruff, mypy, architecture, contracts and package installation also pass. See the
+[qualification report](../reports/full-product-state-qualification-20260918.md).
