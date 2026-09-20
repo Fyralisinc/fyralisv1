@@ -8,6 +8,7 @@ from psycopg import Connection
 from fyralis.answering import QuestionAnsweringService
 from fyralis.connectors import PostgresDocumentCheckpoints, SyntheticConnector
 from fyralis.entity_resolution import (
+    DEFAULT_GENERIC_MENTION_EXTRACTOR,
     DEFAULT_SOURCE_IDENTITY_PROFILES,
     QUALIFIED_CONTEXTUAL_ACTIVATION,
     QUALIFIED_CONTEXTUAL_CALIBRATION,
@@ -25,6 +26,7 @@ from fyralis.entity_resolution import (
     EntityResolutionRuntimeService,
     EntityResolutionStore,
     ExactBindingService,
+    GenericMentionExtractor,
     IdentityLifecycleService,
     MentionExtractionService,
     PostgresAmbiguityStore,
@@ -166,6 +168,7 @@ def compose_runtime(
     belief_reconciliation_model: BeliefReconciliationModel | None = None,
     entity_resolution_config: EntityResolutionRuntimeConfig | None = None,
     entity_resolution_embedding_transport: EntityEmbeddingTransport | None = None,
+    entity_resolution_generic_extractor: GenericMentionExtractor | None = None,
     entity_resolution_adjudicator: EntityResolutionAdjudicator | None = None,
     entity_resolution_ambiguity_policy: AmbiguityDispatchPolicy | None = None,
     entity_resolution_fault_injector: EntityResolutionRuntimeFaultInjector | None = None,
@@ -213,7 +216,14 @@ def compose_runtime(
             clock=clock,
         )
         lifecycle_store = PostgresIdentityLifecycleStore(connect, evidence, clock=clock)
-        extractor = MentionExtractionService(evidence, er_store, profiles=profiles)
+        extractor = MentionExtractionService(
+            evidence,
+            er_store,
+            profiles=profiles,
+            generic_extractor=(
+                entity_resolution_generic_extractor or DEFAULT_GENERIC_MENTION_EXTRACTOR
+            ),
+        )
         exact_binder = ExactBindingService(er_store, objects)
         candidates = CandidateGenerationService(
             er_store,

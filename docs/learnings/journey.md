@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-19
+- Last updated: 2026-09-20
 - Current newcomer documentation position: three code-grounded guides under `docs/onboarding/`
   now provide approximately 25-minute technical reading paths for whole-repository navigation,
   ordinary/large-document ingestion, and the current State-first model/memory layer. They follow
@@ -80,6 +80,13 @@ dated journey entries are append-only and preserve what happened, including mist
   all-pairs cohesion, novelty vetoes, frozen calibration, append-only assessments and opt-in
   project authority are present. Default runtime behavior remains `legacy_v3`; production and
   non-project activation are not claimed.
+- The local company-scenario workbench now parses Slack channels, Jira issue keys, GitHub records
+  and document filenames without treating appended “Known…” evaluation notes as Evidence. An
+  optional bounded Codex-authenticated `gpt-5.6-luna` pass proposes typed clusters; exact-surface,
+  Object-kind, independent-root, source-diversity and cannot-link checks remain deterministic.
+  Only clusters with three roots across two source instances and no conflict are materialized
+  through `ObjectRegistry`, after which ordinary exact ER binding resolves their aliases. This is
+  an explicitly local workbench path, not production ER activation.
 - Current entity-resolution implementation position: branch
   `feature/zero-seed-entity-resolution` preserves the user's pre-existing documentation and starts
   the approved zero-seed implementation. M0 freezes the unchanged external `EvidenceCandidate`
@@ -11617,3 +11624,31 @@ run exact-links native Slack and Jira identities from the first while retaining 
 generic ambiguity. The development command now owns an isolated local PostgreSQL 17 cluster and ER
 API alongside the Vinext UI. No canonical schema, migration, runtime contract, production traffic,
 hosted database capability or LLM policy changed.
+
+## 2026-09-20 — The workbench activates bounded AI clustering and canonical application
+
+The earlier free-form parser incorrectly ingested 13 “Known…”, expected-relationship and purpose
+paragraphs as Evidence, flattened source-specific identifiers and reported a model-free run as 318
+mentions with only four resolved. The parser now preserves 24 actual Slack, Jira, GitHub and
+document records, retains Jira keys and document/repository identity, and excludes the 13 evaluation
+blocks from inference.
+
+One Codex-authenticated `gpt-5.6-luna` structured call proposes typed mention clusters over that
+bounded record set. Trusted validation requires every proposed surface to occur exactly in its
+named record, rejects overlap and kind/lineage mismatch, counts independent source-item roots, and
+applies explicit cannot-link constraints before authority. A cluster needs at least three roots
+across two source instances. Qualified clusters are then created or safely reused through
+`ObjectRegistry`; approved aliases are installed before ordinary ER processing so exact binding,
+not the model response itself, resolves each mention. Existing-name ambiguity, kind conflict and
+alias ownership conflict fail closed.
+
+The final clean Northstar run `run-20260920T072745-245823d4` used one Luna call (71.4 seconds),
+processed 24 Evidence records and 103 validated runtime mentions, resolved 71, retained 32 as
+ambiguous, and persisted nine canonical Objects with one open provisional. Eight canonical Objects
+came from deterministically qualified clusters: Atlas Payments, Maya Chen, Daniel Kim, Priya
+Sharma, Atlas API, Atlas Checkout, Atlas Risk Engine and ATLAS-39. The ninth was the existing native
+Jira PAY project promotion. Maya Patel remained separate and unqualified; sparse environments,
+documents and peripheral people remained provisional/ambiguous. No schema or migration changed.
+The earlier failed and projection-only receipts remain preserved. The change adds one local model
+adapter, modifies the workbench parser/composition wiring and report, and deliberately preserves
+the production ambiguity dispatcher, historical receipts and default ER activation unchanged.

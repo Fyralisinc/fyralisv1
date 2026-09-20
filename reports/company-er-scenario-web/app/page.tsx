@@ -8,9 +8,13 @@ import { useEffect, useState } from 'react';
 
 const API = 'http://127.0.0.1:8765/api/runs';
 const EXAMPLE = `Slack: <@U100> approved the Atlas launch.
+
 Jira: ATLAS-42 is ready for launch.
+
 GitHub: Maya approved pull request 17 for Atlas.
+
 Document launch-brief: Maya Chen approved Atlas.
+
 Document exec-note: Maya Chen approved Atlas.`;
 
 type Outcome = {
@@ -34,15 +38,19 @@ type Step = {
 type ObjectRow = { object_id: string; object_kind: string; canonical_name: string; object_version: number };
 type ProvisionalRow = { provisional_identity_id: string; candidate_kind: string; proposed_name: string; status: string; canonical_object_id: string | null };
 type SourceReference = { object_id: string; source_instance_id: string; reference_namespace: string; reference_value: string };
+type AICluster = { cluster_key: string; canonical_name: string; object_kind: string; aliases: string[]; record_ids: number[]; evidence_roots?: string[]; source_instances: string[]; mention_count: number; state: string; constraint_conflicts?: string[] };
 type RunReceipt = {
   run_id: string;
   created_at: string;
   state_mode: 'clean' | 'existing';
   tenant_id: string;
   scenario_text: string;
+  evaluation_context?: string;
+  ai_resolution?: { model_id: string; elapsed_ms: number; provider_calls: number; clusters: AICluster[]; rejected_proposals: string[] } | null;
   steps: Step[];
   final_tables: { objects: ObjectRow[]; provisional_identities: ProvisionalRow[]; source_references: SourceReference[] };
-  summary: { events: number; mentions: number; canonical_objects: number; open_provisional_identities: number; resolved_mentions: number; ambiguous_mentions: number; provider_calls: number };
+  runtime_summary?: { mentions: number; canonical_objects: number; open_provisional_identities: number; resolved_mentions: number; ambiguous_mentions: number };
+  summary: { events: number; mentions: number; canonical_objects: number; qualified_clusters?: number; open_provisional_identities: number; resolved_mentions: number; ambiguous_mentions: number; provider_calls: number };
 };
 
 export default function Home() {
@@ -65,7 +73,7 @@ export default function Home() {
     setRunning(true);
     setError('');
     try {
-      const response = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scenario_text: scenario, state_mode: mode }) });
+      const response = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scenario_text: scenario, state_mode: mode, enable_ai: true }) });
       const data = await response.json() as RunReceipt | { error: string };
       if (!response.ok) throw new Error('error' in data ? data.error : 'Run failed');
       const receipt = data as RunReceipt;
@@ -89,7 +97,7 @@ export default function Home() {
     <div className="mx-auto grid max-w-[1500px] gap-6 px-5 py-6 xl:grid-cols-[430px_minmax(0,1fr)] sm:px-8">
       <aside className="space-y-5">
         <Card className="border-slate-200 shadow-sm">
-          <CardHeader className="pb-3"><CardTitle className="text-lg">Scenario input</CardTitle><p className="text-sm leading-6 text-muted-foreground">Use one source-labelled record per line. Unlabelled paragraphs are treated as separate documents.</p></CardHeader>
+          <CardHeader className="pb-3"><CardTitle className="text-lg">Scenario input</CardTitle><p className="text-sm leading-6 text-muted-foreground">Paste source-labelled paragraphs. Slack channels, Jira issues, GitHub records, and document filenames are preserved; “Known…” evaluation notes are excluded from Evidence.</p></CardHeader>
           <CardContent className="space-y-5">
             <textarea aria-label="Company scenario" className="min-h-[260px] w-full resize-y rounded-lg border border-slate-300 bg-white p-4 font-mono text-sm leading-6 outline-none transition focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100" value={scenario} onChange={(event) => setScenario(event.target.value)} />
             <fieldset><legend className="mb-2 text-sm font-semibold">Database state</legend><div className="grid grid-cols-2 gap-2">
@@ -119,12 +127,14 @@ function ModeButton({ active, icon: Icon, title, detail, onClick }: { active: bo
 }
 
 function RunResult({ run }: { run: RunReceipt }) {
+  const result = run.runtime_summary ?? run.summary;
   return <div className="space-y-5">
-    <div className="flex flex-wrap items-start justify-between gap-4"><div><div className="flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-emerald-600" /><h1 className="text-2xl font-semibold">Run complete</h1></div><p className="mt-1 text-sm text-slate-500">{run.state_mode === 'clean' ? 'Isolated clean tenant' : 'Persistent sandbox state'} · {shortId(run.tenant_id)} · {new Date(run.created_at).toLocaleString()}</p></div><Badge variant="outline">No LLM calls</Badge></div>
+    <div className="flex flex-wrap items-start justify-between gap-4"><div><div className="flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-emerald-600" /><h1 className="text-2xl font-semibold">Run complete</h1></div><p className="mt-1 text-sm text-slate-500">{run.state_mode === 'clean' ? 'Isolated clean tenant' : 'Persistent sandbox state'} · {shortId(run.tenant_id)} · {new Date(run.created_at).toLocaleString()}</p></div><Badge variant="outline">{run.ai_resolution ? `${run.ai_resolution.model_id} · ${run.ai_resolution.provider_calls} call` : 'Provider-free legacy run'}</Badge></div>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">{[
-      ['Evidence', run.summary.events], ['Mentions', run.summary.mentions], ['Resolved', run.summary.resolved_mentions], ['Ambiguous', run.summary.ambiguous_mentions], ['Objects', run.summary.canonical_objects], ['Open provisional', run.summary.open_provisional_identities],
+      ['Evidence', run.summary.events], ['Mentions', result.mentions], ['Resolved', result.resolved_mentions], ['Ambiguous', result.ambiguous_mentions], ['Canonical objects', result.canonical_objects], ['Open provisional', result.open_provisional_identities],
     ].map(([label, value]) => <Card className="shadow-none" key={label}><CardContent className="p-4"><div className="text-2xl font-semibold">{value}</div><div className="mt-1 text-xs text-slate-500">{label}</div></CardContent></Card>)}</div>
-    <Tabs defaultValue="timeline" className="gap-5"><TabsList className="h-auto flex-wrap bg-slate-200/70"><TabsTrigger value="timeline">Resolution timeline</TabsTrigger><TabsTrigger value="entities">Entity state</TabsTrigger><TabsTrigger value="input">Submitted text</TabsTrigger></TabsList>
+    <Tabs defaultValue={run.ai_resolution ? 'ai' : 'timeline'} className="gap-5"><TabsList className="h-auto flex-wrap bg-slate-200/70">{run.ai_resolution && <TabsTrigger value="ai">AI consolidated entities</TabsTrigger>}<TabsTrigger value="timeline">ER timeline</TabsTrigger><TabsTrigger value="entities">Canonical database</TabsTrigger><TabsTrigger value="input">Submitted text</TabsTrigger></TabsList>
+      {run.ai_resolution && <TabsContent value="ai" className="space-y-5"><Card className="border-cyan-200 bg-cyan-50 shadow-none"><CardContent className="p-4 text-sm text-cyan-950"><strong>Bounded model pass:</strong> one Luna call proposed typed clusters in {(run.ai_resolution.elapsed_ms / 1000).toFixed(1)}s. Every mention was checked against the exact source text. A cluster qualifies with three independent evidence records across two source instances and no cannot-link conflict. Qualified clusters are applied through ObjectRegistry; the Canonical database tab shows the resulting persisted objects.</CardContent></Card><div className="grid gap-4 lg:grid-cols-2">{run.ai_resolution.clusters.map((cluster) => <Card className="shadow-none" key={cluster.cluster_key}><CardHeader className="pb-3"><div className="flex items-center justify-between gap-3"><CardTitle className="text-base">{cluster.canonical_name}</CardTitle><Badge variant={cluster.state === 'canonical' ? 'default' : cluster.state === 'conflict' ? 'destructive' : 'secondary'}>{cluster.state === 'canonical' ? 'qualified' : cluster.state}</Badge></div><p className="text-xs text-slate-500">{cluster.object_kind} · {cluster.mention_count} mentions · {(cluster.evidence_roots ?? cluster.record_ids).length} evidence records · {cluster.source_instances.length} sources</p></CardHeader><CardContent className="space-y-3"><div className="flex flex-wrap gap-2">{cluster.aliases.map((alias) => <Badge variant="outline" key={alias}>{alias}</Badge>)}</div>{(cluster.constraint_conflicts ?? []).length > 0 && <div className="rounded-md border border-red-200 bg-red-50 p-2 text-xs text-red-800">Promotion blocked: {(cluster.constraint_conflicts ?? []).join(', ')}</div>}</CardContent></Card>)}</div></TabsContent>}
       <TabsContent value="timeline" className="space-y-4">{run.steps.map((step) => <StepCard key={step.sequence} step={step} />)}</TabsContent>
       <TabsContent value="entities" className="grid gap-5 lg:grid-cols-2"><EntityList title="Canonical objects" rows={run.final_tables.objects.map((row) => ({ name: row.canonical_name, meta: `${row.object_kind} · v${row.object_version}`, id: row.object_id }))} empty="No canonical objects were created." /><EntityList title="Provisional identities" rows={run.final_tables.provisional_identities.map((row) => ({ name: row.proposed_name, meta: `${row.candidate_kind} · ${row.status}`, id: row.canonical_object_id ?? row.provisional_identity_id }))} empty="No provisional identities were created." /><EntityList title="Verified source references" rows={run.final_tables.source_references.map((row) => ({ name: `${row.reference_namespace}:${row.reference_value}`, meta: row.source_instance_id, id: row.object_id }))} empty="No native source references were found." /></TabsContent>
       <TabsContent value="input"><Card className="shadow-none"><CardHeader><CardTitle className="text-base">Exact submitted scenario</CardTitle></CardHeader><CardContent><pre className="whitespace-pre-wrap rounded-lg bg-slate-950 p-5 font-mono text-sm leading-6 text-slate-200">{run.scenario_text}</pre></CardContent></Card></TabsContent>

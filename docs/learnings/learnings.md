@@ -4722,3 +4722,24 @@ explanation, but it cannot prove mutual compatibility.
 Future guardrail: for bounded identity families, retain a deterministic medoid for explanation but
 gate promotion on the global weakest lower-bound edge. Keep the full graph bounded, and abstain
 instead of inferring transitive identity from pairwise similarity.
+
+## LRN-20260920-321 — Scenario expectations must not become entity evidence
+
+A company-story fixture can contain both observations and an appended answer key. Treating every
+paragraph as Evidence inflated 24 source records into 37 records and let 13 “Known…” expectation
+blocks manufacture mentions and apparent corroboration.
+
+Future guardrail: parse source records with source-owned grammar, retain evaluation context in the
+receipt but outside inference, and report excluded-block counts. Validate model surfaces only
+against parsed Evidence and count promotion roots from preserved source-item identity.
+
+## LRN-20260920-322 — A validated cluster is not a resolved database identity
+
+The first AI workbench repair displayed conflict-free qualified clusters but left the core runtime
+at eight resolved mentions and two canonical Objects. The UI projection was useful diagnostic
+evidence, but it did not satisfy an end-to-end resolution claim.
+
+Future guardrail: distinguish proposal, deterministic qualification, canonical application and
+mention binding in receipts and UI. When a local qualification path is authorized to create
+identity, apply it through `ObjectRegistry` and prove the actual object, alias and runtime outcome
+tables rather than relabeling a projection as canonical state.

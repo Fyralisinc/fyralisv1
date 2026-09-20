@@ -7371,3 +7371,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - User text is parsed as source-labelled Evidence records. Slack, Jira and GitHub share their
   labelled source instance; separately labelled documents remain independent sources. Unlabelled
   paragraphs are accepted as document Evidence rather than silently assigned native authority.
+
+## DEC-20260920-266 — Let bounded AI propose workbench clusters but keep promotion deterministic
+
+- Status: implemented and proven by one fresh local PostgreSQL run; this does not activate or
+  replace the production ambiguity dispatcher.
+- The workbench sends at most 50 parsed Evidence records to one Codex-authenticated
+  `gpt-5.6-luna` structured call. Evaluation prose beginning with “Known people include” is retained
+  in the receipt but excluded from model Evidence.
+- Model output has no direct canonical authority. Exact source-span and Object-kind validation,
+  three independent source-item roots, two source instances, and explicit cannot-link vetoes are
+  required. Failed or conflicted clusters stay noncanonical.
+- Qualified clusters are applied only through `ObjectRegistry`. Existing ambiguous names, Object
+  kind mismatch and aliases already owned by another Object fail closed. Ordinary exact ER binding
+  consumes the resulting canonical names and approved aliases.
+- Added: the local scenario model adapter and canonical-application receipt. Modified: scenario
+  parsing, optional extraction injection, local API defaults and report UI. Preserved: all schemas,
+  migrations, production composition defaults, isolated per-case LLM machinery and historical run
+  artifacts. Superseded: the workbench's generic paragraph parser and projection-only cluster
+  display. Retired/deleted: no historical evidence or compatibility contract.

@@ -32,9 +32,14 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             text = payload.get("scenario_text", "")
             mode = payload.get("state_mode", "clean")
-            if not isinstance(text, str) or mode not in {"clean", "existing"}:
+            enable_ai = payload.get("enable_ai", True)
+            if (
+                not isinstance(text, str)
+                or mode not in {"clean", "existing"}
+                or not isinstance(enable_ai, bool)
+            ):
                 raise ValueError("scenario_text and a valid state_mode are required")
-            receipt = run_scenario(_database_url(), text, mode)
+            receipt = run_scenario(_database_url(), text, mode, enable_ai=enable_ai)
             self._json(HTTPStatus.CREATED, receipt)
         except (ValueError, json.JSONDecodeError) as error:
             self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
