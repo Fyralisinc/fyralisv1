@@ -8,4 +8,4 @@ __pycache__/
 htmlcov/
 dist/
 *.egg-info/
-
+artifacts/entity_resolution/company-scenario-runs/

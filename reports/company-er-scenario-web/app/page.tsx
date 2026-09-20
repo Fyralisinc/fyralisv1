@@ -3,66 +3,145 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { AlertTriangle, Check, Database, FileText, GitBranch, MessageSquare, TicketCheck } from 'lucide-react';
-import report from '../public/company-atlas-story-run-v1.json';
+import { AlertCircle, CheckCircle2, Database, Eraser, History, LoaderCircle, Play, RotateCcw } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
-const sourceIcon = { slack: MessageSquare, jira: TicketCheck, github: GitBranch, document: FileText };
-const compact = (value: string | null) => value ? value.replace(/^(obj|erp|erc|ev)_/, '').slice(0, 9) : '—';
+const API = 'http://127.0.0.1:8765/api/runs';
+const EXAMPLE = `Slack: <@U100> approved the Atlas launch.
+Jira: ATLAS-42 is ready for launch.
+GitHub: Maya approved pull request 17 for Atlas.
+Document launch-brief: Maya Chen approved Atlas.
+Document exec-note: Maya Chen approved Atlas.`;
+
+type Outcome = {
+  mention: string;
+  candidate_kinds: string[];
+  extraction_method: string;
+  disposition: string;
+  resolution_state: string;
+  object_ids: string[];
+  provisional_identity_id: string | null;
+};
+type Step = {
+  sequence: number;
+  source_type: string;
+  source_instance: string;
+  content: string;
+  elapsed_ms: number;
+  outcomes: Outcome[];
+  database_after_step: Record<string, number>;
+};
+type ObjectRow = { object_id: string; object_kind: string; canonical_name: string; object_version: number };
+type ProvisionalRow = { provisional_identity_id: string; candidate_kind: string; proposed_name: string; status: string; canonical_object_id: string | null };
+type SourceReference = { object_id: string; source_instance_id: string; reference_namespace: string; reference_value: string };
+type RunReceipt = {
+  run_id: string;
+  created_at: string;
+  state_mode: 'clean' | 'existing';
+  tenant_id: string;
+  scenario_text: string;
+  steps: Step[];
+  final_tables: { objects: ObjectRow[]; provisional_identities: ProvisionalRow[]; source_references: SourceReference[] };
+  summary: { events: number; mentions: number; canonical_objects: number; open_provisional_identities: number; resolved_mentions: number; ambiguous_mentions: number; provider_calls: number };
+};
 
 export default function Home() {
-  return (
-    <main className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-white/10 bg-[#071624] text-white">
-        <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
-          <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3 text-sm font-semibold tracking-[0.14em] text-cyan-300 uppercase"><Database className="h-4 w-4" /> Fyralis ER qualification</div>
-            <Badge className="border-emerald-400/30 bg-emerald-400/10 text-emerald-300">8 / 8 oracle checks passed</Badge>
-          </div>
-          <h1 className="max-w-4xl text-4xl font-semibold tracking-tight sm:text-6xl">{report.story.title}</h1>
-          <p className="mt-5 max-w-4xl text-base leading-7 text-slate-300 sm:text-lg">{report.story.text}</p>
-          <div className="mt-9 grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 sm:grid-cols-4">
-            {[
-              ['Evidence events', report.summary.events], ['Entity mentions', report.summary.mentions],
-              ['Canonical objects', report.summary.canonical_objects], ['Open provisional', report.summary.open_provisional_identities],
-            ].map(([label, value]) => <div className="bg-[#0a1d2e] p-5" key={label}><div className="text-3xl font-semibold text-white">{value}</div><div className="mt-1 text-xs font-medium tracking-wide text-slate-400 uppercase">{label}</div></div>)}
-          </div>
-        </div>
-      </header>
+  const [scenario, setScenario] = useState(EXAMPLE);
+  const [mode, setMode] = useState<'clean' | 'existing'>('clean');
+  const [runs, setRuns] = useState<RunReceipt[]>([]);
+  const [selected, setSelected] = useState<RunReceipt | null>(null);
+  const [running, setRunning] = useState(false);
+  const [error, setError] = useState('');
 
-      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
-        <Card className="mb-8 border-amber-200 bg-amber-50 shadow-none"><CardContent className="flex gap-4 p-5 text-amber-950"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" /><div><strong>Identity boundary.</strong> {report.story.important_boundary}</div></CardContent></Card>
-        <Tabs defaultValue="timeline" className="gap-6">
-          <TabsList className="h-auto flex-wrap bg-slate-100 p-1"><TabsTrigger value="timeline">Evidence → ER timeline</TabsTrigger><TabsTrigger value="comparison">Expected vs actual</TabsTrigger><TabsTrigger value="database">Final database</TabsTrigger></TabsList>
-          <TabsContent value="timeline" className="space-y-5">
-            {report.steps.map((step) => {
-              const Icon = sourceIcon[step.source_type as keyof typeof sourceIcon];
-              return <Card className="overflow-hidden shadow-none" key={step.event_id}>
-                <CardHeader className="border-b bg-slate-50/70"><div className="flex flex-wrap items-center gap-3"><span className={`source-dot source-${step.source_type}`}><Icon className="h-4 w-4" /></span><CardTitle className="text-base">{step.sequence}. {step.source_type.toUpperCase()} · {step.event_id}</CardTitle><Badge variant="outline" className="ml-auto">{Math.round(step.elapsed_ms)} ms</Badge></div><p className="font-mono text-sm text-slate-600">{step.content}</p></CardHeader>
-                <CardContent className="grid gap-6 p-5 lg:grid-cols-[1fr_290px]">
-                  <div className="space-y-3">{step.outcomes.map((outcome) => <div className="grid gap-3 rounded-lg border p-4 sm:grid-cols-[1fr_130px_100px] sm:items-center" key={outcome.candidate_set_id}><div><div className="font-semibold">“{outcome.mention}”</div><div className="mt-1 text-xs text-muted-foreground">{outcome.extraction_method} · {outcome.candidate_kinds.join(', ')}</div></div><Badge variant={outcome.resolution_state === 'resolved' ? 'default' : 'secondary'}>{outcome.disposition.replace('_', ' ')}</Badge><div className="font-mono text-xs text-muted-foreground">{compact(outcome.object_ids[0] ?? null)}</div></div>)}</div>
-                  <div><div className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Database after step</div><div className="grid grid-cols-2 gap-2">{Object.entries(step.database_after_step).map(([key, value]) => <div className="rounded-md bg-slate-100 px-3 py-2" key={key}><div className="text-lg font-semibold">{value}</div><div className="text-[11px] text-slate-500">{key}</div></div>)}</div></div>
-                </CardContent>
-              </Card>;
-            })}
-          </TabsContent>
-          <TabsContent value="comparison"><Card className="overflow-hidden shadow-none"><CardHeader><CardTitle>Frozen oracle comparison</CardTitle></CardHeader><Table><TableHeader><TableRow><TableHead>Source</TableHead><TableHead>Mention</TableHead><TableHead>Expected</TableHead><TableHead>Actual</TableHead><TableHead>Kind</TableHead><TableHead>Result</TableHead></TableRow></TableHeader><TableBody>{report.comparison.map((row, index) => <TableRow key={`${row.event_id}-${index}`}><TableCell className="font-medium">{row.source}</TableCell><TableCell>{row.mention}</TableCell><TableCell>{row.expected_dispositions.join(' / ')}</TableCell><TableCell>{row.actual_disposition}</TableCell><TableCell>{row.actual_kinds.join(', ')}</TableCell><TableCell><Badge className="bg-emerald-600"><Check className="mr-1 h-3 w-3" />Pass</Badge></TableCell></TableRow>)}</TableBody></Table></Card></TabsContent>
-          <TabsContent value="database" className="grid gap-6 lg:grid-cols-2">
-            <DatabaseCard title="Canonical objects" rows={report.final_tables.objects.map((row) => [row.canonical_name, row.object_kind, compact(row.object_id)])} />
-            <DatabaseCard title="Provisional identities" rows={report.final_tables.provisional_identities.map((row) => [row.proposed_name, row.status, compact(row.canonical_object_id)])} />
-            <DatabaseCard title="Verified source references" rows={report.final_tables.source_references.map((row) => [`${row.reference_namespace}:${row.reference_value}`, row.source_instance_id, compact(row.object_id)])} />
-            <Card className="shadow-none"><CardHeader><CardTitle className="text-base">Run facts</CardTitle></CardHeader><CardContent className="space-y-3 text-sm"><Fact label="Activation" value={report.runtime.activation} /><Fact label="Promotion mode" value={report.runtime.promotion_mode} /><Fact label="Started empty" value={String(report.runtime.started_from_empty_registry)} /><Fact label="LLM provider calls" value={String(report.runtime.provider_calls)} /></CardContent></Card>
-          </TabsContent>
-        </Tabs>
+  useEffect(() => {
+    fetch(API).then((response) => response.json()).then((value) => {
+      const data = value as { runs: RunReceipt[] };
+      setRuns(data.runs);
+      setSelected(data.runs[0] ?? null);
+    }).catch(() => setError('The local ER service is not available. Restart the report with npm run dev.'));
+  }, []);
+
+  async function runScenario() {
+    setRunning(true);
+    setError('');
+    try {
+      const response = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scenario_text: scenario, state_mode: mode }) });
+      const data = await response.json() as RunReceipt | { error: string };
+      if (!response.ok) throw new Error('error' in data ? data.error : 'Run failed');
+      const receipt = data as RunReceipt;
+      setRuns((current) => [receipt, ...current]);
+      setSelected(receipt);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Run failed');
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  return <main className="min-h-screen bg-[#f4f7fa] text-[#102334]">
+    <header className="border-b border-slate-200 bg-[#071624] text-white">
+      <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 sm:px-8">
+        <div><div className="text-lg font-semibold">Fyralis ER workbench</div><div className="text-sm text-slate-400">Company scenario runner</div></div>
+        <Badge className="border-cyan-400/30 bg-cyan-400/10 text-cyan-300"><Database className="mr-1 h-3.5 w-3.5" /> Local PostgreSQL</Badge>
       </div>
-    </main>
-  );
+    </header>
+
+    <div className="mx-auto grid max-w-[1500px] gap-6 px-5 py-6 xl:grid-cols-[430px_minmax(0,1fr)] sm:px-8">
+      <aside className="space-y-5">
+        <Card className="border-slate-200 shadow-sm">
+          <CardHeader className="pb-3"><CardTitle className="text-lg">Scenario input</CardTitle><p className="text-sm leading-6 text-muted-foreground">Use one source-labelled record per line. Unlabelled paragraphs are treated as separate documents.</p></CardHeader>
+          <CardContent className="space-y-5">
+            <textarea aria-label="Company scenario" className="min-h-[260px] w-full resize-y rounded-lg border border-slate-300 bg-white p-4 font-mono text-sm leading-6 outline-none transition focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100" value={scenario} onChange={(event) => setScenario(event.target.value)} />
+            <fieldset><legend className="mb-2 text-sm font-semibold">Database state</legend><div className="grid grid-cols-2 gap-2">
+              <ModeButton active={mode === 'clean'} icon={Eraser} title="Clean run" detail="Fresh isolated tenant" onClick={() => setMode('clean')} />
+              <ModeButton active={mode === 'existing'} icon={RotateCcw} title="Existing state" detail="Reuse sandbox tenant" onClick={() => setMode('existing')} />
+            </div></fieldset>
+            <button className="flex h-11 w-full items-center justify-center rounded-lg bg-cyan-700 px-4 font-semibold text-white transition hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={running || !scenario.trim()} onClick={runScenario}>{running ? <><LoaderCircle className="mr-2 h-4 w-4 animate-spin" />Running ER…</> : <><Play className="mr-2 h-4 w-4 fill-current" />Run scenario</>}</button>
+            {error && <div className="flex gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>}
+          </CardContent>
+        </Card>
+
+        <Card className="border-slate-200 shadow-none"><CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><History className="h-4 w-4" />Run history</CardTitle></CardHeader><CardContent className="space-y-2">
+          {runs.length === 0 && <p className="py-4 text-sm text-muted-foreground">No workbench runs yet.</p>}
+          {runs.map((run) => <button className={`w-full rounded-lg border p-3 text-left transition ${selected?.run_id === run.run_id ? 'border-cyan-600 bg-cyan-50' : 'border-slate-200 bg-white hover:border-slate-300'}`} key={run.run_id} onClick={() => setSelected(run)}><div className="flex items-center justify-between gap-3"><span className="text-sm font-semibold">{run.state_mode === 'clean' ? 'Clean' : 'Existing state'}</span><span className="text-xs text-slate-500">{new Date(run.created_at).toLocaleTimeString()}</span></div><div className="mt-1 truncate text-xs text-slate-500">{run.summary.events} records · {run.summary.mentions} mentions · {shortId(run.run_id)}</div></button>)}
+        </CardContent></Card>
+      </aside>
+
+      <section className="min-w-0">
+        {selected ? <RunResult run={selected} /> : <EmptyResult />}
+      </section>
+    </div>
+  </main>;
 }
 
-function DatabaseCard({ title, rows }: { title: string; rows: string[][] }) {
-  return <Card className="shadow-none"><CardHeader><CardTitle className="text-base">{title}</CardTitle></CardHeader><CardContent className="space-y-2">{rows.map((row, index) => <div className="grid grid-cols-[1fr_auto] gap-3 rounded-md border p-3 text-sm" key={index}><div><div className="font-medium">{row[0]}</div><div className="text-xs text-muted-foreground">{row[1]}</div></div><code className="text-xs text-slate-500">{row[2]}</code></div>)}</CardContent></Card>;
+function ModeButton({ active, icon: Icon, title, detail, onClick }: { active: boolean; icon: typeof Eraser; title: string; detail: string; onClick: () => void }) {
+  return <button type="button" className={`rounded-lg border p-3 text-left transition ${active ? 'border-cyan-600 bg-cyan-50 ring-1 ring-cyan-600' : 'border-slate-200 bg-white hover:border-slate-300'}`} onClick={onClick}><Icon className={`mb-2 h-4 w-4 ${active ? 'text-cyan-700' : 'text-slate-500'}`} /><span className="block text-sm font-semibold">{title}</span><span className="mt-0.5 block text-xs text-slate-500">{detail}</span></button>;
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
-  return <div className="flex items-center justify-between gap-4 border-b pb-2"><span className="text-muted-foreground">{label}</span><code>{value}</code></div>;
+function RunResult({ run }: { run: RunReceipt }) {
+  return <div className="space-y-5">
+    <div className="flex flex-wrap items-start justify-between gap-4"><div><div className="flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-emerald-600" /><h1 className="text-2xl font-semibold">Run complete</h1></div><p className="mt-1 text-sm text-slate-500">{run.state_mode === 'clean' ? 'Isolated clean tenant' : 'Persistent sandbox state'} · {shortId(run.tenant_id)} · {new Date(run.created_at).toLocaleString()}</p></div><Badge variant="outline">No LLM calls</Badge></div>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">{[
+      ['Evidence', run.summary.events], ['Mentions', run.summary.mentions], ['Resolved', run.summary.resolved_mentions], ['Ambiguous', run.summary.ambiguous_mentions], ['Objects', run.summary.canonical_objects], ['Open provisional', run.summary.open_provisional_identities],
+    ].map(([label, value]) => <Card className="shadow-none" key={label}><CardContent className="p-4"><div className="text-2xl font-semibold">{value}</div><div className="mt-1 text-xs text-slate-500">{label}</div></CardContent></Card>)}</div>
+    <Tabs defaultValue="timeline" className="gap-5"><TabsList className="h-auto flex-wrap bg-slate-200/70"><TabsTrigger value="timeline">Resolution timeline</TabsTrigger><TabsTrigger value="entities">Entity state</TabsTrigger><TabsTrigger value="input">Submitted text</TabsTrigger></TabsList>
+      <TabsContent value="timeline" className="space-y-4">{run.steps.map((step) => <StepCard key={step.sequence} step={step} />)}</TabsContent>
+      <TabsContent value="entities" className="grid gap-5 lg:grid-cols-2"><EntityList title="Canonical objects" rows={run.final_tables.objects.map((row) => ({ name: row.canonical_name, meta: `${row.object_kind} · v${row.object_version}`, id: row.object_id }))} empty="No canonical objects were created." /><EntityList title="Provisional identities" rows={run.final_tables.provisional_identities.map((row) => ({ name: row.proposed_name, meta: `${row.candidate_kind} · ${row.status}`, id: row.canonical_object_id ?? row.provisional_identity_id }))} empty="No provisional identities were created." /><EntityList title="Verified source references" rows={run.final_tables.source_references.map((row) => ({ name: `${row.reference_namespace}:${row.reference_value}`, meta: row.source_instance_id, id: row.object_id }))} empty="No native source references were found." /></TabsContent>
+      <TabsContent value="input"><Card className="shadow-none"><CardHeader><CardTitle className="text-base">Exact submitted scenario</CardTitle></CardHeader><CardContent><pre className="whitespace-pre-wrap rounded-lg bg-slate-950 p-5 font-mono text-sm leading-6 text-slate-200">{run.scenario_text}</pre></CardContent></Card></TabsContent>
+    </Tabs>
+  </div>;
 }
+
+function StepCard({ step }: { step: Step }) {
+  return <Card className="overflow-hidden border-slate-200 shadow-none"><CardHeader className="border-b bg-white pb-4"><div className="flex items-center gap-3"><span className={`source-dot source-${step.source_type}`}>{step.sequence}</span><div><CardTitle className="text-base capitalize">{step.source_type}</CardTitle><div className="text-xs text-slate-500">{step.source_instance} · {Math.round(step.elapsed_ms)} ms</div></div></div><p className="mt-2 font-mono text-sm text-slate-700">{step.content}</p></CardHeader><CardContent className="p-4">{step.outcomes.length === 0 ? <p className="text-sm text-slate-500">No entity mentions extracted.</p> : <div className="space-y-2">{step.outcomes.map((outcome, index) => <div className="grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_auto_130px] sm:items-center" key={`${outcome.mention}-${index}`}><div><div className="font-semibold">“{outcome.mention}”</div><div className="text-xs text-slate-500">{outcome.extraction_method} · {outcome.candidate_kinds.join(', ')}</div></div><Badge variant={outcome.resolution_state === 'resolved' ? 'default' : 'secondary'}>{outcome.disposition.replaceAll('_', ' ')}</Badge><code className="text-xs text-slate-500">{shortId(outcome.object_ids[0] ?? outcome.provisional_identity_id ?? 'unbound')}</code></div>)}</div>}</CardContent></Card>;
+}
+
+function EntityList({ title, rows, empty }: { title: string; rows: { name: string; meta: string; id: string }[]; empty: string }) {
+  return <Card className="shadow-none"><CardHeader><CardTitle className="text-base">{title}</CardTitle></CardHeader><CardContent className="space-y-2">{rows.length === 0 ? <p className="text-sm text-muted-foreground">{empty}</p> : rows.map((row, index) => <div className="flex items-center justify-between gap-4 rounded-lg border p-3" key={`${row.id}-${index}`}><div><div className="font-medium">{row.name}</div><div className="text-xs text-slate-500">{row.meta}</div></div><code className="text-xs text-slate-500">{shortId(row.id)}</code></div>)}</CardContent></Card>;
+}
+
+function EmptyResult() {
+  return <div className="flex min-h-[620px] items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white"><div className="max-w-sm p-8 text-center"><Play className="mx-auto h-9 w-9 text-cyan-700" /><h1 className="mt-4 text-xl font-semibold">Run a company scenario</h1><p className="mt-2 text-sm leading-6 text-slate-500">Paste source-labelled evidence, choose the database state, and the real ER subsystem will produce a step-by-step result here.</p></div></div>;
+}
+
+function shortId(value: string) { return value.replace(/^(obj|erp|ev)_/, '').slice(-12); }

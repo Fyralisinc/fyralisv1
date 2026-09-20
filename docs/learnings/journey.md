@@ -11602,3 +11602,18 @@ shows the story, full Evidence-to-ER timeline, expected-versus-actual table and 
 projections. This adds no runtime contract, schema, migration, configuration or compatibility path;
 the runner and report are qualification artifacts. Existing production and CSEP activation TODOs
 remain unchanged.
+
+## 2026-09-20 — The static Atlas report becomes a local ER scenario workbench
+
+The report now accepts source-labelled company discussion text and executes it through the real
+PostgreSQL-backed ER composition. Each run persists its exact input and receipt, exposes every
+Evidence-to-mention outcome, and projects canonical Objects, provisional identities and verified
+source references. Run history remains available across page reloads.
+
+Clean runs use a fresh tenant namespace; existing-state runs reuse one stable sandbox tenant. An
+end-to-end example proved five clean Evidence records produce nine mentions, three canonical
+Objects and one open person provisional. Two successive existing-state Vega runs proved the second
+run exact-links native Slack and Jira identities from the first while retaining conservative
+generic ambiguity. The development command now owns an isolated local PostgreSQL 17 cluster and ER
+API alongside the Vinext UI. No canonical schema, migration, runtime contract, production traffic,
+hosted database capability or LLM policy changed.

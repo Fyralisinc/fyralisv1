@@ -7359,3 +7359,15 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - The family remains capped at 64 roots, so retaining the already-computed all-pairs minimum adds no
   asymptotic work. This is deliberately stricter: any mutually incompatible pair keeps the
   provisional identity ambiguous instead of relying on transitive similarity.
+
+## DEC-20260920-265 — Isolate clean workbench runs by tenant instead of resetting PostgreSQL
+
+- Status: implemented for the local company-scenario ER workbench.
+- A clean run receives a fresh tenant ID inside the same migrated local PostgreSQL database. An
+  existing-state run uses one stable sandbox tenant and therefore observes canonical Objects,
+  source references and provisional identities produced by earlier existing-state runs.
+- Neither mode drops schemas, truncates tables or mutates unrelated tenants. The distinction is a
+  workbench execution boundary, not a new production tenancy or reset contract.
+- User text is parsed as source-labelled Evidence records. Slack, Jira and GitHub share their
+  labelled source instance; separately labelled documents remain independent sources. Unlabelled
+  paragraphs are accepted as document Evidence rather than silently assigned native authority.
