@@ -11585,3 +11585,20 @@ one expected novelty veto. A disposable PostgreSQL 17/pgvector cluster applied a
 ER migrations; the complete ER plus migration suite passed, as did Ruff and strict mypy. The v1
 calibration remains intentionally sparse, default composition remains `legacy_v3`, and production
 or non-project activation remains deferred under TODO-20260919-071.
+
+## 2026-09-20 — Atlas cross-source story receives an executable qualification report
+
+A reproducible company-story runner now selects the five frozen `atlas-launch` Evidence items from
+scenario-v2, starts from an empty Registry, applies the real PostgreSQL-backed ER composition, and
+captures every input, mention outcome, elapsed time and after-step table count in a versioned JSON
+artifact. The Slack, Jira, GitHub and two document records produced eight mentions, four canonical
+Objects and one open provisional. All eight mention-level frozen-oracle comparisons passed with no
+provider call.
+
+The run makes its most important negative result explicit: Slack `U100`, GitHub `gh-100` and plain
+`Maya Chen` remain separate without a connector-verified bridge. Likewise, native Jira project
+`ATLAS` and generic `Atlas` remain separate canonical Objects. A private interactive Sites report
+shows the story, full Evidence-to-ER timeline, expected-versus-actual table and final database
+projections. This adds no runtime contract, schema, migration, configuration or compatibility path;
+the runner and report are qualification artifacts. Existing production and CSEP activation TODOs
+remain unchanged.

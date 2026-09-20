@@ -1,0 +1,719 @@
+{
+  "comparison": [
+    {
+      "actual_cluster_key": "erp_ff93a537713aae52504cc495cdf75b5a",
+      "actual_disposition": "promoted",
+      "actual_kinds": [
+        "person"
+      ],
+      "event_id": "SQ001",
+      "expected_dispositions": [
+        "promoted",
+        "exact_linked"
+      ],
+      "expected_entity_key": "native:atlas-slack:user_id:U100",
+      "expected_kind": "person",
+      "mention": "<@U100>",
+      "pass": true,
+      "source": "slack"
+    },
+    {
+      "actual_cluster_key": "erp_46d54beb2b2b25c0bd17ce72eb188b99",
+      "actual_disposition": "provisional_open",
+      "actual_kinds": [
+        "project"
+      ],
+      "event_id": "SQ001",
+      "expected_dispositions": [
+        "provisional_open"
+      ],
+      "expected_entity_key": "surface:project:atlas",
+      "expected_kind": "project",
+      "mention": "Atlas",
+      "pass": true,
+      "source": "slack"
+    },
+    {
+      "actual_cluster_key": "erp_36e70f747007e83e1910963b0d782cc4",
+      "actual_disposition": "promoted",
+      "actual_kinds": [
+        "project"
+      ],
+      "event_id": "SQ002",
+      "expected_dispositions": [
+        "promoted",
+        "exact_linked"
+      ],
+      "expected_entity_key": "native:atlas-jira:project_key:ATLAS",
+      "expected_kind": "project",
+      "mention": "ATLAS-42",
+      "pass": true,
+      "source": "jira"
+    },
+    {
+      "actual_cluster_key": "erp_9b92ae4fc25a2cf32aeeb141bb0c6794",
+      "actual_disposition": "promoted",
+      "actual_kinds": [
+        "person"
+      ],
+      "event_id": "SQ003",
+      "expected_dispositions": [
+        "promoted",
+        "exact_linked"
+      ],
+      "expected_entity_key": "native:atlas-github:user_id:gh-100",
+      "expected_kind": "person",
+      "mention": "@maya",
+      "pass": true,
+      "source": "github"
+    },
+    {
+      "actual_cluster_key": "erp_ffe51b3fa9d11f64d5c0524d036f8e99",
+      "actual_disposition": "provisional_open",
+      "actual_kinds": [
+        "person"
+      ],
+      "event_id": "SQ004",
+      "expected_dispositions": [
+        "provisional_open",
+        "review_pending"
+      ],
+      "expected_entity_key": "surface:person:maya chen",
+      "expected_kind": "person",
+      "mention": "Maya Chen",
+      "pass": true,
+      "source": "document"
+    },
+    {
+      "actual_cluster_key": "erp_46d54beb2b2b25c0bd17ce72eb188b99",
+      "actual_disposition": "provisional_open",
+      "actual_kinds": [
+        "project"
+      ],
+      "event_id": "SQ004",
+      "expected_dispositions": [
+        "provisional_open"
+      ],
+      "expected_entity_key": "surface:project:atlas",
+      "expected_kind": "project",
+      "mention": "Atlas",
+      "pass": true,
+      "source": "document"
+    },
+    {
+      "actual_cluster_key": "erp_ffe51b3fa9d11f64d5c0524d036f8e99",
+      "actual_disposition": "provisional_open",
+      "actual_kinds": [
+        "person"
+      ],
+      "event_id": "SQ005",
+      "expected_dispositions": [
+        "provisional_open",
+        "review_pending"
+      ],
+      "expected_entity_key": "surface:person:maya chen",
+      "expected_kind": "person",
+      "mention": "Maya Chen",
+      "pass": true,
+      "source": "document"
+    },
+    {
+      "actual_cluster_key": "erp_46d54beb2b2b25c0bd17ce72eb188b99",
+      "actual_disposition": "promoted",
+      "actual_kinds": [
+        "project"
+      ],
+      "event_id": "SQ005",
+      "expected_dispositions": [
+        "promoted"
+      ],
+      "expected_entity_key": "surface:project:atlas",
+      "expected_kind": "project",
+      "mention": "Atlas",
+      "pass": true,
+      "source": "document"
+    }
+  ],
+  "final_tables": {
+    "bindings": [
+      {
+        "evidence_id": "ev_e8e4747cfb907517426798468091c525",
+        "mention_text": "<@U100>",
+        "object_id": null,
+        "resolution_kind": "unresolved"
+      },
+      {
+        "evidence_id": "ev_e8e4747cfb907517426798468091c525",
+        "mention_text": "<@U100>",
+        "object_id": "obj_efc417810bea55414986df5dcbe21474",
+        "resolution_kind": "resolved"
+      },
+      {
+        "evidence_id": "ev_e8e4747cfb907517426798468091c525",
+        "mention_text": "Atlas",
+        "object_id": null,
+        "resolution_kind": "unresolved"
+      },
+      {
+        "evidence_id": "ev_28c8bb43fab898d20e18241525da8c12",
+        "mention_text": "ATLAS-42",
+        "object_id": null,
+        "resolution_kind": "unresolved"
+      },
+      {
+        "evidence_id": "ev_28c8bb43fab898d20e18241525da8c12",
+        "mention_text": "ATLAS-42",
+        "object_id": "obj_0c5124c44a2482654fc0bde2b00c5c75",
+        "resolution_kind": "resolved"
+      },
+      {
+        "evidence_id": "ev_36514268f034524edeb9968dd7149eb8",
+        "mention_text": "@maya",
+        "object_id": null,
+        "resolution_kind": "unresolved"
+      },
+      {
+        "evidence_id": "ev_36514268f034524edeb9968dd7149eb8",
+        "mention_text": "@maya",
+        "object_id": "obj_8cbce16a71ca3ddb4b19d24d073ce550",
+        "resolution_kind": "resolved"
+      },
+      {
+        "evidence_id": "ev_235a3700a5de4e5374c49a1d6f640e00",
+        "mention_text": "Maya Chen",
+        "object_id": null,
+        "resolution_kind": "unresolved"
+      },
+      {
+        "evidence_id": "ev_235a3700a5de4e5374c49a1d6f640e00",
+        "mention_text": "Atlas",
+        "object_id": null,
+        "resolution_kind": "unresolved"
+      },
+      {
+        "evidence_id": "ev_2851562fb2bc2cf1035db3e9f7c618c6",
+        "mention_text": "Maya Chen",
+        "object_id": null,
+        "resolution_kind": "unresolved"
+      },
+      {
+        "evidence_id": "ev_2851562fb2bc2cf1035db3e9f7c618c6",
+        "mention_text": "Atlas",
+        "object_id": null,
+        "resolution_kind": "unresolved"
+      },
+      {
+        "evidence_id": "ev_235a3700a5de4e5374c49a1d6f640e00",
+        "mention_text": "Atlas",
+        "object_id": "obj_0e3ddb1beb8711c64e36cef36ac1ddbc",
+        "resolution_kind": "resolved"
+      },
+      {
+        "evidence_id": "ev_2851562fb2bc2cf1035db3e9f7c618c6",
+        "mention_text": "Atlas",
+        "object_id": "obj_0e3ddb1beb8711c64e36cef36ac1ddbc",
+        "resolution_kind": "resolved"
+      },
+      {
+        "evidence_id": "ev_e8e4747cfb907517426798468091c525",
+        "mention_text": "Atlas",
+        "object_id": "obj_0e3ddb1beb8711c64e36cef36ac1ddbc",
+        "resolution_kind": "resolved"
+      }
+    ],
+    "candidate_sets": [
+      {
+        "candidate_count": 0,
+        "candidates_json": [],
+        "hard_conflicts_json": [],
+        "object_scan_truncated": false,
+        "observation_id": "erm_e4ab0a62b1229421be12b900ed95384e"
+      },
+      {
+        "candidate_count": 0,
+        "candidates_json": [],
+        "hard_conflicts_json": [],
+        "object_scan_truncated": false,
+        "observation_id": "erm_d90a99639f20e0e5ad9ac102b857379a"
+      },
+      {
+        "candidate_count": 0,
+        "candidates_json": [],
+        "hard_conflicts_json": [],
+        "object_scan_truncated": false,
+        "observation_id": "erm_b10c9650c3914e1d997d1c67ab0c5eed"
+      },
+      {
+        "candidate_count": 0,
+        "candidates_json": [],
+        "hard_conflicts_json": [],
+        "object_scan_truncated": false,
+        "observation_id": "erm_5402b77c961d6beeac9c8322e33fa4ce"
+      },
+      {
+        "candidate_count": 0,
+        "candidates_json": [],
+        "hard_conflicts_json": [],
+        "object_scan_truncated": false,
+        "observation_id": "erm_7a75e048e50122883a2ef237dfe6fc15"
+      },
+      {
+        "candidate_count": 0,
+        "candidates_json": [],
+        "hard_conflicts_json": [],
+        "object_scan_truncated": false,
+        "observation_id": "erm_17ee5f526309e93cc63a61c264b34272"
+      },
+      {
+        "candidate_count": 0,
+        "candidates_json": [],
+        "hard_conflicts_json": [],
+        "object_scan_truncated": false,
+        "observation_id": "erm_6ddbd164ef7f2e1b2a0609802af8000d"
+      },
+      {
+        "candidate_count": 0,
+        "candidates_json": [],
+        "hard_conflicts_json": [],
+        "object_scan_truncated": false,
+        "observation_id": "erm_7a99ab808a8a5ebf2cdcbeaaf22b406b"
+      }
+    ],
+    "objects": [
+      {
+        "canonical_name": "slack-user:user_id:U100",
+        "object_id": "obj_efc417810bea55414986df5dcbe21474",
+        "object_kind": "person",
+        "object_version": 1
+      },
+      {
+        "canonical_name": "jira-project:project_key:ATLAS",
+        "object_id": "obj_0c5124c44a2482654fc0bde2b00c5c75",
+        "object_kind": "project",
+        "object_version": 2
+      },
+      {
+        "canonical_name": "github-identity:user_id:gh-100",
+        "object_id": "obj_8cbce16a71ca3ddb4b19d24d073ce550",
+        "object_kind": "person",
+        "object_version": 3
+      },
+      {
+        "canonical_name": "Atlas",
+        "object_id": "obj_0e3ddb1beb8711c64e36cef36ac1ddbc",
+        "object_kind": "project",
+        "object_version": 4
+      }
+    ],
+    "provisional_identities": [
+      {
+        "candidate_kind": "project",
+        "canonical_object_id": "obj_0c5124c44a2482654fc0bde2b00c5c75",
+        "proposed_name": "jira-project:project_key:ATLAS",
+        "provisional_identity_id": "erp_36e70f747007e83e1910963b0d782cc4",
+        "status": "promoted"
+      },
+      {
+        "candidate_kind": "project",
+        "canonical_object_id": "obj_0e3ddb1beb8711c64e36cef36ac1ddbc",
+        "proposed_name": "Atlas",
+        "provisional_identity_id": "erp_46d54beb2b2b25c0bd17ce72eb188b99",
+        "status": "promoted"
+      },
+      {
+        "candidate_kind": "person",
+        "canonical_object_id": "obj_8cbce16a71ca3ddb4b19d24d073ce550",
+        "proposed_name": "github-identity:user_id:gh-100",
+        "provisional_identity_id": "erp_9b92ae4fc25a2cf32aeeb141bb0c6794",
+        "status": "promoted"
+      },
+      {
+        "candidate_kind": "person",
+        "canonical_object_id": "obj_efc417810bea55414986df5dcbe21474",
+        "proposed_name": "slack-user:user_id:U100",
+        "provisional_identity_id": "erp_ff93a537713aae52504cc495cdf75b5a",
+        "status": "promoted"
+      },
+      {
+        "candidate_kind": "person",
+        "canonical_object_id": null,
+        "proposed_name": "Maya Chen",
+        "provisional_identity_id": "erp_ffe51b3fa9d11f64d5c0524d036f8e99",
+        "status": "open"
+      }
+    ],
+    "source_references": [
+      {
+        "object_id": "obj_8cbce16a71ca3ddb4b19d24d073ce550",
+        "reference_namespace": "user_id",
+        "reference_value": "gh-100",
+        "source_instance_id": "atlas-github"
+      },
+      {
+        "object_id": "obj_0c5124c44a2482654fc0bde2b00c5c75",
+        "reference_namespace": "project_key",
+        "reference_value": "ATLAS",
+        "source_instance_id": "atlas-jira"
+      },
+      {
+        "object_id": "obj_efc417810bea55414986df5dcbe21474",
+        "reference_namespace": "user_id",
+        "reference_value": "U100",
+        "source_instance_id": "atlas-slack"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "content": "<@U100> approved the Atlas launch.",
+      "event_id": "SQ001",
+      "recorded_evidence_id": "ev_e8e4747cfb907517426798468091c525",
+      "sequence": 1,
+      "source_instance": "atlas-slack",
+      "source_locator": "slack://launch/m-1",
+      "source_type": "slack"
+    },
+    {
+      "content": "ATLAS-42 is ready for launch.",
+      "event_id": "SQ002",
+      "recorded_evidence_id": "ev_28c8bb43fab898d20e18241525da8c12",
+      "sequence": 2,
+      "source_instance": "atlas-jira",
+      "source_locator": "jira://ATLAS-42",
+      "source_type": "jira"
+    },
+    {
+      "content": "@maya approved pull request 17.",
+      "event_id": "SQ003",
+      "recorded_evidence_id": "ev_36514268f034524edeb9968dd7149eb8",
+      "sequence": 3,
+      "source_instance": "atlas-github",
+      "source_locator": "github://acme/atlas/pull/17",
+      "source_type": "github"
+    },
+    {
+      "content": "Maya Chen approved Atlas.",
+      "event_id": "SQ004",
+      "recorded_evidence_id": "ev_235a3700a5de4e5374c49a1d6f640e00",
+      "sequence": 4,
+      "source_instance": "atlas-docs-a",
+      "source_locator": "docs://launch/brief-1",
+      "source_type": "document"
+    },
+    {
+      "content": "Maya Chen approved Atlas.",
+      "event_id": "SQ005",
+      "recorded_evidence_id": "ev_2851562fb2bc2cf1035db3e9f7c618c6",
+      "sequence": 5,
+      "source_instance": "atlas-docs-b",
+      "source_locator": "docs://launch/brief-2",
+      "source_type": "document"
+    }
+  ],
+  "report_version": "company-atlas-story-run-v1",
+  "runtime": {
+    "activation": "qualified_zero_seed",
+    "promotion_mode": "legacy_v3",
+    "provider_calls": 0,
+    "started_from_empty_registry": true
+  },
+  "steps": [
+    {
+      "content": "<@U100> approved the Atlas launch.",
+      "database_after_step": {
+        "bindings": 3,
+        "candidate_sets": 2,
+        "evidence": 1,
+        "mentions": 2,
+        "objects": 1,
+        "provisionals": 2
+      },
+      "elapsed_ms": 1305.314,
+      "event_id": "SQ001",
+      "outcomes": [
+        {
+          "candidate_kinds": [
+            "person"
+          ],
+          "candidate_set_id": "erc_c0f5cc7acddd932080bbe3831c175421",
+          "cluster_key": "erp_ff93a537713aae52504cc495cdf75b5a",
+          "disposition": "promoted",
+          "extraction_method": "source_native",
+          "mention": "<@U100>",
+          "native_reference": {
+            "namespace": "user_id",
+            "source_instance_id": "atlas-slack",
+            "value": "U100"
+          },
+          "object_ids": [
+            "obj_efc417810bea55414986df5dcbe21474"
+          ],
+          "provisional_identity_id": "erp_ff93a537713aae52504cc495cdf75b5a",
+          "resolution_state": "resolved",
+          "span": [
+            0,
+            7
+          ]
+        },
+        {
+          "candidate_kinds": [
+            "project"
+          ],
+          "candidate_set_id": "erc_4145f62399ae3f57e52432772a4467c1",
+          "cluster_key": "erp_46d54beb2b2b25c0bd17ce72eb188b99",
+          "disposition": "provisional_open",
+          "extraction_method": "generic",
+          "mention": "Atlas",
+          "native_reference": null,
+          "object_ids": [],
+          "provisional_identity_id": "erp_46d54beb2b2b25c0bd17ce72eb188b99",
+          "resolution_state": "ambiguous",
+          "span": [
+            21,
+            26
+          ]
+        }
+      ],
+      "recorded_evidence_id": "ev_e8e4747cfb907517426798468091c525",
+      "replayed": false,
+      "sequence": 1,
+      "source_instance": "atlas-slack",
+      "source_locator": "slack://launch/m-1",
+      "source_type": "slack"
+    },
+    {
+      "content": "ATLAS-42 is ready for launch.",
+      "database_after_step": {
+        "bindings": 5,
+        "candidate_sets": 3,
+        "evidence": 2,
+        "mentions": 3,
+        "objects": 2,
+        "provisionals": 3
+      },
+      "elapsed_ms": 912.888,
+      "event_id": "SQ002",
+      "outcomes": [
+        {
+          "candidate_kinds": [
+            "project"
+          ],
+          "candidate_set_id": "erc_dd19e9dc4731afaed8b53b96f85405bc",
+          "cluster_key": "erp_36e70f747007e83e1910963b0d782cc4",
+          "disposition": "promoted",
+          "extraction_method": "source_native",
+          "mention": "ATLAS-42",
+          "native_reference": {
+            "namespace": "project_key",
+            "source_instance_id": "atlas-jira",
+            "value": "ATLAS"
+          },
+          "object_ids": [
+            "obj_0c5124c44a2482654fc0bde2b00c5c75"
+          ],
+          "provisional_identity_id": "erp_36e70f747007e83e1910963b0d782cc4",
+          "resolution_state": "resolved",
+          "span": [
+            0,
+            8
+          ]
+        }
+      ],
+      "recorded_evidence_id": "ev_28c8bb43fab898d20e18241525da8c12",
+      "replayed": false,
+      "sequence": 2,
+      "source_instance": "atlas-jira",
+      "source_locator": "jira://ATLAS-42",
+      "source_type": "jira"
+    },
+    {
+      "content": "@maya approved pull request 17.",
+      "database_after_step": {
+        "bindings": 7,
+        "candidate_sets": 4,
+        "evidence": 3,
+        "mentions": 4,
+        "objects": 3,
+        "provisionals": 4
+      },
+      "elapsed_ms": 886.566,
+      "event_id": "SQ003",
+      "outcomes": [
+        {
+          "candidate_kinds": [
+            "person"
+          ],
+          "candidate_set_id": "erc_db042563c9d5102f02697e1cc9dc556c",
+          "cluster_key": "erp_9b92ae4fc25a2cf32aeeb141bb0c6794",
+          "disposition": "promoted",
+          "extraction_method": "source_native",
+          "mention": "@maya",
+          "native_reference": {
+            "namespace": "user_id",
+            "source_instance_id": "atlas-github",
+            "value": "gh-100"
+          },
+          "object_ids": [
+            "obj_8cbce16a71ca3ddb4b19d24d073ce550"
+          ],
+          "provisional_identity_id": "erp_9b92ae4fc25a2cf32aeeb141bb0c6794",
+          "resolution_state": "resolved",
+          "span": [
+            0,
+            5
+          ]
+        }
+      ],
+      "recorded_evidence_id": "ev_36514268f034524edeb9968dd7149eb8",
+      "replayed": false,
+      "sequence": 3,
+      "source_instance": "atlas-github",
+      "source_locator": "github://acme/atlas/pull/17",
+      "source_type": "github"
+    },
+    {
+      "content": "Maya Chen approved Atlas.",
+      "database_after_step": {
+        "bindings": 9,
+        "candidate_sets": 6,
+        "evidence": 4,
+        "mentions": 6,
+        "objects": 3,
+        "provisionals": 5
+      },
+      "elapsed_ms": 922.538,
+      "event_id": "SQ004",
+      "outcomes": [
+        {
+          "candidate_kinds": [
+            "person"
+          ],
+          "candidate_set_id": "erc_7f96d38c8df1fb7ad15bc47dd1e6e699",
+          "cluster_key": "erp_ffe51b3fa9d11f64d5c0524d036f8e99",
+          "disposition": "provisional_open",
+          "extraction_method": "generic",
+          "mention": "Maya Chen",
+          "native_reference": null,
+          "object_ids": [],
+          "provisional_identity_id": "erp_ffe51b3fa9d11f64d5c0524d036f8e99",
+          "resolution_state": "ambiguous",
+          "span": [
+            0,
+            9
+          ]
+        },
+        {
+          "candidate_kinds": [
+            "project"
+          ],
+          "candidate_set_id": "erc_ca2be46f3a165c8048d8e578713d117c",
+          "cluster_key": "erp_46d54beb2b2b25c0bd17ce72eb188b99",
+          "disposition": "provisional_open",
+          "extraction_method": "generic",
+          "mention": "Atlas",
+          "native_reference": null,
+          "object_ids": [],
+          "provisional_identity_id": "erp_46d54beb2b2b25c0bd17ce72eb188b99",
+          "resolution_state": "ambiguous",
+          "span": [
+            19,
+            24
+          ]
+        }
+      ],
+      "recorded_evidence_id": "ev_235a3700a5de4e5374c49a1d6f640e00",
+      "replayed": false,
+      "sequence": 4,
+      "source_instance": "atlas-docs-a",
+      "source_locator": "docs://launch/brief-1",
+      "source_type": "document"
+    },
+    {
+      "content": "Maya Chen approved Atlas.",
+      "database_after_step": {
+        "bindings": 14,
+        "candidate_sets": 8,
+        "evidence": 5,
+        "mentions": 8,
+        "objects": 4,
+        "provisionals": 5
+      },
+      "elapsed_ms": 1806.025,
+      "event_id": "SQ005",
+      "outcomes": [
+        {
+          "candidate_kinds": [
+            "person"
+          ],
+          "candidate_set_id": "erc_fcb54861fcbe3a6532f15d566f6520a7",
+          "cluster_key": "erp_ffe51b3fa9d11f64d5c0524d036f8e99",
+          "disposition": "provisional_open",
+          "extraction_method": "generic",
+          "mention": "Maya Chen",
+          "native_reference": null,
+          "object_ids": [],
+          "provisional_identity_id": "erp_ffe51b3fa9d11f64d5c0524d036f8e99",
+          "resolution_state": "ambiguous",
+          "span": [
+            0,
+            9
+          ]
+        },
+        {
+          "candidate_kinds": [
+            "project"
+          ],
+          "candidate_set_id": "erc_897e3cc5621373058ba1ff2051a77e70",
+          "cluster_key": "erp_46d54beb2b2b25c0bd17ce72eb188b99",
+          "disposition": "promoted",
+          "extraction_method": "generic",
+          "mention": "Atlas",
+          "native_reference": null,
+          "object_ids": [
+            "obj_0e3ddb1beb8711c64e36cef36ac1ddbc"
+          ],
+          "provisional_identity_id": "erp_46d54beb2b2b25c0bd17ce72eb188b99",
+          "resolution_state": "resolved",
+          "span": [
+            19,
+            24
+          ]
+        }
+      ],
+      "recorded_evidence_id": "ev_2851562fb2bc2cf1035db3e9f7c618c6",
+      "replayed": false,
+      "sequence": 5,
+      "source_instance": "atlas-docs-b",
+      "source_locator": "docs://launch/brief-2",
+      "source_type": "document"
+    }
+  ],
+  "story": {
+    "important_boundary": "The scenario intentionally has no connector-verified bridge between Slack U100, GitHub gh-100, and the plain name Maya Chen. Conservative separation is expected.",
+    "text": "Maya coordinates the Atlas launch across the tools her company already uses. A Slack approval starts the thread, Jira marks ATLAS-42 ready, GitHub records Maya approving pull request 17, and two independently stored launch briefs say that Maya Chen approved Atlas. All five records discuss the same launch, but only source-native identifiers are authoritative across applications; repeated plain names must earn promotion through independent Evidence.",
+    "title": "The Atlas launch approval thread"
+  },
+  "summary": {
+    "canonical_objects": 4,
+    "events": 5,
+    "expected_actual_failures": 0,
+    "expected_actual_passes": 8,
+    "mentions": 8,
+    "open_provisional_identities": 1,
+    "telemetry": {
+      "completed_jobs": 5,
+      "contextual_links": 0,
+      "exact_links": 0,
+      "llm_resolutions": 0,
+      "open_provisionals": 4,
+      "pending_reviews": 0,
+      "promotions": 4,
+      "rejected": 0,
+      "running_jobs": 0,
+      "tenant_id": "tenant-scenario",
+      "total_jobs": 5,
+      "total_observations": 8,
+      "unresolved": 0
+    }
+  }
+}
