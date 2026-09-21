@@ -4743,3 +4743,23 @@ Future guardrail: distinguish proposal, deterministic qualification, canonical a
 mention binding in receipts and UI. When a local qualification path is authorized to create
 identity, apply it through `ObjectRegistry` and prove the actual object, alias and runtime outcome
 tables rather than relabeling a projection as canonical state.
+
+## LRN-20260921-323 — An optional adapter is not active until composition proves it
+
+GLiNER, embedding and CSEP components can each pass unit tests while normal ingestion still uses a
+fallback or legacy policy because the composition root never selects them. Scenario-only wiring can
+hide that gap by producing better demonstrations without changing connector behavior.
+
+Future guardrail: qualify capability at the shared composition root, add an executable default,
+and prove a normal Evidence request plus backfill path. Treat component, composed provider-free,
+live-model and authoritative deployment proof as separate states.
+
+## LRN-20260921-324 — Model-specific metadata must not violate aggregate candidate contracts
+
+The embedding generator initially stamped its model identity into a field that the aggregate
+candidate set requires to be one shared generator version. This stayed latent until an embedding
+candidate actually joined the union.
+
+Future guardrail: keep the aggregate algorithm version uniform across exact, lexical, fuzzy and
+embedding evidence. Pin model identity and digest in the service configuration receipt, and retain
+a regression where an embedding-only candidate enters the stable union.

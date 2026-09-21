@@ -7390,3 +7390,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   migrations, production composition defaults, isolated per-case LLM machinery and historical run
   artifacts. Superseded: the workbench's generic paragraph parser and projection-only cluster
   display. Retired/deleted: no historical evidence or compatibility contract.
+
+## DEC-20260921-267 — Consolidate scenario and connector ER on one Evidence-first runtime
+
+- Status: implemented and live-qualified for the ER-only boundary.
+- Every current ingestion route composed through `compose_runtime`, the restart-safe backfill and
+  the company workbench now call the same Evidence-first extraction, candidate, provisional,
+  ambiguity and promotion services. Connector-native identifiers remain first authority; exact,
+  lexical, fuzzy and hashing-embedding measurements remain candidate evidence only.
+- Luna calls are isolated by ambiguity case. A call sees one focal observation, bounded Evidence
+  snippets and only frozen canonical/provisional candidates; unrelated queued cases never share a
+  prompt. Luna has proposal authority only, and deterministic membership, kind, conflict,
+  predecessor and persistence gates decide effects.
+- The former shared scenario cluster call, evaluation-answer-key constraints and pre-Evidence
+  Object creation are deleted from active code. Historical receipts and migrations are preserved.
+- CSEP assessment construction is part of product composition, but project use remains shadow and
+  non-authoritative under TODO-20260919-071. This is deliberate calibration staging, not a second
+  resolution architecture.

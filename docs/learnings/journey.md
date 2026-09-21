@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-20
+- Last updated: 2026-09-21
 - Current newcomer documentation position: three code-grounded guides under `docs/onboarding/`
   now provide approximately 25-minute technical reading paths for whole-repository navigation,
   ordinary/large-document ingestion, and the current State-first model/memory layer. They follow
@@ -78,15 +78,15 @@ dated journey entries are append-only and preserve what happened, including mist
   `docs/plans/fyralis-v1-constrained-sequential-evidence-promotion-implementation-plan.md`.
   Fixed-point scoring, causal-root lineage, dependence caps, effective evidence/diversity,
   all-pairs cohesion, novelty vetoes, frozen calibration, append-only assessments and opt-in
-  project authority are present. Default runtime behavior remains `legacy_v3`; production and
-  non-project activation are not claimed.
-- The local company-scenario workbench now parses Slack channels, Jira issue keys, GitHub records
-  and document filenames without treating appended “Known…” evaluation notes as Evidence. An
-  optional bounded Codex-authenticated `gpt-5.6-luna` pass proposes typed clusters; exact-surface,
-  Object-kind, independent-root, source-diversity and cannot-link checks remain deterministic.
-  Only clusters with three roots across two source instances and no conflict are materialized
-  through `ObjectRegistry`, after which ordinary exact ER binding resolves their aliases. This is
-  an explicitly local workbench path, not production ER activation.
+  project authority are present. Production ER composition can now build and persist these
+  assessments; the company workbench exercises project CSEP in shadow. Default authority remains
+  `legacy_v3`; active production and non-project activation are not claimed.
+- The company-scenario workbench now parses Slack channels, Jira issue keys, GitHub records and
+  document filenames without treating appended evaluation notes as Evidence. It is a client of the
+  production Evidence-first ER composition: Luna receives one isolated ambiguity case rather than
+  a shared scenario batch, and every proposal remains subject to deterministic candidate,
+  predecessor, kind, conflict and lineage gates. The old scenario clusterer and Object pre-seeding
+  path are gone.
 - Current entity-resolution implementation position: branch
   `feature/zero-seed-entity-resolution` preserves the user's pre-existing documentation and starts
   the approved zero-seed implementation. M0 freezes the unchanged external `EvidenceCandidate`
@@ -11652,3 +11652,23 @@ documents and peripheral people remained provisional/ambiguous. No schema or mig
 The earlier failed and projection-only receipts remain preserved. The change adds one local model
 adapter, modifies the workbench parser/composition wiring and report, and deliberately preserves
 the production ambiguity dispatcher, historical receipts and default ER activation unchanged.
+
+## 2026-09-21 — ER converges on one connector-wide Evidence-first product path
+
+The production composition now selects a resilient generic extractor, deterministic hashing
+embeddings, provisional lexical/fuzzy candidates, isolated ambiguity adjudication and an optional
+CSEP assessor. Slack, Jira, GitHub, documents and future conservative source profiles enter this
+same route. A restart-safe backfill handles canonical Evidence missing its active runtime receipt.
+Validated Luna decisions may bind a frozen Object candidate, attach an observation to a frozen
+provisional candidate or form a contained provisional identity; they cannot bypass deterministic
+membership, kind, conflict, predecessor or promotion checks.
+
+The workbench was reduced to a production client. Its shared scenario clusterer, answer-key
+cannot-link authority and Object pre-seeding were deleted; old receipts remain evidence. Clean run
+`run-20260921T092234-6d96beb8` ingested 24 Evidence records, extracted 92 mentions, resolved 49 and
+retained 43 ambiguous. It produced 10 canonical Objects—2 projects, 4 systems and 4 people—and 35
+provisional identities, of which 10 promoted. Twenty-four isolated Codex-authenticated
+`gpt-5.6-luna` calls completed with no provider error: 10 same-provisional proposals, 4 existing
+Object proposals and 10 abstentions. Nine CSEP project assessments were persisted in shadow; all
+abstained under the sparse v1 calibration, so legacy qualified identifiers/independent Evidence
+remained the promotion authority. No semantic Think runtime was executed.

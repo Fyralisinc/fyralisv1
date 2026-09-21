@@ -2,7 +2,7 @@
 
 ## Status and objective
 
-- Status: accepted for implementation on 2026-09-21.
+- Status: implemented and ER-only live-qualified on 2026-09-21.
 - Objective: replace the local scenario-only identity pre-seeding path with one Evidence-first ER
   subsystem used by every ingestion route composed through `compose_runtime`.
 - Product boundary: ER only. This sprint does not run or modify semantic Think, State, Retrieval,
@@ -115,3 +115,19 @@
 - CSEP assessment and promotion are replayable and current-state checked.
 - Focused ER, Object, migration and workflow tests, Ruff and strict mypy pass.
 - One fresh ER-only Luna run and its PostgreSQL-backed visual report are preserved.
+
+## Closeout
+
+- All Evidence composed through `compose_runtime` now uses the same extractor, candidate,
+  provisional, ambiguity and promotion runtime. The restart-safe backfill covers Evidence that
+  predates its runtime receipt.
+- The scenario-only shared-batch clusterer, answer-key cannot-link authority and pre-Evidence
+  Object materialization were deleted. Historical receipts and migrations remain preserved.
+- Project CSEP construction is wired into normal composition and the workbench runs it in shadow.
+  The frozen v1 calibration produced nine append-only assessments in the final run. It remains
+  non-authoritative under TODO-20260919-071; the existing qualified identifier and independent
+  Evidence policies retain promotion authority until a representative calibration is proven.
+- Final clean run `run-20260921T092234-6d96beb8` processed 24 Evidence records and 92 mentions,
+  resolved 49, retained 43 ambiguous, produced 10 canonical Objects and 35 provisional identities
+  (10 promoted), and completed 24 isolated `gpt-5.6-luna` calls with no provider error.
+- No semantic Think, State, Retrieval, Investigation or Learning runtime was executed.
