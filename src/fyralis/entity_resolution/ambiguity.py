@@ -52,6 +52,8 @@ class AmbiguityResolutionService:
         self,
         tenant_id: TenantId,
         principal: PrincipalContext,
+        *,
+        force: bool = False,
     ) -> AmbiguityDispatchReport:
         read_limit = max(
             self._policy.minimum_pending_count,
@@ -67,7 +69,7 @@ class AmbiguityResolutionService:
         age_reached = bool(pending) and (
             now - pending[0].created_at
         ).total_seconds() >= self._policy.maximum_oldest_age_seconds
-        threshold_reached = (
+        threshold_reached = force or (
             len(pending) >= self._policy.minimum_pending_count or age_reached
         )
         if not threshold_reached:

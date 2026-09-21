@@ -36,6 +36,41 @@ _TOKEN = re.compile(r"\w+", re.UNICODE)
 _SLUG_CONTEXT = re.compile(
     r"\b(?:api|app|backend|frontend|repo(?:sitory)?|service|system|web)\b", re.IGNORECASE
 )
+_FIELD_LABELS = frozenset(
+    {
+        "approval",
+        "approved",
+        "assignee",
+        "author",
+        "dependencies",
+        "description",
+        "done",
+        "engineering",
+        "launch",
+        "product",
+        "ready",
+        "related",
+        "reporter",
+        "reviewer",
+        "status",
+        "title",
+    }
+)
+_PERSON_ROLE = re.compile(
+    r"(?:assignee|author|by|owner|reporter|reviewer)\s*:\s*$", re.IGNORECASE
+)
+_SYSTEM_WORDS = frozenset(
+    {"api", "app", "backend", "checkout", "engine", "frontend", "portal", "repository", "service"}
+)
+_DOCUMENT_WORDS = frozenset(
+    {"architecture", "brief", "document", "memo", "note", "report", "specification"}
+)
+_PROJECT_WORDS = frozenset(
+    {"initiative", "pay", "payments", "platform", "product", "program", "project"}
+)
+_ORGANIZATION_WORDS = frozenset(
+    {"company", "corp", "corporation", "foundation", "group", "inc", "labs", "systems"}
+)
 
 
 class GlinerTransportError(RuntimeError):
@@ -157,7 +192,14 @@ class UnicodeIdentityMentionExtractor:
         return "1"
 
     def extract(self, content: str) -> tuple[GenericMentionProposal, ...]:
-        proposals = list(self._proper_names.extract(content))
+        proposals = [
+            GenericMentionProposal(
+                mention=item.mention,
+                candidate_kinds=kinds,
+            )
+            for item in self._proper_names.extract(content)
+            if (kinds := _fallback_kinds(content, item)) is not None
+        ]
         occupied = [(item.mention.start, item.mention.end) for item in proposals]
         for pattern, kind in (
             (_ASCII_HANDLE, ObjectKind.PERSON),
@@ -276,3 +318,42 @@ def _slug_is_identity(content: str, span: tuple[int, int]) -> bool:
         return True
     window = content[max(0, span[0] - 32) : min(len(content), span[1] + 32)]
     return _SLUG_CONTEXT.search(window) is not None
+
+
+def _fallback_kinds(
+    content: str,
+    proposal: GenericMentionProposal,
+) -> tuple[ObjectKind, ...] | None:
+    mention = proposal.mention
+    surface = unicodedata.normalize("NFKC", mention.text).strip()
+    normalized = surface.casefold().rstrip(".")
+    if normalized in _FIELD_LABELS:
+        return None
+    words = _TOKEN.findall(normalized)
+    if not words:
+        return None
+    before = content[max(0, mention.start - 80) : mention.start]
+    after = content[mention.end : min(len(content), mention.end + 80)]
+    last = words[-1]
+    if after.lstrip().startswith(":") or _PERSON_ROLE.search(before):
+        return (ObjectKind.PERSON,)
+    if last in _DOCUMENT_WORDS:
+        return (ObjectKind.DOCUMENT,)
+    if last in _ORGANIZATION_WORDS:
+        return (ObjectKind.ORGANIZATION,)
+    if last in _SYSTEM_WORDS or normalized in {"api", "ui"}:
+        return (ObjectKind.SYSTEM,)
+    if len(proposal.candidate_kinds) < len(ObjectKind):
+        return proposal.candidate_kinds
+    if last in _PROJECT_WORDS:
+        return (ObjectKind.PROJECT,)
+    if len(words) in {2, 3} and all(word[:1].isalpha() for word in words):
+        return (ObjectKind.PERSON,)
+    if re.fullmatch(r"[A-Z]{2,8}", surface):
+        return (ObjectKind.PROJECT,)
+    nearby = f"{before} {after}".casefold()
+    if after.lstrip().casefold().startswith(("is ready", "is on track", "launch")):
+        return (ObjectKind.PROJECT,)
+    if re.search(r"\b(?:platform|product|program|project)\b", nearby):
+        return (ObjectKind.PROJECT,)
+    return None

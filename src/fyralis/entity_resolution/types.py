@@ -1241,12 +1241,20 @@ class ProvisionalFormationPolicy(Contract):
 class FormProvisionalIdentityRequest(Contract):
     tenant_id: TenantId
     shadow_receipt_id: ContextualShadowReceiptId
+    adjudicated_kind: ObjectKind | None = None
+    ambiguity_case_id: AmbiguityCaseId | None = None
+    ambiguity_attempt_id: AmbiguityAttemptId | None = None
     principal: PrincipalContext
 
     @model_validator(mode="after")
     def principal_matches_tenant(self) -> FormProvisionalIdentityRequest:
         if self.principal.tenant_id != self.tenant_id:
             raise ValueError("provisional formation Principal and request tenant must match")
+        values = (self.adjudicated_kind, self.ambiguity_case_id, self.ambiguity_attempt_id)
+        if any(value is not None for value in values) and not all(
+            value is not None for value in values
+        ):
+            raise ValueError("adjudicated formation requires kind, case, and attempt provenance")
         return self
 
 
@@ -1269,12 +1277,16 @@ class RecordProvisionalIdentityRequest(Contract):
     formation_policy_digest: Digest
     qualification_digest: Digest
     origin_independence_key: NonEmpty
+    ambiguity_case_id: AmbiguityCaseId | None = None
+    ambiguity_attempt_id: AmbiguityAttemptId | None = None
     principal: PrincipalContext
 
     @model_validator(mode="after")
     def principal_matches_tenant(self) -> RecordProvisionalIdentityRequest:
         if self.principal.tenant_id != self.tenant_id:
             raise ValueError("provisional record Principal and request tenant must match")
+        if (self.ambiguity_case_id is None) != (self.ambiguity_attempt_id is None):
+            raise ValueError("formation ambiguity provenance must be supplied together")
         return self
 
 
@@ -1297,6 +1309,8 @@ class ProvisionalIdentity(Contract):
     formation_policy_version: NonEmpty
     formation_policy_digest: Digest
     qualification_digest: Digest
+    ambiguity_case_id: AmbiguityCaseId | None = None
+    ambiguity_attempt_id: AmbiguityAttemptId | None = None
     current_decision_id: ProvisionalDecisionId
     decision_version: Annotated[int, Field(ge=1)]
     status: ProvisionalIdentityStatus

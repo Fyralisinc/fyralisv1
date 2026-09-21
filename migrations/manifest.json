@@ -44,7 +44,8 @@
         "entity_resolution/011_automatic_resolution_effects.sql",
         "entity_resolution/012_constrained_promotion_assessments.sql",
         "entity_resolution/013_sequential_promotion_authority.sql",
-        "entity_resolution/014_provisional_alias_adjudication.sql"
+        "entity_resolution/014_provisional_alias_adjudication.sql",
+        "entity_resolution/015_adjudicated_provisional_formation.sql"
       ]
     },
     {

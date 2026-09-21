@@ -168,10 +168,12 @@ class PostgresProvisionalIdentityStore:
                     source_profile_id, source_profile_version, source_profile_digest,
                     formation_policy_id, formation_policy_version, formation_policy_digest,
                     qualification_digest, command_id, request_digest, principal_id,
-                    principal_compartments, access_policy_version, created_at
+                    principal_compartments, access_policy_version, created_at,
+                    ambiguity_case_id, ambiguity_attempt_id
                 ) VALUES (
                     %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s
                 )
                 """,
                 (
@@ -199,6 +201,10 @@ class PostgresProvisionalIdentityStore:
                     sorted(request.principal.compartments),
                     request.principal.policy_version,
                     now,
+                    None if request.ambiguity_case_id is None else str(request.ambiguity_case_id),
+                    None
+                    if request.ambiguity_attempt_id is None
+                    else str(request.ambiguity_attempt_id),
                 ),
             )
             self._hit("after_provisional_identity_insert")
@@ -1283,6 +1289,8 @@ def _identity_from_row(row: dict[str, Any]) -> ProvisionalIdentity:
         formation_policy_version=row["formation_policy_version"],
         formation_policy_digest=row["formation_policy_digest"],
         qualification_digest=row["qualification_digest"],
+        ambiguity_case_id=row.get("ambiguity_case_id"),
+        ambiguity_attempt_id=row.get("ambiguity_attempt_id"),
         current_decision_id=ProvisionalDecisionId(row["current_decision_id"]),
         decision_version=row["decision_version"],
         status=ProvisionalIdentityStatus(row["status"]),
@@ -1335,6 +1343,8 @@ def _same_formation_facts(
         row["formation_policy_version"],
         row["formation_policy_digest"],
         row["qualification_digest"],
+        row.get("ambiguity_case_id"),
+        row.get("ambiguity_attempt_id"),
         None if origin is None else origin["independence_key"],
     )
     expected = (
@@ -1354,6 +1364,8 @@ def _same_formation_facts(
         request.formation_policy_version,
         request.formation_policy_digest,
         request.qualification_digest,
+        None if request.ambiguity_case_id is None else str(request.ambiguity_case_id),
+        None if request.ambiguity_attempt_id is None else str(request.ambiguity_attempt_id),
         request.origin_independence_key,
     )
     return actual == expected

@@ -94,61 +94,32 @@ QUALIFIED_ZERO_SEED_PROVISIONAL_FORMATION_POLICY = ProvisionalFormationPolicy(
     rules=tuple(
         sorted(
             (
-                *QUALIFIED_PROVISIONAL_FORMATION_POLICY.rules,
                 ProvisionalFormationRule(
-                    source_profile_id="generic-document",
-                    object_kind=ObjectKind.PROJECT,
-                    allowed_extraction_methods=(ExtractionMethod.GENERIC,),
+                    source_profile_id=profile_id,
+                    object_kind=kind,
+                    allowed_extraction_methods=(
+                        (ExtractionMethod.GENERIC, ExtractionMethod.SOURCE_NATIVE)
+                        if (profile_id, kind)
+                        in {
+                            ("github-identity", ObjectKind.PERSON),
+                            ("github-identity", ObjectKind.PROJECT),
+                            ("jira-project", ObjectKind.PROJECT),
+                            ("slack-user", ObjectKind.PERSON),
+                        }
+                        else (ExtractionMethod.GENERIC,)
+                    ),
                     name_validator_id="generic-entity-name-v1",
-                    minimum_name_characters=2,
-                    maximum_name_characters=120,
-                    maximum_candidate_probability_ppm=199_999,
-                ),
-                ProvisionalFormationRule(
-                    source_profile_id="github-identity",
-                    object_kind=ObjectKind.PERSON,
-                    allowed_extraction_methods=(ExtractionMethod.SOURCE_NATIVE,),
-                    name_validator_id="native-identity-v1",
                     minimum_name_characters=1,
                     maximum_name_characters=120,
                     maximum_candidate_probability_ppm=199_999,
-                ),
-                ProvisionalFormationRule(
-                    source_profile_id="github-identity",
-                    object_kind=ObjectKind.PROJECT,
-                    allowed_extraction_methods=(ExtractionMethod.SOURCE_NATIVE,),
-                    name_validator_id="native-identity-v1",
-                    minimum_name_characters=1,
-                    maximum_name_characters=120,
-                    maximum_candidate_probability_ppm=199_999,
-                ),
-                ProvisionalFormationRule(
-                    source_profile_id="jira-project",
-                    object_kind=ObjectKind.PROJECT,
-                    allowed_extraction_methods=(ExtractionMethod.SOURCE_NATIVE,),
-                    name_validator_id="native-identity-v1",
-                    minimum_name_characters=1,
-                    maximum_name_characters=120,
-                    maximum_candidate_probability_ppm=199_999,
-                ),
-                ProvisionalFormationRule(
-                    source_profile_id="slack-user",
-                    object_kind=ObjectKind.PERSON,
-                    allowed_extraction_methods=(ExtractionMethod.SOURCE_NATIVE,),
-                    name_validator_id="native-identity-v1",
-                    minimum_name_characters=1,
-                    maximum_name_characters=120,
-                    maximum_candidate_probability_ppm=199_999,
-                ),
-                ProvisionalFormationRule(
-                    source_profile_id="slack-user",
-                    object_kind=ObjectKind.PROJECT,
-                    allowed_extraction_methods=(ExtractionMethod.GENERIC,),
-                    name_validator_id="generic-entity-name-v1",
-                    minimum_name_characters=2,
-                    maximum_name_characters=120,
-                    maximum_candidate_probability_ppm=199_999,
-                ),
+                )
+                for profile_id in (
+                    "generic-document",
+                    "github-identity",
+                    "jira-project",
+                    "slack-user",
+                )
+                for kind in ObjectKind
             ),
             key=lambda item: (item.source_profile_id, item.object_kind.value),
         )
@@ -219,9 +190,7 @@ class ProvisionalIdentityService:
             raise ProvisionalFormationRejected("originating Evidence is not visible")
         if (
             observation.mention.end > len(evidence.candidate.content)
-            or evidence.candidate.content[
-                observation.mention.start : observation.mention.end
-            ]
+            or evidence.candidate.content[observation.mention.start : observation.mention.end]
             != observation.mention.text
         ):
             raise ProvisionalFormationRejected(
@@ -235,11 +204,13 @@ class ProvisionalIdentityService:
             or observation.observation_id != candidate_set.observation_id
         ):
             raise ProvisionalFormationRejected("provisional receipts do not form one frozen chain")
-        if len(observation.candidate_kinds) != 1:
+        if request.adjudicated_kind is None and len(observation.candidate_kinds) != 1:
             raise ProvisionalFormationRejected(
                 "provisional formation requires one constrained Object kind"
             )
-        candidate_kind = observation.candidate_kinds[0]
+        candidate_kind = request.adjudicated_kind or observation.candidate_kinds[0]
+        if candidate_kind not in observation.candidate_kinds:
+            raise ProvisionalFormationRejected("adjudicated kind is outside extracted kinds")
         rule = self._rule(observation.source_profile_id, candidate_kind)
         self._validate_artifacts(shadow)
         if observation.extraction_method not in rule.allowed_extraction_methods:
@@ -249,8 +220,7 @@ class ProvisionalIdentityService:
         if shadow.exact_decision.disposition != ShadowResolutionDisposition.UNRESOLVED:
             raise ProvisionalFormationRejected("an exact candidate prevents provisional formation")
         if (
-            shadow.contextual_decision.disposition
-            != ShadowResolutionDisposition.UNRESOLVED
+            shadow.contextual_decision.disposition != ShadowResolutionDisposition.UNRESOLVED
             and not _has_verified_tenant_identity(observation)
         ):
             raise ProvisionalFormationRejected(
@@ -295,9 +265,10 @@ class ProvisionalIdentityService:
                 formation_policy_digest=self._policy_digest,
                 qualification_digest=self._policy.qualification_digest,
                 origin_independence_key=(
-                    f"{evidence.candidate.source_instance_id}:"
-                    f"{evidence.candidate.source_item_key}"
+                    f"{evidence.candidate.source_instance_id}:{evidence.candidate.source_item_key}"
                 ),
+                ambiguity_case_id=request.ambiguity_case_id,
+                ambiguity_attempt_id=request.ambiguity_attempt_id,
                 principal=request.principal,
             ),
             command_id,
@@ -356,8 +327,7 @@ class ProvisionalIdentityService:
             evidence_id=observation.evidence_id,
             extraction_id=observation.extraction_id,
             independence_key=(
-                f"{evidence.candidate.source_instance_id}:"
-                f"{evidence.candidate.source_item_key}"
+                f"{evidence.candidate.source_instance_id}:{evidence.candidate.source_item_key}"
             ),
             ambiguity_case_id=request.ambiguity_case_id,
             ambiguity_attempt_id=request.ambiguity_attempt_id,
@@ -384,8 +354,7 @@ class ProvisionalIdentityService:
         if not adjudicated_alias and (
             matches.truncated
             or len(matches.candidates) != 1
-            or matches.candidates[0].provisional_identity_id
-            != request.provisional_identity_id
+            or matches.candidates[0].provisional_identity_id != request.provisional_identity_id
         ):
             raise ProvisionalFormationRejected(
                 "provisional support requires one unambiguous local identity"

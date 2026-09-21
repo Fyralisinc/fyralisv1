@@ -84,47 +84,24 @@ QUALIFIED_PROVISIONAL_PROMOTION_POLICY = ProvisionalPromotionPolicy(
         sorted(
             (
                 ProvisionalPromotionRule(
-                    source_profile_id="generic-document",
-                    object_kind=ObjectKind.PERSON,
+                    source_profile_id=profile_id,
+                    object_kind=kind,
                     reviewed_promotion_allowed=True,
-                    single_verified_identifier_allowed=False,
-                ),
-                ProvisionalPromotionRule(
-                    source_profile_id="generic-document",
-                    object_kind=ObjectKind.PROJECT,
-                    reviewed_promotion_allowed=True,
-                    single_verified_identifier_allowed=False,
-                ),
-                ProvisionalPromotionRule(
-                    source_profile_id="github-identity",
-                    object_kind=ObjectKind.PERSON,
-                    reviewed_promotion_allowed=True,
-                    single_verified_identifier_allowed=True,
-                ),
-                ProvisionalPromotionRule(
-                    source_profile_id="github-identity",
-                    object_kind=ObjectKind.PROJECT,
-                    reviewed_promotion_allowed=True,
-                    single_verified_identifier_allowed=True,
-                ),
-                ProvisionalPromotionRule(
-                    source_profile_id="jira-project",
-                    object_kind=ObjectKind.PROJECT,
-                    reviewed_promotion_allowed=True,
-                    single_verified_identifier_allowed=True,
-                ),
-                ProvisionalPromotionRule(
-                    source_profile_id="slack-user",
-                    object_kind=ObjectKind.PERSON,
-                    reviewed_promotion_allowed=True,
-                    single_verified_identifier_allowed=True,
-                ),
-                ProvisionalPromotionRule(
-                    source_profile_id="slack-user",
-                    object_kind=ObjectKind.PROJECT,
-                    reviewed_promotion_allowed=True,
-                    single_verified_identifier_allowed=False,
-                ),
+                    single_verified_identifier_allowed=(profile_id, kind)
+                    in {
+                        ("github-identity", ObjectKind.PERSON),
+                        ("github-identity", ObjectKind.PROJECT),
+                        ("jira-project", ObjectKind.PROJECT),
+                        ("slack-user", ObjectKind.PERSON),
+                    },
+                )
+                for profile_id in (
+                    "generic-document",
+                    "github-identity",
+                    "jira-project",
+                    "slack-user",
+                )
+                for kind in ObjectKind
             ),
             key=lambda item: (item.source_profile_id, item.object_kind.value),
         )

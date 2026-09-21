@@ -8,7 +8,6 @@ from psycopg import Connection
 from fyralis.answering import QuestionAnsweringService
 from fyralis.connectors import PostgresDocumentCheckpoints, SyntheticConnector
 from fyralis.entity_resolution import (
-    DEFAULT_GENERIC_MENTION_EXTRACTOR,
     DEFAULT_SOURCE_IDENTITY_PROFILES,
     QUALIFIED_CONTEXTUAL_ACTIVATION,
     QUALIFIED_CONTEXTUAL_CALIBRATION,
@@ -101,6 +100,7 @@ class EntityResolutionApplication:
     runtime: EntityResolutionRuntimeService
     ambiguity_store: PostgresAmbiguityStore
     ambiguity_dispatcher: AmbiguityResolutionService | None
+    ambiguity_effects: AmbiguityEffectRouter
     lifecycle: IdentityLifecycleService
     provisionals: ProvisionalIdentityService
     promotions: ProvisionalPromotionService
@@ -223,8 +223,7 @@ def compose_runtime(
             er_store,
             profiles=profiles,
             generic_extractor=(
-                entity_resolution_generic_extractor
-                or ResilientGenericMentionExtractor(None, DEFAULT_GENERIC_MENTION_EXTRACTOR)
+                entity_resolution_generic_extractor or ResilientGenericMentionExtractor(None)
             ),
         )
         exact_binder = ExactBindingService(er_store, objects)
@@ -347,6 +346,7 @@ def compose_runtime(
             runtime=entity_resolution_preprocessor,
             ambiguity_store=ambiguity_store,
             ambiguity_dispatcher=ambiguity_dispatcher,
+            ambiguity_effects=ambiguity_effects,
             lifecycle=lifecycle,
             provisionals=provisionals,
             promotions=promotions,

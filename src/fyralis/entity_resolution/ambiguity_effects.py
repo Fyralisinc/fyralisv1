@@ -163,6 +163,9 @@ class AmbiguityEffectRouter:
                 FormProvisionalIdentityRequest(
                     tenant_id=case.tenant_id,
                     shadow_receipt_id=case.shadow_receipt_id,
+                    adjudicated_kind=resolution.resolved_kind,
+                    ambiguity_case_id=case.ambiguity_case_id,
+                    ambiguity_attempt_id=attempt.ambiguity_attempt_id,
                     principal=principal,
                 ),
                 f"ambiguity-form:{attempt.ambiguity_attempt_id}",

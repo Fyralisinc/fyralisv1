@@ -60,6 +60,7 @@ from fyralis.entity_resolution.types import (
     ObserveProvisionalIdentityRequest,
     ProcessEvidenceResolutionRequest,
     PromoteProvisionalIdentityRequest,
+    ProvisionalCandidate,
     ProvisionalCandidateBasis,
     ProvisionalIdentity,
     ProvisionalResolutionEffect,
@@ -722,10 +723,10 @@ class EntityResolutionRuntimeService:
                 authority=LLMEntityCandidateAuthority.PROVISIONAL_IDENTITY,
                 object_kind=item.candidate_kind,
                 display_name=item.proposed_name,
-                evidence_reasons=(
-                    f"basis:{item.basis.value}",
-                    f"similarity_ppm:{item.raw_score_ppm}",
-                    *(f"evidence:{evidence_id}" for evidence_id in item.supporting_evidence_ids),
+                evidence_reasons=self._provisional_candidate_reasons(
+                    item,
+                    request.tenant_id,
+                    request.principal,
                 ),
             )
             for rank, item in enumerate(provisional_search.candidates, start=1)
@@ -874,6 +875,24 @@ class EntityResolutionRuntimeService:
             ).provisional_identity
         except ProvisionalFormationRejected:
             return None
+
+    def _provisional_candidate_reasons(
+        self,
+        candidate: ProvisionalCandidate,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+    ) -> tuple[str, ...]:
+        reasons = {
+            f"basis:{candidate.basis.value}",
+            f"similarity_ppm:{candidate.raw_score_ppm}",
+        }
+        for evidence_id in candidate.supporting_evidence_ids[:6]:
+            evidence = self._evidence.get(tenant_id, evidence_id, principal)
+            if evidence is None:
+                continue
+            snippet = " ".join(evidence.candidate.content.split())[:240]
+            reasons.add(f"support:{evidence_id}:{snippet}")
+        return tuple(sorted(reasons))
 
     def _selected_decision(
         self, shadow: ContextualShadowReceipt
