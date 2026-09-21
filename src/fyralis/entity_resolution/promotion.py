@@ -59,6 +59,7 @@ from fyralis.entity_resolution.types import (
 from fyralis.evidence import EvidenceReader
 from fyralis.foundation import ObjectId, PrincipalContext, TenantId
 from fyralis.objects import (
+    AddAliasRequest,
     BindEvidenceRequest,
     BindingExplanationInput,
     EvidenceObjectBinder,
@@ -70,6 +71,7 @@ from fyralis.objects import (
     ObjectWriter,
     RegisterObjectRequest,
     SourceReferenceInput,
+    normalize_alias,
 )
 
 _PROMOTION_QUALIFICATION_DIGEST = "c7661fbc3dac2e152fef9e4788ce3458fdc4b46bd0f34dbebbf48466f47c21ef"
@@ -554,6 +556,34 @@ class ProvisionalPromotionService:
             status = ProvisionalIdentityStatus.CONSOLIDATED
 
         review = self._operation_review(operation, principal)
+        aliases = self._alias_surfaces(source, principal)
+        for ordinal, alias in enumerate(aliases):
+            effect_key = f"alias:{ordinal:02d}"
+            if effect_key in effects:
+                continue
+            object_command_id = (
+                f"provisional-alias:{operation.resolution_operation_id}:{ordinal:02d}"
+            )
+            alias_result = self._objects.add_alias(
+                AddAliasRequest(
+                    tenant_id=operation.tenant_id,
+                    object_id=object_id,
+                    alias=alias,
+                ),
+                object_command_id,
+            )
+            effect = self._provisionals.record_provisional_resolution_effect(
+                RecordProvisionalResolutionEffectRequest(
+                    tenant_id=operation.tenant_id,
+                    resolution_operation_id=operation.resolution_operation_id,
+                    effect_kind=ProvisionalResolutionEffectKind.ALIAS,
+                    effect_key=effect_key,
+                    object_command_id=object_command_id,
+                    object_result=alias_result,
+                    principal=principal,
+                )
+            )
+            effects[effect_key] = effect
         for plan_item in operation.binding_plan:
             effect_key = f"binding:{plan_item.ordinal:02d}"
             if effect_key in effects:
@@ -643,6 +673,26 @@ class ProvisionalPromotionService:
             )
         )
         return self._resolution_result(operation, identity, principal)
+
+    def _alias_surfaces(
+        self,
+        source: ProvisionalIdentity,
+        principal: PrincipalContext,
+    ) -> tuple[str, ...]:
+        values: set[str] = set()
+        for _member, recorded in self._family_observations(
+            self._family(source, principal), principal
+        ):
+            observation = self._extractions.get_observation(
+                source.tenant_id,
+                str(recorded.observation_id),
+                principal,
+            )
+            if observation is None:
+                raise EvidenceNotAccessible("promotion alias observation is no longer visible")
+            if normalize_alias(observation.mention.text) != normalize_alias(source.proposed_name):
+                values.add(observation.mention.text)
+        return tuple(sorted(values, key=lambda value: (normalize_alias(value), value)))
 
     def _binding_plan(
         self,

@@ -1141,6 +1141,9 @@ class ProvisionalObservationRole(StrEnum):
 
 class ProvisionalCandidateBasis(StrEnum):
     EXACT_PROPOSED_NAME = "exact_proposed_name"
+    INITIALS_OR_HANDLE = "initials_or_handle"
+    TOKEN_OVERLAP = "token_overlap"
+    FUZZY_STRING = "fuzzy_string"
 
 
 class ProvisionalResolutionKind(StrEnum):
@@ -1158,6 +1161,7 @@ class PromotionAuthorizationBasis(StrEnum):
 
 class ProvisionalResolutionEffectKind(StrEnum):
     OBJECT_REGISTRATION = "object_registration"
+    ALIAS = "alias"
     BINDING = "binding"
 
 
@@ -1347,12 +1351,16 @@ class ObserveProvisionalIdentityRequest(Contract):
     tenant_id: TenantId
     provisional_identity_id: ProvisionalIdentityId
     observation_id: MentionObservationId
+    ambiguity_case_id: AmbiguityCaseId | None = None
+    ambiguity_attempt_id: AmbiguityAttemptId | None = None
     principal: PrincipalContext
 
     @model_validator(mode="after")
     def principal_matches_tenant(self) -> ObserveProvisionalIdentityRequest:
         if self.principal.tenant_id != self.tenant_id:
             raise ValueError("provisional observation Principal and request tenant must match")
+        if (self.ambiguity_case_id is None) != (self.ambiguity_attempt_id is None):
+            raise ValueError("ambiguity case and attempt provenance must be supplied together")
         return self
 
 
@@ -1363,12 +1371,16 @@ class RecordProvisionalObservationRequest(Contract):
     evidence_id: EvidenceId
     extraction_id: ExtractionId
     independence_key: NonEmpty
+    ambiguity_case_id: AmbiguityCaseId | None = None
+    ambiguity_attempt_id: AmbiguityAttemptId | None = None
     principal: PrincipalContext
 
     @model_validator(mode="after")
     def principal_matches_tenant(self) -> RecordProvisionalObservationRequest:
         if self.principal.tenant_id != self.tenant_id:
             raise ValueError("provisional observation record and Principal tenant must match")
+        if (self.ambiguity_case_id is None) != (self.ambiguity_attempt_id is None):
+            raise ValueError("ambiguity case and attempt provenance must be supplied together")
         return self
 
 
@@ -1381,6 +1393,8 @@ class ProvisionalObservation(Contract):
     extraction_id: ExtractionId
     role: ProvisionalObservationRole
     independence_key: NonEmpty
+    ambiguity_case_id: AmbiguityCaseId | None = None
+    ambiguity_attempt_id: AmbiguityAttemptId | None = None
     command_id: NonEmpty
     request_digest: Digest
     recorded_at: datetime
@@ -2148,9 +2162,12 @@ class RecordProvisionalResolutionEffectRequest(Contract):
     def principal_matches_tenant(self) -> RecordProvisionalResolutionEffectRequest:
         if self.principal.tenant_id != self.tenant_id:
             raise ValueError("resolution effect Principal and request tenant must match")
-        if self.effect_kind == ProvisionalResolutionEffectKind.OBJECT_REGISTRATION:
+        if self.effect_kind in {
+            ProvisionalResolutionEffectKind.OBJECT_REGISTRATION,
+            ProvisionalResolutionEffectKind.ALIAS,
+        }:
             if not isinstance(self.object_result, ObjectMutationResult):
-                raise ValueError("Object registration effect requires an Object result")
+                raise ValueError("Object mutation effect requires an Object result")
         elif not isinstance(self.object_result, BindingMutationResult):
             raise ValueError("binding effect requires a binding result")
         return self
@@ -2195,7 +2212,7 @@ class CompleteProvisionalResolutionRequest(Contract):
 class ProvisionalResolutionResult(Contract):
     operation: ProvisionalResolutionOperation
     provisional_identity: ProvisionalIdentity
-    effects: Annotated[tuple[ProvisionalResolutionEffect, ...], Field(max_length=65)] = ()
+    effects: Annotated[tuple[ProvisionalResolutionEffect, ...], Field(max_length=129)] = ()
 
 
 class TransitionProvisionalIdentityRequest(Contract):
@@ -2234,6 +2251,7 @@ class SearchProvisionalIdentitiesRequest(Contract):
     candidate_kinds: Annotated[tuple[ObjectKind, ...], Field(min_length=1)]
     principal: PrincipalContext
     limit: Annotated[int, Field(ge=1, le=50)] = 20
+    scan_limit: Annotated[int, Field(ge=1, le=4096)] = 512
 
     @model_validator(mode="after")
     def valid_search(self) -> SearchProvisionalIdentitiesRequest:
@@ -2253,6 +2271,7 @@ class ProvisionalCandidate(Contract):
     candidate_kind: ObjectKind
     proposed_name: NonEmpty
     basis: ProvisionalCandidateBasis
+    raw_score_ppm: Ppm = 1_000_000
     supporting_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1, max_length=64)]
 
     @model_validator(mode="after")

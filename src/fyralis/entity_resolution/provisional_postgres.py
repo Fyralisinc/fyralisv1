@@ -1,6 +1,7 @@
 import json
 from collections.abc import Callable
 from datetime import datetime
+from difflib import SequenceMatcher
 from typing import Any, Protocol, cast
 
 from psycopg import Connection
@@ -239,6 +240,8 @@ class PostgresProvisionalIdentityStore:
                 command_id=command_id,
                 request_digest=request_digest,
                 recorded_at=now,
+                ambiguity_case_id=None,
+                ambiguity_attempt_id=None,
             )
             self._hit("after_provisional_origin_observation_insert")
             _insert_formation_command(
@@ -335,6 +338,10 @@ class PostgresProvisionalIdentityStore:
                     str(request.evidence_id),
                     str(request.extraction_id),
                     request.independence_key,
+                    None if request.ambiguity_case_id is None else str(request.ambiguity_case_id),
+                    None
+                    if request.ambiguity_attempt_id is None
+                    else str(request.ambiguity_attempt_id),
                 )
                 actual = (
                     existing["provisional_identity_id"],
@@ -342,6 +349,8 @@ class PostgresProvisionalIdentityStore:
                     existing["evidence_id"],
                     existing["extraction_id"],
                     existing["independence_key"],
+                    existing.get("ambiguity_case_id"),
+                    existing.get("ambiguity_attempt_id"),
                 )
                 if actual != expected:
                     raise ProvisionalCommandConflict(
@@ -371,6 +380,8 @@ class PostgresProvisionalIdentityStore:
                     command_id=command_id,
                     request_digest=request_digest,
                     recorded_at=now,
+                    ambiguity_case_id=request.ambiguity_case_id,
+                    ambiguity_attempt_id=request.ambiguity_attempt_id,
                 )
                 self._hit("after_provisional_support_observation_insert")
             cursor.execute(
@@ -1104,7 +1115,6 @@ class PostgresProvisionalIdentityStore:
                   ON decision.tenant_id = identity.tenant_id
                  AND decision.provisional_identity_id = identity.provisional_identity_id
                 WHERE identity.tenant_id = %s
-                  AND identity.normalized_name = %s
                   AND identity.candidate_kind = ANY(%s)
                   AND decision.status = 'open'
                 ORDER BY identity.provisional_identity_id
@@ -1112,14 +1122,13 @@ class PostgresProvisionalIdentityStore:
                 """,
                 (
                     str(request.tenant_id),
-                    normalized,
                     [item.value for item in request.candidate_kinds],
-                    request.limit * 8 + 1,
+                    request.scan_limit + 1,
                 ),
             )
             rows = cursor.fetchall()
-            raw_truncated = len(rows) > request.limit * 8
-            for row in rows:
+            raw_truncated = len(rows) > request.scan_limit
+            for row in rows[: request.scan_limit]:
                 if not self._row_visible(row, request.principal):
                     continue
                 evidence_ids = _visible_observation_evidence_ids(
@@ -1131,6 +1140,10 @@ class PostgresProvisionalIdentityStore:
                 )
                 if not evidence_ids:
                     continue
+                match = _provisional_name_match(normalized, row["normalized_name"])
+                if match is None:
+                    continue
+                basis, raw_score_ppm = match
                 visible.append(
                     ProvisionalCandidate(
                         provisional_identity_id=ProvisionalIdentityId(
@@ -1138,12 +1151,14 @@ class PostgresProvisionalIdentityStore:
                         ),
                         candidate_kind=ObjectKind(row["candidate_kind"]),
                         proposed_name=row["proposed_name"],
-                        basis=ProvisionalCandidateBasis.EXACT_PROPOSED_NAME,
+                        basis=basis,
+                        raw_score_ppm=raw_score_ppm,
                         supporting_evidence_ids=evidence_ids,
                     )
                 )
-                if len(visible) > request.limit:
-                    break
+            visible.sort(
+                key=lambda item: (-item.raw_score_ppm, str(item.provisional_identity_id))
+            )
         return ProvisionalCandidateSearchResult(
             query=request.query,
             normalized_query=normalized,
@@ -1173,6 +1188,34 @@ class PostgresProvisionalIdentityStore:
     def _hit(self, point: str) -> None:
         if self._fault_injector is not None:
             self._fault_injector.hit(point)
+
+
+def _provisional_name_match(
+    normalized_query: str,
+    normalized_name: str,
+) -> tuple[ProvisionalCandidateBasis, int] | None:
+    if normalized_query == normalized_name:
+        return ProvisionalCandidateBasis.EXACT_PROPOSED_NAME, 1_000_000
+    query_compact = normalized_query.replace(" ", "")
+    name_tokens = normalized_name.split()
+    name_compact = "".join(name_tokens)
+    initials = "".join(token[0] for token in name_tokens if token)
+    initial_surname = initials[:1] + (name_tokens[-1] if name_tokens else "")
+    if query_compact in {name_compact, initials, initial_surname}:
+        return ProvisionalCandidateBasis.INITIALS_OR_HANDLE, 920_000
+    query_tokens = set(normalized_query.split())
+    name_token_set = set(name_tokens)
+    union = query_tokens | name_token_set
+    if union:
+        overlap_ppm = len(query_tokens & name_token_set) * 1_000_000 // len(union)
+        if overlap_ppm >= 500_000:
+            return ProvisionalCandidateBasis.TOKEN_OVERLAP, min(880_000, overlap_ppm)
+    fuzzy_ppm = round(
+        SequenceMatcher(None, normalized_query, normalized_name).ratio() * 1_000_000
+    )
+    if fuzzy_ppm >= 780_000:
+        return ProvisionalCandidateBasis.FUZZY_STRING, fuzzy_ppm
+    return None
 
 
 def _validate_command_id(command_id: str) -> None:
@@ -1512,6 +1555,24 @@ def _validate_resolution_effect(
                 "Object registration effect is not a valid register result for this tenant"
             )
         return
+    if request.effect_kind == ProvisionalResolutionEffectKind.ALIAS:
+        if (
+            not request.effect_key.startswith("alias:")
+            or not request.object_command_id.startswith(
+                f"provisional-alias:{operation.resolution_operation_id}:"
+            )
+            or not isinstance(request.object_result, ObjectMutationResult)
+            or request.object_result.object.tenant_id != operation.tenant_id
+            or request.object_result.disposition
+            not in {
+                ObjectMutationDisposition.ALIAS_ADDED,
+                ObjectMutationDisposition.ALIAS_ALREADY_PRESENT,
+            }
+        ):
+            raise ProvisionalResolutionConflict(
+                "alias effect is not a valid Object alias mutation for this operation"
+            )
+        return
     matching_plan = tuple(
         item
         for item in operation.binding_plan
@@ -1629,6 +1690,19 @@ def _validate_resolution_completion(
         raise ProvisionalResolutionConflict(
             "canonical resolution completion disagrees with its Object result"
         )
+    alias_effects = {
+        key: effect
+        for key, effect in by_key.items()
+        if effect.effect_kind == ProvisionalResolutionEffectKind.ALIAS
+    }
+    for key, effect in alias_effects.items():
+        if (
+            not key.startswith("alias:")
+            or not isinstance(effect.object_result, ObjectMutationResult)
+            or effect.object_result.object.object_id != expected_object_id
+        ):
+            raise ProvisionalResolutionConflict("alias effect targets another canonical Object")
+        by_key.pop(key)
     expected_binding_keys = {f"binding:{item.ordinal:02d}" for item in operation.binding_plan}
     if set(by_key) != expected_binding_keys:
         raise ProvisionalResolutionConflict(
@@ -1698,14 +1772,17 @@ def _insert_observation(
     command_id: str,
     request_digest: str,
     recorded_at: datetime,
+    ambiguity_case_id: Any,
+    ambiguity_attempt_id: Any,
 ) -> None:
     cursor.execute(
         """
         INSERT INTO entity_resolution.provisional_identity_observations (
             tenant_id, provisional_observation_id, provisional_identity_id,
             observation_id, evidence_id, extraction_id, role, independence_key,
-            command_id, request_digest, recorded_at
-        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            command_id, request_digest, recorded_at,
+            ambiguity_case_id, ambiguity_attempt_id
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """,
         (
             str(tenant_id),
@@ -1719,6 +1796,8 @@ def _insert_observation(
             command_id,
             request_digest,
             recorded_at,
+            None if ambiguity_case_id is None else str(ambiguity_case_id),
+            None if ambiguity_attempt_id is None else str(ambiguity_attempt_id),
         ),
     )
 
@@ -1759,6 +1838,8 @@ def _observation_from_row(row: dict[str, Any]) -> ProvisionalObservation:
         extraction_id=row["extraction_id"],
         role=ProvisionalObservationRole(row["role"]),
         independence_key=row["independence_key"],
+        ambiguity_case_id=row.get("ambiguity_case_id"),
+        ambiguity_attempt_id=row.get("ambiguity_attempt_id"),
         command_id=row["command_id"],
         request_digest=row["request_digest"],
         recorded_at=row["recorded_at"],

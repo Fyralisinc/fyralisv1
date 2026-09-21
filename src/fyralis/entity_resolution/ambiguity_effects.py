@@ -144,6 +144,8 @@ class AmbiguityEffectRouter:
                     tenant_id=case.tenant_id,
                     provisional_identity_id=resolution.selected_provisional_identity_id,
                     observation_id=case.observation_id,
+                    ambiguity_case_id=case.ambiguity_case_id,
+                    ambiguity_attempt_id=attempt.ambiguity_attempt_id,
                     principal=principal,
                 ),
                 f"ambiguity-observe:{attempt.ambiguity_attempt_id}",

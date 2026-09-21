@@ -60,6 +60,7 @@ from fyralis.entity_resolution.types import (
     ObserveProvisionalIdentityRequest,
     ProcessEvidenceResolutionRequest,
     PromoteProvisionalIdentityRequest,
+    ProvisionalCandidateBasis,
     ProvisionalIdentity,
     ProvisionalResolutionEffect,
     RecordAmbiguityCaseRequest,
@@ -707,6 +708,28 @@ class EntityResolutionRuntimeService:
             )
             for item in candidate_set.candidates
         )
+        provisional_search = self._provisionals.search(
+            SearchProvisionalIdentitiesRequest(
+                tenant_id=request.tenant_id,
+                query=observation.mention.text,
+                candidate_kinds=observation.candidate_kinds,
+                principal=request.principal,
+            )
+        )
+        model_candidates += tuple(
+            LLMEntityCandidate(
+                local_candidate_id=f"provisional-{rank:03d}",
+                authority=LLMEntityCandidateAuthority.PROVISIONAL_IDENTITY,
+                object_kind=item.candidate_kind,
+                display_name=item.proposed_name,
+                evidence_reasons=(
+                    f"basis:{item.basis.value}",
+                    f"similarity_ppm:{item.raw_score_ppm}",
+                    *(f"evidence:{evidence_id}" for evidence_id in item.supporting_evidence_ids),
+                ),
+            )
+            for rank, item in enumerate(provisional_search.candidates, start=1)
+        )
         references = tuple(
             AmbiguityCandidateReference(
                 local_candidate_id=f"candidate-{item.rank:03d}",
@@ -716,6 +739,17 @@ class EntityResolutionRuntimeService:
             )
             for item in candidate_set.candidates
         )
+        references += tuple(
+            AmbiguityCandidateReference(
+                local_candidate_id=f"provisional-{rank:03d}",
+                authority=LLMEntityCandidateAuthority.PROVISIONAL_IDENTITY,
+                object_kind=item.candidate_kind,
+                provisional_identity_id=item.provisional_identity_id,
+            )
+            for rank, item in enumerate(provisional_search.candidates, start=1)
+        )
+        if provisional_search.truncated:
+            reasons.add(AmbiguityReason.INCOMPLETE_CANDIDATE_SEARCH)
         case = self._ambiguity_store.record_ambiguity_case(
             RecordAmbiguityCaseRequest(
                 tenant_id=request.tenant_id,
@@ -725,7 +759,9 @@ class EntityResolutionRuntimeService:
                 candidate_set_digest=candidate_set.candidate_set_digest,
                 shadow_receipt_id=shadow.shadow_receipt_id,
                 reasons=tuple(sorted(reasons, key=lambda item: item.value)),
-                candidate_search_complete=not candidate_set.object_scan_truncated,
+                candidate_search_complete=(
+                    not candidate_set.object_scan_truncated and not provisional_search.truncated
+                ),
                 has_hard_conflict=hard_conflict,
                 candidate_references=references,
                 model_request=LLMEntityResolutionRequest(
@@ -802,7 +838,12 @@ class EntityResolutionRuntimeService:
             )
         )
         try:
-            if not search.truncated and len(search.candidates) == 1:
+            if (
+                not search.truncated
+                and len(search.candidates) == 1
+                and search.candidates[0].basis
+                == ProvisionalCandidateBasis.EXACT_PROPOSED_NAME
+            ):
                 existing = search.candidates[0]
                 result = self._provisionals.observe(
                     ObserveProvisionalIdentityRequest(

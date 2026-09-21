@@ -346,7 +346,8 @@ class ProvisionalIdentityService:
                 "supporting observation method is not provisionally qualified"
             )
         proposed_name = _proposed_name(observation, rule)
-        if normalize_alias(proposed_name) != provisional.normalized_name:
+        adjudicated_alias = request.ambiguity_case_id is not None
+        if normalize_alias(proposed_name) != provisional.normalized_name and not adjudicated_alias:
             raise ProvisionalFormationRejected("supporting observation name differs")
         record_request = RecordProvisionalObservationRequest(
             tenant_id=request.tenant_id,
@@ -358,6 +359,8 @@ class ProvisionalIdentityService:
                 f"{evidence.candidate.source_instance_id}:"
                 f"{evidence.candidate.source_item_key}"
             ),
+            ambiguity_case_id=request.ambiguity_case_id,
+            ambiguity_attempt_id=request.ambiguity_attempt_id,
             principal=request.principal,
         )
         replay = self._store.provisional_observation_result_for_command(
@@ -378,7 +381,7 @@ class ProvisionalIdentityService:
                 limit=2,
             )
         )
-        if (
+        if not adjudicated_alias and (
             matches.truncated
             or len(matches.candidates) != 1
             or matches.candidates[0].provisional_identity_id
