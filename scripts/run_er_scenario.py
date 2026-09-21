@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import uuid
@@ -15,28 +14,21 @@ import psycopg
 from psycopg.rows import dict_row
 
 from fyralis.app import compose_runtime
-from fyralis.app.compose import RuntimeApplication
 from fyralis.entity_resolution import (
+    AmbiguityDispatchPolicy,
+    CodexLunaEntityResolutionAdjudicator,
     EntityResolutionRuntimeActivation,
     EntityResolutionRuntimeConfig,
     ProcessEvidenceResolutionRequest,
 )
-from fyralis.entity_resolution.scenario_ai import (
-    ScenarioAIMentionExtractor,
-    ScenarioAIReceipt,
-    ScenarioAIRecord,
-    resolve_scenario_with_luna,
-)
 from fyralis.evidence import EvidenceCandidate, EvidenceKind, RevisionCapability, SourceDescriptor
 from fyralis.foundation import (
     AccessLabel,
-    ObjectId,
     PrincipalContext,
     PrincipalId,
     SourceInstanceId,
     TenantId,
 )
-from fyralis.objects import AddAliasRequest, RegisterObjectRequest, ResolutionKind
 from fyralis.providers import ScriptedProvider
 from scripts.migrate import apply_migrations
 
@@ -147,101 +139,6 @@ def _safe_key(value: str, fallback: str) -> str:
     return normalized[:80] or fallback
 
 
-def _command_token(value: str) -> str:
-    return hashlib.sha256(value.encode("utf-8")).hexdigest()[:24]
-
-
-def _cannot_link_pairs(evaluation_context: str) -> tuple[tuple[str, str], ...]:
-    marker = "Potential non-equivalences include"
-    start = evaluation_context.find(marker)
-    if start < 0:
-        return ()
-    paragraph = evaluation_context[start:].split("\n\n", 1)[0]
-    body = paragraph.removeprefix(marker).strip(" :.")
-    pairs: list[tuple[str, str]] = []
-    for clause in body.split(";"):
-        if "!=" not in clause:
-            continue
-        left, right = clause.split("!=", 1)
-        pairs.append((left.strip(" ."), right.strip(" .")))
-    return tuple(pairs)
-
-
-def _materialize_qualified_clusters(
-    application: RuntimeApplication,
-    tenant_id: TenantId,
-    principal: PrincipalContext,
-    ai_receipt: ScenarioAIReceipt,
-) -> tuple[dict[str, Any], ...]:
-    """Apply only conflict-free, independently supported clusters through ObjectRegistry."""
-    materialized: list[dict[str, Any]] = []
-    for cluster in ai_receipt.clusters:
-        if cluster.state != "canonical":
-            continue
-        resolution = application.objects.resolve(tenant_id, cluster.canonical_name, principal)
-        if resolution.kind == ResolutionKind.AMBIGUOUS:
-            materialized.append(
-                {
-                    "cluster_key": cluster.cluster_key,
-                    "status": "skipped_ambiguous_existing_identity",
-                    "object_id": None,
-                }
-            )
-            continue
-        if resolution.kind == ResolutionKind.RESOLVED:
-            object_id = ObjectId(resolution.object_handles[0].token)
-            existing = application.objects.get(tenant_id, object_id, principal)
-            if existing is None or existing.kind != cluster.object_kind:
-                materialized.append(
-                    {
-                        "cluster_key": cluster.cluster_key,
-                        "status": "skipped_kind_conflict",
-                        "object_id": None,
-                    }
-                )
-                continue
-            status = "reused_existing"
-        else:
-            mutation = application.objects.register(
-                RegisterObjectRequest(
-                    tenant_id=tenant_id,
-                    kind=cluster.object_kind,
-                    canonical_name=cluster.canonical_name,
-                ),
-                f"scenario-ai-register:{_command_token(f'{cluster.object_kind}:{cluster.canonical_name}')}",
-            )
-            object_id = mutation.object.object_id
-            status = "created"
-        applied_aliases: list[str] = []
-        skipped_aliases: list[str] = []
-        for alias in cluster.aliases:
-            alias_resolution = application.objects.resolve(tenant_id, alias, principal)
-            if alias_resolution.kind == ResolutionKind.RESOLVED:
-                if alias_resolution.object_handles[0].token == str(object_id):
-                    applied_aliases.append(alias)
-                else:
-                    skipped_aliases.append(alias)
-                continue
-            if alias_resolution.kind == ResolutionKind.AMBIGUOUS:
-                skipped_aliases.append(alias)
-                continue
-            application.objects.add_alias(
-                AddAliasRequest(tenant_id=tenant_id, object_id=object_id, alias=alias),
-                (f"scenario-ai-alias:{_command_token(str(object_id))}:{_command_token(alias)}"),
-            )
-            applied_aliases.append(alias)
-        materialized.append(
-            {
-                "cluster_key": cluster.cluster_key,
-                "status": status,
-                "object_id": str(object_id),
-                "applied_aliases": applied_aliases,
-                "skipped_aliases": skipped_aliases,
-            }
-        )
-    return tuple(materialized)
-
-
 def run_scenario(
     database_url: str,
     scenario_text: str,
@@ -261,27 +158,7 @@ def run_scenario(
     def connect() -> psycopg.Connection[tuple[object, ...]]:
         return psycopg.connect(database_url)
 
-    ai_records = tuple(
-        ScenarioAIRecord(
-            record_id=index,
-            source_type=record.source_type,
-            source_instance=record.source_instance,
-            source_item=record.source_item,
-            content=record.content,
-        )
-        for index, record in enumerate(records, start=1)
-    )
-    ai_receipt = (
-        resolve_scenario_with_luna(
-            ai_records,
-            cannot_link_pairs=_cannot_link_pairs(parsed.evaluation_context),
-        )
-        if enable_ai
-        else None
-    )
-    generic_extractor = (
-        ScenarioAIMentionExtractor(ai_records, ai_receipt) if ai_receipt is not None else None
-    )
+    adjudicator = CodexLunaEntityResolutionAdjudicator() if enable_ai else None
     application = compose_runtime(
         connect,
         ScriptedProvider(()),
@@ -290,18 +167,20 @@ def run_scenario(
             activation_version="1",
             activation=EntityResolutionRuntimeActivation.QUALIFIED_ZERO_SEED,
         ),
-        entity_resolution_generic_extractor=generic_extractor,
+        entity_resolution_adjudicator=adjudicator,
+        entity_resolution_ambiguity_policy=AmbiguityDispatchPolicy(
+            policy_id="production-bounded-isolated-ambiguity",
+            policy_version="1",
+            minimum_pending_count=8,
+            maximum_oldest_age_seconds=300,
+            maximum_batch_size=16,
+        ),
     )
     assert application.entity_resolution is not None
     principal = PrincipalContext(
         tenant_id=tenant_id,
         principal_id=PrincipalId("er-report-user"),
         policy_version=1,
-    )
-    materialized_clusters = (
-        ()
-        if ai_receipt is None
-        else _materialize_qualified_clusters(application, tenant_id, principal, ai_receipt)
     )
     source_instances: dict[str, SourceInstanceId] = {}
     for record in records:
@@ -389,32 +268,60 @@ def run_scenario(
             }
         )
 
+    dispatch_reports: list[dict[str, Any]] = []
+    if application.entity_resolution.ambiguity_dispatcher is not None:
+        while True:
+            report = application.entity_resolution.ambiguity_dispatcher.dispatch_due(
+                tenant_id,
+                principal,
+                force=True,
+            )
+            dispatch_reports.append(report.model_dump(mode="json"))
+            application.entity_resolution.ambiguity_effects.route_pending(
+                tenant_id,
+                principal,
+            )
+            if report.attempted == 0:
+                break
+
     final_tables = _final_tables(connect, tenant_id)
-    runtime_mentions = sum(len(step["outcomes"]) for step in steps)
-    runtime_resolved = sum(
-        outcome["resolution_state"] == "resolved" for step in steps for outcome in step["outcomes"]
-    )
-    ai_clusters = () if ai_receipt is None else ai_receipt.clusters
-    canonical_cluster_keys = {
-        cluster.cluster_key for cluster in ai_clusters if cluster.state == "canonical"
-    }
+    resolution_rows = _resolution_rows(connect, tenant_id)
+    final_counts = _counts(connect, tenant_id)
+    runtime_mentions = len(resolution_rows)
+    runtime_resolved = sum(row["resolution_state"] == "resolved" for row in resolution_rows)
+    provider_calls = final_counts["llm_calls"]
+    promoted = [
+        row for row in final_tables["provisional_identities"] if row["status"] == "promoted"
+    ]
+    categories: dict[str, int] = {}
+    for row in final_tables["objects"]:
+        categories[row["object_kind"]] = categories.get(row["object_kind"], 0) + 1
     receipt = {
-        "report_version": "company-scenario-workbench-v2",
+        "report_version": "production-er-qualification-v3",
         "run_id": run_id,
         "created_at": datetime.now(UTC).isoformat(),
         "state_mode": state_mode,
         "tenant_id": str(tenant_id),
         "scenario_text": scenario_text,
         "evaluation_context": parsed.evaluation_context,
-        "ai_resolution": (None if ai_receipt is None else ai_receipt.model_dump(mode="json")),
-        "ai_materialization": materialized_clusters,
+        "llm": {
+            "enabled": enable_ai,
+            "model_id": None if adjudicator is None else adjudicator.model_id,
+            "provider_calls": provider_calls,
+            "dispatch_reports": dispatch_reports,
+        },
         "steps": steps,
+        "resolution_rows": resolution_rows,
         "final_tables": final_tables,
         "runtime_summary": {
             "mentions": runtime_mentions,
             "resolved_mentions": runtime_resolved,
             "ambiguous_mentions": runtime_mentions - runtime_resolved,
             "canonical_objects": len(final_tables["objects"]),
+            "canonical_object_categories": categories,
+            "provisional_identities": len(final_tables["provisional_identities"]),
+            "promoted_provisional_identities": len(promoted),
+            "ambiguous_objects": runtime_mentions - runtime_resolved,
             "open_provisional_identities": sum(
                 row["status"] == "open" for row in final_tables["provisional_identities"]
             ),
@@ -423,13 +330,16 @@ def run_scenario(
             "events": len(records),
             "mentions": runtime_mentions,
             "canonical_objects": len(final_tables["objects"]),
-            "qualified_clusters": len(canonical_cluster_keys),
+            "canonical_object_categories": categories,
+            "provisional_identities": len(final_tables["provisional_identities"]),
+            "promoted_provisional_identities": len(promoted),
+            "ambiguous_objects": runtime_mentions - runtime_resolved,
             "open_provisional_identities": sum(
                 row["status"] == "open" for row in final_tables["provisional_identities"]
             ),
             "resolved_mentions": runtime_resolved,
             "ambiguous_mentions": runtime_mentions - runtime_resolved,
-            "provider_calls": 0 if ai_receipt is None else ai_receipt.provider_calls,
+            "provider_calls": provider_calls,
             "excluded_context_blocks": (
                 0
                 if not parsed.evaluation_context
@@ -476,6 +386,12 @@ def _counts(connect: Any, tenant_id: TenantId) -> dict[str, int]:
         ),
         "objects": "SELECT count(*) FROM objects.objects WHERE tenant_id = %s",
         "bindings": "SELECT count(*) FROM objects.evidence_binding_decisions WHERE tenant_id = %s",
+        "llm_calls": (
+            "SELECT count(*) FROM entity_resolution.ambiguity_attempts aa "
+            "JOIN entity_resolution.ambiguity_cases ac USING (tenant_id, ambiguity_case_id) "
+            "WHERE aa.tenant_id = %s AND NOT ac.has_hard_conflict "
+            "AND ac.candidate_search_complete"
+        ),
     }
     with connect() as connection:
         return {
@@ -490,6 +406,10 @@ def _final_tables(connect: Any, tenant_id: TenantId) -> dict[str, list[dict[str,
             "SELECT object_id, object_kind, canonical_name, object_version "
             "FROM objects.objects WHERE tenant_id = %s ORDER BY object_version"
         ),
+        "aliases": (
+            "SELECT object_id, alias, normalized_alias FROM objects.current_object_aliases "
+            "WHERE tenant_id = %s ORDER BY object_id, normalized_alias"
+        ),
         "source_references": (
             "SELECT object_id, source_instance_id, reference_namespace, reference_value "
             "FROM objects.object_source_refs WHERE tenant_id = %s "
@@ -497,10 +417,26 @@ def _final_tables(connect: Any, tenant_id: TenantId) -> dict[str, list[dict[str,
         ),
         "provisional_identities": (
             "SELECT p.provisional_identity_id, p.candidate_kind, p.proposed_name, "
-            "d.status, d.canonical_object_id "
+            "d.status, d.canonical_object_id, d.resolution_operation_id, "
+            "coalesce(stats.observation_count, 0) AS observation_count, "
+            "coalesce(stats.evidence_count, 0) AS evidence_count, "
+            "coalesce(stats.source_instance_count, 0) AS source_instance_count, "
+            "op.authorization_basis, op.promotion_assessment_id "
             "FROM entity_resolution.provisional_identities p "
             "JOIN entity_resolution.current_provisional_identity_decisions d "
-            "USING (tenant_id, provisional_identity_id) WHERE p.tenant_id = %s "
+            "USING (tenant_id, provisional_identity_id) "
+            "LEFT JOIN entity_resolution.provisional_resolution_operations op "
+            "ON op.tenant_id = d.tenant_id "
+            "AND op.resolution_operation_id = d.resolution_operation_id "
+            "LEFT JOIN LATERAL ("
+            "SELECT count(*) AS observation_count, "
+            "count(DISTINCT po.evidence_id) AS evidence_count, "
+            "count(DISTINCT ei.source_instance_id) AS source_instance_count "
+            "FROM entity_resolution.provisional_identity_observations po "
+            "JOIN evidence.items ei USING (tenant_id, evidence_id) "
+            "WHERE po.tenant_id = p.tenant_id "
+            "AND po.provisional_identity_id = p.provisional_identity_id"
+            ") stats ON true WHERE p.tenant_id = %s "
             "ORDER BY p.created_at, p.provisional_identity_id"
         ),
     }
@@ -510,6 +446,66 @@ def _final_tables(connect: Any, tenant_id: TenantId) -> dict[str, list[dict[str,
             cursor.execute(query, (tenant_id,))
             result[name] = [dict(row) for row in cursor.fetchall()]
     return result
+
+
+def _resolution_rows(connect: Any, tenant_id: TenantId) -> list[dict[str, Any]]:
+    query = """
+        SELECT mo.observation_id, mo.evidence_id, sd.source_type, ei.source_item_key,
+               mo.mention_text, mo.candidate_kinds, mo.extraction_method,
+               CASE WHEN bd.resolution_kind = 'resolved'
+                         OR effect.result_json->>'state' = 'resolved'
+                    THEN 'resolved' ELSE 'ambiguous' END
+                   AS resolution_state,
+               bd.binding_id, bd.resolution_basis, obj.object_id, obj.canonical_name,
+               obj.object_kind, provisional.provisional_identity_id,
+               provisional.proposed_name AS provisional_name,
+               provisional.status AS provisional_status,
+               ambiguity.ambiguity_case_id, ambiguity.reasons AS ambiguity_reasons,
+               ambiguity.candidate_references_json AS ambiguity_candidates,
+               effect.result_json AS ambiguity_effect
+        FROM entity_resolution.mention_observations mo
+        JOIN evidence.items ei
+          ON ei.tenant_id = mo.tenant_id AND ei.evidence_id = mo.evidence_id
+        JOIN evidence.source_descriptors sd
+          ON sd.tenant_id = ei.tenant_id
+         AND sd.source_instance_id = ei.source_instance_id
+         AND sd.descriptor_version = ei.source_descriptor_version
+        LEFT JOIN objects.current_evidence_bindings ceb
+          ON ceb.tenant_id = mo.tenant_id AND ceb.evidence_id = mo.evidence_id
+         AND ceb.mention_start = mo.mention_start AND ceb.mention_end = mo.mention_end
+        LEFT JOIN objects.evidence_binding_decisions bd
+          ON bd.tenant_id = ceb.tenant_id AND bd.binding_id = ceb.binding_id
+        LEFT JOIN objects.evidence_binding_objects bo
+          ON bo.tenant_id = bd.tenant_id AND bo.binding_id = bd.binding_id AND bo.ordinal = 0
+        LEFT JOIN objects.objects obj
+          ON obj.tenant_id = bo.tenant_id AND obj.object_id = bo.object_id
+        LEFT JOIN LATERAL (
+            SELECT p.provisional_identity_id, p.proposed_name, d.status
+            FROM entity_resolution.provisional_identity_observations po
+            JOIN entity_resolution.provisional_identities p
+              ON p.tenant_id = po.tenant_id
+             AND p.provisional_identity_id = po.provisional_identity_id
+            JOIN entity_resolution.current_provisional_identity_decisions d
+              ON d.tenant_id = p.tenant_id
+             AND d.provisional_identity_id = p.provisional_identity_id
+            WHERE po.tenant_id = mo.tenant_id AND po.observation_id = mo.observation_id
+            ORDER BY po.recorded_at DESC LIMIT 1
+        ) provisional ON true
+        LEFT JOIN LATERAL (
+            SELECT ac.ambiguity_case_id, ac.reasons, ac.candidate_references_json
+            FROM entity_resolution.ambiguity_cases ac
+            WHERE ac.tenant_id = mo.tenant_id AND ac.observation_id = mo.observation_id
+            ORDER BY ac.created_at DESC LIMIT 1
+        ) ambiguity ON true
+        LEFT JOIN entity_resolution.ambiguity_effects effect
+          ON effect.tenant_id = mo.tenant_id
+         AND effect.ambiguity_case_id = ambiguity.ambiguity_case_id
+        WHERE mo.tenant_id = %s
+        ORDER BY ei.evidence_sequence, mo.ordinal
+    """
+    with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+        cursor.execute(query, (tenant_id,))
+        return [dict(row) for row in cursor.fetchall()]
 
 
 def main() -> None:
