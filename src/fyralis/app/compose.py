@@ -27,6 +27,7 @@ from fyralis.entity_resolution import (
     EntityResolutionStore,
     ExactBindingService,
     GenericMentionExtractor,
+    HashingEntityEmbeddingTransport,
     IdentityLifecycleService,
     MentionExtractionService,
     PostgresAmbiguityStore,
@@ -37,6 +38,7 @@ from fyralis.entity_resolution import (
     ProvisionalIdentityService,
     ProvisionalPromotionService,
     QualifiedContextualLinkService,
+    ResilientGenericMentionExtractor,
     SourceIdentityProfileCatalog,
 )
 from fyralis.evaluation import CanonicalReaderFake, ReferenceMemory
@@ -221,7 +223,8 @@ def compose_runtime(
             er_store,
             profiles=profiles,
             generic_extractor=(
-                entity_resolution_generic_extractor or DEFAULT_GENERIC_MENTION_EXTRACTOR
+                entity_resolution_generic_extractor
+                or ResilientGenericMentionExtractor(None, DEFAULT_GENERIC_MENTION_EXTRACTOR)
             ),
         )
         exact_binder = ExactBindingService(er_store, objects)
@@ -234,7 +237,9 @@ def compose_runtime(
             dependency_writer=lifecycle_store,
             evidence_reader=evidence,
             context_reader=objects,
-            embedding_transport=entity_resolution_embedding_transport,
+            embedding_transport=(
+                entity_resolution_embedding_transport or HashingEntityEmbeddingTransport()
+            ),
         )
         shadows = ContextualShadowService(
             er_store,

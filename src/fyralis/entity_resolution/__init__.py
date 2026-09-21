@@ -130,6 +130,12 @@ from fyralis.entity_resolution.payload import (
     source_identity_profile_digest,
 )
 from fyralis.entity_resolution.postgres import EntityResolutionStore
+from fyralis.entity_resolution.production_adapters import (
+    GlinerHttpMentionExtractor,
+    HashingEntityEmbeddingTransport,
+    ResilientGenericMentionExtractor,
+    UnicodeIdentityMentionExtractor,
+)
 from fyralis.entity_resolution.profiles import (
     DEFAULT_SOURCE_IDENTITY_PROFILES,
     GENERIC_DOCUMENT_PROFILE,
@@ -457,6 +463,8 @@ __all__ = [
     "GenerateCandidatesRequest",
     "GenericMentionExtractor",
     "GenericMentionProposal",
+    "GlinerHttpMentionExtractor",
+    "HashingEntityEmbeddingTransport",
     "IdentityConstraint",
     "IdentityConstraintId",
     "IdentityConstraintKind",
@@ -552,6 +560,7 @@ __all__ = [
     "RecordProvisionalTransitionRequest",
     "RecordReviewCaseRequest",
     "RecordReviewEffectRequest",
+    "ResilientGenericMentionExtractor",
     "ResolutionState",
     "ReviewCase",
     "ReviewCaseConflict",
@@ -589,6 +598,7 @@ __all__ = [
     "SourceIdentityProfileMismatch",
     "SourceIdentityProfileNotFound",
     "TransitionProvisionalIdentityRequest",
+    "UnicodeIdentityMentionExtractor",
     "ValidatedLLMResolution",
     "alias_assertion_decision_id_for",
     "alias_assertion_id_for",
