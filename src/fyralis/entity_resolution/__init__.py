@@ -28,6 +28,10 @@ from fyralis.entity_resolution.api import (
     QualifiedContextualRegistry,
     ReviewStore,
 )
+from fyralis.entity_resolution.backfill import (
+    EntityResolutionBackfillReport,
+    EntityResolutionBackfillService,
+)
 from fyralis.entity_resolution.candidates import (
     CandidateGenerationService,
     generate_candidates,
@@ -429,6 +433,8 @@ __all__ = [
     "DirectIdentityImpact",
     "EntityEmbeddingTransport",
     "EntityResolutionAdjudicator",
+    "EntityResolutionBackfillReport",
+    "EntityResolutionBackfillService",
     "EntityResolutionError",
     "EntityResolutionObservationOutcome",
     "EntityResolutionRuntimeActivation",
