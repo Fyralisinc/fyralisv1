@@ -9,6 +9,7 @@ from psycopg import Connection
 from fyralis.answering import QuestionAnsweringService
 from fyralis.connectors import PostgresDocumentCheckpoints, SyntheticConnector
 from fyralis.entity_resolution import (
+    DEFAULT_SOURCE_EVIDENCE_PROFILES,
     DEFAULT_SOURCE_IDENTITY_PROFILES,
     QUALIFIED_CONTEXTUAL_ACTIVATION,
     QUALIFIED_CONTEXTUAL_CALIBRATION,
@@ -19,6 +20,7 @@ from fyralis.entity_resolution import (
     AmbiguityResolutionService,
     CandidateGenerationService,
     ContextualShadowService,
+    CsepPromotionAssessor,
     EntityEmbeddingTransport,
     EntityResolutionAdjudicator,
     EntityResolutionRuntimeConfig,
@@ -40,10 +42,8 @@ from fyralis.entity_resolution import (
     QualifiedContextualLinkService,
     ResilientGenericMentionExtractor,
     SourceIdentityProfileCatalog,
+    load_promotion_calibration,
 )
-from fyralis.entity_resolution.promotion_calibration import load_promotion_calibration
-from fyralis.entity_resolution.promotion_lineage import DEFAULT_SOURCE_EVIDENCE_PROFILES
-from fyralis.entity_resolution.promotion_runtime import CsepPromotionAssessor
 from fyralis.evaluation import CanonicalReaderFake, ReferenceMemory
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Clock

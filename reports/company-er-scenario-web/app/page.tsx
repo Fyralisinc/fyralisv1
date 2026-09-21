@@ -365,9 +365,9 @@ function RunResult({ run }: { run: RunReceipt }) {
           ['Provisional identities', result.provisional_identities],
           ['Promoted', result.promoted_provisional_identities],
           ['Open provisional', result.open_provisional_identities],
-      ['LLM calls', result.provider_calls],
-      ['CSEP assessments', result.csep_assessments ?? 0],
-      ['Resolution rate', `${resolutionRate}%`],
+          ['LLM calls', run.llm?.provider_calls ?? run.summary.provider_calls],
+          ['CSEP assessments', result.csep_assessments ?? 0],
+          ['Resolution rate', `${resolutionRate}%`],
         ].map(([label, value]) => (
           <Card className="shadow-none" key={label}>
             <CardContent className="p-4">

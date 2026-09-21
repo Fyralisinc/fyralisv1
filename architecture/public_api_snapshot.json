@@ -1959,6 +1959,39 @@
       "locator"
     ]
   },
+  "fyralis.entity_resolution.backfill.EntityResolutionBackfillReport": {
+    "additionalProperties": false,
+    "properties": {
+      "considered": {
+        "minimum": 0,
+        "title": "Considered",
+        "type": "integer"
+      },
+      "evidence_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Evidence Ids",
+        "type": "array"
+      },
+      "processed": {
+        "minimum": 0,
+        "title": "Processed",
+        "type": "integer"
+      },
+      "remaining": {
+        "minimum": 0,
+        "title": "Remaining",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "considered",
+      "processed",
+      "remaining"
+    ]
+  },
   "fyralis.entity_resolution.promotion_assessment.PromotionAssessmentRecord": {
     "$defs": {
       "PromotionAssessmentMode": {
@@ -8552,6 +8585,18 @@
   },
   "fyralis.entity_resolution.types.FormProvisionalIdentityRequest": {
     "$defs": {
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      },
       "PrincipalContext": {
         "additionalProperties": false,
         "properties": {
@@ -8589,6 +8634,41 @@
     },
     "additionalProperties": false,
     "properties": {
+      "adjudicated_kind": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ObjectKind"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "ambiguity_attempt_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Attempt Id"
+      },
+      "ambiguity_case_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Case Id"
+      },
       "principal": {
         "$ref": "#/$defs/PrincipalContext"
       },
@@ -9909,6 +9989,30 @@
     },
     "additionalProperties": false,
     "properties": {
+      "ambiguity_attempt_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Attempt Id"
+      },
+      "ambiguity_case_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Case Id"
+      },
       "observation_id": {
         "title": "Observation Id",
         "type": "string"
@@ -10524,7 +10628,10 @@
       },
       "ProvisionalCandidateBasis": {
         "enum": [
-          "exact_proposed_name"
+          "exact_proposed_name",
+          "initials_or_handle",
+          "token_overlap",
+          "fuzzy_string"
         ],
         "title": "ProvisionalCandidateBasis",
         "type": "string"
@@ -10546,6 +10653,13 @@
       "provisional_identity_id": {
         "title": "Provisional Identity Id",
         "type": "string"
+      },
+      "raw_score_ppm": {
+        "default": 1000000,
+        "maximum": 1000000,
+        "minimum": 0,
+        "title": "Raw Score Ppm",
+        "type": "integer"
       },
       "supporting_evidence_ids": {
         "items": {
@@ -10597,6 +10711,13 @@
             "title": "Provisional Identity Id",
             "type": "string"
           },
+          "raw_score_ppm": {
+            "default": 1000000,
+            "maximum": 1000000,
+            "minimum": 0,
+            "title": "Raw Score Ppm",
+            "type": "integer"
+          },
           "supporting_evidence_ids": {
             "items": {
               "type": "string"
@@ -10619,7 +10740,10 @@
       },
       "ProvisionalCandidateBasis": {
         "enum": [
-          "exact_proposed_name"
+          "exact_proposed_name",
+          "initials_or_handle",
+          "token_overlap",
+          "fuzzy_string"
         ],
         "title": "ProvisionalCandidateBasis",
         "type": "string"
@@ -10930,6 +11054,30 @@
         "title": "Access Policy Version",
         "type": "integer"
       },
+      "ambiguity_attempt_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Attempt Id"
+      },
+      "ambiguity_case_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Case Id"
+      },
       "candidate_kind": {
         "$ref": "#/$defs/ObjectKind"
       },
@@ -11151,6 +11299,30 @@
             "minimum": 1,
             "title": "Access Policy Version",
             "type": "integer"
+          },
+          "ambiguity_attempt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Attempt Id"
+          },
+          "ambiguity_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Case Id"
           },
           "candidate_kind": {
             "$ref": "#/$defs/ObjectKind"
@@ -11402,6 +11574,30 @@
     },
     "additionalProperties": false,
     "properties": {
+      "ambiguity_attempt_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Attempt Id"
+      },
+      "ambiguity_case_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Case Id"
+      },
       "command_id": {
         "minLength": 1,
         "title": "Command Id",
@@ -11469,6 +11665,30 @@
       "ProvisionalObservation": {
         "additionalProperties": false,
         "properties": {
+          "ambiguity_attempt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Attempt Id"
+          },
+          "ambiguity_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Case Id"
+          },
           "command_id": {
             "minLength": 1,
             "title": "Command Id",
@@ -12283,6 +12503,7 @@
       "ProvisionalResolutionEffectKind": {
         "enum": [
           "object_registration",
+          "alias",
           "binding"
         ],
         "title": "ProvisionalResolutionEffectKind",
@@ -13288,6 +13509,30 @@
             "title": "Access Policy Version",
             "type": "integer"
           },
+          "ambiguity_attempt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Attempt Id"
+          },
+          "ambiguity_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Case Id"
+          },
           "candidate_kind": {
             "$ref": "#/$defs/ObjectKind"
           },
@@ -13570,6 +13815,7 @@
       "ProvisionalResolutionEffectKind": {
         "enum": [
           "object_registration",
+          "alias",
           "binding"
         ],
         "title": "ProvisionalResolutionEffectKind",
@@ -13821,7 +14067,7 @@
         "items": {
           "$ref": "#/$defs/ProvisionalResolutionEffect"
         },
-        "maxItems": 65,
+        "maxItems": 129,
         "title": "Effects",
         "type": "array"
       },
@@ -15539,6 +15785,30 @@
     },
     "additionalProperties": false,
     "properties": {
+      "ambiguity_attempt_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Attempt Id"
+      },
+      "ambiguity_case_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Case Id"
+      },
       "candidate_kind": {
         "$ref": "#/$defs/ObjectKind"
       },
@@ -15686,6 +15956,30 @@
     },
     "additionalProperties": false,
     "properties": {
+      "ambiguity_attempt_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Attempt Id"
+      },
+      "ambiguity_case_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Case Id"
+      },
       "evidence_id": {
         "title": "Evidence Id",
         "type": "string"
@@ -16322,6 +16616,7 @@
       "ProvisionalResolutionEffectKind": {
         "enum": [
           "object_registration",
+          "alias",
           "binding"
         ],
         "title": "ProvisionalResolutionEffectKind",
@@ -19719,6 +20014,13 @@
         "minLength": 1,
         "title": "Query",
         "type": "string"
+      },
+      "scan_limit": {
+        "default": 512,
+        "maximum": 4096,
+        "minimum": 1,
+        "title": "Scan Limit",
+        "type": "integer"
       },
       "tenant_id": {
         "title": "Tenant Id",

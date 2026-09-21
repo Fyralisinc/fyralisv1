@@ -162,6 +162,9 @@ from fyralis.entity_resolution.promotion_assessment import (
     PromotionAssessmentRecord,
     RecordPromotionAssessmentRequest,
 )
+from fyralis.entity_resolution.promotion_calibration import load_promotion_calibration
+from fyralis.entity_resolution.promotion_lineage import DEFAULT_SOURCE_EVIDENCE_PROFILES
+from fyralis.entity_resolution.promotion_runtime import CsepPromotionAssessor
 from fyralis.entity_resolution.provisional import (
     QUALIFIED_PROVISIONAL_FORMATION_POLICY,
     QUALIFIED_ZERO_SEED_PROVISIONAL_FORMATION_POLICY,
@@ -353,6 +356,7 @@ __all__ = [
     "DEFAULT_CONTEXTUAL_CALIBRATION",
     "DEFAULT_CONTEXTUAL_POLICY",
     "DEFAULT_GENERIC_MENTION_EXTRACTOR",
+    "DEFAULT_SOURCE_EVIDENCE_PROFILES",
     "DEFAULT_SOURCE_IDENTITY_PROFILES",
     "GENERIC_DOCUMENT_PROFILE",
     "GITHUB_IDENTITY_PROFILE",
@@ -428,6 +432,7 @@ __all__ = [
     "ContextualShadowService",
     "ContextualShadowStore",
     "ContextualSupportEvidence",
+    "CsepPromotionAssessor",
     "DecideAliasAssertionRequest",
     "DecideReviewCaseRequest",
     "DirectIdentityImpact",
@@ -634,6 +639,7 @@ __all__ = [
     "identity_constraint_id_for",
     "identity_lifecycle_request_digest",
     "identity_reconsideration_id_for",
+    "load_promotion_calibration",
     "mention_observation_id_for",
     "open_review_case_request_digest",
     "provisional_decision_id_for",

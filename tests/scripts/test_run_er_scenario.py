@@ -1,6 +1,6 @@
 import pytest
 
-from scripts.run_er_scenario import _cannot_link_pairs, parse_scenario, parse_scenario_document
+from scripts.run_er_scenario import parse_scenario, parse_scenario_document
 
 
 def test_parse_source_labelled_scenario() -> None:
@@ -53,13 +53,13 @@ def test_parse_realistic_headers_and_excludes_evaluation_context() -> None:
     assert "Potential relationships" in parsed.evaluation_context
 
 
-def test_parse_cannot_link_pairs_from_evaluation_context() -> None:
+def test_parse_retains_non_equivalence_notes_outside_evidence() -> None:
     context = (
+        "Known people include Maya Chen.\n\n"
         "Potential non-equivalences include Stripe != Production Stripe; "
         "Atlas API != Atlas Risk Engine."
     )
+    parsed = parse_scenario_document(f"Slack #atlas: Maya approved Atlas.\n\n{context}")
 
-    assert _cannot_link_pairs(context) == (
-        ("Stripe", "Production Stripe"),
-        ("Atlas API", "Atlas Risk Engine"),
-    )
+    assert len(parsed.records) == 1
+    assert "Potential non-equivalences" in parsed.evaluation_context

@@ -14,12 +14,6 @@ from fyralis.entity_resolution.types import (
     LLMEntityResolutionOutput,
     LLMEntityResolutionRequest,
 )
-from fyralis.providers.codex_cli import (
-    CodexCliExecutionError,
-    CodexCliProtocolError,
-    CodexCliTimeout,
-    CodexCliUnavailable,
-)
 
 _MODEL = "gpt-5.6-luna"
 _PROMPT_VERSION = "fyralis-er-codex-luna-v1"
@@ -30,9 +24,13 @@ reasons strongly support it. Choose new_identity only when no listed candidate i
 and exactly one supplied kind is plausible. Otherwise choose ambiguous or conflict. Return only the
 structured response. Deterministic Fyralis gates make the final authoritative decision."""
 
-ProcessRunner = Callable[
-    [tuple[str, ...], str, Path, float], subprocess.CompletedProcess[str]
-]
+ProcessRunner = Callable[[tuple[str, ...], str, Path, float], subprocess.CompletedProcess[str]]
+
+
+class _CodexAdjudicationError(RuntimeError):
+    def __init__(self, message: str, *, failure_category: str) -> None:
+        super().__init__(message)
+        self.failure_category = failure_category
 
 
 class CodexLunaEntityResolutionAdjudicator:
@@ -95,34 +93,36 @@ class CodexLunaEntityResolutionAdjudicator:
                     self._timeout_seconds,
                 )
             except FileNotFoundError as error:
-                raise CodexCliUnavailable(
-                    f"Codex CLI executable {self._executable!r} was not found"
+                raise _CodexAdjudicationError(
+                    f"Codex CLI executable {self._executable!r} was not found",
+                    failure_category="transport_unavailable",
                 ) from error
             except subprocess.TimeoutExpired:
-                raise CodexCliTimeout(
-                    f"Codex ER call exceeded the {self._timeout_seconds:g}s deadline"
+                raise _CodexAdjudicationError(
+                    f"Codex ER call exceeded the {self._timeout_seconds:g}s deadline",
+                    failure_category="transport_timeout",
                 ) from None
             except OSError as error:
-                raise CodexCliExecutionError(
+                raise _CodexAdjudicationError(
                     "Codex ER process could not be started",
                     failure_category="transport_start_failed",
                 ) from error
             if completed.returncode != 0:
-                raise CodexCliExecutionError(
+                raise _CodexAdjudicationError(
                     f"Codex ER exited with status {completed.returncode}",
                     failure_category="execution_failed",
                 )
             try:
                 response_bytes = response_path.read_bytes()
             except OSError as error:
-                raise CodexCliProtocolError(
+                raise _CodexAdjudicationError(
                     "Codex ER completed without a readable final response",
                     failure_category="protocol_missing_response",
                 ) from error
             try:
                 return LLMEntityResolutionOutput.model_validate_json(response_bytes)
             except ValidationError as error:
-                raise CodexCliProtocolError(
+                raise _CodexAdjudicationError(
                     "Codex ER response failed contract validation",
                     failure_category="protocol_invalid_response",
                 ) from error
