@@ -40,11 +40,14 @@ _FIELD_LABELS = frozenset(
     {
         "approval",
         "approved",
+        "are",
         "assignee",
         "author",
         "dependencies",
         "description",
         "done",
+        "does",
+        "final",
         "engineering",
         "launch",
         "product",
@@ -54,6 +57,7 @@ _FIELD_LABELS = frozenset(
         "reviewer",
         "status",
         "title",
+        "yes",
     }
 )
 _PERSON_ROLE = re.compile(
@@ -71,6 +75,7 @@ _PROJECT_WORDS = frozenset(
 _ORGANIZATION_WORDS = frozenset(
     {"company", "corp", "corporation", "foundation", "group", "inc", "labs", "systems"}
 )
+_NON_ENTITY_ACRONYMS = frozenset({"CI", "PR"})
 
 
 class GlinerTransportError(RuntimeError):
@@ -329,6 +334,8 @@ def _fallback_kinds(
     normalized = surface.casefold().rstrip(".")
     if normalized in _FIELD_LABELS:
         return None
+    if surface in _NON_ENTITY_ACRONYMS:
+        return None
     words = _TOKEN.findall(normalized)
     if not words:
         return None
@@ -347,7 +354,9 @@ def _fallback_kinds(
         return proposal.candidate_kinds
     if last in _PROJECT_WORDS:
         return (ObjectKind.PROJECT,)
-    if len(words) in {2, 3} and all(word[:1].isalpha() for word in words):
+    if len(words) in {2, 3} and after.lstrip().casefold().startswith(
+        ("approved", "has approved", "owns", "reviewed", "was ")
+    ):
         return (ObjectKind.PERSON,)
     if re.fullmatch(r"[A-Z]{2,8}", surface):
         return (ObjectKind.PROJECT,)

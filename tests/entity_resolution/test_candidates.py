@@ -262,7 +262,7 @@ def test_embedding_similarity_recovers_nonlexical_candidate_with_stable_order() 
     second = _snapshot(*reversed(first.objects))
 
     def evidence(snapshot: ObjectIdentitySnapshot) -> tuple[
-        tuple[ObjectId, CandidateGeneratorKind, int], ...
+        tuple[ObjectId, CandidateGeneratorKind, int, str], ...
     ]:
         generated = generate_similarity_evidence(
             observation,
@@ -271,7 +271,12 @@ def test_embedding_similarity_recovers_nonlexical_candidate_with_stable_order() 
             embedding_transport=_SemanticEmbeddingTransport(),
         )
         return tuple(
-            (object_id, item.generator_kind, item.raw_score_ppm)
+            (
+                object_id,
+                item.generator_kind,
+                item.raw_score_ppm,
+                item.generator_version,
+            )
             for object_id, item in generated
             if item.generator_kind == CandidateGeneratorKind.EMBEDDING_SIMILARITY
         )
@@ -281,6 +286,7 @@ def test_embedding_similarity_recovers_nonlexical_candidate_with_stable_order() 
             ObjectId("maya"),
             CandidateGeneratorKind.EMBEDDING_SIMILARITY,
             1_000_000,
+            "hybrid-candidates-v3",
         ),
     )
 

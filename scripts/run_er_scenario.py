@@ -20,6 +20,7 @@ from fyralis.entity_resolution import (
     EntityResolutionRuntimeActivation,
     EntityResolutionRuntimeConfig,
     ProcessEvidenceResolutionRequest,
+    PromotionAssessmentMode,
 )
 from fyralis.evidence import EvidenceCandidate, EvidenceKind, RevisionCapability, SourceDescriptor
 from fyralis.foundation import (
@@ -166,6 +167,7 @@ def run_scenario(
             activation_id="company-scenario-workbench",
             activation_version="1",
             activation=EntityResolutionRuntimeActivation.QUALIFIED_ZERO_SEED,
+            promotion_assessment_mode=PromotionAssessmentMode.CSEP_SHADOW,
         ),
         entity_resolution_adjudicator=adjudicator,
         entity_resolution_ambiguity_policy=AmbiguityDispatchPolicy(
@@ -308,6 +310,7 @@ def run_scenario(
             "enabled": enable_ai,
             "model_id": None if adjudicator is None else adjudicator.model_id,
             "provider_calls": provider_calls,
+            "csep_assessments": final_counts["csep_assessments"],
             "dispatch_reports": dispatch_reports,
         },
         "steps": steps,
@@ -322,6 +325,7 @@ def run_scenario(
             "provisional_identities": len(final_tables["provisional_identities"]),
             "promoted_provisional_identities": len(promoted),
             "ambiguous_objects": runtime_mentions - runtime_resolved,
+            "csep_assessments": final_counts["csep_assessments"],
             "open_provisional_identities": sum(
                 row["status"] == "open" for row in final_tables["provisional_identities"]
             ),
@@ -340,6 +344,7 @@ def run_scenario(
             "resolved_mentions": runtime_resolved,
             "ambiguous_mentions": runtime_mentions - runtime_resolved,
             "provider_calls": provider_calls,
+            "csep_assessments": final_counts["csep_assessments"],
             "excluded_context_blocks": (
                 0
                 if not parsed.evaluation_context
@@ -392,6 +397,9 @@ def _counts(connect: Any, tenant_id: TenantId) -> dict[str, int]:
             "WHERE aa.tenant_id = %s AND NOT ac.has_hard_conflict "
             "AND ac.candidate_search_complete"
         ),
+        "csep_assessments": (
+            "SELECT count(*) FROM entity_resolution.promotion_assessments WHERE tenant_id = %s"
+        ),
     }
     with connect() as connection:
         return {
@@ -438,6 +446,13 @@ def _final_tables(connect: Any, tenant_id: TenantId) -> dict[str, list[dict[str,
             "AND po.provisional_identity_id = p.provisional_identity_id"
             ") stats ON true WHERE p.tenant_id = %s "
             "ORDER BY p.created_at, p.provisional_identity_id"
+        ),
+        "promotion_assessments": (
+            "SELECT assessment_id, provisional_identity_id, mode, decision, reason_codes, "
+            "cohesion_lower_micro_nats, effective_root_numerator, effective_root_denominator, "
+            "source_diversity_numerator, source_diversity_denominator, assessment_digest "
+            "FROM entity_resolution.promotion_assessments WHERE tenant_id = %s "
+            "ORDER BY recorded_at, assessment_id"
         ),
     }
     result: dict[str, list[dict[str, Any]]] = {}

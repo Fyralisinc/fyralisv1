@@ -100,6 +100,7 @@ type Summary = {
   ambiguous_mentions: number;
   ambiguous_objects: number;
   provider_calls: number;
+  csep_assessments: number;
 };
 type RunReceipt = {
   run_id: string;
@@ -364,8 +365,9 @@ function RunResult({ run }: { run: RunReceipt }) {
           ['Provisional identities', result.provisional_identities],
           ['Promoted', result.promoted_provisional_identities],
           ['Open provisional', result.open_provisional_identities],
-          ['LLM calls', result.provider_calls],
-          ['Resolution rate', `${resolutionRate}%`],
+      ['LLM calls', result.provider_calls],
+      ['CSEP assessments', result.csep_assessments ?? 0],
+      ['Resolution rate', `${resolutionRate}%`],
         ].map(([label, value]) => (
           <Card className="shadow-none" key={label}>
             <CardContent className="p-4">

@@ -30,6 +30,8 @@ from fyralis.entity_resolution.extraction import (
 from fyralis.entity_resolution.payload import ambiguity_case_id_for
 from fyralis.entity_resolution.profiles import SourceIdentityProfileCatalog
 from fyralis.entity_resolution.promotion import ProvisionalPromotionService
+from fyralis.entity_resolution.promotion_assessment import PromotionAssessmentRecord
+from fyralis.entity_resolution.promotion_math import PromotionDecision
 from fyralis.entity_resolution.provisional import ProvisionalIdentityService
 from fyralis.entity_resolution.qualified_contextual import QualifiedContextualLinkService
 from fyralis.entity_resolution.types import (
@@ -60,6 +62,8 @@ from fyralis.entity_resolution.types import (
     ObserveProvisionalIdentityRequest,
     ProcessEvidenceResolutionRequest,
     PromoteProvisionalIdentityRequest,
+    PromotionAssessmentMode,
+    PromotionAuthorizationBasis,
     ProvisionalCandidate,
     ProvisionalCandidateBasis,
     ProvisionalIdentity,
@@ -86,6 +90,15 @@ _OUTCOMES = TypeAdapter(tuple[EntityResolutionObservationOutcome, ...])
 
 class EntityResolutionRuntimeFaultInjector(Protocol):
     def hit(self, point: str) -> None: ...
+
+
+class PromotionAssessor(Protocol):
+    def assess(
+        self,
+        provisional: ProvisionalIdentity,
+        candidate_set: CandidateSet,
+        principal: PrincipalContext,
+    ) -> PromotionAssessmentRecord | None: ...
 
 
 def entity_resolution_runtime_configuration_digest(
@@ -393,6 +406,7 @@ class EntityResolutionRuntimeService:
         store: PostgresEntityResolutionRuntimeStore,
         config: EntityResolutionRuntimeConfig,
         *,
+        promotion_assessor: PromotionAssessor | None = None,
         fault_injector: EntityResolutionRuntimeFaultInjector | None = None,
     ) -> None:
         self._evidence = evidence_reader
@@ -411,6 +425,7 @@ class EntityResolutionRuntimeService:
         self._promoter = promoter
         self._store = store
         self._config = config
+        self._promotion_assessor = promotion_assessor
         self._configuration_digest = entity_resolution_runtime_configuration_digest(config)
         self._fault_injector = fault_injector
 
@@ -606,12 +621,46 @@ class EntityResolutionRuntimeService:
                         principal=request.principal,
                     )
                 )
-                if summary.qualified_for_automatic_promotion:
+                assessment = (
+                    None
+                    if self._promotion_assessor is None
+                    else self._promotion_assessor.assess(
+                        provisional,
+                        candidate_set,
+                        request.principal,
+                    )
+                )
+                native_qualified = (
+                    summary.authorization_basis
+                    == PromotionAuthorizationBasis.QUALIFIED_NATIVE_IDENTIFIER
+                )
+                csep_qualified = (
+                    self._config.promotion_assessment_mode
+                    == PromotionAssessmentMode.CSEP_ACTIVE
+                    and assessment is not None
+                    and assessment.decision == PromotionDecision.PROMOTE_NEW_OBJECT
+                )
+                legacy_qualified = (
+                    self._config.promotion_assessment_mode
+                    != PromotionAssessmentMode.CSEP_ACTIVE
+                    and summary.qualified_for_automatic_promotion
+                )
+                if native_qualified or csep_qualified or legacy_qualified:
+                    assessment_id = None if assessment is None else assessment.assessment_id
+                    assessment_digest = (
+                        None if assessment is None else assessment.assessment_digest
+                    )
                     promotion = self._promoter.promote(
                         PromoteProvisionalIdentityRequest(
                             tenant_id=request.tenant_id,
                             provisional_identity_id=provisional.provisional_identity_id,
                             expected_current_decision_id=provisional.current_decision_id,
+                            promotion_assessment_id=(
+                                None if not csep_qualified else assessment_id
+                            ),
+                            promotion_assessment_digest=(
+                                None if not csep_qualified else assessment_digest
+                            ),
                             principal=request.principal,
                         ),
                         f"{prefix}:promote:{provisional.provisional_identity_id}",

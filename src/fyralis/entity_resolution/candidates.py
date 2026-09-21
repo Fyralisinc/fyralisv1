@@ -649,10 +649,6 @@ def generate_similarity_evidence(
         vectors = embedding_transport.embed((query, *profiles))
         _validate_embeddings(vectors, embedding_transport.dimensions, len(profiles) + 1)
         query_vector = vectors[0]
-        embedding_version = (
-            f"embedding-v1:{embedding_transport.model_id}:"
-            f"{embedding_transport.model_digest}:{embedding_transport.dimensions}"
-        )
         for (object_id, item, _values), vector in zip(
             representatives,
             vectors[1:],
@@ -666,7 +662,7 @@ def generate_similarity_evidence(
                     object_id,
                     _generator_evidence(
                         CandidateGeneratorKind.EMBEDDING_SIMILARITY,
-                        embedding_version,
+                        generator_version,
                         identity_ids=(str(object_id),),
                         values=(item.canonical_name,),
                         raw_score_ppm=similarity,

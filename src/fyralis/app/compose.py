@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 from psycopg import Connection
@@ -40,6 +41,9 @@ from fyralis.entity_resolution import (
     ResilientGenericMentionExtractor,
     SourceIdentityProfileCatalog,
 )
+from fyralis.entity_resolution.promotion_calibration import load_promotion_calibration
+from fyralis.entity_resolution.promotion_lineage import DEFAULT_SOURCE_EVIDENCE_PROFILES
+from fyralis.entity_resolution.promotion_runtime import CsepPromotionAssessor
 from fyralis.evaluation import CanonicalReaderFake, ReferenceMemory
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Clock
@@ -288,6 +292,24 @@ def compose_runtime(
             policy=QUALIFIED_ZERO_SEED_PROVISIONAL_FORMATION_POLICY,
         )
         promotion_assessments = PostgresPromotionAssessmentStore(connect, clock=clock)
+        promotion_assessor = (
+            None
+            if entity_resolution_config.promotion_assessment_mode.value == "legacy_v3"
+            else CsepPromotionAssessor(
+                provisional_store,
+                er_store,
+                evidence,
+                objects,
+                promotion_assessments,
+                profiles,
+                DEFAULT_SOURCE_EVIDENCE_PROFILES,
+                load_promotion_calibration(
+                    Path(__file__).resolve().parents[3]
+                    / "artifacts/entity_resolution/promotion-calibration-v1.json"
+                ),
+                mode=entity_resolution_config.promotion_assessment_mode,
+            )
+        )
         promotions = ProvisionalPromotionService(
             provisional_store,
             er_store,
@@ -331,6 +353,7 @@ def compose_runtime(
             promotions,
             runtime_store,
             entity_resolution_config,
+            promotion_assessor=promotion_assessor,
             fault_injector=entity_resolution_fault_injector,
         )
         lifecycle = IdentityLifecycleService(
