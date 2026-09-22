@@ -5139,3 +5139,11 @@ even when the prose asks for the dependency's governing record.
 For an explicit two-hop assay, make each call test one hop: query the origin for its dependency,
 then query only the newly revealed Object for its governing fact. Require a positive new-result
 count and new handles on the second call; a second invocation alone proves lifetime, not expansion.
+
+## LRN-20260922-MCP-04 — A configurable budget must not have a second hidden transport ceiling
+
+A runtime setting is not genuinely operator-controlled when its typed configuration, provider turn
+or tool schema silently imposes another maximum. Keep one configured limit, project it into the
+model-visible request, enforce it again at the trusted tool boundary and let the runtime own the
+durable count. Defaults can remain conservative without preventing explicitly configured larger
+assays.

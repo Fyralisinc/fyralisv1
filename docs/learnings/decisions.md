@@ -7617,3 +7617,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   sessions with Search counts 0/1/2/1/1, new second-hop context, one stable cross-loop State
   revision, call-free replay, clean server shutdowns and no credential leak. This remains
   preliminary uncommitted evidence, not production or scale qualification.
+
+## DEC-20260922-276 — Let semantic configuration own Search limits
+
+- Status: accepted
+- Context: `SemanticExecutionConfig` exposed `max_search_rounds` and
+  `max_questions_per_search`, but both were capped at four again in configuration, turn, inline MCP
+  and reconciliation contracts. The preliminary runner's two-round setting was configurable only
+  below that hidden ceiling.
+- Decision: set the central semantic defaults to ten successful Search calls and five questions per
+  call, remove the fixed maximum from typed contracts, pass the configured question limit into each
+  temporary MCP server, and reject over-limit tool input there. Trusted runtime code remains
+  authoritative for the configured successful-Search count and repeats/zero-progress rules. The
+  MCP preliminary runner selects 10/5 explicitly while its assay instructions retain narrower
+  scenario expectations.
+- Consequences: callers can set higher positive limits through the existing semantic configuration
+  without code changes. This adds no environment variable, parallel configuration source, global
+  MCP server or unbounded implicit behavior: every run still has an explicit integer budget.
+- Lifecycle: modify the existing defaults, contracts and provider wiring, regenerate the public
+  snapshot and add focused tests. Supersede the two-round/four-question central defaults and hidden
+  ceiling of four. Preserve unrelated explicit workflow overrides, prior protocols, migrations,
+  replay and existing preliminary evidence. Retire nothing and defer nothing new.
+- Evidence: 116 affected tests, architecture, Ruff, strict mypy over 133 source files and the public
+  contract snapshot pass provider-free.

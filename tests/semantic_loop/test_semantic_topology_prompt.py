@@ -10,6 +10,16 @@ from fyralis.semantic_loop.prompts import (
 from fyralis.semantic_loop.types import RunMode, SemanticExecutionConfig, SemanticToolName
 
 
+def test_search_limits_are_operator_configurable_above_legacy_ceiling() -> None:
+    defaults = SemanticExecutionConfig()
+    config = SemanticExecutionConfig(max_search_rounds=8, max_questions_per_search=6)
+
+    assert defaults.max_search_rounds == 10
+    assert defaults.max_questions_per_search == 5
+    assert config.max_search_rounds == 8
+    assert config.max_questions_per_search == 6
+
+
 def test_semantic_v46_requires_material_claim_and_epistemic_state_writes() -> None:
     prompt = trusted_instructions(RunMode.ASSIMILATE)
 

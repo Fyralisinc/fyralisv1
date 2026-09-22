@@ -674,15 +674,13 @@
             "type": "integer"
           },
           "max_questions_per_search": {
-            "default": 4,
-            "maximum": 4,
+            "default": 5,
             "minimum": 1,
             "title": "Max Questions Per Search",
             "type": "integer"
           },
           "max_search_rounds": {
-            "default": 2,
-            "maximum": 4,
+            "default": 10,
             "minimum": 0,
             "title": "Max Search Rounds",
             "type": "integer"
@@ -766,7 +764,7 @@
           "max_new_investigations_per_run": 2,
           "max_open_investigations_per_tenant": 100,
           "max_protocol_corrections": 1,
-          "max_questions_per_search": 4,
+          "max_questions_per_search": 5,
           "max_search_rounds": 1,
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
@@ -22351,7 +22349,6 @@
           "minLength": 1,
           "type": "string"
         },
-        "maxItems": 4,
         "minItems": 1,
         "title": "Questions",
         "type": "array"
@@ -23019,7 +23016,6 @@
         "type": "integer"
       },
       "remaining_search_rounds": {
-        "maximum": 4,
         "minimum": 0,
         "title": "Remaining Search Rounds",
         "type": "integer"
@@ -24234,8 +24230,7 @@
         "type": "array"
       },
       "max_questions_per_search": {
-        "default": 4,
-        "maximum": 4,
+        "default": 5,
         "minimum": 1,
         "title": "Max Questions Per Search",
         "type": "integer"
@@ -24267,7 +24262,6 @@
       },
       "remaining_search_rounds": {
         "default": 0,
-        "maximum": 4,
         "minimum": 0,
         "title": "Remaining Search Rounds",
         "type": "integer"
@@ -33824,15 +33818,13 @@
         "type": "integer"
       },
       "max_questions_per_search": {
-        "default": 4,
-        "maximum": 4,
+        "default": 5,
         "minimum": 1,
         "title": "Max Questions Per Search",
         "type": "integer"
       },
       "max_search_rounds": {
-        "default": 2,
-        "maximum": 4,
+        "default": 10,
         "minimum": 0,
         "title": "Max Search Rounds",
         "type": "integer"
@@ -37519,15 +37511,13 @@
             "type": "integer"
           },
           "max_questions_per_search": {
-            "default": 4,
-            "maximum": 4,
+            "default": 5,
             "minimum": 1,
             "title": "Max Questions Per Search",
             "type": "integer"
           },
           "max_search_rounds": {
-            "default": 2,
-            "maximum": 4,
+            "default": 10,
             "minimum": 0,
             "title": "Max Search Rounds",
             "type": "integer"
@@ -37647,8 +37637,8 @@
           "max_new_investigations_per_run": 2,
           "max_open_investigations_per_tenant": 100,
           "max_protocol_corrections": 1,
-          "max_questions_per_search": 4,
-          "max_search_rounds": 2,
+          "max_questions_per_search": 5,
+          "max_search_rounds": 10,
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
@@ -41570,8 +41560,7 @@
         "type": "string"
       },
       "max_questions_per_search": {
-        "default": 4,
-        "maximum": 4,
+        "default": 5,
         "minimum": 1,
         "title": "Max Questions Per Search",
         "type": "integer"
@@ -41657,7 +41646,6 @@
         "title": "Provider Attempt Number"
       },
       "remaining_search_rounds": {
-        "maximum": 4,
         "minimum": 0,
         "title": "Remaining Search Rounds",
         "type": "integer"

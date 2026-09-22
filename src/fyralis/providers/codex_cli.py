@@ -227,6 +227,7 @@ class CodexCliProvider:
         }
         with CodexSearchMcpServer(
             execute_search,
+            max_questions_per_call=request.max_questions_per_search,
             event_sink=self._mcp_event_sink,
             tool_result_sink=self._mcp_tool_result_sink,
             event_context=context,

@@ -8,6 +8,7 @@ import httpx2
 import pytest
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
+from mcp_types import CallToolResult
 
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.semantic_loop import InlineSearchQuestions
@@ -51,6 +52,18 @@ async def _exercise(server: CodexSearchMcpServer) -> None:
             assert rejected.is_error
 
 
+async def _call_with_questions(
+    server: CodexSearchMcpServer, questions: list[str]
+) -> CallToolResult:
+    async with (
+        httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as http_client,
+        streamable_http_client(server.url, http_client=http_client) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+        return await session.call_tool("search_memory", {"questions": questions})
+
+
 def test_private_mcp_exposes_only_search_and_stays_alive_between_calls() -> None:
     calls: list[InlineSearchQuestions] = []
     with CodexSearchMcpServer(_callback(calls)) as server:  # type: ignore[arg-type]
@@ -60,6 +73,20 @@ def test_private_mcp_exposes_only_search_and_stays_alive_between_calls() -> None
         ("What changed for Atlas?",),
         ("What evidence establishes the owner?",),
     ]
+
+
+def test_private_mcp_enforces_configured_question_limit() -> None:
+    calls: list[InlineSearchQuestions] = []
+    questions = [f"Question {ordinal}?" for ordinal in range(1, 7)]
+    with CodexSearchMcpServer(
+        _callback(calls),  # type: ignore[arg-type]
+        max_questions_per_call=6,
+    ) as server:
+        accepted = asyncio.run(_call_with_questions(server, questions))
+        rejected = asyncio.run(_call_with_questions(server, [*questions, "Question 7?"]))
+    assert not accepted.is_error
+    assert rejected.is_error
+    assert [item.questions for item in calls] == [tuple(questions)]
 
 
 @pytest.mark.parametrize("authorization", [None, "Bearer wrong"])

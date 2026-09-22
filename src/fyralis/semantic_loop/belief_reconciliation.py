@@ -197,8 +197,8 @@ class BeliefReconciliationRequest(Contract):
         SemanticToolName.UPDATE_OBJECT_STATE,
         SemanticToolName.NO_CHANGE,
     )
-    max_questions_per_search: Annotated[int, Field(ge=1, le=4)] = 4
-    remaining_search_rounds: Annotated[int, Field(ge=0, le=4)] = 0
+    max_questions_per_search: Annotated[int, Field(ge=1)] = 5
+    remaining_search_rounds: Annotated[int, Field(ge=0)] = 0
     protocol_issue_codes: tuple[NonEmpty, ...] = ()
     repair_issue_codes: tuple[NonEmpty, ...] = ()
     repair_invalid_tools: tuple[SemanticToolName, ...] = ()

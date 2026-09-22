@@ -100,14 +100,18 @@ class CodexSearchMcpServer:
         self,
         execute_search: InlineSearchExecutor,
         *,
+        max_questions_per_call: int = 5,
         event_sink: McpEventSink | None = None,
         tool_result_sink: McpEventSink | None = None,
         event_context: dict[str, object] | None = None,
     ) -> None:
+        if max_questions_per_call < 1:
+            raise ValueError("max_questions_per_call must be positive")
         self.token = secrets.token_urlsafe(32)
         self.token_environment_variable = f"FYRALIS_MCP_TOKEN_{secrets.token_hex(8).upper()}"
         self.session_id = f"mcp_{secrets.token_hex(12)}"
         self._execute_search = execute_search
+        self._max_questions_per_call = max_questions_per_call
         self._event_sink = event_sink
         self._tool_result_sink = tool_result_sink
         self._event_context = dict(event_context or {})
@@ -134,7 +138,7 @@ class CodexSearchMcpServer:
         def search_memory(
             questions: Annotated[
                 tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...],
-                Field(min_length=1, max_length=4),
+                Field(min_length=1),
             ],
         ) -> dict[str, object]:
             with self._execution_lock:
@@ -142,6 +146,14 @@ class CodexSearchMcpServer:
                 ordinal = self._call_ordinal
                 started = time.monotonic()
                 normalized = tuple(" ".join(item.split()) for item in questions)
+                if len(questions) > self._max_questions_per_call:
+                    self._emit(
+                        "tool_call_rejected",
+                        tool_call_ordinal=ordinal,
+                        questions=normalized,
+                        error_code="search_question_budget_exhausted",
+                    )
+                    raise ToolError("search_question_budget_exhausted")
                 self._emit(
                     "tool_call_started",
                     tool_call_ordinal=ordinal,

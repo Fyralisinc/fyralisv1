@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-06
+- Last updated: 2026-09-22
 - State-only Codex CLI assimilation now has an opt-in v51/v34 in-session Search path. One provider
   attempt owns one loopback-only, bearer-protected temporary MCP server and one Codex process; the
   process may call the existing bounded Fyralis Search repeatedly before returning a final-only
@@ -22,6 +22,10 @@ dated journey entries are append-only and preserve what happened, including mist
   zero MCP events. The focused provider-free gate, repeated PostgreSQL fixture lifecycles, public
   contracts, architecture boundaries, Ruff and strict mypy pass. This is preliminary uncommitted
   engineering evidence, not production or scale qualification.
+  Search-call and per-call question budgets now default to ten and five, respectively, and are
+  now fully operator-configured rather than capped by a hidden four-item transport ceiling. The MCP
+  gateway receives and enforces the configured question limit; trusted runtime code continues to
+  enforce the configured successful-Search budget.
 - A fresh current-`main` provider-free longitudinal run exposed its first real end-to-end coherence
   failure at the 1,000-signal checkpoint and stopped immediately. State remained compact and
   temporally coherent through 1,030 ingested records: 376 immutable entry versions, 17 active
@@ -12916,3 +12920,34 @@ Lifecycle accounting:
 - Preserved: every prior failed run/database, product Search semantics, v50/v33 compatibility,
   migration history, security boundaries and the uncommitted worktree.
 - Deferred: commit/push, production activation, scale and broader MCP-native lanes in TODO-074.
+
+## 2026-09-22 — MCP-native Search limits made operator-configurable
+
+The fixed upper bound of four was removed from `SemanticExecutionConfig`, provider-turn contracts,
+inline Search input/result contracts and reconciliation request projection. Defaults are now ten
+successful Search calls per semantic run and five questions per call. A deployment or caller can
+now set higher positive values through the existing `SemanticExecutionConfig`; the runtime still
+rejects a Search after `max_search_rounds`, and the invocation-local MCP gateway now receives and
+enforces `max_questions_per_search` before invoking trusted Search. The MCP preliminary runner now
+selects the same 10/5 configuration explicitly; its scenario instructions remain free to stop
+earlier or require narrower calls.
+
+Focused proof accepts an eight-round/six-question configuration, executes a six-question MCP call,
+rejects a seventh question under that same configured limit, and preserves the default direct-MCP
+behavior. The final 116-test affected gate, architecture, Ruff, strict mypy over 133 source files
+and the regenerated public contract snapshot pass. No PostgreSQL, provider or live-model call was
+required.
+
+Lifecycle accounting:
+
+- Added: MCP boundary enforcement of the configured per-call question limit and focused tests above
+  the former ceiling.
+- Modified: existing semantic configuration/turn/reconciliation contracts, inline Search contracts,
+  Codex MCP wiring, preliminary runner configuration, public contract snapshot and current records.
+- Superseded: the hidden maximum of four Search rounds/questions in typed transport contracts.
+- Retired or deleted: no runtime path, migration, compatibility behavior or historical evidence.
+- Preserved: runtime budget authority, v51/v34 behavior, v50/v33 and terminal Search, replay,
+  security boundaries, unrelated workflow-specific explicit overrides and all existing preliminary
+  artifacts.
+- Deferred: nothing from this change; production activation and broader MCP-native lanes remain
+  under existing TODO-074.

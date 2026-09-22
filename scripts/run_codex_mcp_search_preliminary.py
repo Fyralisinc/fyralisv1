@@ -470,14 +470,13 @@ def _request(fixture: dict[str, object], scenario: str, index: int) -> SemanticR
             ),
         }
     )
-    max_questions = 1 if index == 3 else 4
     config = SemanticExecutionConfig(
         provider_id="codex-cli-mcp-preliminary",
         model_version="live-configured",
         prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
         protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
-        max_search_rounds=2,
-        max_questions_per_search=max_questions,
+        max_search_rounds=10,
+        max_questions_per_search=5,
         max_protocol_corrections=0,
         max_semantic_repairs=0,
         max_new_investigations_per_run=1,

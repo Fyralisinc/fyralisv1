@@ -732,8 +732,8 @@ class SemanticTurnRequest(Contract):
     object_local_states: tuple[ObjectLocalStateContext, ...] = ()
     object_state_target_handles: tuple[RunHandle, ...] = ()
     required_state_review_entry_handles: tuple[ObjectLocalStateEntryHandle, ...] = ()
-    max_questions_per_search: Annotated[int, Field(ge=1, le=4)] = 4
-    remaining_search_rounds: Annotated[int, Field(ge=0, le=4)]
+    max_questions_per_search: Annotated[int, Field(ge=1)] = 5
+    remaining_search_rounds: Annotated[int, Field(ge=0)]
 
     @field_serializer("capabilities", when_used="json")
     def serialize_capabilities(
@@ -1294,8 +1294,8 @@ class SemanticExecutionConfig(Contract):
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"
     bootstrap_max_characters: Annotated[int, Field(ge=256, le=100_000)] = 20_000
-    max_search_rounds: Annotated[int, Field(ge=0, le=4)] = 2
-    max_questions_per_search: Annotated[int, Field(ge=1, le=4)] = 4
+    max_search_rounds: Annotated[int, Field(ge=0)] = 10
+    max_questions_per_search: Annotated[int, Field(ge=1)] = 5
     search_max_results: Annotated[int, Field(ge=1, le=100)] = 20
     search_max_characters: Annotated[int, Field(ge=256, le=100_000)] = 20_000
     max_protocol_corrections: Annotated[int, Field(ge=0, le=1)] = 1

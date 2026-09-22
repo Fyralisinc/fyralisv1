@@ -20,7 +20,7 @@ class InlineSearchQuestions(Contract):
 
     questions: Annotated[
         tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...],
-        Field(min_length=1, max_length=4),
+        Field(min_length=1),
     ]
 
     @model_validator(mode="after")
@@ -37,7 +37,7 @@ class InlineSearchResult(Contract):
     """Compact, provider-visible result of one trusted Search execution."""
 
     search: SemanticSearchResult
-    remaining_search_rounds: Annotated[int, Field(ge=0, le=4)]
+    remaining_search_rounds: Annotated[int, Field(ge=0)]
     request_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     result_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     tool_result_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
