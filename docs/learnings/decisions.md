@@ -9764,3 +9764,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   cannot produce symbols. The cache-policy version prevents reuse of the superseded gating result.
   CX-7 carries nullable eligible/completed/failed enrichment counts through build and composition
   receipts so this deliberate loss of graph depth is observable without weakening extraction.
+
+## DEC-20260923-337 — Fuse code retrieval only inside an exact authorized snapshot
+
+- Status: accepted and implemented for the disabled CX-9 provider-free boundary only. Model-artifact
+  distribution, company-data execution, deployed composition and production activation remain
+  unapproved.
+- Authority: the project/change owner directed Fyralis to complete hybrid lexical/vector retrieval
+  before deeper language-indexer work and to test company data only after the local path is complete.
+- Decision: expose semantic search through the existing Evidence-selected default/PR snapshot
+  boundary. Check current tenant, installation, Repository, generation and overlay/path authority
+  before query embedding; recheck and lock the selected view afterward. When explicitly enabled,
+  combine lexical, exact-symbol and semantic rankings with deterministic reciprocal-rank fusion,
+  then perform the existing bounded structural expansion on the selected snapshot side. Keep the
+  current application composition disabled until the pinned local artifact is deliberately
+  injected and its generations are rebuilt with vectors.
+- Reason: the existing current-default-only semantic query could not safely serve exact PR context.
+  Running vector search outside trusted snapshot selection could mix commits or repositories, while
+  replacing lexical search would lose exact identifiers, constants and error text.
+- Consequences: hybrid retrieval can be qualified without changing Evidence, State or Think
+  authority. Existing lexical behavior is unchanged while semantic search is disabled. Customer
+  qualification still needs an approved local artifact, embedding-enabled exact generations and a
+  frozen relevance/latency comparison; precise cross-file references remain separate SCIP/LSP work.

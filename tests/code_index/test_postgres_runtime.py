@@ -764,6 +764,108 @@ def test_semantic_search_rechecks_access_after_query_embedding(
     )
 
 
+def test_semantic_snapshot_search_is_bound_to_one_exact_authorized_generation(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    _repository(root)
+    model = _EmbeddingModel()
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    receipt = service.build(
+        root,
+        identity=_identity(embedding=True),
+        authority=_authority(),
+        embedding_model=model,
+    )
+    calls_after_build = len(model.inputs)
+
+    hits = service.search_semantic_snapshot(
+        "checkpoint recovery",
+        generation_id=receipt.generation_id,
+        provider_repository_id=501,
+        repository_commit_sha="a" * 40,
+        include_paths=(),
+        exclude_paths=(),
+        authority=_authority(),
+        embedding_model=model,
+        limit=3,
+    )
+
+    assert hits
+    assert {item.generation_id for item in hits} == {receipt.generation_id}
+    assert {item.repository_commit_sha for item in hits} == {"a" * 40}
+    assert len(model.inputs) == calls_after_build + 1
+
+
+def test_semantic_snapshot_rejects_unauthorized_scope_before_embedding(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    _repository(root)
+    model = _EmbeddingModel()
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    receipt = service.build(
+        root,
+        identity=_identity(embedding=True),
+        authority=_authority(),
+        embedding_model=model,
+    )
+    calls_after_build = len(model.inputs)
+
+    with pytest.raises(PermissionError, match=r"overlay include paths|not authorized"):
+        service.search_semantic_snapshot(
+            "checkpoint recovery",
+            generation_id=receipt.generation_id,
+            provider_repository_id=501,
+            repository_commit_sha="a" * 40,
+            include_paths=("src/retry.py",),
+            exclude_paths=(),
+            authority=_authority(),
+            embedding_model=model,
+            limit=3,
+        )
+
+    assert len(model.inputs) == calls_after_build
+
+
+def test_semantic_snapshot_rechecks_authority_after_query_embedding(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    _repository(root)
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    receipt = service.build(
+        root,
+        identity=_identity(embedding=True),
+        authority=_authority(),
+        embedding_model=_EmbeddingModel(),
+    )
+
+    class _RevokingModel(_EmbeddingModel):
+        def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]:
+            service.reconcile_access(_authority(active=False))
+            return super().embed(texts)
+
+    with pytest.raises(PermissionError, match="not authorized"):
+        service.search_semantic_snapshot(
+            "checkpoint recovery",
+            generation_id=receipt.generation_id,
+            provider_repository_id=501,
+            repository_commit_sha="a" * 40,
+            include_paths=(),
+            exclude_paths=(),
+            authority=_authority(),
+            embedding_model=_RevokingModel(),
+            limit=3,
+        )
+
+
 def test_embedding_model_identity_mismatch_fails_before_model_execution(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,

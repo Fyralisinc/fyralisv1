@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-18
+- Last updated: 2026-09-23
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -28,6 +28,14 @@ dated journey entries are append-only and preserve what happened, including mist
   plan; the strict verifier rejected the pair and no eligibility or overall uplift claim exists.
   This remains retained-snapshot evidence, not current provider, deployment or production
   qualification.
+- CX-9 now supplies the disabled provider-free hybrid retrieval core. Semantic code queries are
+  bound to the same exact Evidence-selected default or PR-overlay generations and path partitions
+  as lexical/exact-symbol reads, with access checked before query embedding and rechecked while the
+  selected view is locked before source release. When explicitly enabled by an injected reader,
+  exact arithmetic reciprocal-rank fusion combines lexical, exact-symbol and semantic rankings
+  before bounded same-snapshot structural expansion. Existing composition remains lexical/symbolic
+  because no model artifact is distributed or injected; no customer data, provider, model call,
+  deployment or production activation was used.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17625,3 +17633,39 @@ Lifecycle accounting:
   receipts and every production gate.
 - Deferred: a pre-authorized mixed-snapshot comparison contract, fresh current-provider lifecycle
   qualification, customer-scale SLO/recovery, broader symbols, deployment and production activation.
+
+## 2026-09-23 — CX-9 disabled exact-snapshot hybrid retrieval core complete
+
+Tests first specified semantic retrieval over the whole natural-language code question, exact
+default/PR generation and changed-path boundaries, conceptual matches with no lexical overlap,
+deterministic multi-route fusion, default-off behavior, access rejection before embedding and
+revocation during embedding. The implementation adds one explicit-snapshot semantic query beside
+the existing current-default GH-F3 query. It uses the same trusted snapshot authorization as
+lexical and exact-symbol reads, checks vector/model identity before executing the local query
+embedder, and rechecks and locks the selected view before returning bounded source text.
+
+When explicitly enabled by an injected snapshot reader, the V2 code-context assembler now combines
+lexical, exact-symbol and semantic rankings through exact-arithmetic reciprocal-rank fusion before
+same-snapshot structural expansion. PR changed-head priority remains need-wide across all routes.
+No current composition injects an embedder or enables the route, so existing trial behavior is
+unchanged. The model artifact remains absent from Git and no customer/provider/model data was used.
+
+The focused application tests and the broader code-index/GitHub overlay suite pass. PostgreSQL
+tests ran against a disposable local PostgreSQL 16/pgvector container and cover exact-generation
+results, unauthorized scope before embedding and access revocation during embedding. Targeted Ruff,
+strict runtime-source mypy, architecture and public-contract checks pass. This is component and
+provider-free integration proof, not company-data relevance, deployment or production proof.
+
+Lifecycle accounting:
+
+- Added: an explicit-snapshot semantic service/read protocol, disabled semantic composition option,
+  semantic route provenance, deterministic rank fusion, focused tests and CX-9 records.
+- Modified: only derived code retrieval and its public excerpt route enum; Evidence, Object, State,
+  Think contracts and model authority are unchanged.
+- Superseded: nothing. The current-default semantic API and lexical/exact/graph paths remain valid.
+- Retired or deleted: the disposable CX-9 database/container after validation; no source, migration,
+  dependency, artifact or historical evidence.
+- Preserved: exact default and PR-overlay selection, head-first fallback, tenant/installation/access
+  fences, bounded excerpts and noncanonical code semantics.
+- Deferred: model-artifact injection, embedding-enabled company generations, real-corpus quality and
+  resource comparison, deployed wiring, rebuild/purge operations and production activation.

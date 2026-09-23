@@ -2216,6 +2216,148 @@ class CodeIndexServiceV1:
             for row in rows
         )
 
+    def search_semantic_snapshot(
+        self,
+        query: str,
+        *,
+        generation_id: str,
+        provider_repository_id: int,
+        repository_commit_sha: str,
+        include_paths: tuple[str, ...],
+        exclude_paths: tuple[str, ...],
+        authority: CodeIndexAuthorityV1,
+        embedding_model: CodeEmbeddingModelV1,
+        limit: int,
+    ) -> tuple[CodeSearchHitV1, ...]:
+        """Search one authorized default or PR-overlay generation semantically."""
+
+        if not query.strip() or len(query) > 2_000 or not 1 <= limit <= 50:
+            raise ValueError("explicit semantic code query and limit must be bounded")
+        for paths in (include_paths, exclude_paths):
+            if (
+                len(paths) > 3000
+                or paths != tuple(sorted(set(paths)))
+                or any(
+                    not path
+                    or path.startswith("/")
+                    or "\\" in path
+                    or any(part in {"", ".", ".."} for part in path.split("/"))
+                    for path in paths
+                )
+            ):
+                raise ValueError("explicit semantic snapshot paths must be bounded and canonical")
+        if set(include_paths).intersection(exclude_paths):
+            raise ValueError("explicit semantic snapshot path constraints cannot overlap")
+        if (
+            embedding_model.model_digest != JINA_CODE_MODEL_DIGEST_V1
+            or embedding_model.dimensions != JINA_CODE_MODEL_DIMENSIONS_V1
+        ):
+            raise ValueError("code semantic query requires the pinned embedding model identity")
+        authority = _validated_authority(authority)
+        if not authority.active or provider_repository_id not in authority.allowed_repository_ids:
+            raise PermissionError("explicit code snapshot is not authorized")
+
+        # Prove access and vector availability before allowing even local embedding work.
+        with self._connect() as connection:
+            self._authorize_explicit_snapshot(
+                connection,
+                generation_id=generation_id,
+                provider_repository_id=provider_repository_id,
+                repository_commit_sha=repository_commit_sha,
+                include_paths=include_paths,
+                exclude_paths=exclude_paths,
+                authority=authority,
+            )
+            ready = connection.execute(
+                """SELECT EXISTS (
+                       SELECT 1
+                       FROM retrieval.code_index_generations generation
+                       JOIN retrieval.code_chunk_embeddings candidate
+                         ON candidate.tenant_id=generation.tenant_id
+                        AND candidate.generation_id=generation.generation_id
+                       WHERE generation.tenant_id=%s AND generation.generation_id=%s
+                         AND generation.identity->>'embedding_model_digest'=%s
+                         AND (generation.identity->>'embedding_dimensions')::integer=%s
+                         AND candidate.embedding_model_digest=%s)""",
+                (
+                    str(authority.tenant_id),
+                    generation_id,
+                    embedding_model.model_digest,
+                    embedding_model.dimensions,
+                    embedding_model.model_digest,
+                ),
+            ).fetchone()
+        if ready is None or not bool(ready[0]):
+            return ()
+
+        query_vector = _validated_embedding_vectors(embedding_model, (query,))[0]
+        with self._connect() as connection:
+            # Recheck and lock the selected view after embedding so an intervening access or
+            # overlay change cannot release source text.
+            self._authorize_explicit_snapshot(
+                connection,
+                generation_id=generation_id,
+                provider_repository_id=provider_repository_id,
+                repository_commit_sha=repository_commit_sha,
+                include_paths=include_paths,
+                exclude_paths=exclude_paths,
+                authority=authority,
+            )
+            rows = connection.execute(
+                """WITH query_vector AS (SELECT %s::vector(768) AS embedding)
+                   SELECT chunk.path, chunk.start_line, chunk.end_line,
+                          left(chunk.text, 20000), chunk.chunk_id
+                   FROM retrieval.code_index_generations generation
+                   JOIN retrieval.code_chunks chunk
+                     ON chunk.tenant_id=generation.tenant_id
+                    AND chunk.generation_id=generation.generation_id
+                   JOIN retrieval.code_chunk_embeddings candidate
+                     ON candidate.tenant_id=chunk.tenant_id
+                    AND candidate.generation_id=chunk.generation_id
+                    AND candidate.chunk_id=chunk.chunk_id
+                   CROSS JOIN query_vector
+                   WHERE generation.tenant_id=%s AND generation.generation_id=%s
+                     AND generation.provider_repository_id=%s
+                     AND generation.repository_commit_sha=%s
+                     AND generation.identity->>'embedding_model_digest'=%s
+                     AND (generation.identity->>'embedding_dimensions')::integer=%s
+                     AND candidate.embedding_model_digest=%s
+                     AND (%s::text[] = '{}'::text[] OR chunk.path=ANY(%s::text[]))
+                     AND NOT (chunk.path=ANY(%s::text[]))
+                   ORDER BY candidate.embedding <=> query_vector.embedding,
+                            chunk.path, chunk.start_line, chunk.chunk_id
+                   LIMIT %s""",
+                (
+                    _vector_literal(query_vector),
+                    str(authority.tenant_id),
+                    generation_id,
+                    provider_repository_id,
+                    repository_commit_sha,
+                    embedding_model.model_digest,
+                    embedding_model.dimensions,
+                    embedding_model.model_digest,
+                    list(include_paths),
+                    list(include_paths),
+                    list(exclude_paths),
+                    limit,
+                ),
+            ).fetchall()
+        return tuple(
+            CodeSearchHitV1(
+                hit_kind="chunk",
+                node_key=str(row[4]),
+                generation_id=generation_id,
+                provider_repository_id=provider_repository_id,
+                repository_commit_sha=repository_commit_sha,
+                path=str(row[0]),
+                start_line=int(row[1]),
+                end_line=int(row[2]),
+                qualified_name=None,
+                text=str(row[3]),
+            )
+            for row in rows
+        )
+
     def expand_structural(
         self,
         node: CodeNodeReferenceV1,

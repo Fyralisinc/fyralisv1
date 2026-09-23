@@ -3134,3 +3134,25 @@ CX-8. The paired-run authority is closed; its eight unused ceiling calls do not 
 future controlled mixed-snapshot comparison requires a new plan version that freezes every allowed
 snapshot and preserves per-need excerpt provenance before execution, plus fresh explicit
 model-egress authority.
+
+## 105. CX-9 disabled exact-snapshot hybrid code retrieval
+
+CX-9 is the provider-free prerequisite to company-data vector qualification. It extends the
+existing embedding persistence core with semantic reads over one exact Evidence-selected default
+generation or active PR head overlay. Default reads cannot claim overlay include paths; head reads
+are restricted to registered changed paths; unchanged-base fallback excludes those paths. Current
+tenant, source, installation generation, Repository, commit and generation authority is checked
+before query embedding and rechecked under the selected-view lock before any source text returns.
+
+When a caller explicitly injects the pinned embedding model and enables the route, the complete
+natural-language question is searched semantically beside bounded lexical and exact-symbol lanes.
+Exact-arithmetic reciprocal-rank fusion combines the three rankings deterministically, records every
+route that found an excerpt and selects bounded structural seeds. Existing need-level PR arbitration
+still removes all base fallback when any route finds the changed head. The disabled default preserves
+the current lexical/exact-symbol/graph behavior byte-for-byte at the public contract boundary.
+
+CX-9 adds no dependency, migration, model artifact, download, GitHub request, customer-data read,
+model call, Evidence/State authority change, deployed wiring or production activation. The next
+qualification must inject the already pinned local artifact, build embedding-enabled exact default
+and PR generations, freeze representative customer questions and compare lexical versus hybrid
+relevance, latency, memory and storage before any enablement claim.

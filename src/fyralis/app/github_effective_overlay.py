@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 from collections.abc import Mapping, Sequence
+from fractions import Fraction
 from typing import Annotated, Literal, Protocol
 
 from pydantic import Field, model_validator
@@ -76,6 +77,18 @@ class GitHubSnapshotSearchReaderV1(Protocol):
     ) -> Sequence[CodeSearchHitV1]: ...
 
     def search_exact_symbol_chunks_snapshot(
+        self,
+        query: str,
+        *,
+        generation_id: str,
+        provider_repository_id: int,
+        repository_commit_sha: str,
+        include_paths: tuple[str, ...],
+        exclude_paths: tuple[str, ...],
+        limit: int,
+    ) -> Sequence[CodeSearchHitV1]: ...
+
+    def search_semantic_snapshot(
         self,
         query: str,
         *,
@@ -224,6 +237,21 @@ class GitHubEffectiveOverlaySearchV1:
     ) -> GitHubEffectiveOverlaySearchResultV1:
         return self._search(request, selections, limit_per_need=limit_per_need, exact=True)
 
+    def search_semantic(
+        self,
+        request: InlineCodeSearchRequestV2,
+        selections: GitHubPullOverlaySelectionResultV1,
+        *,
+        limit_per_need: int,
+    ) -> GitHubEffectiveOverlaySearchResultV1:
+        return self._search(
+            request,
+            selections,
+            limit_per_need=limit_per_need,
+            exact=False,
+            semantic=True,
+        )
+
     def expand_structural(
         self,
         seed: CodeSearchHitV1,
@@ -339,6 +367,7 @@ class GitHubEffectiveOverlaySearchV1:
         *,
         limit_per_need: int,
         exact: bool,
+        semantic: bool = False,
     ) -> GitHubEffectiveOverlaySearchResultV1:
         if not 1 <= limit_per_need <= 50:
             raise ValueError("effective code-search limit must be bounded")
@@ -356,7 +385,13 @@ class GitHubEffectiveOverlaySearchV1:
         ):
             if selection.need_ordinal != ordinal or selection.evidence_ids != need.evidence_ids:
                 raise PermissionError("code request does not match trusted snapshot selections")
-            hits = self._search_need(need.question, selection, limit_per_need, exact=exact)
+            hits = self._search_need(
+                need.question,
+                selection,
+                limit_per_need,
+                exact=exact,
+                semantic=semantic,
+            )
             results.append(
                 GitHubEffectiveCodeNeedResultV1(
                     need_ordinal=ordinal,
@@ -375,13 +410,21 @@ class GitHubEffectiveOverlaySearchV1:
         limit: int,
         *,
         exact: bool,
+        semantic: bool,
     ) -> tuple[CodeSearchHitV1, ...]:
-        queries = self._planned_queries(question, exact=exact)
+        queries = (question,) if semantic else self._planned_queries(question, exact=exact)
         snapshot_sides = (True, False) if selection.unmerged else (True,)
         for head in snapshot_sides:
             hits: dict[tuple[str, str], CodeSearchHitV1] = {}
             for query in queries:
-                for hit in self._search_query(query, selection, limit, exact=exact, head=head):
+                for hit in self._search_query(
+                    query,
+                    selection,
+                    limit,
+                    exact=exact,
+                    semantic=semantic,
+                    head=head,
+                ):
                     hits.setdefault((hit.generation_id, hit.node_key), hit)
                     if len(hits) == limit:
                         return tuple(hits.values())
@@ -418,12 +461,17 @@ class GitHubEffectiveOverlaySearchV1:
         limit: int,
         *,
         exact: bool,
+        semantic: bool,
         head: bool,
     ) -> tuple[CodeSearchHitV1, ...]:
         search = (
-            self._reader.search_exact_symbol_chunks_snapshot
-            if exact
-            else self._reader.search_lexical_snapshot
+            self._reader.search_semantic_snapshot
+            if semantic
+            else (
+                self._reader.search_exact_symbol_chunks_snapshot
+                if exact
+                else self._reader.search_lexical_snapshot
+            )
         )
         if not selection.unmerged:
             hits = self._validated_hits(
@@ -518,6 +566,7 @@ class GitHubEffectiveCodeContextV2:
         *,
         selector: GitHubOverlaySelectorV2,
         search: GitHubEffectiveOverlaySearchV1,
+        semantic_search_enabled: bool = False,
         maximum_excerpts: int = 12,
         maximum_excerpt_characters: int = 30_000,
     ) -> None:
@@ -525,6 +574,7 @@ class GitHubEffectiveCodeContextV2:
             raise ValueError("effective code-context limits must be bounded")
         self._selector = selector
         self._search = search
+        self._semantic_search_enabled = semantic_search_enabled
         self._maximum_excerpts = maximum_excerpts
         self._maximum_excerpt_characters = maximum_excerpt_characters
 
@@ -535,6 +585,11 @@ class GitHubEffectiveCodeContextV2:
         selections = self._selector.select(request)
         lexical = self._search.search(request, selections, limit_per_need=12)
         exact = self._search.search_exact_symbols(request, selections, limit_per_need=8)
+        semantic = (
+            self._search.search_semantic(request, selections, limit_per_need=12)
+            if self._semantic_search_enabled
+            else None
+        )
         hits: dict[tuple[str, str], CodeSearchHitV1] = {}
         routes: dict[tuple[str, str], set[RetrievalRoute]] = {}
         ordinals: dict[tuple[str, str], set[int]] = {}
@@ -553,14 +608,23 @@ class GitHubEffectiveCodeContextV2:
             if key not in ordered[ordinal]:
                 ordered[ordinal].append(key)
 
-        for ordinal, (lexical_need, exact_need, selection) in enumerate(
-            zip(lexical.needs, exact.needs, selections.selections, strict=True), 1
+        semantic_needs = semantic.needs if semantic is not None else (None,) * len(request.needs)
+        for ordinal, (lexical_need, exact_need, semantic_need, selection) in enumerate(
+            zip(
+                lexical.needs,
+                exact.needs,
+                semantic_needs,
+                selections.selections,
+                strict=True,
+            ),
+            1,
         ):
             lexical_hits = lexical_need.hits
             exact_hits = exact_need.hits
+            semantic_hits = () if semantic_need is None else semantic_need.hits
             if selection.unmerged and any(
                 hit.generation_id == selection.code_generation_id
-                for hit in (*lexical_hits, *exact_hits)
+                for hit in (*lexical_hits, *exact_hits, *semantic_hits)
             ):
                 lexical_hits = tuple(
                     hit for hit in lexical_hits if hit.generation_id == selection.code_generation_id
@@ -568,15 +632,22 @@ class GitHubEffectiveCodeContextV2:
                 exact_hits = tuple(
                     hit for hit in exact_hits if hit.generation_id == selection.code_generation_id
                 )
-            for hit in lexical_hits:
-                add(ordinal, "lexical", hit)
-            for hit in exact_hits:
-                add(ordinal, "exact_symbol", hit)
-            seeds = tuple(
-                dict.fromkeys(
-                    (item.generation_id, item.node_key) for item in (*lexical_hits, *exact_hits)
+                semantic_hits = tuple(
+                    hit
+                    for hit in semantic_hits
+                    if hit.generation_id == selection.code_generation_id
                 )
-            )[:8]
+            route_hits: tuple[tuple[RetrievalRoute, tuple[CodeSearchHitV1, ...]], ...] = (
+                ("lexical", lexical_hits),
+                ("exact_symbol", exact_hits),
+                ("semantic", semantic_hits),
+            )
+            for route, route_values in route_hits:
+                for hit in route_values:
+                    add(ordinal, route, hit)
+            if semantic is not None:
+                ordered[ordinal] = self._reciprocal_rank_fusion(route_hits)
+            seeds = tuple(ordered[ordinal][:8])
             for key in seeds:
                 expansion = self._search.expand_structural(
                     hits[key], selection, edge_limit=6, hit_limit=6
@@ -700,6 +771,24 @@ class GitHubEffectiveCodeContextV2:
             total_excerpt_characters=used_characters,
             request_digest=request_digest,
             result_digest=_digest(result_body),
+        )
+
+    @staticmethod
+    def _reciprocal_rank_fusion(
+        route_hits: tuple[tuple[RetrievalRoute, tuple[CodeSearchHitV1, ...]], ...],
+    ) -> list[tuple[str, str]]:
+        scores: dict[tuple[str, str], Fraction] = {}
+        best_ranks: dict[tuple[str, str], int] = {}
+        stable: dict[tuple[str, str], tuple[str, int, int, str]] = {}
+        for _route, values in route_hits:
+            for rank, hit in enumerate(values, 1):
+                key = (hit.generation_id, hit.node_key)
+                scores[key] = scores.get(key, Fraction()) + Fraction(1, 60 + rank)
+                best_ranks[key] = min(best_ranks.get(key, rank), rank)
+                stable[key] = (hit.path, hit.start_line, hit.end_line, hit.node_key)
+        return sorted(
+            scores,
+            key=lambda key: (-scores[key], best_ranks[key], stable[key]),
         )
 
     @staticmethod

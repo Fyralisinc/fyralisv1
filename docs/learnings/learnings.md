@@ -6335,3 +6335,16 @@ Repository/commit/generation tuple before execution and preserve which excerpts 
 need. Never relax an all-head verifier after observing a mixed result. Operational success and a
 correct target claim may be reported separately, but neither repairs controlled-comparison
 eligibility nor isolates the extractor as the cause of quality change.
+
+## LRN-20260923-CODE-INDEX-63 — Semantic code retrieval must inherit snapshot selection
+
+Vector similarity is not authority. A useful semantic match from another Repository, commit or the
+unchanged side of a PR can be technically relevant and still be wrong for the Evidence-selected
+question. The existing current-default semantic search therefore could not simply be called beside
+the PR-aware lexical reader.
+
+Future guardrail: select and authorize the exact default or PR-overlay view before embedding the
+query, repeat that authorization after embedding, apply the same changed-path partition to every
+retrieval route and arbitrate head/base fallback across routes before fusion. Keep lexical search:
+exact symbols, configuration keys, constants and error messages remain complementary evidence that
+semantic similarity cannot reliably replace.

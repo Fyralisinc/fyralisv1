@@ -20,7 +20,12 @@ from fyralis.app.github_pull_overlay import (
 from fyralis.code_index import CodeIndexServiceV1, CodeNodeKindV1, CodeNodeReferenceV1
 from fyralis.foundation import EvidenceId, FrozenClock
 from fyralis.semantic_loop import InlineCodeSearchNeedV2, InlineCodeSearchRequestV2
-from tests.code_index.test_postgres_runtime import _authority, _identity, _repository
+from tests.code_index.test_postgres_runtime import (
+    _authority,
+    _EmbeddingModel,
+    _identity,
+    _repository,
+)
 
 
 def test_registry_activates_and_replays_only_an_exact_ready_overlay(
@@ -94,11 +99,22 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
         "def changed_neighbor():\n    return changed_marker()\n"
     )
     service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
-    base = service.build(default_root, identity=_identity(), authority=_authority())
+    embedding_model = _EmbeddingModel()
+    base = service.build(
+        default_root,
+        identity=_identity(embedding=True),
+        authority=_authority(),
+        embedding_model=embedding_model,
+    )
     head = service.build(
         head_root,
-        identity=_identity("b" * 40, branch_role="pull_request_head_overlay"),
+        identity=_identity(
+            "b" * 40,
+            branch_role="pull_request_head_overlay",
+            embedding=True,
+        ),
         authority=_authority(),
+        embedding_model=embedding_model,
     )
     overlay = GitHubPullCodeOverlayV1(
         tenant_id="tenant-synthetic",
@@ -119,7 +135,11 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
     )
     registry = GitHubPullOverlayRegistryV1(connection_factory, clock=FrozenClock(instant))
     registry.register(overlay, authority=_authority())
-    reader = GitHubPostgresSnapshotReaderV1(service, authority_reader=_authority)
+    reader = GitHubPostgresSnapshotReaderV1(
+        service,
+        authority_reader=_authority,
+        embedding_model=embedding_model,
+    )
 
     with pytest.raises(ValueError, match="canonical"):
         reader.search_lexical_snapshot(
@@ -183,6 +203,17 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
         item.path == "src/retry.py" and item.repository_commit_sha == "a" * 40 for item in hits
     )
     assert all(item.repository_commit_sha == "b" * 40 for item in hits)
+    semantic_hits = (
+        GitHubEffectiveOverlaySearchV1(reader)
+        .search_semantic(request, selections, limit_per_need=20)
+        .needs[0]
+        .hits
+    )
+    assert semantic_hits
+    assert all(
+        item.path == "src/retry.py" and item.repository_commit_sha == "b" * 40
+        for item in semantic_hits
+    )
     effective_context = GitHubEffectiveCodeContextV2(
         selector=type(
             "StaticSelector",

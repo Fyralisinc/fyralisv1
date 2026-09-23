@@ -70,6 +70,9 @@ class _Reader:
     def search_exact_symbol_chunks_snapshot(self, query, **arguments):
         return self.search_lexical_snapshot(query, **arguments)
 
+    def search_semantic_snapshot(self, query, **arguments):
+        return self.search_lexical_snapshot(query, **arguments)
+
     def expand_structural_snapshot(self, node, **arguments):
         self.calls.append({"node": node, **arguments})
         generation = arguments["generation_id"]
@@ -175,6 +178,23 @@ def test_exact_symbol_chunks_use_the_same_effective_overlay_boundaries() -> None
     )
 
     assert len(reader.calls) == 1
+    assert [item.path for item in result.needs[0].hits] == ["src/provider.py"]
+
+
+def test_semantic_search_uses_the_whole_question_and_exact_overlay_boundaries() -> None:
+    request = _request("Which code controls recovery after throttling?", "ev_pr_94")
+    selection = _selector(_overlay()).select(request)
+    reader = _Reader()
+
+    result = GitHubEffectiveOverlaySearchV1(reader).search_semantic(
+        request, selection, limit_per_need=8
+    )
+
+    assert len(reader.calls) == 1
+    assert reader.calls[0]["query"] == "Which code controls recovery after throttling?"
+    assert reader.calls[0]["generation_id"] == "gix_v1_" + "4" * 64
+    assert reader.calls[0]["include_paths"] == ("src/provider.py",)
+    assert reader.calls[0]["exclude_paths"] == ()
     assert [item.path for item in result.needs[0].hits] == ["src/provider.py"]
 
 
@@ -308,6 +328,108 @@ def test_v2_context_composes_evidence_selection_search_symbols_and_neighbors() -
     assert any("structural_graph" in item.retrieval_routes for item in result.excerpts)
     assert any(item.relationships for item in result.excerpts)
     assert result.total_excerpt_characters == sum(len(item.text) for item in result.excerpts)
+
+
+def test_v2_context_semantic_route_recovers_a_concept_without_lexical_overlap() -> None:
+    class _SemanticOnlyReader(_Reader):
+        def search_lexical_snapshot(self, query, **arguments):
+            self.calls.append({"route": "lexical", "query": query, **arguments})
+            return ()
+
+        def search_exact_symbol_chunks_snapshot(self, query, **arguments):
+            self.calls.append({"route": "exact", "query": query, **arguments})
+            return ()
+
+        def search_semantic_snapshot(self, query, **arguments):
+            self.calls.append({"route": "semantic", "query": query, **arguments})
+            return (
+                _hit(
+                    arguments["generation_id"],
+                    arguments["repository_commit_sha"],
+                    "src/backoff.py",
+                    "s",
+                ),
+            )
+
+        def expand_structural_snapshot(self, node, **arguments):
+            self.calls.append({"route": "graph", "node": node, **arguments})
+            return ()
+
+    reader = _SemanticOnlyReader()
+    context = GitHubEffectiveCodeContextV2(
+        selector=_selector(),
+        search=GitHubEffectiveOverlaySearchV1(reader),
+        semantic_search_enabled=True,
+    )
+
+    result = context.search(
+        _request("Which code controls recovery after throttling?", "ev_default")
+    )
+
+    assert len(result.excerpts) == 1
+    assert result.excerpts[0].path == "src/backoff.py"
+    assert result.excerpts[0].retrieval_routes == ("semantic",)
+    semantic_calls = [item for item in reader.calls if item.get("route") == "semantic"]
+    assert len(semantic_calls) == 1
+    assert semantic_calls[0]["query"] == "Which code controls recovery after throttling?"
+
+
+def test_v2_context_does_not_execute_semantic_search_unless_enabled() -> None:
+    class _RejectSemanticReader(_Reader):
+        def search_semantic_snapshot(self, query, **arguments):
+            raise AssertionError("semantic search must remain disabled by default")
+
+    result = GitHubEffectiveCodeContextV2(
+        selector=_selector(),
+        search=GitHubEffectiveOverlaySearchV1(_RejectSemanticReader()),
+    ).search(_request("Where is main implemented?", "ev_default"))
+
+    assert result.excerpts
+    assert all("semantic" not in item.retrieval_routes for item in result.excerpts)
+
+
+def test_v2_context_fuses_routes_deterministically_and_preserves_route_provenance() -> None:
+    class _FusionReader(_Reader):
+        def search_lexical_snapshot(self, query, **arguments):
+            return (
+                _hit(
+                    arguments["generation_id"],
+                    arguments["repository_commit_sha"],
+                    "src/shared.py",
+                    "a",
+                ),
+            )
+
+        def search_exact_symbol_chunks_snapshot(self, query, **arguments):
+            return self.search_lexical_snapshot(query, **arguments)
+
+        def search_semantic_snapshot(self, query, **arguments):
+            return (
+                _hit(
+                    arguments["generation_id"],
+                    arguments["repository_commit_sha"],
+                    "src/concept.py",
+                    "s",
+                ),
+            )
+
+        def expand_structural_snapshot(self, node, **arguments):
+            return ()
+
+    context = GitHubEffectiveCodeContextV2(
+        selector=_selector(),
+        search=GitHubEffectiveOverlaySearchV1(_FusionReader()),
+        semantic_search_enabled=True,
+    )
+    request = _request("Which code controls recovery after throttling?", "ev_default")
+
+    first = context.search(request)
+    second = context.search(request)
+
+    assert first == second
+    assert [item.path for item in first.excerpts] == ["src/shared.py", "src/concept.py"]
+    assert first.excerpts[0].retrieval_routes == ("exact_symbol", "lexical")
+    assert first.excerpts[1].retrieval_routes == ("semantic",)
 
 
 def test_v2_context_does_not_merge_base_fallback_when_another_route_matches_head() -> None:

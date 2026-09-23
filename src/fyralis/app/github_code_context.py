@@ -13,7 +13,7 @@ PositiveInteger = Annotated[int, Field(ge=1)]
 CommitSha = Annotated[str, Field(pattern=r"^[a-f0-9]{40}$")]
 GenerationId = Annotated[str, Field(pattern=r"^gix_v1_[a-f0-9]{64}$")]
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
-RetrievalRoute = Literal["lexical", "exact_symbol", "structural_graph"]
+RetrievalRoute = Literal["exact_symbol", "lexical", "semantic", "structural_graph"]
 
 
 class GitHubCodeRelationshipV1(Contract):
