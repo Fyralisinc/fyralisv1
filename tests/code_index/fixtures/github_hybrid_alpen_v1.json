@@ -1,0 +1,139 @@
+{
+  "schema_version": "github-hybrid-repository-qualification-v1",
+  "repositories": [
+    {
+      "repository_id": 795558005,
+      "full_name": "alpenlabs/alpen",
+      "commit_sha": "3ff81c5b69ee3d791e11c62dc272ed5989b81e6c"
+    },
+    {
+      "repository_id": 986979814,
+      "full_name": "alpenlabs/gnark",
+      "commit_sha": "56ce84b08e0e53c3e6324fc51bf5220c7c1f224e"
+    }
+  ],
+  "probes": [
+    {
+      "repository_id": 795558005,
+      "name": "prover_service_builder",
+      "category": "control",
+      "question": "Where is ProverServiceBuilder implemented?",
+      "expected_path": "crates/paas/src/service.rs"
+    },
+    {
+      "repository_id": 795558005,
+      "name": "finalized_checkpoint_field",
+      "category": "control",
+      "question": "Where is last_finalized_checkpoint represented?",
+      "expected_path": "crates/csm-types/src/client_state.rs"
+    },
+    {
+      "repository_id": 795558005,
+      "name": "checkpoint_extraction_symbol",
+      "category": "control",
+      "question": "Where is extract_matching_checkpoint implemented?",
+      "expected_path": "crates/csm-worker/src/checkpoint_extract.rs"
+    },
+    {
+      "repository_id": 795558005,
+      "name": "prover_retry_output_field",
+      "category": "control",
+      "question": "Where is retry_after_secs rendered?",
+      "expected_path": "bin/strata-dbtool/src/output/prover_task.rs"
+    },
+    {
+      "repository_id": 795558005,
+      "name": "prover_startup_recovery",
+      "category": "semantic",
+      "question": "Which service periodically scans failed proof jobs and recovers them after startup?",
+      "expected_path": "crates/paas/src/service.rs"
+    },
+    {
+      "repository_id": 795558005,
+      "name": "checkpoint_transaction_validation",
+      "category": "semantic",
+      "question": "Where does the worker locate a checkpoint transaction, validate it and advance checkpoint state?",
+      "expected_path": "crates/csm-worker/src/checkpoint_extract.rs"
+    },
+    {
+      "repository_id": 795558005,
+      "name": "prover_task_persistence",
+      "category": "semantic",
+      "question": "Which component manages persisted proof-job records and their lifecycle?",
+      "expected_path": "crates/storage/src/managers/prover_task.rs"
+    },
+    {
+      "repository_id": 795558005,
+      "name": "functional_test_launcher",
+      "category": "semantic",
+      "question": "Where are end-to-end Python tests launched with Rust logging configuration?",
+      "expected_path": "functional-tests/run_tests.sh"
+    },
+    {
+      "repository_id": 986979814,
+      "name": "frontend_compile",
+      "category": "control",
+      "question": "Where is frontend.Compile implemented?",
+      "expected_path": "frontend/compile.go"
+    },
+    {
+      "repository_id": 986979814,
+      "name": "frontend_new_witness",
+      "category": "control",
+      "question": "Where is NewWitness implemented?",
+      "expected_path": "frontend/witness.go"
+    },
+    {
+      "repository_id": 986979814,
+      "name": "groth16_prove",
+      "category": "control",
+      "question": "Where is groth16.Prove implemented?",
+      "expected_path": "backend/groth16/groth16.go"
+    },
+    {
+      "repository_id": 986979814,
+      "name": "compile_threshold",
+      "category": "control",
+      "question": "Where is WithCompressThreshold implemented?",
+      "expected_path": "frontend/compile.go"
+    },
+    {
+      "repository_id": 986979814,
+      "name": "circuit_input_allocation",
+      "category": "semantic",
+      "question": "Where are circuit structs walked to allocate public and secret inputs before constraints are built?",
+      "expected_path": "frontend/compile.go"
+    },
+    {
+      "repository_id": 986979814,
+      "name": "assignment_to_witness",
+      "category": "semantic",
+      "question": "Where is a circuit assignment converted into an ordered finite-field witness?",
+      "expected_path": "frontend/witness.go"
+    },
+    {
+      "repository_id": 986979814,
+      "name": "curve_prover_dispatch",
+      "category": "semantic",
+      "question": "Where does the curve-agnostic Groth16 layer dispatch proof generation to a concrete curve implementation?",
+      "expected_path": "backend/groth16/groth16.go"
+    },
+    {
+      "repository_id": 986979814,
+      "name": "fiat_shamir_binding",
+      "category": "semantic",
+      "question": "Where are Fiat-Shamir transcript challenges bound to circuit variables and then computed?",
+      "expected_path": "std/fiat-shamir/transcript.go"
+    }
+  ],
+  "result_limit": 12,
+  "minimum_control_recall": 1.0,
+  "minimum_semantic_recall": 0.5,
+  "require_no_hybrid_recall_regression": true,
+  "claims": {
+    "provider_contacted": false,
+    "external_model_or_think_invoked": false,
+    "company_data_used": false,
+    "production_qualified": false
+  }
+}

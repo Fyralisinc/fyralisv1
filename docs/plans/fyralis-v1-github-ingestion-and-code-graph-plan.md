@@ -3186,3 +3186,25 @@ runtime itself still performs no download. CX-10 does not add a migration, depen
 read, canonical Evidence/State change, Think call or deployed activation. Representative company-
 corpus relevance, latency, memory, storage, rebuild/purge and governed artifact distribution remain
 the next separate gate under TODO-20260916-082.
+
+## 107. CX-11 frozen public hybrid qualification and resource-gate failure
+
+CX-11 adds the reproducible provider-free qualification boundary required before any company-data
+claim. A strict V1 fixture binds the retained public Alpen Rust and Go-fork Repository IDs and exact
+commits, with four control and four semantic questions per Repository. The harness builds a fresh
+vector-complete generation, proves embedding-free replay, exercises the actual trusted default-
+snapshot selector and application fusion in lexical and hybrid modes, and rejects source returned
+outside the exact Repository, commit or generation. Results are content-free and must be written
+outside the Repository.
+
+The first exact Alpen run crossed its frozen 1,800-second ceiling during local ONNX embedding and
+was stopped before atomic publication. It had not contacted GitHub or an external model and used no
+company data. No quality receipt exists and the Go lane was not started, so CX-11 is explicitly
+non-green. The frozen questions, recall requirements and resource bounds remain unchanged.
+
+A same-snapshot lexical rebuild reproduced 885 selected files and 5,555 chunks. Read-only analysis
+showed the existing digest-ordered eight-item batches processed a 1.266 character-padding ratio,
+where deterministic length-then-digest ordering would have produced 1.001 on the same inputs. That
+measured bottleneck is the only authorized next optimization candidate; it must be implemented and
+tested in a separate boundary before both public lanes are rerun. See
+`docs/reports/github-hybrid-public-qualification-20260923.md`.

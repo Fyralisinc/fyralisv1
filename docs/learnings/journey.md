@@ -28,14 +28,16 @@ dated journey entries are append-only and preserve what happened, including mist
   plan; the strict verifier rejected the pair and no eligibility or overall uplift claim exists.
   This remains retained-snapshot evidence, not current provider, deployment or production
   qualification.
-- CX-9 now supplies the disabled provider-free hybrid retrieval core. Semantic code queries are
-  bound to the same exact Evidence-selected default or PR-overlay generations and path partitions
-  as lexical/exact-symbol reads, with access checked before query embedding and rechecked while the
-  selected view is locked before source release. When explicitly enabled by an injected reader,
-  exact arithmetic reciprocal-rank fusion combines lexical, exact-symbol and semantic rankings
-  before bounded same-snapshot structural expansion. Existing composition remains lexical/symbolic
-  because no model artifact is distributed or injected; no customer data, provider, model call,
-  deployment or production activation was used.
+- CX-9 and CX-10 supply the disabled hybrid retrieval core and explicit local company-trial
+  composition. Semantic code queries inherit exact Evidence-selected default/PR snapshots and path
+  partitions, with current authority checked before embedding and again under the selected-view
+  lock. An injected digest-verified local Jina artifact builds complete vectors and enables exact-
+  arithmetic fusion; omission preserves lexical/exact-symbol behavior. CX-11 froze a public Rust/Go
+  relevance and resource comparison, but its first Alpen run exceeded the 1,800-second vector-build
+  ceiling and was stopped before atomic publication. No quality receipt or Go result exists, so the
+  representative-scale gate is non-green and company/deployed/production activation remains
+  unqualified. The measured next candidate is deterministic length-aware grouping inside the
+  unchanged eight-item memory bound.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17707,3 +17709,39 @@ Lifecycle accounting:
   noncanonical code context, lexical/exact-symbol search and existing Think batching.
 - Deferred: company-corpus relevance and resource qualification, governed artifact delivery,
   rebuild/purge operations, deployed wiring, production activation and precise SCIP/LSP semantics.
+
+## 2026-09-23 — CX-11 public hybrid qualification stopped at the resource gate
+
+Tests first added a strict public-Repository fixture and qualification harness for the exact
+retained Alpen Rust and Go-fork snapshots. The harness requires complete vectors, deterministic
+embedding-free replay, exact Repository/commit/generation provenance and content-free output. It
+compares the application lexical/exact-symbol/structural lane with the same path plus semantic
+fusion against frozen control and conceptual questions. Its focused PostgreSQL tests, Ruff and
+strict typing pass.
+
+The first real Alpen attempt did not pass. It remained CPU-bound in local ONNX embedding beyond the
+frozen 1,800-second ceiling and was interrupted before atomic publication, at approximately 1.56 GB
+RSS. It used no provider, credential, company data, external model or Think call. No partial result
+was converted into a receipt, and Go was not run after the first required lane failed.
+
+A subsequent lexical-only rebuild reproduced 885 selected files and 5,555 chunks. Read-only
+analysis of their canonical embedding inputs measured 9,277,108 padded characters in the existing
+digest order versus 7,335,478 when deterministically grouped by length, for the same 7,329,675
+useful characters and unchanged batch maximum of eight. This identifies the smallest evidenced
+optimization for the next boundary; the benchmark questions, model and resource thresholds remain
+frozen.
+
+Lifecycle accounting:
+
+- Added: the frozen two-Repository probe fixture, reusable hybrid qualification harness, focused
+  tests and a durable failure report.
+- Modified: planning and learning records only; no active product runtime, contract, schema,
+  migration, dependency or deployed configuration changed.
+- Superseded: CX-10's expectation that representative qualification was merely pending; it is now
+  attempted and non-green on the first resource gate.
+- Retired or deleted: the interrupted unpublished vector work and disposable database after
+  inspection; no historical receipt or source evidence was removed.
+- Preserved: exact snapshot/access authority, atomic publication, vector completeness, disabled
+  default, lexical control, noncanonical code semantics and all frozen thresholds.
+- Deferred: deterministic length-aware batch grouping, both complete public reruns, company-corpus
+  qualification, governed artifact delivery, rebuild/purge and production activation.
