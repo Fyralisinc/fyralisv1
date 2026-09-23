@@ -6361,3 +6361,16 @@ in every aggregate receipt, reject partial multi-Repository products before quer
 require overlays to use the same explicit artifact as their base. Keep omission of the model root as
 the lexical control and fail closed on mismatched or missing vectors rather than silently searching
 a different snapshot.
+
+## LRN-20260923-CODE-INDEX-65 — Padding reduction is not a throughput qualification
+
+Sorting same-size embedding batches by input length reduced a character-padding proxy from 1.266
+to 1.001 on 5,555 real public chunks, but the complete CPU build still exceeded the same 30-minute
+gate. Direct measurement showed that larger batches were slower and used more memory on the
+reference host; even the fastest sampled single-item batch projected beyond the whole-run limit.
+
+Future guardrail: use padding analysis only to nominate an experiment. Benchmark the exact pinned
+model, runtime, representative inputs and named hardware before changing production batching, then
+require the complete atomic build/replay/query gate. Remove a candidate that does not meet that
+gate. When no local batch size can satisfy the SLO, surface the model/execution-provider, reference-
+hardware or indexing-SLO choice explicitly instead of stacking speculative micro-optimizations.

@@ -3208,3 +3208,22 @@ where deterministic length-then-digest ordering would have produced 1.001 on the
 measured bottleneck is the only authorized next optimization candidate; it must be implemented and
 tested in a separate boundary before both public lanes are rerun. See
 `docs/reports/github-hybrid-public-qualification-20260923.md`.
+
+## 108. CX-12 rejected length-grouping and batch-size optimization
+
+CX-12 implemented the sole optimization candidate isolated by CX-11, proved its ordering and cache
+behavior in focused tests, and reran the exact Alpen lane under a real OS-enforced 1,800-second
+timeout. Deterministic UTF-8-length grouping reduced padding and observed memory, but local ONNX
+embedding still had not atomically published the generation when the timeout fired. No receipt was
+created and the Go lane remained correctly blocked.
+
+The candidate runtime change was removed after it failed the gate. A bounded same-snapshot assay
+then compared batch sizes 1, 2, 4, 8, 16 and 32. On the present four-core Intel i5-10300H host,
+batch one was fastest at 2.494 chunks/second; the existing batch eight reached 2.023 on the larger
+sample, and larger batches were slower while using more memory. Even the best sampled rate projects
+more than 1,800 seconds for Alpen's 5,555 chunks before replay and retrieval probes.
+
+No further batching change is justified. Before another representative run, select one explicit
+path: a faster qualified local model/execution provider, a revised initial-indexing SLO tied to
+named reference hardware, or required accelerated BYOC capacity. This is a resource/deployment
+decision, not permission to change frozen relevance questions or silently relax the existing gate.

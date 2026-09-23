@@ -34,10 +34,13 @@ dated journey entries are append-only and preserve what happened, including mist
   lock. An injected digest-verified local Jina artifact builds complete vectors and enables exact-
   arithmetic fusion; omission preserves lexical/exact-symbol behavior. CX-11 froze a public Rust/Go
   relevance and resource comparison, but its first Alpen run exceeded the 1,800-second vector-build
-  ceiling and was stopped before atomic publication. No quality receipt or Go result exists, so the
-  representative-scale gate is non-green and company/deployed/production activation remains
-  unqualified. The measured next candidate is deterministic length-aware grouping inside the
-  unchanged eight-item memory bound.
+  ceiling and was stopped before atomic publication. CX-12 tested and rejected deterministic
+  length-aware grouping after an OS-enforced rerun hit the same ceiling. Direct same-snapshot
+  measurement found no batch size from 1 through 32 whose sampled rate projected to meet the whole-
+  run gate on the current four-core reference host. No candidate runtime change, quality receipt or
+  Go result exists, so the representative-scale gate is non-green and company/deployed/production
+  activation remains unqualified. A model/execution-provider, named-hardware/SLO or accelerated-
+  BYOC decision is required before another run.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17745,3 +17748,32 @@ Lifecycle accounting:
   default, lexical control, noncanonical code semantics and all frozen thresholds.
 - Deferred: deterministic length-aware batch grouping, both complete public reruns, company-corpus
   qualification, governed artifact delivery, rebuild/purge and production activation.
+
+## 2026-09-23 — CX-12 length grouping rejected after hard-timeout qualification
+
+Tests first changed only the ordering of uncached canonical embedding inputs: UTF-8 length followed
+by the existing content digest, inside the unchanged eight-item maximum. Focused build, cache reuse
+and qualification tests passed. The exact Alpen run then used an OS-enforced 1,800-second timeout,
+but remained inside local ONNX embedding when interrupted. It published no generation and produced
+no receipt; observed RSS near timeout was approximately 1.38 GB.
+
+The same exact public snapshot was rebuilt without vectors to support a bounded local assay. On the
+current four-core Intel i5-10300H host, batch one was fastest at 2.494 chunks/second on a 64-chunk
+length-stratified sample. Batches 2, 4 and 8 reached 2.094, 1.949 and 2.015 respectively. On a
+256-chunk sample, batches 8, 16 and 32 reached 2.023, 1.811 and 1.764; memory increased with batch
+size. Even the best sampled rate projects about 2,227 seconds for 5,555 chunks before replay and
+probes. The candidate service and test changes were removed rather than leave an optimization that
+failed its governing gate.
+
+Lifecycle accounting:
+
+- Added: CX-12 measurements and a reusable lesson about proxy-versus-throughput qualification.
+- Modified: plan, report, journey, learning and TODO records only; no runtime, contract, schema,
+  migration, dependency or configuration change remains.
+- Superseded: CX-11's deterministic length-grouping next step; it has now been executed and rejected.
+- Retired or deleted: the failed candidate ordering and its test before commit, plus the disposable
+  PostgreSQL database after inspection; no historical CX-11 evidence was removed.
+- Preserved: original digest ordering, batch-eight behavior, exact snapshots, frozen questions and
+  thresholds, atomic publication, disabled activation and noncanonical code semantics.
+- Deferred: another public run until the model/execution-provider, named reference hardware and
+  indexing SLO, or accelerated-BYOC contract is chosen; Go and company qualification remain open.

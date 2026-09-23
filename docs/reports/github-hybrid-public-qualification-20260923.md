@@ -60,3 +60,37 @@ frozen public Repository lanes. The frozen probes, recall thresholds, model iden
 - No conclusion is available yet for recall, rank quality, Go scale, database growth or replay time.
 - Production activation, deployed composition, governed model distribution, rebuild/purge and
   customer-corpus qualification remain outside this result.
+
+## CX-12 follow-up: length grouping and batch-size diagnosis
+
+CX-12 tested the sole optimization proposed by CX-11. It deterministically grouped uncached inputs
+by UTF-8 length inside the unchanged eight-item batch maximum, passed focused cache/replay tests,
+and reran the exact Alpen qualification under an OS-enforced 1,800-second timeout. The process was
+still executing local ONNX embedding when the timeout interrupted it. It had published no
+generation and produced no quality receipt. Observed RSS near timeout was approximately 1.38 GB.
+The candidate change was removed after failing the gate; no unqualified runtime optimization
+remains in the Repository.
+
+A same-snapshot local throughput assay then measured the pinned 161-million-parameter Jina code
+model over deterministic length-stratified public Alpen chunks. Results within each sample were:
+
+| Sample | Batch | Chunks/second | Peak process RSS |
+| ---: | ---: | ---: | ---: |
+| 256 | 8 | 2.023 | 0.82 GB |
+| 256 | 16 | 1.811 | 1.12 GB |
+| 256 | 32 | 1.764 | 1.97 GB |
+| 64 | 1 | 2.494 | 0.48 GB |
+| 64 | 2 | 2.094 | 0.54 GB |
+| 64 | 4 | 1.949 | 0.61 GB |
+| 64 | 8 | 2.015 | 0.80 GB |
+
+The best sampled CPU setting, batch one, projects about 2,227 seconds for 5,555 chunks before graph
+publication replay and retrieval probes. No measured batch-size candidate therefore projects to
+meet the frozen 1,800-second whole-run gate on this four-core Intel i5-10300H host. Batch 16 and 32
+are both slower and consume more memory, so increasing the current batch size is rejected rather
+than shipped.
+
+The blocker is now an explicit deployment/product choice: qualify a faster model or execution
+provider, establish a different initial-indexing SLO on named reference hardware, or require
+accelerated BYOC capacity. That decision must precede another whole-Repository run. The frozen
+quality questions and recall thresholds remain valid and unexecuted.
