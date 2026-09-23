@@ -9767,9 +9767,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260923-337 — Fuse code retrieval only inside an exact authorized snapshot
 
-- Status: accepted and implemented for the disabled CX-9 provider-free boundary only. Model-artifact
-  distribution, company-data execution, deployed composition and production activation remain
-  unapproved.
+- Status: accepted and implemented through the controlled CX-10 local company-trial composition.
+  Governed model-artifact distribution, company-data execution, deployed composition and production
+  activation remain unapproved.
 - Authority: the project/change owner directed Fyralis to complete hybrid lexical/vector retrieval
   before deeper language-indexer work and to test company data only after the local path is complete.
 - Decision: expose semantic search through the existing Evidence-selected default/PR snapshot
@@ -9783,6 +9783,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Running vector search outside trusted snapshot selection could mix commits or repositories, while
   replacing lexical search would lose exact identifiers, constants and error text.
 - Consequences: hybrid retrieval can be qualified without changing Evidence, State or Think
-  authority. Existing lexical behavior is unchanged while semantic search is disabled. Customer
-  qualification still needs an approved local artifact, embedding-enabled exact generations and a
-  frozen relevance/latency comparison; precise cross-file references remain separate SCIP/LSP work.
+  authority. Existing lexical behavior is unchanged when the explicit model root is omitted. CX-10
+  now permits a verified external artifact to build and serve complete vector-enabled default and
+  PR generations in the local company-trial command; it neither downloads at runtime nor activates
+  deployed composition. Customer qualification still needs explicit Repository/data authority and
+  a frozen relevance/latency/resource comparison; precise cross-file references remain separate
+  SCIP/LSP work.

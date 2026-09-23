@@ -17669,3 +17669,41 @@ Lifecycle accounting:
   fences, bounded excerpts and noncanonical code semantics.
 - Deferred: model-artifact injection, embedding-enabled company generations, real-corpus quality and
   resource comparison, deployed wiring, rebuild/purge operations and production activation.
+
+## 2026-09-23 — CX-10 local hybrid company-trial path complete
+
+Tests first extended the existing GitHub company-trial boundary with explicit model-artifact
+injection. Default and PR-overlay composition now bind the already selected Jina V2 code model
+digest and dimensions into exact generation identities, build vectors during atomic graph
+publication and project complete coverage into single-, multi-Repository and overlay receipts. The
+live code-enabled path loads the same verified local artifact and enables semantic fusion only when
+every default composition reports complete vectors. The evidence-only control rejects the option,
+and omitting it leaves the lexical/exact-symbol path unchanged.
+
+A disposable PostgreSQL integration test composes sanitized GitHub Evidence and a synthetic Go
+Repository with deterministic test embeddings, then proves that a conceptual question with no
+lexical overlap returns an excerpt through the semantic route at the exact commit. It also proves
+that incomplete multi-Repository vector coverage fails before search. Separately, the exact pinned
+public 162 MB ONNX artifact was downloaded outside Git, all seven hashes and pinned runtime versions
+were verified, and one disposable synthetic Repository completed real local embedding plus semantic
+retrieval with one covered chunk, exact commit match and zero model-provider calls.
+
+The company-trial runbook now documents explicit artifact acquisition, digest/runtime verification,
+the same-root requirement for default and PR-overlay generations, receipt gates and live-query
+configuration. This is a provider-free local handoff proof. No company code, GitHub provider read,
+external model call, Think activation, deployed setting or production claim occurred.
+
+Lifecycle accounting:
+
+- Added: explicit local model-root flags, vector-coverage projections and hybrid handoff tests and
+  runbook steps.
+- Modified: only the GitHub local trial composition/query script and derived code-product receipts;
+  Evidence, Object, State, Think, database schema and migrations are unchanged.
+- Superseded: CX-9's statement that no current composition injects the model. Its disabled-default
+  behavior and all security boundaries remain valid.
+- Retired or deleted: the disposable synthetic proof database; no historical receipt, runtime path,
+  dependency or source contract.
+- Preserved: model artifacts outside Git, no runtime download, exact snapshot/access selection,
+  noncanonical code context, lexical/exact-symbol search and existing Think batching.
+- Deferred: company-corpus relevance and resource qualification, governed artifact delivery,
+  rebuild/purge operations, deployed wiring, production activation and precise SCIP/LSP semantics.

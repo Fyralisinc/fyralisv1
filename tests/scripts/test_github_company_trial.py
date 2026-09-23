@@ -12,6 +12,8 @@ from fyralis.code_index import (
     COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1,
     COCOINDEX_GRAMMAR_PROFILE_V1,
+    JINA_CODE_MODEL_DIGEST_V1,
+    JINA_CODE_MODEL_DIMENSIONS_V1,
 )
 from fyralis.connectors import NormalizationOutputKindV1
 from fyralis.connectors.github import GitHubCollectionV1
@@ -138,6 +140,22 @@ def _repository(root: Path) -> str:
     ).stdout.strip()
 
 
+class _FakePinnedCodeEmbedder:
+    """Deterministic test double for wiring; model quality is proved separately."""
+
+    model_digest = JINA_CODE_MODEL_DIGEST_V1
+    dimensions = JINA_CODE_MODEL_DIMENSIONS_V1
+
+    def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]:
+        vectors: list[tuple[float, ...]] = []
+        for value in texts:
+            vector = [0.0] * self.dimensions
+            is_startup = "main" in value.casefold() or "startup behavior" in value.casefold()
+            vector[0 if is_startup else 1] = 1.0
+            vectors.append(tuple(vector))
+        return tuple(vectors)
+
+
 def test_load_bundle_reconstructs_exact_authority_and_outputs(tmp_path: Path) -> None:
     receipt, count = _write_bundle(tmp_path)
 
@@ -209,11 +227,42 @@ def test_compose_cli_accepts_paired_repeated_repositories() -> None:
             "FYRALIS_TEST_DATABASE_URL",
             "--output-directory",
             "/tmp/out",
+            "--code-embedding-model-root",
+            "/tmp/pinned-code-model",
         ]
     )
 
     assert args.qualification_root == [Path("/tmp/q-501"), Path("/tmp/q-902")]
     assert args.repository_root == [Path("/tmp/r-501"), Path("/tmp/r-902")]
+    assert args.code_embedding_model_root == Path("/tmp/pinned-code-model")
+
+
+def test_embedding_identity_is_explicit_and_pinned() -> None:
+    identity = run_github_company_trial.CodeIndexGenerationIdentityV1(
+        tenant_id="tenant-synthetic",
+        source_instance_id="github:synthetic",
+        installation_generation=3,
+        provider_repository_id=501,
+        repository_commit_sha="a" * 40,
+        branch_role="default",
+        file_selection_policy_digest=COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
+        tree_sitter_grammar_bundle_digest=COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1,
+        tree_sitter_grammars=COCOINDEX_GRAMMAR_PROFILE_V1,
+        chunking_policy_digest=COCOINDEX_CHUNKING_POLICY_DIGEST_V1,
+        scip_indexer_matrix_digest=None,
+        dependency_resolver_policy_digest="7" * 64,
+        embedding_model_digest=None,
+        embedding_dimensions=None,
+        graph_schema_version=1,
+    )
+
+    unchanged = run_github_company_trial._embedding_identity(identity, enabled=False)
+    embedded = run_github_company_trial._embedding_identity(identity, enabled=True)
+
+    assert unchanged == identity
+    assert embedded.embedding_model_digest == JINA_CODE_MODEL_DIGEST_V1
+    assert embedded.embedding_dimensions == JINA_CODE_MODEL_DIMENSIONS_V1
+    assert embedded != identity
 
 
 def test_pr_overlay_cli_requires_sealed_inputs_and_separate_exact_checkouts() -> None:
@@ -246,6 +295,8 @@ def test_pr_overlay_cli_requires_sealed_inputs_and_separate_exact_checkouts() ->
             "/tmp/overlay.json",
             "--overlay-output",
             "/tmp/overlay-contract.json",
+            "--code-embedding-model-root",
+            "/tmp/pinned-code-model",
         ]
     )
 
@@ -253,6 +304,7 @@ def test_pr_overlay_cli_requires_sealed_inputs_and_separate_exact_checkouts() ->
     assert args.base_repository_root == Path("/tmp/base")
     assert args.head_repository_root == Path("/tmp/head")
     assert args.overlay_output == Path("/tmp/overlay-contract.json")
+    assert args.code_embedding_model_root == Path("/tmp/pinned-code-model")
     assert not hasattr(args, "acknowledge_external_model_data_egress")
 
 
@@ -357,6 +409,8 @@ def test_cli_requires_explicit_live_model_acknowledgments() -> None:
             "--code-context-journal",
             "/tmp/code-context.jsonl",
             "--require-code-context",
+            "--code-embedding-model-root",
+            "/tmp/pinned-code-model",
             "--output",
             "/tmp/live.json",
             "--acknowledge-physical-call-ceiling",
@@ -365,6 +419,7 @@ def test_cli_requires_explicit_live_model_acknowledgments() -> None:
     )
     assert required.require_code_context is True
     assert required.evidence_only_control is False
+    assert required.code_embedding_model_root == Path("/tmp/pinned-code-model")
 
 
 def test_code_context_journal_is_private_and_append_only(tmp_path: Path) -> None:
@@ -402,6 +457,13 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
     qualification.mkdir()
     _write_bundle(qualification, commit=commit)
     output = tmp_path / "output"
+    model_root = tmp_path / "pinned-model"
+    model_root.mkdir()
+    monkeypatch.setattr(
+        run_github_company_trial,
+        "PinnedJinaCodeEmbedderV1",
+        lambda _root: _FakePinnedCodeEmbedder(),
+    )
     monkeypatch.setenv("FYRALIS_GITHUB_TEST_DATABASE_URL", postgres_database_url)
 
     assert (
@@ -418,6 +480,8 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
                 str(output),
                 "--assimilation-batch-size",
                 "2",
+                "--code-embedding-model-root",
+                str(model_root),
             ]
         )
         == 0
@@ -491,6 +555,7 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
             ),
             policy_version=1,
         ),
+        embedding_model=_FakePinnedCodeEmbedder(),
     )
     evidence_id = next(iter(evidence_repositories))
     snapshot = RetrievalSnapshot.model_construct(
@@ -515,7 +580,7 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
         InlineCodeSearchToolRequestV2(
             needs=(
                 InlineCodeSearchToolNeedV2(
-                    question="Where is main implemented?",
+                    question="Where is startup behavior implemented?",
                     evidence_handles=(handle.token,),
                 ),
             )
@@ -524,6 +589,7 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
     assert code_result.repository_ids_searched == (501,)
     assert code_result.excerpts
     assert all(item.repository_commit_sha == commit for item in code_result.excerpts)
+    assert any("semantic" in item.retrieval_routes for item in code_result.excerpts)
     preflight_value = json.loads(preflight.read_text())
     think = json.loads(scripted.read_text())
     assert composition["code_tree_sitter_complete"] is True
@@ -532,6 +598,13 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
     assert composition["code_symbol_enrichment_eligible_files"] == 1
     assert composition["code_symbol_enrichment_completed_files"] == 1
     assert composition["code_symbol_enrichment_failed_files"] == 0
+    assert composition["code_embedding_enabled"] is True
+    assert composition["code_embedding_complete"] is True
+    assert (
+        composition["code_embedded_chunks"]
+        + composition["code_reused_chunk_embeddings"]
+        == composition["code_chunk_count"]
+    )
     assert composition["work_ready_routes"] == composition["work_evidence_count"]
     assert (
         preflight_value["controls"]["semantic_config"]["prompt_version"]
@@ -617,6 +690,23 @@ def test_two_repository_compose_preflight_and_scripted_think_share_one_authority
             ),
         )
     )
+    with pytest.raises(ValueError, match="complete vectors for every Repository"):
+        run_github_company_trial._v2_code_search_factory(
+            run_github_company_trial._connect(postgres_database_url),
+            bundle=combined,
+            composition=parsed_composition,
+            principal=PrincipalContext(
+                tenant_id=combined.authority.installation.tenant_id,
+                principal_id=PrincipalId("provider-free-incomplete-vector-proof"),
+                compartments=frozenset(
+                    item
+                    for access in combined.authority.accepted_repository_access
+                    for item in access.access.required_compartments
+                ),
+                policy_version=1,
+            ),
+            embedding_model=_FakePinnedCodeEmbedder(),
+        )
     preflight = output / "think-preflight-receipt.json"
     assert (
         run_github_company_trial.main(

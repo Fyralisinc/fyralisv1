@@ -12,7 +12,7 @@ import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import psycopg
 from psycopg import Connection
@@ -57,10 +57,14 @@ from fyralis.code_index import (
     COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1,
     COCOINDEX_GRAMMAR_PROFILE_V1,
     DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
+    JINA_CODE_MODEL_DIGEST_V1,
+    JINA_CODE_MODEL_DIMENSIONS_V1,
     CodeIndexAuthorityV1,
+    CodeIndexBuildReceiptV1,
     CodeIndexGenerationIdentityV1,
     CodeIndexIntegrityError,
     CodeIndexServiceV1,
+    PinnedJinaCodeEmbedderV1,
 )
 from fyralis.connectors import (
     GitHubInstallationAuthorityV1,
@@ -138,6 +142,7 @@ def build_parser() -> argparse.ArgumentParser:
     compose.add_argument("--max-observations", type=int, default=2_000_000)
     compose.add_argument("--max-evidence", type=int, default=5_000_000)
     compose.add_argument("--assimilation-batch-size", type=int, default=10)
+    compose.add_argument("--code-embedding-model-root", type=Path)
 
     overlay = commands.add_parser(
         "compose-pr-overlay",
@@ -156,6 +161,7 @@ def build_parser() -> argparse.ArgumentParser:
     overlay.add_argument("--database-url-env", required=True)
     overlay.add_argument("--output", type=Path, required=True)
     overlay.add_argument("--overlay-output", type=Path, required=True)
+    overlay.add_argument("--code-embedding-model-root", type=Path)
 
     preflight = commands.add_parser(
         "think-preflight", help="freeze the exact ready GitHub Evidence batches"
@@ -203,6 +209,7 @@ def build_parser() -> argparse.ArgumentParser:
     live.add_argument("--batch-limit", type=int)
     live.add_argument("--acknowledge-external-model-data-egress", action="store_true")
     live.add_argument("--acknowledge-physical-call-ceiling", type=int, required=True)
+    live.add_argument("--code-embedding-model-root", type=Path)
     return parser
 
 
@@ -505,6 +512,79 @@ def _connect(database_url: str) -> Callable[[], Connection[Any]]:
     return lambda: psycopg.connect(database_url)
 
 
+class _CodeEmbeddingModelV1(Protocol):
+    model_digest: str
+    dimensions: int
+
+    def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]: ...
+
+
+class _EmbeddingCodeIndexBuilderV1:
+    def __init__(
+        self,
+        service: CodeIndexServiceV1,
+        embedding_model: _CodeEmbeddingModelV1,
+    ) -> None:
+        self._service = service
+        self._embedding_model = embedding_model
+
+    def build(
+        self,
+        root: Path,
+        *,
+        identity: CodeIndexGenerationIdentityV1,
+        authority: CodeIndexAuthorityV1,
+    ) -> CodeIndexBuildReceiptV1:
+        return self._service.build(
+            root,
+            identity=identity,
+            authority=authority,
+            embedding_model=self._embedding_model,
+        )
+
+
+def _embedding_identity(
+    identity: CodeIndexGenerationIdentityV1, *, enabled: bool
+) -> CodeIndexGenerationIdentityV1:
+    if not enabled:
+        return identity
+    return CodeIndexGenerationIdentityV1.model_validate(
+        identity.model_copy(
+            update={
+                "embedding_model_digest": JINA_CODE_MODEL_DIGEST_V1,
+                "embedding_dimensions": JINA_CODE_MODEL_DIMENSIONS_V1,
+            }
+        ).model_dump(mode="python"),
+        strict=True,
+    )
+
+
+def _code_embedding_model(model_root: Path | None) -> _CodeEmbeddingModelV1 | None:
+    if model_root is None:
+        return None
+    if not model_root.is_absolute() or model_root.is_symlink() or not model_root.is_dir():
+        raise ValueError(
+            "GitHub code embedding model root must be an absolute nonsymlink directory"
+        )
+    root = _external(model_root, "GitHub code embedding model root")
+    try:
+        return PinnedJinaCodeEmbedderV1(root)
+    except RuntimeError as error:
+        raise ValueError("pinned GitHub code embedding runtime is unavailable") from error
+
+
+def _code_index_builder(
+    connection_factory: Callable[[], Connection[Any]],
+    embedding_model: _CodeEmbeddingModelV1 | None,
+) -> CodeIndexServiceV1 | _EmbeddingCodeIndexBuilderV1:
+    service = CodeIndexServiceV1(connection_factory)
+    return (
+        service
+        if embedding_model is None
+        else _EmbeddingCodeIndexBuilderV1(service, embedding_model)
+    )
+
+
 class _PrivateJsonlJournal:
     def __init__(self, path: Path) -> None:
         self._path = path
@@ -613,7 +693,18 @@ def _v2_code_search_factory(
     bundle: GitHubCombinedQualificationV1,
     composition: GitHubRepositoryCompositionReceiptV1 | GitHubMultiRepositoryCompositionReceiptV1,
     principal: PrincipalContext,
+    embedding_model: _CodeEmbeddingModelV1 | None = None,
 ) -> Callable[[SemanticTurnRequest], InlineCodeSearchExecutorV2]:
+    code_products = (
+        (composition,)
+        if isinstance(composition, GitHubRepositoryCompositionReceiptV1)
+        else composition.repositories
+    )
+    if embedding_model is not None and any(
+        not item.code_embedding_enabled or not item.code_embedding_complete
+        for item in code_products
+    ):
+        raise ValueError("hybrid code search requires complete vectors for every Repository")
     evidence_repository_ids = _github_evidence_repository_ids(connection_factory, bundle)
     overlays = GitHubPullOverlayRegistryV1(connection_factory).active_overlays(
         bundle.code_authority
@@ -634,8 +725,10 @@ def _v2_code_search_factory(
             GitHubPostgresSnapshotReaderV1(
                 CodeIndexServiceV1(connection_factory),
                 authority_reader=lambda: bundle.code_authority,
+                embedding_model=embedding_model,
             )
         ),
+        semantic_search_enabled=embedding_model is not None,
     )
     known_evidence_ids = tuple(evidence_repository_ids)
 
@@ -671,9 +764,17 @@ def _compose(args: argparse.Namespace) -> None:
     output.mkdir(parents=True, exist_ok=True)
     output.chmod(0o700)
     connection_factory = _connect(_database_url(args.database_url_env))
+    embedding_model = _code_embedding_model(args.code_embedding_model_root)
+    identities_by_repository = {
+        bundle.repository_id: _embedding_identity(
+            bundle.identity,
+            enabled=embedding_model is not None,
+        )
+        for bundle in combined.bundles
+    }
     service = GitHubRepositoryCompositionServiceV1(
         GitHubTrialImporterV1(connection_factory),
-        CodeIndexServiceV1(connection_factory),
+        _code_index_builder(connection_factory, embedding_model),
     )
     limits = TrialImportLimitsV1(
         max_observations=args.max_observations,
@@ -689,7 +790,7 @@ def _compose(args: argparse.Namespace) -> None:
             authority=bundle.authority,
             code_authority=bundle.code_authority,
             active_descriptor=bundle.descriptor,
-            identity=bundle.identity,
+            identity=identities_by_repository[bundle.repository_id],
             work_receipt_path=output / "work-import-receipt.json",
             composition_receipt_path=output / "repository-composition-receipt.json",
             limits=limits,
@@ -697,11 +798,14 @@ def _compose(args: argparse.Namespace) -> None:
     else:
         receipt = GitHubMultiRepositoryCompositionServiceV1(
             GitHubTrialImporterV1(connection_factory),
-            CodeIndexServiceV1(connection_factory),
+            _code_index_builder(connection_factory, embedding_model),
         ).run(
             combined.outputs,
             repositories=tuple(
-                GitHubRepositoryCompositionInputV1(root, bundle.identity)
+                GitHubRepositoryCompositionInputV1(
+                    root,
+                    identities_by_repository[bundle.repository_id],
+                )
                 for root, bundle in zip(repository_roots, combined.bundles, strict=True)
             ),
             authority=combined.authority,
@@ -724,7 +828,7 @@ def _compose(args: argparse.Namespace) -> None:
     print(
         "GitHub work and code composed: "
         f"evidence={receipt.work_evidence_count} files={code_total_files} "
-        f"parsed={code_parsed_files} model_calls=0"
+        f"parsed={code_parsed_files} hybrid_search={embedding_model is not None} model_calls=0"
     )
 
 
@@ -757,9 +861,10 @@ def _compose_pr_overlay(args: argparse.Namespace) -> None:
     if composition.provider_repository_id != bundle.repository_id:
         raise ValueError("GitHub PR overlay qualification and composition differ")
     connection_factory = _connect(_database_url(args.database_url_env))
+    embedding_model = _code_embedding_model(args.code_embedding_model_root)
     registry = GitHubPullOverlayRegistryV1(connection_factory)
     result = GitHubPullOverlayCompositionServiceV1(
-        index_builder=CodeIndexServiceV1(connection_factory),
+        index_builder=_code_index_builder(connection_factory, embedding_model),
         overlay_registry=registry,
         evidence_resolver=PostgresGitHubPullEvidenceResolverV1(connection_factory),
         checkout_verifier=LocalGitExactCheckoutVerifierV1(),
@@ -770,7 +875,10 @@ def _compose_pr_overlay(args: argparse.Namespace) -> None:
         github_authority_reader=lambda: bundle.authority,
         code_authority_reader=lambda: bundle.code_authority,
         default_composition=composition,
-        base_identity=bundle.identity,
+        base_identity=_embedding_identity(
+            bundle.identity,
+            enabled=embedding_model is not None,
+        ),
         base_checkout_root=_external(args.base_repository_root, "GitHub base checkout"),
         head_checkout_root=_external(args.head_repository_root, "GitHub head checkout"),
         receipt_path=_external(args.output, "GitHub pull overlay receipt"),
@@ -791,7 +899,8 @@ def _compose_pr_overlay(args: argparse.Namespace) -> None:
     print(
         "GitHub PR overlay composed: "
         f"pull={result.pull_number} changed_paths={len(result.changed_paths)} "
-        f"indexed_head_paths={len(result.indexed_head_paths)} model_calls=0"
+        f"indexed_head_paths={len(result.indexed_head_paths)} "
+        f"hybrid_search={embedding_model is not None} model_calls=0"
     )
 
 
@@ -850,7 +959,10 @@ def _think_live(args: argparse.Namespace) -> None:
         ),
         policy_version=1,
     )
+    embedding_model = _code_embedding_model(args.code_embedding_model_root)
     if args.evidence_only_control:
+        if embedding_model is not None:
+            raise ValueError("evidence-only control cannot configure code embeddings")
         provider = CodexCliProvider(CodexCliConfig())
     else:
         code_search_factory = _v2_code_search_factory(
@@ -858,6 +970,7 @@ def _think_live(args: argparse.Namespace) -> None:
             bundle=bundle,
             composition=composition,
             principal=principal,
+            embedding_model=embedding_model,
         )
         provider = CodexCliProvider(
             CodexCliConfig(),

@@ -16,6 +16,8 @@ from fyralis.app.source_trial import (
 from fyralis.code_index import (
     COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
+    JINA_CODE_MODEL_DIGEST_V1,
+    JINA_CODE_MODEL_DIMENSIONS_V1,
     CodeIndexAuthorityV1,
     CodeIndexBuildReceiptV1,
     CodeIndexGenerationIdentityV1,
@@ -84,6 +86,35 @@ def _validate_enrichment_coverage(
         raise ValueError("GitHub symbol enrichment counts are incoherent")
 
 
+def _validate_embedding_coverage(
+    *,
+    chunk_count: int,
+    enabled: bool,
+    complete: bool,
+    embedded_chunks: int,
+    reused_chunk_embeddings: int,
+) -> None:
+    if complete and not enabled:
+        raise ValueError("complete GitHub embeddings require an enabled generation")
+    if not enabled and (embedded_chunks or reused_chunk_embeddings):
+        raise ValueError("disabled GitHub embeddings cannot report vector coverage")
+    if enabled and (
+        not complete or embedded_chunks + reused_chunk_embeddings != chunk_count
+    ):
+        raise ValueError("GitHub embedding coverage must include every code chunk")
+
+
+def _validate_embedding_identity(
+    identity: CodeIndexGenerationIdentityV1,
+    receipt: CodeIndexBuildReceiptV1,
+) -> None:
+    expected = identity.embedding_model_digest is not None
+    if receipt.embedding_enabled != expected or receipt.embedding_complete != expected:
+        raise GitHubRepositoryCompositionError(
+            "GitHub composition embedding coverage does not match the exact generation"
+        )
+
+
 class GitHubRepositoryCompositionReceiptV1(Contract):
     """Content-free proof of two aligned products, not a PR-to-code relationship."""
 
@@ -117,6 +148,10 @@ class GitHubRepositoryCompositionReceiptV1(Contract):
     code_symbol_enrichment_completed_files: NonNegativeInteger | None = None
     code_symbol_enrichment_failed_files: NonNegativeInteger | None = None
     code_tree_sitter_complete: bool
+    code_embedding_enabled: bool = False
+    code_embedding_complete: bool = False
+    code_embedded_chunks: NonNegativeInteger = 0
+    code_reused_chunk_embeddings: NonNegativeInteger = 0
     link_authority: Literal["repository_scope_only"] = "repository_scope_only"
 
     @model_validator(mode="after")
@@ -144,6 +179,13 @@ class GitHubRepositoryCompositionReceiptV1(Contract):
             eligible_files=self.code_symbol_enrichment_eligible_files,
             completed_files=self.code_symbol_enrichment_completed_files,
             failed_files=self.code_symbol_enrichment_failed_files,
+        )
+        _validate_embedding_coverage(
+            chunk_count=self.code_chunk_count,
+            enabled=self.code_embedding_enabled,
+            complete=self.code_embedding_complete,
+            embedded_chunks=self.code_embedded_chunks,
+            reused_chunk_embeddings=self.code_reused_chunk_embeddings,
         )
         return self
 
@@ -176,6 +218,10 @@ class GitHubRepositoryCodeCompositionV1(Contract):
     code_symbol_enrichment_completed_files: NonNegativeInteger | None = None
     code_symbol_enrichment_failed_files: NonNegativeInteger | None = None
     code_tree_sitter_complete: bool
+    code_embedding_enabled: bool = False
+    code_embedding_complete: bool = False
+    code_embedded_chunks: NonNegativeInteger = 0
+    code_reused_chunk_embeddings: NonNegativeInteger = 0
 
     @model_validator(mode="after")
     def counts_are_coherent(self) -> "GitHubRepositoryCodeCompositionV1":
@@ -200,6 +246,13 @@ class GitHubRepositoryCodeCompositionV1(Contract):
             eligible_files=self.code_symbol_enrichment_eligible_files,
             completed_files=self.code_symbol_enrichment_completed_files,
             failed_files=self.code_symbol_enrichment_failed_files,
+        )
+        _validate_embedding_coverage(
+            chunk_count=self.code_chunk_count,
+            enabled=self.code_embedding_enabled,
+            complete=self.code_embedding_complete,
+            embedded_chunks=self.code_embedded_chunks,
+            reused_chunk_embeddings=self.code_reused_chunk_embeddings,
         )
         return self
 
@@ -312,6 +365,7 @@ class GitHubMultiRepositoryCompositionServiceV1:
                 raise GitHubRepositoryCompositionError(
                     "GitHub multi-Repository code receipt does not match the exact generation"
                 )
+            _validate_embedding_identity(identity, code_receipt)
             expected_profile = (
                 "cocoindex_core_v1"
                 if identity.file_selection_policy_digest
@@ -350,6 +404,10 @@ class GitHubMultiRepositoryCompositionServiceV1:
                         code_receipt.symbol_enrichment_failed_files
                     ),
                     code_tree_sitter_complete=code_receipt.tree_sitter_complete,
+                    code_embedding_enabled=code_receipt.embedding_enabled,
+                    code_embedding_complete=code_receipt.embedding_complete,
+                    code_embedded_chunks=code_receipt.embedded_chunks,
+                    code_reused_chunk_embeddings=code_receipt.reused_chunk_embeddings,
                 )
             )
         receipt = GitHubMultiRepositoryCompositionReceiptV1(
@@ -481,6 +539,7 @@ class GitHubRepositoryCompositionServiceV1:
             raise GitHubRepositoryCompositionError(
                 "GitHub composition code receipt does not match the exact generation"
             )
+        _validate_embedding_identity(identity, code_receipt)
         expected_profile = (
             "cocoindex_core_v1"
             if identity.file_selection_policy_digest
@@ -520,6 +579,10 @@ class GitHubRepositoryCompositionServiceV1:
             code_symbol_enrichment_completed_files=(code_receipt.symbol_enrichment_completed_files),
             code_symbol_enrichment_failed_files=code_receipt.symbol_enrichment_failed_files,
             code_tree_sitter_complete=code_receipt.tree_sitter_complete,
+            code_embedding_enabled=code_receipt.embedding_enabled,
+            code_embedding_complete=code_receipt.embedding_complete,
+            code_embedded_chunks=code_receipt.embedded_chunks,
+            code_reused_chunk_embeddings=code_receipt.reused_chunk_embeddings,
         )
         _atomic_receipt(composition_receipt_path, receipt)
         return receipt
@@ -569,12 +632,13 @@ class GitHubRepositoryCompositionServiceV1:
             raise ValueError("GitHub composition source descriptor does not match authority")
         if identity.dependency_resolver_policy_digest != DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1:
             raise ValueError("GitHub local composition requires disabled dependency resolution")
-        if (
-            identity.scip_indexer_matrix_digest is not None
-            or identity.embedding_model_digest is not None
-            or identity.embedding_dimensions is not None
+        if identity.scip_indexer_matrix_digest is not None:
+            raise ValueError("GitHub local composition does not accept SCIP generation authority")
+        if identity.embedding_model_digest is not None and (
+            identity.embedding_model_digest != JINA_CODE_MODEL_DIGEST_V1
+            or identity.embedding_dimensions != JINA_CODE_MODEL_DIMENSIONS_V1
         ):
-            raise ValueError("GitHub local composition is limited to the Level-1 structural graph")
+            raise ValueError("GitHub local composition requires the pinned code embedding identity")
 
     @staticmethod
     def _validate_normalized_work(

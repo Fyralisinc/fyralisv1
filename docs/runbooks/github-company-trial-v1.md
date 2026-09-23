@@ -27,9 +27,49 @@ mutually exclusive with the control flag. Default company operation keeps code S
 5. Clone the approved Repository outside this checkout using the tester's existing GitHub access.
    The trial command accepts only a clean checkout at the exact commit returned by GitHub. It will
    not index modified or untracked files.
-6. Install the qualified parser extra with `uv sync --frozen --extra code-index`. The company-trial
-   composition selects exact-pinned CocoIndex Core; a base installation without that extra fails
-   closed when graph construction begins.
+6. Install the qualified parser and local code-embedding extras with
+   `uv sync --frozen --extra code-index --extra code-embeddings`. The company-trial composition
+   selects exact-pinned CocoIndex Core and, when explicitly configured, an exact-pinned local ONNX
+   embedder. A base installation without the applicable extra fails closed.
+7. For hybrid lexical/vector retrieval, download the public Apache-2.0 model artifacts outside the
+   checkout from the exact immutable revision below. This is an explicit operator setup step; the
+   Fyralis runtime never downloads model code or artifacts:
+
+```bash
+MODEL_ROOT='/absolute/protected/models/jina-embeddings-v2-base-code-516f4baf'
+MODEL_REVISION='516f4baf13dec4ddddda8631e019b5737c8bc250'
+MODEL_BASE="https://huggingface.co/jinaai/jina-embeddings-v2-base-code/resolve/${MODEL_REVISION}"
+install -d -m 700 "${MODEL_ROOT}/onnx" "${MODEL_ROOT}/1_Pooling"
+for MODEL_FILE in \
+  'onnx/model_quantized.onnx' \
+  'tokenizer.json' \
+  'tokenizer_config.json' \
+  'special_tokens_map.json' \
+  'config.json' \
+  '1_Pooling/config.json' \
+  'README.md'
+do
+  curl --fail --location --silent --show-error \
+    "${MODEL_BASE}/${MODEL_FILE}?download=true" \
+    --output "${MODEL_ROOT}/${MODEL_FILE}"
+done
+chmod -R go-rwx "${MODEL_ROOT}"
+
+PYTHONPATH=src:. .venv/bin/python - "${MODEL_ROOT}" <<'PY'
+import sys
+from pathlib import Path
+from fyralis.code_index import PinnedJinaCodeEmbedderV1
+
+model = PinnedJinaCodeEmbedderV1(Path(sys.argv[1]))
+print(f"verified pinned local code model: digest={model.model_digest} dimensions={model.dimensions}")
+PY
+```
+
+The constructor verifies all seven SHA-256 digests, exact dependency versions, ONNX input/output
+shape and local CPU inference configuration. Treat any failure as a stop condition. The model path
+is configuration, not a credential, but it must remain an absolute nonsymlink directory outside the
+Repository. Omit all `--code-embedding-model-root` flags below only when intentionally running the
+lexical/exact-symbol control path.
 
 The local checkout is a temporary company-test custody mechanism. Production must replace it with
 an immutable, versioned snapshot acquired under the GitHub installation authority; do not describe
@@ -73,7 +113,7 @@ git -C '/absolute/github-trial/repository' status --short
 The final command must print nothing. The compose command independently verifies the checkout root,
 HEAD, modified files and untracked files before reading code.
 
-## 3. Import work and build the Level-1 graph
+## 3. Import work and build the graph plus local vectors
 
 ```bash
 export FYRALIS_GITHUB_TRIAL_DATABASE_URL='postgresql:///fyralis_github_trial'
@@ -83,7 +123,8 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py compose \
   --repository-root '/absolute/github-trial/repository' \
   --database-url-env FYRALIS_GITHUB_TRIAL_DATABASE_URL \
   --output-directory '/absolute/protected/github-trial/composed' \
-  --assimilation-batch-size 10
+  --assimilation-batch-size 10 \
+  --code-embedding-model-root "${MODEL_ROOT}"
 ```
 
 This produces:
@@ -93,6 +134,10 @@ This produces:
 
 Neither receipt contains source content or code. A nonzero `code_failed_files`, or
 `code_tree_sitter_complete=false`, blocks a claim that the structural graph was fully published.
+For a hybrid build, also require `code_embedding_enabled=true`, `code_embedding_complete=true`, and
+`code_embedded_chunks + code_reused_chunk_embeddings = code_chunk_count`. Composition rejects a
+partial vector generation. Embeddings are computed locally; this stage performs no model-provider
+egress and no Think run.
 New receipts state `code_extraction_profile=cocoindex_core_v1` and
 `code_syntax_diagnostics_available=false`: successful chunking is not proof that every source file
 is syntax-clean. Existing owned-profile receipts remain historical evidence and default to
@@ -114,7 +159,8 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py compose \
   --repository-root '/checkouts/repo-b' \
   --database-url-env FYRALIS_GITHUB_TRIAL_DATABASE_URL \
   --output-directory '/protected/github-trial/composed' \
-  --assimilation-batch-size 10
+  --assimilation-batch-size 10 \
+  --code-embedding-model-root "${MODEL_ROOT}"
 ```
 
 Repeat every `--qualification-root` on preflight, scripted Think and live Think commands. Multi-
@@ -176,6 +222,7 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py think-live
   --code-context-journal '/absolute/protected/github-trial/composed/code-context-receipts.jsonl' \
   --output '/absolute/protected/github-trial/composed/think-live-receipt.json' \
   --batch-limit 1 \
+  --code-embedding-model-root "${MODEL_ROOT}" \
   --acknowledge-external-model-data-egress \
   --acknowledge-physical-call-ceiling '<exact-preflight-ceiling>'
 ```
@@ -185,15 +232,16 @@ company trial even when a receipt exists.
 
 ## Current graph boundary
 
-The compose stage builds and aligns the exact-commit Level-1 structural graph. During the live
+The compose stage builds and aligns the exact-commit structural graph and, when the model root is
+provided, a complete local vector projection. During the live
 State-only v53/v35 turn, the model receives its normal Evidence/State context first. It may call the
 private `search_code_v2` tool at most twice per model session. Each of its one to four bounded
 questions must cite opaque Evidence handles already visible in that frozen turn. Candidate queries
 are bounded, questions receive fair shared-budget coverage, and no excerpt can exceed 6,000
 characters. Source and operator paths rank ahead of test/benchmark paths when otherwise relevant.
 Fyralis—not the model—resolves the handles, selects the currently readable Repository and either its
-exact default composition or one active unmerged PR effective view, searches lexical and exact
-symbols, expands one hop through proven structural edges, and returns actual cited excerpts. The
+exact default composition or one active unmerged PR effective view, fuses lexical, exact-symbol and
+semantic rankings, expands one hop through proven structural edges, and returns actual cited excerpts. The
 model cannot submit a tenant, Repository, branch, pull request, commit, path, SQL filter or result
 limit.
 
@@ -235,7 +283,8 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py compose-pr
   --composition-receipt-sha256 '<exact-sha256>' \
   --database-url-env FYRALIS_GITHUB_TRIAL_DATABASE_URL \
   --output '/absolute/protected/github-trial/pull/overlay-composition-receipt.json' \
-  --overlay-output '/absolute/protected/github-trial/pull/github-pull-code-overlay.json'
+  --overlay-output '/absolute/protected/github-trial/pull/github-pull-code-overlay.json' \
+  --code-embedding-model-root "${MODEL_ROOT}"
 ```
 
 The command resolves the authored PR Evidence and current open provider-lifecycle Evidence from the
@@ -243,6 +292,9 @@ canonical database; it has no Evidence-ID, lifecycle, changed-path, Repository, 
 override. It builds only provider-listed nonremoved head files as a ready graph and registers the
 effective base-minus-changed plus head-changed view.
 Its success receipt contains no source or code and reports zero model calls and Think runs.
+When hybrid search is enabled, every active PR overlay must be rebuilt with the same pinned model
+root as its default composition. The overlay receipt must report complete embedding coverage;
+otherwise semantic retrieval fails closed rather than searching a different snapshot.
 The separate overlay output is private authority material containing canonical Evidence IDs; keep
 it mode `0600`, digest-pin it for comparison preparation and never publish it as a content-free
 receipt.

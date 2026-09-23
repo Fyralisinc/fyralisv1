@@ -6348,3 +6348,16 @@ query, repeat that authorization after embedding, apply the same changed-path pa
 retrieval route and arbitrate head/base fallback across routes before fusion. Keep lexical search:
 exact symbols, configuration keys, constants and error messages remain complementary evidence that
 semantic similarity cannot reliably replace.
+
+## LRN-20260923-CODE-INDEX-64 — Vector activation is one build-and-query contract
+
+Loading an embedding model only at query time is not hybrid retrieval: every selected immutable
+default or PR-overlay generation must have been built with that exact model identity and must prove
+complete chunk coverage. Conversely, embedding a generation without injecting the same verified
+model into retrieval leaves unusable derived data and an operator-visible configuration mismatch.
+
+Future guardrail: bind model digest and dimensions into generation identity, publish vector coverage
+in every aggregate receipt, reject partial multi-Repository products before query composition and
+require overlays to use the same explicit artifact as their base. Keep omission of the model root as
+the lexical control and fail closed on mismatched or missing vectors rather than silently searching
+a different snapshot.

@@ -221,6 +221,10 @@ def test_provider_free_composition_builds_only_changed_head_files_and_registers_
     assert receipt.symbol_enrichment_eligible_files is None
     assert receipt.symbol_enrichment_completed_files is None
     assert receipt.symbol_enrichment_failed_files is None
+    assert receipt.embedding_enabled is False
+    assert receipt.embedding_complete is False
+    assert receipt.embedded_chunks == 0
+    assert receipt.reused_chunk_embeddings == 0
     overlays = registry.active_overlays(_code_authority())
     assert len(overlays) == 1
     assert overlays[0].head_generation_id == receipt.head_generation_id

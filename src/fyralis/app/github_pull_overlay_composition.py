@@ -98,6 +98,10 @@ class GitHubPullOverlayCompositionReceiptV1(Contract):
     chunk_count: NonNegativeInteger
     symbol_count: NonNegativeInteger
     edge_count: NonNegativeInteger
+    embedding_enabled: bool = False
+    embedding_complete: bool = False
+    embedded_chunks: NonNegativeInteger = 0
+    reused_chunk_embeddings: NonNegativeInteger = 0
     extraction_profile: Literal["owned_tree_sitter_v1", "cocoindex_core_v1"] = (
         "owned_tree_sitter_v1"
     )
@@ -118,6 +122,17 @@ class GitHubPullOverlayCompositionReceiptV1(Contract):
             raise ValueError("GitHub overlay parse counts do not cover selected files")
         if self.tree_sitter_complete != (self.failed_files == 0):
             raise ValueError("GitHub overlay Tree-sitter completeness does not match failures")
+        if self.embedding_complete and not self.embedding_enabled:
+            raise ValueError("complete GitHub overlay embeddings require an enabled generation")
+        if not self.embedding_enabled and (
+            self.embedded_chunks or self.reused_chunk_embeddings
+        ):
+            raise ValueError("disabled GitHub overlay embeddings cannot report vector coverage")
+        if self.embedding_enabled and (
+            not self.embedding_complete
+            or self.embedded_chunks + self.reused_chunk_embeddings != self.chunk_count
+        ):
+            raise ValueError("GitHub overlay embedding coverage must include every code chunk")
         if not set(self.indexed_head_paths).issubset(self.changed_paths):
             raise ValueError("GitHub overlay indexed paths must be changed paths")
         if self.extraction_profile == "owned_tree_sitter_v1" and not (
@@ -410,6 +425,14 @@ class GitHubPullOverlayCompositionServiceV1:
             raise GitHubPullOverlayCompositionError(
                 "GitHub pull head build did not produce the exact ready inventory"
             )
+        expected_embedding = head_identity.embedding_model_digest is not None
+        if (
+            build.embedding_enabled != expected_embedding
+            or build.embedding_complete != expected_embedding
+        ):
+            raise GitHubPullOverlayCompositionError(
+                "GitHub pull head embedding coverage does not match the exact generation"
+            )
 
         current_github = _validated_github_authority(github_authority_reader())
         current_code = _validated_code_authority(code_authority_reader())
@@ -478,6 +501,10 @@ class GitHubPullOverlayCompositionServiceV1:
             chunk_count=build.chunk_count,
             symbol_count=build.symbol_count,
             edge_count=build.edge_count,
+            embedding_enabled=build.embedding_enabled,
+            embedding_complete=build.embedding_complete,
+            embedded_chunks=build.embedded_chunks,
+            reused_chunk_embeddings=build.reused_chunk_embeddings,
             extraction_profile=build.extraction_profile,
             syntax_diagnostics_available=build.syntax_diagnostics_available,
             symbol_enrichment_eligible_files=build.symbol_enrichment_eligible_files,
@@ -559,6 +586,7 @@ def _validate_base(
     base_identity: CodeIndexGenerationIdentityV1,
     code: CodeIndexAuthorityV1,
 ) -> None:
+    expected_embedding = base_identity.embedding_model_digest is not None
     if (
         base_identity.branch_role != "default"
         or derive_code_index_generation_id_v1(base_identity) != composition.code_generation_id
@@ -568,6 +596,8 @@ def _validate_base(
         or base_identity.provider_repository_id != composition.provider_repository_id
         or base_identity.repository_commit_sha != composition.repository_commit_sha
         or code.connector_installation_id != composition.connector_installation_id
+        or composition.code_embedding_enabled != expected_embedding
+        or composition.code_embedding_complete != expected_embedding
     ):
         raise GitHubPullOverlayCompositionError(
             "GitHub pull base identity does not match the default composition"

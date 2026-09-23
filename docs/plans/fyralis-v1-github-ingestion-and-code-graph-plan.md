@@ -3156,3 +3156,33 @@ model call, Evidence/State authority change, deployed wiring or production activ
 qualification must inject the already pinned local artifact, build embedding-enabled exact default
 and PR generations, freeze representative customer questions and compare lexical versus hybrid
 relevance, latency, memory and storage before any enablement claim.
+
+## 106. CX-10 controlled company-trial hybrid composition
+
+CX-10 completes the local operator path between the disabled CX-9 core and the existing GitHub
+company-trial command. `compose`, `compose-pr-overlay` and code-enabled `think-live-codex` accept an
+explicit absolute model-artifact root outside the Repository. Omitting it preserves the existing
+lexical/exact-symbol behavior. Supplying it verifies the exact Jina V2 code ONNX artifact and pinned
+runtime, binds its digest and 768 dimensions into every immutable generation identity, writes a
+complete vector projection during graph publication and enables semantic rank fusion only when
+serving that matching composition. The evidence-only control rejects the option.
+
+Single-Repository, multi-Repository and PR-overlay receipts expose enabled, complete, newly embedded
+and reused chunk counts. A vector-enabled composition is invalid unless every chunk is covered, and
+live hybrid composition rejects any supplied default-branch product without complete vector
+coverage. Active PR overlays must be rebuilt with the same pinned model and generation identity;
+semantic reads fail closed on a missing or mismatched overlay generation rather than searching a
+different snapshot.
+
+Provider-free PostgreSQL tests prove exact-snapshot semantic fallback for a conceptual question with
+no lexical overlap, unchanged lexical control behavior, multi-Repository incomplete-vector
+rejection and receipt coverage. A separate disposable synthetic-Repository run loaded the real
+digest-verified 162 MB ONNX artifact, embedded the exact generation locally and returned a semantic
+route bound to its exact commit. That proof used zero external model calls and no company data.
+
+The operator runbook now gives an explicit pinned download/verification procedure and requires the
+same external model root at default composition, overlay composition and live query time. The
+runtime itself still performs no download. CX-10 does not add a migration, dependency, provider
+read, canonical Evidence/State change, Think call or deployed activation. Representative company-
+corpus relevance, latency, memory, storage, rebuild/purge and governed artifact distribution remain
+the next separate gate under TODO-20260916-082.

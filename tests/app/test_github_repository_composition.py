@@ -20,6 +20,8 @@ from fyralis.app.source_trial_github import GitHubTrialImporterV1
 from fyralis.code_index import (
     DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
     GO_GRAMMAR_ID_V1,
+    JINA_CODE_MODEL_DIGEST_V1,
+    JINA_CODE_MODEL_DIMENSIONS_V1,
     MULTI_LANGUAGE_CHUNKING_POLICY_DIGEST_V1,
     MULTI_LANGUAGE_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     MULTI_LANGUAGE_GRAMMAR_BUNDLE_DIGEST_V1,
@@ -44,7 +46,10 @@ from tests.connectors.test_github_normalization_adapter import (
 
 
 def _identity(
-    *, repository_id: int = 501, tenant_id: str = "tenant-synthetic"
+    *,
+    repository_id: int = 501,
+    tenant_id: str = "tenant-synthetic",
+    embedding: bool = False,
 ) -> CodeIndexGenerationIdentityV1:
     return CodeIndexGenerationIdentityV1(
         tenant_id=TenantId(tenant_id),
@@ -61,8 +66,8 @@ def _identity(
         chunking_policy_digest=MULTI_LANGUAGE_CHUNKING_POLICY_DIGEST_V1,
         scip_indexer_matrix_digest=None,
         dependency_resolver_policy_digest=DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
-        embedding_model_digest=None,
-        embedding_dimensions=None,
+        embedding_model_digest=JINA_CODE_MODEL_DIGEST_V1 if embedding else None,
+        embedding_dimensions=JINA_CODE_MODEL_DIMENSIONS_V1 if embedding else None,
         graph_schema_version=1,
     )
 
@@ -102,6 +107,7 @@ def _work_receipt(*, repository_ids: tuple[int, ...] = (501,)) -> TrialCanonical
 
 
 def _code_receipt(identity: CodeIndexGenerationIdentityV1) -> CodeIndexBuildReceiptV1:
+    embedding = identity.embedding_model_digest is not None
     return CodeIndexBuildReceiptV1(
         generation_id=derive_code_index_generation_id_v1(identity),
         status="current",
@@ -116,9 +122,64 @@ def _code_receipt(identity: CodeIndexGenerationIdentityV1) -> CodeIndexBuildRece
         chunk_count=2,
         symbol_count=1,
         edge_count=1,
+        embedding_enabled=embedding,
+        embedding_complete=embedding,
+        embedded_chunks=2 if embedding else 0,
         tree_sitter_complete=True,
         error_digests=(),
     )
+
+
+def test_composition_projects_complete_embedding_coverage(tmp_path: Path) -> None:
+    identity = _identity(embedding=True)
+    service = GitHubRepositoryCompositionServiceV1(
+        _Importer(_work_receipt()), _Builder(_code_receipt(identity))
+    )
+
+    receipt = service.run(
+        _outputs(tmp_path / "normalized"),
+        repository_root=tmp_path,
+        authority=trusted(),
+        code_authority=_code_authority(),
+        active_descriptor=descriptor(),
+        identity=identity,
+        work_receipt_path=tmp_path / "work.json",
+        composition_receipt_path=tmp_path / "composition.json",
+    )
+
+    assert receipt.code_embedding_enabled is True
+    assert receipt.code_embedding_complete is True
+    assert receipt.code_embedded_chunks == 2
+    assert receipt.code_reused_chunk_embeddings == 0
+
+
+def test_composition_rejects_missing_vectors_for_embedding_generation(tmp_path: Path) -> None:
+    identity = _identity(embedding=True)
+    receipt = _code_receipt(identity).model_copy(
+        update={
+            "embedding_enabled": False,
+            "embedding_complete": False,
+            "embedded_chunks": 0,
+        }
+    )
+    service = GitHubRepositoryCompositionServiceV1(
+        _Importer(_work_receipt()), _Builder(receipt)
+    )
+
+    with pytest.raises(
+        GitHubRepositoryCompositionError,
+        match="embedding coverage does not match the exact generation",
+    ):
+        service.run(
+            _outputs(tmp_path / "normalized"),
+            repository_root=tmp_path,
+            authority=trusted(),
+            code_authority=_code_authority(),
+            active_descriptor=descriptor(),
+            identity=identity,
+            work_receipt_path=tmp_path / "work.json",
+            composition_receipt_path=tmp_path / "composition.json",
+        )
 
 
 def _outputs(root: Path) -> tuple[NormalizationOutputV1, ...]:
