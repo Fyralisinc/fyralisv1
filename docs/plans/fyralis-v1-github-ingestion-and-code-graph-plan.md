@@ -3291,3 +3291,25 @@ This improves restart cost, not model throughput, memory isolation or the non-gr
 cache remains derived, noncanonical and nonsearchable without a published authorized generation.
 Production still requires retention/purge policy, deployed job ownership, isolated resources,
 metrics and access-lifecycle qualification.
+
+## 112. CX-16 local real-process cancellation and resume qualification
+
+CX-16 executes the CX-14/CX-15 behavior through the actual detached company-trial command rather
+than another in-process test double. The bounded canary uses a sanitized 96-file synthetic Git
+Repository, the exact pinned networkless Jina model and a disposable PostgreSQL 16/pgvector 0.8.6
+database. It contacts no provider, sends no model data externally and does not run Think.
+
+The first attempt was cancelled after 88 of 96 chunks had been durably checkpointed. Direct
+database inspection proved that all 88 cache rows survived while generation, chunk, graph-linked
+embedding and Repository-head counts remained zero. Retrying the immutable job reused those 88
+rows, embedded the remaining eight chunks and atomically published one complete generation with 96
+linked embeddings. Private permission and secret scans also passed. The exact observations and
+receipt digest are recorded in
+`docs/reports/github-background-resume-canary-20260924.md`.
+
+This closes only the provider-free, same-host process-cancellation/retry canary. It does not change
+the CX-13 representative result, improve model throughput, isolate resources, prove host-crash
+recovery or authorize deployment. The production gate still requires a durable deployed job owner,
+hard CPU/RAM policy, restart reconciliation, cache retention/purge, access-revocation behavior,
+operated metrics and complete representative qualification on selected hardware or a faster
+qualified model.

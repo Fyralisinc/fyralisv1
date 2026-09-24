@@ -48,7 +48,10 @@ dated journey entries are append-only and preserve what happened, including mist
   attempt-specific content-free progress; retry computes only missing chunks, while graph-linked
   vectors and head publication remain atomic and complete-only. This improves recovery, not model
   throughput or resource isolation. Faster qualified execution or a different model is still
-  required before another representative gate.
+  required before another representative gate. CX-16 now proves the actual detached process path
+  on a 96-chunk synthetic Repository: cancellation preserved 88 cache checkpoints with no visible
+  graph, and retry reused those 88, embedded eight and published one complete generation. This is
+  same-host local lifecycle evidence only, not a green representative resource or production gate.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17886,3 +17889,33 @@ Lifecycle accounting:
   transaction, authority checks, disabled deployment and noncanonical code semantics.
 - Deferred: cache retention/purge, deployed durable scheduling, resource isolation, faster
   execution/model qualification, Go quality and production activation.
+
+## 2026-09-24 — CX-16 real-process cancellation and resume canary passed
+
+The actual detached company-trial command ran against 96 generated Python modules, the exact pinned
+local Jina ONNX artifact and a disposable PostgreSQL 16/pgvector 0.8.6 database. The first attempt
+was cancelled after its durable progress reached 88/96 chunks. Database inspection found those 88
+derived cache rows but zero generations, searchable chunks, graph-linked embeddings or Repository
+heads. This proves that a process signal during embedding did not expose a partial graph.
+
+Retry kept the job identity, advanced to attempt two, reused 88 checkpoints, embedded the remaining
+eight chunks and published exactly one generation with 96 chunks and 96 linked embeddings. The
+composition receipt and private artifact permissions passed inspection, and the job/receipt trees
+contained neither the synthetic database password nor a PostgreSQL URL. The external evidence is
+preserved at `/home/sarthak/fyralis-github-cx16-canary`.
+
+Lifecycle accounting:
+
+- Added: one documentation report and exact local process-qualification evidence; no runtime,
+  contract, schema, migration, configuration or dependency was added.
+- Modified: plan, journey and TODO records only, to distinguish the passed synthetic lifecycle
+  canary from the still-non-green representative resource gate.
+- Superseded: in-process tests as the only evidence for cancellation/resume. They remain regression
+  coverage; the real CLI/process path now has a bounded synthetic proof.
+- Retired or deleted: the disposable database container after final inspection; no receipt or
+  historical evidence was deleted.
+- Preserved: the external private canary bundle, exact model and cache identity, fail-closed graph
+  visibility, atomic publication, disabled deployment and noncanonical code semantics.
+- Deferred: deployed durable ownership, hard CPU/RAM isolation, cross-host crash recovery, cache
+  retention/purge, access-revocation operation, metrics, faster representative execution, Go quality
+  and production activation.
