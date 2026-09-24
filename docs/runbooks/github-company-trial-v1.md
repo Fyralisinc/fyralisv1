@@ -209,6 +209,20 @@ kills the matching detached job process group. The graph service still stages th
 generation and atomically promotes it only after all vectors exist, so a failed build cannot become
 current.
 
+While vectors are being built, `compose-job-status` includes content-free
+`embedding_progress` for the current attempt: exact Repository/generation identity, total chunks,
+chunks already reused from cache and chunks completed so far. Each validated eight-input model
+batch is checkpointed in the tenant/model/input-addressed derived cache before the next batch. If
+the process fails, times out or is cancelled, a retry reuses those checkpoints and embeds only the
+missing chunks. An attempt-specific progress file prevents a retry from showing stale counts from
+the earlier attempt.
+
+Checkpoint rows are not a published graph: they contain no source text, have no Repository head or
+generation visibility, cannot be returned by code Search, and do not authorize Think. Generation
+rows, graph-linked chunk vectors, composition receipts and head promotion still commit only in the
+existing final transaction after complete coverage. Partial derived-cache purge and deployed
+retention remain production requirements.
+
 This is local lifecycle control, not resource isolation: detaching prevents the caller from
 blocking and the positive nice increment gives foreground CPU work priority, but the job still
 shares CPU, RAM and database capacity with other processes. Do not run multiple jobs on one output

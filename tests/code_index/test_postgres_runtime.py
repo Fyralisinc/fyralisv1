@@ -886,7 +886,7 @@ def test_embedding_model_identity_mismatch_fails_before_model_execution(
     assert model.inputs == []
 
 
-def test_embedding_stage_rolls_back_with_interrupted_generation(
+def test_embedding_checkpoint_survives_interrupted_generation_and_is_reused(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     postgres_database_url: str,
     instant: datetime,
@@ -896,6 +896,7 @@ def test_embedding_stage_rolls_back_with_interrupted_generation(
     _repository(root)
     model = _EmbeddingModel()
     service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    progress: list[tuple[int, int, int]] = []
 
     with pytest.raises(RuntimeError, match="embedding interruption"):
         service.build(
@@ -903,6 +904,9 @@ def test_embedding_stage_rolls_back_with_interrupted_generation(
             identity=_identity(embedding=True),
             authority=_authority(),
             embedding_model=model,
+            embedding_progress=lambda total, reused, completed: progress.append(
+                (total, reused, completed)
+            ),
             fault=lambda point: (
                 (_ for _ in ()).throw(RuntimeError("embedding interruption"))
                 if point == "after_stage"
@@ -914,9 +918,17 @@ def test_embedding_stage_rolls_back_with_interrupted_generation(
         assert connection.execute(
             "SELECT count(*) FROM retrieval.code_chunk_embeddings"
         ).fetchone() == (0,)
-        assert connection.execute(
+        cached = connection.execute(
             "SELECT count(*) FROM retrieval.code_embedding_cache"
+        ).fetchone()[0]
+        assert cached > 0
+        assert connection.execute(
+            "SELECT count(*) FROM retrieval.code_index_generations"
         ).fetchone() == (0,)
+
+    assert progress[0][1:] == (0, 0)
+    assert progress[-1] == (progress[0][0], 0, progress[0][0])
+    calls_after_interruption = len(model.inputs)
 
     receipt = service.build(
         root,
@@ -925,6 +937,74 @@ def test_embedding_stage_rolls_back_with_interrupted_generation(
         embedding_model=model,
     )
     assert receipt.embedding_complete is True
+    assert receipt.reused_chunk_embeddings == receipt.chunk_count
+    assert len(model.inputs) == calls_after_interruption
+
+
+def test_embedding_batches_checkpoint_before_model_failure_and_resume_only_missing_work(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    root.mkdir()
+    for number in range(12):
+        (root / f"worker_{number}.py").write_text(
+            f"def worker_{number}():\n    return {number}\n", encoding="utf-8"
+        )
+
+    class FailingModel(_EmbeddingModel):
+        def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]:
+            if self.inputs:
+                raise RuntimeError("synthetic embedding failure")
+            return super().embed(texts)
+
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    failed_progress: list[tuple[int, int, int]] = []
+    with pytest.raises(RuntimeError, match="synthetic embedding failure"):
+        service.build(
+            root,
+            identity=_identity(embedding=True),
+            authority=_authority(),
+            embedding_model=FailingModel(),
+            embedding_progress=lambda total, reused, completed: failed_progress.append(
+                (total, reused, completed)
+            ),
+        )
+
+    total, reused, checkpointed = failed_progress[-1]
+    assert total > checkpointed > 0
+    assert reused == 0
+    with psycopg.connect(postgres_database_url) as connection:
+        cached = connection.execute(
+            "SELECT count(*) FROM retrieval.code_embedding_cache"
+        ).fetchone()[0]
+        assert cached > 0
+        assert connection.execute(
+            "SELECT count(*) FROM retrieval.code_index_generations"
+        ).fetchone() == (0,)
+        assert connection.execute(
+            "SELECT count(*) FROM retrieval.code_chunk_embeddings"
+        ).fetchone() == (0,)
+
+    retry_model = _EmbeddingModel()
+    resumed_progress: list[tuple[int, int, int]] = []
+    receipt = service.build(
+        root,
+        identity=_identity(embedding=True),
+        authority=_authority(),
+        embedding_model=retry_model,
+        embedding_progress=lambda total, reused, completed: resumed_progress.append(
+            (total, reused, completed)
+        ),
+    )
+
+    assert receipt.embedding_complete is True
+    assert receipt.reused_chunk_embeddings == checkpointed
+    assert resumed_progress[0] == (total, checkpointed, checkpointed)
+    assert resumed_progress[-1] == (total, checkpointed, total)
+    assert sum(len(batch) for batch in retry_model.inputs) < total
 
 
 def test_embedding_build_bounds_model_batch_size(

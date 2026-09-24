@@ -6386,3 +6386,16 @@ Future guardrail: describe a detached local worker only as lifecycle control. Ke
 deadline and safe process identity for cancellation, preserve atomic generation publication, and
 measure contention. Claim isolation only after the deployed runtime enforces CPU/memory limits,
 singleton ownership, restart reconciliation and operational metrics.
+
+## LRN-20260924-CODE-INDEX-67 — Atomic publication need not discard validated derived computation
+
+The original embedding build kept every new vector in memory until the graph transaction. This
+made publication safely atomic, but also meant a timeout near the end discarded almost an hour of
+validated deterministic work. Atomic visibility and all-or-nothing cache retention are separate
+properties.
+
+Future guardrail: checkpoint only content-addressed, tenant/model-scoped derived values after exact
+validation. Keep every query-visible generation row, graph link, readiness receipt and head update
+inside the final complete transaction. Progress may advance only after its checkpoint commits, and
+retry metrics must distinguish values reused before the attempt from values computed during it.
+Treat partial-cache retention/purge as an explicit operational lifecycle, not canonical Memory.

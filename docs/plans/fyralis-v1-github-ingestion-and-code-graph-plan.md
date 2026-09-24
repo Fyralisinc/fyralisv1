@@ -3266,3 +3266,28 @@ CPU or database capacity. CX-14 is therefore a local lifecycle aid, not a produc
 resource/SLO qualification. A deployed durable owner, explicit CPU/memory isolation, restart
 reconciliation, metrics and the still-non-green Go/resource gate remain required before production
 activation.
+
+## 111. CX-15 resumable embedding checkpoints and progress
+
+CX-15 changes only the derived embedding-cache write boundary. After each model batch passes the
+existing vector count, dimension, finite-value and nonzero checks, the service commits those values
+under the existing `(tenant, model digest, canonical input digest)` cache key. Generation rows,
+graph-linked chunk vectors, receipts and default-head promotion remain absent until the unchanged
+final graph transaction has complete vector coverage. Therefore an interrupted build leaves
+reusable computation but no readable or current graph.
+
+Retry reads the checkpoint rows through the existing tenant/model/input query and embeds only the
+remaining inputs. Receipt semantics remain exact: `reused_chunk_embeddings` counts checkpointed
+chunks present before that attempt, while `embedded_chunks` counts chunks completed by the attempt.
+An optional callback reports total, initially reused and durably completed chunk counts only after
+the relevant cache transaction commits.
+
+The CX-14 local wrapper writes that callback to one private attempt-specific progress contract and
+projects it through status. It contains only Repository/generation IDs, counts and update time—no
+path, source text, query, credential or model input. Old attempts remain historical local telemetry
+and cannot appear as current retry progress.
+
+This improves restart cost, not model throughput, memory isolation or the non-green Go gate. The
+cache remains derived, noncanonical and nonsearchable without a published authorized generation.
+Production still requires retention/purge policy, deployed job ownership, isolated resources,
+metrics and access-lifecycle qualification.

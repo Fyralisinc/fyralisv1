@@ -72,6 +72,7 @@ from fyralis.code_index import (
     CodeIndexIntegrityError,
     CodeIndexServiceV1,
     PinnedJinaCodeEmbedderV1,
+    derive_code_index_generation_id_v1,
 )
 from fyralis.connectors import (
     GitHubInstallationAuthorityV1,
@@ -172,6 +173,24 @@ class GitHubComposeJobRequestV1(Contract):
         return self
 
 
+class GitHubComposeEmbeddingProgressV1(Contract):
+    schema_version: Literal["github-compose-embedding-progress-v1"] = (
+        "github-compose-embedding-progress-v1"
+    )
+    provider_repository_id: int = Field(ge=1)
+    generation_id: str = Field(pattern=r"^gix_v1_[a-f0-9]{64}$")
+    total_chunks: int = Field(ge=0)
+    reused_chunks: int = Field(ge=0)
+    completed_chunks: int = Field(ge=0)
+    updated_at: str
+
+    @model_validator(mode="after")
+    def progress_counts_are_coherent(self) -> GitHubComposeEmbeddingProgressV1:
+        if self.reused_chunks > self.completed_chunks or self.completed_chunks > self.total_chunks:
+            raise ValueError("embedding progress counts are not coherent")
+        return self
+
+
 class GitHubComposeJobStateV1(Contract):
     schema_version: Literal["github-compose-job-state-v1"] = "github-compose-job-state-v1"
     job_id: str = Field(pattern=r"^[a-f0-9]{32}$")
@@ -187,6 +206,7 @@ class GitHubComposeJobStateV1(Contract):
     failure_kind: (
         Literal["child_exit", "deadline_exceeded", "operator_cancelled", "worker_lost"] | None
     ) = None
+    embedding_progress: GitHubComposeEmbeddingProgressV1 | None = None
 
     @model_validator(mode="after")
     def lifecycle_is_coherent(self) -> GitHubComposeJobStateV1:
@@ -237,6 +257,7 @@ def build_parser() -> argparse.ArgumentParser:
         "compose", help="import qualified work and build the exact-commit Level-1 graph"
     )
     _add_compose_arguments(compose)
+    compose.add_argument("--job-progress-file", type=Path, help=argparse.SUPPRESS)
 
     background = commands.add_parser(
         "compose-background",
@@ -642,14 +663,19 @@ class _CodeEmbeddingModelV1(Protocol):
     def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]: ...
 
 
+_EmbeddingProgressSink = Callable[[CodeIndexGenerationIdentityV1, int, int, int], None]
+
+
 class _EmbeddingCodeIndexBuilderV1:
     def __init__(
         self,
         service: CodeIndexServiceV1,
         embedding_model: _CodeEmbeddingModelV1,
+        progress: _EmbeddingProgressSink | None = None,
     ) -> None:
         self._service = service
         self._embedding_model = embedding_model
+        self._progress = progress
 
     def build(
         self,
@@ -658,11 +684,17 @@ class _EmbeddingCodeIndexBuilderV1:
         identity: CodeIndexGenerationIdentityV1,
         authority: CodeIndexAuthorityV1,
     ) -> CodeIndexBuildReceiptV1:
+        progress = self._progress
         return self._service.build(
             root,
             identity=identity,
             authority=authority,
             embedding_model=self._embedding_model,
+            embedding_progress=(
+                None
+                if progress is None
+                else lambda total, reused, completed: progress(identity, total, reused, completed)
+            ),
         )
 
 
@@ -699,12 +731,13 @@ def _code_embedding_model(model_root: Path | None) -> _CodeEmbeddingModelV1 | No
 def _code_index_builder(
     connection_factory: Callable[[], Connection[Any]],
     embedding_model: _CodeEmbeddingModelV1 | None,
+    progress: _EmbeddingProgressSink | None = None,
 ) -> CodeIndexServiceV1 | _EmbeddingCodeIndexBuilderV1:
     service = CodeIndexServiceV1(connection_factory)
     return (
         service
         if embedding_model is None
-        else _EmbeddingCodeIndexBuilderV1(service, embedding_model)
+        else _EmbeddingCodeIndexBuilderV1(service, embedding_model, progress)
     )
 
 
@@ -888,6 +921,7 @@ def _compose(args: argparse.Namespace) -> None:
     output.chmod(0o700)
     connection_factory = _connect(_database_url(args.database_url_env))
     embedding_model = _code_embedding_model(args.code_embedding_model_root)
+    embedding_progress = _embedding_progress_sink(getattr(args, "job_progress_file", None))
     identities_by_repository = {
         bundle.repository_id: _embedding_identity(
             bundle.identity,
@@ -897,7 +931,7 @@ def _compose(args: argparse.Namespace) -> None:
     }
     service = GitHubRepositoryCompositionServiceV1(
         GitHubTrialImporterV1(connection_factory),
-        _code_index_builder(connection_factory, embedding_model),
+        _code_index_builder(connection_factory, embedding_model, embedding_progress),
     )
     limits = TrialImportLimitsV1(
         max_observations=args.max_observations,
@@ -921,7 +955,7 @@ def _compose(args: argparse.Namespace) -> None:
     else:
         receipt = GitHubMultiRepositoryCompositionServiceV1(
             GitHubTrialImporterV1(connection_factory),
-            _code_index_builder(connection_factory, embedding_model),
+            _code_index_builder(connection_factory, embedding_model, embedding_progress),
         ).run(
             combined.outputs,
             repositories=tuple(
@@ -1022,6 +1056,39 @@ def _write_job_contract(path: Path, value: Contract, *, replace: bool) -> None:
             os.unlink(temporary)
 
 
+def _embedding_progress_sink(path: Path | None) -> _EmbeddingProgressSink | None:
+    if path is None:
+        return None
+    target = _external(path, "GitHub compose embedding progress")
+    if (
+        not target.parent.is_dir()
+        or target.parent.is_symlink()
+        or target.parent.stat().st_mode & 0o077
+    ):
+        raise ValueError("GitHub compose embedding progress parent custody is invalid")
+
+    def report(
+        identity: CodeIndexGenerationIdentityV1,
+        total: int,
+        reused: int,
+        completed: int,
+    ) -> None:
+        _write_job_contract(
+            target,
+            GitHubComposeEmbeddingProgressV1(
+                provider_repository_id=identity.provider_repository_id,
+                generation_id=derive_code_index_generation_id_v1(identity),
+                total_chunks=total,
+                reused_chunks=reused,
+                completed_chunks=completed,
+                updated_at=_now(),
+            ),
+            replace=True,
+        )
+
+    return report
+
+
 def _validated_job_directory(path: Path, *, must_exist: bool) -> Path:
     if not path.is_absolute() or path.is_symlink():
         raise ValueError("GitHub compose job directory must be an absolute nonsymlink path")
@@ -1058,6 +1125,22 @@ def _load_job_state(job_directory: Path) -> GitHubComposeJobStateV1:
     ):
         raise ValueError("GitHub compose job state custody is invalid")
     return GitHubComposeJobStateV1.model_validate_json(path.read_bytes(), strict=True)
+
+
+def _load_job_progress(
+    job_directory: Path, attempt: int
+) -> GitHubComposeEmbeddingProgressV1 | None:
+    path = job_directory / f"progress-{attempt}.json"
+    if not path.exists():
+        return None
+    if (
+        path.is_symlink()
+        or not path.is_file()
+        or path.stat().st_mode & 0o077
+        or path.stat().st_size > 64 * 1024
+    ):
+        raise ValueError("GitHub compose embedding progress custody is invalid")
+    return GitHubComposeEmbeddingProgressV1.model_validate_json(path.read_bytes(), strict=True)
 
 
 def _process_start_ticks(pid: int) -> int:
@@ -1107,7 +1190,9 @@ def _compose_job_request(args: argparse.Namespace) -> GitHubComposeJobRequestV1:
     return request
 
 
-def _compose_command(request: GitHubComposeJobRequestV1) -> list[str]:
+def _compose_command(
+    request: GitHubComposeJobRequestV1, *, progress_path: Path | None = None
+) -> list[str]:
     command = [sys.executable, str(Path(__file__).resolve()), "compose"]
     for qualification, repository in zip(
         request.qualification_roots, request.repository_roots, strict=True
@@ -1130,6 +1215,8 @@ def _compose_command(request: GitHubComposeJobRequestV1) -> list[str]:
     )
     if request.code_embedding_model_root is not None:
         command.extend(("--code-embedding-model-root", request.code_embedding_model_root))
+    if progress_path is not None:
+        command.extend(("--job-progress-file", str(progress_path)))
     return command
 
 
@@ -1229,7 +1316,7 @@ def _run_compose_job_worker(job_directory: Path) -> int:
     )
     _write_job_contract(job_directory / "state.json", running, replace=True)
     process = subprocess.Popen(
-        _compose_command(request),
+        _compose_command(request, progress_path=job_directory / f"progress-{state.attempt}.json"),
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -1274,7 +1361,9 @@ def _run_compose_job_worker(job_directory: Path) -> int:
     return 0 if return_code == 0 else 78
 
 
-def _job_status(job_directory: Path) -> GitHubComposeJobStateV1:
+def _job_status(
+    job_directory: Path, *, include_embedding_progress: bool = True
+) -> GitHubComposeJobStateV1:
     job_directory = _validated_job_directory(job_directory, must_exist=True)
     state = _load_job_state(job_directory)
     if (
@@ -1292,12 +1381,20 @@ def _job_status(job_directory: Path) -> GitHubComposeJobStateV1:
                 os.kill(state.child_pid, signal.SIGTERM)
         state = _terminal_job_state(state, status="failed", failure_kind="worker_lost")
         _write_job_contract(job_directory / "state.json", state, replace=True)
-    return state
+    progress = (
+        _load_job_progress(job_directory, state.attempt) if include_embedding_progress else None
+    )
+    if progress is None:
+        return state
+    return GitHubComposeJobStateV1.model_validate(
+        state.model_copy(update={"embedding_progress": progress}).model_dump(mode="python"),
+        strict=True,
+    )
 
 
 def _cancel_job(job_directory: Path) -> GitHubComposeJobStateV1:
     job_directory = _validated_job_directory(job_directory, must_exist=True)
-    state = _job_status(job_directory)
+    state = _job_status(job_directory, include_embedding_progress=False)
     if state.status in _TERMINAL_JOB_STATUSES:
         raise ValueError("only an active GitHub compose job can be cancelled")
     terminal = _terminal_job_state(state, status="cancelled", failure_kind="operator_cancelled")
@@ -1315,7 +1412,7 @@ def _cancel_job(job_directory: Path) -> GitHubComposeJobStateV1:
 def _retry_job(job_directory: Path) -> GitHubComposeJobStateV1:
     job_directory = _validated_job_directory(job_directory, must_exist=True)
     request = _load_job_request(job_directory)
-    previous = _job_status(job_directory)
+    previous = _job_status(job_directory, include_embedding_progress=False)
     if previous.status not in _TERMINAL_JOB_STATUSES:
         raise ValueError("only a terminal GitHub compose job can be retried")
     _database_url(request.database_url_environment)

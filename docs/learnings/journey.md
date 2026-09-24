@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-23
+- Last updated: 2026-09-24
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -42,7 +42,13 @@ dated journey entries are append-only and preserve what happened, including mist
   control recall and semantic recall improving from 0/4 to 2/4, though control rank quality fell.
   Gnark still timed out inside embedding near 3.81 GB RSS with no published generation. The combined
   representative-scale gate remains non-green and company/deployed/production activation remains
-  unqualified. Faster qualified execution or a different model is required before another run.
+  unqualified. CX-14 now supplies an optional private local background lifecycle with deadline,
+  status, cancellation and retry around the unchanged compose path. CX-15 checkpoints each
+  validated embedding batch in the existing tenant/model/input derived cache and exposes
+  attempt-specific content-free progress; retry computes only missing chunks, while graph-linked
+  vectors and head publication remain atomic and complete-only. This improves recovery, not model
+  throughput or resource isolation. Faster qualified execution or a different model is still
+  required before another representative gate.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17844,3 +17850,39 @@ Lifecycle accounting:
   publication, disabled deployment, noncanonical code context and all current retrieval semantics.
 - Deferred: durable deployed scheduling, CPU/memory isolation, restart reconciliation, metrics,
   faster execution/model qualification and production activation.
+
+## 2026-09-24 — CX-15 resumable embedding checkpoints and progress complete
+
+Tests first replaced the previous all-or-nothing embedding-cache behavior. Each validated model
+batch now commits under the existing tenant/model/canonical-input cache key before the next batch.
+A synthetic twelve-file build failed on its second model call: the first batch remained cached,
+while generation, graph-linked chunk-vector and current-head rows remained absent. Retry reused the
+checkpointed chunks, embedded only the missing inputs and then published through the unchanged final
+transaction. A separate after-stage failure proved complete cached work survives graph rollback and
+requires zero additional model inputs on retry.
+
+The CX-14 job now writes a private attempt-specific progress contract after each durable checkpoint.
+Status reports Repository/generation identity and total/reused/completed chunk counts without paths,
+source text, queries, inputs or credentials. Retry ignores the preceding attempt's progress file.
+The existing synchronous command remains unchanged unless the hidden worker-owned progress path is
+present.
+
+Focused tests and the complete code-index/GitHub application regression set pass against a
+uniquely named disposable PostgreSQL 16/pgvector 0.8.6 container. Ruff, strict mypy, architecture
+and contract snapshots pass. The container was removed afterward. Repository-wide Ruff formatting
+remains non-green on the same 78 pre-existing out-of-boundary files.
+
+Lifecycle accounting:
+
+- Added: batch-level derived-cache checkpoints, an optional progress callback, attempt-specific
+  private progress state, resume/failure tests and operator documentation.
+- Modified: the existing code-index build and CX-14 local wrapper only; no model, embedding input,
+  graph identity, ranking, Evidence, State, Think, schema, migration or dependency changed.
+- Superseded: the expectation that an interrupted generation rolls back newly validated cache rows.
+  Query-visible graph data and publication remain fully atomic.
+- Retired or deleted: no runtime path, table, migration, dependency, fixture, receipt or historical
+  proof.
+- Preserved: exact tenant/model/input cache keys, complete vector coverage, final generation
+  transaction, authority checks, disabled deployment and noncanonical code semantics.
+- Deferred: cache retention/purge, deployed durable scheduling, resource isolation, faster
+  execution/model qualification, Go quality and production activation.

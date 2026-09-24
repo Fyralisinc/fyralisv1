@@ -1,6 +1,7 @@
 import hashlib
 import json
 import math
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Literal, Protocol
@@ -71,6 +72,7 @@ from fyralis.foundation import Clock, SystemClock
 
 ConnectionFactory = Callable[[], Connection[Any]]
 FaultInjector = Callable[[Literal["after_stage", "before_promote"]], None]
+EmbeddingProgressReporter = Callable[[int, int, int], None]
 
 
 class CodeEmbeddingModelV1(Protocol):
@@ -299,6 +301,7 @@ class CodeIndexServiceV1:
         scip_import: ScipPythonImportV1 | None = None,
         repository_mappings: tuple[CodeRepositoryMappingV1, ...] = (),
         fault: FaultInjector | None = None,
+        embedding_progress: EmbeddingProgressReporter | None = None,
     ) -> CodeIndexBuildReceiptV1:
         identity = _validated_identity(identity)
         authority = _validated_authority(authority)
@@ -545,8 +548,18 @@ class CodeIndexServiceV1:
                 str(row[0]): tuple(float(value) for value in json.loads(str(row[1])))
                 for row in rows
             }
+        embedding_digest_by_chunk = tuple(
+            derive_code_embedding_input_digest_v1(chunk) for chunk in chunks
+        )
+        chunks_by_embedding_digest = Counter(embedding_digest_by_chunk)
+        reused_embedding_chunks = sum(
+            chunks_by_embedding_digest[digest] for digest in cached_embeddings
+        )
+        if embedding_progress is not None:
+            embedding_progress(len(chunks), reused_embedding_chunks, reused_embedding_chunks)
         missing_digests = tuple(sorted(set(embedding_inputs) - set(cached_embeddings)))
         new_embeddings: dict[str, tuple[float, ...]] = {}
+        completed_embedding_chunks = reused_embedding_chunks
         if missing_digests:
             assert embedding_model is not None
             for offset in range(0, len(missing_digests), _EMBEDDING_BATCH_SIZE_V1):
@@ -554,11 +567,21 @@ class CodeIndexServiceV1:
                 vectors = _validated_embedding_vectors(
                     embedding_model, tuple(embedding_inputs[digest] for digest in batch_digests)
                 )
-                new_embeddings.update(dict(zip(batch_digests, vectors, strict=True)))
+                batch_embeddings = dict(zip(batch_digests, vectors, strict=True))
+                self._checkpoint_embedding_cache(
+                    tenant_id=str(identity.tenant_id),
+                    model_digest=identity.embedding_model_digest,
+                    values=batch_embeddings,
+                )
+                new_embeddings.update(batch_embeddings)
+                completed_embedding_chunks += sum(
+                    chunks_by_embedding_digest[digest] for digest in batch_digests
+                )
+                if embedding_progress is not None:
+                    embedding_progress(
+                        len(chunks), reused_embedding_chunks, completed_embedding_chunks
+                    )
         all_embeddings = {**cached_embeddings, **new_embeddings}
-        reused_embedding_chunks = sum(
-            derive_code_embedding_input_digest_v1(chunk) in cached_embeddings for chunk in chunks
-        )
         receipt = CodeIndexBuildReceiptV1(
             generation_id=generation_id,
             status="current" if identity.branch_role == "default" else "ready",
@@ -891,13 +914,11 @@ class CodeIndexServiceV1:
         )
 
     @staticmethod
-    def _insert_embeddings(
+    def _insert_embedding_cache(
         connection: Connection[Any],
         tenant_id: str,
         model_digest: str,
-        chunks: tuple[CodeChunkV1, ...],
-        new_embeddings: dict[str, tuple[float, ...]],
-        all_embeddings: dict[str, tuple[float, ...]],
+        values: dict[str, tuple[float, ...]],
         now: object,
     ) -> None:
         connection.cursor().executemany(
@@ -917,8 +938,40 @@ class CodeIndexServiceV1:
                     _vector_literal(vector),
                     now,
                 )
-                for input_digest, vector in sorted(new_embeddings.items())
+                for input_digest, vector in sorted(values.items())
             ],
+        )
+
+    def _checkpoint_embedding_cache(
+        self,
+        *,
+        tenant_id: str,
+        model_digest: str | None,
+        values: dict[str, tuple[float, ...]],
+    ) -> None:
+        if model_digest is None:
+            raise ValueError("embedding checkpoint requires a model digest")
+        with self._connect() as connection, connection.transaction():
+            self._insert_embedding_cache(
+                connection,
+                tenant_id,
+                model_digest,
+                values,
+                self._clock.now(),
+            )
+
+    @staticmethod
+    def _insert_embeddings(
+        connection: Connection[Any],
+        tenant_id: str,
+        model_digest: str,
+        chunks: tuple[CodeChunkV1, ...],
+        new_embeddings: dict[str, tuple[float, ...]],
+        all_embeddings: dict[str, tuple[float, ...]],
+        now: object,
+    ) -> None:
+        CodeIndexServiceV1._insert_embedding_cache(
+            connection, tenant_id, model_digest, new_embeddings, now
         )
         connection.cursor().executemany(
             """

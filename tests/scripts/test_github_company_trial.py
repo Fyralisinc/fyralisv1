@@ -448,6 +448,8 @@ def test_background_worker_runs_exact_compose_and_records_success(
     assert command[2] == "compose"
     assert "--qualification-root" in command
     assert "--code-embedding-model-root" in command
+    progress_index = command.index("--job-progress-file")
+    assert command[progress_index + 1] == str(job / "progress-1.json")
     assert captured["kwargs"] == {
         "stdin": subprocess.DEVNULL,
         "stdout": subprocess.DEVNULL,
@@ -479,6 +481,53 @@ def test_background_status_fails_closed_when_worker_identity_is_gone(
 
     assert run_github_company_trial._job_status(job).status == "failed"
     assert run_github_company_trial._load_job_state(job).failure_kind == "worker_lost"
+
+
+def test_background_status_reports_only_bounded_content_free_embedding_progress(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    job = tmp_path / "job"
+    job.mkdir(mode=0o700)
+    run_github_company_trial._write_job_contract(
+        job / "state.json",
+        run_github_company_trial._new_job_state(
+            job_id="f" * 32,
+            attempt=1,
+            status="running",
+            worker_pid=555,
+            worker_start_ticks=111,
+            child_pid=556,
+            child_start_ticks=222,
+        ),
+        replace=False,
+    )
+    progress = run_github_company_trial.GitHubComposeEmbeddingProgressV1(
+        provider_repository_id=501,
+        generation_id="gix_v1_" + "a" * 64,
+        total_chunks=5_555,
+        reused_chunks=800,
+        completed_chunks=1_600,
+        updated_at="2026-09-24T12:00:00Z",
+    )
+    run_github_company_trial._write_job_contract(job / "progress-1.json", progress, replace=False)
+    monkeypatch.setattr(run_github_company_trial, "_process_matches", lambda pid, ticks: True)
+
+    state = run_github_company_trial._job_status(job)
+
+    assert state.status == "running"
+    assert state.embedding_progress == progress
+    assert "source" not in state.model_dump_json()
+    assert "text" not in state.model_dump_json()
+
+    with pytest.raises(ValueError, match="progress counts"):
+        run_github_company_trial.GitHubComposeEmbeddingProgressV1(
+            provider_repository_id=501,
+            generation_id="gix_v1_" + "a" * 64,
+            total_chunks=10,
+            reused_chunks=8,
+            completed_chunks=7,
+            updated_at="2026-09-24T12:00:00Z",
+        )
 
 
 def test_background_worker_enforces_deadline_and_kills_matching_child_group(
@@ -565,6 +614,8 @@ def test_background_cancel_signals_only_matching_process_identities(
         ),
         replace=False,
     )
+    (job / "progress-1.json").write_bytes(b"{")
+    (job / "progress-1.json").chmod(0o600)
     monkeypatch.setattr(run_github_company_trial, "_process_matches", lambda pid, ticks: True)
     signaled: list[tuple[int, int]] = []
     monkeypatch.setattr(
@@ -599,6 +650,18 @@ def test_background_retry_requires_terminal_state_and_increments_attempt(
     )
     run_github_company_trial._write_job_contract(job / "request.json", request, replace=False)
     run_github_company_trial._write_job_contract(
+        job / "progress-1.json",
+        run_github_company_trial.GitHubComposeEmbeddingProgressV1(
+            provider_repository_id=501,
+            generation_id="gix_v1_" + "a" * 64,
+            total_chunks=12,
+            reused_chunks=0,
+            completed_chunks=8,
+            updated_at="2026-09-24T12:00:00Z",
+        ),
+        replace=False,
+    )
+    run_github_company_trial._write_job_contract(
         job / "state.json",
         run_github_company_trial._new_job_state(
             job_id="d" * 32,
@@ -624,6 +687,7 @@ def test_background_retry_requires_terminal_state_and_increments_attempt(
     assert state.attempt == 2
     assert state.worker_pid == 999
     assert state.job_id == "d" * 32
+    assert run_github_company_trial._job_status(job).embedding_progress is None
 
 
 def test_embedding_identity_is_explicit_and_pinned() -> None:
@@ -848,6 +912,9 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
     output = tmp_path / "output"
     model_root = tmp_path / "pinned-model"
     model_root.mkdir()
+    job = tmp_path / "job"
+    job.mkdir(mode=0o700)
+    progress_path = job / "progress-1.json"
     monkeypatch.setattr(
         run_github_company_trial,
         "PinnedJinaCodeEmbedderV1",
@@ -871,6 +938,8 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
                 "2",
                 "--code-embedding-model-root",
                 str(model_root),
+                "--job-progress-file",
+                str(progress_path),
             ]
         )
         == 0
@@ -920,6 +989,12 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
         == 0
     )
     composition = json.loads((output / "repository-composition-receipt.json").read_text())
+    progress = run_github_company_trial.GitHubComposeEmbeddingProgressV1.model_validate_json(
+        progress_path.read_bytes(), strict=True
+    )
+    assert progress.provider_repository_id == 501
+    assert progress.completed_chunks == progress.total_chunks
+    assert progress_path.stat().st_mode & 0o077 == 0
     evidence_repositories = run_github_company_trial._github_evidence_repository_ids(
         run_github_company_trial._connect(postgres_database_url),
         run_github_company_trial._combined_qualification([qualification]),

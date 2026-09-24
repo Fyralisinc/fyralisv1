@@ -9813,3 +9813,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   its database secret or publishing a partial graph. Nice priority is not CPU/RAM isolation and the
   job still competes for shared host and database capacity. Durable restart ownership, hard
   CPU/memory controls, metrics and production operation remain deferred.
+
+## DEC-20260924-339 — Checkpoint validated embedding batches without publishing partial generations
+
+- Status: accepted by the project/change owner and implemented for the CX-15 local/provider-free
+  boundary; no production retention, purge, deployment or activation is approved.
+- Authority: after CX-14, the project/change owner directed the recommended next boundary to
+  continue. The evidenced failure was that hour-long interrupted builds retained no completed
+  embedding work on the available CPU-only host.
+- Decision: after each bounded embedding batch passes the existing output validation, commit it to
+  the existing tenant/model/input-addressed derived cache and emit progress only after that commit.
+  Keep generation rows, graph-linked chunk embeddings, receipts and Repository-head promotion in
+  the unchanged final transaction. On retry, treat only cache rows present before the attempt as
+  reused receipt coverage and compute the remainder. Expose attempt-specific content-free progress
+  through the existing local job status.
+- Reason: the cache already exists specifically to reuse exact pinned-model work across immutable
+  generations. Moving its write earlier preserves that purpose across interruption without making
+  partial vectors searchable or creating a second job/schema architecture. Keeping graph-linked
+  rows and promotion atomic prevents partial readiness.
+- Consequences: a failed build can leave tenant-scoped derived cache rows, deliberately superseding
+  the prior all-or-nothing cache rollback expectation. Those rows contain vectors rather than source
+  text and confer no generation visibility or Think authority. Production still needs governed
+  retention/purge, access-lifecycle cleanup, deployed job ownership and resource isolation.
