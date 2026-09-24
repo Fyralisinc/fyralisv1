@@ -3227,3 +3227,19 @@ No further batching change is justified. Before another representative run, sele
 path: a faster qualified local model/execution provider, a revised initial-indexing SLO tied to
 named reference hardware, or required accelerated BYOC capacity. This is a resource/deployment
 decision, not permission to change frozen relevance questions or silently relax the existing gate.
+
+## 109. CX-13 local 60-minute hybrid qualification
+
+The project/change owner approved the recommended 60-minute ceiling solely for local quality
+qualification on the named four-core host. The production SLO, model, runtime, batch behavior,
+4 GB memory bound, exact snapshots and frozen relevance gates remained unchanged.
+
+Alpen passed in 56.3 minutes with complete coverage, deterministic embedding-free replay and exact
+snapshot provenance. Hybrid preserved 4/4 control recall and improved conceptual recall from 0/4
+to 2/4, exactly meeting the minimum; control MRR fell from 0.875 to 0.667. Peak RSS was 2.12 GB and
+database growth was 175.3 MB. This proves bounded semantic value but not universal rank uplift.
+
+Gnark did not pass: after one infrastructure interruption with no published state, its clean restart
+hit 60 minutes inside embedding at approximately 3.81 GB RSS. It published no generation or receipt,
+so Go quality remains unmeasured. The combined two-Repository gate is non-green. Do not extend the
+ceiling again on this host; select faster qualified execution/model capacity before another run.

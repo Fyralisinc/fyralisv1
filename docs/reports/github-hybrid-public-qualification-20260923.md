@@ -94,3 +94,45 @@ The blocker is now an explicit deployment/product choice: qualify a faster model
 provider, establish a different initial-indexing SLO on named reference hardware, or require
 accelerated BYOC capacity. That decision must precede another whole-Repository run. The frozen
 quality questions and recall thresholds remain valid and unexecuted.
+
+## CX-13 follow-up: owner-approved 60-minute local quality qualification
+
+The project/change owner approved a 60-minute ceiling only to complete local public-Repository
+quality qualification on the named four-core host. This did not change or approve a production
+indexing SLO. CX-13 used the unchanged runtime, model, batch behavior, exact snapshots, frozen
+questions, 4 GB memory bound and atomic-publication contract.
+
+### Alpen Rust result
+
+The exact Alpen lane passed after 3,378.269 seconds (56.3 minutes). The fresh build embedded all
+5,555 chunks in 3,326.038 seconds, same-generation replay took 8.276 seconds and added zero chunk
+embeddings, and the complete run peaked at 2,115,280,896 bytes RSS. PostgreSQL grew by 175,292,416
+bytes. All 885 selected files parsed with zero failures; the graph retained 11,428 symbols and
+47,237 edges. Exact Repository, commit and generation provenance was verified.
+
+| Lane | Control recall@12 | Control MRR | Semantic recall@12 | Semantic MRR |
+| --- | ---: | ---: | ---: | ---: |
+| Lexical/exact/structural | 1.00 | 0.875 | 0.00 | 0.000 |
+| Hybrid | 1.00 | 0.667 | 0.50 | 0.092 |
+
+Hybrid retrieval found two of four conceptual targets that the lexical lane missed, exactly meeting
+the frozen semantic threshold while preserving control recall. It did not find the startup-recovery
+or functional-test-launcher targets, and it lowered two control ranks. This is evidence of bounded
+semantic value, not consistently better ranking or broad quality uplift.
+
+### Gnark Go result
+
+The first gnark attempt was interrupted by the chat-turn process boundary and left zero published
+rows. Its clean restart then reached the hard 3,600-second timeout while still executing ONNX
+embedding. Observed RSS near timeout was approximately 3.81 GB, below but close to the 4 GB bound.
+Atomic publication again left zero generations and zero embeddings. No quality receipt exists, so
+Go recall, rank, replay, storage and complete peak memory remain unknown.
+
+### Combined conclusion
+
+CX-13 is non-green as a two-Repository qualification because both required lanes did not pass.
+Alpen proves the exact hybrid path can add useful semantic recall within 60 minutes on this host;
+gnark proves that the same host/ceiling is not a sufficient general Rust/Go product contract. The
+next run requires a faster qualified execution environment or model. Raising the local ceiling
+again would gather Go quality evidence but would not address the demonstrated production resource
+problem and is not recommended.

@@ -37,10 +37,12 @@ dated journey entries are append-only and preserve what happened, including mist
   ceiling and was stopped before atomic publication. CX-12 tested and rejected deterministic
   length-aware grouping after an OS-enforced rerun hit the same ceiling. Direct same-snapshot
   measurement found no batch size from 1 through 32 whose sampled rate projected to meet the whole-
-  run gate on the current four-core reference host. No candidate runtime change, quality receipt or
-  Go result exists, so the representative-scale gate is non-green and company/deployed/production
-  activation remains unqualified. A model/execution-provider, named-hardware/SLO or accelerated-
-  BYOC decision is required before another run.
+  run gate on the current four-core reference host. CX-13 then used an owner-approved 60-minute
+  local-quality ceiling: Alpen passed in 56.3 minutes with complete replay/provenance, unchanged
+  control recall and semantic recall improving from 0/4 to 2/4, though control rank quality fell.
+  Gnark still timed out inside embedding near 3.81 GB RSS with no published generation. The combined
+  representative-scale gate remains non-green and company/deployed/production activation remains
+  unqualified. Faster qualified execution or a different model is required before another run.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17777,3 +17779,33 @@ Lifecycle accounting:
   thresholds, atomic publication, disabled activation and noncanonical code semantics.
 - Deferred: another public run until the model/execution-provider, named reference hardware and
   indexing SLO, or accelerated-BYOC contract is chosen; Go and company qualification remain open.
+
+## 2026-09-24 — CX-13 local 60-minute qualification produced a mixed result
+
+The project/change owner approved the recommended 60-minute ceiling only for local public quality
+qualification on the current four-core host. No production SLO or activation changed. The exact
+Alpen lane completed in 3,378.269 seconds with all 5,555 chunks embedded, zero-failure graph
+publication, embedding-free deterministic replay and exact Repository/commit/generation provenance.
+Hybrid retrieval preserved 4/4 control recall and found 2/4 conceptual targets versus 0/4 for the
+lexical lane, exactly meeting the frozen semantic threshold. It lowered control MRR from 0.875 to
+0.667 and missed two conceptual targets, so the result is bounded value rather than general uplift.
+
+The initial gnark process was interrupted by the chat-turn process boundary and published nothing.
+Its clean restart then hit the hard 3,600-second timeout while still in local ONNX embedding, at
+approximately 3.81 GB observed RSS. Atomic publication left zero generations and embeddings; no Go
+quality receipt or metrics exist. The combined two-Repository gate is therefore non-green.
+
+Lifecycle accounting:
+
+- Added: exact Alpen quality/resource evidence and an explicit gnark timeout record in existing
+  plan, report, journey and TODO records.
+- Modified: documentation only; no runtime, contract, schema, migration, dependency, model,
+  configuration or deployed path changed.
+- Superseded: CX-12's unknown Alpen quality state; Alpen is now qualified under the local-only
+  60-minute gate. The combined Rust/Go state remains non-green.
+- Retired or deleted: disposable Alpen and gnark databases after receipt/zero-publication checks;
+  no historical external receipt was removed.
+- Preserved: frozen questions and thresholds, exact authority, atomic publication, original batch
+  behavior, disabled activation and noncanonical code semantics.
+- Deferred: Go quality and general company readiness until a faster qualified execution environment
+  or model can satisfy the complete gate; production SLO and operations remain separate.
