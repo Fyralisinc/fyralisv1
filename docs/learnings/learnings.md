@@ -6374,3 +6374,15 @@ model, runtime, representative inputs and named hardware before changing product
 require the complete atomic build/replay/query gate. Remove a candidate that does not meet that
 gate. When no local batch size can satisfy the SLO, surface the model/execution-provider, reference-
 hardware or indexing-SLO choice explicitly instead of stacking speculative micro-optimizations.
+
+## LRN-20260924-CODE-INDEX-66 — Background execution is not resource isolation
+
+Moving a long local embedding build into a detached process prevents the invoking terminal from
+blocking and lets independent work continue, but the process still consumes the same host CPU, RAM
+and database capacity. A positive nice increment gives runnable foreground CPU work priority; it
+does not cap memory, reserve cores or guarantee application latency.
+
+Future guardrail: describe a detached local worker only as lifecycle control. Keep an explicit
+deadline and safe process identity for cancellation, preserve atomic generation publication, and
+measure contention. Claim isolation only after the deployed runtime enforces CPU/memory limits,
+singleton ownership, restart reconciliation and operational metrics.

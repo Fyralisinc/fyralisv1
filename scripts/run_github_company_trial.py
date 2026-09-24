@@ -7,16 +7,23 @@ import hashlib
 import json
 import os
 import re
+import secrets
+import signal
 import subprocess
+import sys
+import tempfile
 import threading
+import time
 from collections.abc import Callable, Sequence
+from contextlib import suppress
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import psycopg
 from psycopg import Connection
-from pydantic import ValidationError
+from pydantic import Field, ValidationError, field_validator, model_validator
 
 from fyralis.app.github_effective_overlay import (
     GitHubEffectiveCodeContextToolV2,
@@ -77,6 +84,7 @@ from fyralis.connectors.runtime import TrialCustodyConflict
 from fyralis.evidence import RevisionCapability, SourceDescriptor
 from fyralis.foundation import (
     AccessLabel,
+    Contract,
     EvidenceId,
     PrincipalContext,
     PrincipalId,
@@ -105,6 +113,99 @@ _SHA256 = re.compile(r"^[a-f0-9]{64}$")
 _COMMIT = re.compile(r"^[a-f0-9]{40}$")
 _STREAM = "normalized.github.local.v1"
 _CAPABILITIES = frozenset({"contents", "issues", "metadata", "pull_requests"})
+_DATABASE_ENVIRONMENT = re.compile(r"^[A-Z][A-Z0-9_]{0,127}$")
+_TERMINAL_JOB_STATUSES = frozenset({"succeeded", "failed", "timed_out", "cancelled"})
+
+GitHubComposeJobStatusV1 = Literal[
+    "queued", "running", "succeeded", "failed", "timed_out", "cancelled"
+]
+
+
+class GitHubComposeJobRequestV1(Contract):
+    schema_version: Literal["github-compose-job-request-v1"] = "github-compose-job-request-v1"
+    qualification_roots: tuple[str, ...]
+    repository_roots: tuple[str, ...]
+    database_url_environment: str
+    output_directory: str
+    max_observations: int = Field(ge=1)
+    max_evidence: int = Field(ge=1)
+    assimilation_batch_size: int = Field(ge=1)
+    code_embedding_model_root: str | None
+    timeout_seconds: int = Field(ge=60, le=7 * 24 * 60 * 60)
+    nice_increment: int = Field(ge=0, le=19)
+
+    @field_validator(
+        "qualification_roots",
+        "repository_roots",
+    )
+    @classmethod
+    def roots_are_absolute(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        if not value or any(not Path(item).is_absolute() for item in value):
+            raise ValueError("GitHub compose job roots must be nonempty absolute paths")
+        return value
+
+    @field_validator("output_directory")
+    @classmethod
+    def output_is_absolute(cls, value: str) -> str:
+        if not Path(value).is_absolute():
+            raise ValueError("GitHub compose job output must be an absolute path")
+        return value
+
+    @field_validator("code_embedding_model_root")
+    @classmethod
+    def model_root_is_absolute(cls, value: str | None) -> str | None:
+        if value is not None and not Path(value).is_absolute():
+            raise ValueError("GitHub compose job model root must be an absolute path")
+        return value
+
+    @field_validator("database_url_environment")
+    @classmethod
+    def database_environment_is_a_name(cls, value: str) -> str:
+        if _DATABASE_ENVIRONMENT.fullmatch(value) is None:
+            raise ValueError("database URL environment must be an uppercase variable name")
+        return value
+
+    @model_validator(mode="after")
+    def paired_roots(self) -> GitHubComposeJobRequestV1:
+        if len(self.qualification_roots) != len(self.repository_roots):
+            raise ValueError("GitHub compose job roots must be paired")
+        return self
+
+
+class GitHubComposeJobStateV1(Contract):
+    schema_version: Literal["github-compose-job-state-v1"] = "github-compose-job-state-v1"
+    job_id: str = Field(pattern=r"^[a-f0-9]{32}$")
+    attempt: int = Field(ge=1)
+    status: GitHubComposeJobStatusV1
+    submitted_at: str
+    started_at: str | None = None
+    finished_at: str | None = None
+    worker_pid: int | None = Field(default=None, ge=1)
+    worker_start_ticks: int | None = Field(default=None, ge=0)
+    child_pid: int | None = Field(default=None, ge=1)
+    child_start_ticks: int | None = Field(default=None, ge=0)
+    failure_kind: (
+        Literal["child_exit", "deadline_exceeded", "operator_cancelled", "worker_lost"] | None
+    ) = None
+
+    @model_validator(mode="after")
+    def lifecycle_is_coherent(self) -> GitHubComposeJobStateV1:
+        if (self.worker_pid is None) != (self.worker_start_ticks is None):
+            raise ValueError("GitHub compose job worker identity is incomplete")
+        if (self.child_pid is None) != (self.child_start_ticks is None):
+            raise ValueError("GitHub compose job child identity is incomplete")
+        terminal = self.status in _TERMINAL_JOB_STATUSES
+        if terminal and (
+            self.finished_at is None or self.worker_pid is not None or self.child_pid is not None
+        ):
+            raise ValueError("terminal GitHub compose job state retains a live process")
+        if not terminal and self.finished_at is not None:
+            raise ValueError("active GitHub compose job state cannot be finished")
+        if self.status == "succeeded" and self.failure_kind is not None:
+            raise ValueError("successful GitHub compose job cannot report failure")
+        if self.status in {"failed", "timed_out", "cancelled"} and self.failure_kind is None:
+            raise ValueError("unsuccessful GitHub compose job requires a failure kind")
+        return self
 
 
 @dataclass(frozen=True)
@@ -135,14 +236,25 @@ def build_parser() -> argparse.ArgumentParser:
     compose = commands.add_parser(
         "compose", help="import qualified work and build the exact-commit Level-1 graph"
     )
-    compose.add_argument("--qualification-root", type=Path, action="append", required=True)
-    compose.add_argument("--repository-root", type=Path, action="append", required=True)
-    compose.add_argument("--database-url-env", required=True)
-    compose.add_argument("--output-directory", type=Path, required=True)
-    compose.add_argument("--max-observations", type=int, default=2_000_000)
-    compose.add_argument("--max-evidence", type=int, default=5_000_000)
-    compose.add_argument("--assimilation-batch-size", type=int, default=10)
-    compose.add_argument("--code-embedding-model-root", type=Path)
+    _add_compose_arguments(compose)
+
+    background = commands.add_parser(
+        "compose-background",
+        help="launch the exact compose path as one bounded local background job",
+    )
+    _add_compose_arguments(background)
+    background.add_argument("--job-directory", type=Path, required=True)
+    background.add_argument("--timeout-seconds", type=int, required=True)
+    background.add_argument("--nice-increment", type=int, default=10)
+
+    for name, help_text in (
+        ("compose-job-status", "read one local compose job state"),
+        ("compose-job-cancel", "cancel one matching local compose process tree"),
+        ("compose-job-retry", "retry one terminal local compose job"),
+        ("_compose-job-worker", argparse.SUPPRESS),
+    ):
+        job_command = commands.add_parser(name, help=help_text)
+        job_command.add_argument("--job-directory", type=Path, required=True)
 
     overlay = commands.add_parser(
         "compose-pr-overlay",
@@ -211,6 +323,17 @@ def build_parser() -> argparse.ArgumentParser:
     live.add_argument("--acknowledge-physical-call-ceiling", type=int, required=True)
     live.add_argument("--code-embedding-model-root", type=Path)
     return parser
+
+
+def _add_compose_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--qualification-root", type=Path, action="append", required=True)
+    parser.add_argument("--repository-root", type=Path, action="append", required=True)
+    parser.add_argument("--database-url-env", required=True)
+    parser.add_argument("--output-directory", type=Path, required=True)
+    parser.add_argument("--max-observations", type=int, default=2_000_000)
+    parser.add_argument("--max-evidence", type=int, default=5_000_000)
+    parser.add_argument("--assimilation-batch-size", type=int, default=10)
+    parser.add_argument("--code-embedding-model-root", type=Path)
 
 
 def _external(path: Path, label: str) -> Path:
@@ -832,6 +955,400 @@ def _compose(args: argparse.Namespace) -> None:
     )
 
 
+def _now() -> str:
+    return datetime.now(UTC).isoformat().replace("+00:00", "Z")
+
+
+def _new_job_state(
+    *,
+    job_id: str,
+    attempt: int,
+    status: GitHubComposeJobStatusV1,
+    worker_pid: int | None,
+    worker_start_ticks: int | None,
+    child_pid: int | None = None,
+    child_start_ticks: int | None = None,
+    failure_kind: Literal["child_exit", "deadline_exceeded", "operator_cancelled", "worker_lost"]
+    | None = None,
+) -> GitHubComposeJobStateV1:
+    timestamp = _now()
+    return GitHubComposeJobStateV1(
+        job_id=job_id,
+        attempt=attempt,
+        status=status,
+        submitted_at=timestamp,
+        started_at=timestamp if status == "running" else None,
+        finished_at=timestamp if status in _TERMINAL_JOB_STATUSES else None,
+        worker_pid=worker_pid,
+        worker_start_ticks=worker_start_ticks,
+        child_pid=child_pid,
+        child_start_ticks=child_start_ticks,
+        failure_kind=failure_kind,
+    )
+
+
+def _write_job_contract(path: Path, value: Contract, *, replace: bool) -> None:
+    raw = (
+        json.dumps(
+            value.model_dump(mode="json"),
+            allow_nan=False,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        )
+        + "\n"
+    ).encode("utf-8")
+    if path.is_symlink():
+        raise ValueError("GitHub compose job contract cannot be a symbolic link")
+    if path.exists() and not replace:
+        if path.read_bytes() != raw:
+            raise ValueError("GitHub compose job contract path already contains different bytes")
+        return
+    descriptor, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        path.chmod(0o600)
+        directory = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def _validated_job_directory(path: Path, *, must_exist: bool) -> Path:
+    if not path.is_absolute() or path.is_symlink():
+        raise ValueError("GitHub compose job directory must be an absolute nonsymlink path")
+    resolved = path.resolve()
+    if resolved == REPOSITORY_ROOT or REPOSITORY_ROOT in resolved.parents:
+        raise ValueError("GitHub compose job directory must be outside the repository")
+    if must_exist:
+        if not resolved.is_dir() or resolved.stat().st_mode & 0o077:
+            raise ValueError("GitHub compose job directory is missing or has broad permissions")
+    elif resolved.exists():
+        raise ValueError("GitHub compose job directory already exists")
+    return resolved
+
+
+def _load_job_request(job_directory: Path) -> GitHubComposeJobRequestV1:
+    path = job_directory / "request.json"
+    if (
+        path.is_symlink()
+        or not path.is_file()
+        or path.stat().st_mode & 0o077
+        or path.stat().st_size > 256 * 1024
+    ):
+        raise ValueError("GitHub compose job request custody is invalid")
+    return GitHubComposeJobRequestV1.model_validate_json(path.read_bytes(), strict=True)
+
+
+def _load_job_state(job_directory: Path) -> GitHubComposeJobStateV1:
+    path = job_directory / "state.json"
+    if (
+        path.is_symlink()
+        or not path.is_file()
+        or path.stat().st_mode & 0o077
+        or path.stat().st_size > 64 * 1024
+    ):
+        raise ValueError("GitHub compose job state custody is invalid")
+    return GitHubComposeJobStateV1.model_validate_json(path.read_bytes(), strict=True)
+
+
+def _process_start_ticks(pid: int) -> int:
+    raw = Path(f"/proc/{pid}/stat").read_text(encoding="ascii")
+    try:
+        value = raw.rsplit(")", 1)[1].split()[19]
+        ticks = int(value)
+    except (IndexError, ValueError) as error:
+        raise ValueError("local process identity is unavailable") from error
+    if ticks < 0:
+        raise ValueError("local process identity is invalid")
+    return ticks
+
+
+def _process_matches(pid: int, start_ticks: int) -> bool:
+    try:
+        return _process_start_ticks(pid) == start_ticks
+    except (OSError, ValueError):
+        return False
+
+
+def _compose_job_request(args: argparse.Namespace) -> GitHubComposeJobRequestV1:
+    qualifications = tuple(
+        str(_external(path, "GitHub qualification root")) for path in args.qualification_root
+    )
+    repositories = tuple(
+        str(_external(path, "GitHub repository root")) for path in args.repository_root
+    )
+    model_root = (
+        None
+        if args.code_embedding_model_root is None
+        else str(_external(args.code_embedding_model_root, "GitHub code embedding model root"))
+    )
+    request = GitHubComposeJobRequestV1(
+        qualification_roots=qualifications,
+        repository_roots=repositories,
+        database_url_environment=args.database_url_env,
+        output_directory=str(_external(args.output_directory, "GitHub company-trial output")),
+        max_observations=args.max_observations,
+        max_evidence=args.max_evidence,
+        assimilation_batch_size=args.assimilation_batch_size,
+        code_embedding_model_root=model_root,
+        timeout_seconds=args.timeout_seconds,
+        nice_increment=args.nice_increment,
+    )
+    _database_url(request.database_url_environment)
+    return request
+
+
+def _compose_command(request: GitHubComposeJobRequestV1) -> list[str]:
+    command = [sys.executable, str(Path(__file__).resolve()), "compose"]
+    for qualification, repository in zip(
+        request.qualification_roots, request.repository_roots, strict=True
+    ):
+        command.extend(("--qualification-root", qualification))
+        command.extend(("--repository-root", repository))
+    command.extend(
+        (
+            "--database-url-env",
+            request.database_url_environment,
+            "--output-directory",
+            request.output_directory,
+            "--max-observations",
+            str(request.max_observations),
+            "--max-evidence",
+            str(request.max_evidence),
+            "--assimilation-batch-size",
+            str(request.assimilation_batch_size),
+        )
+    )
+    if request.code_embedding_model_root is not None:
+        command.extend(("--code-embedding-model-root", request.code_embedding_model_root))
+    return command
+
+
+def _spawn_job_worker(job_directory: Path) -> subprocess.Popen[bytes]:
+    return subprocess.Popen(
+        [
+            sys.executable,
+            str(Path(__file__).resolve()),
+            "_compose-job-worker",
+            "--job-directory",
+            str(job_directory),
+        ],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+        close_fds=True,
+    )
+
+
+def _launch_background_compose(args: argparse.Namespace) -> GitHubComposeJobStateV1:
+    job_directory = _validated_job_directory(args.job_directory, must_exist=False)
+    request = _compose_job_request(args)
+    job_directory.mkdir(parents=True, mode=0o700)
+    job_directory.chmod(0o700)
+    _write_job_contract(job_directory / "request.json", request, replace=False)
+    initial = _new_job_state(
+        job_id=secrets.token_hex(16),
+        attempt=1,
+        status="queued",
+        worker_pid=None,
+        worker_start_ticks=None,
+    )
+    _write_job_contract(job_directory / "state.json", initial, replace=False)
+    process = _spawn_job_worker(job_directory)
+    try:
+        start_ticks = _process_start_ticks(process.pid)
+    except (OSError, ValueError):
+        process.terminate()
+        raise ValueError("GitHub compose worker did not expose a stable process identity") from None
+    queued = initial.model_copy(
+        update={"worker_pid": process.pid, "worker_start_ticks": start_ticks}
+    )
+    queued = GitHubComposeJobStateV1.model_validate(queued.model_dump(mode="python"), strict=True)
+    _write_job_contract(job_directory / "state.json", queued, replace=True)
+    return queued
+
+
+def _await_worker_registration(job_directory: Path) -> GitHubComposeJobStateV1:
+    deadline = time.monotonic() + 5.0
+    pid = os.getpid()
+    ticks = _process_start_ticks(pid)
+    while time.monotonic() < deadline:
+        state = _load_job_state(job_directory)
+        if state.worker_pid == pid and state.worker_start_ticks == ticks:
+            return state
+        time.sleep(0.01)
+    raise ValueError("GitHub compose worker registration timed out")
+
+
+def _terminal_job_state(
+    state: GitHubComposeJobStateV1,
+    *,
+    status: Literal["succeeded", "failed", "timed_out", "cancelled"],
+    failure_kind: Literal["child_exit", "deadline_exceeded", "operator_cancelled", "worker_lost"]
+    | None,
+) -> GitHubComposeJobStateV1:
+    return GitHubComposeJobStateV1.model_validate(
+        state.model_copy(
+            update={
+                "status": status,
+                "finished_at": _now(),
+                "worker_pid": None,
+                "worker_start_ticks": None,
+                "child_pid": None,
+                "child_start_ticks": None,
+                "failure_kind": failure_kind,
+            }
+        ).model_dump(mode="python"),
+        strict=True,
+    )
+
+
+def _run_compose_job_worker(job_directory: Path) -> int:
+    job_directory = _validated_job_directory(job_directory, must_exist=True)
+    request = _load_job_request(job_directory)
+    state = _await_worker_registration(job_directory)
+    if state.status != "queued":
+        raise ValueError("GitHub compose worker requires queued state")
+    _database_url(request.database_url_environment)
+    os.nice(request.nice_increment)
+    running = GitHubComposeJobStateV1.model_validate(
+        state.model_copy(update={"status": "running", "started_at": _now()}).model_dump(
+            mode="python"
+        ),
+        strict=True,
+    )
+    _write_job_contract(job_directory / "state.json", running, replace=True)
+    process = subprocess.Popen(
+        _compose_command(request),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=False,
+        close_fds=True,
+    )
+    child_ticks = _process_start_ticks(process.pid)
+    running = GitHubComposeJobStateV1.model_validate(
+        running.model_copy(
+            update={"child_pid": process.pid, "child_start_ticks": child_ticks}
+        ).model_dump(mode="python"),
+        strict=True,
+    )
+    _write_job_contract(job_directory / "state.json", running, replace=True)
+    try:
+        return_code = process.wait(timeout=request.timeout_seconds)
+    except subprocess.TimeoutExpired:
+        previous_handler = signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        try:
+            os.killpg(os.getpgrp(), signal.SIGTERM)
+        finally:
+            signal.signal(signal.SIGTERM, previous_handler)
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            if _process_matches(process.pid, child_ticks):
+                os.kill(process.pid, signal.SIGKILL)
+        terminal = _terminal_job_state(
+            running, status="timed_out", failure_kind="deadline_exceeded"
+        )
+        _write_job_contract(job_directory / "state.json", terminal, replace=True)
+        return 78
+    current = _load_job_state(job_directory)
+    if current.status == "cancelled":
+        return 78
+    terminal = _terminal_job_state(
+        running,
+        status="succeeded" if return_code == 0 else "failed",
+        failure_kind=None if return_code == 0 else "child_exit",
+    )
+    _write_job_contract(job_directory / "state.json", terminal, replace=True)
+    return 0 if return_code == 0 else 78
+
+
+def _job_status(job_directory: Path) -> GitHubComposeJobStateV1:
+    job_directory = _validated_job_directory(job_directory, must_exist=True)
+    state = _load_job_state(job_directory)
+    if (
+        state.status not in _TERMINAL_JOB_STATUSES
+        and state.worker_pid is not None
+        and state.worker_start_ticks is not None
+        and not _process_matches(state.worker_pid, state.worker_start_ticks)
+    ):
+        if (
+            state.child_pid is not None
+            and state.child_start_ticks is not None
+            and _process_matches(state.child_pid, state.child_start_ticks)
+        ):
+            with suppress(ProcessLookupError):
+                os.kill(state.child_pid, signal.SIGTERM)
+        state = _terminal_job_state(state, status="failed", failure_kind="worker_lost")
+        _write_job_contract(job_directory / "state.json", state, replace=True)
+    return state
+
+
+def _cancel_job(job_directory: Path) -> GitHubComposeJobStateV1:
+    job_directory = _validated_job_directory(job_directory, must_exist=True)
+    state = _job_status(job_directory)
+    if state.status in _TERMINAL_JOB_STATUSES:
+        raise ValueError("only an active GitHub compose job can be cancelled")
+    terminal = _terminal_job_state(state, status="cancelled", failure_kind="operator_cancelled")
+    _write_job_contract(job_directory / "state.json", terminal, replace=True)
+    if (
+        state.worker_pid is not None
+        and state.worker_start_ticks is not None
+        and _process_matches(state.worker_pid, state.worker_start_ticks)
+    ):
+        with suppress(ProcessLookupError):
+            os.killpg(state.worker_pid, signal.SIGTERM)
+    return terminal
+
+
+def _retry_job(job_directory: Path) -> GitHubComposeJobStateV1:
+    job_directory = _validated_job_directory(job_directory, must_exist=True)
+    request = _load_job_request(job_directory)
+    previous = _job_status(job_directory)
+    if previous.status not in _TERMINAL_JOB_STATUSES:
+        raise ValueError("only a terminal GitHub compose job can be retried")
+    _database_url(request.database_url_environment)
+    queued = _new_job_state(
+        job_id=previous.job_id,
+        attempt=previous.attempt + 1,
+        status="queued",
+        worker_pid=None,
+        worker_start_ticks=None,
+    )
+    _write_job_contract(job_directory / "state.json", queued, replace=True)
+    process = _spawn_job_worker(job_directory)
+    try:
+        start_ticks = _process_start_ticks(process.pid)
+    except (OSError, ValueError):
+        process.terminate()
+        failed = _terminal_job_state(queued, status="failed", failure_kind="worker_lost")
+        _write_job_contract(job_directory / "state.json", failed, replace=True)
+        raise ValueError("GitHub compose worker did not expose a stable process identity") from None
+    queued = GitHubComposeJobStateV1.model_validate(
+        queued.model_copy(
+            update={"worker_pid": process.pid, "worker_start_ticks": start_ticks}
+        ).model_dump(mode="python"),
+        strict=True,
+    )
+    _write_job_contract(job_directory / "state.json", queued, replace=True)
+    return queued
+
+
+def _print_job_state(state: GitHubComposeJobStateV1) -> None:
+    print(state.model_dump_json())
+
+
 def _compose_pr_overlay(args: argparse.Namespace) -> None:
     bundle = load_qualification_bundle(
         _external(args.qualification_root, "GitHub qualification root")
@@ -1002,14 +1519,27 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.command == "compose":
             _compose(args)
+        elif args.command == "compose-background":
+            state = _launch_background_compose(args)
+            _print_job_state(state)
+        elif args.command == "compose-job-status":
+            _print_job_state(_job_status(args.job_directory))
+        elif args.command == "compose-job-cancel":
+            _print_job_state(_cancel_job(args.job_directory))
+        elif args.command == "compose-job-retry":
+            _print_job_state(_retry_job(args.job_directory))
+        elif args.command == "_compose-job-worker":
+            return _run_compose_job_worker(args.job_directory)
         elif args.command == "compose-pr-overlay":
             _compose_pr_overlay(args)
         elif args.command == "think-preflight":
             _think_preflight(args)
         elif args.command == "think-scripted":
             _think_scripted(args)
-        else:
+        elif args.command == "think-live-codex":
             _think_live(args)
+        else:
+            raise ValueError("unsupported GitHub company-trial command")
         return 0
     except (
         OSError,

@@ -1,8 +1,10 @@
 import hashlib
 import json
+import os
 import subprocess
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -235,6 +237,393 @@ def test_compose_cli_accepts_paired_repeated_repositories() -> None:
     assert args.qualification_root == [Path("/tmp/q-501"), Path("/tmp/q-902")]
     assert args.repository_root == [Path("/tmp/r-501"), Path("/tmp/r-902")]
     assert args.code_embedding_model_root == Path("/tmp/pinned-code-model")
+
+
+def test_background_compose_cli_requires_an_explicit_deadline() -> None:
+    args = run_github_company_trial.build_parser().parse_args(
+        [
+            "compose-background",
+            "--qualification-root",
+            "/tmp/q-501",
+            "--repository-root",
+            "/tmp/r-501",
+            "--database-url-env",
+            "FYRALIS_TEST_DATABASE_URL",
+            "--output-directory",
+            "/tmp/out",
+            "--code-embedding-model-root",
+            "/tmp/pinned-code-model",
+            "--job-directory",
+            "/tmp/job",
+            "--timeout-seconds",
+            "7200",
+        ]
+    )
+
+    assert args.command == "compose-background"
+    assert args.timeout_seconds == 7200
+    assert args.nice_increment == 10
+    assert args.job_directory == Path("/tmp/job")
+
+    with pytest.raises(SystemExit):
+        run_github_company_trial.build_parser().parse_args(
+            [
+                "compose-background",
+                "--qualification-root",
+                "/tmp/q-501",
+                "--repository-root",
+                "/tmp/r-501",
+                "--database-url-env",
+                "FYRALIS_TEST_DATABASE_URL",
+                "--output-directory",
+                "/tmp/out",
+                "--job-directory",
+                "/tmp/job",
+            ]
+        )
+
+
+def test_background_job_request_is_closed_and_never_contains_database_secret() -> None:
+    request = run_github_company_trial.GitHubComposeJobRequestV1(
+        qualification_roots=("/tmp/q-501",),
+        repository_roots=("/tmp/r-501",),
+        database_url_environment="FYRALIS_TEST_DATABASE_URL",
+        output_directory="/tmp/out",
+        max_observations=20,
+        max_evidence=30,
+        assimilation_batch_size=10,
+        code_embedding_model_root="/tmp/model",
+        timeout_seconds=7200,
+        nice_increment=10,
+    )
+
+    raw = request.model_dump_json()
+    assert "postgresql://secret" not in raw
+    assert "FYRALIS_TEST_DATABASE_URL" in raw
+    with pytest.raises(ValueError, match="database URL environment"):
+        run_github_company_trial.GitHubComposeJobRequestV1(
+            **{
+                **request.model_dump(mode="python"),
+                "database_url_environment": "postgresql://secret",
+            }
+        )
+    with pytest.raises(ValueError, match="Extra inputs"):
+        run_github_company_trial.GitHubComposeJobRequestV1.model_validate(
+            {**request.model_dump(mode="python"), "credential": "secret"}, strict=True
+        )
+
+
+def test_background_job_launch_persists_private_redacted_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    qualification = tmp_path / "qualification"
+    repository = tmp_path / "repository"
+    model = tmp_path / "model"
+    output = tmp_path / "output"
+    for path in (qualification, repository, model):
+        path.mkdir()
+    monkeypatch.setenv("FYRALIS_TEST_DATABASE_URL", "postgresql://secret")
+    captured: dict[str, object] = {}
+
+    class Process:
+        pid = 4321
+
+    def spawn(command: list[str], **kwargs: object) -> Process:
+        captured["command"] = command
+        captured["kwargs"] = kwargs
+        return Process()
+
+    monkeypatch.setattr(run_github_company_trial.subprocess, "Popen", spawn)
+    monkeypatch.setattr(run_github_company_trial, "_process_start_ticks", lambda pid: 9876)
+    job = tmp_path / "job"
+    result = run_github_company_trial.main(
+        [
+            "compose-background",
+            "--qualification-root",
+            str(qualification),
+            "--repository-root",
+            str(repository),
+            "--database-url-env",
+            "FYRALIS_TEST_DATABASE_URL",
+            "--output-directory",
+            str(output),
+            "--code-embedding-model-root",
+            str(model),
+            "--job-directory",
+            str(job),
+            "--timeout-seconds",
+            "7200",
+        ]
+    )
+
+    assert result == 0
+    request_raw = (job / "request.json").read_text()
+    state = run_github_company_trial.GitHubComposeJobStateV1.model_validate_json(
+        (job / "state.json").read_bytes(), strict=True
+    )
+    assert "postgresql://secret" not in request_raw
+    assert state.status == "queued"
+    assert state.worker_pid == 4321
+    assert state.worker_start_ticks == 9876
+    assert state.attempt == 1
+    assert job.stat().st_mode & 0o077 == 0
+    assert (job / "request.json").stat().st_mode & 0o077 == 0
+    assert (job / "state.json").stat().st_mode & 0o077 == 0
+    command = captured["command"]
+    assert isinstance(command, list)
+    assert "postgresql://secret" not in " ".join(command)
+    assert command[-2:] == ["--job-directory", str(job.resolve())]
+    assert captured["kwargs"] == {
+        "stdin": subprocess.DEVNULL,
+        "stdout": subprocess.DEVNULL,
+        "stderr": subprocess.DEVNULL,
+        "start_new_session": True,
+        "close_fds": True,
+    }
+
+
+def test_background_worker_runs_exact_compose_and_records_success(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    job = tmp_path / "job"
+    job.mkdir(mode=0o700)
+    request = run_github_company_trial.GitHubComposeJobRequestV1(
+        qualification_roots=(str(tmp_path / "q"),),
+        repository_roots=(str(tmp_path / "r"),),
+        database_url_environment="FYRALIS_TEST_DATABASE_URL",
+        output_directory=str(tmp_path / "out"),
+        max_observations=20,
+        max_evidence=30,
+        assimilation_batch_size=10,
+        code_embedding_model_root=str(tmp_path / "model"),
+        timeout_seconds=7200,
+        nice_increment=10,
+    )
+    run_github_company_trial._write_job_contract(job / "request.json", request, replace=False)
+    run_github_company_trial._write_job_contract(
+        job / "state.json",
+        run_github_company_trial._new_job_state(
+            job_id="a" * 32,
+            attempt=1,
+            status="queued",
+            worker_pid=os.getpid(),
+            worker_start_ticks=456,
+        ),
+        replace=False,
+    )
+    captured: dict[str, object] = {}
+
+    class Process:
+        pid = 8765
+
+        def wait(self, timeout: int) -> int:
+            captured["timeout"] = timeout
+            return 0
+
+    def spawn(command: list[str], **kwargs: object) -> Process:
+        captured["command"] = command
+        captured["kwargs"] = kwargs
+        return Process()
+
+    monkeypatch.setenv("FYRALIS_TEST_DATABASE_URL", "postgresql://secret")
+    monkeypatch.setattr(run_github_company_trial.subprocess, "Popen", spawn)
+    monkeypatch.setattr(run_github_company_trial, "_process_start_ticks", lambda pid: 456)
+    monkeypatch.setattr(
+        run_github_company_trial.os,
+        "nice",
+        lambda value: captured.setdefault("nice", value),
+    )
+
+    assert run_github_company_trial._run_compose_job_worker(job) == 0
+
+    state = run_github_company_trial._load_job_state(job)
+    assert state.status == "succeeded"
+    assert state.child_pid is None
+    assert state.finished_at is not None
+    assert state.failure_kind is None
+    assert captured["timeout"] == 7200
+    assert captured["nice"] == 10
+    command = captured["command"]
+    assert isinstance(command, list)
+    assert command[2] == "compose"
+    assert "--qualification-root" in command
+    assert "--code-embedding-model-root" in command
+    assert captured["kwargs"] == {
+        "stdin": subprocess.DEVNULL,
+        "stdout": subprocess.DEVNULL,
+        "stderr": subprocess.DEVNULL,
+        "start_new_session": False,
+        "close_fds": True,
+    }
+
+
+def test_background_status_fails_closed_when_worker_identity_is_gone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    job = tmp_path / "job"
+    job.mkdir(mode=0o700)
+    run_github_company_trial._write_job_contract(
+        job / "state.json",
+        run_github_company_trial._new_job_state(
+            job_id="b" * 32,
+            attempt=2,
+            status="running",
+            worker_pid=555,
+            worker_start_ticks=111,
+            child_pid=556,
+            child_start_ticks=222,
+        ),
+        replace=False,
+    )
+    monkeypatch.setattr(run_github_company_trial, "_process_matches", lambda pid, ticks: False)
+
+    assert run_github_company_trial._job_status(job).status == "failed"
+    assert run_github_company_trial._load_job_state(job).failure_kind == "worker_lost"
+
+
+def test_background_worker_enforces_deadline_and_kills_matching_child_group(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    job = tmp_path / "job"
+    job.mkdir(mode=0o700)
+    request = run_github_company_trial.GitHubComposeJobRequestV1(
+        qualification_roots=(str(tmp_path / "q"),),
+        repository_roots=(str(tmp_path / "r"),),
+        database_url_environment="FYRALIS_TEST_DATABASE_URL",
+        output_directory=str(tmp_path / "out"),
+        max_observations=20,
+        max_evidence=30,
+        assimilation_batch_size=10,
+        code_embedding_model_root=None,
+        timeout_seconds=60,
+        nice_increment=10,
+    )
+    run_github_company_trial._write_job_contract(job / "request.json", request, replace=False)
+    run_github_company_trial._write_job_contract(
+        job / "state.json",
+        run_github_company_trial._new_job_state(
+            job_id="e" * 32,
+            attempt=1,
+            status="queued",
+            worker_pid=os.getpid(),
+            worker_start_ticks=456,
+        ),
+        replace=False,
+    )
+
+    class Process:
+        pid = 8765
+
+        def wait(self, timeout: int) -> int:
+            raise subprocess.TimeoutExpired(cmd="compose", timeout=timeout)
+
+    monkeypatch.setenv("FYRALIS_TEST_DATABASE_URL", "postgresql://secret")
+    monkeypatch.setattr(
+        run_github_company_trial.subprocess,
+        "Popen",
+        lambda *args, **kwargs: Process(),
+    )
+    monkeypatch.setattr(run_github_company_trial, "_process_start_ticks", lambda pid: 456)
+    monkeypatch.setattr(run_github_company_trial, "_process_matches", lambda pid, ticks: True)
+    monkeypatch.setattr(run_github_company_trial.os, "nice", lambda value: value)
+    signaled: list[tuple[int, int]] = []
+    monkeypatch.setattr(
+        run_github_company_trial.os,
+        "killpg",
+        lambda pid, signal_number: signaled.append((pid, signal_number)),
+    )
+    killed: list[tuple[int, int]] = []
+    monkeypatch.setattr(
+        run_github_company_trial.os,
+        "kill",
+        lambda pid, signal_number: killed.append((pid, signal_number)),
+    )
+
+    assert run_github_company_trial._run_compose_job_worker(job) == 78
+    state = run_github_company_trial._load_job_state(job)
+    assert state.status == "timed_out"
+    assert state.failure_kind == "deadline_exceeded"
+    assert signaled == [(os.getpgrp(), run_github_company_trial.signal.SIGTERM)]
+    assert killed == [(8765, run_github_company_trial.signal.SIGKILL)]
+
+
+def test_background_cancel_signals_only_matching_process_identities(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    job = tmp_path / "job"
+    job.mkdir(mode=0o700)
+    run_github_company_trial._write_job_contract(
+        job / "state.json",
+        run_github_company_trial._new_job_state(
+            job_id="c" * 32,
+            attempt=1,
+            status="running",
+            worker_pid=700,
+            worker_start_ticks=701,
+            child_pid=800,
+            child_start_ticks=801,
+        ),
+        replace=False,
+    )
+    monkeypatch.setattr(run_github_company_trial, "_process_matches", lambda pid, ticks: True)
+    signaled: list[tuple[int, int]] = []
+    monkeypatch.setattr(
+        run_github_company_trial.os,
+        "killpg",
+        lambda pid, signal_number: signaled.append((pid, signal_number)),
+    )
+
+    state = run_github_company_trial._cancel_job(job)
+
+    assert state.status == "cancelled"
+    assert state.failure_kind == "operator_cancelled"
+    assert signaled == [(700, run_github_company_trial.signal.SIGTERM)]
+
+
+def test_background_retry_requires_terminal_state_and_increments_attempt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    job = tmp_path / "job"
+    job.mkdir(mode=0o700)
+    request = run_github_company_trial.GitHubComposeJobRequestV1(
+        qualification_roots=(str(tmp_path / "q"),),
+        repository_roots=(str(tmp_path / "r"),),
+        database_url_environment="FYRALIS_TEST_DATABASE_URL",
+        output_directory=str(tmp_path / "out"),
+        max_observations=20,
+        max_evidence=30,
+        assimilation_batch_size=10,
+        code_embedding_model_root=None,
+        timeout_seconds=7200,
+        nice_increment=10,
+    )
+    run_github_company_trial._write_job_contract(job / "request.json", request, replace=False)
+    run_github_company_trial._write_job_contract(
+        job / "state.json",
+        run_github_company_trial._new_job_state(
+            job_id="d" * 32,
+            attempt=1,
+            status="timed_out",
+            worker_pid=None,
+            worker_start_ticks=None,
+            failure_kind="deadline_exceeded",
+        ),
+        replace=False,
+    )
+    monkeypatch.setenv("FYRALIS_TEST_DATABASE_URL", "postgresql://secret")
+    monkeypatch.setattr(
+        run_github_company_trial,
+        "_spawn_job_worker",
+        lambda job_directory: SimpleNamespace(pid=999),
+    )
+    monkeypatch.setattr(run_github_company_trial, "_process_start_ticks", lambda pid: 1000)
+
+    state = run_github_company_trial._retry_job(job)
+
+    assert state.status == "queued"
+    assert state.attempt == 2
+    assert state.worker_pid == 999
+    assert state.job_id == "d" * 32
 
 
 def test_embedding_identity_is_explicit_and_pinned() -> None:
@@ -601,8 +990,7 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
     assert composition["code_embedding_enabled"] is True
     assert composition["code_embedding_complete"] is True
     assert (
-        composition["code_embedded_chunks"]
-        + composition["code_reused_chunk_embeddings"]
+        composition["code_embedded_chunks"] + composition["code_reused_chunk_embeddings"]
         == composition["code_chunk_count"]
     )
     assert composition["work_ready_routes"] == composition["work_evidence_count"]

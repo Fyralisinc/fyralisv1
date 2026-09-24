@@ -17809,3 +17809,38 @@ Lifecycle accounting:
   behavior, disabled activation and noncanonical code semantics.
 - Deferred: Go quality and general company readiness until a faster qualified execution environment
   or model can satisfy the complete gate; production SLO and operations remain separate.
+
+## 2026-09-24 — CX-14 local background composition lifecycle complete
+
+Tests first added an optional detached lifecycle around the unchanged GitHub company-trial compose
+command. One private external directory now holds a closed redacted request and atomic state. The
+request retains the database environment-variable name but never its secret value. Submission
+returns immediately; the worker lowers its scheduling priority, runs the exact existing compose
+path in a distinct process group and enforces an explicit local deadline. Status reconciles a lost
+worker fail-closed, cancellation signals only matching PID/start-time identities, and retry keeps
+the job identity while incrementing its attempt.
+
+The existing composition and `CodeIndexServiceV1` remain the only work-import and graph-build path.
+They still stage complete graphs/vectors before atomic promotion, so the background wrapper cannot
+publish a partial generation. Focused tests cover CLI bounds, closed/redacted contracts, private
+permissions, exact command delegation, success, deadline kill, stale-worker reconciliation,
+identity-safe cancellation and retry. The complete company-trial script tests, code-index/GitHub
+application regressions, Ruff, strict mypy, architecture and contract checks pass. Database-backed
+tests executed against a uniquely named disposable PostgreSQL 16/pgvector 0.8.6 container, which
+was removed afterward. The repository-wide Ruff format check remains non-green on 78 pre-existing
+files outside this boundary; both changed Python files pass the format check.
+
+Lifecycle accounting:
+
+- Added: local job request/state contracts in the existing operator script, detached submit/status/
+  cancel/retry commands, deadline/process-identity handling, tests and runbook instructions.
+- Modified: only the local GitHub company-trial operator surface and CX records; graph, Evidence,
+  State, Think, schema, migration and dependencies are unchanged.
+- Superseded: ad hoc foreground-only execution as the sole local composition option. Synchronous
+  `compose` remains supported and is the exact child path used by the wrapper.
+- Retired or deleted: no source, contract, schema, migration, dependency, receipt or historical
+  evidence.
+- Preserved: exact qualification/checkouts, redacted environment references, atomic graph
+  publication, disabled deployment, noncanonical code context and all current retrieval semantics.
+- Deferred: durable deployed scheduling, CPU/memory isolation, restart reconciliation, metrics,
+  faster execution/model qualification and production activation.

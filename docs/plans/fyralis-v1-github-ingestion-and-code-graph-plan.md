@@ -3243,3 +3243,26 @@ Gnark did not pass: after one infrastructure interruption with no published stat
 hit 60 minutes inside embedding at approximately 3.81 GB RSS. It published no generation or receipt,
 so Go quality remains unmeasured. The combined two-Repository gate is non-green. Do not extend the
 ceiling again on this host; select faster qualified execution/model capacity before another run.
+
+## 110. CX-14 local background composition lifecycle
+
+CX-14 adds an optional local operator lifecycle around the unchanged company-trial `compose`
+command. A private external job directory holds one strict redacted request and atomic state. The
+request names the database environment variable but never stores its value. Submission returns
+after starting a detached worker; the worker lowers its CPU scheduling priority, starts the exact
+compose process inside the detached job process group and enforces an operator-supplied wall-clock
+deadline.
+Status, cancellation and terminal retry use Linux PID plus process-start identity so a recycled PID
+is never assumed to be the recorded worker or child.
+
+This boundary does not add another indexer, queue, database schema, cloud worker or deployment. The
+existing graph service still owns complete staging and atomic publication, so readers retain the
+last current generation until a new graph and all requested vectors succeed. Failed, timed-out and
+cancelled attempts produce no success state. Retry reuses the immutable request, increments the
+attempt and reruns the idempotent existing composition.
+
+Detachment and a positive nice increment improve operator responsiveness; they do not isolate RAM,
+CPU or database capacity. CX-14 is therefore a local lifecycle aid, not a production scheduler or a
+resource/SLO qualification. A deployed durable owner, explicit CPU/memory isolation, restart
+reconciliation, metrics and the still-non-green Go/resource gate remain required before production
+activation.

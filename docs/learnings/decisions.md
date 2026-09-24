@@ -9789,3 +9789,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   deployed composition. Customer qualification still needs explicit Repository/data authority and
   a frozen relevance/latency/resource comparison; precise cross-file references remain separate
   SCIP/LSP work.
+
+## DEC-20260924-338 — Background the existing local composition without creating a second indexer
+
+- Status: accepted by the project/change owner and implemented for the CX-14 local operator path;
+  no deployed worker, production scheduler, resource SLO or activation is approved.
+- Authority: after reviewing the measured CPU embedding bottleneck and the distinction between
+  asynchronous execution and resource isolation, the project/change owner directed the recommended
+  background lifecycle to continue.
+- Decision: wrap the unchanged GitHub company-trial `compose` command in one optional local detached
+  process lifecycle. Persist a strict private request containing only paths, numeric limits and the
+  database environment-variable name. Require an explicit deadline, lower child scheduling
+  priority, track Linux PID plus process-start identity, and expose content-free status,
+  cancellation and terminal retry. Keep graph staging/publication inside the existing
+  `CodeIndexServiceV1` transaction and do not create a second builder, database job table, queue or
+  deployed role.
+- Reason: the observed first-build delay is almost entirely local ONNX embedding. Detaching the same
+  command lets ingestion and operator work continue without changing generation identity or
+  retrieval semantics, while process identity and a deadline make local cancellation safer than
+  ad hoc shell backgrounding. A new durable scheduler would be premature before deployment and
+  resource ownership are chosen.
+- Consequences: local composition can be launched, inspected, cancelled and retried without storing
+  its database secret or publishing a partial graph. Nice priority is not CPU/RAM isolation and the
+  job still competes for shared host and database capacity. Durable restart ownership, hard
+  CPU/memory controls, metrics and production operation remain deferred.

@@ -168,6 +168,53 @@ Repository composition imports work once under the shared installation authority
 graph generation per Repository, and writes `github-multi-repository-composition-v1`. Duplicate,
 missing, cross-installation or checkout-mismatched inputs fail closed.
 
+### Run the same composition as a bounded local background job
+
+On a CPU-only host, the first vector build can take tens of minutes. Use `compose-background` when
+the terminal must return immediately. It persists only path/configuration values and the database
+environment-variable **name** in a private external job directory; it never persists the database
+URL. The child runs the exact `compose` command above, at a lower operating-system scheduling
+priority, under an explicit wall-clock deadline:
+
+```bash
+PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py compose-background \
+  --qualification-root '/absolute/protected/github-trial/qualification' \
+  --repository-root '/absolute/github-trial/repository' \
+  --database-url-env FYRALIS_GITHUB_TRIAL_DATABASE_URL \
+  --output-directory '/absolute/protected/github-trial/composed' \
+  --assimilation-batch-size 10 \
+  --code-embedding-model-root "${MODEL_ROOT}" \
+  --job-directory '/absolute/protected/github-trial/compose-job' \
+  --timeout-seconds 7200
+```
+
+Choose the deadline for the named local test; `7200` is an example, not a production SLO. Inspect,
+cancel or retry that exact job with:
+
+```bash
+PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py compose-job-status \
+  --job-directory '/absolute/protected/github-trial/compose-job'
+
+PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py compose-job-cancel \
+  --job-directory '/absolute/protected/github-trial/compose-job'
+
+PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py compose-job-retry \
+  --job-directory '/absolute/protected/github-trial/compose-job'
+```
+
+Only `succeeded` authorizes using the normal composition receipts. `failed`, `timed_out` and
+`cancelled` are terminal and require inspection or an explicit retry. The worker verifies Linux
+process start identities before signaling so a recycled PID is not treated as the job. A deadline
+kills the matching detached job process group. The graph service still stages the complete
+generation and atomically promotes it only after all vectors exist, so a failed build cannot become
+current.
+
+This is local lifecycle control, not resource isolation: detaching prevents the caller from
+blocking and the positive nice increment gives foreground CPU work priority, but the job still
+shares CPU, RAM and database capacity with other processes. Do not run multiple jobs on one output
+or database. Production still needs a deployed durable scheduler, explicit CPU/memory isolation,
+restart ownership and operated metrics.
+
 ## 4. Freeze and rehearse Think without model egress
 
 Calculate the exact import receipt digest, then freeze batches with the same batch size used during
