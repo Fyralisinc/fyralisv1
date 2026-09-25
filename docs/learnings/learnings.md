@@ -6452,3 +6452,17 @@ Future guardrail: retain every raw artifact digest as custody evidence, then def
 only for interchange collections documented as order-free. Sort without filtering or deduplicating,
 reject duplicate keys first and rerun frozen semantic questions. Keep both digests visible so
 canonicalization cannot be mistaken for byte-identical producer output.
+
+## LRN-20260925-CODE-INDEX-72 — A frozen validator must itself survive order-independent replay
+
+The official Go indexer emitted exact cross-file implementation relationships and their target
+definitions, but the pinned SCIP linter registered and checked relationships one document at a
+time despite its own stated global-two-pass intent. Go map iteration could therefore determine
+whether a valid target appeared to exist. Upgrading both indexer source and linter source did not
+remove the defect.
+
+Future guardrail: qualify the validator implementation as well as the producer. A validator over an
+order-free interchange format must return the same result under document permutation and must
+register all global identities before validating cross-document links. Preserve a failing official
+result as evidence; do not retry until random order passes, suppress one diagnostic ad hoc or call
+semantic spot checks a replacement for independent structural validation.

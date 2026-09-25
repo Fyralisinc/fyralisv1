@@ -64,7 +64,9 @@ dated journey entries are append-only and preserve what happened, including mist
   representative language qualification and cloud execution remain unavailable. CX-20 now binds
   complete read-only runner bundles and separates candidate execution from approved enrichment. A
   real current Go fixture passed lint and canonical replay but failed the frozen implementation
-  question, so no language matrix or graph publication is qualified.
+  question. CX-21 enabled full implementation analysis and passed 3/3 semantics, but exposed an
+  ordering defect in both pinned and current-upstream SCIP lint. The artifact remains rejected, so
+  no language matrix or graph publication is qualified.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18093,3 +18095,34 @@ Lifecycle accounting:
   artifacts, CocoIndex lexical/hybrid readiness and disabled deployed composition.
 - Deferred: a fully passing language matrix, representative resource qualification, graph import
   composition, company execution, cloud workers and production activation.
+
+## 2026-09-25 — CX-21 full Go semantics retained but rejected
+
+The official released Go candidate was rerun twice without `--skip-implementations` through the
+same exact fixture, toolchain, environment and networkless isolation. Both canonical replays were
+identical and all three frozen questions passed, including the missing `Memory implements Store`
+relationship. Independent SCIP CLI `0.10.0` lint rejected both artifacts, so the admissibility
+result remained false and the runner sealed nothing.
+
+Exact inspection showed that each reported target existed in the other document as symbol metadata
+and a definition occurrence. The pinned linter source registers symbols and validates relationships
+inside one document-map loop even though its comment requires all symbols to be registered first.
+Current upstream SCIP retains that defect. The exact current upstream `scip-go` commit, built with
+an official checksum-verified Go toolchain and executed offline, failed the same lint stage.
+
+All 22 focused semantic-qualification, runner and operator-command tests pass, together with
+architecture boundaries, the unchanged public-contract snapshot, release inputs and diff checks.
+No source file, public contract, schema or runtime composition changed in CX-21.
+
+Lifecycle accounting:
+
+- Added: one retained negative qualification report and an explicit upstream-validator decision
+  gate; no source contract, runtime or dependency.
+- Modified: the GitHub plan and implementation records only.
+- Superseded: the hypothesis that simply enabling implementation analysis or upgrading `scip-go`
+  would produce an admissible Go Level-2 candidate.
+- Retired or deleted: no graph path, tool, migration, schema, fixture or historical evidence.
+- Preserved: the frozen three-question gate, independent-lint requirement, raw/canonical evidence,
+  disabled composition and current lexical/hybrid/exact-navigation behavior.
+- Deferred: validator direction, first qualified matrix, representative resource gate, import,
+  company execution, cloud workers and production activation.

@@ -3433,3 +3433,20 @@ the frozen implementation question, 2/3. It remains rejected and was not importe
 is in `docs/reports/github-scip-go-bundle-candidate-20260925.md`. CX-21 must evaluate a candidate
 that satisfies the complete frozen capability or explicitly propose a narrower authority; it must
 not relabel this partial candidate as Level 2.
+
+## 117. CX-21 full Go semantics and independent-lint rejection
+
+CX-21 enabled the official `scip-go 0.2.7` implementation analysis that CX-20 had deliberately
+skipped. Two networkless sanitized replays answered all three frozen questions and produced the
+same canonical semantic artifact. The independently pinned SCIP CLI nevertheless rejected the
+cross-file implementation targets. Exact inspection proved both targets exist and traced the
+failure to the linter's per-document symbol-registration/relationship-check loop; current upstream
+SCIP retains the same ordering defect. The exact current upstream `scip-go` commit also failed the
+same runner lint stage.
+
+The gate remains fail-closed. A semantically complete but lint-rejected artifact is not imported,
+and CX-21 adds no validator workaround, graph composition or runtime activation. The next boundary
+requires one explicit direction: wait for and qualify a fixed upstream linter; own and qualify a
+minimal pinned linter correction; or approve a narrower authority that excludes implementation
+edges. None may be inferred from the 3/3 diagnostic result. Exact evidence is retained in
+`docs/reports/github-scip-go-full-semantics-rejection-20260925.md`.
