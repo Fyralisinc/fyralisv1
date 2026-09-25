@@ -46,6 +46,16 @@ from fyralis.code_index.scip import (
     import_scip_json_v1,
     import_scip_python_json_v1,
 )
+from fyralis.code_index.scip_runner import (
+    ScipProcessResultV1,
+    ScipRunArtifactV1,
+    ScipRunnerInvocationV1,
+    ScipRunnerLimitsV1,
+    ScipRunReceiptV1,
+    ScipRunStatusV1,
+    build_scip_sandbox_command_v1,
+    run_scip_indexer_v1,
+)
 from fyralis.code_index.selection import (
     CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     MULTI_LANGUAGE_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
@@ -177,9 +187,16 @@ __all__ = [
     "ScipImportV1",
     "ScipIndexerMatrixV1",
     "ScipIndexerSpecV1",
+    "ScipProcessResultV1",
     "ScipPythonImportV1",
+    "ScipRunArtifactV1",
+    "ScipRunReceiptV1",
+    "ScipRunStatusV1",
+    "ScipRunnerInvocationV1",
+    "ScipRunnerLimitsV1",
     "StructuralAnalysisV1",
     "analyze_manifest_dependencies_v1",
+    "build_scip_sandbox_command_v1",
     "canonical_code_blob_analysis_bytes_v1",
     "canonical_code_embedding_input_bytes_v1",
     "canonical_code_index_generation_identity_bytes_v1",
@@ -193,6 +210,7 @@ __all__ = [
     "import_scip_json_v1",
     "import_scip_python_json_v1",
     "inventory_repository_v1",
+    "run_scip_indexer_v1",
     "select_code_path_v1",
     "validate_code_blob_analysis_source_v1",
 ]

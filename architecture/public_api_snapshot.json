@@ -1428,6 +1428,220 @@
       "requires_build_environment"
     ]
   },
+  "fyralis.code_index.scip_runner.ScipRunReceiptV1": {
+    "$defs": {
+      "ScipRunStatusV1": {
+        "enum": [
+          "disabled",
+          "complete"
+        ],
+        "title": "ScipRunStatusV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "index_bytes": {
+        "default": 0,
+        "title": "Index Bytes",
+        "type": "integer"
+      },
+      "index_sha256": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Index Sha256"
+      },
+      "indexer_binary_sha256": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Indexer Binary Sha256"
+      },
+      "indexer_matrix_digest": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Indexer Matrix Digest"
+      },
+      "invocation_sha256": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Invocation Sha256"
+      },
+      "json_bytes": {
+        "default": 0,
+        "title": "Json Bytes",
+        "type": "integer"
+      },
+      "json_sha256": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Json Sha256"
+      },
+      "language": {
+        "title": "Language",
+        "type": "string"
+      },
+      "lint_clean": {
+        "default": false,
+        "title": "Lint Clean",
+        "type": "boolean"
+      },
+      "schema_version": {
+        "const": "scip-run-receipt-v1",
+        "default": "scip-run-receipt-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "scip_cli_binary_sha256": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Scip Cli Binary Sha256"
+      },
+      "status": {
+        "$ref": "#/$defs/ScipRunStatusV1"
+      },
+      "workspace_tree_sha256": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Workspace Tree Sha256"
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "fyralis.code_index.scip_runner.ScipRunnerInvocationV1": {
+    "additionalProperties": false,
+    "properties": {
+      "indexer_arguments": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Indexer Arguments",
+        "type": "array"
+      },
+      "language": {
+        "title": "Language",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "scip-runner-invocation-v1",
+        "default": "scip-runner-invocation-v1",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "language",
+      "indexer_arguments"
+    ]
+  },
+  "fyralis.code_index.scip_runner.ScipRunnerLimitsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "cpu_seconds": {
+        "default": 900,
+        "title": "Cpu Seconds",
+        "type": "integer"
+      },
+      "max_index_bytes": {
+        "default": 536870912,
+        "title": "Max Index Bytes",
+        "type": "integer"
+      },
+      "max_json_bytes": {
+        "default": 1073741824,
+        "title": "Max Json Bytes",
+        "type": "integer"
+      },
+      "max_memory_bytes": {
+        "default": 4294967296,
+        "title": "Max Memory Bytes",
+        "type": "integer"
+      },
+      "max_process_output_bytes": {
+        "default": 8388608,
+        "title": "Max Process Output Bytes",
+        "type": "integer"
+      },
+      "max_workspace_bytes": {
+        "default": 68719476736,
+        "title": "Max Workspace Bytes",
+        "type": "integer"
+      },
+      "max_workspace_file_bytes": {
+        "default": 536870912,
+        "title": "Max Workspace File Bytes",
+        "type": "integer"
+      },
+      "max_workspace_files": {
+        "default": 500000,
+        "title": "Max Workspace Files",
+        "type": "integer"
+      },
+      "schema_version": {
+        "const": "scip-runner-limits-v1",
+        "default": "scip-runner-limits-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "timeout_seconds": {
+        "default": 900,
+        "title": "Timeout Seconds",
+        "type": "integer"
+      }
+    },
+    "required": []
+  },
   "fyralis.code_index.types.CodeBlobAnalysisV1": {
     "$defs": {
       "CodeChunkExtractionModeV1": {

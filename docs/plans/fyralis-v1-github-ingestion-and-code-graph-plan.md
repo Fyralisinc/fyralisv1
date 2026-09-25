@@ -3377,3 +3377,31 @@ indexer, no binary or container is added, and no company source, network, cloud 
 Think path changes. CX-19 must add the first isolated runner and operational `qualified` switch only
 after its exact language/toolchain matrix passes lint, frozen navigation, resource and failure
 gates. Disabled SCIP leaves CX-17 lexical/hybrid behavior unchanged.
+
+## 115. CX-19 isolated SCIP candidate runner
+
+CX-19 adds the first executable SCIP boundary without qualifying a production language matrix. The
+operator command consumes strict versioned policy and invocation files. `disabled` mode performs no
+path validation and starts no process. `qualified` mode requires one exact matrix owner for the
+requested language, verifies the executable indexer and independent SCIP CLI by SHA-256, hashes an
+absolute non-symlink source tree before and after execution and writes only into a private
+disposable state directory.
+
+Each index, lint and JSON-conversion process runs in a fresh capability-free Bubblewrap namespace
+with all namespaces unshared, an empty environment, no host-root bind, read-only `/usr`, tools and
+source, and only `/state` writable. CPU time, address space, wall time, process output, index, JSON
+and workspace traversal are bounded. A nonzero indexer or lint result, missing/oversized output,
+workspace mutation, invalid or duplicate-key JSON and any tool mismatch fail closed without
+including subprocess diagnostics in the public error or receipt. The emitted content-free receipt
+binds the matrix, invocation, exact workspace and private tool snapshots/output digests and is
+written only after its artifacts. Lint and JSON conversion remount the completed state read-only.
+The binary index and
+canonical JSON remain candidate artifacts outside the graph.
+
+The runner deliberately rejects an indexer marked `requires_build_environment`; no build toolchain
+or dependency-cache mount has yet been specified and digest-bound. This means the previously
+rejected Rust and Go candidates do not become runnable or qualified merely because the generic
+sandbox exists. A later language boundary must pin the complete build environment, pass independent
+lint plus frozen navigation and representative resource gates, and only then compose the validated
+JSON through the CX-18 importer. The existing lexical/hybrid graph remains current through every
+runner failure. No schema, migration, provider, model, Think or deployed worker changes in CX-19.

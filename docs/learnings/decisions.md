@@ -9886,3 +9886,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   column semantics are pinned per indexer instead of guessed from inconsistent producer metadata.
   No application command runs an indexer yet; `qualified` execution remains unavailable until a
   later boundary supplies and qualifies the isolated runner for each language/toolchain.
+
+## DEC-20260925-342 — Separate SCIP candidate execution from graph qualification
+
+- Status: accepted by the project/change owner and implemented for the CX-19 local/provider-free
+  runner boundary; no Rust/Go/Python matrix, build environment, graph import, company execution or
+  production activation is qualified.
+- Authority: after CX-18, the project/change owner directed the recommended SCIP flow to continue
+  behind an enable/disable switch for later cloud use.
+- Decision: provide one explicit local `disabled | qualified` command whose qualified path verifies
+  pinned binaries and an exact source tree, runs index/lint/JSON conversion inside a networkless
+  capability-free Bubblewrap boundary with hard resource limits, and emits a content-free receipt
+  plus candidate artifacts. Do not publish those artifacts or describe process success as semantic
+  qualification. Reject build-environment-dependent indexers until their complete toolchain and
+  dependency/cache inputs have separately pinned identities.
+- Reason: safe execution is necessary before language qualification, but the retained Rust and Go
+  whole-repository artifacts failed independent lint. Combining execution with graph publication
+  would allow an operational switch to bypass the frozen semantic gate or make optional enrichment
+  block the useful lexical/hybrid graph.
+- Consequences: the real subprocess boundary and operator switch can be tested with sanitized tools
+  while existing code retrieval remains unchanged. A subsequent language-specific boundary must
+  define its read-only build environment and pass lint, frozen navigation, deterministic replay and
+  representative resource gates before its matrix can be used for graph enrichment.

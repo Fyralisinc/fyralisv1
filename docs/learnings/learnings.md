@@ -6427,3 +6427,16 @@ the matrix digest and persist it on every imported reference. Accept only explic
 JSON spellings, reject ambiguous dual spellings, and validate every range against exact source text.
 Do not infer that all tools sharing the SCIP interchange format share identical build behavior,
 coverage or column semantics.
+
+## LRN-20260925-CODE-INDEX-70 — A safe indexer process is not a qualified semantic source
+
+A digest-pinned indexer can execute successfully inside a networkless, resource-bounded sandbox and
+still produce an internally inconsistent or semantically incomplete repository index. Conversely,
+putting lint and import inside the same opaque command makes it easy to confuse process completion
+with graph authority.
+
+Future guardrail: preserve three explicit gates: isolated execution creates a candidate, an
+independent pinned tool validates its interchange artifact, and frozen semantic questions qualify
+the exact language/toolchain matrix before graph publication. Keep candidate errors content-free,
+reject duplicate-key diagnostic JSON before canonicalization and leave the previous base graph
+usable after every optional-enrichment failure.

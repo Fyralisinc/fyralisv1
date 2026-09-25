@@ -58,8 +58,10 @@ dated journey entries are append-only and preserve what happened, including mist
   CX-18 now moves strict SCIP import onto the selected CocoIndex generation through a disabled-by-
   default language-neutral matrix contract. Sanitized Python/Rust-shaped imports and disposable
   PostgreSQL prove exact references and implementation edges without adding or running an indexer.
-  Operational qualified mode, representative lint/resource qualification and cloud execution remain
-  unavailable.
+  CX-19 adds the first real local candidate runner and operator switch: exact binaries and source
+  are verified, index/lint/JSON processes run in resource-bounded networkless Bubblewrap, and only
+  sealed candidate artifacts result. Build-environment-dependent tools, graph publication,
+  representative language qualification and cloud execution remain unavailable.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18009,3 +18011,45 @@ Lifecycle accounting:
   checks, clean-lint gate, lexical/hybrid readiness and disabled deployment.
 - Deferred: indexer execution, operational switch composition, runner sandbox/resources, current
   Go/Rust/Python qualification, company data, cloud workers and production activation.
+
+## 2026-09-25 — CX-19 isolated SCIP candidate runner complete
+
+Tests first specified that disabled mode starts no process and needs no tool or source paths. The
+qualified candidate path now verifies the matrix-owned language, exact indexer and independent SCIP
+CLI binaries, snapshots both verified tools into private storage, then hashes the complete bounded
+source tree before and after execution. Indexing,
+independent lint and JSON conversion run separately inside a networkless, capability-free,
+clear-environment Bubblewrap sandbox with read-only tools/source and a disposable private state
+directory. Validation remounts completed state read-only. CPU, address-space, wall-time, output,
+artifact and workspace bounds fail closed.
+
+The local `run_scip_candidate.py` command is the explicit operational switch. It reads strict policy
+and invocation contracts and atomically writes private receipt/candidate files into a new empty
+directory. Disabled mode writes only its content-free receipt; complete mode writes the receipt
+last as the commit marker. Qualified output is not imported or
+published, and errors never expose subprocess stderr. Duplicate-key JSON is rejected before
+canonicalization so normalization cannot erase ambiguity.
+
+Self-review preserved the earlier negative Rust/Go result: because those tools require compiler and
+dependency environments, this runner version rejects their matrix entries until those additional
+read-only inputs are themselves specified and digest-bound. The synthetic executable canary proves
+the real OS boundary, not Rust, Go, company data or graph semantics.
+
+The 315-test code-index and relevant GitHub application/command suite passes against the available
+local PostgreSQL 16/pgvector service. Full Ruff rule checking, strict mypy over 225 source files,
+architecture, public-contract, release-input, changed-file formatting and diff checks pass. The
+repository-wide Ruff format check remains non-green on the same 76 files at `HEAD`; CX-19 adds four
+formatted files and introduces no new formatting regression.
+
+Lifecycle accounting:
+
+- Added: versioned runner/invocation/receipt/limit contracts, isolated process execution, one local
+  candidate command, focused failure/security tests and public contract snapshots.
+- Modified: public code-index exports, the governing plan and implementation records only.
+- Superseded: the CX-18 state in which no executable SCIP boundary or operator switch existed.
+- Retired or deleted: no runtime, schema, migration, dependency, graph path, fixture or historical
+  evidence.
+- Preserved: CocoIndex ownership, lexical/hybrid readiness, current-head authority, clean-lint and
+  frozen-question gates, rejected Rust/Go evidence and disabled deployed composition.
+- Deferred: pinned build environments, first real language matrix qualification, candidate import
+  composition, representative/company execution, cloud workers and production activation.
