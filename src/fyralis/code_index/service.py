@@ -4,7 +4,7 @@ import math
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, cast
 
 from psycopg import Connection
 
@@ -29,7 +29,12 @@ from fyralis.code_index.manifests import (
 )
 from fyralis.code_index.scip import (
     SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1,
-    ScipPythonImportV1,
+    SCIP_PYTHON_INDEXER_SPEC_V1,
+    ScipImportBundleV1,
+    ScipImportV1,
+    ScipIndexerMatrixV1,
+    compose_scip_import_bundle_v1,
+    derive_scip_indexer_matrix_digest_v1,
 )
 from fyralis.code_index.selection import (
     CODE_FILE_SELECTION_POLICY_DIGEST_V1,
@@ -204,14 +209,28 @@ def _validated_embedding_vectors(
 
 
 def _validated_scip_import(
-    value: ScipPythonImportV1,
+    value: ScipImportV1 | ScipImportBundleV1,
     *,
     generation_id: str,
     paths: set[str],
     symbols: tuple[CodeSymbolV1, ...],
-) -> ScipPythonImportV1:
-    if type(value) is not ScipPythonImportV1:
-        raise TypeError("SCIP import requires exact ScipPythonImportV1")
+) -> ScipImportV1 | ScipImportBundleV1:
+    if type(value) not in {ScipImportV1, ScipImportBundleV1}:
+        raise TypeError("SCIP import requires an exact validated SCIP artifact or bundle")
+    if isinstance(value, ScipImportV1):
+        single_matrix_digest = derive_scip_indexer_matrix_digest_v1(
+            ScipIndexerMatrixV1(entries=(value.indexer,))
+        )
+        legacy_python = (
+            value.indexer == SCIP_PYTHON_INDEXER_SPEC_V1
+            and value.indexer_matrix_digest == SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1
+        )
+        if value.indexer_matrix_digest != single_matrix_digest and not legacy_python:
+            raise ValueError("single SCIP import does not match its one-language indexer matrix")
+    else:
+        matrix = ScipIndexerMatrixV1(entries=tuple(item.indexer for item in value.imports))
+        if compose_scip_import_bundle_v1(matrix=matrix, imports=value.imports) != value:
+            raise ValueError("SCIP import bundle is not its deterministic matrix composition")
     symbol_ids = {symbol.symbol_id for symbol in symbols}
     references = tuple(
         CodeReferenceV1.model_validate(item.model_dump(mode="python"), strict=True)
@@ -233,7 +252,9 @@ def _validated_scip_import(
         len(value.index_digest) != 64
         or any(character not in "0123456789abcdef" for character in value.index_digest)
         or any(type(count) is not int or count < 0 for count in coverage_counts)
-        or value.document_count != len(paths)
+        or value.document_count != len(value.document_paths)
+        or len(value.document_paths) != len(set(value.document_paths))
+        or not set(value.document_paths).issubset(paths)
         or value.mapped_definition_count > value.definition_count
         or value.mapped_definition_count > len(symbols)
         or any(item.generation_id != generation_id or item.path not in paths for item in references)
@@ -242,7 +263,7 @@ def _validated_scip_import(
         or value.resolved_reference_count != sum(item.target is not None for item in references)
         or value.unresolved_reference_count
         != sum(item.unresolved_target_locator is not None for item in references)
-        or len(edges) != len(references)
+        or len(edges) < len(references)
         or value.lint_clean is not True
     ):
         raise ValueError("SCIP import generation or coverage does not match the build")
@@ -257,6 +278,11 @@ def _validated_scip_import(
         for item in references
     ):
         raise ValueError("SCIP import references unknown generation nodes")
+    if any(
+        not known_node(item.source) or (item.target is not None and not known_node(item.target))
+        for item in edges
+    ):
+        raise ValueError("SCIP import edges reference unknown generation nodes")
     reference_links = sorted(
         (
             item.source.model_dump_json(),
@@ -298,7 +324,7 @@ class CodeIndexServiceV1:
         identity: CodeIndexGenerationIdentityV1,
         authority: CodeIndexAuthorityV1,
         embedding_model: CodeEmbeddingModelV1 | None = None,
-        scip_import: ScipPythonImportV1 | None = None,
+        scip_import: ScipImportV1 | ScipImportBundleV1 | None = None,
         repository_mappings: tuple[CodeRepositoryMappingV1, ...] = (),
         fault: FaultInjector | None = None,
         embedding_progress: EmbeddingProgressReporter | None = None,
@@ -365,11 +391,14 @@ class CodeIndexServiceV1:
         scip_enabled = identity.scip_indexer_matrix_digest is not None
         if scip_enabled:
             if (
-                not python_profile
-                or identity.scip_indexer_matrix_digest != SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1
+                not (python_profile or cocoindex_profile)
                 or scip_import is None
+                or scip_import.indexer_matrix_digest != identity.scip_indexer_matrix_digest
             ):
-                raise ValueError("SCIP import requires the pinned Python indexer matrix")
+                raise ValueError(
+                    "SCIP import requires the exact generation indexer matrix on a qualified "
+                    "Python or CocoIndex extraction profile"
+                )
         elif scip_import is not None:
             raise ValueError("SCIP-disabled generation cannot accept a SCIP import")
         embedding_enabled = identity.embedding_model_digest is not None
@@ -2731,7 +2760,6 @@ class CodeIndexServiceV1:
                   AND head.installation_generation = %s
                   AND head.provider_repository_id = ANY(%s::bigint[])
                   AND generation.status = 'current'
-                  AND generation.identity ->> 'scip_indexer_matrix_digest' = %s
                   AND reference.target_kind = %s AND reference.target_key = %s
                 ORDER BY reference.path, reference.start_line,
                          reference.start_character, reference.reference_id
@@ -2743,7 +2771,6 @@ class CodeIndexServiceV1:
                     authority.connector_installation_id,
                     authority.installation_generation,
                     list(authority.allowed_repository_ids),
-                    SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1,
                     target.node_kind.value,
                     target.node_key,
                     limit,
@@ -2758,7 +2785,7 @@ class CodeIndexServiceV1:
                 start_character=int(row[4]),
                 end_line=int(row[5]),
                 end_character=int(row[6]),
-                position_encoding="utf16_code_unit",
+                position_encoding=cast(Literal["utf8_code_unit", "utf16_code_unit"], str(row[7])),
                 symbol_locator=str(row[8]),
                 source=CodeNodeReferenceV1(
                     node_kind=CodeNodeKindV1(str(row[9])), node_key=str(row[10])

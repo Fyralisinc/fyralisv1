@@ -3348,3 +3348,32 @@ The real provider-free command passed a 96-chunk synthetic canary: the lexical r
 zero-vector head existed before the hybrid worker queued; the worker then completed 96 vectors and
 atomically replaced that head. Exact observations are in
 `docs/reports/github-progressive-readiness-canary-20260925.md`.
+
+## 114. CX-18 optional language-neutral SCIP enrichment contract
+
+CX-18 migrates the strict SCIP import seam onto the selected CocoIndex generation without running
+an indexer. `ScipEnrichmentPolicyV1` is disabled by default. Its qualified form requires a nonempty
+deterministically ordered matrix with exactly one pinned indexer per language. Each entry binds the
+tool/version, runner artifact, independent SCIP CLI artifact, build-environment requirement and
+the tool's actual UTF-8 or UTF-16 column convention. The generation identity continues to bind the
+resulting matrix digest.
+
+The language-neutral importer accepts both legacy camel-case and current SCIP CLI snake-case JSON,
+rejects ambiguous dual spellings and unknown fields, validates repository-relative exact document
+coverage and source ranges, and admits only an explicit clean lint result from the pinned CLI. It
+maps definitions to existing generation symbols using exact path, line, language and source token;
+unmapped targets remain explicit locators. References and supplied implementation relationships use
+`scip_exact` authority. A deterministic bundle requires exactly one clean artifact for every matrix
+language and rejects overlapping paths or duplicate graph identities.
+
+The historical Python function remains a wrapper over the generic importer and retains its exact
+digest semantics. `CodeIndexServiceV1` now accepts a matrix-matching artifact or bundle for either
+the historical Python profile or the selected CocoIndex profile. Current-generation navigation no
+longer hardcodes the historical Python matrix. Existing tables already carry reference position
+encoding and semantic edges, so no migration is needed.
+
+This is an import/authority core, not an execution claim. No CLI or application switch invokes an
+indexer, no binary or container is added, and no company source, network, cloud worker, model or
+Think path changes. CX-19 must add the first isolated runner and operational `qualified` switch only
+after its exact language/toolchain matrix passes lint, frozen navigation, resource and failure
+gates. Disabled SCIP leaves CX-17 lexical/hybrid behavior unchanged.

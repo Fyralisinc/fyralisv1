@@ -1170,6 +1170,264 @@
     },
     "required": []
   },
+  "fyralis.code_index.scip.ScipEnrichmentPolicyV1": {
+    "$defs": {
+      "ScipEnrichmentModeV1": {
+        "enum": [
+          "disabled",
+          "qualified"
+        ],
+        "title": "ScipEnrichmentModeV1",
+        "type": "string"
+      },
+      "ScipIndexerMatrixV1": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/$defs/ScipIndexerSpecV1"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "scip-indexer-matrix-v1",
+            "default": "scip-indexer-matrix-v1",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "ScipIndexerMatrixV1",
+        "type": "object"
+      },
+      "ScipIndexerSpecV1": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "position_encoding": {
+            "enum": [
+              "utf8_code_unit",
+              "utf16_code_unit"
+            ],
+            "title": "Position Encoding",
+            "type": "string"
+          },
+          "requires_build_environment": {
+            "title": "Requires Build Environment",
+            "type": "boolean"
+          },
+          "runner_artifact_sha256": {
+            "title": "Runner Artifact Sha256",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "scip-indexer-spec-v1",
+            "default": "scip-indexer-spec-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "scip_cli_artifact_sha256": {
+            "title": "Scip Cli Artifact Sha256",
+            "type": "string"
+          },
+          "scip_cli_version": {
+            "title": "Scip Cli Version",
+            "type": "string"
+          },
+          "tool_name": {
+            "title": "Tool Name",
+            "type": "string"
+          },
+          "tool_version": {
+            "title": "Tool Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "tool_name",
+          "tool_version",
+          "runner_artifact_sha256",
+          "scip_cli_version",
+          "scip_cli_artifact_sha256",
+          "position_encoding",
+          "requires_build_environment"
+        ],
+        "title": "ScipIndexerSpecV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "indexer_matrix": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ScipIndexerMatrixV1"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "mode": {
+        "$ref": "#/$defs/ScipEnrichmentModeV1",
+        "default": "disabled"
+      },
+      "schema_version": {
+        "const": "scip-enrichment-policy-v1",
+        "default": "scip-enrichment-policy-v1",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": []
+  },
+  "fyralis.code_index.scip.ScipIndexerMatrixV1": {
+    "$defs": {
+      "ScipIndexerSpecV1": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "position_encoding": {
+            "enum": [
+              "utf8_code_unit",
+              "utf16_code_unit"
+            ],
+            "title": "Position Encoding",
+            "type": "string"
+          },
+          "requires_build_environment": {
+            "title": "Requires Build Environment",
+            "type": "boolean"
+          },
+          "runner_artifact_sha256": {
+            "title": "Runner Artifact Sha256",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "scip-indexer-spec-v1",
+            "default": "scip-indexer-spec-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "scip_cli_artifact_sha256": {
+            "title": "Scip Cli Artifact Sha256",
+            "type": "string"
+          },
+          "scip_cli_version": {
+            "title": "Scip Cli Version",
+            "type": "string"
+          },
+          "tool_name": {
+            "title": "Tool Name",
+            "type": "string"
+          },
+          "tool_version": {
+            "title": "Tool Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "tool_name",
+          "tool_version",
+          "runner_artifact_sha256",
+          "scip_cli_version",
+          "scip_cli_artifact_sha256",
+          "position_encoding",
+          "requires_build_environment"
+        ],
+        "title": "ScipIndexerSpecV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "entries": {
+        "items": {
+          "$ref": "#/$defs/ScipIndexerSpecV1"
+        },
+        "title": "Entries",
+        "type": "array"
+      },
+      "schema_version": {
+        "const": "scip-indexer-matrix-v1",
+        "default": "scip-indexer-matrix-v1",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "entries"
+    ]
+  },
+  "fyralis.code_index.scip.ScipIndexerSpecV1": {
+    "additionalProperties": false,
+    "properties": {
+      "language": {
+        "title": "Language",
+        "type": "string"
+      },
+      "position_encoding": {
+        "enum": [
+          "utf8_code_unit",
+          "utf16_code_unit"
+        ],
+        "title": "Position Encoding",
+        "type": "string"
+      },
+      "requires_build_environment": {
+        "title": "Requires Build Environment",
+        "type": "boolean"
+      },
+      "runner_artifact_sha256": {
+        "title": "Runner Artifact Sha256",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "scip-indexer-spec-v1",
+        "default": "scip-indexer-spec-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "scip_cli_artifact_sha256": {
+        "title": "Scip Cli Artifact Sha256",
+        "type": "string"
+      },
+      "scip_cli_version": {
+        "title": "Scip Cli Version",
+        "type": "string"
+      },
+      "tool_name": {
+        "title": "Tool Name",
+        "type": "string"
+      },
+      "tool_version": {
+        "title": "Tool Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "language",
+      "tool_name",
+      "tool_version",
+      "runner_artifact_sha256",
+      "scip_cli_version",
+      "scip_cli_artifact_sha256",
+      "position_encoding",
+      "requires_build_environment"
+    ]
+  },
   "fyralis.code_index.types.CodeBlobAnalysisV1": {
     "$defs": {
       "CodeChunkExtractionModeV1": {
@@ -2583,7 +2841,10 @@
         "type": "string"
       },
       "position_encoding": {
-        "const": "utf16_code_unit",
+        "enum": [
+          "utf8_code_unit",
+          "utf16_code_unit"
+        ],
         "title": "Position Encoding",
         "type": "string"
       },

@@ -6414,3 +6414,16 @@ and make consumers select an exact receipt rather than inferring readiness from 
 represent partially built enrichment as a searchable generation. When one receipt covers several
 resources, stage every replacement first and switch all current pointers atomically; per-resource
 promotion can otherwise invalidate the base receipt before the replacement receipt exists.
+
+## LRN-20260925-CODE-INDEX-69 — Position encoding belongs to the pinned semantic indexer matrix
+
+The historical Python SCIP fixture reports UTF-8 metadata but its non-BMP canary columns behave as
+UTF-16 code units. Current retained Rust/Go CLI output instead reports numeric UTF-8 encodings and
+uses snake-case JSON. Trusting one nominal metadata field or one fixture spelling would either
+misplace references or reject current valid serialization before semantic validation.
+
+Future guardrail: pin the observed range convention with the exact indexer artifact, retain it in
+the matrix digest and persist it on every imported reference. Accept only explicitly supported SCIP
+JSON spellings, reject ambiguous dual spellings, and validate every range against exact source text.
+Do not infer that all tools sharing the SCIP interchange format share identical build behavior,
+coverage or column semantics.

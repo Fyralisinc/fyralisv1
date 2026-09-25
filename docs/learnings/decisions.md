@@ -9862,3 +9862,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   receipts are stale and fail closed. This does not accelerate embeddings, parallelize Repositories,
   add SCIP, isolate resources or qualify production operation. The real 96-chunk provider-free
   process canary and multi-Repository failure regressions are recorded under CX-17.
+
+## DEC-20260925-341 — Treat SCIP as optional matrix-bound enrichment of CocoIndex generations
+
+- Status: accepted by the project/change owner and implemented for the CX-18 provider-free import
+  boundary. Indexer execution, company-data use, deployed workers and production activation remain
+  disabled and unqualified.
+- Authority: after CX-17, the project/change owner directed Fyralis to proceed with SCIP indexers
+  behind an enable/disable boundary for later cloud execution.
+- Decision: keep CocoIndex as the generic chunk/syntax owner and represent SCIP as an optional
+  `disabled | qualified` enrichment policy. A qualified policy binds one exact pinned indexer per
+  language plus the independent SCIP CLI and position encoding into a deterministic matrix digest.
+  Import language-neutral SCIP JSON only after clean lint, exact source coverage and tool identity
+  validation. Several language artifacts may form one deterministic bundle only when they exactly
+  cover the matrix without duplicate languages or paths. Store exact references and implementation
+  relationships in the existing generation; do not describe them as deeper syntax trees.
+- Reason: compiler-aware definitions, references and implementations are useful graph facts, but
+  they depend on language-specific build environments and have already failed representative lint
+  gates. They must not delay or invalidate the useful CocoIndex lexical/hybrid product.
+- Consequences: the old Python adapter remains as a compatibility wrapper, while the importer and
+  current-reference query are no longer Python-profile restricted. The selected CocoIndex profile
+  can accept a matrix-matching validated import without a schema migration. UTF-8 versus UTF-16
+  column semantics are pinned per indexer instead of guessed from inconsistent producer metadata.
+  No application command runs an indexer yet; `qualified` execution remains unavailable until a
+  later boundary supplies and qualifies the isolated runner for each language/toolchain.

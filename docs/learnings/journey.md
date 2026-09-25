@@ -55,6 +55,11 @@ dated journey entries are append-only and preserve what happened, including mist
   CX-17 now adds the explicit progressive operator path: a complete vector-free generation becomes
   current first, then the existing resumable hybrid build runs in the background under a distinct
   identity and output. Failure preserves lexical search; complete hybrid promotion retires it.
+  CX-18 now moves strict SCIP import onto the selected CocoIndex generation through a disabled-by-
+  default language-neutral matrix contract. Sanitized Python/Rust-shaped imports and disposable
+  PostgreSQL prove exact references and implementation edges without adding or running an indexer.
+  Operational qualified mode, representative lint/resource qualification and cloud execution remain
+  unavailable.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17965,3 +17970,42 @@ Lifecycle accounting:
   disabled deployment.
 - Deferred: faster/accelerated embeddings, Repository-level parallelism, SCIP enrichment, deployed
   durable scheduling, hard resource isolation, representative Go completion and production use.
+
+## 2026-09-25 — CX-18 optional SCIP enrichment import core complete
+
+Tests first specified a disabled default and a deterministic qualified indexer matrix. The matrix
+permits exactly one owner per canonical language and binds the pinned runner artifact, independent
+SCIP CLI, build-environment requirement and position encoding. A generic strict importer now accepts
+the legacy and current SCIP JSON field spellings without accepting ambiguous dual spellings. It
+maps exact definitions/references and implementation relationships onto one immutable generation;
+multi-language bundles require exactly one clean artifact per matrix entry and reject overlapping
+document coverage.
+
+Self-review against retained current Rust/Go artifacts exposed two Python-only assumptions before
+commit. Current SCIP CLI JSON uses snake-case fields and numeric UTF-8 encoding values, while the
+historical Python fixture's observed columns are UTF-16 despite nominal UTF-8 metadata. Encoding is
+therefore bound to the pinned indexer matrix and persisted per reference. The current-reference
+query also no longer filters every graph against the historical Python matrix digest.
+
+The existing Python wrapper and fixture remain compatible. A disposable PostgreSQL 16/pgvector
+0.8.6 gate proves its strict references on the historical profile and on the selected CocoIndex
+profile, including access loss and rollback behavior. No runtime invokes an indexer and no new
+dependency, migration, company data, model call or production setting exists.
+
+The 214-test code-index and relevant GitHub application suite passes against that disposable
+database. Ruff lint, strict mypy over 224 source files, architecture, public-contract, release-input,
+changed-file formatting and diff checks pass. The repository-wide Ruff format check remains
+non-green on exactly the same 80 files at `HEAD`; CX-18 introduced no formatting regression.
+
+Lifecycle accounting:
+
+- Added: disabled/qualified policy and matrix contracts, a language-neutral strict importer,
+  deterministic multi-language import bundles, implementation-edge handling and focused tests.
+- Modified: the selected graph builder can accept a matrix-matching SCIP artifact or bundle;
+  reference encoding and navigation are language-neutral.
+- Superseded: Python-profile-only import and Python-matrix-only reference lookup assumptions.
+- Retired or deleted: no source subsystem, table, migration, fixture, receipt or historical proof.
+- Preserved: the historical Python API/digest, CocoIndex chunk authority, exact generations, access
+  checks, clean-lint gate, lexical/hybrid readiness and disabled deployment.
+- Deferred: indexer execution, operational switch composition, runner sandbox/resources, current
+  Go/Rust/Python qualification, company data, cloud workers and production activation.

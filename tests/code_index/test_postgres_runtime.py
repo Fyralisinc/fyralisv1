@@ -1265,6 +1265,26 @@ def test_scip_build_persists_exact_references_and_rechecks_access(
     assert service.references_to(target, authority=_authority(), limit=20) == ()
 
 
+def test_scip_import_enriches_the_selected_cocoindex_generation(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    identity = _identity(scip=True, cocoindex=True)
+    root, scip_import = _scip_fixture_import(identity, tmp_path / "repository")
+
+    receipt = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant)).build(
+        root,
+        identity=identity,
+        authority=_authority(),
+        scip_import=scip_import,
+    )
+
+    assert receipt.extraction_profile == "cocoindex_core_v1"
+    assert receipt.scip_complete is True
+    assert receipt.scip_resolved_references == 8
+
+
 def test_scip_identity_and_import_must_match_before_database_work(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,

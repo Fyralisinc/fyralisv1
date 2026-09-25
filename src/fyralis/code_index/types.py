@@ -454,7 +454,7 @@ class CodeReferenceV1(Contract):
     start_character: NonNegativeInteger
     end_line: PositiveInteger
     end_character: NonNegativeInteger
-    position_encoding: Literal["utf16_code_unit"]
+    position_encoding: Literal["utf8_code_unit", "utf16_code_unit"]
     symbol_locator: NonBlank
     source: CodeNodeReferenceV1
     target: CodeNodeReferenceV1 | None
