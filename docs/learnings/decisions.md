@@ -9928,3 +9928,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   and semantically identical replay is deterministic without hiding raw custody differences. The
   first Go candidate remains rejected at 2/3 because it omits implementation relationships. The
   active lexical/hybrid graph and deployed runtime are unchanged.
+
+## DEC-20260925-344 — Own only the minimal pinned SCIP linter correction
+
+- Status: accepted by the project/change owner and implemented for the CX-22 validator boundary;
+  no language matrix, graph import or runtime activation is approved.
+- Authority: after CX-21 isolated the official linter's cross-document ordering defect, the
+  project/change owner directed the recommended minimal pinned correction to continue.
+- Decision: retain a complete patch against exact SCIP `v0.10.0` source that registers all document
+  symbols before validating any cross-document relationship and sorts paths for deterministic
+  traversal. Bind its source commit, official build toolchain, patch and reproducible binary digest.
+  Change no symbol rule, relationship rule or diagnostic classification. Require the corrected
+  linter to pass its upstream regression, complete command tests and deterministic sanitized replay,
+  while keeping every representative producer diagnostic fail-closed.
+- Reason: waiting on upstream would preserve a known invalid validator, while ignoring the lint
+  result or replacing it with Fyralis semantic spot checks would weaken the independent gate. The
+  smallest auditable correction restores the algorithm the upstream source already intends.
+- Consequences: the sanitized full-semantics Go candidate now passes the corrected validator, but
+  the representative `gnark` artifact remains rejected for 43,709 missing-symbol errors, 37
+  duplicate-symbol warnings and one ambiguous frozen answer. No matrix is admitted. A different or
+  corrected producer must satisfy the unchanged representative gate before graph publication.

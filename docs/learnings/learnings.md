@@ -6466,3 +6466,15 @@ order-free interchange format must return the same result under document permuta
 register all global identities before validating cross-document links. Preserve a failing official
 result as evidence; do not retry until random order passes, suppress one diagnostic ad hoc or call
 semantic spot checks a replacement for independent structural validation.
+
+## LRN-20260925-CODE-INDEX-73 — Repairing a validator does not qualify its producer
+
+The minimal two-pass SCIP linter correction made the sanitized cross-document implementation
+fixture clean, but the unchanged representative Go artifact still had tens of thousands of missing
+symbol diagnostics and one ambiguous frozen navigation answer. Those are independent producer and
+corpus failures, not evidence that the validator patch should grow.
+
+Future guardrail: freeze a validator correction to the reproduced validator defect, then rerun both
+sanitized and representative producer artifacts. Treat every remaining diagnostic as a new producer
+qualification problem. Do not expand a validator patch, suppress diagnostics or grant partial graph
+authority merely because the original blocking defect is gone.

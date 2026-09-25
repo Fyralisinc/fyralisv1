@@ -65,8 +65,11 @@ dated journey entries are append-only and preserve what happened, including mist
   complete read-only runner bundles and separates candidate execution from approved enrichment. A
   real current Go fixture passed lint and canonical replay but failed the frozen implementation
   question. CX-21 enabled full implementation analysis and passed 3/3 semantics, but exposed an
-  ordering defect in both pinned and current-upstream SCIP lint. The artifact remains rejected, so
-  no language matrix or graph publication is qualified.
+  ordering defect in both pinned and current-upstream SCIP lint. CX-22 now qualifies a minimal
+  pinned two-pass linter correction: upstream tests and two sanitized replays pass cleanly. The
+  unchanged representative Go artifact still fails with 43,709 missing-symbol errors, 37
+  duplicate-symbol warnings and one ambiguous frozen answer, so no language matrix or graph
+  publication is qualified.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18126,3 +18129,35 @@ Lifecycle accounting:
   disabled composition and current lexical/hybrid/exact-navigation behavior.
 - Deferred: validator direction, first qualified matrix, representative resource gate, import,
   company execution, cloud workers and production activation.
+
+## 2026-09-25 — CX-22 pinned SCIP linter correction qualified narrowly
+
+Tests first froze an auditable artifact contract for the owner-selected minimal linter correction.
+The retained patch targets exact SCIP `v0.10.0` source and changes only the global relationship
+pass plus its regression. Before the production change, the regression proved cross-document lint
+depended on document order. Afterward it passed ten repeated runs, the complete upstream command
+tests passed, and two builds with official Go `1.26.8` produced the same binary digest.
+
+Two networkless sanitized `scip-go 0.2.7` replays then passed corrected independent lint, all 3/3
+frozen semantics and canonical replay. Revalidating the retained exact public `alpenlabs/gnark`
+artifact did not make that producer admissible: 43,709 missing-symbol errors and 37 duplicate-symbol
+warnings remain, and frozen semantics remain 4/5 because `Blueprint` is ambiguous. The correction
+was not broadened and no diagnostic was suppressed.
+
+Validation passes the artifact tests, upstream correction regression and command package, two
+sanitized replays, focused code-index tests, architecture boundaries, public-contract snapshot,
+release inputs, Ruff for changed Python and diff checks. The repository-wide formatting baseline is
+explicitly non-green on the same 76 unrelated files; CX-22 adds one formatted Python file and no new
+formatting regression.
+
+Lifecycle accounting:
+
+- Added: one pinned upstream patch, exact build manifest, artifact README, regression, retained
+  qualification report, records and a Git whitespace attribute scoped only to literal patch files.
+- Modified: planning and implementation records only; no Fyralis source or public contract changed.
+- Superseded: use of the known order-dependent official lint loop for future candidate evaluation.
+- Retired or deleted: nothing; all rejected artifacts and reports remain evidence.
+- Preserved: strict lint classifications, frozen semantics, CocoIndex lexical/hybrid paths, access
+  authority and disabled graph/runtime composition.
+- Deferred: a lint-clean representative producer matrix, graph import, deployed execution, company
+  qualification, model/Think use and production activation.

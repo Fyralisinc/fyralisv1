@@ -3450,3 +3450,20 @@ requires one explicit direction: wait for and qualify a fixed upstream linter; o
 minimal pinned linter correction; or approve a narrower authority that excludes implementation
 edges. None may be inferred from the 3/3 diagnostic result. Exact evidence is retained in
 `docs/reports/github-scip-go-full-semantics-rejection-20260925.md`.
+
+## 118. CX-22 pinned linter correction and representative rejection
+
+The project/change owner selected the minimal pinned-correction direction. CX-22 retains the exact
+patch against SCIP `v0.10.0`, its source/toolchain/binary manifest and an upstream-level regression
+that fails before the correction. The correction implements the linter's documented global
+two-pass relationship validation without changing accepted symbol or relationship rules. Full
+upstream command tests, reproducible binary output and two networkless sanitized replays pass; the
+sanitized `scip-go 0.2.7` artifact is lint-clean and answers 3/3 frozen questions.
+
+That validator result does not qualify the Go producer. Revalidation of the exact representative
+public `alpenlabs/gnark` artifact still reports 43,709 missing-symbol errors, 37 duplicate-symbol
+warnings and one ambiguous frozen answer. The artifact remains rejected. CX-22 therefore qualifies
+only the pinned linter correction; it adds no matrix policy, import, graph composition or runtime
+activation. The next language boundary must produce a lint-clean representative candidate and pass
+the existing deterministic semantic/resource gates without suppressing these diagnostics. Exact
+evidence is retained in `docs/reports/github-scip-linter-correction-20260925.md`.
