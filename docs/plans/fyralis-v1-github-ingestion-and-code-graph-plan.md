@@ -3405,3 +3405,31 @@ sandbox exists. A later language boundary must pin the complete build environmen
 lint plus frozen navigation and representative resource gates, and only then compose the validated
 JSON through the CX-18 importer. The existing lexical/hybrid graph remains current through every
 runner failure. No schema, migration, provider, model, Think or deployed worker changes in CX-19.
+
+## 116. CX-20 digest-bound runner bundles and first real Go candidate
+
+CX-20 interprets `runner_artifact_sha256` for a build-environment-dependent matrix entry as the
+domain-separated digest of a strict runner-bundle manifest. Each manifest has one executable
+`/runner/indexer` file and zero or more uniquely named read-only `/runner/<name>` file/tree inputs.
+Runtime bindings must exactly cover the manifest, every file/tree is independently hashed before
+execution and the complete bundle is rehashed afterward. Environment variables come from a narrow
+allowlist and may reference only `/runner`, disposable `/state`, `/usr` or `/bin`; credentials and
+ambient host paths have no contract representation.
+
+Candidate evaluation is distinct from approved enrichment. The same executor accepts either a
+disabled/qualified policy or a candidate matrix, never both. Successful candidate execution emits
+`candidate_complete`; only an already-approved policy can emit `complete`. Neither status itself
+publishes a graph. The local command accepts the candidate matrix, runner bundle and explicit host
+bindings and writes its receipt last.
+
+SCIP protobuf repeated fields can be emitted in different order without semantic differences.
+Raw binary digests remain in custody receipts. The semantic JSON used for replay sorts only the
+order-free document, occurrence, symbol, relationship and external-symbol collections; it neither
+filters nor deduplicates them, and duplicate JSON keys still fail before canonicalization.
+
+The retained `scip-go 0.2.7` plus Go `1.23.8` sanitized candidate passed networkless execution,
+current independent lint and canonical replay. It passed exact reference/call navigation but failed
+the frozen implementation question, 2/3. It remains rejected and was not imported. Exact evidence
+is in `docs/reports/github-scip-go-bundle-candidate-20260925.md`. CX-21 must evaluate a candidate
+that satisfies the complete frozen capability or explicitly propose a narrower authority; it must
+not relabel this partial candidate as Level 2.

@@ -61,7 +61,10 @@ dated journey entries are append-only and preserve what happened, including mist
   CX-19 adds the first real local candidate runner and operator switch: exact binaries and source
   are verified, index/lint/JSON processes run in resource-bounded networkless Bubblewrap, and only
   sealed candidate artifacts result. Build-environment-dependent tools, graph publication,
-  representative language qualification and cloud execution remain unavailable.
+  representative language qualification and cloud execution remain unavailable. CX-20 now binds
+  complete read-only runner bundles and separates candidate execution from approved enrichment. A
+  real current Go fixture passed lint and canonical replay but failed the frozen implementation
+  question, so no language matrix or graph publication is qualified.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18053,3 +18056,40 @@ Lifecycle accounting:
   frozen-question gates, rejected Rust/Go evidence and disabled deployed composition.
 - Deferred: pinned build environments, first real language matrix qualification, candidate import
   composition, representative/company execution, cloud workers and production activation.
+
+## 2026-09-25 — CX-20 runner bundles and Go candidate evaluation complete
+
+Tests first added deterministic runner-bundle manifests, exact binding coverage, sandbox-only
+environment values and a separate `candidate_complete` outcome. Build-dependent tools now bind the
+indexer plus every read-only toolchain/dependency tree into the matrix's runner-artifact digest.
+The runner verifies all inputs before execution and again afterward; only disposable caches are
+writable. The local command accepts either candidate matrices or approved policies and cannot
+confuse the two paths.
+
+The retained official-latest `scip-go 0.2.7`, exact Go `1.23.8` tree and SCIP CLI `0.10.0` then ran
+twice against the immutable sanitized fixture with networking disabled. Independent lint passed.
+Raw protobuf digests differed because order-free symbol information was emitted in different order.
+A narrow canonicalizer now sorts only documented order-free SCIP collections without dropping any
+item; both canonical JSON replays matched exactly. Frozen scoring remained 2/3: exact reference and
+call navigation passed, while the deliberately skipped implementation relationship was absent.
+The candidate therefore remains rejected and no graph/database path consumed it.
+
+Validation passed all 321 scoped code-index, GitHub overlay/composition and operator-command tests;
+Ruff lint, strict mypy over 225 source files, architecture boundaries, public-contract snapshot,
+release inputs, changed-file formatting and `git diff --check` also passed. The repository-wide
+format check remains explicitly non-green on the same 76 unrelated baseline files; every Python
+file changed by CX-20 is formatted.
+
+Lifecycle accounting:
+
+- Added: strict runner-bundle/artifact/environment contracts, exact runtime bindings, candidate
+  execution status, lossless semantic JSON ordering, command support, tests and a retained report.
+- Modified: the CX-19 runner/receipt/invocation contracts and public snapshot; no persistence or
+  application composition changed.
+- Superseded: rejection of every build-environment-dependent runner before its inputs could be
+  expressed. Byte-identical raw SCIP output is no longer confused with semantic replay identity.
+- Retired or deleted: no graph path, migration, provider route, fixture or historical evidence.
+- Preserved: raw artifact digests, independent lint, frozen questions, rejected representative
+  artifacts, CocoIndex lexical/hybrid readiness and disabled deployed composition.
+- Deferred: a fully passing language matrix, representative resource qualification, graph import
+  composition, company execution, cloud workers and production activation.

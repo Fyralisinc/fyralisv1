@@ -6,8 +6,10 @@ import json
 import os
 from pathlib import Path
 
-from fyralis.code_index.scip import ScipEnrichmentPolicyV1
+from fyralis.code_index.scip import ScipEnrichmentPolicyV1, ScipIndexerMatrixV1
 from fyralis.code_index.scip_runner import (
+    ScipRunnerBindingV1,
+    ScipRunnerBundleV1,
     ScipRunnerInvocationV1,
     ScipRunStatusV1,
     run_scip_indexer_v1,
@@ -17,8 +19,12 @@ from fyralis.foundation import Contract
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--policy-file", type=Path, required=True)
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--policy-file", type=Path)
+    selection.add_argument("--candidate-matrix-file", type=Path)
     parser.add_argument("--invocation-file", type=Path, required=True)
+    parser.add_argument("--runner-bundle-file", type=Path)
+    parser.add_argument("--runner-binding", action="append", default=[])
     parser.add_argument("--output-directory", type=Path, required=True)
     parser.add_argument("--workspace", type=Path)
     parser.add_argument("--state-parent", type=Path)
@@ -58,12 +64,40 @@ def _write_private(path: Path, payload: bytes) -> None:
             temporary.unlink()
 
 
+def _runner_bindings(values: list[str]) -> tuple[ScipRunnerBindingV1, ...]:
+    bindings: list[ScipRunnerBindingV1] = []
+    for value in values:
+        name, separator, raw_path = value.partition("=")
+        path = Path(raw_path)
+        if not separator or not name or not path.is_absolute():
+            raise ValueError("runner bindings must use name=/absolute/path")
+        bindings.append(ScipRunnerBindingV1(name=name, path=path))
+    if len({binding.name for binding in bindings}) != len(bindings):
+        raise ValueError("runner binding names must be unique")
+    return tuple(bindings)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    policy = _read_contract(args.policy_file, ScipEnrichmentPolicyV1)
+    policy = (
+        _read_contract(args.policy_file, ScipEnrichmentPolicyV1)
+        if args.policy_file is not None
+        else None
+    )
+    candidate_matrix = (
+        _read_contract(args.candidate_matrix_file, ScipIndexerMatrixV1)
+        if args.candidate_matrix_file is not None
+        else None
+    )
+    runner_bundle = (
+        _read_contract(args.runner_bundle_file, ScipRunnerBundleV1)
+        if args.runner_bundle_file is not None
+        else None
+    )
+    runner_bindings = _runner_bindings(args.runner_binding)
     invocation = _read_contract(args.invocation_file, ScipRunnerInvocationV1)
     output = _output_directory(args.output_directory)
-    if policy.mode.value == "qualified":
+    if candidate_matrix is not None or (policy is not None and policy.mode.value == "qualified"):
         missing = [
             name
             for name in ("workspace", "state_parent", "indexer", "scip_cli")
@@ -73,11 +107,14 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("qualified SCIP requires all execution paths")
     artifact = run_scip_indexer_v1(
         policy=policy,
+        candidate_matrix=candidate_matrix,
         invocation=invocation,
         workspace_path=args.workspace or Path("/disabled"),
         state_parent=args.state_parent or Path("/disabled"),
         indexer_path=args.indexer or Path("/disabled"),
         scip_cli_path=args.scip_cli or Path("/disabled"),
+        runner_bundle=runner_bundle,
+        runner_bindings=runner_bindings,
     )
     receipt = (
         json.dumps(
@@ -89,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
         ).encode("utf-8")
         + b"\n"
     )
-    if artifact.receipt.status is ScipRunStatusV1.COMPLETE:
+    if artifact.receipt.status is not ScipRunStatusV1.DISABLED:
         if artifact.scip_bytes is None or artifact.json_bytes is None:
             raise RuntimeError("complete SCIP result omitted its candidate artifacts")
         _write_private(output / "index.scip", artifact.scip_bytes)

@@ -9908,3 +9908,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   while existing code retrieval remains unchanged. A subsequent language-specific boundary must
   define its read-only build environment and pass lint, frozen navigation, deterministic replay and
   representative resource gates before its matrix can be used for graph enrichment.
+
+## DEC-20260925-343 — Bind build environments as immutable runner bundles
+
+- Status: accepted by the project/change owner and implemented for the CX-20 provider-free
+  candidate boundary; no language matrix or graph import is qualified.
+- Authority: after CX-19, the project/change owner directed the recommended disabled SCIP-indexer
+  path to continue.
+- Decision: for an indexer that requires a build environment, bind the matrix's runner-artifact
+  digest to a deterministic manifest of every executable/read-only file or tree. Require exact
+  runtime bindings, sandbox-only allowlisted environment values, pre/post bundle verification and a
+  distinct `candidate_complete` result. Preserve raw-index provenance but compare semantic replay
+  using a lossless canonical ordering of only SCIP's order-free repeated collections.
+- Reason: hashing only the indexer binary would leave compiler, standard library and dependency
+  inputs outside generation authority. Calling a candidate “qualified” before frozen scoring would
+  invert the gate. `scip-go` also proved that byte-identical protobuf output is too strong when only
+  repeated-field order varies, while arbitrary filtering would be unsafe.
+- Consequences: real build-dependent candidates can run without ambient host/toolchain authority,
+  and semantically identical replay is deterministic without hiding raw custody differences. The
+  first Go candidate remains rejected at 2/3 because it omits implementation relationships. The
+  active lexical/hybrid graph and deployed runtime are unchanged.

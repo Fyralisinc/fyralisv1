@@ -6440,3 +6440,15 @@ independent pinned tool validates its interchange artifact, and frozen semantic 
 the exact language/toolchain matrix before graph publication. Keep candidate errors content-free,
 reject duplicate-key diagnostic JSON before canonicalization and leave the previous base graph
 usable after every optional-enrichment failure.
+
+## LRN-20260925-CODE-INDEX-71 — Determinism must target semantics without erasing custody
+
+The exact `scip-go` fixture emitted protobuf indexes whose repeated `SymbolInformation` order varied
+between isolated runs. Independent lint and every semantic occurrence were identical. Requiring the
+raw protobuf digest to match would reject equivalent graphs; sorting arbitrary JSON recursively
+could instead hide meaningful ordered content.
+
+Future guardrail: retain every raw artifact digest as custody evidence, then define canonical replay
+only for interchange collections documented as order-free. Sort without filtering or deduplicating,
+reject duplicate keys first and rerun frozen semantic questions. Keep both digests visible so
+canonicalization cannot be mistaken for byte-identical producer output.

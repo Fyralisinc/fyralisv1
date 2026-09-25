@@ -1428,11 +1428,49 @@
       "requires_build_environment"
     ]
   },
+  "fyralis.code_index.scip_runner.ScipEnvironmentVariableV1": {
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "enum": [
+          "PATH",
+          "GOROOT",
+          "GOTOOLCHAIN",
+          "GOPROXY",
+          "GOSUMDB",
+          "GOPATH",
+          "GOMODCACHE",
+          "GOCACHE",
+          "CARGO_HOME",
+          "RUSTUP_HOME",
+          "CARGO_NET_OFFLINE",
+          "CARGO_TARGET_DIR"
+        ],
+        "title": "Name",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "scip-environment-variable-v1",
+        "default": "scip-environment-variable-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "value": {
+        "title": "Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "value"
+    ]
+  },
   "fyralis.code_index.scip_runner.ScipRunReceiptV1": {
     "$defs": {
       "ScipRunStatusV1": {
         "enum": [
           "disabled",
+          "candidate_complete",
           "complete"
         ],
         "title": "ScipRunStatusV1",
@@ -1520,6 +1558,18 @@
         "title": "Lint Clean",
         "type": "boolean"
       },
+      "runner_bundle_sha256": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Runner Bundle Sha256"
+      },
       "schema_version": {
         "const": "scip-run-receipt-v1",
         "default": "scip-run-receipt-v1",
@@ -1559,15 +1609,180 @@
       "language"
     ]
   },
-  "fyralis.code_index.scip_runner.ScipRunnerInvocationV1": {
+  "fyralis.code_index.scip_runner.ScipRunnerArtifactSpecV1": {
+    "$defs": {
+      "ScipRunnerArtifactKindV1": {
+        "enum": [
+          "file",
+          "tree"
+        ],
+        "title": "ScipRunnerArtifactKindV1",
+        "type": "string"
+      }
+    },
     "additionalProperties": false,
     "properties": {
+      "artifact_sha256": {
+        "title": "Artifact Sha256",
+        "type": "string"
+      },
+      "guest_path": {
+        "title": "Guest Path",
+        "type": "string"
+      },
+      "kind": {
+        "$ref": "#/$defs/ScipRunnerArtifactKindV1"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "scip-runner-artifact-spec-v1",
+        "default": "scip-runner-artifact-spec-v1",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "kind",
+      "guest_path",
+      "artifact_sha256"
+    ]
+  },
+  "fyralis.code_index.scip_runner.ScipRunnerBundleV1": {
+    "$defs": {
+      "ScipRunnerArtifactKindV1": {
+        "enum": [
+          "file",
+          "tree"
+        ],
+        "title": "ScipRunnerArtifactKindV1",
+        "type": "string"
+      },
+      "ScipRunnerArtifactSpecV1": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_sha256": {
+            "title": "Artifact Sha256",
+            "type": "string"
+          },
+          "guest_path": {
+            "title": "Guest Path",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/$defs/ScipRunnerArtifactKindV1"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "scip-runner-artifact-spec-v1",
+            "default": "scip-runner-artifact-spec-v1",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "guest_path",
+          "artifact_sha256"
+        ],
+        "title": "ScipRunnerArtifactSpecV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "entries": {
+        "items": {
+          "$ref": "#/$defs/ScipRunnerArtifactSpecV1"
+        },
+        "title": "Entries",
+        "type": "array"
+      },
+      "schema_version": {
+        "const": "scip-runner-bundle-v1",
+        "default": "scip-runner-bundle-v1",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "entries"
+    ]
+  },
+  "fyralis.code_index.scip_runner.ScipRunnerInvocationV1": {
+    "$defs": {
+      "ScipEnvironmentVariableV1": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "enum": [
+              "PATH",
+              "GOROOT",
+              "GOTOOLCHAIN",
+              "GOPROXY",
+              "GOSUMDB",
+              "GOPATH",
+              "GOMODCACHE",
+              "GOCACHE",
+              "CARGO_HOME",
+              "RUSTUP_HOME",
+              "CARGO_NET_OFFLINE",
+              "CARGO_TARGET_DIR"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "scip-environment-variable-v1",
+            "default": "scip-environment-variable-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "value"
+        ],
+        "title": "ScipEnvironmentVariableV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "environment": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ScipEnvironmentVariableV1"
+        },
+        "title": "Environment",
+        "type": "array"
+      },
       "indexer_arguments": {
         "items": {
           "type": "string"
         },
         "title": "Indexer Arguments",
         "type": "array"
+      },
+      "indexer_guest_path": {
+        "default": "/tool/indexer",
+        "enum": [
+          "/tool/indexer",
+          "/runner/indexer"
+        ],
+        "title": "Indexer Guest Path",
+        "type": "string"
       },
       "language": {
         "title": "Language",
