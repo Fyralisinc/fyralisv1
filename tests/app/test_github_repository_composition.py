@@ -110,7 +110,7 @@ def _code_receipt(identity: CodeIndexGenerationIdentityV1) -> CodeIndexBuildRece
     embedding = identity.embedding_model_digest is not None
     return CodeIndexBuildReceiptV1(
         generation_id=derive_code_index_generation_id_v1(identity),
-        status="current",
+        status="ready",
         graph_digest="3" * 64,
         total_files=2,
         selected_files=1,
@@ -162,9 +162,7 @@ def test_composition_rejects_missing_vectors_for_embedding_generation(tmp_path: 
             "embedded_chunks": 0,
         }
     )
-    service = GitHubRepositoryCompositionServiceV1(
-        _Importer(_work_receipt()), _Builder(receipt)
-    )
+    service = GitHubRepositoryCompositionServiceV1(_Importer(_work_receipt()), _Builder(receipt))
 
     with pytest.raises(
         GitHubRepositoryCompositionError,
@@ -206,22 +204,36 @@ class _Builder:
     def __init__(self, receipt: CodeIndexBuildReceiptV1 | BaseException) -> None:
         self.receipt = receipt
         self.calls = 0
+        self.promotions: list[tuple[CodeIndexGenerationIdentityV1, ...]] = []
 
     def build(self, root, **kwargs):  # type: ignore[no-untyped-def]
         self.calls += 1
+        assert kwargs["promote_default"] is False
         if isinstance(self.receipt, BaseException):
             raise self.receipt
         return self.receipt
+
+    def promote_default_generations(self, identities, *, authority):  # type: ignore[no-untyped-def]
+        del authority
+        self.promotions.append(identities)
 
 
 class _IdentityBuilder:
     def __init__(self) -> None:
         self.identities: list[CodeIndexGenerationIdentityV1] = []
+        self.promotions: list[tuple[CodeIndexGenerationIdentityV1, ...]] = []
 
-    def build(self, root, *, identity, authority):  # type: ignore[no-untyped-def]
+    def build(  # type: ignore[no-untyped-def]
+        self, root, *, identity, authority, promote_default=True
+    ):
         del root, authority
+        assert promote_default is False
         self.identities.append(identity)
         return _code_receipt(identity)
+
+    def promote_default_generations(self, identities, *, authority):  # type: ignore[no-untyped-def]
+        del authority
+        self.promotions.append(identities)
 
 
 def test_multi_repository_composition_imports_once_and_builds_each_exact_snapshot(
@@ -266,6 +278,7 @@ def test_multi_repository_composition_imports_once_and_builds_each_exact_snapsho
 
     assert importer.calls == 1
     assert [item.provider_repository_id for item in builder.identities] == [501, 902]
+    assert builder.promotions == [tuple(builder.identities)]
     assert receipt.repository_ids == (501, 902)
     assert tuple(item.provider_repository_id for item in receipt.repositories) == (501, 902)
     assert receipt.work_evidence_count == 5
@@ -450,6 +463,44 @@ def test_code_failure_emits_no_combined_receipt_and_retry_is_safe(tmp_path: Path
     receipt = service.run(_outputs(tmp_path / "capture-retry"), **kwargs)
     assert receipt.code_generation_id == derive_code_index_generation_id_v1(identity)
     assert importer.calls == builder.calls == 2
+
+
+def test_promotion_failure_keeps_the_sealed_replacement_receipt_for_safe_retry(
+    tmp_path: Path,
+) -> None:
+    identity = _identity()
+
+    class PromotionFailingBuilder(_Builder):
+        fail = True
+
+        def promote_default_generations(  # type: ignore[no-untyped-def]
+            self, identities, *, authority
+        ):
+            if self.fail:
+                raise RuntimeError("synthetic promotion failure")
+            super().promote_default_generations(identities, authority=authority)
+
+    builder = PromotionFailingBuilder(_code_receipt(identity))
+    service = GitHubRepositoryCompositionServiceV1(_Importer(_work_receipt()), builder)
+    composition = tmp_path / "composition.json"
+    kwargs = {
+        "repository_root": tmp_path,
+        "authority": trusted(),
+        "code_authority": _code_authority(),
+        "active_descriptor": descriptor(),
+        "identity": identity,
+        "work_receipt_path": tmp_path / "work.json",
+        "composition_receipt_path": composition,
+    }
+
+    with pytest.raises(RuntimeError, match="synthetic promotion failure"):
+        service.run(_outputs(tmp_path / "capture"), **kwargs)
+    assert composition.is_file()
+
+    builder.fail = False
+    receipt = service.run(_outputs(tmp_path / "capture-retry"), **kwargs)
+    assert receipt.code_generation_id == derive_code_index_generation_id_v1(identity)
+    assert builder.promotions == [(identity,)]
 
 
 def test_changed_code_receipt_for_same_identity_is_rejected_without_combined_receipt(

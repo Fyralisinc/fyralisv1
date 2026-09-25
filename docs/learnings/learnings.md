@@ -6399,3 +6399,18 @@ validation. Keep every query-visible generation row, graph link, readiness recei
 inside the final complete transaction. Progress may advance only after its checkpoint commits, and
 retry metrics must distinguish values reused before the attempt from values computed during it.
 Treat partial-cache retention/purge as an explicit operational lifecycle, not canonical Memory.
+
+## LRN-20260925-CODE-INDEX-68 — Optional enrichment must not block a useful base capability
+
+The exact code graph was already searchable lexically before embedding, but the original hybrid
+operator path withheld every graph result until the slowest optional capability completed. On the
+reference CPU host that turned useful code availability into an almost hour-long wait even though
+semantic vectors were the only unfinished product.
+
+Future guardrail: give independently useful capabilities separate immutable readiness products.
+Publish the complete authorized base generation first, build optional enrichment under its own
+identity, and promote only a complete upgrade. Preserve the previous product after upgrade failure
+and make consumers select an exact receipt rather than inferring readiness from elapsed time. Do not
+represent partially built enrichment as a searchable generation. When one receipt covers several
+resources, stage every replacement first and switch all current pointers atomically; per-resource
+promotion can otherwise invalidate the base receipt before the replacement receipt exists.

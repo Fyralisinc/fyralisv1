@@ -302,7 +302,10 @@ class CodeIndexServiceV1:
         repository_mappings: tuple[CodeRepositoryMappingV1, ...] = (),
         fault: FaultInjector | None = None,
         embedding_progress: EmbeddingProgressReporter | None = None,
+        promote_default: bool = True,
     ) -> CodeIndexBuildReceiptV1:
+        if type(promote_default) is not bool:
+            raise TypeError("code-index default promotion flag must be exact bool")
         identity = _validated_identity(identity)
         authority = _validated_authority(authority)
         _assert_build_authority(identity, authority)
@@ -584,7 +587,9 @@ class CodeIndexServiceV1:
         all_embeddings = {**cached_embeddings, **new_embeddings}
         receipt = CodeIndexBuildReceiptV1(
             generation_id=generation_id,
-            status="current" if identity.branch_role == "default" else "ready",
+            status=(
+                "current" if identity.branch_role == "default" and promote_default else "ready"
+            ),
             graph_digest=graph_digest,
             total_files=len(inventory),
             selected_files=len(analyses),
@@ -723,7 +728,7 @@ class CodeIndexServiceV1:
             _assert_build_authority(identity, _validated_authority(authority))
             if fault is not None:
                 fault("before_promote")
-            if identity.branch_role == "default":
+            if identity.branch_role == "default" and promote_default:
                 connection.execute(
                     """
                     UPDATE retrieval.code_index_generations
@@ -779,6 +784,115 @@ class CodeIndexServiceV1:
                     (str(identity.tenant_id), generation_id),
                 )
         return receipt
+
+    def promote_default_generations(
+        self,
+        identities: tuple[CodeIndexGenerationIdentityV1, ...],
+        *,
+        authority: CodeIndexAuthorityV1,
+    ) -> None:
+        if type(identities) is not tuple or not identities:
+            raise TypeError("default generation promotion requires a nonempty exact tuple")
+        identities = tuple(_validated_identity(item) for item in identities)
+        authority = _validated_authority(authority)
+        repository_ids = tuple(item.provider_repository_id for item in identities)
+        if repository_ids != tuple(sorted(set(repository_ids))):
+            raise ValueError("default generation promotion Repositories must be unique and sorted")
+        for identity in identities:
+            if identity.branch_role != "default":
+                raise ValueError(
+                    "only default code generations can be promoted as Repository heads"
+                )
+            _assert_build_authority(identity, authority)
+
+        now = self._clock.now()
+        with self._connect() as connection, connection.transaction():
+            for identity in identities:
+                connection.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                    (
+                        f"fyralis-code-index-v1:{identity.tenant_id}:"
+                        f"{identity.source_instance_id}:{identity.provider_repository_id}",
+                    ),
+                )
+            rows = connection.execute(
+                """
+                SELECT generation_id, provider_repository_id, connector_installation_id,
+                       installation_generation, source_instance_id, identity, status
+                FROM retrieval.code_index_generations
+                WHERE tenant_id = %s AND generation_id = ANY(%s::text[])
+                ORDER BY provider_repository_id
+                FOR UPDATE
+                """,
+                (
+                    str(authority.tenant_id),
+                    [derive_code_index_generation_id_v1(item) for item in identities],
+                ),
+            ).fetchall()
+            if len(rows) != len(identities):
+                raise CodeIndexIntegrityError("default generation promotion is missing staged data")
+            for row, identity in zip(rows, identities, strict=True):
+                stored_identity = CodeIndexGenerationIdentityV1.model_validate(row[5], strict=True)
+                if (
+                    str(row[0]) != derive_code_index_generation_id_v1(identity)
+                    or int(row[1]) != identity.provider_repository_id
+                    or str(row[2]) != authority.connector_installation_id
+                    or int(row[3]) != authority.installation_generation
+                    or str(row[4]) != str(authority.source_instance_id)
+                    or stored_identity != identity
+                    or str(row[6]) not in {"ready", "current"}
+                ):
+                    raise PermissionError(
+                        "default generation promotion does not match current authority"
+                    )
+
+            connection.execute(
+                """
+                UPDATE retrieval.code_index_generations
+                SET status = 'retired'
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND provider_repository_id = ANY(%s::bigint[]) AND status = 'current'
+                """,
+                (
+                    str(authority.tenant_id),
+                    str(authority.source_instance_id),
+                    list(repository_ids),
+                ),
+            )
+            for identity in identities:
+                generation_id = derive_code_index_generation_id_v1(identity)
+                connection.execute(
+                    """
+                    UPDATE retrieval.code_index_generations
+                    SET status = 'current', promoted_at = %s
+                    WHERE tenant_id = %s AND generation_id = %s AND status IN ('ready', 'retired')
+                    """,
+                    (now, str(authority.tenant_id), generation_id),
+                )
+                connection.execute(
+                    """
+                    INSERT INTO retrieval.code_repository_heads (
+                        tenant_id, source_instance_id, provider_repository_id,
+                        connector_installation_id, installation_generation,
+                        current_generation_id, visible, updated_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s, true, %s)
+                    ON CONFLICT (tenant_id, source_instance_id, provider_repository_id)
+                    DO UPDATE SET connector_installation_id = EXCLUDED.connector_installation_id,
+                                  installation_generation = EXCLUDED.installation_generation,
+                                  current_generation_id = EXCLUDED.current_generation_id,
+                                  visible = true,
+                                  updated_at = EXCLUDED.updated_at
+                    """,
+                    (
+                        str(authority.tenant_id),
+                        str(authority.source_instance_id),
+                        identity.provider_repository_id,
+                        authority.connector_installation_id,
+                        authority.installation_generation,
+                        generation_id,
+                        now,
+                    ),
+                )
 
     @staticmethod
     def _insert_files(

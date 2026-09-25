@@ -168,6 +168,48 @@ Repository composition imports work once under the shared installation authority
 graph generation per Repository, and writes `github-multi-repository-composition-v1`. Duplicate,
 missing, cross-installation or checkout-mismatched inputs fail closed.
 
+### Publish lexical search first, then build hybrid search in the background
+
+On CPU-only machines, prefer the progressive command. It completes the vector-free CocoIndex graph
+first and publishes it as the current exact-commit generation. Only after that succeeds does it
+launch the existing resumable hybrid composition as a detached job:
+
+```bash
+PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py \
+  compose-progressive-background \
+  --qualification-root '/absolute/protected/github-trial/qualification' \
+  --repository-root '/absolute/github-trial/repository' \
+  --database-url-env FYRALIS_GITHUB_TRIAL_DATABASE_URL \
+  --lexical-output-directory '/absolute/protected/github-trial/composed-lexical' \
+  --hybrid-output-directory '/absolute/protected/github-trial/composed-hybrid' \
+  --assimilation-batch-size 10 \
+  --code-embedding-model-root "${MODEL_ROOT}" \
+  --job-directory '/absolute/protected/github-trial/compose-hybrid-job' \
+  --timeout-seconds 7200
+```
+
+The command prints the completed lexical composition summary before the queued hybrid job state.
+While that job is `queued` or `running`, use the lexical composition receipt without passing a code-
+embedding model to the Think command. Lexical, exact-symbol and structural-neighbor retrieval are
+available; semantic vector retrieval is not.
+
+When `compose-job-status` reaches `succeeded`, switch new Think runs to the hybrid composition
+receipt and pass the exact model root. The complete hybrid generation atomically becomes current and
+the lexical generation becomes retired. A stale lexical receipt then fails current-generation
+checks; it must not be reused. If the hybrid job fails, times out or is cancelled, the lexical
+generation remains current and usable, while retry reuses any durable embedding checkpoints.
+
+For a multi-Repository command, every hybrid generation is staged as `ready` first. Repository
+heads switch together in one database transaction only after all builds succeed and the replacement
+composition receipt is sealed. A failure in the last Repository therefore leaves the complete
+earlier lexical set current; Fyralis never exposes a mixed lexical/hybrid aggregate between the two
+receipts. A receipt left by a failed final promotion is not authority to proceed: only a `succeeded`
+job state and current-generation checks authorize its use.
+
+Keep the two output directories separate. Their receipts describe different immutable generation
+identities and readiness levels for the same Repository commit. The command performs no provider
+read, external model call, SCIP work or Think run.
+
 ### Run the same composition as a bounded local background job
 
 On a CPU-only host, the first vector build can take tens of minutes. Use `compose-background` when

@@ -63,7 +63,15 @@ class GitHubCodeIndexBuilderV1(Protocol):
         *,
         identity: CodeIndexGenerationIdentityV1,
         authority: CodeIndexAuthorityV1,
+        promote_default: bool = True,
     ) -> CodeIndexBuildReceiptV1: ...
+
+    def promote_default_generations(
+        self,
+        identities: tuple[CodeIndexGenerationIdentityV1, ...],
+        *,
+        authority: CodeIndexAuthorityV1,
+    ) -> None: ...
 
 
 def _validate_enrichment_coverage(
@@ -98,9 +106,7 @@ def _validate_embedding_coverage(
         raise ValueError("complete GitHub embeddings require an enabled generation")
     if not enabled and (embedded_chunks or reused_chunk_embeddings):
         raise ValueError("disabled GitHub embeddings cannot report vector coverage")
-    if enabled and (
-        not complete or embedded_chunks + reused_chunk_embeddings != chunk_count
-    ):
+    if enabled and (not complete or embedded_chunks + reused_chunk_embeddings != chunk_count):
         raise ValueError("GitHub embedding coverage must include every code chunk")
 
 
@@ -359,7 +365,9 @@ class GitHubMultiRepositoryCompositionServiceV1:
                     item.repository_root,
                     identity=identity,
                     authority=code_authority,
-                )
+                    promote_default=False,
+                ),
+                required_status="ready",
             )
             if code_receipt.generation_id != derive_code_index_generation_id_v1(identity):
                 raise GitHubRepositoryCompositionError(
@@ -423,6 +431,7 @@ class GitHubMultiRepositoryCompositionServiceV1:
             repositories=tuple(code_products),
         )
         _atomic_receipt(composition_receipt_path, receipt)
+        self._code_index_builder.promote_default_generations(identities, authority=code_authority)
         return receipt
 
     @staticmethod
@@ -532,8 +541,9 @@ class GitHubRepositoryCompositionServiceV1:
             repository_root,
             identity=identity,
             authority=code_authority,
+            promote_default=False,
         )
-        code_receipt = _validated_code_receipt(code_receipt)
+        code_receipt = _validated_code_receipt(code_receipt, required_status="ready")
         expected_generation = derive_code_index_generation_id_v1(identity)
         if code_receipt.generation_id != expected_generation:
             raise GitHubRepositoryCompositionError(
@@ -585,6 +595,7 @@ class GitHubRepositoryCompositionServiceV1:
             code_reused_chunk_embeddings=code_receipt.reused_chunk_embeddings,
         )
         _atomic_receipt(composition_receipt_path, receipt)
+        self._code_index_builder.promote_default_generations((identity,), authority=code_authority)
         return receipt
 
     @staticmethod
@@ -707,12 +718,14 @@ def _validated_work_receipt(value: TrialCanonicalImportReceiptV4) -> TrialCanoni
     )
 
 
-def _validated_code_receipt(value: CodeIndexBuildReceiptV1) -> CodeIndexBuildReceiptV1:
+def _validated_code_receipt(
+    value: CodeIndexBuildReceiptV1, *, required_status: Literal["current", "ready"] = "current"
+) -> CodeIndexBuildReceiptV1:
     if type(value) is not CodeIndexBuildReceiptV1:
         raise TypeError("GitHub composition requires exact code-index receipt")
     validated = CodeIndexBuildReceiptV1.model_validate(value.model_dump(mode="python"), strict=True)
-    if validated.status != "current":
-        raise ValueError("GitHub composition requires a current default code graph")
+    if validated.status != required_status:
+        raise ValueError(f"GitHub composition requires a {required_status} default code graph")
     return validated
 
 

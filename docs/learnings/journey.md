@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-24
+- Last updated: 2026-09-25
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -52,6 +52,9 @@ dated journey entries are append-only and preserve what happened, including mist
   on a 96-chunk synthetic Repository: cancellation preserved 88 cache checkpoints with no visible
   graph, and retry reused those 88, embedded eight and published one complete generation. This is
   same-host local lifecycle evidence only, not a green representative resource or production gate.
+  CX-17 now adds the explicit progressive operator path: a complete vector-free generation becomes
+  current first, then the existing resumable hybrid build runs in the background under a distinct
+  identity and output. Failure preserves lexical search; complete hybrid promotion retires it.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17919,3 +17922,46 @@ Lifecycle accounting:
 - Deferred: deployed durable ownership, hard CPU/RAM isolation, cross-host crash recovery, cache
   retention/purge, access-revocation operation, metrics, faster representative execution, Go quality
   and production activation.
+
+## 2026-09-25 — CX-17 lexical-first and hybrid-later readiness complete
+
+Tests first introduced the progressive company-trial behavior. One command now completes the normal
+vector-free CocoIndex composition into a dedicated lexical output before it launches the existing
+detached hybrid composition into a separate output. Receipts remain the readiness authority:
+lexical explicitly reports embeddings disabled; hybrid can be used only after its job succeeds and
+its receipt proves complete coverage.
+
+A PostgreSQL regression builds a twelve-file lexical generation, interrupts the hybrid build after
+one embedding batch and proves the lexical generation remains the sole current head and searchable.
+Retry reuses the checkpoint, completes the hybrid generation, atomically promotes it, retires the
+lexical generation and enables semantic search. A command-level PostgreSQL test separately proves
+that the real lexical receipt and current head exist before the hybrid worker is queued.
+
+Self-review found that the existing multi-Repository service promoted each Repository as its build
+finished. CX-17 corrects that boundary: every generation is staged ready and all sorted Repository
+heads promote in one transaction. A two-Repository failure regression proves the entire lexical set
+remains current until both hybrid generations exist. Composition now seals the replacement receipt
+before that head transaction; a synthetic promotion failure leaves the receipt retryable but
+unusable while the previous heads remain current.
+
+The real command then passed a provider-free 96-chunk canary. Before the worker queued, the lexical
+receipt was sealed and its zero-vector generation was the sole current head. The hybrid worker
+completed all 96 local vectors in about 35 seconds, promoted its distinct generation and retired the
+lexical generation. Private-permission and secret scans passed; the evidence remains at
+`/home/sarthak/fyralis-github-cx17-canary`.
+
+Lifecycle accounting:
+
+- Added: one progressive local command, command/service regressions and operator documentation.
+- Modified: the local company-trial script, code-index staging/promotion control, multi-Repository
+  composition and CX records; no schema, migration, dependency, provider, Evidence, Object, State
+  or Think contract changed.
+- Superseded: hybrid-first as the preferred CPU-only company-trial procedure. Existing `compose` and
+  `compose-background` remain deliberate direct controls, not compatibility shims.
+- Retired or deleted: disposable PostgreSQL containers after test and canary inspection; no
+  implementation, receipt, migration, dependency or historical evidence.
+- Preserved: exact checkouts, immutable identities, separate receipts, current-head authority,
+  complete-only hybrid promotion, checkpoint reuse, the external synthetic canary artifacts and
+  disabled deployment.
+- Deferred: faster/accelerated embeddings, Repository-level parallelism, SCIP enrichment, deployed
+  durable scheduling, hard resource isolation, representative Go completion and production use.

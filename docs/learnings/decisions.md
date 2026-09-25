@@ -9835,3 +9835,30 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   the prior all-or-nothing cache rollback expectation. Those rows contain vectors rather than source
   text and confer no generation visibility or Think authority. Production still needs governed
   retention/purge, access-lifecycle cleanup, deployed job ownership and resource isolation.
+
+## DEC-20260925-340 — Publish lexical readiness before asynchronous hybrid promotion
+
+- Status: accepted by the project/change owner and implemented for the CX-17 local/provider-free
+  company-trial path; no deployed composition or production activation is approved.
+- Authority: after reviewing the measured CPU-only embedding delay, the project/change owner
+  directed Fyralis to complete the lexical-first/hybrid-later readiness split before SCIP work.
+- Decision: for the explicit progressive command, first compose and atomically publish the existing
+  vector-free CocoIndex generation. Only after that receipt exists, launch the existing detached,
+  resumable composition with the pinned embedding model into a separate output directory. Treat the
+  lexical and hybrid products as distinct immutable generation identities for the same exact commit.
+  Keep the lexical generation current after any hybrid failure; retire it only when the complete
+  hybrid generation atomically promotes. For multi-Repository composition, stage every generation
+  as ready, seal the replacement composition receipt, and switch all Repository heads in one
+  transaction so no mixed aggregate is exposed. Select lexical or hybrid retrieval using the
+  corresponding exact composition receipt and explicit model presence, with no silent semantic-
+  readiness claim; a receipt without successful current-head promotion remains unusable.
+- Reason: semantic vectors improve conceptual recall but took almost an hour on one representative
+  Repository. Files, chunks, exact symbols and lexical search are useful much earlier and do not
+  depend on vectors. Making them wait conflated base graph readiness with optional enrichment.
+- Consequences: local company trials can use exact-snapshot lexical code retrieval while vectors are
+  computed. Existing direct commands remain available; generation derivation, public receipt
+  schemas, authority checks and database schema remain unchanged. Multi-Repository build receipts
+  now remain `ready` until their one atomic head promotion. Once hybrid promotes, old lexical
+  receipts are stale and fail closed. This does not accelerate embeddings, parallelize Repositories,
+  add SCIP, isolate resources or qualify production operation. The real 96-chunk provider-free
+  process canary and multi-Repository failure regressions are recorded under CX-17.

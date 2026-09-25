@@ -1007,6 +1007,194 @@ def test_embedding_batches_checkpoint_before_model_failure_and_resume_only_missi
     assert sum(len(batch) for batch in retry_model.inputs) < total
 
 
+def test_lexical_generation_remains_current_until_hybrid_upgrade_is_complete(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    root.mkdir()
+    for number in range(12):
+        (root / f"worker_{number}.py").write_text(
+            f"def checkpoint_worker_{number}():\n    return {number}\n", encoding="utf-8"
+        )
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    lexical_identity = _identity()
+    hybrid_identity = _identity(embedding=True)
+    lexical = service.build(root, identity=lexical_identity, authority=_authority())
+
+    assert lexical.embedding_enabled is False
+    assert service.search_lexical("checkpoint", authority=_authority(), limit=3)
+
+    class FailingHybridModel(_EmbeddingModel):
+        def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]:
+            if self.inputs:
+                raise RuntimeError("synthetic hybrid upgrade failure")
+            return super().embed(texts)
+
+    with pytest.raises(RuntimeError, match="synthetic hybrid upgrade failure"):
+        service.build(
+            root,
+            identity=hybrid_identity,
+            authority=_authority(),
+            embedding_model=FailingHybridModel(),
+        )
+
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            "SELECT current_generation_id FROM retrieval.code_repository_heads"
+        ).fetchone() == (lexical.generation_id,)
+        assert connection.execute(
+            "SELECT count(*) FROM retrieval.code_index_generations WHERE status='current'"
+        ).fetchone() == (1,)
+        assert connection.execute(
+            "SELECT count(*) FROM retrieval.code_index_generations WHERE generation_id=%s",
+            (derive_code_index_generation_id_v1(hybrid_identity),),
+        ).fetchone() == (0,)
+    assert service.search_lexical("checkpoint", authority=_authority(), limit=3)
+
+    hybrid_model = _EmbeddingModel()
+    hybrid = service.build(
+        root,
+        identity=hybrid_identity,
+        authority=_authority(),
+        embedding_model=hybrid_model,
+    )
+
+    assert hybrid.embedding_complete is True
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            "SELECT current_generation_id FROM retrieval.code_repository_heads"
+        ).fetchone() == (hybrid.generation_id,)
+        assert connection.execute(
+            "SELECT status FROM retrieval.code_index_generations WHERE generation_id=%s",
+            (lexical.generation_id,),
+        ).fetchone() == ("retired",)
+    assert service.search_semantic(
+        "checkpoint recovery",
+        authority=_authority(),
+        embedding_model=hybrid_model,
+        limit=3,
+    )
+
+
+def test_multi_repository_hybrid_upgrade_stages_every_generation_before_atomic_promotion(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    roots = (tmp_path / "repo-501", tmp_path / "repo-902")
+    for repository_id, root in zip((501, 902), roots, strict=True):
+        root.mkdir()
+        for number in range(12):
+            (root / f"worker_{number}.py").write_text(
+                f"def checkpoint_worker_{repository_id}_{number}():\n    return {number}\n",
+                encoding="utf-8",
+            )
+    authority = _authority(repositories=(501, 902))
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    lexical_identities = (_identity(repository=501), _identity(repository=902))
+    hybrid_identities = (
+        _identity(repository=501, embedding=True),
+        _identity(repository=902, embedding=True),
+    )
+    lexical = tuple(
+        service.build(root, identity=identity, authority=authority)
+        for root, identity in zip(roots, lexical_identities, strict=True)
+    )
+
+    first_hybrid = service.build(
+        roots[0],
+        identity=hybrid_identities[0],
+        authority=authority,
+        embedding_model=_EmbeddingModel(),
+        promote_default=False,
+    )
+    assert first_hybrid.status == "ready"
+
+    class FailingHybridModel(_EmbeddingModel):
+        def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]:
+            if self.inputs:
+                raise RuntimeError("synthetic second Repository failure")
+            return super().embed(texts)
+
+    with pytest.raises(RuntimeError, match="synthetic second Repository failure"):
+        service.build(
+            roots[1],
+            identity=hybrid_identities[1],
+            authority=authority,
+            embedding_model=FailingHybridModel(),
+            promote_default=False,
+        )
+
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            "SELECT provider_repository_id, current_generation_id "
+            "FROM retrieval.code_repository_heads ORDER BY provider_repository_id"
+        ).fetchall() == [(501, lexical[0].generation_id), (902, lexical[1].generation_id)]
+        assert connection.execute(
+            "SELECT status FROM retrieval.code_index_generations WHERE generation_id=%s",
+            (first_hybrid.generation_id,),
+        ).fetchone() == ("ready",)
+
+    second_hybrid = service.build(
+        roots[1],
+        identity=hybrid_identities[1],
+        authority=authority,
+        embedding_model=_EmbeddingModel(),
+        promote_default=False,
+    )
+    assert second_hybrid.status == "ready"
+    service.promote_default_generations(hybrid_identities, authority=authority)
+
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            "SELECT provider_repository_id, current_generation_id "
+            "FROM retrieval.code_repository_heads ORDER BY provider_repository_id"
+        ).fetchall() == [
+            (501, first_hybrid.generation_id),
+            (902, second_hybrid.generation_id),
+        ]
+        assert connection.execute(
+            "SELECT count(*) FROM retrieval.code_index_generations WHERE status='current'"
+        ).fetchone() == (2,)
+
+
+def test_staged_hybrid_generation_cannot_promote_after_access_revocation(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    _repository(root)
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    lexical = service.build(root, identity=_identity(), authority=_authority())
+    hybrid_identity = _identity(embedding=True)
+    hybrid = service.build(
+        root,
+        identity=hybrid_identity,
+        authority=_authority(),
+        embedding_model=_EmbeddingModel(),
+        promote_default=False,
+    )
+    service.reconcile_access(_authority(active=False))
+
+    with pytest.raises(PermissionError, match="authority does not cover"):
+        service.promote_default_generations((hybrid_identity,), authority=_authority(active=False))
+
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            "SELECT current_generation_id, visible FROM retrieval.code_repository_heads"
+        ).fetchone() == (lexical.generation_id, False)
+        assert connection.execute(
+            "SELECT status FROM retrieval.code_index_generations WHERE generation_id=%s",
+            (hybrid.generation_id,),
+        ).fetchone() == ("ready",)
+
+
 def test_embedding_build_bounds_model_batch_size(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,

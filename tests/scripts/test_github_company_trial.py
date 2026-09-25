@@ -283,6 +283,169 @@ def test_background_compose_cli_requires_an_explicit_deadline() -> None:
         )
 
 
+def test_progressive_compose_publishes_lexical_before_launching_hybrid(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    qualification = tmp_path / "qualification"
+    repository = tmp_path / "repository"
+    model = tmp_path / "model"
+    for path in (qualification, repository, model):
+        path.mkdir()
+    lexical_output = tmp_path / "lexical"
+    hybrid_output = tmp_path / "hybrid"
+    job = tmp_path / "job"
+    events: list[tuple[str, SimpleNamespace]] = []
+
+    def compose(args: SimpleNamespace) -> None:
+        events.append(("lexical", args))
+
+    def launch(args: SimpleNamespace) -> run_github_company_trial.GitHubComposeJobStateV1:
+        events.append(("hybrid", args))
+        return run_github_company_trial._new_job_state(
+            job_id="a" * 32,
+            attempt=1,
+            status="queued",
+            worker_pid=123,
+            worker_start_ticks=456,
+        )
+
+    monkeypatch.setattr(run_github_company_trial, "_compose", compose)
+    monkeypatch.setattr(run_github_company_trial, "_launch_background_compose", launch)
+
+    result = run_github_company_trial.main(
+        [
+            "compose-progressive-background",
+            "--qualification-root",
+            str(qualification),
+            "--repository-root",
+            str(repository),
+            "--database-url-env",
+            "FYRALIS_TEST_DATABASE_URL",
+            "--lexical-output-directory",
+            str(lexical_output),
+            "--hybrid-output-directory",
+            str(hybrid_output),
+            "--code-embedding-model-root",
+            str(model),
+            "--job-directory",
+            str(job),
+            "--timeout-seconds",
+            "7200",
+        ]
+    )
+
+    assert result == 0
+    assert [event for event, _ in events] == ["lexical", "hybrid"]
+    lexical_args = events[0][1]
+    hybrid_args = events[1][1]
+    assert lexical_args.output_directory == lexical_output.resolve()
+    assert lexical_args.code_embedding_model_root is None
+    assert lexical_args.job_progress_file is None
+    assert hybrid_args.output_directory == hybrid_output.resolve()
+    assert hybrid_args.code_embedding_model_root == model
+    assert hybrid_args.job_directory == job
+
+
+def test_progressive_compose_rejects_shared_phase_output(tmp_path: Path) -> None:
+    shared = tmp_path / "shared"
+    result = run_github_company_trial.main(
+        [
+            "compose-progressive-background",
+            "--qualification-root",
+            str(tmp_path / "qualification"),
+            "--repository-root",
+            str(tmp_path / "repository"),
+            "--database-url-env",
+            "FYRALIS_TEST_DATABASE_URL",
+            "--lexical-output-directory",
+            str(shared),
+            "--hybrid-output-directory",
+            str(shared),
+            "--code-embedding-model-root",
+            str(tmp_path / "model"),
+            "--job-directory",
+            str(tmp_path / "job"),
+            "--timeout-seconds",
+            "7200",
+        ]
+    )
+
+    assert result == 78
+
+
+def test_progressive_compose_persists_usable_lexical_generation_before_queueing_hybrid(
+    tmp_path: Path,
+    postgres_database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository = tmp_path / "repository"
+    commit = _repository(repository)
+    qualification = tmp_path / "qualification"
+    qualification.mkdir()
+    _write_bundle(qualification, commit=commit)
+    model = tmp_path / "model"
+    model.mkdir()
+    lexical_output = tmp_path / "lexical"
+    hybrid_output = tmp_path / "hybrid"
+    job = tmp_path / "job"
+
+    class Process:
+        pid = 4321
+
+    monkeypatch.setenv("FYRALIS_TEST_DATABASE_URL", postgres_database_url)
+    monkeypatch.setattr(run_github_company_trial, "_spawn_job_worker", lambda _job: Process())
+    monkeypatch.setattr(run_github_company_trial, "_process_start_ticks", lambda _pid: 9876)
+
+    assert (
+        run_github_company_trial.main(
+            [
+                "compose-progressive-background",
+                "--qualification-root",
+                str(qualification),
+                "--repository-root",
+                str(repository),
+                "--database-url-env",
+                "FYRALIS_TEST_DATABASE_URL",
+                "--lexical-output-directory",
+                str(lexical_output),
+                "--hybrid-output-directory",
+                str(hybrid_output),
+                "--code-embedding-model-root",
+                str(model),
+                "--job-directory",
+                str(job),
+                "--timeout-seconds",
+                "7200",
+            ]
+        )
+        == 0
+    )
+
+    composition = run_github_company_trial.GitHubRepositoryCompositionReceiptV1.model_validate_json(
+        (lexical_output / "repository-composition-receipt.json").read_bytes(), strict=True
+    )
+    request = run_github_company_trial.GitHubComposeJobRequestV1.model_validate_json(
+        (job / "request.json").read_bytes(), strict=True
+    )
+    state = run_github_company_trial.GitHubComposeJobStateV1.model_validate_json(
+        (job / "state.json").read_bytes(), strict=True
+    )
+    assert composition.repository_commit_sha == commit
+    assert composition.code_embedding_enabled is False
+    assert composition.code_embedding_complete is False
+    assert composition.code_chunk_count > 0
+    assert request.output_directory == str(hybrid_output.resolve())
+    assert request.code_embedding_model_root == str(model.resolve())
+    assert state.status == "queued"
+    with run_github_company_trial._connect(postgres_database_url)() as connection:
+        assert connection.execute(
+            "SELECT current_generation_id FROM retrieval.code_repository_heads"
+        ).fetchone() == (composition.code_generation_id,)
+        assert connection.execute(
+            "SELECT count(*) FROM retrieval.code_chunk_embeddings"
+        ).fetchone() == (0,)
+
+
 def test_background_job_request_is_closed_and_never_contains_database_secret() -> None:
     request = run_github_company_trial.GitHubComposeJobRequestV1(
         qualification_roots=("/tmp/q-501",),

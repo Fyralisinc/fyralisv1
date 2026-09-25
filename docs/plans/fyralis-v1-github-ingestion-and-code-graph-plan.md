@@ -3313,3 +3313,38 @@ recovery or authorize deployment. The production gate still requires a durable d
 hard CPU/RAM policy, restart reconciliation, cache retention/purge, access-revocation behavior,
 operated metrics and complete representative qualification on selected hardware or a faster
 qualified model.
+
+## 113. CX-17 lexical-first and hybrid-later local readiness
+
+CX-17 uses the existing immutable generation identities instead of adding readiness columns or
+mutating one generation in place. The new provider-free progressive command first runs the exact
+composition without an embedding model and writes its receipts to a dedicated lexical output. That
+generation becomes current only after its complete files, chunks, symbols and edges commit. The
+command then launches the unchanged CX-14/CX-15 detached job with the pinned model and a separate
+hybrid output.
+
+The lexical receipt explicitly reports embeddings disabled. It authorizes the existing lexical,
+exact-symbol and structural-neighbor routes when retrieval is composed without a model. The hybrid
+receipt exists only after every chunk has a vector and explicitly reports complete coverage. Think
+does not infer capability state: the operator supplies the exact current receipt and supplies the
+model only for a complete hybrid product.
+
+Hybrid failure, timeout or cancellation leaves the lexical generation current. Durable vector cache
+checkpoints remain resumable but unsearchable. Successful hybrid completion atomically promotes its
+distinct generation and retires the lexical generation, after which the old lexical receipt is
+deliberately stale and fails current-generation checks.
+
+For a multi-Repository composition, each graph build ends in `ready`; the composition service locks
+the sorted Repository set and promotes every head in one transaction only after all builds pass and
+the replacement receipt is sealed. Failure cannot leave a partially upgraded aggregate whose
+lexical receipt is stale but whose hybrid receipt does not yet exist. If final promotion fails, the
+sealed hybrid receipt remains fail-closed because its generations are not current.
+
+This boundary adds orchestration and proof only. It changes no schema, migration, Evidence, Object,
+State, Think, ranking, embedding, model or provider contract. It does not make embedding faster,
+parallelize Repository work, add SCIP or activate a deployed runtime.
+
+The real provider-free command passed a 96-chunk synthetic canary: the lexical receipt and current
+zero-vector head existed before the hybrid worker queued; the worker then completed 96 vectors and
+atomically replaced that head. Exact observations are in
+`docs/reports/github-progressive-readiness-canary-20260925.md`.

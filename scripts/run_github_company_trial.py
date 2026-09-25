@@ -268,6 +268,23 @@ def build_parser() -> argparse.ArgumentParser:
     background.add_argument("--timeout-seconds", type=int, required=True)
     background.add_argument("--nice-increment", type=int, default=10)
 
+    progressive = commands.add_parser(
+        "compose-progressive-background",
+        help="publish lexical code search, then launch the hybrid upgrade in the background",
+    )
+    progressive.add_argument("--qualification-root", type=Path, action="append", required=True)
+    progressive.add_argument("--repository-root", type=Path, action="append", required=True)
+    progressive.add_argument("--database-url-env", required=True)
+    progressive.add_argument("--lexical-output-directory", type=Path, required=True)
+    progressive.add_argument("--hybrid-output-directory", type=Path, required=True)
+    progressive.add_argument("--max-observations", type=int, default=2_000_000)
+    progressive.add_argument("--max-evidence", type=int, default=5_000_000)
+    progressive.add_argument("--assimilation-batch-size", type=int, default=10)
+    progressive.add_argument("--code-embedding-model-root", type=Path, required=True)
+    progressive.add_argument("--job-directory", type=Path, required=True)
+    progressive.add_argument("--timeout-seconds", type=int, required=True)
+    progressive.add_argument("--nice-increment", type=int, default=10)
+
     for name, help_text in (
         ("compose-job-status", "read one local compose job state"),
         ("compose-job-cancel", "cancel one matching local compose process tree"),
@@ -683,6 +700,7 @@ class _EmbeddingCodeIndexBuilderV1:
         *,
         identity: CodeIndexGenerationIdentityV1,
         authority: CodeIndexAuthorityV1,
+        promote_default: bool = True,
     ) -> CodeIndexBuildReceiptV1:
         progress = self._progress
         return self._service.build(
@@ -695,7 +713,16 @@ class _EmbeddingCodeIndexBuilderV1:
                 if progress is None
                 else lambda total, reused, completed: progress(identity, total, reused, completed)
             ),
+            promote_default=promote_default,
         )
+
+    def promote_default_generations(
+        self,
+        identities: tuple[CodeIndexGenerationIdentityV1, ...],
+        *,
+        authority: CodeIndexAuthorityV1,
+    ) -> None:
+        self._service.promote_default_generations(identities, authority=authority)
 
 
 def _embedding_identity(
@@ -1265,6 +1292,32 @@ def _launch_background_compose(args: argparse.Namespace) -> GitHubComposeJobStat
     return queued
 
 
+def _compose_progressive_background(args: argparse.Namespace) -> GitHubComposeJobStateV1:
+    lexical_output = _external(args.lexical_output_directory, "GitHub lexical company-trial output")
+    hybrid_output = _external(args.hybrid_output_directory, "GitHub hybrid company-trial output")
+    if lexical_output == hybrid_output:
+        raise ValueError("GitHub lexical and hybrid outputs must be separate")
+
+    shared = vars(args)
+    lexical_args = argparse.Namespace(
+        **{
+            **shared,
+            "output_directory": lexical_output,
+            "code_embedding_model_root": None,
+            "job_progress_file": None,
+        }
+    )
+    _compose(lexical_args)
+
+    hybrid_args = argparse.Namespace(
+        **{
+            **shared,
+            "output_directory": hybrid_output,
+        }
+    )
+    return _launch_background_compose(hybrid_args)
+
+
 def _await_worker_registration(job_directory: Path) -> GitHubComposeJobStateV1:
     deadline = time.monotonic() + 5.0
     pid = os.getpid()
@@ -1618,6 +1671,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             _compose(args)
         elif args.command == "compose-background":
             state = _launch_background_compose(args)
+            _print_job_state(state)
+        elif args.command == "compose-progressive-background":
+            state = _compose_progressive_background(args)
             _print_job_state(state)
         elif args.command == "compose-job-status":
             _print_job_state(_job_status(args.job_directory))
