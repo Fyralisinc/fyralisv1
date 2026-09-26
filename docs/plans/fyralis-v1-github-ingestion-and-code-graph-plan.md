@@ -3509,3 +3509,33 @@ Lifecycle accounting for GH-V1-1:
 GH-V1-1 changes no provider request, acquisition contract, normalized/Evidence bytes, database
 schema, migration, ranking, model prompt, Think behavior, secret, deployment setting or production
 activation.
+
+## 120. GH-V1-2 authoritative retrieval-route closeout
+
+The active GitHub V1 code route was already singular: model-visible Evidence handles resolve to
+trusted Evidence IDs, the overlay selector chooses one exact default or PR effective snapshot, and
+lexical, optional semantic and existing exact-symbol candidates are fused before bounded structural
+neighbors become cited excerpts. Selection and source authority are rechecked during the read; the
+model cannot choose a Repository, branch, commit or graph generation.
+
+GH-V1-2 closes one remaining merge ambiguity. Candidate identity is `(generation_id, node_key)`.
+When two retrieval routes report that identity, their complete `CodeSearchHitV1` values must be
+identical before route provenance is combined. A conflicting path, commit, Repository, span, kind,
+qualified name or source body now fails closed instead of silently retaining the first value and
+claiming that both routes found it. Identical lexical/exact/semantic hits still deduplicate and keep
+all route labels; vectors remain optional and structural expansion remains bounded to the selected
+snapshot.
+
+Lifecycle accounting for GH-V1-2:
+
+- Added: a regression for contradictory same-node candidates.
+- Modified: only the V2 in-memory candidate merge and implementation records.
+- Superseded: silent first-result-wins handling for one node identity across retrieval routes.
+- Retired or deleted: no public contract, route, schema, migration, fixture or historical evidence.
+- Preserved: request/result bytes, reciprocal-rank fusion, exact snapshot selection, PR overlay
+  arbitration, access rechecks, excerpt budgets, citations and Evidence-only State authority.
+- Deferred: synchronization, operator workflow and representative final qualification to later V1
+  boundaries.
+
+This boundary performs no provider request, database write, model call, Think mutation, SCIP/LSP
+work, dependency change or runtime activation.

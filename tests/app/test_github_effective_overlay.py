@@ -432,6 +432,35 @@ def test_v2_context_fuses_routes_deterministically_and_preserves_route_provenanc
     assert first.excerpts[1].retrieval_routes == ("semantic",)
 
 
+def test_v2_context_rejects_conflicting_candidates_with_one_node_identity() -> None:
+    class _ConflictingRouteReader(_Reader):
+        def search_lexical_snapshot(self, query, **arguments):
+            return (
+                _hit(
+                    arguments["generation_id"],
+                    arguments["repository_commit_sha"],
+                    "src/lexical.py",
+                    "a",
+                ),
+            )
+
+        def search_exact_symbol_chunks_snapshot(self, query, **arguments):
+            return ()
+
+        def search_semantic_snapshot(self, query, **arguments):
+            lexical = self.search_lexical_snapshot(query, **arguments)[0]
+            return (lexical.model_copy(update={"path": "src/semantic.py"}),)
+
+    context = GitHubEffectiveCodeContextV2(
+        selector=_selector(),
+        search=GitHubEffectiveOverlaySearchV1(_ConflictingRouteReader()),
+        semantic_search_enabled=True,
+    )
+
+    with pytest.raises(PermissionError, match="conflicting code candidate identity"):
+        context.search(_request("Which code controls retry behavior?", "ev_default"))
+
+
 def test_v2_context_does_not_merge_base_fallback_when_another_route_matches_head() -> None:
     class _SplitRouteReader(_Reader):
         def search_exact_symbol_chunks_snapshot(self, query, **arguments):

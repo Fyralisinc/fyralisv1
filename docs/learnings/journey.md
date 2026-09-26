@@ -76,6 +76,10 @@ dated journey entries are append-only and preserve what happened, including mist
   command still pins the SCIP matrix to absent, exposes no semantic-index switch and is protected by
   an architecture regression. Historical experiments and rejected artifacts remain preserved but
   dormant; no provider, database schema, model, Think or deployment behavior changed.
+- GH-V1-2 confirms that V2 is the sole active company code-context route and makes its candidate
+  merge fail closed when lexical, exact-symbol or semantic search supplies contradictory content for
+  one generation/node identity. Identical candidates still fuse their route provenance; snapshot,
+  access, ranking, excerpt and Think behavior otherwise remain unchanged.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18191,3 +18195,23 @@ Lifecycle accounting:
 
 Validation passed the focused architecture regression. No provider request, external model call,
 database operation, migration, source-data read or deployment action occurred.
+
+## 2026-09-26 — GH-V1-2 closes contradictory retrieval-candidate merging
+
+Tests first reproduced a same-generation/node candidate whose lexical path and semantic path
+disagreed. The V2 context assembler had silently retained the lexical value while attaching both
+route labels. It now requires full typed-hit equality before combining route provenance and fails
+closed on any contradiction. The existing deterministic fusion, head-before-base PR arbitration,
+bounded structural expansion and cited-excerpt output remain unchanged.
+
+Lifecycle accounting:
+
+- Added: one focused contradictory-candidate regression.
+- Modified: the existing V2 candidate merge only.
+- Superseded: silent first-wins deduplication for inconsistent values under one node identity.
+- Retired or deleted: nothing.
+- Preserved: all public contracts, database schemas/migrations, provider paths, selection authority,
+  ranking, code budgets, Think semantics and historical evidence.
+- Deferred: incremental synchronization, operator simplification and representative V1 closeout.
+
+No external source, model, database or deployed runtime was invoked by this implementation.

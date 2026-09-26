@@ -602,7 +602,9 @@ class GitHubEffectiveCodeContextV2:
 
         def add(ordinal: int, route: RetrievalRoute, hit: CodeSearchHitV1) -> None:
             key = (hit.generation_id, hit.node_key)
-            hits.setdefault(key, hit)
+            existing = hits.setdefault(key, hit)
+            if existing != hit:
+                raise PermissionError("conflicting code candidate identity across retrieval routes")
             routes.setdefault(key, set()).add(route)
             ordinals.setdefault(key, set()).add(ordinal)
             if key not in ordered[ordinal]:

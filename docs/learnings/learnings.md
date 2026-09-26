@@ -6492,3 +6492,14 @@ Keep a broadly useful base product available, require measured retrieval failure
 language-specific precision service, and prevent optional experiments from entering active
 composition. When an experiment is rejected, record either its explicit cleanup gate or the exact
 evidence required to resume it; do not leave it described as the default next step.
+
+## LRN-20260926-CODE-INDEX-75 — Route deduplication must validate identity payloads
+
+Lexical and semantic search may legitimately return the same code node. Combining their route
+labels is correct only when both results describe the identical Repository, commit, generation,
+path, span and content. Key-only first-wins merging can hide a corrupt or stale reader result while
+making the retained excerpt appear independently corroborated.
+
+Future guardrail: define one canonical candidate identity, compare the complete typed value before
+merging provenance and fail closed on disagreement. Deduplication is not an integrity check unless
+the supposedly duplicate values are proven equal.
