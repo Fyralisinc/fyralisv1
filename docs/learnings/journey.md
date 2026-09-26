@@ -88,6 +88,10 @@ dated journey entries are append-only and preserve what happened, including mist
 - GH-V1-4 adds one read-only local doctor that reuses exact qualification, checkout, migration,
   pgvector and optional embedding-artifact validators before expensive composition. It emits only a
   point-in-time content-free result and is not a second authority consumed by compose.
+- GH-V1-5 completes the provider-free/local V1 loop on the retained private 2,622-file snapshot:
+  four ready Evidence, 33,667 exact-commit chunks, access-checked V2 lexical/symbol/structural
+  retrieval and one zero-egress scripted Think batch. Fresh provider lifecycle, optional-vector
+  resources, external-model quality, deployed transport and production remain open.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18276,3 +18280,32 @@ Lifecycle accounting:
 
 No provider request, database write, graph build, Evidence import, external model call or Think run
 is performed by the doctor.
+
+## 2026-09-26 — GH-V1-5 local product-route closeout passed
+
+The final local boundary reused the already authorized private V1 qualification and clean checkout
+at `a20340c4d6bced681b869a20950f3a5fc494cd6f`. The doctor first rejected a floating local PostgreSQL
+image carrying pgvector 0.8.2. Only that new migrations-only disposable container was removed; the
+rerun used the exact release-policy pgvector 0.8.6 image and passed the complete migration digest.
+
+On a fresh database, canonical import produced four ready Evidence items with Repository/actor
+grounding. The exact 2,622-file snapshot selected and parsed 2,324 files with zero failures, then
+atomically published 33,667 chunks, 7,632 symbols and 121,223 edges. A V2 product-route query scoped
+through an issued Evidence handle returned twelve exact-commit excerpts through lexical,
+exact-symbol and structural routes. Think preflight froze all four Evidence items and one scripted
+batch completed with zero external calls and zero State effects.
+
+Lifecycle accounting:
+
+- Added: one closeout report and protected external receipts.
+- Modified: plan/current-position records only; no source behavior after GH-V1-4.
+- Superseded: pending provider-free representative closeout.
+- Retired: the two newly created disposable databases after evidence inspection; no retained source
+  or historical artifact.
+- Preserved: the retained qualification/checkout, optional-vector mixed result, live/model/security/
+  transport gates and every historical report.
+- Deferred: live incremental/provider lifecycle, open-PR head overlay qualification, external-model
+  quality, governed transport/deployment and production operation.
+
+The detailed evidence and explicit limitations are in
+`docs/reports/github-v1-local-closeout-20260926.md`.

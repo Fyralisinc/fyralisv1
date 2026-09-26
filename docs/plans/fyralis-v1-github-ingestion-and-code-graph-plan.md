@@ -3616,3 +3616,30 @@ Lifecycle accounting for GH-V1-4:
   and optional lexical-first/hybrid-later behavior.
 - Deferred: representative closeout, live provider lifecycle, deployed health/readiness, production
   scheduling and operational monitoring.
+
+## 123. GH-V1-5 local V1 closeout
+
+GH-V1-5 reruns the selected product path from an already authorized sealed private qualification and
+exact clean checkout on a fresh disposable database. The point-in-time doctor, canonical import,
+grounding/readiness, complete lexical graph publication, open-PR inventory reconciliation,
+access-checked V2 retrieval, Think preflight and one scripted batch all pass. Exact observations and
+receipt digests are retained in `docs/reports/github-v1-local-closeout-20260926.md`.
+
+This closes the provider-free/local GitHub V1 implementation loop. It does not relabel the optional
+vector resource gate green: the baseline product remains lexical/exact-symbol/structural retrieval,
+and vectors may be selected only from a complete separately qualified generation. It also does not
+close TODO-085's live pagination/revision/deletion/access lifecycle, create PR head overlays, run an
+external model, replace direct-local custody with governed transport, activate deployment or claim
+production readiness.
+
+Lifecycle accounting for GH-V1-5:
+
+- Added: one retained closeout report and protected external receipts.
+- Modified: qualification status and current implementation records only.
+- Superseded: “representative local V1 closeout pending.”
+- Retired: one migrations-only disposable database that correctly failed the pgvector-version
+  doctor; the final disposable database is removed after receipt inspection.
+- Preserved: retained source qualification/checkout, all graph/Evidence/Think contracts, mixed
+  vector-resource evidence, historical failures and every external/production gate.
+- Deferred: fresh live refresh/lifecycle proof, PR-overlay closeout for current open PRs, external
+  model quality, governed S3/Kafka/deployment and production operations.
