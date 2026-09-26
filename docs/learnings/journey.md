@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-25
+- Last updated: 2026-09-26
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -70,6 +70,12 @@ dated journey entries are append-only and preserve what happened, including mist
   unchanged representative Go artifact still fails with 43,709 missing-symbol errors, 37
   duplicate-symbol warnings and one ambiguous frozen answer, so no language matrix or graph
   publication is qualified.
+- GH-V1-1 now fixes the GitHub V1 product boundary at exact-snapshot CocoIndex chunks, lexical
+  search, optional complete-only vector fusion and the minimal containment/adjacency graph. SCIP
+  indexes and language-server queries are no longer a V1 completion dependency. The active company
+  command still pins the SCIP matrix to absent, exposes no semantic-index switch and is protected by
+  an architecture regression. Historical experiments and rejected artifacts remain preserved but
+  dormant; no provider, database schema, model, Think or deployment behavior changed.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18161,3 +18167,27 @@ Lifecycle accounting:
   authority and disabled graph/runtime composition.
 - Deferred: a lint-clean representative producer matrix, graph import, deployed execution, company
   qualification, model/Think use and production activation.
+
+## 2026-09-26 — GH-V1-1 fixes the minimal GitHub V1 retrieval boundary
+
+The project/change owner selected the existing CocoIndex lexical/vector path and minimal graph as
+the complete V1 direction. An architecture test now proves that active application modules do not
+directly select SCIP runners or language-server services, that the company command derives its only
+code generation with no SCIP matrix, and that the command exposes no SCIP/`gopls` option. The
+operator runbook and governing plan now describe the graph as retrieval structure rather than a
+complete semantic code graph.
+
+Lifecycle accounting:
+
+- Added: one static active-path regression and DEC-345.
+- Modified: the governing GitHub plan, company runbook and current decision/TODO records.
+- Superseded: CX-22's proposed next language-indexer qualification as a GitHub V1 dependency.
+- Retired or deleted now: no runtime or historical artifact; the semantic-index experiments were
+  already uncomposed and remain dormant.
+- Preserved: rejected SCIP evidence, generic service contracts, schemas/migrations, CocoIndex
+  chunks, lexical/hybrid retrieval, PR overlays, receipts and exact access/snapshot checks.
+- Deferred: a complete dormant-consumer cleanup after V1 qualification, or renewed precise
+  navigation only after observed product failures justify it.
+
+Validation passed the focused architecture regression. No provider request, external model call,
+database operation, migration, source-data read or deployment action occurred.

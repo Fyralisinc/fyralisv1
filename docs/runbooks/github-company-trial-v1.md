@@ -1,9 +1,9 @@
 # GitHub company-trial handoff
 
 This runbook connects one or more explicitly approved GitHub Cloud Repositories from one App
-installation to the existing Fyralis
-Evidence, grounding, Level-1 code-graph and Think paths. It is a controlled company-data test, not
-production deployment qualification. The commands never write to GitHub. Live Think is a separate,
+installation to the existing Fyralis Evidence, grounding, minimal code-retrieval graph and Think
+paths. It is a controlled company-data test, not production deployment qualification. The commands
+never write to GitHub. Live Think is a separate,
 explicitly acknowledged step because it sends selected Evidence and any model-requested bounded
 code excerpts to the configured model provider.
 
@@ -130,7 +130,8 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py compose \
 This produces:
 
 - `work-import-receipt.json`: Evidence, exact Repository/actor grounding and readiness proof;
-- `repository-composition-receipt.json`: aligned work corpus and exact-commit Level-1 graph proof.
+- `repository-composition-receipt.json`: aligned work corpus and exact-commit minimal retrieval-
+  graph proof.
 
 Neither receipt contains source content or code. A nonzero `code_failed_files`, or
 `code_tree_sitter_complete=false`, blocks a claim that the structural graph was fully published.
@@ -208,7 +209,9 @@ job state and current-generation checks authorize its use.
 
 Keep the two output directories separate. Their receipts describe different immutable generation
 identities and readiness levels for the same Repository commit. The command performs no provider
-read, external model call, SCIP work or Think run.
+read, external model call, SCIP/language-server work or Think run. SCIP and live language servers
+are outside the GitHub V1 completion path; do not add their experimental commands or artifacts to
+this workflow.
 
 ### Run the same composition as a bounded local background job
 

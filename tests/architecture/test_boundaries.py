@@ -193,3 +193,72 @@ def test_active_github_application_paths_do_not_select_legacy_chunk_profiles() -
             for alias in node.names
         }
         assert imported.isdisjoint(forbidden), path.relative_to(ROOT)
+
+
+def test_active_github_v1_path_cannot_select_scip_or_language_servers() -> None:
+    forbidden_modules = {
+        "fyralis.code_index.go_definition_navigation",
+        "fyralis.code_index.go_session_supervisor",
+        "fyralis.code_index.gopls_process",
+        "fyralis.code_index.lsp_qualification",
+        "fyralis.code_index.lsp_session_qualification",
+        "fyralis.code_index.scip",
+        "fyralis.code_index.scip_qualification",
+        "fyralis.code_index.scip_runner",
+    }
+    forbidden_names = {
+        "GoDefinitionNavigationServiceV1",
+        "GoSessionSupervisorV1",
+        "ScipEnrichmentPolicyV1",
+        "ScipImportV1",
+        "run_scip_indexer_v1",
+    }
+    paths = (
+        *sorted((ROOT / "src/fyralis/app").glob("*.py")),
+        ROOT / "scripts/run_github_company_trial.py",
+    )
+
+    for path in paths:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        imported_modules = {
+            node.module
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom) and node.module is not None
+        }
+        imported_names = {
+            alias.name
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+            for alias in node.names
+        }
+        assert imported_modules.isdisjoint(forbidden_modules), path.relative_to(ROOT)
+        assert imported_names.isdisjoint(forbidden_names), path.relative_to(ROOT)
+
+    command = ROOT / "scripts/run_github_company_trial.py"
+    tree = ast.parse(command.read_text(encoding="utf-8"), filename=str(command))
+    identities = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "CodeIndexGenerationIdentityV1"
+    ]
+    assert len(identities) == 1
+    scip_values = [
+        keyword.value
+        for keyword in identities[0].keywords
+        if keyword.arg == "scip_indexer_matrix_digest"
+    ]
+    assert len(scip_values) == 1
+    assert isinstance(scip_values[0], ast.Constant) and scip_values[0].value is None
+
+    parser_options = {
+        argument.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "add_argument"
+        for argument in node.args
+        if isinstance(argument, ast.Constant) and isinstance(argument.value, str)
+    }
+    assert not any("scip" in option or "gopls" in option for option in parser_options)

@@ -6478,3 +6478,17 @@ Future guardrail: freeze a validator correction to the reproduced validator defe
 sanitized and representative producer artifacts. Treat every remaining diagnostic as a new producer
 qualification problem. Do not expand a validator patch, suppress diagnostics or grant partial graph
 authority merely because the original blocking defect is gone.
+
+## LRN-20260926-CODE-INDEX-74 — Optional precision must not become a product-completion dependency
+
+Fyralis needs broad, exact-snapshot code context for company reasoning; it does not presently need
+IDE-complete reference or impact analysis. Treating language-specific SCIP and live language-server
+experiments as the natural next layer consumed substantial qualification effort even though the
+generic lexical/hybrid product remained the actual user-facing requirement and the representative
+semantic artifacts were invalid.
+
+Future guardrail: define the user-visible completion question before deepening an enrichment layer.
+Keep a broadly useful base product available, require measured retrieval failures to justify a
+language-specific precision service, and prevent optional experiments from entering active
+composition. When an experiment is rejected, record either its explicit cleanup gate or the exact
+evidence required to resume it; do not leave it described as the default next step.

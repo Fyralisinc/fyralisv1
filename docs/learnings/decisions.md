@@ -9948,3 +9948,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   the representative `gnark` artifact remains rejected for 43,709 missing-symbol errors, 37
   duplicate-symbol warnings and one ambiguous frozen answer. No matrix is admitted. A different or
   corrected producer must satisfy the unchanged representative gate before graph publication.
+
+## DEC-20260926-345 — Complete GitHub V1 without SCIP or live language servers
+
+- Status: accepted by the project/change owner and implemented as the GH-V1-1 architecture and
+  documentation boundary. It changes no provider, model, deployed or production activation.
+- Authority: on 2026-09-26 the project/change owner chose CocoIndex lexical/vector retrieval plus
+  the minimal chunk graph for V1 and directed completion of the GitHub flow without waiting for
+  SCIP.
+- Decision: define the GitHub V1 code product as exact authorized snapshots, CocoIndex chunks,
+  lexical search, optional complete-only vector fusion and bounded containment/adjacency expansion.
+  Keep default-branch and issued-Evidence-selected PR-overlay identities exact. Exclude SCIP and
+  language-server execution from the V1 completion gate and active company composition. Preserve
+  their rejected experiments and dormant generic service contracts until a separate consumer audit
+  either deletes them or an evidenced exact-navigation requirement qualifies them.
+- Reason: Fyralis uses code as supporting context for company reasoning, not as an IDE or exhaustive
+  static-analysis product. Hybrid retrieval answers the present contextual questions across a much
+  broader language set, while representative SCIP artifacts remain invalid and language servers
+  would add an unnecessary query-time service lifecycle.
+- Consequences: V1 does not claim exhaustive references, interface implementations, call graphs or
+  impact analysis. The active command must keep `scip_indexer_matrix_digest=None`, expose no
+  semantic-index switch, and preserve lexical readiness when vectors are absent or incomplete.
+  Future exact-navigation work requires observed retrieval failures and its own language/toolchain,
+  resource, access and quality gates; it cannot silently reenter V1 composition.

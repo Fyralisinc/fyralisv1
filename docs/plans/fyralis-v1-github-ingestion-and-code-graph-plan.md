@@ -3467,3 +3467,45 @@ only the pinned linter correction; it adds no matrix policy, import, graph compo
 activation. The next language boundary must produce a lint-clean representative candidate and pass
 the existing deterministic semantic/resource gates without suppressing these diagnostics. Exact
 evidence is retained in `docs/reports/github-scip-linter-correction-20260925.md`.
+
+## 119. GH-V1-1 final V1 retrieval boundary
+
+The project/change owner selected the smallest useful GitHub code product for V1: exact-snapshot
+CocoIndex chunks, lexical search, an asynchronous complete-only vector upgrade, and the existing
+minimal structural graph. The graph required by V1 is Repository -> snapshot -> file -> chunk,
+plus bounded containment/adjacency and any already-qualified local symbol or declared-manifest
+relationships. It is retrieval structure, not a complete call or impact graph.
+
+SCIP indexes and language-server point queries are not part of the V1 completion gate. The active
+company-trial command continues to derive every default and PR-overlay generation with
+`scip_indexer_matrix_digest=None`; it exposes no SCIP, `gopls`, or language-server option. An
+architecture regression checks those invariants for the application modules and the operator
+command. A model may receive only bounded, cited source from the exact Repository/commit selected
+through trusted issued Evidence; code remains noncanonical context and cannot independently
+authorize State.
+
+This decision supersedes CX-22's suggestion that another language-specific semantic-index
+qualification is the next GitHub V1 boundary. CX-18 through CX-22 remain historical experimental
+evidence and their generic service contracts remain dormant compatibility surfaces for now. No
+artifact was admitted and no active composition selects them. Their eventual deletion or renewed
+qualification requires a separate consumer audit and an evidenced product need for exhaustive
+definitions, references, implementations, or impact analysis; they must not delay lexical/hybrid
+V1 readiness.
+
+Lifecycle accounting for GH-V1-1:
+
+- Added: one architecture regression and this explicit V1 completion boundary.
+- Modified: the GitHub operator wording and current implementation/decision/TODO records.
+- Superseded: SCIP or a live language server as the next or mandatory GitHub V1 layer.
+- Retired from active V1 selection: every SCIP/language-server admission and execution path; these
+  paths were already uncomposed, so no runtime caller or schema is removed in this boundary. The
+  generic service still contains dormant SCIP contracts pending the recorded cleanup audit.
+- Preserved: historical migrations, receipts, rejected artifacts, reports, generic code-index
+  contracts, CocoIndex chunks, minimal graph edges, PR overlays, lexical search and optional
+  complete-only vectors.
+- Deferred: evidence-driven precise semantic navigation, dormant experimental-code cleanup,
+  production transport/deployment, and vector-model resource qualification.
+
+GH-V1-1 changes no provider request, acquisition contract, normalized/Evidence bytes, database
+schema, migration, ranking, model prompt, Think behavior, secret, deployment setting or production
+activation.
