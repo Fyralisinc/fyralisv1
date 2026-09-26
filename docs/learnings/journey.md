@@ -92,6 +92,11 @@ dated journey entries are append-only and preserve what happened, including mist
   four ready Evidence, 33,667 exact-commit chunks, access-checked V2 lexical/symbol/structural
   retrieval and one zero-egress scripted Think batch. Fresh provider lifecycle, optional-vector
   resources, external-model quality, deployed transport and production remain open.
+- GH-V1-6 completes the provider-free refresh lifecycle matrix. One integrated PostgreSQL proof
+  advances open pull-request authored/lifecycle heads to a later closed revision through
+  `reconcile`, replays idempotently and leaves an absent issue untouched. Existing tests cover
+  pagination/resume, access narrowing, installation-generation fencing and overlay retirement.
+  Fresh live-provider lifecycle qualification remains open under TODO-20260916-085.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18309,3 +18314,28 @@ Lifecycle accounting:
 
 The detailed evidence and explicit limitations are in
 `docs/reports/github-v1-local-closeout-20260926.md`.
+
+## 2026-09-26 — GH-V1-6 provider-free refresh lifecycle passed
+
+Tests first added the missing integrated canonical lifecycle. A sanitized initial inventory stored
+an open pull request and issue. A later refresh contained only the same pull request, now closed
+with a later provider timestamp and changed authored body. Both pull-request source heads retained
+their history, advanced to the exact later revision and emitted `reconcile`; replay stored no
+additional Evidence. The absent issue and its provider-lifecycle head remained unchanged, proving
+that inventory absence does not silently become canonical deletion.
+
+The focused 49-case matrix also passes the pre-existing acquisition pagination/checkpoint,
+normalization/replay/conflict, access-narrowing, installation-generation and overlay-retirement
+gates against a fresh disposable pgvector 0.8.6 database. This is provider-free evidence only; no
+GitHub request, credential, external model call, Think run or production runtime was used.
+
+Lifecycle accounting:
+
+- Added: one integrated PostgreSQL refresh regression and one qualification report.
+- Modified: plan, journey and TODO status detail only; production source code is unchanged.
+- Superseded: the missing provider-free canonical revision-advance proof.
+- Retired or deleted: only the newly created disposable test database after validation; its data is
+  unrecoverable and no receipt depended on retaining it.
+- Preserved: every source/runtime contract, migration, fixture, historical receipt and live gate.
+- Deferred: fresh live multi-page/provider revision, deletion, permission and installation
+  lifecycle proof under TODO-20260916-085.

@@ -1,4 +1,5 @@
 import hashlib
+import json
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -17,7 +18,7 @@ from fyralis.app.source_trial import (
     TrialThinkPlannerV1,
 )
 from fyralis.app.source_trial_github import GitHubTrialGrounderV1, GitHubTrialImporterV1
-from fyralis.connectors.github import GitHubCollectionV1
+from fyralis.connectors.github import GitHubCollectionV1, GitHubRawPageV1
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock, TenantId
 from fyralis.ingestion import (
@@ -57,6 +58,39 @@ def _outputs(tmp_path: Path):
             outcome(page("review_comments.json", GitHubCollectionV1.REVIEW_COMMENTS)),
         ),
     )
+
+
+def _work_page(
+    items: list[dict[str, object]],
+    *,
+    collection: GitHubCollectionV1 = GitHubCollectionV1.WORK_ITEMS,
+) -> GitHubRawPageV1:
+    raw = json.dumps(items, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return GitHubRawPageV1(
+        installation_generation=7,
+        repository_id=501,
+        collection=collection,
+        parent_number=None,
+        page_number=1,
+        items=tuple(items),
+        raw_response=raw,
+        raw_digest=hashlib.sha256(raw).hexdigest(),
+    )
+
+
+def _work_fixture_items() -> list[dict[str, object]]:
+    fixture_path = (
+        Path(__file__).parents[1]
+        / "connectors"
+        / "fixtures"
+        / "github"
+        / "normalization_v1"
+        / "work_items.json"
+    )
+    value = json.loads(fixture_path.read_bytes())
+    assert isinstance(value, list)
+    assert all(isinstance(item, dict) for item in value)
+    return value
 
 
 def _route_counts(database_url: str) -> tuple[int, int, int]:
@@ -201,6 +235,110 @@ def test_github_import_exactly_grounds_repository_and_source_scoped_actors(
         limits=TrialImportLimitsV1(assimilation_batch_size=8),
     )
     assert replay == receipt
+
+
+def test_github_refresh_advances_heads_reconciles_and_does_not_infer_deletion(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    initial_items = _work_fixture_items()
+    initial_pull = initial_items[0]
+    initial_pull.update({"state": "open", "closed_at": None})
+    initial_outputs = normalized(
+        tmp_path / "initial-capture",
+        (outcome(_work_page(initial_items, collection=GitHubCollectionV1.OPEN_WORK_ITEMS)),),
+    )
+    importer = GitHubTrialImporterV1(connection_factory, clock=FrozenClock(instant))
+    importer.run(
+        initial_outputs,
+        authority=trusted(),
+        active_descriptor=descriptor(),
+        receipt_path=tmp_path / "initial-import.json",
+        limits=TrialImportLimitsV1(assimilation_batch_size=8),
+    )
+
+    refreshed_pull = dict(initial_pull)
+    refreshed_pull.update(
+        {
+            "body": "Bound retries, add jitter, and cap the final retry budget.",
+            "closed_at": "2026-09-15T13:05:00Z",
+            "state": "closed",
+            "updated_at": "2026-09-15T13:05:00Z",
+        }
+    )
+    refresh_outputs = normalized(
+        tmp_path / "refresh-capture",
+        (outcome(_work_page([refreshed_pull], collection=GitHubCollectionV1.CLOSED_WORK_ITEMS)),),
+    )
+    refresh_receipt = importer.run(
+        refresh_outputs,
+        authority=trusted(),
+        active_descriptor=descriptor(),
+        receipt_path=tmp_path / "refresh-import.json",
+        limits=TrialImportLimitsV1(assimilation_batch_size=8),
+    )
+
+    with psycopg.connect(postgres_database_url) as connection:
+        revisions = connection.execute(
+            """
+            SELECT item.source_item_key, count(*),
+                   max(receipt.semantic_route) FILTER (
+                       WHERE item.evidence_id = source_item.current_head_evidence_id
+                   )
+            FROM evidence.items AS item
+            JOIN evidence.source_items AS source_item
+              ON source_item.tenant_id = item.tenant_id
+             AND source_item.source_instance_id = item.source_instance_id
+             AND source_item.source_item_key = item.source_item_key
+            JOIN evidence.append_receipts AS receipt
+              ON receipt.tenant_id = item.tenant_id
+             AND receipt.evidence_id = item.evidence_id
+            WHERE item.tenant_id = 'tenant-synthetic'
+            GROUP BY item.source_item_key
+            ORDER BY item.source_item_key
+            """
+        ).fetchall()
+        pull_heads = connection.execute(
+            """
+            SELECT source_item.source_item_key, item.revision_key, item.content
+            FROM evidence.source_items AS source_item
+            JOIN evidence.items AS item
+              ON item.tenant_id = source_item.tenant_id
+             AND item.evidence_id = source_item.current_head_evidence_id
+            WHERE source_item.tenant_id = 'tenant-synthetic'
+              AND source_item.source_item_key LIKE 'pull-request/%'
+            ORDER BY source_item.source_item_key
+            """
+        ).fetchall()
+
+    assert revisions == [
+        ("issue/81001", 1, "assimilate"),
+        ("issue/81001/provider-lifecycle", 1, "assimilate"),
+        ("pull-request/94001", 2, "reconcile"),
+        ("pull-request/94001/provider-lifecycle", 2, "reconcile"),
+    ]
+    assert [row[1] for row in pull_heads] == [
+        "2026-09-15T13:05:00.000000+00:00",
+        "2026-09-15T13:05:00.000000+00:00",
+    ]
+    assert "final retry budget" in pull_heads[0][2]
+    assert pull_heads[1][2].endswith("State: closed")
+    assert refresh_receipt.evidence_count == 2
+
+    replay = importer.run(
+        refresh_outputs,
+        authority=trusted(),
+        active_descriptor=descriptor(),
+        receipt_path=tmp_path / "refresh-replay.json",
+        limits=TrialImportLimitsV1(assimilation_batch_size=8),
+    )
+    assert replay == refresh_receipt
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM evidence.items WHERE tenant_id = 'tenant-synthetic'"
+        ).fetchone() == (6,)
 
 
 def test_access_narrowing_parks_ready_routes_and_blocks_preflight(

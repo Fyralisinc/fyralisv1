@@ -3643,3 +3643,35 @@ Lifecycle accounting for GH-V1-5:
   vector-resource evidence, historical failures and every external/production gate.
 - Deferred: fresh live refresh/lifecycle proof, PR-overlay closeout for current open PRs, external
   model quality, governed S3/Kafka/deployment and production operations.
+
+## 124. GH-V1-6 provider-free refresh lifecycle qualification
+
+GH-V1-6 closes the local lifecycle-proof gap without adding another runtime path. One integrated
+PostgreSQL regression imports a synthetic open pull request and issue, then imports a later closed
+pull-request snapshot while the issue is absent from the refresh. Both pull-request source heads
+advance to the later provider revision and produce `reconcile`; the absent issue keeps its original
+head and no deletion Evidence is invented. Replaying the refresh is idempotent. Existing executable
+gates independently prove bounded multi-page polling/checkpoint resume, same-position conflicts,
+permission narrowing, installation-generation fencing and post-success open-PR overlay retirement.
+
+The combined result is provider-free component and integration evidence. It does not show how a
+live provider represents a deletion, permission loss or installation replacement, and therefore
+does not close TODO-20260916-085. Absence may retire optional overlay retrieval authority only after
+a complete successful open inventory; it remains insufficient to assert a canonical deletion or
+its cause.
+
+Lifecycle accounting for GH-V1-6:
+
+- Added: one integrated refresh/replay/absence regression and one retained qualification report.
+- Modified: tests and implementation-state records only.
+- Superseded: the statement that provider-free revision advancement lacked an integrated canonical
+  Evidence proof.
+- Retired or deleted: no source contract, runtime path, schema, migration, fixture or historical
+  artifact.
+- Preserved: acquisition, normalization, command derivation, Evidence revision semantics,
+  grounding/readiness, overlay reconciliation, access fencing and all live/production gates.
+- Deferred: fresh live multi-page refresh, provider deletion semantics, real permission revocation,
+  installation replacement, scheduled/webhook operation and production transport/deployment.
+
+No GitHub request, credential, external model call, Think activation, production write or new
+runtime dependency is part of this boundary.
