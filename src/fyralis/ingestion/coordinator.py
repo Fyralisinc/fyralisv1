@@ -429,7 +429,7 @@ class IngestionCoordinator:
             identity=("tenant_id", "grounding_work_id"),
             now=now,
             created_field="created_at",
-            mutable_fields=("current_state",),
+            mutable_fields=("current_state", "recovery_pointer"),
         )
 
     def _insert_or_compare_route_readiness(

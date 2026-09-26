@@ -10012,3 +10012,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: operators get one deterministic local readiness result and compose remains the
   only mutating path. `ready` is point-in-time prerequisite evidence only; it proves no provider
   behavior, source freshness, graph quality, representative scale or production operation.
+
+## DEC-20260926-348 — Preserve first grounding recovery pointer across canonical recapture
+
+- Status: accepted through the project/change owner's authorized GitHub V1 live lifecycle gate and
+  implemented after the disposable live refresh reproduced the defect.
+- Authority: the project/change owner authorized creation, mutation, read qualification and later
+  deletion of one private synthetic Repository and directed continued GitHub V1 completion.
+- Decision: when the same canonical Evidence command is delivered from a different raw custody
+  object, retain the first `recovery_pointer` on the existing deterministic grounding-work item and
+  accept the new normalized delivery with its own exact raw-lineage receipt. Continue requiring all
+  Evidence, route, claim, source authority, installation generation and arrival-access fields to
+  match exactly; do not update or fork grounding work merely because recapture lineage changed.
+- Reason: provider refreshes legitimately recapture unchanged mutable records into a new sealed raw
+  object. One Evidence/route must have one grounding lifecycle, while every transport delivery still
+  needs its own custody lineage. Requiring the operational recovery pointer to equal across captures
+  quarantined valid duplicates and prevented incremental import.
+- Consequences: duplicate recapture resumes pending/current grounding safely, keeps the original
+  recovery target stable and preserves both raw objects in delivery receipts. A changed candidate,
+  authority, access assertion, primary claim or route still fails closed. No schema or migration is
+  changed.

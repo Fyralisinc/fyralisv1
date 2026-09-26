@@ -3675,3 +3675,47 @@ Lifecycle accounting for GH-V1-6:
 
 No GitHub request, credential, external model call, Think activation, production write or new
 runtime dependency is part of this boundary.
+
+## 125. GH-V1-7 disposable live refresh lifecycle
+
+The project/change owner authorized one private synthetic Repository under `Fyralisinc`, App
+selection changes for only that Repository, bounded provider reads and later Repository deletion by
+the owner. The initial read used the existing read-only GitHub App and crossed the provider's real
+100-item boundary: 101 issue comments, one issue, one pull request and one review became 107
+normalized envelopes. A later provider mutation deleted one comment, added two, revised and closed
+both work items, and advanced the default branch. Incremental refresh from the digest-bound initial
+receipt returned 108 envelopes and the exact new commit.
+
+The first canonical refresh exposed a real duplicate-recapture defect. The same immutable Evidence
+arrived through a different raw-custody object, so its route/work identity was unchanged while its
+recovery pointer differed. Exact work comparison quarantined that valid replay. The correction
+keeps the first recovery pointer on the one grounding work item, records each delivery's distinct
+raw lineage in its own normalized-delivery receipt, and continues comparing every semantic,
+authority, access and identity field. Provider-free regressions and the rerun prove 113 Evidence,
+109 source items, 109 `assimilate` routes, four `reconcile` routes and 113 ready routes. The deleted
+comment remains immutable Evidence; absence creates no tombstone.
+
+Removing the Repository from App installation `162190117` made token mint fail safely before
+acquisition. Restoring selection permitted another bounded read. That read validly contained zero
+work envelopes because no item was open or changed after the refresh cursor. The provider capture
+supports this no-op, but company composition still requires positive work Evidence; code-only/no-
+work graph refresh is resumed separately as TODO-20260926-092 rather than hidden by this gate.
+
+Lifecycle accounting for GH-V1-7:
+
+- Added: one raw-lineage recapture regression, one GitHub incremental importer regression, DEC-348,
+  one retained live report and protected external receipts.
+- Modified: grounding-work replay comparison now treats `recovery_pointer` as first-write lineage
+  metadata while preserving every current delivery lineage separately.
+- Superseded: the assumption that a repeated canonical Evidence command always reuses the same raw
+  custody pointer.
+- Retired or deleted: one failed disposable database after preserving the failure cause; the final
+  disposable database is removed after validation. No Evidence or receipt is deleted.
+- Preserved: command/candidate identity, immutable Evidence, authority/access fields, readiness,
+  route IDs, schemas, migrations and all production gates.
+- Deferred: zero-work/code-only composition, live installation replacement, webhook/scheduled
+  operation, governed transport/deployment and production qualification.
+
+The synthetic Repository remains private until the final GitHub V1 live closeout, then App access
+is removed and the owner deletes the exact Repository because the supplied token deliberately lacks
+`delete_repo`.

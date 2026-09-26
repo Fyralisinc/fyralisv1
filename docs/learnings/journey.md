@@ -97,6 +97,11 @@ dated journey entries are append-only and preserve what happened, including mist
   `reconcile`, replays idempotently and leaves an absent issue untouched. Existing tests cover
   pagination/resume, access narrowing, installation-generation fencing and overlay retirement.
   Fresh live-provider lifecycle qualification remains open under TODO-20260916-085.
+- GH-V1-7 runs the corrected path against one private synthetic Repository. Real 101-comment
+  pagination, work revisions/closure, comment deletion ambiguity and App-access removal/restoration
+  pass. The run exposed and corrected duplicate recapture across changing raw lineage; canonical
+  refresh now yields 113 ready Evidence with four reconciliation routes. A valid zero-work restored
+  read exposes the remaining code-only/no-work composition gap under TODO-20260926-092.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18339,3 +18344,40 @@ Lifecycle accounting:
 - Preserved: every source/runtime contract, migration, fixture, historical receipt and live gate.
 - Deferred: fresh live multi-page/provider revision, deletion, permission and installation
   lifecycle proof under TODO-20260916-085.
+
+## 2026-09-26 — GH-V1-7 disposable live refresh exposed and repaired recapture lineage
+
+The owner supplied a one-day classic token with `repo` but deliberately without `delete_repo` and
+authorized one private synthetic Repository. The existing GitHub App remained read-only. Its initial
+capture crossed a real 101-comment pagination boundary and sealed 107 normalized envelopes. A later
+mutation deleted one comment, added two, revised and closed the issue and pull request, and advanced
+the default branch; digest-bound incremental refresh sealed 108 envelopes.
+
+The first canonical refresh stopped safely because an unchanged Evidence command arrived through a
+new raw object. Its deterministic grounding work matched except for `recovery_pointer`, which the
+coordinator incorrectly treated as canonical identity. A failing PostgreSQL regression reproduced
+the quarantine. The smallest correction preserves the first work recovery pointer while recording
+the second raw lineage on its own delivery receipt. A GitHub importer regression combines revised,
+absent and unchanged recaptured records. The fresh live rerun stores 113 Evidence across 109 source
+items, with 109 assimilation and four reconciliation routes, all ready; the deleted comment remains
+immutable Evidence without a tombstone.
+
+Removing the Repository from the selected App installation made token mint fail safely with exit
+78. Restoring access permitted a zero-observation read because no work remained open or changed
+after the cursor. That valid no-op revealed the next local gap: code-only/no-work qualification
+cannot enter the positive-work composition contract. TODO-20260926-092 is resumed for that exact
+boundary before final App removal and owner deletion.
+
+Lifecycle accounting:
+
+- Added: live initial/refresh/no-op receipts, canonical import/result receipts, two regressions,
+  DEC-348, LRN-78 and a retained live report.
+- Modified: only duplicate grounding-work comparison; the first recovery pointer is preserved and
+  each delivery lineage remains exact.
+- Superseded: same-raw-pointer as an implicit prerequisite for canonical duplicate resume.
+- Retired: the failed disposable database after preserving its receipt and root cause; no source
+  evidence was removed.
+- Preserved: all canonical/authority/access fields, route/readiness semantics, schemas, migrations,
+  historical evidence and production gates.
+- Deferred: zero-work code composition, disposable Repository deletion, installation replacement,
+  deployed scheduling/transport and production qualification.

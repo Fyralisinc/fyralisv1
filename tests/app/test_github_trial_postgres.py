@@ -248,7 +248,16 @@ def test_github_refresh_advances_heads_reconciles_and_does_not_infer_deletion(
     initial_pull.update({"state": "open", "closed_at": None})
     initial_outputs = normalized(
         tmp_path / "initial-capture",
-        (outcome(_work_page(initial_items, collection=GitHubCollectionV1.OPEN_WORK_ITEMS)),),
+        (
+            outcome(_work_page(initial_items, collection=GitHubCollectionV1.OPEN_WORK_ITEMS)),
+            outcome(
+                page(
+                    "pull_reviews.json",
+                    GitHubCollectionV1.PULL_REVIEWS,
+                    parent_number=94,
+                )
+            ),
+        ),
     )
     importer = GitHubTrialImporterV1(connection_factory, clock=FrozenClock(instant))
     importer.run(
@@ -270,7 +279,16 @@ def test_github_refresh_advances_heads_reconciles_and_does_not_infer_deletion(
     )
     refresh_outputs = normalized(
         tmp_path / "refresh-capture",
-        (outcome(_work_page([refreshed_pull], collection=GitHubCollectionV1.CLOSED_WORK_ITEMS)),),
+        (
+            outcome(_work_page([refreshed_pull], collection=GitHubCollectionV1.CLOSED_WORK_ITEMS)),
+            outcome(
+                page(
+                    "pull_reviews.json",
+                    GitHubCollectionV1.PULL_REVIEWS,
+                    parent_number=94,
+                )
+            ),
+        ),
     )
     refresh_receipt = importer.run(
         refresh_outputs,
@@ -318,6 +336,8 @@ def test_github_refresh_advances_heads_reconciles_and_does_not_infer_deletion(
         ("issue/81001/provider-lifecycle", 1, "assimilate"),
         ("pull-request/94001", 2, "reconcile"),
         ("pull-request/94001/provider-lifecycle", 2, "reconcile"),
+        ("pull-review/44001", 1, "assimilate"),
+        ("pull-review/44001/provider-disposition", 1, "assimilate"),
     ]
     assert [row[1] for row in pull_heads] == [
         "2026-09-15T13:05:00.000000+00:00",
@@ -325,7 +345,7 @@ def test_github_refresh_advances_heads_reconciles_and_does_not_infer_deletion(
     ]
     assert "final retry budget" in pull_heads[0][2]
     assert pull_heads[1][2].endswith("State: closed")
-    assert refresh_receipt.evidence_count == 2
+    assert refresh_receipt.evidence_count == 4
 
     replay = importer.run(
         refresh_outputs,
@@ -338,7 +358,7 @@ def test_github_refresh_advances_heads_reconciles_and_does_not_infer_deletion(
     with psycopg.connect(postgres_database_url) as connection:
         assert connection.execute(
             "SELECT count(*) FROM evidence.items WHERE tenant_id = 'tenant-synthetic'"
-        ).fetchone() == (6,)
+        ).fetchone() == (8,)
 
 
 def test_access_narrowing_parks_ready_routes_and_blocks_preflight(

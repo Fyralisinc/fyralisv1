@@ -114,6 +114,25 @@ def _normalizer_version_wire(version: str) -> bytes:
     )
 
 
+def _recaptured_wire() -> bytes:
+    envelope = deserialize_normalized_envelope(NORMALIZED.read_bytes())
+    return serialize_normalized_envelope_v1(
+        NormalizedEnvelopeV1(
+            root=envelope.root.model_copy(
+                update={
+                    "raw_lineage": envelope.raw_lineage.model_copy(
+                        update={
+                            "raw_object_key": "raw/v1/jira/recaptured/second.json",
+                            "raw_content_digest": "f" * 64,
+                            "delivery_id": "jira-recapture-second",
+                        }
+                    )
+                }
+            )
+        )
+    )
+
+
 def _counts(url: str) -> dict[str, int]:
     with psycopg.connect(url) as connection:
         return {
@@ -212,6 +231,54 @@ def test_duplicate_delivery_resumes_one_work_and_adds_only_new_lineage(
     assert replay == first
     assert second_location.grounding_work_id == first.grounding_work_id
     assert second_location.evidence_id == first.evidence_id
+    assert _counts(postgres_database_url) == {
+        "evidence.items": 1,
+        "evidence.route_outbox": 1,
+        "evidence.route_readiness": 1,
+        "ingestion.command_receipts": 1,
+        "ingestion.grounding_readiness_work": 1,
+        "ingestion.normalized_delivery_receipts": 2,
+    }
+
+
+def test_duplicate_recapture_preserves_first_recovery_pointer_and_adds_new_lineage(
+    postgres_database_url: str, connection_factory
+) -> None:
+    ledger = _ledger(connection_factory)
+    ledger.register_source(_descriptor())
+    coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
+    first = coordinator.coordinate_jira_v1(
+        _delivery(), authority=_authority(), active_descriptor=_descriptor()
+    )
+
+    recaptured = coordinator.coordinate_jira_v1(
+        _delivery(offset=6, payload=_recaptured_wire()),
+        authority=_authority(),
+        active_descriptor=_descriptor(),
+    )
+
+    assert isinstance(first, EvidenceStoredPendingGroundingV1)
+    assert isinstance(recaptured, EvidenceStoredPendingGroundingV1)
+    assert recaptured.evidence_id == first.evidence_id
+    assert recaptured.grounding_work_id == first.grounding_work_id
+    with psycopg.connect(postgres_database_url) as connection:
+        recovery_pointer = connection.execute(
+            "SELECT recovery_pointer FROM ingestion.grounding_readiness_work"
+        ).fetchone()
+        lineages = connection.execute(
+            """
+            SELECT raw_lineage->>'raw_object_key'
+            FROM ingestion.normalized_delivery_receipts
+            ORDER BY offset_id
+            """
+        ).fetchall()
+    assert recovery_pointer == (
+        deserialize_normalized_envelope(NORMALIZED.read_bytes()).raw_lineage.raw_object_key,
+    )
+    assert lineages == [
+        (deserialize_normalized_envelope(NORMALIZED.read_bytes()).raw_lineage.raw_object_key,),
+        ("raw/v1/jira/recaptured/second.json",),
+    ]
     assert _counts(postgres_database_url) == {
         "evidence.items": 1,
         "evidence.route_outbox": 1,

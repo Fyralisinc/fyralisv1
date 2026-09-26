@@ -6524,3 +6524,15 @@ it would merely duplicate the inputs and checks that can change after preflight.
 Future guardrail: make the doctor read-only, reuse the writer's exact validators and report only
 point-in-time prerequisites. The mutating command must validate its inputs again and remain the sole
 authority for publication.
+
+## LRN-20260926-GITHUB-78 — Canonical replay identity and custody lineage change independently
+
+An unchanged provider record can be sealed into a new raw object on every poll. Its Evidence
+command, route and grounding work remain identical, but the delivery's raw object and wire bytes do
+not. Comparing a grounding recovery pointer as though it were canonical Evidence identity caused a
+valid live refresh to quarantine immediately.
+
+Future guardrail: keep the first recovery pointer stable on deterministic work, preserve every raw
+lineage on its individual delivery receipt, and compare all semantic/authority fields exactly.
+Replay tests must change both the delivery position and raw-custody lineage; same-offset or same-raw
+replays alone do not prove refresh behavior.
