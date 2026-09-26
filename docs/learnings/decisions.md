@@ -10032,3 +10032,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   recovery target stable and preserves both raw objects in delivery receipts. A changed candidate,
   authority, access assertion, primary claim or route still fails closed. No schema or migration is
   changed.
+
+## DEC-20260926-349 — Separate default-graph freshness from GitHub work Evidence
+
+- Status: accepted through the project/change owner's standing GitHub V1 implementation direction
+  and implemented for GH-V1-8. It does not authorize Think, deployed scheduling or production use.
+- Authority: GH-V1-7's authorized live lifecycle produced a valid zero-work receipt, and the owner
+  directed continued GitHub V1 completion until a concrete external fact was required.
+- Decision: allow a sealed GitHub qualification with zero normalized work to create one
+  authority-bound V4 import receipt with zero Evidence, Objects, bindings, routes and batches.
+  Permit exact default-graph composition and promotion from that receipt. Continue requiring a
+  nonempty Repository inventory and exact current authority. Reject Think preflight explicitly when
+  the import contains zero Evidence. For multi-Repository composition, work may cover any authorized
+  subset while code products still cover every selected Repository.
+- Reason: default-branch code can advance without an issue, pull request, review or comment changing.
+  Requiring a work record either leaves retrieval stale or pressures the system to invent Evidence.
+  Code freshness and reasoning eligibility are independent facts.
+- Consequences: polling can keep exact code retrieval current without fabricating canonical Memory
+  or spending model calls. Existing positive-work behavior is unchanged. Code remains noncanonical
+  context and cannot independently trigger or justify State. No schema, migration, dependency or
+  production runtime is added.

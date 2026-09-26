@@ -280,19 +280,21 @@ class TrialCanonicalImportReceiptV4(Contract):
     repository_ids: tuple[Annotated[int, Field(ge=1)], ...]
     required_compartments: tuple[str, ...]
     access_authority_digest: Sha256Hex
-    evidence_count: Annotated[int, Field(ge=1)]
-    object_count: Annotated[int, Field(ge=1)]
-    binding_count: Annotated[int, Field(ge=1)]
-    repository_binding_count: Annotated[int, Field(ge=1)]
+    evidence_count: Annotated[int, Field(ge=0)]
+    object_count: Annotated[int, Field(ge=0)]
+    binding_count: Annotated[int, Field(ge=0)]
+    repository_binding_count: Annotated[int, Field(ge=0)]
     actor_binding_count: Annotated[int, Field(ge=0)]
-    ready_routes: Annotated[int, Field(ge=1)]
-    planned_batches: Annotated[int, Field(ge=1)]
+    ready_routes: Annotated[int, Field(ge=0)]
+    planned_batches: Annotated[int, Field(ge=0)]
     assimilation_batch_size: Annotated[int, Field(ge=1, le=100)]
     corpus_digest: Sha256Hex
 
     @model_validator(mode="after")
     def counts_are_coherent(self) -> "TrialCanonicalImportReceiptV4":
-        if self.repository_ids != tuple(sorted(set(self.repository_ids))):
+        if not self.repository_ids or self.repository_ids != tuple(
+            sorted(set(self.repository_ids))
+        ):
             raise ValueError("GitHub import Repository IDs must be unique and sorted")
         if self.required_compartments != tuple(sorted(set(self.required_compartments))):
             raise ValueError("GitHub import compartments must be unique and sorted")
@@ -302,6 +304,22 @@ class TrialCanonicalImportReceiptV4(Contract):
             raise ValueError("GitHub import binding categories do not balance")
         if self.ready_routes != self.evidence_count:
             raise ValueError("GitHub import requires one ready route per Evidence")
+        if self.evidence_count == 0 and any(
+            (
+                self.object_count,
+                self.binding_count,
+                self.repository_binding_count,
+                self.actor_binding_count,
+                self.ready_routes,
+                self.planned_batches,
+            )
+        ):
+            raise ValueError("GitHub zero-work import requires every work count to be zero")
+        expected_batches = (
+            self.evidence_count + self.assimilation_batch_size - 1
+        ) // self.assimilation_batch_size
+        if self.planned_batches != expected_batches:
+            raise ValueError("GitHub import planned batches do not match Evidence")
         return self
 
 
@@ -1337,6 +1355,8 @@ class TrialThinkPlannerV1:
             else "generic"
         )
         if isinstance(imported, TrialCanonicalImportReceiptV4):
+            if imported.evidence_count == 0:
+                raise TrialSourceImportError("zero-work import cannot activate Think")
             if github_authority is None:
                 raise TrialSourceImportError(
                     "GitHub Think requires current GitHub access authority"

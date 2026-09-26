@@ -13,7 +13,7 @@ from fyralis.app.source_trial import (
     _validated_github_authority,
 )
 from fyralis.connectors import NormalizationOutputKindV1, NormalizationOutputV1
-from fyralis.evidence import EvidenceLedger, SourceDescriptor
+from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
 from fyralis.foundation import Clock, EvidenceId, PrincipalContext, PrincipalId, SystemClock
 from fyralis.ingestion import (
     EvidenceStoredPendingGroundingV1,
@@ -305,9 +305,26 @@ class GitHubTrialImporterV1:
         limits: TrialImportLimitsV1 | None = None,
     ) -> TrialCanonicalImportReceiptV4:
         authority = _validated_github_authority(authority)
+        if type(active_descriptor) is not SourceDescriptor:
+            raise TrialSourceImportError("GitHub source descriptor has an invalid runtime type")
+        try:
+            active_descriptor = SourceDescriptor.model_validate(
+                active_descriptor.model_dump(mode="python"), strict=True
+            )
+        except ValueError as error:
+            raise TrialSourceImportError("GitHub source descriptor is invalid") from error
+        installation = authority.installation
+        if (
+            active_descriptor.tenant_id != installation.tenant_id
+            or active_descriptor.source_instance_id != installation.source_instance_id
+            or active_descriptor.source_type != "github"
+            or active_descriptor.revision_capability
+            is not RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER
+        ):
+            raise TrialSourceImportError("GitHub source descriptor does not match authority")
         selected = limits or TrialImportLimitsV1()
-        if not outputs or len(outputs) > selected.max_observations:
-            raise TrialSourceImportError("GitHub import requires a bounded nonempty output set")
+        if type(outputs) is not tuple or len(outputs) > selected.max_observations:
+            raise TrialSourceImportError("GitHub import requires a bounded exact output tuple")
         if len(outputs) > selected.max_evidence:
             raise TrialSourceImportError("GitHub import Evidence bound exceeded")
         if any(item.kind is not NormalizationOutputKindV1.NORMALIZED_ENVELOPE for item in outputs):
@@ -343,11 +360,36 @@ class GitHubTrialImporterV1:
                 raise TrialSourceImportError("GitHub import did not produce pending grounding")
             corpus.update(result.candidate_digest.encode())
             outcomes.append(result)
-        GitHubTrialGrounderV1(self._connect, clock=self._clock).run(authority)
+        if outputs:
+            GitHubTrialGrounderV1(self._connect, clock=self._clock).run(authority)
         evidence_ids = tuple(str(item.evidence_id) for item in outcomes)
-        audit = self._audit(authority, evidence_ids)
-        repository_ids = tuple(sorted(audit["repository_ids"]))
-        required_compartments = tuple(sorted(audit["required_compartments"]))
+        audit: dict[str, Any] = (
+            self._audit(authority, evidence_ids)
+            if evidence_ids
+            else {
+                "object_count": 0,
+                "binding_count": 0,
+                "repository_binding_count": 0,
+                "actor_binding_count": 0,
+                "ready_routes": 0,
+            }
+        )
+        repository_ids = (
+            tuple(sorted(audit["repository_ids"]))
+            if evidence_ids
+            else tuple(sorted(authority.allowed_repository_ids))
+        )
+        required_compartments = (
+            tuple(sorted(audit["required_compartments"]))
+            if evidence_ids
+            else tuple(
+                sorted(
+                    compartment
+                    for item in authority.accepted_repository_access
+                    for compartment in item.access.required_compartments
+                )
+            )
+        )
         receipt = TrialCanonicalImportReceiptV4(
             tenant_id=authority.installation.tenant_id,
             source_instance_id=str(authority.installation.source_instance_id),

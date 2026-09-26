@@ -492,6 +492,12 @@ def _required_positive(value: object, label: str) -> int:
     return value
 
 
+def _required_nonnegative(value: object, label: str) -> int:
+    if type(value) is not int or value < 0:
+        raise ValueError(f"{label} is invalid")
+    return value
+
+
 def load_qualification_bundle(root: Path) -> GitHubQualificationBundleV1:
     if not root.is_absolute() or root.is_symlink() or not root.is_dir():
         raise ValueError("GitHub qualification root must be an absolute directory")
@@ -591,7 +597,7 @@ def load_qualification_bundle(root: Path) -> GitHubQualificationBundleV1:
         graph_schema_version=1,
     )
 
-    count = _required_positive(receipt.get("normalized_count"), "GitHub normalized count")
+    count = _required_nonnegative(receipt.get("normalized_count"), "GitHub normalized count")
     digests = receipt.get("normalized_digests")
     if (
         not isinstance(digests, list)

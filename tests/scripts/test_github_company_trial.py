@@ -179,6 +179,22 @@ def test_load_bundle_reconstructs_exact_authority_and_outputs(tmp_path: Path) ->
     )
 
 
+def test_load_bundle_accepts_exact_zero_work_refresh(tmp_path: Path) -> None:
+    receipt, _ = _write_bundle(tmp_path)
+    value = json.loads(receipt.read_text(encoding="utf-8"))
+    value["normalized_count"] = 0
+    value["normalized_digests"] = []
+    receipt.write_text(json.dumps(value, sort_keys=True), encoding="utf-8")
+    for artifact in (tmp_path / "normalized").iterdir():
+        artifact.unlink()
+
+    bundle = run_github_company_trial.load_qualification_bundle(tmp_path)
+
+    assert bundle.repository_id == 501
+    assert bundle.commit_sha == "a" * 40
+    assert bundle.outputs == ()
+
+
 def test_open_pull_inventory_uses_only_consistent_normalized_current_state(tmp_path: Path) -> None:
     outputs = normalized(
         tmp_path / "capture",

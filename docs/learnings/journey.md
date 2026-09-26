@@ -102,6 +102,12 @@ dated journey entries are append-only and preserve what happened, including mist
   pass. The run exposed and corrected duplicate recapture across changing raw lineage; canonical
   refresh now yields 113 ready Evidence with four reconciliation routes. A valid zero-work restored
   read exposes the remaining code-only/no-work composition gap under TODO-20260926-092.
+- GH-V1-8 closes that gap. A sealed zero-work qualification now produces an authority-bound import
+  receipt with zero Evidence/routes/batches, builds and promotes the exact default-branch graph, and
+  remains explicitly ineligible for Think. A fresh live code-only commit produced zero observations,
+  one searchable chunk and deterministic import/composition replay. Final App removal failed closed;
+  the temporary admin token was removed and only owner deletion of the private synthetic Repository
+  remains.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18381,3 +18387,34 @@ Lifecycle accounting:
   historical evidence and production gates.
 - Deferred: zero-work code composition, disposable Repository deletion, installation replacement,
   deployed scheduling/transport and production qualification.
+
+## 2026-09-26 — GH-V1-8 separates code freshness from work Evidence
+
+Tests first froze an empty normalized bundle, a zero-Evidence authority receipt, exact graph
+promotion, partial multi-Repository work coverage and explicit Think rejection. The GitHub importer
+now accepts an exact empty tuple, records the selected Repository/access authority and performs no
+grounding work. Composition accepts that receipt and publishes code normally; its receipts use
+nonnegative work counts. A zero-work import cannot create a Think preflight.
+
+The authorized disposable Repository then received one default-branch code-only commit at
+`3d81c1e69257710c972fc09c78bd90ef58622936`. Incremental provider acquisition sealed zero
+observations and the exact new commit. A fresh pgvector 0.8.6 database passed the doctor and
+composition, producing zero Evidence, three inventoried files, one selected/parsed file and one
+chunk. A second output directory produced byte-identical work-import and repository-composition
+receipts; only the separately timestamped overlay-reconciliation receipt differed. Think preflight
+failed closed with exit 78 and created no plan.
+
+Lifecycle accounting:
+
+- Added: zero-work/partial-work regressions, DEC-349, LRN-79 and one retained live closeout report.
+- Modified: the existing V4 GitHub import and composition receipts now permit coherent zero counts;
+  qualification loading, import and composition accept an exact empty work set.
+- Superseded: positive work Evidence as a prerequisite for exact default-graph refresh.
+- Retired or deleted: final GitHub App access to the disposable Repository and the temporary classic
+  admin token/askpass helper. The disposable database is removed after validation.
+- Preserved: Evidence semantics, authority/access checks, exact checkout/generation identity,
+  overlay reconciliation, code-as-context-only behavior, schemas/migrations and production gates.
+- Deferred: owner deletion of the exact private synthetic Repository, installation replacement,
+  deployed scheduling/transport and production qualification.
+
+No external model call, Think activation, production data or production deployment occurred.

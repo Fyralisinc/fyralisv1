@@ -6536,3 +6536,15 @@ Future guardrail: keep the first recovery pointer stable on deterministic work, 
 lineage on its individual delivery receipt, and compare all semantic/authority fields exactly.
 Replay tests must change both the delivery position and raw-custody lineage; same-offset or same-raw
 replays alone do not prove refresh behavior.
+
+## LRN-20260926-GITHUB-79 — Code freshness is not evidence of company activity
+
+A default branch may advance while an incremental GitHub work poll correctly returns no issue,
+pull-request, review or comment records. Treating positive work count as a graph prerequisite left
+the exact retrieval snapshot stale; manufacturing a work item would instead corrupt canonical
+Evidence and create unjustified Think work.
+
+Future guardrail: let an exact authorized source snapshot refresh its derived code product with a
+zero-work receipt. Keep all work counts coherent at zero, preserve Repository/access authority and
+reject reasoning activation without independently stored Evidence. Test the real no-work provider
+case, deterministic composition replay and explicit Think failure together.

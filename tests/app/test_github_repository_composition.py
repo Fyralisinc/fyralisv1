@@ -1,3 +1,4 @@
+import hashlib
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -106,6 +107,29 @@ def _work_receipt(*, repository_ids: tuple[int, ...] = (501,)) -> TrialCanonical
     )
 
 
+def _zero_work_receipt(
+    *, repository_ids: tuple[int, ...] = (501,)
+) -> TrialCanonicalImportReceiptV4:
+    return TrialCanonicalImportReceiptV4(
+        tenant_id=TenantId("tenant-synthetic"),
+        source_instance_id="github:synthetic",
+        connector_installation_id="installation-synthetic",
+        installation_generation=7,
+        repository_ids=repository_ids,
+        required_compartments=tuple(f"github.repository:{item}" for item in repository_ids),
+        access_authority_digest="1" * 64,
+        evidence_count=0,
+        object_count=0,
+        binding_count=0,
+        repository_binding_count=0,
+        actor_binding_count=0,
+        ready_routes=0,
+        planned_batches=0,
+        assimilation_batch_size=5,
+        corpus_digest=hashlib.sha256().hexdigest(),
+    )
+
+
 def _code_receipt(identity: CodeIndexGenerationIdentityV1) -> CodeIndexBuildReceiptV1:
     embedding = identity.embedding_model_digest is not None
     return CodeIndexBuildReceiptV1(
@@ -128,6 +152,14 @@ def _code_receipt(identity: CodeIndexGenerationIdentityV1) -> CodeIndexBuildRece
         tree_sitter_complete=True,
         error_digests=(),
     )
+
+
+def test_zero_work_receipt_rejects_phantom_bindings() -> None:
+    values = _zero_work_receipt().model_dump(mode="python")
+    values.update({"binding_count": 1, "actor_binding_count": 1})
+
+    with pytest.raises(ValueError, match="every work count"):
+        TrialCanonicalImportReceiptV4.model_validate(values, strict=True)
 
 
 def test_composition_projects_complete_embedding_coverage(tmp_path: Path) -> None:
@@ -357,6 +389,53 @@ def test_composition_binds_work_evidence_and_code_generation_at_repository_scope
         limits=TrialImportLimitsV1(assimilation_batch_size=5),
     )
     assert replay == receipt
+
+
+def test_code_only_composition_promotes_exact_graph_without_work_evidence(
+    tmp_path: Path,
+) -> None:
+    identity = _identity()
+    importer = _Importer(_zero_work_receipt())
+    builder = _Builder(_code_receipt(identity))
+
+    receipt = GitHubRepositoryCompositionServiceV1(importer, builder).run(
+        (),
+        repository_root=tmp_path,
+        authority=trusted(),
+        code_authority=_code_authority(),
+        active_descriptor=descriptor(),
+        identity=identity,
+        work_receipt_path=tmp_path / "work.json",
+        composition_receipt_path=tmp_path / "composition.json",
+        limits=TrialImportLimitsV1(assimilation_batch_size=5),
+    )
+
+    assert receipt.work_evidence_count == 0
+    assert receipt.work_ready_routes == 0
+    assert receipt.code_generation_id == derive_code_index_generation_id_v1(identity)
+    assert builder.promotions == [(identity,)]
+
+
+def test_multi_repository_composition_allows_partial_work_inventory(tmp_path: Path) -> None:
+    outputs = _outputs(tmp_path / "capture-501")
+    importer = _Importer(_work_receipt(repository_ids=(501,)))
+    builder = _IdentityBuilder()
+
+    receipt = GitHubMultiRepositoryCompositionServiceV1(importer, builder).run(
+        outputs,
+        repositories=(
+            GitHubRepositoryCompositionInputV1(tmp_path, _identity(repository_id=501)),
+            GitHubRepositoryCompositionInputV1(tmp_path, _identity(repository_id=902)),
+        ),
+        authority=trusted(),
+        code_authority=_code_authority(repository_ids=(501, 902)),
+        active_descriptor=descriptor(),
+        work_receipt_path=tmp_path / "work.json",
+        composition_receipt_path=tmp_path / "composition.json",
+    )
+
+    assert receipt.repository_ids == (501, 902)
+    assert tuple(item.provider_repository_id for item in receipt.repositories) == (501, 902)
 
 
 @pytest.mark.parametrize(

@@ -3719,3 +3719,41 @@ Lifecycle accounting for GH-V1-7:
 The synthetic Repository remains private until the final GitHub V1 live closeout, then App access
 is removed and the owner deletes the exact Repository because the supplied token deliberately lacks
 `delete_repo`.
+
+## 126. GH-V1-8 code-only/no-work graph refresh
+
+GitHub work acquisition and exact code snapshot acquisition are aligned under one installation but
+do not have identical change cadence. A default branch can advance without any issue, pull request,
+review or comment entering the incremental window. The valid result is an empty normalized work set,
+not a synthetic observation.
+
+The V4 GitHub import receipt therefore permits zero work counts when all Evidence, Object, binding,
+route and batch counts are coherently zero. It still carries a nonempty sorted Repository inventory,
+the exact installation generation, current access compartments and authority digest. The importer
+registers the source descriptor but creates no Evidence or grounding work. Single- and
+multi-Repository composition may build and atomically promote exact default graphs from this
+receipt. A multi-Repository work set may cover a subset because unchanged Repositories remain valid
+code-composition inputs. Every nonempty output must still match one selected Repository and the
+trusted installation authority.
+
+The separation is fail closed downstream: `TrialThinkPlannerV1` rejects a zero-work V4 receipt
+before database selection or plan publication. Code remains optional noncanonical context and never
+becomes State authority merely because its graph is fresh.
+
+The live gate used one private synthetic code-only commit. It sealed zero normalized observations,
+passed the exact-checkout/database doctor, promoted one exact chunk with zero Evidence and replayed
+the work/import composition deterministically. App access was then removed and a provider retry
+failed before acquisition. This proves the local/live lifecycle boundary only; it does not qualify
+webhook/scheduled operation, production transport, installation replacement, model quality or
+production deployment.
+
+Lifecycle accounting for GH-V1-8:
+
+- Added: zero-work and partial-work tests, DEC-349, LRN-79 and one retained live report.
+- Modified: V4 receipt count bounds, bundle loading, GitHub trial import and graph composition.
+- Superseded: the positive-work prerequisite for exact default-graph promotion.
+- Retired: final App access and temporary admin credential material after the live proof.
+- Preserved: schemas/migrations, positive-work ingestion, exact generation/access identity, overlay
+  reconciliation, Evidence/Think authority and all production gates.
+- Deferred: owner deletion of the private disposable Repository, installation replacement,
+  deployment, scheduling and production qualification.

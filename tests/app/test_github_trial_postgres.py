@@ -237,6 +237,73 @@ def test_github_import_exactly_grounds_repository_and_source_scoped_actors(
     assert replay == receipt
 
 
+def test_github_zero_work_import_records_authority_without_evidence(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    receipt_path = tmp_path / "empty-import.json"
+    importer = GitHubTrialImporterV1(connection_factory, clock=FrozenClock(instant))
+    full_authority = trusted()
+    authority = full_authority.model_copy(
+        update={
+            "allowed_repository_ids": (501,),
+            "accepted_repository_access": tuple(
+                item
+                for item in full_authority.accepted_repository_access
+                if item.repository_id == 501
+            ),
+        }
+    )
+
+    receipt = importer.run(
+        (),
+        authority=authority,
+        active_descriptor=descriptor(),
+        receipt_path=receipt_path,
+        limits=TrialImportLimitsV1(assimilation_batch_size=8),
+    )
+
+    assert receipt.repository_ids == (501,)
+    assert receipt.required_compartments == ("github.repository:501",)
+    assert receipt.evidence_count == 0
+    assert receipt.object_count == 0
+    assert receipt.binding_count == 0
+    assert receipt.repository_binding_count == 0
+    assert receipt.actor_binding_count == 0
+    assert receipt.ready_routes == 0
+    assert receipt.planned_batches == 0
+    assert receipt.corpus_digest == hashlib.sha256().hexdigest()
+    assert _route_counts(postgres_database_url) == (0, 0, 0)
+    with pytest.raises(TrialSourceImportError, match="source descriptor does not match"):
+        importer.run(
+            (),
+            authority=authority,
+            active_descriptor=descriptor().model_copy(update={"tenant_id": "tenant-other"}),
+            receipt_path=tmp_path / "mismatched-import.json",
+        )
+    assert (
+        importer.run(
+            (),
+            authority=authority,
+            active_descriptor=descriptor(),
+            receipt_path=receipt_path,
+            limits=TrialImportLimitsV1(assimilation_batch_size=8),
+        )
+        == receipt
+    )
+
+    with pytest.raises(TrialSourceImportError, match="zero-work import cannot activate Think"):
+        TrialThinkPlannerV1(connection_factory).freeze(
+            receipt_path,
+            _sha256(receipt_path),
+            TrialThinkControlsV1(assimilation_batch_size=8),
+            tmp_path / "preflight.json",
+            github_authority=authority,
+        )
+
+
 def test_github_refresh_advances_heads_reconciles_and_does_not_infer_deletion(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     postgres_database_url: str,

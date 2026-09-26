@@ -133,8 +133,8 @@ class GitHubRepositoryCompositionReceiptV1(Contract):
     repository_commit_sha: CommitSha
     work_receipt_digest: Sha256Hex
     work_corpus_digest: Sha256Hex
-    work_evidence_count: PositiveInteger
-    work_ready_routes: PositiveInteger
+    work_evidence_count: NonNegativeInteger
+    work_ready_routes: NonNegativeInteger
     code_receipt_digest: Sha256Hex
     code_generation_id: GenerationId
     code_graph_digest: Sha256Hex
@@ -274,8 +274,8 @@ class GitHubMultiRepositoryCompositionReceiptV1(Contract):
     repository_ids: tuple[PositiveInteger, ...]
     work_receipt_digest: Sha256Hex
     work_corpus_digest: Sha256Hex
-    work_evidence_count: PositiveInteger
-    work_ready_routes: PositiveInteger
+    work_evidence_count: NonNegativeInteger
+    work_ready_routes: NonNegativeInteger
     repositories: tuple[GitHubRepositoryCodeCompositionV1, ...]
     link_authority: Literal["repository_scope_only"] = "repository_scope_only"
 
@@ -343,9 +343,9 @@ class GitHubMultiRepositoryCompositionServiceV1:
                 limits=limits,
             )
         )
-        if work_receipt.repository_ids != repository_ids:
+        if not set(work_receipt.repository_ids).issubset(repository_ids):
             raise GitHubRepositoryCompositionError(
-                "GitHub multi-Repository work receipt changed the Repository inventory"
+                "GitHub multi-Repository work receipt escaped the Repository inventory"
             )
         installation = authority.installation
         if (
@@ -442,9 +442,8 @@ class GitHubMultiRepositoryCompositionServiceV1:
         identities: tuple[CodeIndexGenerationIdentityV1, ...],
     ) -> None:
         by_repository = {item.provider_repository_id: item for item in identities}
-        seen: set[int] = set()
-        if type(outputs) is not tuple or not outputs:
-            raise TypeError("GitHub composition requires a nonempty exact output tuple")
+        if type(outputs) is not tuple:
+            raise TypeError("GitHub composition requires an exact output tuple")
         for output in outputs:
             if type(output) is not NormalizationOutputV1:
                 raise TypeError("GitHub composition requires exact normalization outputs")
@@ -465,11 +464,6 @@ class GitHubMultiRepositoryCompositionServiceV1:
                 ) from error
             GitHubRepositoryCompositionServiceV1._validate_normalized_work(
                 (output,), authority=authority, identity=identity
-            )
-            seen.add(repository_id)
-        if seen != set(by_repository):
-            raise GitHubRepositoryCompositionError(
-                "GitHub multi-Repository composition requires work for every Repository"
             )
 
 
@@ -658,8 +652,8 @@ class GitHubRepositoryCompositionServiceV1:
         authority: TrustedGitHubAuthorityV1,
         identity: CodeIndexGenerationIdentityV1,
     ) -> None:
-        if type(outputs) is not tuple or not outputs:
-            raise TypeError("GitHub composition requires a nonempty exact output tuple")
+        if type(outputs) is not tuple:
+            raise TypeError("GitHub composition requires an exact output tuple")
         installation = authority.installation
         for output in outputs:
             if type(output) is not NormalizationOutputV1:
