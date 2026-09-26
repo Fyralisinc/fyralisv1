@@ -3539,3 +3539,48 @@ Lifecycle accounting for GH-V1-2:
 
 This boundary performs no provider request, database write, model call, Think mutation, SCIP/LSP
 work, dependency change or runtime activation.
+
+## 121. GH-V1-3 incremental synchronization and overlay retirement
+
+GH-V1-3 adds the smallest restartable polling boundary to the existing explicit live-qualification
+command. An initial capture remains unchanged: read every open issue and pull request, read closed
+work in the approved history window, and read complete threads for the selected parents. A refresh
+must provide the exact protected prior qualification receipt and its SHA-256. The receipt must bind
+the same tenant, source instance, installation, installation generation and Repository. Its capture
+start time becomes the next closed-work cursor, while every open item is read again. Using capture
+start rather than completion prevents an update that arrives during the previous poll from falling
+between cursors. Legacy receipts remain safe because their historical `completed_at` field was
+written from the capture-start clock; new receipts name `capture_started_at` explicitly.
+
+The cursor may not exceed the current approved closed-history window or current time. A refresh
+outside that bound fails closed and requires a new initial capture. Existing normalization,
+revision, command-ID and Evidence idempotency remain authoritative; this boundary adds no alternate
+canonical store or update rule. It also does not infer issue/PR deletion from absence and does not
+claim webhook latency. A complete all-open inventory may, however, revoke an old PR code overlay's
+retrieval authority when the PR is no longer returned as open. That safety action does not create a
+canonical deletion claim or explain whether the cause was closure, deletion or access loss.
+
+After a successful company composition, the command derives the current open-PR inventory only from
+the trusted normalized snapshots, reconciles the durable overlay registry under the exact current
+installation authority, and writes a private content-free reconciliation receipt. Open overlays
+remain registered; closed/stale-generation/out-of-authority overlays become inactive. Reconciliation
+runs only after work import and all default graph builds succeed, so a failed refresh does not
+partially change overlay visibility.
+
+Lifecycle accounting for GH-V1-3:
+
+- Added: optional digest-bound prior-receipt refresh inputs, an explicit capture-start cursor,
+  current-open PR inventory derivation, overlay reconciliation and a private receipt.
+- Modified: only the local live-qualification polling command, its approved closed-work lower bound,
+  and the local company composition closeout.
+- Superseded: rereading the complete approved closed-history window on every successful refresh.
+- Retired: only active PR overlay registrations absent from a successfully captured complete open
+  inventory or inconsistent with current installation authority; no Evidence or graph artifact is
+  deleted.
+- Preserved: initial capture behavior, immutable raw/normalized artifacts, Evidence semantics,
+  default graph generation, code Search, Think behavior, historical receipts and migrations.
+- Deferred: provider-qualified pagination/revision/deletion/access lifecycle, webhook or scheduled
+  operation, governed transport, production deployment and canonical deletion semantics.
+
+This boundary adds no dependency, schema, migration, provider write, model call, Think activation,
+SCIP/LSP work or production runtime.

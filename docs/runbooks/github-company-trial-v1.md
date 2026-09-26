@@ -100,6 +100,41 @@ stage verifies every normalized artifact against the receipt and current authori
 Run this step into a separate qualification directory for each approved Repository. Every receipt
 must describe the same tenant, source instance, connector installation and installation generation.
 
+### Refresh an existing qualification
+
+Never overwrite a prior capture. For a later poll, use a fresh output directory and provide the
+protected prior receipt plus its exact digest:
+
+```bash
+PREVIOUS_RECEIPT='/absolute/protected/github-trial/qualification/qualification-receipt.json'
+PREVIOUS_SHA256="$(sha256sum "${PREVIOUS_RECEIPT}" | cut -d' ' -f1)"
+
+PYTHONPATH=src:. .venv/bin/python scripts/run_github_live_qualification.py \
+  --tenant-id '<local-company-id>' \
+  --source-instance-id 'github:<installation-id>' \
+  --connector-installation-id 'github-installation-<installation-id>' \
+  --installation-generation 1 \
+  --app-id '<app-id>' \
+  --installation-id '<installation-id>' \
+  --account-id '<organization-or-user-id>' \
+  --account-type organization \
+  --repository-id '<repository-id>' \
+  --private-key-path '/absolute/protected/github-app-private-key.pem' \
+  --previous-qualification-receipt "${PREVIOUS_RECEIPT}" \
+  --previous-qualification-receipt-sha256 "${PREVIOUS_SHA256}" \
+  --output-root '/absolute/protected/github-trial/qualification-refresh-1' \
+  --acknowledge-live-read
+```
+
+Refresh re-reads every open issue/PR and reads closed work updated since the prior capture began.
+It verifies the exact same tenant, source, installation generation and Repository before contacting
+GitHub. If the prior cursor is outside the approved history window, perform a new initial capture.
+Absence never creates deletion Evidence. After checking out the newly qualified exact commit, run
+composition with the refreshed qualification and a new output directory. Composition writes
+`overlay-reconciliation-receipt.json`; it may deactivate an old unmerged-PR code overlay that is no
+longer in the complete open inventory, but it does not delete Evidence or explain why the PR is
+absent.
+
 ## 2. Check out the exact qualified commit
 
 Read `repository.commit_sha` and `repository.full_name` from the content-free qualification receipt:
@@ -131,7 +166,9 @@ This produces:
 
 - `work-import-receipt.json`: Evidence, exact Repository/actor grounding and readiness proof;
 - `repository-composition-receipt.json`: aligned work corpus and exact-commit minimal retrieval-
-  graph proof.
+  graph proof; and
+- `overlay-reconciliation-receipt.json`: current open-PR inventory and count of optional PR code
+  overlays retired under the exact installation authority.
 
 Neither receipt contains source content or code. A nonzero `code_failed_files`, or
 `code_tree_sitter_complete=false`, blocks a claim that the structural graph was fully published.

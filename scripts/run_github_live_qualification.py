@@ -9,7 +9,7 @@ import os
 import tempfile
 from collections import Counter
 from collections.abc import Sequence
-from datetime import UTC, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from pydantic import SecretStr, ValidationError
@@ -81,6 +81,8 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-resources", type=int, default=100_000)
     parser.add_argument("--max-requests", type=int, default=5_000)
     parser.add_argument("--max-thread-parents", type=int, default=2_000)
+    parser.add_argument("--previous-qualification-receipt", type=Path)
+    parser.add_argument("--previous-qualification-receipt-sha256")
     parser.add_argument("--acknowledge-live-read", action="store_true")
     return parser
 
@@ -167,6 +169,76 @@ def _canonical_bytes(value: object) -> bytes:
     )
 
 
+def _json_object(raw: bytes, label: str) -> dict[str, object]:
+    def pairs(values: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in values:
+            if key in result:
+                raise ValueError(f"{label} contains duplicate JSON members")
+            result[key] = value
+        return result
+
+    try:
+        value = json.loads(raw, object_pairs_hook=pairs)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError(f"{label} is not valid JSON") from error
+    if not isinstance(value, dict):
+        raise ValueError(f"{label} must be a JSON object")
+    return value
+
+
+def _previous_sync_cursor(
+    receipt_path: Path,
+    expected_digest: str,
+    *,
+    authority: GitHubInstallationAuthorityV1,
+    repository_id: int,
+    as_of: datetime,
+) -> tuple[datetime, str]:
+    if receipt_path.is_symlink():
+        raise ValueError("previous GitHub qualification receipt cannot be a symlink")
+    path = _external(receipt_path, "previous GitHub qualification receipt")
+    if not path.is_file() or path.stat().st_mode & 0o077:
+        raise ValueError("previous GitHub qualification receipt is missing or broadly readable")
+    raw = path.read_bytes()
+    if not raw or len(raw) > 1024 * 1024:
+        raise ValueError("previous GitHub qualification receipt size is invalid")
+    actual_digest = hashlib.sha256(raw).hexdigest()
+    if expected_digest != actual_digest:
+        raise ValueError("previous GitHub qualification receipt digest does not match")
+    value = _json_object(raw, "previous GitHub qualification receipt")
+    if value.get("schema_version") != "github-live-qualification-v1":
+        raise ValueError("previous GitHub qualification receipt schema is invalid")
+    previous_authority = value.get("authority")
+    expected_authority = {
+        "tenant_id": str(authority.tenant_id),
+        "source_instance_id": str(authority.source_instance_id),
+        "connector_installation_id": authority.connector_installation_id,
+        "installation_generation": authority.installation_generation,
+        "github_app_id": authority.github_app_id,
+        "provider_installation_id": authority.provider_installation_id,
+        "provider_account_id": authority.provider_account_id,
+        "provider_account_type": authority.provider_account_type.value,
+        "repository_ids": list(authority.allowed_repository_ids),
+        "permissions": [item.value for item in authority.enabled_capabilities],
+    }
+    if previous_authority != expected_authority:
+        raise ValueError("previous GitHub qualification authority does not match")
+    repository = value.get("repository")
+    if not isinstance(repository, dict) or repository.get("repository_id") != repository_id:
+        raise ValueError("previous GitHub qualification Repository does not match")
+    capture_started_at = value.get("capture_started_at", value.get("completed_at"))
+    if not isinstance(capture_started_at, str):
+        raise ValueError("previous GitHub qualification cursor is missing")
+    try:
+        cursor = datetime.fromisoformat(capture_started_at.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise ValueError("previous GitHub qualification cursor is invalid") from error
+    if cursor.tzinfo is None or cursor.astimezone(UTC) > as_of.astimezone(UTC):
+        raise ValueError("previous GitHub qualification cursor is invalid")
+    return cursor.astimezone(UTC), actual_digest
+
+
 def _atomic_write(path: Path, content: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.parent.chmod(0o700)
@@ -214,6 +286,24 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
         raise ValueError("GitHub history days must be between 1 and 3650")
     if not 1 <= args.max_thread_parents <= 10_000:
         raise ValueError("GitHub thread parent bound is invalid")
+    if (args.previous_qualification_receipt is None) != (
+        args.previous_qualification_receipt_sha256 is None
+    ):
+        raise ValueError(
+            "previous GitHub qualification receipt and digest must be supplied together"
+        )
+    authority = _authority(args)
+    now = SystemClock().now().astimezone(UTC)
+    previous_cursor: datetime | None = None
+    previous_digest: str | None = None
+    if args.previous_qualification_receipt is not None:
+        previous_cursor, previous_digest = _previous_sync_cursor(
+            args.previous_qualification_receipt,
+            args.previous_qualification_receipt_sha256,
+            authority=authority,
+            repository_id=args.repository_id,
+            as_of=now,
+        )
     private_key = _private_key(args.private_key_path)
     output_root = _external(args.output_root, "GitHub qualification output")
     output_root.mkdir(parents=True, exist_ok=True)
@@ -221,8 +311,6 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
     receipt_path = output_root / "qualification-receipt.json"
     if receipt_path.exists():
         raise ValueError("GitHub qualification receipt already exists")
-
-    authority = _authority(args)
 
     def current_authority() -> GitHubInstallationAuthorityV1:
         return authority
@@ -255,8 +343,7 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
         repository_id=args.repository_id,
         current_authority=current_authority,
     )
-    now = SystemClock().now().astimezone(UTC)
-    updated_since = now - timedelta(days=args.history_days)
+    updated_since = previous_cursor or (now - timedelta(days=args.history_days))
     outcomes = poll_github_initial_history_v1(
         configuration,
         credential,
@@ -264,6 +351,7 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
         current_authority=current_authority,
         as_of=now,
         max_thread_parents=args.max_thread_parents,
+        closed_updated_since=previous_cursor,
     )
 
     custody = TrialFileCustody(output_root / "capture")
@@ -307,7 +395,8 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
     consumed = max(0, rate_before.remaining - rate_after.remaining)
     receipt: dict[str, object] = {
         "schema_version": "github-live-qualification-v1",
-        "completed_at": now.isoformat().replace("+00:00", "Z"),
+        "capture_started_at": now.isoformat().replace("+00:00", "Z"),
+        "completed_at": SystemClock().now().astimezone(UTC).isoformat().replace("+00:00", "Z"),
         "authority": {
             "tenant_id": authority.tenant_id,
             "source_instance_id": authority.source_instance_id,
@@ -327,8 +416,10 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
             "ignored_repository_count": len(discovery.ignored_repository_ids),
         },
         "history": {
+            "mode": "incremental_refresh" if previous_cursor is not None else "initial",
             "approved_days": args.history_days,
             "updated_since": updated_since.isoformat().replace("+00:00", "Z"),
+            "previous_qualification_receipt_sha256": previous_digest,
             "qualification": (
                 "all open work plus approved closed window and complete selected threads"
             ),

@@ -80,6 +80,11 @@ dated journey entries are append-only and preserve what happened, including mist
   merge fail closed when lexical, exact-symbol or semantic search supplies contradictory content for
   one generation/node identity. Identical candidates still fuse their route provenance; snapshot,
   access, ranking, excerpt and Think behavior otherwise remain unchanged.
+- GH-V1-3 adds a provider-free incremental polling contract: a digest-bound prior receipt supplies
+  the capture-start cursor for changed closed work while every open item and selected thread is read
+  again. Successful composition reconciles active PR overlays against that complete open inventory
+  and writes a private receipt; it does not infer canonical deletion. Live pagination, revision,
+  access and deletion lifecycle qualification remains open.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18215,3 +18220,31 @@ Lifecycle accounting:
 - Deferred: incremental synchronization, operator simplification and representative V1 closeout.
 
 No external source, model, database or deployed runtime was invoked by this implementation.
+
+## 2026-09-26 — GH-V1-3 adds restartable polling and PR-overlay reconciliation
+
+Tests first froze the incremental closed-work lower bound, authority/digest validation and approved
+history-window rejection. The live-qualification command now accepts one exact protected prior
+receipt, rereads every open item and its selected threads, and requests closed work updated since
+the previous capture began. New receipts distinguish capture start from completion; historical
+receipts remain usable because their old completion field was produced from the start clock.
+
+Company composition now derives one canonical open-PR inventory from trusted normalized snapshots
+after all work and default graphs succeed. It reconciles the existing durable overlay registry and
+writes a private content-free receipt. Missing PRs lose only optional code-overlay retrieval
+authority; no Evidence is deleted and no canonical closure/deletion reason is invented.
+
+Lifecycle accounting:
+
+- Added: optional prior-receipt/digest inputs, capture-start provenance, open-PR derivation,
+  post-compose overlay reconciliation, private receipt and focused regressions.
+- Modified: the local polling lower bound and company-composition closeout.
+- Superseded: full approved closed-window rereads for every incremental run.
+- Retired: only stale active overlay registrations after a complete successful open inventory.
+- Preserved: initial capture, raw/normalized custody, canonical Evidence/update semantics, graph and
+  Think contracts, migrations, dependencies and historical receipts.
+- Deferred: live-provider rerun, pagination/revision/deletion/access/generation qualification,
+  webhook/scheduled operation, production transport and deployment.
+
+No GitHub write, external model call, Think activation, schema/migration, dependency, SCIP/LSP or
+production runtime was added.

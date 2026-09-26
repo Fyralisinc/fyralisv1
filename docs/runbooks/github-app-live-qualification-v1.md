@@ -60,4 +60,7 @@ small run does not close the pagination, stale-open, revision, deletion, access 
 
 Future fresh runs use the corrected history policy: all open issues/PRs, closed work in the approved
 window, and complete comments/reviews for that bounded selected-work set. This path is currently
-provider-free qualified only; do not represent the earlier live receipt as proof of it.
+provider-free qualified only; do not represent the earlier live receipt as proof of it. Incremental
+runs additionally require the protected prior receipt and digest, reread all open work, and use the
+prior capture start as the closed-work cursor. They do not infer deletion from absence. The corrected
+initial/refresh lifecycle still requires a separately authorized live qualification.

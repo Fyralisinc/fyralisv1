@@ -979,16 +979,27 @@ def poll_github_initial_history_v1(
     current_authority: Callable[[], GitHubInstallationAuthorityV1],
     as_of: datetime,
     max_thread_parents: int = 2_000,
+    closed_updated_since: datetime | None = None,
     sleep: Callable[[float], None] = time.sleep,
     opener: OpenerDirector | Any | None = None,
 ) -> tuple[GitHubPollOutcomeV1, ...]:
-    """Capture all open work and the approved closed window with complete selected threads."""
+    """Capture all open work and bounded changed closed work with complete selected threads."""
     if as_of.tzinfo is None:
         raise ValueError("GitHub history reference time must be timezone-aware")
     if not 1 <= max_thread_parents <= 10_000:
         raise ValueError("GitHub thread parent bound is invalid")
     authority = configuration.authority
-    cutoff = as_of.astimezone(UTC) - timedelta(days=authority.approved_closed_history_days)
+    approved_cutoff = as_of.astimezone(UTC) - timedelta(days=authority.approved_closed_history_days)
+    if closed_updated_since is None:
+        cutoff = approved_cutoff
+    else:
+        if closed_updated_since.tzinfo is None:
+            raise ValueError("GitHub closed-work cursor must be timezone-aware")
+        cutoff = closed_updated_since.astimezone(UTC)
+        if cutoff < approved_cutoff:
+            raise GitHubAcquisitionError("GitHub backfill exceeds the approved history window")
+        if cutoff > as_of.astimezone(UTC):
+            raise GitHubAcquisitionError("GitHub closed-work cursor is in the future")
     request_budget = _GitHubRequestBudgetV1(configuration.max_requests)
 
     def poll(

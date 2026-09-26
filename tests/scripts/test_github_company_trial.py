@@ -179,6 +179,37 @@ def test_load_bundle_reconstructs_exact_authority_and_outputs(tmp_path: Path) ->
     )
 
 
+def test_open_pull_inventory_uses_only_consistent_normalized_current_state(tmp_path: Path) -> None:
+    outputs = normalized(
+        tmp_path / "capture",
+        (outcome(page("work_items.json", GitHubCollectionV1.WORK_ITEMS)),),
+    )
+
+    def with_state(output, state: str):
+        value = json.loads(output.payload)
+        if value["payload"]["source_item_key"].startswith("pull-request/"):
+            value["payload"]["attributes"] = [
+                [key, state if key == "github_state" else item]
+                for key, item in value["payload"]["attributes"]
+            ]
+        return output.model_copy(
+            update={"payload": json.dumps(value, sort_keys=True, separators=(",", ":")).encode()}
+        )
+
+    open_outputs = tuple(with_state(output, "open") for output in outputs)
+    assert run_github_company_trial._open_pull_inventory(open_outputs) == ((501, 94),)
+
+    pull_indexes = [
+        index
+        for index, output in enumerate(open_outputs)
+        if json.loads(output.payload)["payload"]["source_item_key"].startswith("pull-request/")
+    ]
+    conflicting = list(open_outputs)
+    conflicting[pull_indexes[-1]] = with_state(conflicting[pull_indexes[-1]], "closed")
+    with pytest.raises(ValueError, match="conflicting current states"):
+        run_github_company_trial._open_pull_inventory(tuple(conflicting))
+
+
 def test_combine_bundles_builds_one_exact_installation_authority(tmp_path: Path) -> None:
     first = tmp_path / "first"
     second = tmp_path / "second"
@@ -1152,6 +1183,18 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
         == 0
     )
     composition = json.loads((output / "repository-composition-receipt.json").read_text())
+    reconciliation = json.loads((output / "overlay-reconciliation-receipt.json").read_text())
+    assert reconciliation == {
+        "completed_at": reconciliation["completed_at"],
+        "connector_installation_id": "installation-synthetic",
+        "installation_generation": 7,
+        "open_pulls": [],
+        "retired_overlay_count": 0,
+        "schema_version": "github-overlay-reconciliation-v1",
+        "source_instance_id": "github:synthetic",
+        "tenant_id": "tenant-synthetic",
+    }
+    assert (output / "overlay-reconciliation-receipt.json").stat().st_mode & 0o077 == 0
     progress = run_github_company_trial.GitHubComposeEmbeddingProgressV1.model_validate_json(
         progress_path.read_bytes(), strict=True
     )
@@ -1288,9 +1331,12 @@ def test_two_repository_compose_preflight_and_scripted_think_share_one_authority
     )
     work = output / "work-import-receipt.json"
     composition = json.loads((output / "repository-composition-receipt.json").read_text())
+    reconciliation = json.loads((output / "overlay-reconciliation-receipt.json").read_text())
     assert composition["schema_version"] == "github-multi-repository-composition-v1"
     assert composition["repository_ids"] == [501, 902]
     assert [item["provider_repository_id"] for item in composition["repositories"]] == [501, 902]
+    assert reconciliation["open_pulls"] == []
+    assert reconciliation["retired_overlay_count"] == 0
     combined = run_github_company_trial._combined_qualification(
         [qualification_902, qualification_501]
     )

@@ -6503,3 +6503,14 @@ making the retained excerpt appear independently corroborated.
 Future guardrail: define one canonical candidate identity, compare the complete typed value before
 merging provenance and fail closed on disagreement. Deduplication is not an integrity check unless
 the supposedly duplicate values are proven equal.
+
+## LRN-20260926-GITHUB-76 — An incremental cursor must precede every event it claims to cover
+
+Using the completion time of a long poll as the next lower bound can skip an item updated after the
+provider query but before receipt publication. A capture-start cursor deliberately overlaps that
+interval; canonical idempotency absorbs the duplicate work safely.
+
+Future guardrail: persist and authority-bind the capture start, reread bounded mutable inventories
+whose absence affects authorization, and publish the new receipt only after complete capture. Use
+absence to fail closed optional access such as a PR overlay, not to invent a canonical deletion or
+its cause.

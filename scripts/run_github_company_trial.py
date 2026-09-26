@@ -94,6 +94,7 @@ from fyralis.foundation import (
 )
 from fyralis.ingestion import (
     AdaptedEvidenceCommandV1,
+    EvidenceSnapshotPayloadV1,
     TrustedGitHubAuthorityV1,
     TrustedGitHubRepositoryAccessV1,
     TrustedSourceAuthorityV1,
@@ -228,6 +229,26 @@ class GitHubComposeJobStateV1(Contract):
         return self
 
 
+class GitHubOverlayReconciliationReceiptV1(Contract):
+    schema_version: Literal["github-overlay-reconciliation-v1"] = "github-overlay-reconciliation-v1"
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: str
+    installation_generation: int = Field(ge=1)
+    open_pulls: tuple[str, ...]
+    retired_overlay_count: int = Field(ge=0)
+    completed_at: str
+
+    @field_validator("open_pulls")
+    @classmethod
+    def open_pull_inventory_is_canonical(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        if value != tuple(sorted(set(value))) or any(
+            re.fullmatch(r"[1-9][0-9]*:[1-9][0-9]*", item) is None for item in value
+        ):
+            raise ValueError("GitHub open pull inventory is invalid")
+        return value
+
+
 @dataclass(frozen=True)
 class GitHubQualificationBundleV1:
     authority: TrustedGitHubAuthorityV1
@@ -247,6 +268,39 @@ class GitHubCombinedQualificationV1:
     code_authority: CodeIndexAuthorityV1
     outputs: tuple[NormalizationOutputV1, ...]
     repository_ids: tuple[int, ...]
+
+
+def _open_pull_inventory(
+    outputs: tuple[NormalizationOutputV1, ...],
+) -> tuple[tuple[int, int], ...]:
+    states: dict[tuple[int, int], str] = {}
+    for output in outputs:
+        envelope = deserialize_normalized_envelope(output.payload)
+        payload = envelope.root.payload
+        if not isinstance(
+            payload, EvidenceSnapshotPayloadV1
+        ) or not payload.source_item_key.startswith("pull-request/"):
+            continue
+        attributes = dict(payload.attributes)
+        state = attributes.get("github_state")
+        number = attributes.get("github_number")
+        repository = payload.primary_object_claim.reference_value
+        if (
+            state not in {"open", "closed"}
+            or number is None
+            or not number.isascii()
+            or not number.isdecimal()
+            or number.startswith("0")
+            or not repository.isascii()
+            or not repository.isdecimal()
+            or repository.startswith("0")
+        ):
+            raise ValueError("GitHub pull inventory contains invalid normalized identity")
+        key = (int(repository), int(number))
+        previous = states.setdefault(key, state)
+        if previous != state:
+            raise ValueError("GitHub pull inventory contains conflicting current states")
+    return tuple(sorted(key for key, state in states.items() if state == "open"))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -946,6 +1000,9 @@ def _compose(args: argparse.Namespace) -> None:
     output = _external(args.output_directory, "GitHub company-trial output")
     output.mkdir(parents=True, exist_ok=True)
     output.chmod(0o700)
+    overlay_reconciliation_path = output / "overlay-reconciliation-receipt.json"
+    if overlay_reconciliation_path.exists():
+        raise ValueError("GitHub overlay reconciliation receipt already exists")
     connection_factory = _connect(_database_url(args.database_url_env))
     embedding_model = _code_embedding_model(args.code_embedding_model_root)
     embedding_progress = _embedding_progress_sink(getattr(args, "job_progress_file", None))
@@ -999,6 +1056,23 @@ def _compose(args: argparse.Namespace) -> None:
             composition_receipt_path=output / "repository-composition-receipt.json",
             limits=limits,
         )
+    open_pulls = _open_pull_inventory(combined.outputs)
+    retired_overlays = GitHubPullOverlayRegistryV1(connection_factory).reconcile(
+        combined.code_authority,
+        open_pulls=open_pulls,
+    )
+    _atomic_receipt(
+        overlay_reconciliation_path,
+        GitHubOverlayReconciliationReceiptV1(
+            tenant_id=combined.code_authority.tenant_id,
+            source_instance_id=combined.code_authority.source_instance_id,
+            connector_installation_id=combined.code_authority.connector_installation_id,
+            installation_generation=combined.code_authority.installation_generation,
+            open_pulls=tuple(f"{repository}:{pull}" for repository, pull in open_pulls),
+            retired_overlay_count=retired_overlays,
+            completed_at=_now(),
+        ),
+    )
     code_total_files = (
         receipt.code_total_files
         if isinstance(receipt, GitHubRepositoryCompositionReceiptV1)
@@ -1012,7 +1086,8 @@ def _compose(args: argparse.Namespace) -> None:
     print(
         "GitHub work and code composed: "
         f"evidence={receipt.work_evidence_count} files={code_total_files} "
-        f"parsed={code_parsed_files} hybrid_search={embedding_model is not None} model_calls=0"
+        f"parsed={code_parsed_files} retired_overlays={retired_overlays} "
+        f"hybrid_search={embedding_model is not None} model_calls=0"
     )
 
 

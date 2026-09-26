@@ -484,6 +484,44 @@ def test_initial_history_rejects_invalid_as_of_before_http() -> None:
     assert server.requests == []
 
 
+def test_initial_history_accepts_a_bounded_incremental_closed_work_cursor() -> None:
+    cursor = NOW - timedelta(days=2)
+    responses = [
+        (200, {}, b"[]"),
+        (200, {}, b"[]"),
+    ]
+    with mock_github(responses) as (base_url, server):
+        configuration = config(base_url, page_size=100)
+        outcomes = poll_github_initial_history_v1(
+            configuration,
+            credential(),
+            repository_id=501,
+            current_authority=lambda: configuration.authority,
+            as_of=NOW,
+            closed_updated_since=cursor,
+        )
+
+    assert len(outcomes) == 2
+    paths = [urlsplit(item["path"]) for item in server.requests]
+    assert "since" not in parse_qs(paths[0].query)
+    assert parse_qs(paths[1].query)["since"] == [cursor.isoformat().replace("+00:00", "Z")]
+
+
+def test_initial_history_rejects_incremental_cursor_outside_approved_window() -> None:
+    with mock_github([]) as (base_url, server):
+        configuration = config(base_url)
+        with pytest.raises(GitHubAcquisitionError, match="approved history window"):
+            poll_github_initial_history_v1(
+                configuration,
+                credential(),
+                repository_id=501,
+                current_authority=lambda: configuration.authority,
+                as_of=NOW,
+                closed_updated_since=NOW - timedelta(days=366),
+            )
+    assert server.requests == []
+
+
 def test_initial_history_rejects_provider_state_mismatch() -> None:
     items = json.loads((FIXTURES.parent / "normalization_v1" / "work_items.json").read_bytes())
     assert isinstance(items, list)

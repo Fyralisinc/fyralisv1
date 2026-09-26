@@ -9971,3 +9971,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   semantic-index switch, and preserve lexical readiness when vectors are absent or incomplete.
   Future exact-navigation work requires observed retrieval failures and its own language/toolchain,
   resource, access and quality gates; it cannot silently reenter V1 composition.
+
+## DEC-20260926-346 — Refresh closed work from the prior capture start and reread all open work
+
+- Status: accepted by the project/change owner through the standing GitHub V1 implementation
+  direction and implemented for the local/provider-free GH-V1-3 boundary. Live-provider lifecycle
+  and production operation remain unqualified.
+- Authority: on 2026-09-26 the project/change owner directed completion of GitHub V1 one boundary at
+  a time without stopping for provider-free work.
+- Decision: require a digest-pinned prior qualification receipt for incremental refresh, verify its
+  exact installation generation and Repository authority, use its capture-start instant as the
+  closed-work lower bound, and always reread the complete open-work inventory plus selected threads.
+  Reconcile PR code-overlay registrations only after successful work/default-graph composition from
+  that complete open inventory. Treat absence only as reason to revoke optional overlay retrieval
+  authority; never turn it into canonical deletion Evidence.
+- Reason: provider timestamps permit bounded incremental closed-work polling, but an end-of-run
+  cursor can skip changes that arrive during a poll and a delta-only open query cannot prove which
+  overlays remain eligible. Full open rereads are bounded and supply the safety inventory needed by
+  exact unmerged-PR Search.
+- Consequences: unchanged closed history is no longer reread on each refresh, while open PRs and
+  issues remain current and stale overlays fail closed. A cursor older than the approved history
+  window requires a new initial capture. This is local polling/reconciliation plumbing, not proof of
+  GitHub deletion semantics, permission-revocation delivery, webhook operation, live pagination or
+  production scheduling.

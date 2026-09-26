@@ -1,8 +1,10 @@
+import hashlib
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import MappingProxyType
 
+import pytest
 from pydantic import SecretStr
 
 from fyralis.connectors.github import (
@@ -54,13 +56,51 @@ def arguments(key: Path, output: Path) -> list[str]:
     ]
 
 
+@pytest.mark.parametrize("incremental", [False, True])
 def test_live_runner_seals_raw_and_normalized_artifacts_without_model_or_database(
-    tmp_path: Path, monkeypatch, capsys
+    tmp_path: Path, monkeypatch, capsys, incremental: bool
 ) -> None:
     key = tmp_path / "github.pem"
     key.write_text("synthetic-private-key")
     key.chmod(0o600)
     output = tmp_path / "qualification"
+    command = arguments(key, output)
+    expected_cursor = None
+    if incremental:
+        previous = tmp_path / "previous.json"
+        previous_payload = json.dumps(
+            {
+                "schema_version": "github-live-qualification-v1",
+                "capture_started_at": "2026-09-15T12:30:00Z",
+                "completed_at": "2026-09-15T12:35:00Z",
+                "authority": {
+                    "tenant_id": "tenant-live-synthetic",
+                    "source_instance_id": "github:live-synthetic",
+                    "connector_installation_id": "github-installation-3001",
+                    "installation_generation": 1,
+                    "github_app_id": 2001,
+                    "provider_installation_id": 3001,
+                    "provider_account_id": 7001,
+                    "provider_account_type": "organization",
+                    "repository_ids": [501],
+                    "permissions": ["contents", "issues", "metadata", "pull_requests"],
+                },
+                "repository": {"repository_id": 501},
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+        previous.write_bytes(previous_payload)
+        previous.chmod(0o600)
+        command.extend(
+            (
+                "--previous-qualification-receipt",
+                str(previous),
+                "--previous-qualification-receipt-sha256",
+                hashlib.sha256(previous_payload).hexdigest(),
+            )
+        )
+        expected_cursor = datetime(2026, 9, 15, 12, 30, tzinfo=UTC)
 
     token = GitHubInstallationTokenV1(
         installation_generation=1,
@@ -129,6 +169,7 @@ def test_live_runner_seals_raw_and_normalized_artifacts_without_model_or_databas
 
     def initial_history(*args, **kwargs):
         assert kwargs["repository_id"] == 501
+        assert kwargs["closed_updated_since"] == expected_cursor
         return (
             outcome(page("work_items.json", GitHubCollectionV1.WORK_ITEMS, generation=1)),
             outcome(page("issue_comments.json", GitHubCollectionV1.ISSUE_COMMENTS, generation=1)),
@@ -147,9 +188,10 @@ def test_live_runner_seals_raw_and_normalized_artifacts_without_model_or_databas
         run_github_live_qualification, "poll_github_initial_history_v1", initial_history
     )
 
-    assert run_github_live_qualification.main(arguments(key, output)) == 0
+    assert run_github_live_qualification.main(command) == 0
     receipt = json.loads((output / "qualification-receipt.json").read_bytes())
     assert receipt["schema_version"] == "github-live-qualification-v1"
+    assert receipt["capture_started_at"] == "2026-09-16T12:30:00Z"
     assert receipt["repository"] == {
         "archived": False,
         "blob_count": 120,
@@ -174,6 +216,8 @@ def test_live_runner_seals_raw_and_normalized_artifacts_without_model_or_databas
     assert receipt["history"]["qualification"] == (
         "all open work plus approved closed window and complete selected threads"
     )
+    assert receipt["history"]["mode"] == ("incremental_refresh" if incremental else "initial")
+    assert (receipt["history"]["previous_qualification_receipt_sha256"] is not None) is incremental
     assert len(tuple((output / "normalized").glob("*.json"))) == 8
     assert (output / "capture" / "manifest.json").is_file()
     assert "credential_logged=false" in capsys.readouterr().out
@@ -199,3 +243,119 @@ def test_live_runner_requires_acknowledgement_and_protected_external_paths(
     assert run_github_live_qualification.main(arguments(key, tmp_path / "two")) == 78
     assert called is False
     assert "failed safely" in capsys.readouterr().out
+
+
+def test_previous_receipt_supplies_an_exact_incremental_cursor(tmp_path: Path) -> None:
+    key = tmp_path / "github.pem"
+    key.write_text("synthetic-private-key")
+    key.chmod(0o600)
+    args = run_github_live_qualification._parser().parse_args(arguments(key, tmp_path / "next"))
+    authority = run_github_live_qualification._authority(args)
+    previous = tmp_path / "qualification-receipt.json"
+    payload = json.dumps(
+        {
+            "schema_version": "github-live-qualification-v1",
+            "capture_started_at": "2026-09-15T12:30:00Z",
+            "completed_at": "2026-09-15T12:35:00Z",
+            "authority": {
+                "tenant_id": "tenant-live-synthetic",
+                "source_instance_id": "github:live-synthetic",
+                "connector_installation_id": "github-installation-3001",
+                "installation_generation": 1,
+                "github_app_id": 2001,
+                "provider_installation_id": 3001,
+                "provider_account_id": 7001,
+                "provider_account_type": "organization",
+                "repository_ids": [501],
+                "permissions": ["contents", "issues", "metadata", "pull_requests"],
+            },
+            "repository": {"repository_id": 501},
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    previous.write_bytes(payload)
+    previous.chmod(0o600)
+    digest = hashlib.sha256(payload).hexdigest()
+
+    cursor, receipt_digest = run_github_live_qualification._previous_sync_cursor(
+        previous,
+        digest,
+        authority=authority,
+        repository_id=501,
+        as_of=NOW,
+    )
+
+    assert cursor == datetime(2026, 9, 15, 12, 30, tzinfo=UTC)
+    assert receipt_digest == digest
+
+
+def test_previous_receipt_rejects_a_symlink_before_provider_access(tmp_path: Path) -> None:
+    key = tmp_path / "github.pem"
+    key.write_text("synthetic-private-key")
+    key.chmod(0o600)
+    args = run_github_live_qualification._parser().parse_args(arguments(key, tmp_path / "next"))
+    authority = run_github_live_qualification._authority(args)
+    target = tmp_path / "target.json"
+    target.write_text("{}", encoding="utf-8")
+    target.chmod(0o600)
+    previous = tmp_path / "qualification-receipt.json"
+    previous.symlink_to(target)
+
+    with pytest.raises(ValueError, match="cannot be a symlink"):
+        run_github_live_qualification._previous_sync_cursor(
+            previous,
+            hashlib.sha256(target.read_bytes()).hexdigest(),
+            authority=authority,
+            repository_id=501,
+            as_of=NOW,
+        )
+
+
+def test_previous_receipt_rejects_authority_drift_and_digest_mismatch(tmp_path: Path) -> None:
+    key = tmp_path / "github.pem"
+    key.write_text("synthetic-private-key")
+    key.chmod(0o600)
+    args = run_github_live_qualification._parser().parse_args(arguments(key, tmp_path / "next"))
+    authority = run_github_live_qualification._authority(args)
+    previous = tmp_path / "qualification-receipt.json"
+    payload = json.dumps(
+        {
+            "schema_version": "github-live-qualification-v1",
+            "completed_at": "2026-09-15T12:30:00Z",
+            "authority": {
+                "tenant_id": "another-tenant",
+                "source_instance_id": "github:live-synthetic",
+                "connector_installation_id": "github-installation-3001",
+                "installation_generation": 1,
+                "github_app_id": 2001,
+                "provider_installation_id": 3001,
+                "provider_account_id": 7001,
+                "provider_account_type": "organization",
+                "repository_ids": [501],
+                "permissions": ["contents", "issues", "metadata", "pull_requests"],
+            },
+            "repository": {"repository_id": 501},
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    previous.write_bytes(payload)
+    previous.chmod(0o600)
+
+    with pytest.raises(ValueError, match="digest"):
+        run_github_live_qualification._previous_sync_cursor(
+            previous,
+            "0" * 64,
+            authority=authority,
+            repository_id=501,
+            as_of=NOW,
+        )
+    with pytest.raises(ValueError, match="authority"):
+        run_github_live_qualification._previous_sync_cursor(
+            previous,
+            hashlib.sha256(payload).hexdigest(),
+            authority=authority,
+            repository_id=501,
+            as_of=NOW,
+        )
