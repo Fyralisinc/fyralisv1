@@ -9994,3 +9994,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   window requires a new initial capture. This is local polling/reconciliation plumbing, not proof of
   GitHub deletion semantics, permission-revocation delivery, webhook operation, live pagination or
   production scheduling.
+
+## DEC-20260926-347 — Reuse exact composition validators for one read-only local doctor
+
+- Status: accepted by the project/change owner through the standing GitHub V1 implementation
+  direction and implemented for GH-V1-4. It is not a deployment or production health contract.
+- Authority: on 2026-09-26 the project/change owner directed completion of GitHub V1 without
+  stopping for local/provider-free boundaries.
+- Decision: expose one read-only company-trial `doctor` that loads the same sealed qualifications,
+  combines the same installation authority, verifies the same exact clean checkouts, compares the
+  database's applied migrations and checksums with the installed migration bundle, requires the
+  qualified pgvector version, and optionally loads the exact pinned local embedding artifact. Emit
+  a content-free canonical JSON result, but do not make it an input authority for compose.
+- Reason: receipt/checkout/schema/model drift should fail before expensive indexing or any Think
+  gate. A second manifest consumed by compose would duplicate authority and create drift; reusing
+  the existing validators provides the useful preflight without another architecture.
+- Consequences: operators get one deterministic local readiness result and compose remains the
+  only mutating path. `ready` is point-in-time prerequisite evidence only; it proves no provider
+  behavior, source freshness, graph quality, representative scale or production operation.

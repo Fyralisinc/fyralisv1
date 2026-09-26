@@ -85,6 +85,9 @@ dated journey entries are append-only and preserve what happened, including mist
   again. Successful composition reconciles active PR overlays against that complete open inventory
   and writes a private receipt; it does not infer canonical deletion. Live pagination, revision,
   access and deletion lifecycle qualification remains open.
+- GH-V1-4 adds one read-only local doctor that reuses exact qualification, checkout, migration,
+  pgvector and optional embedding-artifact validators before expensive composition. It emits only a
+  point-in-time content-free result and is not a second authority consumed by compose.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18248,3 +18251,28 @@ Lifecycle accounting:
 
 No GitHub write, external model call, Think activation, schema/migration, dependency, SCIP/LSP or
 production runtime was added.
+
+## 2026-09-26 — GH-V1-4 adds one exact local readiness check
+
+Tests first required a content-free ready result for an exact sealed qualification, clean checkout
+and fully migrated database, plus failure before database access for a wrong commit. The company
+command now exposes `doctor`, reusing the existing qualification/authority/checkout validators and
+the installed migration bundle. It also requires qualified pgvector `0.8.6` and optionally validates
+the pinned local embedding runtime for a requested hybrid build.
+
+The result is deliberately not a receipt that compose trusts. Composition validates every mutable
+input again and remains the only writer, avoiding a second readiness authority or time-of-check
+bypass.
+
+Lifecycle accounting:
+
+- Added: one read-only command, two regressions, DEC-347 and operator documentation.
+- Modified: only the local company-trial command and implementation records.
+- Superseded: manual-only prerequisite inspection before expensive composition.
+- Retired or deleted: nothing.
+- Preserved: provider/read authority, compose writers, graph/Evidence/Think semantics, migrations,
+  dependencies, live gates and historical evidence.
+- Deferred: representative GitHub V1 closeout, live lifecycle qualification and production runtime.
+
+No provider request, database write, graph build, Evidence import, external model call or Think run
+is performed by the doctor.

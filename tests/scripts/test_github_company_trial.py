@@ -270,6 +270,121 @@ def test_compose_cli_accepts_paired_repeated_repositories() -> None:
     assert args.code_embedding_model_root == Path("/tmp/pinned-code-model")
 
 
+def test_doctor_proves_exact_local_inputs_without_provider_or_model_calls(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    repository = tmp_path / "repository"
+    commit = _repository(repository)
+    qualification = tmp_path / "qualification"
+    qualification.mkdir()
+    _write_bundle(qualification, commit=commit)
+
+    class ReadOnlyDatabase:
+        def __init__(self) -> None:
+            bundle = run_github_company_trial.load_migration_bundle()
+            self.rows = [
+                (component.name, migration, bundle.file_digests[migration])
+                for component in bundle.components
+                for migration in component.migrations
+            ]
+            self.row = None
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return None
+
+        def transaction(self):
+            return self
+
+        def execute(self, statement: str, parameters=None):
+            if "pg_extension" in statement:
+                self.row = ("0.8.6",)
+            return self
+
+        def fetchall(self):
+            return self.rows
+
+        def fetchone(self):
+            return self.row
+
+    database = ReadOnlyDatabase()
+    monkeypatch.setenv("FYRALIS_GITHUB_TEST_DATABASE_URL", "postgresql://synthetic")
+    monkeypatch.setattr(run_github_company_trial, "_connect", lambda _url: lambda: database)
+
+    assert (
+        run_github_company_trial.main(
+            [
+                "doctor",
+                "--qualification-root",
+                str(qualification),
+                "--repository-root",
+                str(repository),
+                "--database-url-env",
+                "FYRALIS_GITHUB_TEST_DATABASE_URL",
+            ]
+        )
+        == 0
+    )
+
+    result = json.loads(capsys.readouterr().out)
+    migration_set_digest = run_github_company_trial.load_migration_bundle().migration_set_digest
+    assert result == {
+        "database_ready": True,
+        "external_model_calls": 0,
+        "github_requests": 0,
+        "installation_generation": 7,
+        "migration_set_digest": migration_set_digest,
+        "pgvector_version": "0.8.6",
+        "repository_commits": {"501": commit},
+        "repository_count": 1,
+        "requested_code_search_mode": "lexical",
+        "schema_version": "github-company-trial-doctor-v1",
+        "source_instance_id": "github:synthetic",
+        "status": "ready",
+        "tenant_id": "tenant-synthetic",
+    }
+
+
+def test_doctor_fails_before_database_access_for_a_nonexact_checkout(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository = tmp_path / "repository"
+    _repository(repository)
+    qualification = tmp_path / "qualification"
+    qualification.mkdir()
+    _write_bundle(qualification, commit="a" * 40)
+    connected = False
+
+    def connect(_database_url: str):
+        nonlocal connected
+        connected = True
+        raise AssertionError("doctor must validate the checkout before database access")
+
+    monkeypatch.setenv("FYRALIS_GITHUB_TEST_DATABASE_URL", "postgresql://synthetic")
+    monkeypatch.setattr(run_github_company_trial, "_connect", connect)
+
+    assert (
+        run_github_company_trial.main(
+            [
+                "doctor",
+                "--qualification-root",
+                str(qualification),
+                "--repository-root",
+                str(repository),
+                "--database-url-env",
+                "FYRALIS_GITHUB_TEST_DATABASE_URL",
+            ]
+        )
+        == 78
+    )
+    assert connected is False
+
+
 def test_background_compose_cli_requires_an_explicit_deadline() -> None:
     args = run_github_company_trial.build_parser().parse_args(
         [

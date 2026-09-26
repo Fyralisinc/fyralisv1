@@ -6514,3 +6514,13 @@ Future guardrail: persist and authority-bind the capture start, reread bounded m
 whose absence affects authorization, and publish the new receipt only after complete capture. Use
 absence to fail closed optional access such as a PR overlay, not to invent a canonical deletion or
 its cause.
+
+## LRN-20260926-GITHUB-77 — A readiness doctor should not become a second authority
+
+A preflight is useful when expensive local indexing would otherwise discover basic receipt,
+checkout, migration or artifact drift. Persisting a separate manifest and teaching compose to trust
+it would merely duplicate the inputs and checks that can change after preflight.
+
+Future guardrail: make the doctor read-only, reuse the writer's exact validators and report only
+point-in-time prerequisites. The mutating command must validate its inputs again and remain the sole
+authority for publication.

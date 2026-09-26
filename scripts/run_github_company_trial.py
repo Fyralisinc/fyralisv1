@@ -48,6 +48,7 @@ from fyralis.app.github_repository_composition import (
     GitHubRepositoryCompositionReceiptV1,
     GitHubRepositoryCompositionServiceV1,
 )
+from fyralis.app.migrations import load_migration_bundle
 from fyralis.app.source_trial import (
     TrialImportLimitsV1,
     TrialLiveThinkControllerV1,
@@ -306,6 +307,15 @@ def _open_pull_inventory(
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+
+    doctor = commands.add_parser(
+        "doctor",
+        help="verify exact local GitHub trial inputs without provider or external model calls",
+    )
+    doctor.add_argument("--qualification-root", type=Path, action="append", required=True)
+    doctor.add_argument("--repository-root", type=Path, action="append", required=True)
+    doctor.add_argument("--database-url-env", required=True)
+    doctor.add_argument("--code-embedding-model-root", type=Path)
 
     compose = commands.add_parser(
         "compose", help="import qualified work and build the exact-commit Level-1 graph"
@@ -1091,6 +1101,63 @@ def _compose(args: argparse.Namespace) -> None:
     )
 
 
+def _doctor(args: argparse.Namespace) -> dict[str, object]:
+    input_bundles = tuple(
+        load_qualification_bundle(_external(root, "GitHub qualification root"))
+        for root in args.qualification_root
+    )
+    input_repository_roots = tuple(
+        _external(item, "GitHub repository root") for item in args.repository_root
+    )
+    if len(input_repository_roots) != len(input_bundles):
+        raise ValueError("GitHub qualification and repository-root counts differ")
+    for repository_root, bundle in zip(input_repository_roots, input_bundles, strict=True):
+        verify_exact_checkout(repository_root, bundle.commit_sha)
+    combined = combine_qualification_bundles(input_bundles)
+    connection_factory = _connect(_database_url(args.database_url_env))
+    migration_bundle = load_migration_bundle()
+    expected_migrations = {
+        (component.name, migration): migration_bundle.file_digests[migration]
+        for component in migration_bundle.components
+        for migration in component.migrations
+    }
+    with connection_factory() as connection, connection.transaction():
+        connection.execute("SET TRANSACTION READ ONLY")
+        applied_rows = connection.execute(
+            """SELECT component, migration_id, checksum
+               FROM fyralis_migrations.applied_migrations"""
+        ).fetchall()
+        vector = connection.execute(
+            "SELECT extversion FROM pg_extension WHERE extname = 'vector'"
+        ).fetchone()
+    applied_migrations = {
+        (str(component), str(migration)): str(checksum)
+        for component, migration, checksum in applied_rows
+    }
+    if applied_migrations != expected_migrations:
+        raise ValueError("GitHub company-trial database does not match the migration bundle")
+    if vector != ("0.8.6",):
+        raise ValueError("GitHub company-trial database has an unqualified pgvector version")
+    embedding_model = _code_embedding_model(args.code_embedding_model_root)
+    return {
+        "schema_version": "github-company-trial-doctor-v1",
+        "status": "ready",
+        "tenant_id": str(combined.authority.installation.tenant_id),
+        "source_instance_id": str(combined.authority.installation.source_instance_id),
+        "installation_generation": combined.authority.installation.installation_generation,
+        "repository_count": len(combined.bundles),
+        "repository_commits": {
+            str(bundle.repository_id): bundle.commit_sha for bundle in combined.bundles
+        },
+        "database_ready": True,
+        "migration_set_digest": migration_bundle.migration_set_digest,
+        "pgvector_version": vector[0],
+        "requested_code_search_mode": "hybrid" if embedding_model is not None else "lexical",
+        "github_requests": 0,
+        "external_model_calls": 0,
+    }
+
+
 def _now() -> str:
     return datetime.now(UTC).isoformat().replace("+00:00", "Z")
 
@@ -1742,7 +1809,9 @@ def _think_live(args: argparse.Namespace) -> None:
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        if args.command == "compose":
+        if args.command == "doctor":
+            print(json.dumps(_doctor(args), sort_keys=True, separators=(",", ":")))
+        elif args.command == "compose":
             _compose(args)
         elif args.command == "compose-background":
             state = _launch_background_compose(args)

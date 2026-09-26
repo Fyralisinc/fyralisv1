@@ -3584,3 +3584,35 @@ Lifecycle accounting for GH-V1-3:
 
 This boundary adds no dependency, schema, migration, provider write, model call, Think activation,
 SCIP/LSP work or production runtime.
+
+## 122. GH-V1-4 exact local readiness doctor
+
+GH-V1-4 adds one read-only pre-composition doctor to the existing company command. It reuses the
+authoritative qualification loader, multi-Repository authority combiner, exact clean-checkout
+verifier, installed migration bundle and pinned local embedding loader. It does not introduce a
+parallel configuration or readiness authority.
+
+The doctor fails before database access when a qualification receipt, normalized digest, authority,
+Repository pairing, commit or checkout is wrong. It then requires the database's complete applied
+migration/checksum set to equal the installed Repository bundle and requires qualified pgvector
+`0.8.6`. When hybrid composition is requested, it verifies the exact local Jina artifact and runtime;
+otherwise it reports lexical mode. Its canonical JSON result contains only authority IDs, exact
+Repository/commit pairs, local capability versions and zero external-call counters. It performs no
+GitHub request, database write, graph build, Evidence import, external model call or Think run.
+
+This check prevents an expensive compose or live-preflight attempt from becoming the first place an
+operator discovers mismatched inputs. A `ready` result proves only local prerequisites at that
+instant. It is not reusable authority, is not consumed by compose, and makes no provider,
+representative-scale, deployment or production claim.
+
+Lifecycle accounting for GH-V1-4:
+
+- Added: one read-only `doctor` subcommand and focused success/fail-before-database regressions.
+- Modified: the company-trial runbook and current implementation records.
+- Superseded: manual inspection as the only way to check exact receipt/checkout/database/model
+  alignment before composition.
+- Retired or deleted: no command, contract, schema, migration, fixture or historical artifact.
+- Preserved: compose as the sole writer, exact service validations, all provider and Think gates,
+  and optional lexical-first/hybrid-later behavior.
+- Deferred: representative closeout, live provider lifecycle, deployed health/readiness, production
+  scheduling and operational monitoring.

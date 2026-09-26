@@ -148,6 +148,28 @@ git -C '/absolute/github-trial/repository' status --short
 The final command must print nothing. The compose command independently verifies the checkout root,
 HEAD, modified files and untracked files before reading code.
 
+## 2.5 Verify local readiness before composition
+
+Run the read-only doctor with the exact qualification/checkout pairs and migrated database intended
+for composition:
+
+```bash
+export FYRALIS_GITHUB_TRIAL_DATABASE_URL='postgresql:///fyralis_github_trial'
+
+PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py doctor \
+  --qualification-root '/absolute/protected/github-trial/qualification' \
+  --repository-root '/absolute/github-trial/repository' \
+  --database-url-env FYRALIS_GITHUB_TRIAL_DATABASE_URL \
+  --code-embedding-model-root "${MODEL_ROOT}"
+```
+
+Omit `--code-embedding-model-root` for an intentional lexical-only composition. Repeat both root
+flags in matching order for several Repositories. Continue only when the single JSON line reports
+`"status":"ready"`, the expected Repository/commit pairs, exact migration-set digest, pgvector
+`0.8.6`, and the requested lexical or hybrid mode. The doctor makes no GitHub request, database
+write, external model call or Think run. It is a point-in-time prerequisite check, not reusable
+authority: `compose` independently repeats every exact receipt and checkout validation.
+
 ## 3. Import work and build the graph plus local vectors
 
 ```bash
