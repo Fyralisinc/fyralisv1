@@ -1,0 +1,103 @@
+name: fyralis-v1-ingestion-local
+
+services:
+  kafka:
+    image: apache/kafka@sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9092:9092"
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_LISTENERS: INTERNAL://:29092,CONTROLLER://:9093,EXTERNAL://:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  kafka-init:
+    image: apache/kafka@sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f
+    restart: "no"
+    depends_on:
+      kafka:
+        condition: service_healthy
+    volumes:
+      - ./topics.txt:/config/topics.txt:ro
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        while IFS= read -r topic; do
+          /opt/kafka/bin/kafka-topics.sh \
+            --bootstrap-server kafka:29092 \
+            --create \
+            --if-not-exists \
+            --topic "$${topic}" \
+            --partitions 3 \
+            --replication-factor 1
+        done < /config/topics.txt
+
+  minio:
+    image: minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+    restart: unless-stopped
+    command: server /data --console-address :9001
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    environment:
+      MINIO_ROOT_USER: "${FYRALIS_LOCAL_MINIO_ROOT_USER:?set a synthetic local MinIO user}"
+      MINIO_ROOT_PASSWORD: "${FYRALIS_LOCAL_MINIO_ROOT_PASSWORD:?set a synthetic local MinIO password}"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - --fail
+        - --silent
+        - http://localhost:9000/minio/health/live
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+  minio-init:
+    image: minio/mc@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727
+    restart: "no"
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      FYRALIS_LOCAL_MINIO_ROOT_USER: "${FYRALIS_LOCAL_MINIO_ROOT_USER:?set a synthetic local MinIO user}"
+      FYRALIS_LOCAL_MINIO_ROOT_PASSWORD: "${FYRALIS_LOCAL_MINIO_ROOT_PASSWORD:?set a synthetic local MinIO password}"
+      FYRALIS_LOCAL_RAW_BUCKET: "${FYRALIS_LOCAL_RAW_BUCKET:-fyralis-v1-raw}"
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        mc alias set local http://minio:9000 \
+          "$${FYRALIS_LOCAL_MINIO_ROOT_USER}" \
+          "$${FYRALIS_LOCAL_MINIO_ROOT_PASSWORD}"
+        mc mb --ignore-existing "local/$${FYRALIS_LOCAL_RAW_BUCKET}"
+        mc version enable "local/$${FYRALIS_LOCAL_RAW_BUCKET}"
+
+volumes:
+  kafka-data: {}
+  minio-data: {}

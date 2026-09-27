@@ -1,0 +1,16 @@
+fyralis.v1.raw.github
+fyralis.v1.normalized.github
+fyralis.v1.control.github
+fyralis.v1.dlq.github
+fyralis.v1.raw.jira
+fyralis.v1.normalized.jira
+fyralis.v1.control.jira
+fyralis.v1.dlq.jira
+fyralis.v1.raw.notion
+fyralis.v1.normalized.notion
+fyralis.v1.control.notion
+fyralis.v1.dlq.notion
+fyralis.v1.raw.slack
+fyralis.v1.normalized.slack
+fyralis.v1.control.slack
+fyralis.v1.dlq.slack

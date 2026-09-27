@@ -115,11 +115,19 @@ dated journey entries are append-only and preserve what happened, including mist
   provisional capacity envelopes remain explicit, but historical PR phases no longer organize the
   reader's mental model. This is documentation only: no runtime, source, model, deployment or
   activation state changed.
-- A proposed post-GitHub product-completion plan now maps that target architecture onto C0–C19
+- The accepted post-GitHub product-completion plan now maps that target architecture onto C0–C21
   implementation boundaries. It audits the donor Kafka/S3 path as selective reference material,
   keeps donor Observation/model/runtime code excluded, sequences the shared durable backbone before
-  Jira/GitHub/Slack/Notion promotion, and leaves every new dependency, runtime, external scope and
-  activation pending owner approval. No source code or runtime state changed.
+  the four reference sources and multiple later-selected V1 sources, and keeps every external scope
+  and activation boundary-specific. Exact source-reference grounding is the test-sufficient initial
+  policy; stronger cross-source identity work is deferred until functional source completion but
+  remains required before final qualification.
+- C1 provides the first real backbone prerequisite: a digest-pinned, loopback-only, disposable
+  Apache Kafka 4.0.2 and MinIO environment, sixteen explicit source/stage topics with auto-create
+  disabled, one versioned raw bucket, and exact optional Kafka/S3 client pins. Static contracts,
+  actual startup, restart/idempotent provisioning and full volume disposal pass locally. No Fyralis
+  role, source, adapter, Evidence path, Object behavior or Think path is composed or activated; S3
+  adapter semantics remain C2 and Kafka delivery/offset semantics remain C3.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18528,3 +18536,50 @@ Lifecycle accounting:
   activation gate.
 - Deferred: C1–C19 implementation, dependency selection, provider access, production infrastructure,
   credentials, model egress, deployment, and activation pending plan approval and their exact gates.
+
+## 2026-09-27 — C1 disposable Kafka/MinIO prerequisite qualified locally
+
+The owner accepted the completion sequence with two corrections: multiple additional sources are
+part of V1 before final testing, and stronger actor/entity resolution follows the first functional
+backbone/source path. DEC-20260927-350 records that ordering and TODO-20260927-093 makes the identity
+hardening gate explicit rather than silently omitting it.
+
+C1 then added the smallest provider-free infrastructure prerequisite. Apache Kafka 4.0.2 runs in
+single-node KRaft mode with auto-create disabled and sixteen explicit Jira/GitHub/Slack/Notion stage
+topics. MinIO starts one versioned raw bucket. All images use immutable digests, ports bind to
+loopback, credentials are required external synthetic values, volumes are disposable, and no
+Fyralis application role exists in the stack. The exact donor-informed client candidates are pinned
+in an optional extra and import successfully, but no adapter consumes them yet.
+
+The six new static contract tests pass. A real local run proved health, exact topic inventory,
+bucket versioning, broker/object-store restart, idempotent reprovisioning, and complete container,
+network and volume removal. First-time explicit topic provisioning took about one minute on the
+reference host; this is startup work rather than ingestion throughput. No provider, customer data,
+canonical write, Object change, model call, Think activation, cloud system or external write was
+used.
+
+The focused C1, release-guard, architecture and existing custody/normalization regression set is
+green at 58 passed and one PostgreSQL-dependent skip; Ruff, strict source mypy, the architecture
+checker, lock check and rendered Compose validation also pass. The complete repository suite remains
+explicitly non-green for pre-existing baseline reasons: seven unchanged release tests still expect
+59 migrations and the prior migration-set digest while the committed bundle contains 60, and many
+historical evaluation tests reference artifact files absent from this checkout. C1 changes no
+migration, historical evaluation test, or artifact path, so those failures were not folded into this
+infrastructure boundary or misreported as green.
+
+Lifecycle accounting:
+
+- Added: the disposable local Compose stack, explicit topic manifest, synthetic configuration
+  template, operator README, optional ingestion-client pins, static deployment contracts and two
+  accepted decisions.
+- Modified: the lockfile, ignore rule, accepted completion plan, current journey position and TODO
+  ledger.
+- Superseded: the plan's earlier four-sources-only final sequence; the four remain the reference
+  wave, while multiple selected sources now precede final qualification.
+- Retired or deleted: nothing. No old runtime path or historical artifact was changed.
+- Preserved: all existing source/trial paths, Evidence/Object/State semantics, downstream Think
+  batching, disabled Helm gates, donor-import prohibition and every external/production gate.
+- Deferred: the S3 adapter to C2, Kafka producer/consumer adapters to C3, provider/runtime wiring to
+  later boundaries, additional-source selection to P7E, and stronger Object resolution to C18/P7F.
+  `docs/learnings/learnings.md` did not need a new general lesson; the observed local provisioning
+  duration is recorded in the stack runbook and this implementation record.

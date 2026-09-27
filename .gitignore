@@ -12,3 +12,4 @@ dist/
 fyralis-company-trial/
 credentials.gpg
 .demo-runs/
+deploy/local/ingestion/.env

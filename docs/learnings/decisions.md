@@ -10052,3 +10052,40 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   or spending model calls. Existing positive-work behavior is unchanged. Code remains noncanonical
   context and cannot independently trigger or justify State. No schema, migration, dependency or
   production runtime is added.
+
+## DEC-20260927-350 — Complete the backbone before expanding sources and hardening identity
+
+- Status: accepted by the requesting project/change owner on 2026-09-27.
+- Authority: the owner approved the product-completion plan with two explicit corrections: V1 must
+  include multiple sources beyond Jira, GitHub, Slack and Notion before final testing, and stronger
+  actor/entity resolution should follow the first functional V1 path rather than lead it.
+- Decision: treat Jira, GitHub, Slack and Notion as the reference-source wave, then select and certify
+  multiple additional source families on the shared backbone before full-system qualification. Use
+  existing exact source-reference Object grounding as the initial test-sufficient policy; keep
+  unresolved primary claims parked, prohibit model-chosen identity, and perform governed
+  cross-source identity hardening after functional source completion but before final qualification.
+- Reason: transport, custody, replay and source lifecycle must be proved once as a shared backbone,
+  while V1 still needs broader company coverage. Rich identity semantics should be evaluated over
+  the actual selected source set instead of delaying or coupling the backbone to speculative
+  cross-source matching.
+- Consequences: source expansion is part of V1 rather than post-V1 work. The exact additional source
+  set requires a later named owner choice. C7 is an operational grounding boundary, not the final
+  identity-quality claim; C18/P7F remains mandatory before P8. No source, credential, model, Think,
+  deployment or production access is activated by this sequencing decision.
+
+## DEC-20260927-351 — Pin a disposable Kafka/MinIO reference stack and optional clients
+
+- Status: accepted under the owner's 2026-09-27 approval of the C1 implementation boundary and
+  implemented locally; real adapters and production infrastructure remain unqualified.
+- Decision: use digest-pinned Apache Kafka 4.0.2 in single-node KRaft mode with topic auto-creation
+  disabled, digest-pinned MinIO/MinIO Client with a versioned raw bucket, loopback-only host ports,
+  externally supplied synthetic local credentials, and disposable named volumes. Pin
+  `aioboto3==15.5.0`, `aiokafka==0.14.0`, `confluent-kafka==2.14.2`, and `cramjam==2.11.0` in the
+  optional `ingestion-runtime` extra.
+- Reason: C2/C3 need one reproducible provider-free environment and exact candidate libraries before
+  receipt, conditional-write, offset, retry and shutdown semantics can be tested. Keeping the extra
+  optional prevents unfinished infrastructure clients from entering the default application runtime.
+- Consequences: C1 proves pinned dependency resolution, explicit local topic/bucket provisioning,
+  restart-safe initialization and complete disposal. It does not prove an S3 write, Kafka delivery
+  receipt, consumer commit, provider path, production security, cloud compatibility or application
+  activation. MinIO is a local S3-compatible reference only; production remains vendor-neutral.

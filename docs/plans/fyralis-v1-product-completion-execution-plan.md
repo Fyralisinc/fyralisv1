@@ -1,10 +1,13 @@
 # Fyralis V1 product-completion execution plan
 
 - **Date:** 2026-09-27
-- **Status:** proposed for requesting project/change-owner approval
+- **Status:** accepted by the requesting project/change owner on 2026-09-27; implementation and
+  every external/activation gate remain boundary-specific
 - **Scope:** finish the customer-operated V1 product described in
   [`../architecture/fyralis-v1-ingestion-and-model-architecture.md`](../architecture/fyralis-v1-ingestion-and-model-architecture.md)
-- **Source bundle:** Jira Cloud, GitHub Cloud, Slack, and Notion
+- **Initial reference-source wave:** Jira Cloud, GitHub Cloud, Slack, and Notion
+- **V1 source scope:** the reference wave plus multiple separately selected and certified source
+  families added after the shared backbone and before final full-system qualification
 - **Authorization:** this document does not itself authorize production access, credentials, model
   egress, deployment, source/route activation, or Think
 
@@ -18,7 +21,7 @@ small PR boundary at a time, tests first, with one local commit per boundary.
 V1 is complete when one customer-operated release can:
 
 ```text
-connect Jira + GitHub + Slack + Notion
+connect Jira + GitHub + Slack + Notion + the selected additional V1 sources
   -> capture live changes and historical backfill concurrently
   -> preserve exact raw bytes in S3-compatible custody
   -> deliver recoverable references through Kafka-compatible transport
@@ -172,17 +175,20 @@ P5 grounding + authorization + RLS
         |
         +-----------------------------+
         v                             v
-P6 derived-index workers          P7 source promotion
+P6 derived-index workers          P7 reference-source promotion
         |                             |
         +---------------+-------------+
+                        v
+P7E additional V1 source promotion
+                        |
+                        v
+P7F Object-resolution hardening
+                        |
                         v
 P8 full-system reliability, load, release, recovery
                         |
                         v
 P9 shadow -> canary -> scoped activation
-                        |
-                        v
-P10 broader connector expansion
 ```
 
 Provider fixture work, index-worker work, deployment checks, and observability can proceed in
@@ -209,7 +215,8 @@ PostgreSQL, Object, Retrieval, workflow, or model packages. `app` owns cross-pac
 
 ### Deliverables
 
-- approve this plan and the four-source V1 bundle;
+- record approval of this plan, the four-source reference wave, and the requirement to add multiple
+  selected source families before final V1 qualification;
 - approve Kafka/MinIO as the local reference products and the donor client combination as the C1
   qualification candidate; C1 pins the exact images and dependency versions before use;
 - inventory every current producer/consumer of trial custody, direct imports, readiness, and code
@@ -217,7 +224,7 @@ PostgreSQL, Object, Retrieval, workflow, or model packages. `app` owns cross-pac
 - define removal gates for trial file custody, trial vaults, direct canonical importers, and dormant
   donor-shaped compatibility paths;
 - reconcile the governing production-readiness plan with the post-GitHub current state;
-- freeze topic names, consumer-group names, partition keys, object-key contract, retention classes,
+- specify topic names, consumer-group names, partition keys, object-key contract, retention classes,
   and deployment role ownership before code consumes them.
 
 ### Recommended topology
@@ -248,6 +255,12 @@ inventory pass. No runtime dependency or behavior changes in P0.
 - add immutable local Kafka/MinIO image pins, explicit topics/buckets, health checks, and disposable
   volumes;
 - keep every application role disabled by default.
+
+C1 selected Apache Kafka 4.0.2, MinIO `RELEASE.2025-09-07T16-13-09Z`, and MinIO Client
+`RELEASE.2025-08-13T08-35-41Z`, each by immutable image digest, for disposable local qualification
+only. The optional dependency set is `aioboto3==15.5.0`, `aiokafka==0.14.0`,
+`confluent-kafka==2.14.2`, and `cramjam==2.11.0`. Selection proves installability and local
+infrastructure startup; adapter semantics remain C2/C3 gates.
 
 ### P1B: S3 adapter
 
@@ -368,15 +381,20 @@ remain zero.
 
 ## 11. Phase P5 — Grounding, current authorization, and tenant isolation
 
-### P5A: durable grounding and repair
+### P5A: test-sufficient durable grounding and repair
 
 - persist typed primary Object claims, actor references, literal mentions, policy versions, and
   attempts;
-- exact source-reference resolution first; unique governed aliases second; ambiguity/unknown remain
-  explicit;
+- exact source-reference resolution remains the initial operational baseline; ambiguity and unknown
+  references remain explicit and fail closed;
 - primary miss parks, actor/mention policy behaves as specified, and no LLM chooses identity;
-- correction, Object merge/split consequence scheduling, redrive, and bounded batch DB operations;
+- durable correction/redrive and bounded batch database operations;
 - replace the sequential trial grounding bottleneck with measured bounded concurrency/bulk access.
+
+This phase deliberately adds no fuzzy identity, model-chosen identity, inferred cross-source person
+merge, or new Object ontology. Those semantics are hardened only after the backbone and selected V1
+sources complete their functional path, in P7F. This ordering does not weaken the fail-closed rule:
+unresolved primary claims remain parked and cannot enter Think.
 
 ### P5B: current authorization and lifecycle
 
@@ -424,7 +442,7 @@ claimable. No live company scope or Think is activated automatically.
 Both job classes survive kill/restart, expose content-free progress, enforce current access, and can
 rebuild from canonical custody. Code and signal embeddings cannot block Evidence or Think readiness.
 
-## 13. Phase P7 — Promote the four V1 source families
+## 13. Phase P7 — Promote the four reference-source families
 
 Each source first passes sanitized/mock qualification through the complete real Kafka/MinIO path,
 then a consenting live-provider shadow with Think off, then its own bounded canary.
@@ -473,11 +491,36 @@ Provider truth comparison, deterministic replay, zero unexplained loss, access/r
 backlog recovery, declared lag/resource targets, Think-off shadow, rollback, and explicit owner
 approval. Passing one row does not activate another.
 
+### P7E: additional V1 source families
+
+After the backbone and four reference families work through the governed path, select and promote
+multiple additional source families before final full-system qualification. Google Drive, Gmail,
+and Google Calendar are the recommended first candidates because they extend document, mail, and
+time/co-ordination coverage without requiring a new backbone. The exact set remains a named owner
+choice at this boundary; no candidate is silently treated as selected.
+
+Each selected source receives its own contract, fixtures, operation/access matrix, mock/load gate,
+approved live shadow, and local commit. A donor connector or generic REST fetcher is audit material,
+not evidence that the source is complete. Full-system P8 tests use the selected expanded set, not
+only the four reference sources.
+
+### P7F: Object-resolution hardening after the functional V1 path
+
+Once the backbone and selected source rows can complete end to end with exact source-reference
+grounding, harden cross-source actor/entity behavior before final qualification. This boundary owns
+governed alias policy, ambiguity review, merge/split consequences, correction propagation, quality
+evaluation, and measured bulk performance. It must preserve deterministic primary Object claims
+and cannot use an LLM as identity authority.
+
+The sequencing is deliberate: early source and transport tests use the smallest safe grounding
+core, while the final release still requires the stronger resolution matrix. P8 cannot claim the
+finished product until P7F passes.
+
 ## 14. Phase P8 — Full-system production qualification
 
 ### Reliability and scale
 
-- concurrent live + multi-year backfill across all four sources;
+- concurrent live + multi-year backfill across all selected V1 sources;
 - large Notion documents, high-volume Slack, large Jira issue/comment corpus, and multi-Repository
   GitHub indexing at the same time;
 - broker/object/database/model outages, rolling restarts, rebalances, credential rotation, lease
@@ -519,24 +562,17 @@ pass on the exact release candidate. A local pass is not a production-environmen
 Production qualification remains deployment- and company-specific. Repository completion cannot
 silently grant it.
 
-## 16. Phase P10 — Broader source expansion
+## 16. Post-V1 connector expansion
 
-The V1 release is not blocked on every donor manifest. The named V1 source bundle is Jira, GitHub,
-Slack, and Notion because together they prove structured work, communication, mutable documents,
-and code context. After that release, add sources through the same certification factory.
-
-Recommended order:
-
-1. Google Drive, Gmail, and Google Calendar;
-2. Discord and meeting/transcript systems such as Fireflies;
-3. finance/operations sources such as QuickBooks, Mercury, Ramp, Brex, and Carta;
-4. HR/recruiting sources such as Ashby, Deel, Gusto, and HiBob;
-5. observability/design/social sources only after a concrete product use case selects their
-   resource and lifecycle semantics.
+P7E moves multiple additional source families into V1 before final testing. The release still does
+not attempt to certify every donor manifest. After the selected V1 set is complete, further sources
+continue through the same certification factory: meeting/transcript systems, finance/operations,
+HR/recruiting, observability, design, and social sources only when a concrete product use case
+selects their resource and lifecycle semantics.
 
 Every donor connector is an audit input, not a porting queue. Before implementation, confirm current
 provider APIs, authentication, resource inventory, revision behavior, deletions, permissions,
-history limits, rate limits, primary Object semantics, and the exact model-layer value. Generic REST
+history limits, rate limits, primary Object semantics, and exact model-layer value. Generic REST
 fetchers or manifests alone do not meet this gate.
 
 ## 17. PR boundary table
@@ -550,7 +586,7 @@ fetchers or manifests alone do not meet this gate.
 | C4 | Persistent installations, leases, cursors, and raw-custody composition | S3 + Kafka before cursor under crash matrix |
 | C5 | Runnable raw normalizer, control/DLQ, and redrive | All outputs confirmed before offset; deterministic replay |
 | C6 | Static capability registry and normalized Evidence consumer | Durable pending-grounding receipt before normalized offset |
-| C7 | Grounding work/repair and throughput | Exact/ambiguous/missing/correction plus load target |
+| C7 | Test-sufficient exact grounding work/repair and throughput | Exact/ambiguous/missing/correction plus load target; no inferred identity |
 | C8 | Current authorization, lifecycle heads, and sole READY writer | Complete operation/race/revocation matrix |
 | C9 | RLS and production-shaped role/transport/object isolation | Cross-tenant denial across all exposure paths |
 | C10 | Signal-index worker lifecycle | Complete-only generation and lexical fallback |
@@ -560,9 +596,11 @@ fetchers or manifests alone do not meet this gate.
 | C14 | Slack public/edit/delete/file rows | Access/lifecycle/shadow gate |
 | C15 | Slack private/DM rows | Separate restricted-scope security gate |
 | C16 | Notion page/block rows | Large-document/access/reconciliation gate |
-| C17 | Observability, load, backup/PITR, recovery, N/N-1 | Exact release-candidate operational gate |
-| C18 | Signed target-cluster release | Publication, IAM/network/admission/recovery |
-| C19 | Bounded company canary | Exact scope, rollback, observation, explicit Think approval |
+| C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
+| C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
+| C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |
+| C20 | Signed target-cluster release | Publication, IAM/network/admission/recovery |
+| C21 | Bounded company canary | Exact scope, rollback, observation, explicit Think approval |
 
 Do not merge adjacent boundaries merely because their code is nearby. In particular, do not combine
 a new provider, transport, persistence model, identity semantics, and Think activation in one PR.
@@ -630,20 +668,26 @@ Every implementation boundary must review:
 - trial tools that remain explicitly useful as qualification harnesses, clearly separated from
   production runtime.
 
-## 20. Decisions requested to start implementation
+## 20. Recorded owner direction for implementation
 
-Approval of this plan should explicitly confirm:
+On 2026-09-27, the requesting project/change owner confirmed:
 
-1. the named V1 source bundle is Jira Cloud, GitHub Cloud, Slack, and Notion;
+1. Jira Cloud, GitHub Cloud, Slack, and Notion are the initial reference-source wave; multiple
+   additional selected source families are also required before final V1 testing;
 2. Apache Kafka KRaft plus MinIO is the disposable local reference stack;
 3. production contracts remain Kafka- and S3-compatible rather than cloud-vendor-specific;
 4. donor code is reference/selective-provenance input only, with no donor runtime imports;
 5. the donor client combination is a candidate that C1 must qualify, not an assumption allowed to
    bypass broker/S3 integration proof;
 6. Jira remains the first complete governed reference row, followed by GitHub, Slack, and Notion;
-7. broader donor connectors begin after the named V1 source bundle rather than blocking the first V1
-   release;
+7. additional sources begin after the shared backbone and reference wave are functional, but before
+   final V1 qualification; each remains separately selected and gated;
 8. all new roles and sources remain disabled until their exact gate and external activation are
-   separately approved.
+   separately approved; and
+9. initial integration uses exact test-sufficient Object grounding, while stronger actor/entity
+   resolution is deliberately postponed until the functional backbone and source paths are complete
+   and is still required before final qualification.
 
-Once approved, implementation starts at C1. C0 is this documentation boundary.
+Implementation therefore starts at C1. This approval does not select an external company/source,
+provide credentials, authorize production infrastructure or data, permit model egress, activate
+Think, or approve production deployment.
