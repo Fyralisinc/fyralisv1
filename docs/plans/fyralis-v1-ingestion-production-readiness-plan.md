@@ -19,6 +19,11 @@
   baselines above. That report was a local planning artifact and was not present in donor baseline
   commit `04e1d466f9e378bf7c882840fcdc8d8b53651384`. This V1 file is now the governing copy.
 
+The post-GitHub day-to-day execution order is rebaselined in the
+[V1 product-completion execution plan](fyralis-v1-product-completion-execution-plan.md). That plan
+does not supersede this document's accepted contracts, security gates, or definitions of done; it
+maps them onto the current repository state and the four-source V1 bundle.
+
 On 2026-09-05 the requesting project/change owner directed a temporary, approximately 20-hour
 Slack/Notion trial workstream ahead of the next production boundary. The large-corpus,
 spend-protected and disposable trial lane is specified in

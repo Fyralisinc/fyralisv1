@@ -5,6 +5,9 @@
   Evidence, Objects, code indexing, Retrieval, Think, State, serving, deployment, capacity, current
   status, and the remaining path to completion.
 - [`plans/`](plans/) contains the intended architecture and implementation sequence.
+- [`plans/fyralis-v1-product-completion-execution-plan.md`](plans/fyralis-v1-product-completion-execution-plan.md)
+  is the current post-GitHub execution sequence for completing the shared Kafka/S3 backbone,
+  grounding/access, index workers, four V1 source families, and production qualification.
 - [`plans/fyralis-v1-jira-expedited-trial-integration-plan.md`](plans/fyralis-v1-jira-expedited-trial-integration-plan.md)
   specifies the proposed fast Jira Cloud path into the sealed trial ingestion and existing Think
   workflow without weakening the production-readiness gates.

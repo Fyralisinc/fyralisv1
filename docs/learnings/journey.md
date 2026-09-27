@@ -115,6 +115,11 @@ dated journey entries are append-only and preserve what happened, including mist
   provisional capacity envelopes remain explicit, but historical PR phases no longer organize the
   reader's mental model. This is documentation only: no runtime, source, model, deployment or
   activation state changed.
+- A proposed post-GitHub product-completion plan now maps that target architecture onto C0–C19
+  implementation boundaries. It audits the donor Kafka/S3 path as selective reference material,
+  keeps donor Observation/model/runtime code excluded, sequences the shared durable backbone before
+  Jira/GitHub/Slack/Notion promotion, and leaves every new dependency, runtime, external scope and
+  activation pending owner approval. No source code or runtime state changed.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18492,3 +18497,34 @@ Lifecycle accounting:
   current limitation, and link to the authoritative planning records.
 - Deferred: all production implementation and external approvals; this correction changes no source
   code, schema, migration, runtime, credentials, deployment, provider access, or activation.
+
+## 2026-09-27 — Post-GitHub V1 completion execution plan proposed
+
+The target-state architecture was converted into one dependency-ordered execution plan covering the
+real Kafka/S3 backbone, persistent capture control, normalization, Evidence custody, grounding,
+authorization/RLS, derived-index workers, all four named V1 source families, full-system operations,
+and controlled activation. The plan separates C0 through C19 so later implementation can continue
+one reviewable local commit at a time without combining infrastructure, provider, identity, and
+Think changes.
+
+The read-only donor audit found reusable infrastructure lessons in its S3 conditional-write client,
+Kafka producer configuration, source-isolated topics, manual consumer offsets, normalizer
+concurrency, shutdown and telemetry tests. It also identified contracts that cannot be carried
+forward: donor Observation/normalized writers, ingestion batching, embedding/summarization lanes,
+inline/shadow flags, best-effort DLQ, and producer-local enqueue treated as durable publication. V1
+will adapt only qualified low-level patterns behind its existing receipt ports; it will not import
+or deploy donor code.
+
+Lifecycle accounting:
+
+- Added: one proposed product-completion execution plan and documentation index entry.
+- Modified: the governing ingestion plan only to point at the post-GitHub execution ordering, and the
+  journey current position.
+- Superseded: no accepted contract or governing security gate. The new plan supersedes only obsolete
+  day-to-day ordering based on the pre-GitHub repository state after owner approval.
+- Retired or deleted: nothing.
+- Preserved: DEC-245 through DEC-250, Evidence/Object/State semantics, existing Think batching,
+  historical plans/migrations/proofs, four current source trial paths, GitHub V1, and every external
+  activation gate.
+- Deferred: C1–C19 implementation, dependency selection, provider access, production infrastructure,
+  credentials, model egress, deployment, and activation pending plan approval and their exact gates.

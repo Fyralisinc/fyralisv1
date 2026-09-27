@@ -1,0 +1,649 @@
+# Fyralis V1 product-completion execution plan
+
+- **Date:** 2026-09-27
+- **Status:** proposed for requesting project/change-owner approval
+- **Scope:** finish the customer-operated V1 product described in
+  [`../architecture/fyralis-v1-ingestion-and-model-architecture.md`](../architecture/fyralis-v1-ingestion-and-model-architecture.md)
+- **Source bundle:** Jira Cloud, GitHub Cloud, Slack, and Notion
+- **Authorization:** this document does not itself authorize production access, credentials, model
+  egress, deployment, source/route activation, or Think
+
+This plan replaces phase-history as the day-to-day implementation sequence. It does not weaken the
+accepted contracts, security gates, or definitions of done in the
+[production-readiness plan](fyralis-v1-ingestion-production-readiness-plan.md). Work proceeds one
+small PR boundary at a time, tests first, with one local commit per boundary.
+
+## 1. Completion objective
+
+V1 is complete when one customer-operated release can:
+
+```text
+connect Jira + GitHub + Slack + Notion
+  -> capture live changes and historical backfill concurrently
+  -> preserve exact raw bytes in S3-compatible custody
+  -> deliver recoverable references through Kafka-compatible transport
+  -> normalize deterministically
+  -> append one canonical Evidence history
+  -> ground Objects and actors
+  -> enforce current access and lifecycle state
+  -> form durable Think batches
+  -> retrieve Evidence, State, documents, and bounded code context
+  -> update cited company State through trusted admission
+  -> reconcile later corrections/revocations
+  -> answer questions under current authority
+```
+
+The release must also be observable, recoverable, tenant-isolated, load-qualified, signed, and
+disabled by default until an exact source scope is activated.
+
+## 2. Fixed engineering principles
+
+1. **One shared backbone.** Sources add provider edges; they do not add separate Evidence, Object,
+   Think, or serving systems.
+2. **Custody before acknowledgement.** Provider cursor, raw Kafka offset, and normalized Kafka
+   offset each advance only after the next durable stage confirms a recoverable outcome.
+3. **At-least-once transport, exactly-once canonical effect.** Kafka may redeliver. Deterministic
+   identities, receipts, PostgreSQL constraints, and compare-and-set heads prevent duplicate
+   canonical effects.
+4. **No model in the ingestion transaction.** Capture, normalization, Evidence, grounding, access,
+   and readiness do not wait for an LLM.
+5. **Current authorization is mandatory.** Immutable Evidence is not permission to retrieve, prompt,
+   claim, or answer with it forever.
+6. **Lexical first, vectors later.** Exact/lexical Retrieval becomes usable immediately; embeddings
+   are asynchronous, rebuildable enrichment.
+7. **One release, separate roles.** Components share a versioned artifact but run with independent
+   identities, resources, queues, and kill switches.
+8. **Donor code is reference-only.** No `fyraliscore` import, submodule, runtime service, schema,
+   Observation writer, or compatibility lane enters V1.
+9. **Provider qualification is capability-specific.** “Slack public channels passed” does not mean
+   private channels, DMs, files, or deletes passed.
+10. **Implementation is not activation.** A green local/provider-free phase leaves runtime switches
+    off until its external gate is separately approved.
+
+## 3. Current baseline
+
+### Already present and preserved
+
+- strict `NormalizedEnvelopeV1`, canonical wire bytes, stable `EvidenceCandidate` bytes, trusted
+  command derivation, authority assertions, and immutable fixtures;
+- PostgreSQL Evidence Ledger with source revision/head/conflict semantics and semantic routes;
+- durable `EVIDENCE_STORED_PENDING_GROUNDING` coordinator contracts and PostgreSQL proof;
+- Object Registry, exact source references, aliases, actor/entity grounding primitives, correction,
+  and merge lineage;
+- guarded `source_ingestion_v1` routes and current `READY_FOR_THINK` claim checks;
+- existing fixed-count assimilation batching, Retrieval, Semantic Loop, trusted admission, State,
+  reconciliation, Investigations, Scientific Learning, and answering;
+- provider-free raw-custody and normalization ports with deterministic memory fakes;
+- trial/live-test clients and normalizers for Jira, GitHub, Slack, and Notion;
+- GitHub work Evidence plus exact code snapshots, CocoIndex chunks, minimal graph, PR overlays,
+  lexical V2 Search, and optional complete-only vectors;
+- fail-closed release/image/chart/migration/recovery contracts and seven disabled runtime roles.
+
+### Missing shared product capabilities
+
+- real Kafka and S3 adapters;
+- durable source installations, leases, cursors, watermarks, and offset receipts;
+- runnable raw-normalizer and normalized-consumer processes;
+- source-neutral adapter/normalizer registration in deployed composition;
+- complete durable grounding/redrive and current authorization overlays;
+- RLS and production-shaped cross-tenant denial;
+- deployed signal/code index job ownership;
+- production telemetry, load, restore, rollout, and recovery qualification;
+- managed source onboarding and secret-manager integration.
+
+### Missing source qualification
+
+- Jira moves, deletes, Project removal, full history/rate/access behavior;
+- GitHub deployed scheduling/webhooks, Repository access reconciliation, and company-scale indexing;
+- Slack edits, deletes, files, membership changes, and separate public/private/DM certification;
+- Notion block/page moves, removal, inherited access, stable section revisions, and reconciliation.
+
+## 4. Donor repository audit and reuse policy
+
+The read-only donor is `/home/sarthak/fyralis_with_spammer/fyraliscore`. It contains useful
+production-shaped Kafka/S3 work, but its canonical model is Observation-based and incompatible with
+V1 Evidence semantics.
+
+This audit used donor code commit `04e1d466f9e378bf7c882840fcdc8d8b53651384`. Uncommitted donor
+documentation/report files were not treated as implementation evidence and will not be modified.
+
+### 4.1 Reference or selectively adapt
+
+| Donor area | Useful part | V1 treatment |
+| --- | --- | --- |
+| `services/ingest/ingestion/raw_tier/s3.py` | conditional `If-None-Match` writes, idempotent 412 handling, verified reads, retention tags | Reimplement behind V1 `RawObjectStore`; retain SHA-256 V1 receipt/key contracts and verify existing-object metadata/bytes |
+| `services/ingest/ingestion/kafka/producer.py` | idempotence, `acks=all`, bounded in-flight requests, zstd, shutdown telemetry | Adapt client lifecycle, but return only after delivery callback/broker metadata; local enqueue is not a custody receipt |
+| `services/ingest/ingestion/kafka/topics.py` | one source catalog, auto-create disabled, source-isolated lanes/groups | Recreate from V1 static capability registry; provision only V1 raw/normalized/control/DLQ topics |
+| `services/ingest/ingestion/normalizer/worker.py` | DB-free normalizer, manual commits, source isolation, bounded cross-tenant concurrency, health surface | Rebuild around V1 strict envelopes and contiguous per-partition acknowledgement; DLQ publication must be confirmed, never best-effort |
+| donor worker tests | source isolation, rebalance, shutdown, concurrency, S3 idempotency, poison/retry scenarios | Port the scenarios and expectations, not donor imports or Observation outcomes |
+| donor Compose/MinIO/Kafka setup | explicit topics, auto-create off, restartable local storage | Use as the provider-free reference environment after pinning immutable images and disposable volumes |
+| donor connector/fetcher code | provider pagination/auth/rate-limit lessons | Review per source; reuse only algorithms proven compatible with the current V1 client and capability row |
+
+Any copied implementation fragment requires a per-file provenance note and a V1-owned test that
+expresses the V1 contract. Prefer rewriting small infrastructure adapters over copying coupled files.
+
+### 4.2 Do not port
+
+- `Observation`, `ObservationDraft`, `observations`, or the Observation writer;
+- donor normalized envelopes, source authority, tenant context, IDs, revision logic, or handler
+  registry;
+- donor Think triggers, ingestion batching, embedding/summarization topics, or LLM summary path;
+- inline/shadow dual-write flags and compatibility writers;
+- best-effort DLQ behavior that commits an input without a confirmed recoverable outcome;
+- `produce()` success defined as acceptance into the producer's local queue;
+- per-tenant Kafka keys that serialize an entire large tenant unnecessarily;
+- donor actor/entity resolution as canonical V1 identity authority;
+- donor schemas, migrations, services, package dependencies, or runtime imports;
+- a source manifest treated as proof that a provider is production-qualified.
+
+### 4.3 Recommended local and protocol baseline
+
+- local Kafka reference: single-node Apache Kafka in KRaft mode, auto-create disabled, disposable
+  volume, explicit topic provisioning;
+- local S3 reference: MinIO with versioning, encryption-compatible configuration, lifecycle tests,
+  and a disposable volume;
+- production protocol targets: Kafka-compatible broker and S3-compatible object storage, without
+  hard-coding a cloud vendor into canonical contracts;
+- initial client candidates: the donor-proven split of `confluent-kafka` for idempotent producers,
+  `aiokafka` for manual-commit consumers, and `aioboto3` for S3;
+- the first implementation boundary must qualify these exact dependencies against V1 receipt and
+  shutdown semantics before later phases depend on them.
+
+## 5. Dependency order and parallel workstreams
+
+```text
+P0 execution baseline
+        |
+        v
+P1 local infrastructure + real transport/storage adapters
+        |
+        +-----------------------------+
+        v                             v
+P2 durable acquisition/cursors    source parity fixtures
+        |                             |
+        v                             |
+P3 raw normalization runtime <--------+
+        |
+        v
+P4 normalized consumer + Evidence custody
+        |
+        v
+P5 grounding + authorization + RLS
+        |
+        +-----------------------------+
+        v                             v
+P6 derived-index workers          P7 source promotion
+        |                             |
+        +---------------+-------------+
+                        v
+P8 full-system reliability, load, release, recovery
+                        |
+                        v
+P9 shadow -> canary -> scoped activation
+                        |
+                        v
+P10 broader connector expansion
+```
+
+Provider fixture work, index-worker work, deployment checks, and observability can proceed in
+parallel once their shared contract exists. Integration gates remain ordered.
+
+### 5.1 Target package and file ownership
+
+| Concern | Target location |
+| --- | --- |
+| S3/Kafka protocols, receipts, and low-level adapters | `src/fyralis/connectors/runtime/` |
+| Provider clients and deterministic normalizers | `src/fyralis/connectors/<source>/` |
+| Wire/candidate/command contracts and pure Evidence adapters | `src/fyralis/ingestion/` |
+| Static capability registry, worker loops, Postgres control repositories, and multi-package composition | `src/fyralis/app/` |
+| Canonical Evidence/Object/State behavior | existing owning packages; extend only where an accepted contract requires it |
+| Connector/install/cursor/grounding/access schema | `migrations/connector_runtime/` and `migrations/ingestion/` |
+| Embedding/code-index generation schema | existing `migrations/retrieval/` family |
+| Role commands, settings, and release binding | existing `src/fyralis/app/`, `deploy/helm/fyralis/`, and release contracts |
+| Tests | corresponding `tests/connectors/`, `tests/ingestion/`, `tests/app/`, `tests/deployment/`, `tests/e2e/`, and source fixture directories |
+
+`connectors` does not write canonical Evidence. `ingestion` does not import provider SDKs,
+PostgreSQL, Object, Retrieval, workflow, or model packages. `app` owns cross-package assembly.
+
+## 6. Phase P0 — Freeze the execution baseline
+
+### Deliverables
+
+- approve this plan and the four-source V1 bundle;
+- approve Kafka/MinIO as the local reference products and the donor client combination as the C1
+  qualification candidate; C1 pins the exact images and dependency versions before use;
+- inventory every current producer/consumer of trial custody, direct imports, readiness, and code
+  indexing;
+- define removal gates for trial file custody, trial vaults, direct canonical importers, and dormant
+  donor-shaped compatibility paths;
+- reconcile the governing production-readiness plan with the post-GitHub current state;
+- freeze topic names, consumer-group names, partition keys, object-key contract, retention classes,
+  and deployment role ownership before code consumes them.
+
+### Recommended topology
+
+```text
+fyralis.v1.raw.<source>
+fyralis.v1.normalized.<source>
+fyralis.v1.control.<source>
+fyralis.v1.dlq.<source>
+```
+
+Raw keys preserve order/fairness by trusted tenant + source instance + resource shard, not tenant
+alone. Normalized keys use stable source-item identity where available. Source topics isolate rate
+limits and poison records while the static registry prevents topic drift.
+
+### Exit gate
+
+Documentation, contract snapshots, architecture checks, donor-import guard, and a lifecycle
+inventory pass. No runtime dependency or behavior changes in P0.
+
+## 7. Phase P1 — Qualify real Kafka/S3 adapters and local infrastructure
+
+### P1A: dependency and configuration contracts
+
+- add optional/runtime dependencies only after tests define broker acknowledgements, S3 conditional
+  writes, timeouts, TLS/SASL/IAM configuration, and safe diagnostics;
+- reject embedded credentials and plaintext production configurations;
+- add immutable local Kafka/MinIO image pins, explicit topics/buckets, health checks, and disposable
+  volumes;
+- keep every application role disabled by default.
+
+### P1B: S3 adapter
+
+- implement V1 `RawObjectStore` over S3-compatible storage;
+- perform conditional immutable writes and verify existing objects on duplicate;
+- preserve V1 SHA-256 digest, content length, encryption/retention metadata, and tenant-safe key
+  construction;
+- support verified bounded reads and typed missing/integrity failures;
+- never log object bodies, credentials, presigned URLs, or sensitive object keys.
+
+### P1C: Kafka producer and consumer adapters
+
+- broker-confirmed publish returns topic, partition, offset, key, and message digest;
+- producer delivery callback/future—not local enqueue—completes `publish_confirmed`;
+- manual consumer commits and explicit offset receipts;
+- bounded retries, delivery/flush deadlines, graceful shutdown, rebalance handling, TLS/SASL hooks,
+  quotas, and content-free metrics;
+- auto-topic creation disabled; topic manifests and registry must match exactly.
+
+### Required tests
+
+- S3 create, duplicate, collision, corruption, missing object, timeout, permissions, and restart;
+- Kafka delivery success/failure, duplicate key/different content, broker outage, restart, rebalance,
+  poison message, shutdown with in-flight work, and offset non-advancement;
+- tenant/source topic isolation and no secret/content telemetry;
+- disposable real Kafka/MinIO integration, not mocks alone.
+
+### Exit gate
+
+The existing provider-free custody suite passes unchanged against memory fakes and the same contract
+passes against disposable Kafka/MinIO. No provider client or Think worker is activated.
+
+## 8. Phase P2 — Durable installations, leases, capture, and cursors
+
+### Deliverables
+
+- PostgreSQL installation/resource/generation registry with secret references only;
+- lease ownership and fencing for one installation/resource/generation cursor owner;
+- separate live and historical ranges with live priority and bounded provider concurrency;
+- raw-custody receipt plus cursor compare-and-set in a recoverable state machine;
+- capture retry that reuses identity without duplicating raw objects or messages;
+- pause/resume, rate-limit state, cursor inspection/reset under explicit operator authority, and
+  installation-generation fencing.
+
+### Failure matrix
+
+Test crashes/failures:
+
+1. before S3 write;
+2. after S3 but before Kafka;
+3. after Kafka delivery but before receipt persistence;
+4. after receipt but before cursor advance;
+5. during lease loss or installation rotation;
+6. with overlapping live/backfill pages;
+7. after provider 429/5xx/timeouts;
+8. with one large tenant and another small tenant competing.
+
+### Exit gate
+
+Every accepted provider page is recoverable from S3/Kafka before its cursor advances. Live work
+meets the local latency target during synthetic backfill. No normalization or Evidence claim yet.
+
+## 9. Phase P3 — Runnable normalization, DLQ, and redrive
+
+### Deliverables
+
+- runnable `raw-normalizer` composition using the existing DB-free normalizer port;
+- static source normalizer registry in `fyralis.app`;
+- strict raw-message decoding, S3 digest/length verification, deterministic source normalization,
+  and strict `NormalizedEnvelopeV1` emission;
+- explicit control outcomes for access/lifecycle records;
+- metadata-only DLQ with exact raw recovery pointer, typed reason, attempt generation, and redrive
+  state;
+- per-partition contiguous offset tracking so concurrency never skips an unfinished earlier offset;
+- confirmed all-output publication before raw offset commit.
+
+### Required tests
+
+- malformed raw message, missing/corrupt object, unknown version/field, unsupported source/resource,
+  output collision, partial multi-output publish, DLQ publish failure, redrive, rebalance, and crash at
+  every publication boundary;
+- byte-identical normalized replay across process restarts;
+- Unicode, timezone, ordering, large document, high message count, and mixed-source fairness;
+- architecture test proving the normalizer has no Evidence/PostgreSQL/Object/Think import.
+
+### Exit gate
+
+For every raw offset, all normalized/control outputs or one recoverable DLQ are broker-confirmed
+before commit. A failed DLQ publish leaves the input uncommitted.
+
+## 10. Phase P4 — Source-neutral normalized consumer and Evidence custody
+
+### Deliverables
+
+- static capability registry binding source/resource row to trusted installation policy, descriptor,
+  pure adapter, and normalizer version;
+- runnable normalized consumer inside `evidence-coordinator`;
+- trusted authority reload, adapter dispatch, command derivation, Evidence append, guarded route,
+  pending-grounding work, delivery lineage, and custody receipt;
+- normalized offset commit only after a durable terminal custody outcome;
+- duplicate resume, crash repair, conflict quarantine, and multi-delivery lineage;
+- control-record application without fabricating Evidence.
+
+### Required tests
+
+- authority forgery, stale installation generation, raw volatility, command collision,
+  same-revision/different-content, duplicate with a new Kafka location, concurrent duplicate,
+  descriptor mismatch, partial transaction crash, receipt repair, and offset replay;
+- initial/head-advance/non-head/gap/conflict revision matrix;
+- source adapter cannot reserve or overwrite trusted attributes;
+- no route becomes claimable in P4.
+
+### Exit gate
+
+Normalized Kafka can acknowledge `EVIDENCE_STORED_PENDING_GROUNDING`, `NO_ROUTE_COMPLETE`, a
+completed control outcome, or `QUARANTINED` only after its durable V1 receipt exists. Think claims
+remain zero.
+
+## 11. Phase P5 — Grounding, current authorization, and tenant isolation
+
+### P5A: durable grounding and repair
+
+- persist typed primary Object claims, actor references, literal mentions, policy versions, and
+  attempts;
+- exact source-reference resolution first; unique governed aliases second; ambiguity/unknown remain
+  explicit;
+- primary miss parks, actor/mention policy behaves as specified, and no LLM chooses identity;
+- correction, Object merge/split consequence scheduling, redrive, and bounded batch DB operations;
+- replace the sequential trial grounding bottleneck with measured bounded concurrency/bulk access.
+
+### P5B: current authorization and lifecycle
+
+- append-only installation/resource/item/membership/access heads;
+- operation handling for permission narrowing/revocation, issue move/delete, Project removal,
+  Repository removal, Slack membership/message lifecycle, Notion move/removal/inherited access, and
+  already-stored Evidence after access changes;
+- one sole `READY_FOR_THINK` promotion path;
+- revocation denial at Evidence read, Retrieval, prompt construction, route claim, final admission,
+  code graph, vector results, and answer release;
+- reconciliation scheduling for old derived State without making security wait for cleanup.
+
+### P5C: RLS and production identities
+
+- tenant RLS on every canonical/workflow/derived relation;
+- least-privilege grants for each role, Kafka ACL, S3 prefix policy, and network-policy contract;
+- production-shaped cross-tenant denial at singular, batch, recovery, Search, code Retrieval, Think,
+  and answer paths.
+
+### Exit gate
+
+The complete operation/race/access matrix passes. Only current grounded and authorized routes are
+claimable. No live company scope or Think is activated automatically.
+
+## 12. Phase P6 — Operationalize derived Retrieval and code indexes
+
+### P6A: signal Retrieval indexing
+
+- durable queue/job identity for Evidence/Proposition embedding generations;
+- selected model/transport digest, cutoff, checkpoints, cancellation, retry, complete-only
+  activation, retention, rebuild, health, and lag;
+- lexical/exact canonical Retrieval remains available throughout failure.
+
+### P6B: GitHub code indexing
+
+- durable queue/job identity for Repository/default/PR generations;
+- exact snapshot custody, bounded scratch, CocoIndex lifecycle, lexical publication, PR overlay
+  registration/retirement, optional embedding checkpoints, and complete hybrid promotion;
+- Repository access reconciliation, code-only zero-work refresh, cancellation, retry, and resource
+  ceilings;
+- previous authorized graph remains active until a complete replacement exists.
+
+### Exit gate
+
+Both job classes survive kill/restart, expose content-free progress, enforce current access, and can
+rebuild from canonical custody. Code and signal embeddings cannot block Evidence or Think readiness.
+
+## 13. Phase P7 — Promote the four V1 source families
+
+Each source first passes sanitized/mock qualification through the complete real Kafka/MinIO path,
+then a consenting live-provider shadow with Think off, then its own bounded canary.
+
+### P7A: Jira reference row
+
+- issue descriptions and comments in allowlisted Projects;
+- pagination, overlapping poll/backfill, cursor restart, rate limit, revision, comment actor/null
+  author, issue move, delete ambiguity/confirmation, Project removal, access narrowing, and
+  installation generation;
+- repeat the 11,301-record shape with concurrent/bulk grounding and declared lag/resource targets.
+
+Jira proves the shared structured-source path first; it does not receive a Jira-specific
+coordinator.
+
+### P7B: GitHub work and code
+
+- move existing GitHub App, work Evidence, incremental refresh, code-only refresh, default graph,
+  PR overlays, and V2 Search onto the governed transport/index roles;
+- multi-Repository fairness, 100+ pagination, revisions/closure, Repository access removal/restore,
+  webhook/poll overlap, default commit advance, overlay retirement, and large-Repository recovery;
+- qualify lexical baseline first; vectors remain optional until the selected runtime meets its gate.
+
+### P7C: Slack
+
+Promote capability rows in order:
+
+1. public channels and threads;
+2. edits, deletes, and files;
+3. private channels;
+4. direct/group messages.
+
+Test history/live overlap, thread ordering, membership changes, bot/user visibility, file access,
+retention/deletion, rate limits, workspace disconnect, actor mapping, and current revocation.
+
+### P7D: Notion
+
+- pages/databases and complete block pagination;
+- deterministic stable sectioning, parent topology, large documents, attachments, moves, section
+  boundary changes, block/page deletion, workspace disconnect, and inherited sharing;
+- document-affine reconciliation and citation stability across revisions.
+
+### Exit gate per capability row
+
+Provider truth comparison, deterministic replay, zero unexplained loss, access/revocation proof,
+backlog recovery, declared lag/resource targets, Think-off shadow, rollback, and explicit owner
+approval. Passing one row does not activate another.
+
+## 14. Phase P8 — Full-system production qualification
+
+### Reliability and scale
+
+- concurrent live + multi-year backfill across all four sources;
+- large Notion documents, high-volume Slack, large Jira issue/comment corpus, and multi-Repository
+  GitHub indexing at the same time;
+- broker/object/database/model outages, rolling restarts, rebalances, credential rotation, lease
+  loss, corrupt objects, poison messages, DLQ/redrive, and index cancellation;
+- prove per-tenant fairness and revocation priority under saturation;
+- benchmark actual hardware and revise capacity envelopes.
+
+### Operations
+
+- content-free dashboards, alerts, on-call ownership, runbooks, queue-age/lag SLOs, cost/token
+  budgets, retention/purge, source disconnect, and scoped offboarding;
+- PostgreSQL backup/PITR/restore, S3 recovery, Kafka replay-window recovery, index rebuild, and exact
+  canonical parity;
+- N/N-1 rollout, expand/contract migrations, compatibility drain, rollback, and kill switches.
+
+### Release and deployment
+
+- runnable role health/readiness, connection/resource ceilings, autoscaling, disruption budgets,
+  service accounts, network policies, Kafka/S3/database least privilege;
+- exact signed image, SBOM, vulnerability policy, migration/chart binding, target-cluster admission,
+  IAM/CNI/DNS, and recovery proof;
+- every source, route, index, Think, Learning, and serving switch off by default.
+
+### Exit gate
+
+Sustained peak-plus-headroom load, dependency recovery, restore, rollout/rollback, and security gates
+pass on the exact release candidate. A local pass is not a production-environment approval.
+
+## 15. Phase P9 — Shadow, canary, and scoped activation
+
+1. Select a consenting company, exact source installations/resources, retention, egress policy,
+   model, cost cap, SLO/RPO/RTO, rollback owner, and observation window.
+2. Run source truth versus S3/Kafka/Evidence parity with Think off.
+3. Enable grounding/readiness but keep routes unclaimable; inspect parked/ambiguous/access outcomes.
+4. Enable one bounded Think scope and compare State/citations/model quality.
+5. Exercise revocation, provider outage, model outage, pause/resume, rollback, and recovery.
+6. Expand by capability row only after the previous row's observation window closes cleanly.
+
+Production qualification remains deployment- and company-specific. Repository completion cannot
+silently grant it.
+
+## 16. Phase P10 — Broader source expansion
+
+The V1 release is not blocked on every donor manifest. The named V1 source bundle is Jira, GitHub,
+Slack, and Notion because together they prove structured work, communication, mutable documents,
+and code context. After that release, add sources through the same certification factory.
+
+Recommended order:
+
+1. Google Drive, Gmail, and Google Calendar;
+2. Discord and meeting/transcript systems such as Fireflies;
+3. finance/operations sources such as QuickBooks, Mercury, Ramp, Brex, and Carta;
+4. HR/recruiting sources such as Ashby, Deel, Gusto, and HiBob;
+5. observability/design/social sources only after a concrete product use case selects their
+   resource and lifecycle semantics.
+
+Every donor connector is an audit input, not a porting queue. Before implementation, confirm current
+provider APIs, authentication, resource inventory, revision behavior, deletions, permissions,
+history limits, rate limits, primary Object semantics, and the exact model-layer value. Generic REST
+fetchers or manifests alone do not meet this gate.
+
+## 17. PR boundary table
+
+| Boundary | Smallest deliverable | Required gate |
+| --- | --- | --- |
+| C0 | Approve/rebaseline plan, topology, donor lifecycle inventory | Documentation and named decisions only |
+| C1 | Kafka/MinIO local stack and dependency/config contracts | Immutable images, secrets rejected, all switches off |
+| C2 | Real S3 adapter | Conditional-write/integrity/restart integration |
+| C3 | Real Kafka producer/consumer adapters and topic provisioner | Broker delivery receipts, manual offsets, outage/rebalance/shutdown |
+| C4 | Persistent installations, leases, cursors, and raw-custody composition | S3 + Kafka before cursor under crash matrix |
+| C5 | Runnable raw normalizer, control/DLQ, and redrive | All outputs confirmed before offset; deterministic replay |
+| C6 | Static capability registry and normalized Evidence consumer | Durable pending-grounding receipt before normalized offset |
+| C7 | Grounding work/repair and throughput | Exact/ambiguous/missing/correction plus load target |
+| C8 | Current authorization, lifecycle heads, and sole READY writer | Complete operation/race/revocation matrix |
+| C9 | RLS and production-shaped role/transport/object isolation | Cross-tenant denial across all exposure paths |
+| C10 | Signal-index worker lifecycle | Complete-only generation and lexical fallback |
+| C11 | GitHub code-index worker lifecycle | Snapshot/overlay/vector/access/recovery gate |
+| C12 | Jira through governed path | Mock/load then approved live shadow, Think off |
+| C13 | GitHub through governed path | Multi-Repository work/code lifecycle and scale |
+| C14 | Slack public/edit/delete/file rows | Access/lifecycle/shadow gate |
+| C15 | Slack private/DM rows | Separate restricted-scope security gate |
+| C16 | Notion page/block rows | Large-document/access/reconciliation gate |
+| C17 | Observability, load, backup/PITR, recovery, N/N-1 | Exact release-candidate operational gate |
+| C18 | Signed target-cluster release | Publication, IAM/network/admission/recovery |
+| C19 | Bounded company canary | Exact scope, rollback, observation, explicit Think approval |
+
+Do not merge adjacent boundaries merely because their code is nearby. In particular, do not combine
+a new provider, transport, persistence model, identity semantics, and Think activation in one PR.
+
+## 18. Validation ladder for every boundary
+
+```text
+contract/unit tests
+  -> component tests with fault injection
+  -> disposable PostgreSQL/Kafka/MinIO integration
+  -> provider-free complete path
+  -> representative scale/resource test
+  -> approved live-provider shadow with Think off
+  -> bounded model-quality canary
+  -> target-environment production qualification
+```
+
+Report each level separately. A failure or unavailable dependency keeps that level explicitly
+non-green even if narrower tests pass.
+
+Every implementation boundary must review:
+
+- correctness and crash consistency;
+- secret and customer-content handling;
+- tenant/source/install authority;
+- current authorization and revocation;
+- architecture/import boundaries and donor-import guard;
+- canonical compatibility and migration behavior;
+- resource ceilings, fairness, cancellation, and shutdown;
+- active producer/consumer inventory and obsolete-path cleanup;
+- docs, runbooks, journey, decisions, learnings, and TODO status as applicable.
+
+## 19. Replacement and cleanup lifecycle
+
+### Added
+
+- real Kafka/S3 infrastructure adapters and local reference environment;
+- persistent capture/control/readiness/access/index job state;
+- runnable process composition and operational telemetry;
+- governed source capability rows and qualification evidence.
+
+### Modified
+
+- current trial source clients/normalizers are wired through shared custody;
+- GitHub code indexing gains deployed job ownership;
+- release/chart/database access policies gain only the grants required by each completed boundary.
+
+### Superseded after parity gates
+
+- sealed local trial files as production custody;
+- direct trial importers and source-specific composition scripts;
+- local encrypted trial vault as the production secret mechanism;
+- positive-work assumptions in source/code qualification where code-only refresh is valid.
+
+### Deleted only after proof
+
+- obsolete runtime paths after a repository-wide producer/consumer scan and parity canary;
+- temporary flags/dual paths after queues drain and rollback windows close.
+
+### Preserved
+
+- all historical migrations, receipts, failed-run artifacts, qualification reports, fixtures, and
+  audit history;
+- current Evidence/Object/State semantics and existing downstream batching;
+- trial tools that remain explicitly useful as qualification harnesses, clearly separated from
+  production runtime.
+
+## 20. Decisions requested to start implementation
+
+Approval of this plan should explicitly confirm:
+
+1. the named V1 source bundle is Jira Cloud, GitHub Cloud, Slack, and Notion;
+2. Apache Kafka KRaft plus MinIO is the disposable local reference stack;
+3. production contracts remain Kafka- and S3-compatible rather than cloud-vendor-specific;
+4. donor code is reference/selective-provenance input only, with no donor runtime imports;
+5. the donor client combination is a candidate that C1 must qualify, not an assumption allowed to
+   bypass broker/S3 integration proof;
+6. Jira remains the first complete governed reference row, followed by GitHub, Slack, and Notion;
+7. broader donor connectors begin after the named V1 source bundle rather than blocking the first V1
+   release;
+8. all new roles and sources remain disabled until their exact gate and external activation are
+   separately approved.
+
+Once approved, implementation starts at C1. C0 is this documentation boundary.
