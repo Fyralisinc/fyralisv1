@@ -77,6 +77,9 @@ disabled by default until an exact source scope is activated.
 - existing fixed-count assimilation batching, Retrieval, Semantic Loop, trusted admission, State,
   reconciliation, Investigations, Scientific Learning, and answering;
 - provider-free raw-custody and normalization ports with deterministic memory fakes;
+- real S3-compatible raw-object and Kafka-compatible confirmed-delivery adapters;
+- PostgreSQL installation/resource generations, live/backfill leases, rate-limit/pause state,
+  cursor compare-and-set, operator reset audit and recoverable cursor-last raw-capture attempts;
 - trial/live-test clients and normalizers for Jira, GitHub, Slack, and Notion;
 - GitHub work Evidence plus exact code snapshots, CocoIndex chunks, minimal graph, PR overlays,
   lexical V2 Search, and optional complete-only vectors;
@@ -84,8 +87,8 @@ disabled by default until an exact source scope is activated.
 
 ### Missing shared product capabilities
 
-- real Kafka and S3 adapters;
-- durable source installations, leases, cursors, watermarks, and offset receipts;
+- runnable provider acquisition roles and source-specific adoption of the durable control plane;
+- durable Kafka normalization offsets and operated redrive receipts;
 - runnable raw-normalizer and normalized-consumer processes;
 - source-neutral adapter/normalizer registration in deployed composition;
 - complete durable grounding/redrive and current authorization overlays;
@@ -348,6 +351,22 @@ Test crashes/failures:
 Every accepted provider page is recoverable from S3/Kafka before its cursor advances. Live work
 meets the local latency target during synthetic backfill. No normalization or Evidence claim yet.
 
+C4 implements the source-neutral durable core. PostgreSQL stores current installation authority,
+generation-fenced live/backfill resources, hashed lease tokens, bounded ownership, pause/rate-limit
+state, cursor versions, operator reset audit and a three-state raw-capture attempt. The coordinator
+prepares one deterministic capture identity, obtains immutable S3 plus broker-confirmed Kafka
+custody, durably records the receipt, and only then advances the provider cursor by compare-and-set.
+Retry resumes at the first unfinished state; after a durable receipt it performs no external write.
+A crash after broker acknowledgement but before PostgreSQL receipt persistence can still cause a
+physical Kafka redelivery because Kafka and PostgreSQL are not one transaction. The stable capture
+key and downstream idempotency own that at-least-once boundary; C4 does not claim cross-system
+exactly-once delivery.
+
+Memory Jira acquisition state remains a provider-free test helper until Jira adopts this repository
+in C12. The existing direct document-to-Evidence connector remains a compatibility path until C6
+parity and a complete producer/consumer audit. C4 adds no provider poller, runnable worker,
+normalizer, canonical Evidence write, grounding, access overlay or Think behavior.
+
 ## 9. Phase P3 — Runnable normalization, DLQ, and redrive
 
 ### Deliverables
@@ -608,7 +627,7 @@ fetchers or manifests alone do not meet this gate.
 | C1 | Kafka/MinIO local stack and dependency/config contracts | Immutable images, secrets rejected, all switches off |
 | C2 | Real S3 adapter | Conditional-write/integrity/restart integration |
 | C3 | Real Kafka producer/consumer adapters and topic provisioner | Broker delivery receipts, manual offsets, outage/rebalance/shutdown |
-| C4 | Persistent installations, leases, cursors, and raw-custody composition | S3 + Kafka before cursor under crash matrix |
+| C4 — locally complete | Persistent installations, leases, cursors, and raw-custody composition | PostgreSQL + real disposable S3/Kafka prove receipt-before-cursor, replay, authority isolation and fencing; provider workers remain later boundaries |
 | C5 | Runnable raw normalizer, control/DLQ, and redrive | All outputs confirmed before offset; deterministic replay |
 | C6 | Static capability registry and normalized Evidence consumer | Durable pending-grounding receipt before normalized offset |
 | C7 | Test-sufficient exact grounding work/repair and throughput | Exact/ambiguous/missing/correction plus load target; no inferred identity |

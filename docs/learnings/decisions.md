@@ -10138,3 +10138,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   provider-free adapter and restart contract only. Persistent acquisition/cursor composition,
   workers, ACLs, production TLS/SASL identities, provider traffic and canonical writes remain later
   boundaries. No canonical bytes, database schema, Object, model or Think behavior changed.
+
+## DEC-20260927-354 — Persist acquisition intent before custody and advance cursors last
+
+- Status: accepted through the owner's authorized C4 boundary and implemented provider-free; no
+  provider, worker, deployment, production credential or source activation is approved.
+- Context: S3 and Kafka are independent from PostgreSQL. A provider cursor advanced from an
+  in-memory acknowledgement could skip a page after process failure, while attempting distributed
+  exactly-once semantics would add a coordinator the product does not need.
+- Decision: keep one current installation authority row, retain generation-scoped resources and
+  cursor histories, store only digests of random lease tokens, and fence every mutation by tenant,
+  source instance, installation, generation, resource, lane and fencing token. Persist a prepared
+  capture intent, obtain immutable S3 plus broker-confirmed Kafka custody, persist the strict custody
+  receipt, then advance the resource cursor and complete the attempt in one PostgreSQL transaction.
+  Replays must reuse capture identity and resume the persisted state. Pause invalidates leases;
+  operator cursor reset requires a paused installation, exact cursor version, named operator and
+  reason. Live resources are leased before bounded historical ranges.
+- Reason: this is the smallest recoverable transaction that prevents cursor-ahead-of-custody loss
+  while preserving at-least-once transport. Authority checks on every composed object prevent a
+  valid lease or resource from another tenant being paired with the caller's installation.
+- Consequences: failure after Kafka acknowledgement but before receipt persistence may physically
+  redeliver one stable-key raw message; downstream deterministic processing must absorb it. C4 does
+  not claim cross-system exactly-once delivery. Existing Jira memory state remains test/trial-only
+  until C12 adoption, and the direct document importer remains until C6 parity. No provider client,
+  runnable worker, normalization, Evidence, Object, authorization or Think path is added.

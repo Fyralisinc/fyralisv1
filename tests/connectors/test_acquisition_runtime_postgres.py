@@ -1,0 +1,524 @@
+from __future__ import annotations
+
+import hashlib
+import os
+import uuid
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+import psycopg
+import pytest
+from psycopg import Connection
+from pydantic import ValidationError
+
+from fyralis.connectors.runtime import (
+    AcquisitionInstallationV1,
+    AcquisitionLaneV1,
+    AcquisitionResourceV1,
+    AcquisitionStateConflict,
+    InMemoryRawBroker,
+    InMemoryRawObjectStore,
+    KafkaConfirmedPublisher,
+    KafkaRuntimeConfig,
+    PostgresAcquisitionState,
+    RawCaptureCommandV1,
+    S3RawObjectStore,
+    S3RawObjectStoreConfig,
+    capture_and_advance_raw_page_v1,
+    provision_ingestion_topics_v1,
+)
+from fyralis.foundation import SourceInstanceId, TenantId
+from scripts.migrate import apply_migrations
+
+NOW = datetime(2026, 9, 27, 9, 0, tzinfo=UTC)
+
+
+@dataclass
+class Page:
+    installation_generation: int
+    raw_response: bytes
+    raw_digest: str
+
+
+@pytest.fixture(scope="module")
+def c4_connection_factory() -> Iterator[Callable[[], Connection[tuple[object, ...]]]]:
+    url = os.environ.get("FYRALIS_C4_DATABASE_URL")
+    if url is None:
+        pytest.skip("set FYRALIS_C4_DATABASE_URL for durable acquisition integration")
+    with psycopg.connect(url) as connection:
+        apply_migrations(connection)
+
+    def connect() -> Connection[tuple[object, ...]]:
+        return psycopg.connect(url)
+
+    yield connect
+
+
+def installation(*, tenant_id: str | None = None, generation: int = 1) -> AcquisitionInstallationV1:
+    return AcquisitionInstallationV1(
+        tenant_id=TenantId(tenant_id or f"tenant-c4-{uuid.uuid4().hex}"),
+        source_instance_id=SourceInstanceId("jira:synthetic"),
+        connector_installation_id="installation-synthetic",
+        installation_generation=generation,
+        source_type="jira",
+        authority_digest="a" * 64,
+        credential_reference="secret://fyralis/jira-synthetic/api-token",
+        enabled=True,
+        max_concurrent_leases=2,
+    )
+
+
+def resource(
+    value: AcquisitionInstallationV1,
+    *,
+    resource_id: str = "project-10001",
+    lane: AcquisitionLaneV1 = AcquisitionLaneV1.LIVE,
+) -> AcquisitionResourceV1:
+    values: dict[str, object] = {
+        "tenant_id": value.tenant_id,
+        "source_instance_id": value.source_instance_id,
+        "connector_installation_id": value.connector_installation_id,
+        "installation_generation": value.installation_generation,
+        "resource_id": resource_id,
+        "lane": lane,
+        "enabled": True,
+    }
+    if lane == AcquisitionLaneV1.BACKFILL:
+        values.update(
+            {
+                "range_start": datetime(2025, 1, 1, tzinfo=UTC),
+                "range_end": datetime(2026, 1, 1, tzinfo=UTC),
+            }
+        )
+    return AcquisitionResourceV1.model_validate(values, strict=True)
+
+
+def page(generation: int = 1, content: bytes = b'{"issues":[]}') -> Page:
+    return Page(
+        installation_generation=generation,
+        raw_response=content,
+        raw_digest=hashlib.sha256(content).hexdigest(),
+    )
+
+
+def command(value: AcquisitionInstallationV1, capture_id: str = "1" * 32) -> RawCaptureCommandV1:
+    return RawCaptureCommandV1(
+        tenant_id=value.tenant_id,
+        source_instance_id=value.source_instance_id,
+        connector_installation_id=value.connector_installation_id,
+        installation_generation=value.installation_generation,
+        capture_id=capture_id,
+        ingress_kind="jira_poll",
+        stream_name="fyralis.v1.raw.jira",
+    )
+
+
+def test_installation_and_resource_contracts_are_strict_and_secret_free() -> None:
+    value = installation(tenant_id="tenant-c4-contract")
+    assert "provider-token" not in repr(value)
+    assert set(value.model_dump()) == {
+        "tenant_id",
+        "source_instance_id",
+        "connector_installation_id",
+        "installation_generation",
+        "source_type",
+        "authority_digest",
+        "credential_reference",
+        "enabled",
+        "max_concurrent_leases",
+    }
+    with pytest.raises(ValidationError):
+        AcquisitionInstallationV1.model_validate(
+            {**value.model_dump(mode="python"), "provider_secret": "forbidden"}, strict=True
+        )
+    with pytest.raises(ValidationError, match="backfill"):
+        AcquisitionResourceV1.model_validate(
+            {
+                **resource(value).model_dump(mode="python"),
+                "lane": AcquisitionLaneV1.BACKFILL,
+            },
+            strict=True,
+        )
+    with pytest.raises(ValidationError, match="live"):
+        AcquisitionResourceV1.model_validate(
+            {
+                **resource(value).model_dump(mode="python"),
+                "range_start": datetime(2025, 1, 1, tzinfo=UTC),
+                "range_end": datetime(2026, 1, 1, tzinfo=UTC),
+            },
+            strict=True,
+        )
+
+
+def test_registration_generation_priority_concurrency_pause_and_rate_limit(
+    c4_connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    state = PostgresAcquisitionState(c4_connection_factory)
+    current = installation()
+    state.register_installation(current, now=NOW)
+    state.register_resource(resource(current, lane=AcquisitionLaneV1.BACKFILL), now=NOW)
+    state.register_resource(resource(current, resource_id="project-live"), now=NOW)
+
+    first = state.acquire_next_lease(
+        current, owner_id="poller-a", now=NOW, ttl=timedelta(seconds=30)
+    )
+    second = state.acquire_next_lease(
+        current, owner_id="poller-b", now=NOW, ttl=timedelta(seconds=30)
+    )
+    assert first.lane == AcquisitionLaneV1.LIVE
+    assert second.lane == AcquisitionLaneV1.BACKFILL
+    with pytest.raises(AcquisitionStateConflict, match="concurrency"):
+        state.acquire_next_lease(current, owner_id="poller-c", now=NOW, ttl=timedelta(seconds=30))
+
+    state.set_paused(current, paused=True, operator_id="operator-a", reason="maintenance", now=NOW)
+    with pytest.raises(AcquisitionStateConflict, match="paused"):
+        state.assert_lease(current, first, now=NOW)
+    state.set_paused(
+        current,
+        paused=False,
+        operator_id="operator-a",
+        reason="maintenance complete",
+        now=NOW + timedelta(seconds=1),
+    )
+    state.set_rate_limited_until(current, until=NOW + timedelta(minutes=1), now=NOW)
+    with pytest.raises(AcquisitionStateConflict, match="rate limited"):
+        state.acquire_next_lease(current, owner_id="poller-c", now=NOW, ttl=timedelta(seconds=30))
+
+    changed = current.model_copy(update={"authority_digest": "b" * 64})
+    with pytest.raises(AcquisitionStateConflict, match="without a new generation"):
+        state.register_installation(changed, now=NOW)
+    with pytest.raises(AcquisitionStateConflict, match="backward"):
+        state.register_installation(
+            current.model_copy(update={"installation_generation": 0}), now=NOW
+        )
+
+    rotated = current.model_copy(
+        update={"installation_generation": 2, "authority_digest": "b" * 64}
+    )
+    state.register_installation(rotated, now=NOW + timedelta(minutes=2))
+    with pytest.raises(AcquisitionStateConflict, match="generation"):
+        state.assert_lease(current, first, now=NOW + timedelta(seconds=2))
+
+
+def test_raw_custody_resume_is_cursor_last_and_does_not_repeat_after_durable_receipt(
+    c4_connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    state = PostgresAcquisitionState(c4_connection_factory)
+    current = installation()
+    selected = resource(current)
+    state.register_installation(current, now=NOW)
+    state.register_resource(selected, now=NOW)
+    lease = state.acquire_next_lease(
+        current, owner_id="poller-a", now=NOW, ttl=timedelta(minutes=1)
+    )
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
+    captured = page()
+
+    def fail_after_custody(stage: str) -> None:
+        if stage == "custody_confirmed":
+            raise RuntimeError("injected after Kafka acknowledgement")
+
+    with pytest.raises(RuntimeError, match="Kafka acknowledgement"):
+        capture_and_advance_raw_page_v1(
+            state,
+            current,
+            lease,
+            command(current),
+            captured,
+            cursor_after="page-2",
+            cycle_complete=False,
+            next_eligible_at=NOW,
+            objects=objects,
+            broker=broker,
+            now=NOW,
+            after_stage=fail_after_custody,
+        )
+    assert state.cursor(current, selected).cursor_value is None
+    assert state.capture_attempt(current, command(current).capture_id).status == "prepared"
+    assert objects.write_count == broker.publish_count == 1
+
+    def fail_after_receipt(stage: str) -> None:
+        if stage == "receipt_persisted":
+            raise RuntimeError("injected before cursor CAS")
+
+    with pytest.raises(RuntimeError, match="cursor CAS"):
+        capture_and_advance_raw_page_v1(
+            state,
+            current,
+            lease,
+            command(current),
+            captured,
+            cursor_after="page-2",
+            cycle_complete=False,
+            next_eligible_at=NOW,
+            objects=objects,
+            broker=broker,
+            now=NOW,
+            after_stage=fail_after_receipt,
+        )
+    assert state.cursor(current, selected).cursor_value is None
+    attempt = state.capture_attempt(current, command(current).capture_id)
+    assert attempt.status == "custody_recorded"
+    assert attempt.receipt is not None
+    assert objects.write_count == broker.publish_count == 1
+
+    result = capture_and_advance_raw_page_v1(
+        state,
+        current,
+        lease,
+        command(current),
+        captured,
+        cursor_after="page-2",
+        cycle_complete=False,
+        next_eligible_at=NOW,
+        objects=objects,
+        broker=broker,
+        now=NOW,
+    )
+    assert result.cursor.cursor_value == "page-2"
+    assert result.receipt == attempt.receipt
+    assert state.capture_attempt(current, command(current).capture_id).status == "complete"
+    assert objects.write_count == broker.publish_count == 1
+
+
+def test_lease_loss_generation_rotation_and_capture_collision_fail_closed(
+    c4_connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    state = PostgresAcquisitionState(c4_connection_factory)
+    current = installation()
+    selected = resource(current)
+    state.register_installation(current, now=NOW)
+    state.register_resource(selected, now=NOW)
+    old = state.acquire_next_lease(
+        current, owner_id="poller-old", now=NOW, ttl=timedelta(seconds=1)
+    )
+    replacement = state.acquire_next_lease(
+        current,
+        owner_id="poller-new",
+        now=NOW + timedelta(seconds=2),
+        ttl=timedelta(minutes=1),
+    )
+    with pytest.raises(AcquisitionStateConflict, match="lease"):
+        capture_and_advance_raw_page_v1(
+            state,
+            current,
+            old,
+            command(current),
+            page(),
+            cursor_after="page-2",
+            cycle_complete=False,
+            next_eligible_at=NOW,
+            objects=InMemoryRawObjectStore(),
+            broker=InMemoryRawBroker(),
+            now=NOW + timedelta(seconds=2),
+        )
+
+    state.prepare_capture(
+        current,
+        replacement,
+        selected,
+        command(current),
+        page_digest=page().raw_digest,
+        cursor_after="page-2",
+        cycle_complete=False,
+        next_eligible_at=NOW,
+        now=NOW + timedelta(seconds=2),
+    )
+    changed_page = page(content=b'{"issues":[{"id":"changed"}]}')
+    with pytest.raises(AcquisitionStateConflict, match="capture identity"):
+        state.prepare_capture(
+            current,
+            replacement,
+            selected,
+            command(current),
+            page_digest=changed_page.raw_digest,
+            cursor_after="page-2",
+            cycle_complete=False,
+            next_eligible_at=NOW,
+            now=NOW + timedelta(seconds=2),
+        )
+
+    rotated = current.model_copy(update={"installation_generation": 2})
+    state.register_installation(rotated, now=NOW + timedelta(seconds=3))
+    with pytest.raises(AcquisitionStateConflict, match="generation"):
+        state.assert_lease(current, replacement, now=NOW + timedelta(seconds=3))
+
+
+def test_cursor_reset_requires_pause_exact_version_and_records_operator(
+    c4_connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    state = PostgresAcquisitionState(c4_connection_factory)
+    current = installation()
+    selected = resource(current)
+    state.register_installation(current, now=NOW)
+    state.register_resource(selected, now=NOW)
+    before = state.cursor(current, selected)
+    with pytest.raises(AcquisitionStateConflict, match="paused"):
+        state.reset_cursor(
+            current,
+            selected,
+            expected_cursor_version=before.cursor_version,
+            cursor_value="operator-reset",
+            operator_id="operator-a",
+            reason="provider cursor invalidated",
+            now=NOW,
+        )
+    state.set_paused(current, paused=True, operator_id="operator-a", reason="reset", now=NOW)
+    after = state.reset_cursor(
+        current,
+        selected,
+        expected_cursor_version=before.cursor_version,
+        cursor_value="operator-reset",
+        operator_id="operator-a",
+        reason="provider cursor invalidated",
+        now=NOW,
+    )
+    assert after.cursor_value == "operator-reset"
+    assert after.cursor_version == before.cursor_version + 1
+    with pytest.raises(AcquisitionStateConflict, match="version"):
+        state.reset_cursor(
+            current,
+            selected,
+            expected_cursor_version=before.cursor_version,
+            cursor_value=None,
+            operator_id="operator-b",
+            reason="stale reset",
+            now=NOW,
+        )
+    assert state.operator_events(current)[-1].operator_id == "operator-a"
+
+
+def test_installation_cannot_read_or_assert_another_tenants_resource(
+    c4_connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    state = PostgresAcquisitionState(c4_connection_factory)
+    tenant_a = installation()
+    tenant_b = installation()
+    resource_a = resource(tenant_a)
+    resource_b = resource(tenant_b)
+    state.register_installation(tenant_a, now=NOW)
+    state.register_installation(tenant_b, now=NOW)
+    state.register_resource(resource_a, now=NOW)
+    state.register_resource(resource_b, now=NOW)
+    lease_b = state.acquire_next_lease(
+        tenant_b, owner_id="poller-b", now=NOW, ttl=timedelta(minutes=1)
+    )
+
+    with pytest.raises(AcquisitionStateConflict, match="authority"):
+        state.cursor(tenant_a, resource_b)
+    with pytest.raises(AcquisitionStateConflict, match="authority"):
+        state.assert_lease(tenant_a, lease_b, now=NOW)
+
+    with c4_connection_factory() as connection:
+        stored = connection.execute(
+            """
+            SELECT lease_token_digest
+            FROM connector_runtime.ingestion_resources
+            WHERE tenant_id = %s AND source_instance_id = %s
+              AND connector_installation_id = %s AND installation_generation = %s
+              AND resource_id = %s AND lane = %s
+            """,
+            (
+                lease_b.tenant_id,
+                lease_b.source_instance_id,
+                lease_b.connector_installation_id,
+                lease_b.installation_generation,
+                lease_b.resource_id,
+                lease_b.lane.value,
+            ),
+        ).fetchone()
+    assert stored is not None
+    assert stored[0] != lease_b.lease_token.get_secret_value()
+    assert stored[0] == hashlib.sha256(lease_b.lease_token.get_secret_value().encode()).hexdigest()
+
+
+@pytest.mark.skipif(
+    not all(
+        os.environ.get(name)
+        for name in (
+            "FYRALIS_C4_DATABASE_URL",
+            "FYRALIS_C4_S3_ENDPOINT",
+            "FYRALIS_C4_KAFKA_BOOTSTRAP_SERVERS",
+        )
+    ),
+    reason="set the C4 database, S3, and Kafka endpoints for disposable composition",
+)
+def test_disposable_postgres_s3_kafka_cursor_last_composition(
+    c4_connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    kafka_configuration = KafkaRuntimeConfig(
+        bootstrap_servers=os.environ["FYRALIS_C4_KAFKA_BOOTSTRAP_SERVERS"],
+        client_id="fyralis-c4-composition",
+        security_protocol="PLAINTEXT",
+        allow_insecure_plaintext=True,
+        publish_timeout_seconds=10,
+        flush_timeout_seconds=10,
+        poll_timeout_seconds=5,
+        admin_timeout_seconds=10,
+    )
+    provision_ingestion_topics_v1(kafka_configuration)
+    store = S3RawObjectStore(
+        S3RawObjectStoreConfig(
+            bucket="fyralis-c4-raw",
+            endpoint_url=os.environ["FYRALIS_C4_S3_ENDPOINT"],
+            allow_insecure_http=True,
+            region="us-east-1",
+            retention_class="raw-30d",
+            max_object_bytes=1024,
+        )
+    )
+    publisher = KafkaConfirmedPublisher(kafka_configuration)
+    state = PostgresAcquisitionState(c4_connection_factory)
+    current = installation()
+    selected = resource(current)
+    state.register_installation(current, now=NOW)
+    state.register_resource(selected, now=NOW)
+    lease = state.acquire_next_lease(
+        current, owner_id="poller-composition", now=NOW, ttl=timedelta(minutes=1)
+    )
+    capture = command(current, capture_id=uuid.uuid4().hex)
+    captured = page(content=b'{"issues":[{"id":"synthetic-c4"}]}')
+    try:
+        result = capture_and_advance_raw_page_v1(
+            state,
+            current,
+            lease,
+            capture,
+            captured,
+            cursor_after="provider-page-2",
+            cycle_complete=False,
+            next_eligible_at=NOW,
+            objects=store,
+            broker=publisher,
+            now=NOW,
+        )
+        assert result.cursor.cursor_value == "provider-page-2"
+        assert (
+            store.read_verified(
+                result.receipt.object_receipt.object_key,
+                expected_digest=captured.raw_digest,
+                expected_length=len(captured.raw_response),
+            )
+            == captured.raw_response
+        )
+
+        restarted = PostgresAcquisitionState(c4_connection_factory)
+        replay = capture_and_advance_raw_page_v1(
+            restarted,
+            current,
+            lease,
+            capture,
+            captured,
+            cursor_after="provider-page-2",
+            cycle_complete=False,
+            next_eligible_at=NOW,
+            objects=store,
+            broker=publisher,
+            now=NOW,
+        )
+        assert replay == result
+    finally:
+        publisher.close()
+        store.close()

@@ -61,7 +61,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 60
+        assert count is not None and count[0] == 61
         pull_overlay_table = connection.execute(
             "SELECT to_regclass('retrieval.code_pull_overlays')"
         ).fetchone()
@@ -302,6 +302,20 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         ).fetchone()
         assert connector_checkpoints is not None
         assert connector_checkpoints[0] == "connector_runtime.document_checkpoints"
+        acquisition_tables = connection.execute(
+            """
+            SELECT to_regclass('connector_runtime.ingestion_installations'),
+                   to_regclass('connector_runtime.ingestion_resources'),
+                   to_regclass('connector_runtime.raw_capture_attempts'),
+                   to_regclass('connector_runtime.ingestion_operator_events')
+            """
+        ).fetchone()
+        assert acquisition_tables == (
+            "connector_runtime.ingestion_installations",
+            "connector_runtime.ingestion_resources",
+            "connector_runtime.raw_capture_attempts",
+            "connector_runtime.ingestion_operator_events",
+        )
         settlement = connection.execute(
             """
             SELECT

@@ -1,0 +1,1310 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import secrets
+from collections.abc import Callable
+from datetime import datetime, timedelta
+from enum import StrEnum
+from typing import Annotated, Any, Literal, Protocol, cast
+
+from psycopg import Connection
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+from pydantic import Field, SecretStr, field_validator, model_validator
+
+from fyralis.connectors.runtime.custody import (
+    AcquiredRawPage,
+    RawBroker,
+    RawObjectStore,
+    capture_raw_page_v1,
+)
+from fyralis.connectors.runtime.types import (
+    RawCaptureCommandV1,
+    RawCustodyReceiptV1,
+)
+from fyralis.foundation import Contract, SourceInstanceId, TenantId
+
+ConnectionFactory = Callable[[], Connection[Any]]
+NonBlank = Annotated[str, Field(min_length=1, max_length=512, pattern=r"\S")]
+Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+PositiveInteger = Annotated[int, Field(ge=1)]
+NonNegativeInteger = Annotated[int, Field(ge=0)]
+CursorValue = Annotated[str, Field(min_length=1, max_length=4096)]
+
+
+class AcquisitionStateError(Exception):
+    pass
+
+
+class AcquisitionStateConflict(AcquisitionStateError):
+    pass
+
+
+class AcquisitionLaneV1(StrEnum):
+    LIVE = "live"
+    BACKFILL = "backfill"
+
+
+class AcquisitionInstallationV1(Contract):
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    source_type: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,63}$")]
+    authority_digest: Sha256Hex
+    credential_reference: Annotated[str, Field(pattern=r"^secret://[^\s]{1,500}$")]
+    enabled: bool
+    max_concurrent_leases: Annotated[int, Field(ge=1, le=64)] = 2
+
+
+class AcquisitionResourceV1(Contract):
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    resource_id: NonBlank
+    lane: AcquisitionLaneV1
+    range_start: datetime | None = None
+    range_end: datetime | None = None
+    enabled: bool = True
+
+    @field_validator("range_start", "range_end")
+    @classmethod
+    def range_is_aware(cls, value: datetime | None) -> datetime | None:
+        if value is not None and value.tzinfo is None:
+            raise ValueError("acquisition range must be timezone-aware")
+        return value
+
+    @model_validator(mode="after")
+    def range_matches_lane(self) -> AcquisitionResourceV1:
+        if self.lane == AcquisitionLaneV1.LIVE and (
+            self.range_start is not None or self.range_end is not None
+        ):
+            raise ValueError("live acquisition cannot declare a historical range")
+        if self.lane == AcquisitionLaneV1.BACKFILL and (
+            self.range_start is None or self.range_end is None or self.range_start >= self.range_end
+        ):
+            raise ValueError("backfill acquisition requires an increasing bounded range")
+        return self
+
+
+class AcquisitionLeaseV1(Contract):
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    resource_id: NonBlank
+    lane: AcquisitionLaneV1
+    owner_id: NonBlank
+    lease_token: SecretStr
+    fencing_token: PositiveInteger
+    expires_at: datetime
+
+    @field_validator("expires_at")
+    @classmethod
+    def expiry_is_aware(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            raise ValueError("lease expiry must be timezone-aware")
+        return value
+
+
+class AcquisitionCursorV1(Contract):
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    resource_id: NonBlank
+    lane: AcquisitionLaneV1
+    cursor_value: CursorValue | None = None
+    cursor_version: NonNegativeInteger
+    cycle_complete: bool
+    next_eligible_at: datetime
+
+    @field_validator("next_eligible_at")
+    @classmethod
+    def eligibility_is_aware(cls, value: datetime) -> datetime:
+        _require_aware(value, "next eligibility")
+        return value
+
+
+class AcquisitionCaptureAttemptV1(Contract):
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    resource_id: NonBlank
+    lane: AcquisitionLaneV1
+    capture_id: Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
+    page_digest: Sha256Hex
+    cursor_before: CursorValue | None = None
+    cursor_after: CursorValue | None = None
+    cursor_version_before: NonNegativeInteger
+    cycle_complete: bool
+    next_eligible_at: datetime
+    command_digest: Sha256Hex
+    status: Literal["prepared", "custody_recorded", "complete"]
+    receipt: RawCustodyReceiptV1 | None = None
+
+    @field_validator("next_eligible_at")
+    @classmethod
+    def eligibility_is_aware(cls, value: datetime) -> datetime:
+        _require_aware(value, "next eligibility")
+        return value
+
+
+class AcquisitionCaptureResultV1(Contract):
+    attempt: AcquisitionCaptureAttemptV1
+    receipt: RawCustodyReceiptV1
+    cursor: AcquisitionCursorV1
+
+
+class AcquisitionOperatorEventV1(Contract):
+    event_id: PositiveInteger
+    event_kind: Literal["pause", "resume", "cursor_reset"]
+    operator_id: NonBlank
+    reason: NonBlank
+    resource_id: str | None = None
+    lane: AcquisitionLaneV1 | None = None
+    occurred_at: datetime
+
+    @field_validator("occurred_at")
+    @classmethod
+    def occurrence_is_aware(cls, value: datetime) -> datetime:
+        _require_aware(value, "operator occurrence")
+        return value
+
+
+class AcquisitionFaultHook(Protocol):
+    def __call__(self, stage: str) -> None: ...
+
+
+def _canonical_bytes(value: object) -> bytes:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+
+
+def _lease_digest(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _command_values(command: RawCaptureCommandV1) -> dict[str, object]:
+    return cast(dict[str, object], command.model_dump(mode="json"))
+
+
+class PostgresAcquisitionState:
+    def __init__(self, connect: ConnectionFactory) -> None:
+        self._connect = connect
+
+    def register_installation(
+        self, installation: AcquisitionInstallationV1, *, now: datetime
+    ) -> None:
+        _require_aware(now, "installation clock")
+        key = _installation_key(installation)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            cursor.execute(
+                """
+                SELECT * FROM connector_runtime.ingestion_installations
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s
+                FOR UPDATE
+                """,
+                key,
+            )
+            current = cursor.fetchone()
+            if current is None:
+                cursor.execute(
+                    """
+                    INSERT INTO connector_runtime.ingestion_installations (
+                        tenant_id, source_instance_id, connector_installation_id,
+                        installation_generation, source_type, authority_digest,
+                        credential_reference, enabled, paused, max_concurrent_leases,
+                        rate_limited_until, updated_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, false, %s, NULL, %s)
+                    """,
+                    (
+                        *key,
+                        installation.installation_generation,
+                        installation.source_type,
+                        installation.authority_digest,
+                        installation.credential_reference,
+                        installation.enabled,
+                        installation.max_concurrent_leases,
+                        now,
+                    ),
+                )
+                return
+            generation = int(current["installation_generation"])
+            if installation.installation_generation < generation:
+                raise AcquisitionStateConflict("installation generation cannot move backward")
+            authority = (
+                str(current["source_type"]),
+                str(current["authority_digest"]),
+                str(current["credential_reference"]),
+                int(current["max_concurrent_leases"]),
+            )
+            proposed = (
+                installation.source_type,
+                installation.authority_digest,
+                installation.credential_reference,
+                installation.max_concurrent_leases,
+            )
+            if installation.installation_generation == generation and authority != proposed:
+                raise AcquisitionStateConflict(
+                    "installation authority changed without a new generation"
+                )
+            if installation.installation_generation == generation:
+                cursor.execute(
+                    """
+                    UPDATE connector_runtime.ingestion_installations
+                    SET enabled = %s, updated_at = %s
+                    WHERE tenant_id = %s AND source_instance_id = %s
+                      AND connector_installation_id = %s
+                    """,
+                    (installation.enabled, now, *key),
+                )
+            else:
+                cursor.execute(
+                    """
+                    UPDATE connector_runtime.ingestion_installations
+                    SET installation_generation = %s, source_type = %s,
+                        authority_digest = %s, credential_reference = %s,
+                        enabled = %s, paused = false, max_concurrent_leases = %s,
+                        rate_limited_until = NULL, updated_at = %s
+                    WHERE tenant_id = %s AND source_instance_id = %s
+                      AND connector_installation_id = %s
+                    """,
+                    (
+                        installation.installation_generation,
+                        installation.source_type,
+                        installation.authority_digest,
+                        installation.credential_reference,
+                        installation.enabled,
+                        installation.max_concurrent_leases,
+                        now,
+                        *key,
+                    ),
+                )
+
+    def register_resource(self, resource: AcquisitionResourceV1, *, now: datetime) -> None:
+        _require_aware(now, "resource clock")
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, resource, now=now)
+            key = _resource_key(resource)
+            cursor.execute(
+                """
+                SELECT * FROM connector_runtime.ingestion_resources
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s
+                FOR UPDATE
+                """,
+                key,
+            )
+            current = cursor.fetchone()
+            if current is not None:
+                actual = (
+                    current["range_start"],
+                    current["range_end"],
+                    bool(current["enabled"]),
+                )
+                proposed = (resource.range_start, resource.range_end, resource.enabled)
+                if actual != proposed:
+                    raise AcquisitionStateConflict("acquisition resource changed in place")
+                return
+            cursor.execute(
+                """
+                INSERT INTO connector_runtime.ingestion_resources (
+                    tenant_id, source_instance_id, connector_installation_id,
+                    installation_generation, resource_id, lane, range_start, range_end,
+                    enabled, cursor_value, cursor_version, cycle_complete, next_eligible_at,
+                    lease_fencing_token, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, NULL, 0, false, %s, 0, %s)
+                """,
+                (*key, resource.range_start, resource.range_end, resource.enabled, now, now),
+            )
+
+    def acquire_next_lease(
+        self,
+        installation: AcquisitionInstallationV1,
+        *,
+        owner_id: str,
+        now: datetime,
+        ttl: timedelta,
+    ) -> AcquisitionLeaseV1:
+        _validate_lease_request(owner_id, now, ttl)
+        token = secrets.token_hex(32)
+        expires_at = now + ttl
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            current = self._current_installation(cursor, installation, now=now, require_ready=True)
+            cursor.execute(
+                """
+                SELECT count(*) AS active_count
+                FROM connector_runtime.ingestion_resources
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND lease_expires_at > %s
+                """,
+                (*_installation_key(installation), installation.installation_generation, now),
+            )
+            count_row = cursor.fetchone()
+            assert count_row is not None
+            if int(count_row["active_count"]) >= int(current["max_concurrent_leases"]):
+                raise AcquisitionStateConflict("installation lease concurrency limit reached")
+            cursor.execute(
+                """
+                SELECT * FROM connector_runtime.ingestion_resources
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND enabled = true AND next_eligible_at <= %s
+                  AND (lease_expires_at IS NULL OR lease_expires_at <= %s)
+                ORDER BY CASE lane WHEN 'live' THEN 0 ELSE 1 END,
+                         next_eligible_at, resource_id
+                FOR UPDATE SKIP LOCKED
+                LIMIT 1
+                """,
+                (
+                    *_installation_key(installation),
+                    installation.installation_generation,
+                    now,
+                    now,
+                ),
+            )
+            selected = cursor.fetchone()
+            if selected is None:
+                raise AcquisitionStateConflict("no acquisition resource is currently eligible")
+            fence = int(selected["lease_fencing_token"]) + 1
+            cursor.execute(
+                """
+                UPDATE connector_runtime.ingestion_resources
+                SET lease_owner_id = %s, lease_token_digest = %s,
+                    lease_fencing_token = %s, lease_expires_at = %s, updated_at = %s
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s
+                """,
+                (
+                    owner_id,
+                    _lease_digest(token),
+                    fence,
+                    expires_at,
+                    now,
+                    selected["tenant_id"],
+                    selected["source_instance_id"],
+                    selected["connector_installation_id"],
+                    selected["installation_generation"],
+                    selected["resource_id"],
+                    selected["lane"],
+                ),
+            )
+            return _lease_from_row(selected, owner_id, token, fence, expires_at)
+
+    def assert_lease(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        *,
+        now: datetime,
+    ) -> AcquisitionCursorV1:
+        _require_aware(now, "lease clock")
+        _validate_authority(installation, lease)
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation, now=now, require_ready=True)
+            row = self._lease_row(cursor, lease, for_update=False)
+            self._assert_lease_row(row, lease, now=now)
+            return _cursor_from_row(row)
+
+    def release_lease(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        *,
+        now: datetime,
+    ) -> None:
+        _require_aware(now, "lease clock")
+        _validate_authority(installation, lease)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, installation, now=now)
+            row = self._lease_row(cursor, lease, for_update=True)
+            self._assert_lease_row(row, lease, now=now)
+            cursor.execute(
+                """
+                UPDATE connector_runtime.ingestion_resources
+                SET lease_owner_id = NULL, lease_token_digest = NULL,
+                    lease_expires_at = NULL, updated_at = %s
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s
+                """,
+                (now, *_lease_key(lease)),
+            )
+
+    def renew_lease(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        *,
+        now: datetime,
+        ttl: timedelta,
+    ) -> AcquisitionLeaseV1:
+        _validate_lease_request(lease.owner_id, now, ttl)
+        _validate_authority(installation, lease)
+        expires_at = now + ttl
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, installation, now=now, require_ready=True)
+            row = self._lease_row(cursor, lease, for_update=True)
+            self._assert_lease_row(row, lease, now=now)
+            cursor.execute(
+                """
+                UPDATE connector_runtime.ingestion_resources
+                SET lease_expires_at = %s, updated_at = %s
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s
+                """,
+                (expires_at, now, *_lease_key(lease)),
+            )
+        return lease.model_copy(update={"expires_at": expires_at})
+
+    def set_paused(
+        self,
+        installation: AcquisitionInstallationV1,
+        *,
+        paused: bool,
+        operator_id: str,
+        reason: str,
+        now: datetime,
+    ) -> None:
+        _validate_operator(operator_id, reason, now)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            current = self._current_installation(cursor, installation, now=now)
+            if bool(current["paused"]) == paused:
+                return
+            cursor.execute(
+                """
+                UPDATE connector_runtime.ingestion_installations
+                SET paused = %s, updated_at = %s
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s
+                """,
+                (paused, now, *_installation_key(installation)),
+            )
+            if paused:
+                cursor.execute(
+                    """
+                    UPDATE connector_runtime.ingestion_resources
+                    SET lease_owner_id = NULL, lease_token_digest = NULL,
+                        lease_expires_at = NULL,
+                        lease_fencing_token = lease_fencing_token + 1,
+                        updated_at = %s
+                    WHERE tenant_id = %s AND source_instance_id = %s
+                      AND connector_installation_id = %s
+                      AND installation_generation = %s
+                    """,
+                    (
+                        now,
+                        *_installation_key(installation),
+                        installation.installation_generation,
+                    ),
+                )
+            self._insert_operator_event(
+                cursor,
+                installation,
+                event_kind="pause" if paused else "resume",
+                operator_id=operator_id,
+                reason=reason,
+                now=now,
+            )
+
+    def set_rate_limited_until(
+        self,
+        installation: AcquisitionInstallationV1,
+        *,
+        until: datetime | None,
+        now: datetime,
+    ) -> None:
+        _require_aware(now, "rate-limit clock")
+        if until is not None:
+            _require_aware(until, "rate-limit deadline")
+            if until <= now:
+                raise ValueError("rate-limit deadline must be in the future")
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, installation, now=now)
+            cursor.execute(
+                """
+                UPDATE connector_runtime.ingestion_installations
+                SET rate_limited_until = %s, updated_at = %s
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s
+                """,
+                (until, now, *_installation_key(installation)),
+            )
+
+    def cursor(
+        self,
+        installation: AcquisitionInstallationV1,
+        resource: AcquisitionResourceV1,
+    ) -> AcquisitionCursorV1:
+        _validate_authority(installation, resource)
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation)
+            row = self._resource_row(cursor, resource, for_update=False)
+            return _cursor_from_row(row)
+
+    def resource_for_lease(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        *,
+        now: datetime,
+    ) -> AcquisitionResourceV1:
+        _require_aware(now, "lease clock")
+        _validate_authority(installation, lease)
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation, now=now, require_ready=True)
+            row = self._lease_row(cursor, lease, for_update=False)
+            self._assert_lease_row(row, lease, now=now)
+            return _resource_from_row(row)
+
+    def prepare_capture(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        resource: AcquisitionResourceV1,
+        command: RawCaptureCommandV1,
+        *,
+        page_digest: str,
+        cursor_after: str | None,
+        cycle_complete: bool,
+        next_eligible_at: datetime,
+        now: datetime,
+    ) -> AcquisitionCaptureAttemptV1:
+        _require_aware(now, "capture clock")
+        _require_aware(next_eligible_at, "next eligibility")
+        _validate_command(installation, lease, resource, command)
+        command_values = _command_values(command)
+        command_digest = hashlib.sha256(_canonical_bytes(command_values)).hexdigest()
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, installation, now=now, require_ready=True)
+            row = self._lease_row(cursor, lease, for_update=True)
+            self._assert_lease_row(row, lease, now=now)
+            if _resource_key(resource) != _lease_key(lease):
+                raise AcquisitionStateConflict("capture resource does not match lease")
+            cursor.execute(
+                """
+                SELECT * FROM connector_runtime.raw_capture_attempts
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND capture_id = %s
+                FOR UPDATE
+                """,
+                (
+                    *_installation_key(installation),
+                    installation.installation_generation,
+                    command.capture_id,
+                ),
+            )
+            existing = cursor.fetchone()
+            expected = (
+                resource.resource_id,
+                resource.lane.value,
+                page_digest,
+                cursor_after,
+                cycle_complete,
+                next_eligible_at,
+                command_digest,
+            )
+            if existing is not None:
+                actual = (
+                    str(existing["resource_id"]),
+                    str(existing["lane"]),
+                    str(existing["page_digest"]),
+                    existing["cursor_after"],
+                    bool(existing["cycle_complete"]),
+                    existing["next_eligible_at"],
+                    str(existing["command_digest"]),
+                )
+                if actual != expected:
+                    raise AcquisitionStateConflict(
+                        "capture identity already has different content or cursor intent"
+                    )
+                return _attempt_from_row(existing)
+            cursor.execute(
+                """
+                INSERT INTO connector_runtime.raw_capture_attempts (
+                    tenant_id, source_instance_id, connector_installation_id,
+                    installation_generation, capture_id, resource_id, lane,
+                    page_digest, cursor_before, cursor_after, cursor_version_before,
+                    cycle_complete, next_eligible_at, command_digest, command_payload,
+                    status, receipt_payload, receipt_digest, created_at, updated_at
+                ) VALUES (
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, 'prepared', NULL, NULL, %s, %s
+                )
+                RETURNING *
+                """,
+                (
+                    *_installation_key(installation),
+                    installation.installation_generation,
+                    command.capture_id,
+                    resource.resource_id,
+                    resource.lane.value,
+                    page_digest,
+                    row["cursor_value"],
+                    cursor_after,
+                    row["cursor_version"],
+                    cycle_complete,
+                    next_eligible_at,
+                    command_digest,
+                    Jsonb(command_values),
+                    now,
+                    now,
+                ),
+            )
+            created = cursor.fetchone()
+            assert created is not None
+            return _attempt_from_row(created)
+
+    def record_custody(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        command: RawCaptureCommandV1,
+        receipt: RawCustodyReceiptV1,
+        *,
+        now: datetime,
+    ) -> AcquisitionCaptureAttemptV1:
+        _require_aware(now, "custody clock")
+        _validate_command_authority(installation, command)
+        _validate_authority(installation, lease)
+        _validate_receipt(command, receipt)
+        receipt_values = receipt.model_dump(mode="json")
+        receipt_digest = hashlib.sha256(_canonical_bytes(receipt_values)).hexdigest()
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, installation, now=now, require_ready=True)
+            lease_row = self._lease_row(cursor, lease, for_update=True)
+            self._assert_lease_row(lease_row, lease, now=now)
+            attempt = self._attempt_row(cursor, installation, command.capture_id, for_update=True)
+            if attempt["receipt_payload"] is not None:
+                if str(attempt["receipt_digest"]) != receipt_digest:
+                    raise AcquisitionStateConflict("capture receipt conflicts with durable receipt")
+                return _attempt_from_row(attempt)
+            if str(attempt["page_digest"]) != receipt.page_digest:
+                raise AcquisitionStateConflict("capture receipt page digest does not match attempt")
+            cursor.execute(
+                """
+                UPDATE connector_runtime.raw_capture_attempts
+                SET status = 'custody_recorded', receipt_payload = %s,
+                    receipt_digest = %s, updated_at = %s
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND capture_id = %s
+                RETURNING *
+                """,
+                (
+                    Jsonb(receipt_values),
+                    receipt_digest,
+                    now,
+                    *_installation_key(installation),
+                    installation.installation_generation,
+                    command.capture_id,
+                ),
+            )
+            updated = cursor.fetchone()
+            assert updated is not None
+            return _attempt_from_row(updated)
+
+    def advance_cursor(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        capture_id: str,
+        *,
+        now: datetime,
+    ) -> AcquisitionCaptureResultV1:
+        _require_aware(now, "cursor clock")
+        _validate_authority(installation, lease)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, installation, now=now, require_ready=True)
+            resource_row = self._lease_row(cursor, lease, for_update=True)
+            self._assert_lease_row(resource_row, lease, now=now)
+            attempt_row = self._attempt_row(cursor, installation, capture_id, for_update=True)
+            attempt = _attempt_from_row(attempt_row)
+            if attempt.resource_id != lease.resource_id or attempt.lane != lease.lane:
+                raise AcquisitionStateConflict("capture attempt does not belong to lease resource")
+            if attempt.receipt is None:
+                raise AcquisitionStateConflict(
+                    "cursor cannot advance before durable custody receipt"
+                )
+            if attempt.status == "complete":
+                return AcquisitionCaptureResultV1(
+                    attempt=attempt,
+                    receipt=attempt.receipt,
+                    cursor=_cursor_from_row(resource_row),
+                )
+            if (
+                resource_row["cursor_value"] != attempt.cursor_before
+                or int(resource_row["cursor_version"]) != attempt.cursor_version_before
+            ):
+                raise AcquisitionStateConflict("cursor compare-and-swap version changed")
+            cursor.execute(
+                """
+                UPDATE connector_runtime.ingestion_resources
+                SET cursor_value = %s, cursor_version = cursor_version + 1,
+                    cycle_complete = %s, next_eligible_at = %s, updated_at = %s
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s
+                RETURNING *
+                """,
+                (
+                    attempt.cursor_after,
+                    attempt.cycle_complete,
+                    attempt.next_eligible_at,
+                    now,
+                    *_lease_key(lease),
+                ),
+            )
+            updated_resource = cursor.fetchone()
+            assert updated_resource is not None
+            cursor.execute(
+                """
+                UPDATE connector_runtime.raw_capture_attempts
+                SET status = 'complete', updated_at = %s
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND capture_id = %s
+                RETURNING *
+                """,
+                (
+                    now,
+                    *_installation_key(installation),
+                    installation.installation_generation,
+                    capture_id,
+                ),
+            )
+            updated_attempt = cursor.fetchone()
+            assert updated_attempt is not None
+            completed = _attempt_from_row(updated_attempt)
+            assert completed.receipt is not None
+            return AcquisitionCaptureResultV1(
+                attempt=completed,
+                receipt=completed.receipt,
+                cursor=_cursor_from_row(updated_resource),
+            )
+
+    def capture_attempt(
+        self, installation: AcquisitionInstallationV1, capture_id: str
+    ) -> AcquisitionCaptureAttemptV1:
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation)
+            return _attempt_from_row(
+                self._attempt_row(cursor, installation, capture_id, for_update=False)
+            )
+
+    def reset_cursor(
+        self,
+        installation: AcquisitionInstallationV1,
+        resource: AcquisitionResourceV1,
+        *,
+        expected_cursor_version: int,
+        cursor_value: str | None,
+        operator_id: str,
+        reason: str,
+        now: datetime,
+    ) -> AcquisitionCursorV1:
+        _validate_operator(operator_id, reason, now)
+        _validate_authority(installation, resource)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            current = self._current_installation(cursor, installation, now=now)
+            if not bool(current["paused"]):
+                raise AcquisitionStateConflict("installation must be paused before cursor reset")
+            row = self._resource_row(cursor, resource, for_update=True)
+            if int(row["cursor_version"]) != expected_cursor_version:
+                raise AcquisitionStateConflict("cursor reset version is stale")
+            cursor.execute(
+                """
+                UPDATE connector_runtime.ingestion_resources
+                SET cursor_value = %s, cursor_version = cursor_version + 1,
+                    cycle_complete = false, next_eligible_at = %s, updated_at = %s
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s
+                RETURNING *
+                """,
+                (cursor_value, now, now, *_resource_key(resource)),
+            )
+            updated = cursor.fetchone()
+            assert updated is not None
+            self._insert_operator_event(
+                cursor,
+                installation,
+                event_kind="cursor_reset",
+                operator_id=operator_id,
+                reason=reason,
+                now=now,
+                resource=resource,
+            )
+            return _cursor_from_row(updated)
+
+    def operator_events(
+        self, installation: AcquisitionInstallationV1
+    ) -> tuple[AcquisitionOperatorEventV1, ...]:
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation)
+            cursor.execute(
+                """
+                SELECT event_id, event_kind, operator_id, reason, resource_id, lane,
+                       occurred_at
+                FROM connector_runtime.ingestion_operator_events
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                ORDER BY event_id
+                """,
+                (*_installation_key(installation), installation.installation_generation),
+            )
+            return tuple(_operator_event_from_row(row) for row in cursor.fetchall())
+
+    def _current_installation(
+        self,
+        cursor: Any,
+        value: AcquisitionInstallationV1 | AcquisitionResourceV1,
+        *,
+        now: datetime | None = None,
+        require_ready: bool = False,
+    ) -> dict[str, Any]:
+        cursor.execute(
+            """
+            SELECT * FROM connector_runtime.ingestion_installations
+            WHERE tenant_id = %s AND source_instance_id = %s
+              AND connector_installation_id = %s
+            FOR SHARE
+            """,
+            _installation_key(value),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise AcquisitionStateConflict("acquisition installation is not registered")
+        if int(row["installation_generation"]) != value.installation_generation:
+            raise AcquisitionStateConflict("installation generation is no longer current")
+        if isinstance(value, AcquisitionInstallationV1):
+            expected = (
+                value.source_type,
+                value.authority_digest,
+                value.credential_reference,
+                value.max_concurrent_leases,
+            )
+            actual = (
+                str(row["source_type"]),
+                str(row["authority_digest"]),
+                str(row["credential_reference"]),
+                int(row["max_concurrent_leases"]),
+            )
+            if actual != expected:
+                raise AcquisitionStateConflict("installation authority does not match registry")
+        if require_ready:
+            assert now is not None
+            if not bool(row["enabled"]):
+                raise AcquisitionStateConflict("installation is disabled")
+            if bool(row["paused"]):
+                raise AcquisitionStateConflict("installation is paused")
+            until = row["rate_limited_until"]
+            if until is not None and until > now:
+                raise AcquisitionStateConflict("installation is rate limited")
+        return cast(dict[str, Any], row)
+
+    def _resource_row(
+        self, cursor: Any, resource: AcquisitionResourceV1, *, for_update: bool
+    ) -> dict[str, Any]:
+        cursor.execute(
+            """
+            SELECT * FROM connector_runtime.ingestion_resources
+            WHERE tenant_id = %s AND source_instance_id = %s
+              AND connector_installation_id = %s AND installation_generation = %s
+              AND resource_id = %s AND lane = %s
+            """
+            + (" FOR UPDATE" if for_update else ""),
+            _resource_key(resource),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise AcquisitionStateConflict("acquisition resource is not registered")
+        return cast(dict[str, Any], row)
+
+    def _lease_row(
+        self, cursor: Any, lease: AcquisitionLeaseV1, *, for_update: bool
+    ) -> dict[str, Any]:
+        cursor.execute(
+            """
+            SELECT * FROM connector_runtime.ingestion_resources
+            WHERE tenant_id = %s AND source_instance_id = %s
+              AND connector_installation_id = %s AND installation_generation = %s
+              AND resource_id = %s AND lane = %s
+            """
+            + (" FOR UPDATE" if for_update else ""),
+            _lease_key(lease),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise AcquisitionStateConflict("lease resource is not registered")
+        return cast(dict[str, Any], row)
+
+    def _assert_lease_row(
+        self, row: dict[str, Any], lease: AcquisitionLeaseV1, *, now: datetime
+    ) -> None:
+        token = lease.lease_token.get_secret_value()
+        if (
+            row["lease_owner_id"] != lease.owner_id
+            or row["lease_token_digest"] != _lease_digest(token)
+            or int(row["lease_fencing_token"]) != lease.fencing_token
+            or row["lease_expires_at"] is None
+            or row["lease_expires_at"] <= now
+        ):
+            raise AcquisitionStateConflict("lease is stale, expired, or fenced")
+
+    def _attempt_row(
+        self,
+        cursor: Any,
+        installation: AcquisitionInstallationV1,
+        capture_id: str,
+        *,
+        for_update: bool,
+    ) -> dict[str, Any]:
+        cursor.execute(
+            """
+            SELECT * FROM connector_runtime.raw_capture_attempts
+            WHERE tenant_id = %s AND source_instance_id = %s
+              AND connector_installation_id = %s AND installation_generation = %s
+              AND capture_id = %s
+            """
+            + (" FOR UPDATE" if for_update else ""),
+            (*_installation_key(installation), installation.installation_generation, capture_id),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise AcquisitionStateConflict("capture attempt is not prepared")
+        return cast(dict[str, Any], row)
+
+    def _insert_operator_event(
+        self,
+        cursor: Any,
+        installation: AcquisitionInstallationV1,
+        *,
+        event_kind: str,
+        operator_id: str,
+        reason: str,
+        now: datetime,
+        resource: AcquisitionResourceV1 | None = None,
+    ) -> None:
+        cursor.execute(
+            """
+            INSERT INTO connector_runtime.ingestion_operator_events (
+                tenant_id, source_instance_id, connector_installation_id,
+                installation_generation, event_kind, operator_id, reason,
+                resource_id, lane, occurred_at
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """,
+            (
+                *_installation_key(installation),
+                installation.installation_generation,
+                event_kind,
+                operator_id,
+                reason,
+                resource.resource_id if resource is not None else None,
+                resource.lane.value if resource is not None else None,
+                now,
+            ),
+        )
+
+
+def capture_and_advance_raw_page_v1(
+    state: PostgresAcquisitionState,
+    installation: AcquisitionInstallationV1,
+    lease: AcquisitionLeaseV1,
+    command: RawCaptureCommandV1,
+    page: AcquiredRawPage,
+    *,
+    cursor_after: str | None,
+    cycle_complete: bool,
+    next_eligible_at: datetime,
+    objects: RawObjectStore,
+    broker: RawBroker,
+    now: datetime,
+    after_stage: AcquisitionFaultHook | None = None,
+) -> AcquisitionCaptureResultV1:
+    observed_digest = hashlib.sha256(page.raw_response).hexdigest()
+    if page.raw_digest != observed_digest:
+        raise AcquisitionStateConflict("captured page digest does not match bytes")
+    if page.installation_generation != command.installation_generation:
+        raise AcquisitionStateConflict(
+            "captured page installation generation does not match command"
+        )
+    resource = state.resource_for_lease(installation, lease, now=now)
+    attempt = state.prepare_capture(
+        installation,
+        lease,
+        resource,
+        command,
+        page_digest=page.raw_digest,
+        cursor_after=cursor_after,
+        cycle_complete=cycle_complete,
+        next_eligible_at=next_eligible_at,
+        now=now,
+    )
+    if attempt.status == "complete":
+        assert attempt.receipt is not None
+        return AcquisitionCaptureResultV1(
+            attempt=attempt,
+            receipt=attempt.receipt,
+            cursor=state.cursor(installation, resource),
+        )
+    if attempt.receipt is None:
+        receipt = capture_raw_page_v1(command, page, objects=objects, broker=broker)
+        if after_stage is not None:
+            after_stage("custody_confirmed")
+        attempt = state.record_custody(installation, lease, command, receipt, now=now)
+    if after_stage is not None:
+        after_stage("receipt_persisted")
+    return state.advance_cursor(installation, lease, command.capture_id, now=now)
+
+
+def _require_aware(value: datetime, label: str) -> None:
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError(f"{label} must be timezone-aware")
+
+
+def _installation_key(
+    value: AcquisitionInstallationV1 | AcquisitionResourceV1 | AcquisitionLeaseV1,
+) -> tuple[str, str, str]:
+    return (value.tenant_id, value.source_instance_id, value.connector_installation_id)
+
+
+def _resource_key(
+    value: AcquisitionResourceV1,
+) -> tuple[str, str, str, int, str, str]:
+    return (
+        *_installation_key(value),
+        value.installation_generation,
+        value.resource_id,
+        value.lane.value,
+    )
+
+
+def _lease_key(value: AcquisitionLeaseV1) -> tuple[str, str, str, int, str, str]:
+    return (
+        *_installation_key(value),
+        value.installation_generation,
+        value.resource_id,
+        value.lane.value,
+    )
+
+
+def _validate_lease_request(owner_id: str, now: datetime, ttl: timedelta) -> None:
+    _require_aware(now, "lease clock")
+    if not owner_id.strip():
+        raise ValueError("lease owner cannot be blank")
+    if ttl <= timedelta(0) or ttl > timedelta(hours=1):
+        raise ValueError("lease TTL must be positive and no greater than one hour")
+
+
+def _validate_operator(operator_id: str, reason: str, now: datetime) -> None:
+    _require_aware(now, "operator clock")
+    if not operator_id.strip() or not reason.strip():
+        raise ValueError("operator and reason cannot be blank")
+
+
+def _validate_command(
+    installation: AcquisitionInstallationV1,
+    lease: AcquisitionLeaseV1,
+    resource: AcquisitionResourceV1,
+    command: RawCaptureCommandV1,
+) -> None:
+    _validate_command_authority(installation, command)
+    _validate_authority(installation, lease)
+    _validate_authority(installation, resource)
+    if _resource_key(resource) != _lease_key(lease):
+        raise AcquisitionStateConflict("capture resource does not match lease")
+    if command.stream_name != f"fyralis.v1.raw.{installation.source_type}":
+        raise AcquisitionStateConflict("capture stream does not match source type")
+
+
+def _validate_command_authority(
+    installation: AcquisitionInstallationV1, command: RawCaptureCommandV1
+) -> None:
+    authority = (
+        command.tenant_id,
+        command.source_instance_id,
+        command.connector_installation_id,
+        command.installation_generation,
+    )
+    expected = (
+        installation.tenant_id,
+        installation.source_instance_id,
+        installation.connector_installation_id,
+        installation.installation_generation,
+    )
+    if authority != expected:
+        raise AcquisitionStateConflict("capture command authority does not match installation")
+
+
+def _validate_authority(
+    installation: AcquisitionInstallationV1,
+    value: AcquisitionResourceV1 | AcquisitionLeaseV1,
+) -> None:
+    expected = (
+        installation.tenant_id,
+        installation.source_instance_id,
+        installation.connector_installation_id,
+        installation.installation_generation,
+    )
+    actual = (
+        value.tenant_id,
+        value.source_instance_id,
+        value.connector_installation_id,
+        value.installation_generation,
+    )
+    if actual != expected:
+        raise AcquisitionStateConflict("resource or lease authority does not match installation")
+
+
+def _validate_receipt(command: RawCaptureCommandV1, receipt: RawCustodyReceiptV1) -> None:
+    fields = (
+        "tenant_id",
+        "source_instance_id",
+        "connector_installation_id",
+        "installation_generation",
+        "capture_id",
+        "ingress_kind",
+        "stream_name",
+    )
+    if any(getattr(command, field) != getattr(receipt, field) for field in fields):
+        raise AcquisitionStateConflict("custody receipt does not match capture command")
+
+
+def _lease_from_row(
+    row: dict[str, Any], owner_id: str, token: str, fence: int, expires_at: datetime
+) -> AcquisitionLeaseV1:
+    return AcquisitionLeaseV1(
+        tenant_id=TenantId(str(row["tenant_id"])),
+        source_instance_id=SourceInstanceId(str(row["source_instance_id"])),
+        connector_installation_id=str(row["connector_installation_id"]),
+        installation_generation=int(row["installation_generation"]),
+        resource_id=str(row["resource_id"]),
+        lane=AcquisitionLaneV1(str(row["lane"])),
+        owner_id=owner_id,
+        lease_token=SecretStr(token),
+        fencing_token=fence,
+        expires_at=expires_at,
+    )
+
+
+def _resource_from_row(row: dict[str, Any]) -> AcquisitionResourceV1:
+    return AcquisitionResourceV1(
+        tenant_id=TenantId(str(row["tenant_id"])),
+        source_instance_id=SourceInstanceId(str(row["source_instance_id"])),
+        connector_installation_id=str(row["connector_installation_id"]),
+        installation_generation=int(row["installation_generation"]),
+        resource_id=str(row["resource_id"]),
+        lane=AcquisitionLaneV1(str(row["lane"])),
+        range_start=row["range_start"],
+        range_end=row["range_end"],
+        enabled=bool(row["enabled"]),
+    )
+
+
+def _cursor_from_row(row: dict[str, Any]) -> AcquisitionCursorV1:
+    return AcquisitionCursorV1(
+        tenant_id=TenantId(str(row["tenant_id"])),
+        source_instance_id=SourceInstanceId(str(row["source_instance_id"])),
+        connector_installation_id=str(row["connector_installation_id"]),
+        installation_generation=int(row["installation_generation"]),
+        resource_id=str(row["resource_id"]),
+        lane=AcquisitionLaneV1(str(row["lane"])),
+        cursor_value=row["cursor_value"],
+        cursor_version=int(row["cursor_version"]),
+        cycle_complete=bool(row["cycle_complete"]),
+        next_eligible_at=row["next_eligible_at"],
+    )
+
+
+def _attempt_from_row(row: dict[str, Any]) -> AcquisitionCaptureAttemptV1:
+    receipt_payload = row["receipt_payload"]
+    receipt = (
+        RawCustodyReceiptV1.model_validate(receipt_payload, strict=True)
+        if receipt_payload is not None
+        else None
+    )
+    return AcquisitionCaptureAttemptV1(
+        tenant_id=TenantId(str(row["tenant_id"])),
+        source_instance_id=SourceInstanceId(str(row["source_instance_id"])),
+        connector_installation_id=str(row["connector_installation_id"]),
+        installation_generation=int(row["installation_generation"]),
+        resource_id=str(row["resource_id"]),
+        lane=AcquisitionLaneV1(str(row["lane"])),
+        capture_id=str(row["capture_id"]),
+        page_digest=str(row["page_digest"]),
+        cursor_before=row["cursor_before"],
+        cursor_after=row["cursor_after"],
+        cursor_version_before=int(row["cursor_version_before"]),
+        cycle_complete=bool(row["cycle_complete"]),
+        next_eligible_at=row["next_eligible_at"],
+        command_digest=str(row["command_digest"]),
+        status=cast(Literal["prepared", "custody_recorded", "complete"], str(row["status"])),
+        receipt=receipt,
+    )
+
+
+def _operator_event_from_row(row: dict[str, Any]) -> AcquisitionOperatorEventV1:
+    lane = row["lane"]
+    return AcquisitionOperatorEventV1(
+        event_id=int(row["event_id"]),
+        event_kind=cast(Literal["pause", "resume", "cursor_reset"], str(row["event_kind"])),
+        operator_id=str(row["operator_id"]),
+        reason=str(row["reason"]),
+        resource_id=row["resource_id"],
+        lane=AcquisitionLaneV1(str(lane)) if lane is not None else None,
+        occurred_at=row["occurred_at"],
+    )

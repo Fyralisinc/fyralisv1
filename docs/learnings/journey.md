@@ -143,6 +143,14 @@ dated journey entries are append-only and preserve what happened, including mist
   unused `aiokafka` candidate is removed and `confluent-kafka` imports are architecture-confined.
   No source, S3 composition, cursor, worker, database, Evidence, Object or Think path is composed or
   activated.
+- C4 now supplies the source-neutral PostgreSQL acquisition control plane and cursor-last custody
+  coordinator. Current installation authority, generation-scoped live/backfill resources, bounded
+  hashed-token leases, pause/rate-limit state, cursor CAS, audited operator reset and recoverable
+  prepared/custody-recorded/complete attempts pass against disposable PostgreSQL plus the C2/C3
+  MinIO/Kafka adapters. Cross-tenant installation/resource/lease pairing fails before lookup.
+  Provider clients, runnable acquisition workers, normalization, Evidence, grounding, access and
+  Think remain uncomposed; Jira memory state and the direct document importer retain explicit C12/C6
+  retirement gates.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18688,3 +18696,43 @@ Lifecycle accounting:
 - Deferred: persistent installations/leases/cursors and S3+Kafka acquisition composition remain C4;
   the operated normalizer/DLQ/redrive remains C5; ACLs, production TLS/SASL identities, deployed
   roles, providers and activation remain later gates.
+
+## 2026-09-27 — C4 durable acquisition and cursor-last custody passed provider-free
+
+C4 added one source-neutral PostgreSQL repository for current installation authority,
+generation-scoped live and bounded-backfill resources, live-first bounded leases, provider
+rate-limit/pause state, cursor versions and explicit operator reset audit. Lease secrets are returned
+once and only SHA-256 digests are stored. Installation rotation, pause and lease expiry fence stale
+owners; all multi-object operations first require exact tenant/source/installation/generation
+authority equality.
+
+The raw-capture coordinator persists `prepared`, `custody_recorded` and `complete` states. It writes
+immutable raw bytes through the C2 port, waits for the C3 broker delivery callback, persists the
+strict receipt and only then advances the provider cursor by compare-and-set in the same PostgreSQL
+transaction that completes the attempt. Retry after a durable receipt performs no S3 or Kafka call.
+A broker-confirmed crash before receipt persistence can physically redeliver the stable-key message;
+that is the declared at-least-once boundary, not a false cross-system exactly-once claim.
+
+Tests were written first. Six database/fake tests cover secret-free contracts, live priority,
+bounded concurrency, pause/rate-limit, generation and lease fencing, crash after custody, crash after
+receipt, deterministic replay, capture collisions, cursor reset audit and adversarial cross-tenant
+object pairing. A seventh composition test passed against disposable PostgreSQL, MinIO and Kafka,
+verified stored bytes, confirmed cursor advancement and replayed after repository re-instantiation.
+Together with the existing raw/S3/Kafka suites, all 35 focused cases passed against real disposable
+services. Architecture and public-contract checks pass; final broader-suite results are recorded in
+the commit handoff rather than overstated here.
+
+Lifecycle accounting:
+
+- Added: one migration with installation/resource/attempt/operator tables, strict acquisition
+  contracts, PostgreSQL state repository, cursor-last coordinator, package exports and focused tests.
+- Modified: migration manifest/count assertions, the execution plan, current journey position,
+  decision record, TODO ownership and reusable engineering lessons.
+- Superseded: no active path yet. The generic durable state is the required replacement target for
+  provider-specific process-memory state, not a silent parallel production runtime.
+- Retired or deleted: nothing. Historical migrations and proofs remain intact.
+- Preserved: current raw wire/receipt bytes, S3/Kafka ports and adapters, memory fakes, provider
+  clients/trial paths, direct document import, Evidence/Object/State semantics and Think batching.
+- Deferred: source adoption and provider workers to C12 onward; the direct document importer to C6
+  parity; operated normalization/DLQ/redrive to C5; production credentials, deployment, security
+  qualification and activation remain external/later gates.

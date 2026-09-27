@@ -1,3 +1,16 @@
+from fyralis.connectors.runtime.acquisition import (
+    AcquisitionCaptureAttemptV1,
+    AcquisitionCaptureResultV1,
+    AcquisitionInstallationV1,
+    AcquisitionLaneV1,
+    AcquisitionLeaseV1,
+    AcquisitionOperatorEventV1,
+    AcquisitionResourceV1,
+    AcquisitionStateConflict,
+    AcquisitionStateError,
+    PostgresAcquisitionState,
+    capture_and_advance_raw_page_v1,
+)
 from fyralis.connectors.runtime.custody import (
     RawBroker,
     RawCustodyConflict,
@@ -76,6 +89,15 @@ from fyralis.connectors.runtime.types import (
 )
 
 __all__ = [
+    "AcquisitionCaptureAttemptV1",
+    "AcquisitionCaptureResultV1",
+    "AcquisitionInstallationV1",
+    "AcquisitionLaneV1",
+    "AcquisitionLeaseV1",
+    "AcquisitionOperatorEventV1",
+    "AcquisitionResourceV1",
+    "AcquisitionStateConflict",
+    "AcquisitionStateError",
     "InMemoryNormalizationBroker",
     "InMemoryRawBroker",
     "InMemoryRawObjectStore",
@@ -97,6 +119,7 @@ __all__ = [
     "NormalizationOutputKindV1",
     "NormalizationOutputV1",
     "NormalizationPublishReceiptV1",
+    "PostgresAcquisitionState",
     "RawBroker",
     "RawBrokerReceiptV1",
     "RawCaptureCommandV1",
@@ -128,6 +151,7 @@ __all__ = [
     "TrialSpoolConflict",
     "TrialSpoolError",
     "all_ingestion_topics_v1",
+    "capture_and_advance_raw_page_v1",
     "capture_raw_page_v1",
     "deliver_raw_message_v1",
     "deserialize_raw_capture_message_v1",

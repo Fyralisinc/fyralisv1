@@ -35,7 +35,8 @@
     {
       "name": "connector_runtime",
       "migrations": [
-        "connector_runtime/001_document_sync.sql"
+        "connector_runtime/001_document_sync.sql",
+        "connector_runtime/002_ingestion_acquisition.sql"
       ]
     },
     {

@@ -6574,3 +6574,16 @@ Future guardrail: qualify the configured rebalance strategy against a real broke
 shape alone. Bind assignment, revocation fencing, pending-delivery ownership and synchronous commit
 tests to that exact strategy, and rerun them across broker restart before treating manual offsets as
 durable behavior.
+
+## LRN-20260927-INGESTION-82 — Validate the relationship between trusted objects, not only each object
+
+The first durable-acquisition draft correctly tenant-scoped every SQL lookup but allowed an API
+caller to pair installation A with a separately valid resource or lease from installation B. Both
+records were individually authentic; their composition was not. An adversarial test exposed the
+cross-authority read before commit.
+
+Future guardrail: when a transaction accepts multiple trusted handles, compare their complete
+tenant/source/installation/generation authority before any lookup or mutation. Row-level predicates
+protect database access only for the key they receive; they do not prove that two caller-supplied
+objects belong together. Preserve an explicit cross-tenant pairing regression at every composition
+boundary.
