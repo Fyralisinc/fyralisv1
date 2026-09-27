@@ -258,9 +258,11 @@ inventory pass. No runtime dependency or behavior changes in P0.
 
 C1 selected Apache Kafka 4.0.2, MinIO `RELEASE.2025-09-07T16-13-09Z`, and MinIO Client
 `RELEASE.2025-08-13T08-35-41Z`, each by immutable image digest, for disposable local qualification
-only. The optional dependency set is `aioboto3==15.5.0`, `aiokafka==0.14.0`,
+only. It initially selected the donor's `aioboto3` candidate; C2 rejected that unused asynchronous
+client because the accepted custody port is synchronous and replaced it with direct
+`boto3==1.40.61`. The remaining optional set is `aiokafka==0.14.0`,
 `confluent-kafka==2.14.2`, and `cramjam==2.11.0`. Selection proves installability and local
-infrastructure startup; adapter semantics remain C2/C3 gates.
+infrastructure startup; Kafka adapter semantics remain a C3 gate.
 
 ### P1B: S3 adapter
 
@@ -270,6 +272,12 @@ infrastructure startup; adapter semantics remain C2/C3 gates.
   construction;
 - support verified bounded reads and typed missing/integrity failures;
 - never log object bodies, credentials, presigned URLs, or sensitive object keys.
+
+C2 implements this port with synchronous `boto3`, matching the existing synchronous custody
+transaction without an event-loop bridge or duplicate async contract. Credentials remain solely in
+the SDK credential chain. Exact create/replay/collision/read behavior passed against the pinned
+MinIO image before and after a storage-service restart; this is provider-free S3-API evidence, not
+cloud-provider or production-storage qualification.
 
 ### P1C: Kafka producer and consumer adapters
 

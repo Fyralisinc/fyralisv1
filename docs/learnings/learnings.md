@@ -6548,3 +6548,17 @@ Future guardrail: let an exact authorized source snapshot refresh its derived co
 zero-work receipt. Keep all work counts coherent at zero, preserve Repository/access authority and
 reject reasoning activation without independently stored Evidence. Test the real no-work provider
 case, deterministic composition replay and explicit Think failure together.
+
+## LRN-20260927-INGESTION-80 — Select an I/O client only after matching the owning port lifecycle
+
+The donor's asynchronous S3 client looked reusable in isolation, but V1's accepted raw-custody port
+and acquisition transaction are synchronous. Keeping it would require either a hidden event-loop
+bridge or a second custody architecture before either had measured value. The real MinIO run also
+showed why mock success is insufficient: provider-specific conditional-write responses and storage
+capacity errors must be translated without leaking request details.
+
+Future guardrail: qualify the client against the current port, process lifecycle and real protocol
+emulator before calling a dependency selected. Prefer one matching execution model over adapters
+that start private loops. Test conditional duplicate bytes and metadata, bounded reads, restart and
+real failure codes; preserve an infrastructure refusal as a safe typed failure rather than treating
+local enqueue or attempted I/O as custody.

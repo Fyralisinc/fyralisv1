@@ -128,6 +128,13 @@ dated journey entries are append-only and preserve what happened, including mist
   actual startup, restart/idempotent provisioning and full volume disposal pass locally. No Fyralis
   role, source, adapter, Evidence path, Object behavior or Think path is composed or activated; S3
   adapter semantics remain C2 and Kafka delivery/offset semantics remain C3.
+- C2 now supplies the real S3-compatible raw-object adapter behind the unchanged custody port.
+  Conditional create, verified duplicate bytes and metadata, collision rejection, bounded verified
+  reads, encryption/retention metadata, safe SDK-chain credentials and typed content-free failures
+  pass unit tests and the pinned MinIO image across service restart. The unused asynchronous donor
+  client candidate was removed in favor of direct synchronous boto3; its import is architecture-
+  restricted to the adapter. No source, worker, Kafka, database, Evidence, Object or Think path is
+  composed or activated.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18583,3 +18590,44 @@ Lifecycle accounting:
   later boundaries, additional-source selection to P7E, and stronger Object resolution to C18/P7F.
   `docs/learnings/learnings.md` did not need a new general lesson; the observed local provisioning
   duration is recorded in the stack runbook and this implementation record.
+
+## 2026-09-27 — C2 real S3-compatible raw custody passed provider-free
+
+C2 implemented one synchronous `S3RawObjectStore` behind the existing custody and normalizer-reader
+ports. It accepts no credentials, uses the standard SDK chain, issues `If-None-Match: *`, verifies a
+new object's exact length/digest/retention/encryption metadata, rereads and revalidates an existing
+object before accepting duplicate delivery, and rejects same-key disagreement. Reads are bounded by
+declared object size, verify required metadata and bytes, and expose typed missing, permission,
+integrity and unavailable failures with content-free messages.
+
+Tests were written first for configuration, conditional creation, replay, collisions, bad caller
+digests, oversize objects, corrupt/missing metadata and bytes, permission, timeout and storage-full
+failures. The same custody port then passed against the digest-pinned MinIO service before and after
+a service restart, including complete `capture_raw_page_v1` replay. The first real attempt failed
+safely because the host root filesystem had only 726 MiB free and MinIO returned
+`XMinioStorageFull`; qualification reran on an explicit disposable `/dev/shm` bind and retained data
+across restart. The container and synthetic data were removed afterward.
+
+The affected connector/ingestion/architecture/dependency-guard suite is green at 345 passed and 27
+skipped; skips are unavailable local PostgreSQL plus the separately executed opt-in MinIO case.
+Ruff, strict mypy over all 226 source files, architecture/donor checks and lock validation pass. The
+complete repository suite remains explicitly non-green with the same baseline classes recorded at
+C1: seven release assertions still expect 59 migrations while the unchanged committed bundle has
+60, and historical evaluation tests depend on absent or drifted preserved artifacts. C2 changes no
+migration or historical evaluation path, and its affected regressions introduced no new failure.
+
+Lifecycle accounting:
+
+- Added: one S3 adapter/configuration, typed failures, package exports, unit/MinIO tests and an
+  architecture rule confining the S3 SDK to the adapter.
+- Modified: the optional dependency lock, local operator runbook, execution plan, decision record,
+  current journey position and reusable engineering lessons.
+- Superseded: only C1's unused `aioboto3` candidate; direct `boto3==1.40.61` now matches the accepted
+  synchronous port. No temporary compatibility or dual S3 path remains.
+- Retired or deleted: the unused aioboto3/aiobotocore dependency family. No runtime producer,
+  migration, schema or historical proof was removed.
+- Preserved: raw key and receipt/message bytes, in-memory fakes, trial file custody, every source
+  client, canonical Evidence/Object/State behavior, downstream batching and disabled gates.
+- Deferred: Kafka adapters remain C3; deployed composition, cloud S3/IAM/KMS/lifecycle policy,
+  provider capture, DLQ policy, database work and activation remain later gates. `todo.md` did not
+  need a C2 change because no new work was explicitly postponed beyond the existing plan.

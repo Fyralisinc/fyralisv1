@@ -10076,7 +10076,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 ## DEC-20260927-351 — Pin a disposable Kafka/MinIO reference stack and optional clients
 
 - Status: accepted under the owner's 2026-09-27 approval of the C1 implementation boundary and
-  implemented locally; real adapters and production infrastructure remain unqualified.
+  implemented locally; the `aioboto3` client selection alone is superseded by DEC-20260927-352.
+  The stack and remaining Kafka/compression client pins remain active.
 - Decision: use digest-pinned Apache Kafka 4.0.2 in single-node KRaft mode with topic auto-creation
   disabled, digest-pinned MinIO/MinIO Client with a versioned raw bucket, loopback-only host ports,
   externally supplied synthetic local credentials, and disposable named volumes. Pin
@@ -10089,3 +10090,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   restart-safe initialization and complete disposal. It does not prove an S3 write, Kafka delivery
   receipt, consumer commit, provider path, production security, cloud compatibility or application
   activation. MinIO is a local S3-compatible reference only; production remains vendor-neutral.
+
+## DEC-20260927-352 — Match the S3 client to the accepted synchronous custody port
+
+- Status: accepted through the owner's authorized C2 boundary and implemented provider-free; no
+  production storage or credentials are approved.
+- Context: C1 carried the donor's asynchronous `aioboto3` candidate, but the accepted V1
+  `RawObjectStore`, acquisition clients and custody transaction are synchronous. No runtime code had
+  consumed the candidate.
+- Decision: replace `aioboto3` with directly pinned `boto3==1.40.61` and restrict boto3/botocore
+  imports to `connectors/runtime/s3.py`. Keep credentials in the SDK chain, configuration free of
+  secret values, I/O bounded by exact time/size/retry settings, and public failures free of bucket,
+  endpoint, key, content and provider-response text. Do not introduce an event-loop bridge or a
+  parallel async custody contract.
+- Reason: a hidden loop per write risks deadlock and lifecycle ambiguity, while converting the full
+  custody path would expand C2 without product value. The synchronous SDK supports the required S3
+  conditional operation directly and passed the pinned MinIO contract.
+- Consequences: C2 has one storage architecture and no unused asynchronous S3 dependency. A future
+  measured need for async acquisition must redesign the entire owning worker boundary rather than
+  wrap this adapter ad hoc. Kafka's separately selected async consumer remains a C3 decision. This
+  decision changes no canonical receipt bytes, source, database, Object, model or Think behavior.

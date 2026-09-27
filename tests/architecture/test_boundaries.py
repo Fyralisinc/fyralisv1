@@ -97,6 +97,17 @@ def test_only_the_code_index_adapter_may_import_cocoindex() -> None:
     }
 
 
+def test_only_the_s3_runtime_adapter_may_import_the_s3_sdk() -> None:
+    allowed = FIXTURE_SOURCE / "connectors" / "runtime" / "s3.py"
+    forbidden = FIXTURE_SOURCE / "connectors" / "jira" / "forbidden_s3_client.py"
+
+    assert check_file(allowed, FIXTURE_SOURCE) == []
+    assert {item.message for item in check_file(forbidden, FIXTURE_SOURCE)} == {
+        "external import boto3 is restricted to connectors/runtime/s3.py",
+        "external import botocore is restricted to connectors/runtime/s3.py",
+    }
+
+
 def test_trial_provider_connectors_cannot_import_canonical_or_runtime_layers() -> None:
     expected = {
         "connectors cannot import later/unapproved component app",

@@ -32,8 +32,8 @@ code-embeddings = [
   "tokenizers==0.22.0",
 ]
 ingestion-runtime = [
-  "aioboto3==15.5.0",
   "aiokafka==0.14.0",
+  "boto3==1.40.61",
   "confluent-kafka==2.14.2",
   "cramjam==2.11.0",
 ]

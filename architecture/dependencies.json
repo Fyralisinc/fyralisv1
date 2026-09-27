@@ -36,6 +36,8 @@
     "lib.observability"
   ],
   "external_import_owners": {
+    "boto3": ["connectors/runtime/s3.py"],
+    "botocore": ["connectors/runtime/s3.py"],
     "cocoindex": ["code_index/cocoindex_adapter.py"]
   },
   "scoped_forbidden_imports": {

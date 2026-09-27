@@ -19,6 +19,14 @@ from fyralis.connectors.runtime.normalization import (
     RawOffsetStore,
     deliver_raw_message_v1,
 )
+from fyralis.connectors.runtime.s3 import (
+    RawObjectIntegrityError,
+    RawObjectMissing,
+    RawObjectPermissionDenied,
+    RawObjectStoreUnavailable,
+    S3RawObjectStore,
+    S3RawObjectStoreConfig,
+)
 from fyralis.connectors.runtime.trial_files import (
     TrialCaptureAuthorityV1,
     TrialCaptureManifestV1,
@@ -75,10 +83,16 @@ __all__ = [
     "RawCustodyReceiptV1",
     "RawDeliveryV1",
     "RawNormalizer",
+    "RawObjectIntegrityError",
+    "RawObjectMissing",
+    "RawObjectPermissionDenied",
     "RawObjectReader",
     "RawObjectReceiptV1",
     "RawObjectStore",
+    "RawObjectStoreUnavailable",
     "RawOffsetStore",
+    "S3RawObjectStore",
+    "S3RawObjectStoreConfig",
     "TrialCaptureAuthorityV1",
     "TrialCaptureManifestV1",
     "TrialCheckpointV1",
