@@ -1,8 +1,9 @@
 # Fyralis documentation
 
 - [`architecture/fyralis-v1-ingestion-and-model-architecture.md`](architecture/fyralis-v1-ingestion-and-model-architecture.md)
-  gives engineering leads the complete planned source-to-Evidence-to-Think system map and clearly
-  separates implemented, proposed, and externally gated behavior.
+  is the target-state-first guide to the complete V1 product: onboarding, parallel ingestion,
+  Evidence, Objects, code indexing, Retrieval, Think, State, serving, deployment, capacity, current
+  status, and the remaining path to completion.
 - [`plans/`](plans/) contains the intended architecture and implementation sequence.
 - [`plans/fyralis-v1-jira-expedited-trial-integration-plan.md`](plans/fyralis-v1-jira-expedited-trial-integration-plan.md)
   specifies the proposed fast Jira Cloud path into the sealed trial ingestion and existing Think

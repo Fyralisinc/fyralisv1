@@ -108,13 +108,13 @@ dated journey entries are append-only and preserve what happened, including mist
   one searchable chunk and deterministic import/composition replay. Final App removal failed closed;
   the temporary admin token was removed and only owner deletion of the private synthetic Repository
   remains.
-- The complete-product architecture is now consolidated in one engineering-lead document. It maps
-  source capture through custody, canonical Evidence, grounding, authorization, Retrieval, Think,
-  State and answers; incorporates the completed GitHub V1 code-context lane; separates parallel
-  ingestion, semantic and derived-index work; records measured resource evidence and provisional
-  capacity envelopes; and proposes one rebaselined PROD-R0 through PROD-R12 completion sequence.
-  This is documentation and planning only: no runtime, source, model, deployment or activation state
-  changed, and the new production choices remain subject to PROD-R0 approval.
+- The complete-product architecture is now a target-state-first guide for all Fyralis developers.
+  It explains finished V1 as one operating system—from onboarding and parallel source/code intake
+  through Evidence, grounding, Retrieval, Think, State and serving—before separately recording
+  today's implementation gap and dependency-ordered completion path. Measured resource evidence and
+  provisional capacity envelopes remain explicit, but historical PR phases no longer organize the
+  reader's mental model. This is documentation only: no runtime, source, model, deployment or
+  activation state changed.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18463,3 +18463,32 @@ Lifecycle accounting:
   security/external gate.
 - Deferred: every PROD-R0 owner decision, production implementation, provider qualification and
   activation described in sections 34 through 36.
+
+## 2026-09-27 — Architecture rewritten around the finished product
+
+Owner review found that the consolidated document still read as an implementation-governance plan:
+the target product flow arrived after historical contract and phase material, and the completion
+roadmap dominated the reader's mental model. The architecture was therefore rewritten rather than
+extended again.
+
+The replacement starts with what finished Fyralis V1 is, follows onboarding and all four source
+families through parallel custody, Evidence, grounding, authorization, Retrieval, batching, Think,
+State, reconciliation, Learning and serving, and gives GitHub code ingestion its own complete
+derived-context explanation. It includes a cross-source worked example, concurrency/failure
+isolation, storage ownership, runtime topology, security/operations, measured capacity guidance,
+current implementation status and a dependency-ordered completion path. Historical PR and phase
+detail is linked, not used as the document structure.
+
+Lifecycle accounting:
+
+- Added: one worked multi-source product example and a target-state-first developer reading path.
+- Modified: the complete architecture document, its documentation index entry and current journey
+  position.
+- Superseded: the plan-first organization recorded by the immediately preceding documentation
+  entry; its historical record remains above, but it is no longer the current document structure.
+- Retired or deleted: duplicated phase/PR tables and historical audit prose from the explanatory
+  architecture document only. No plan, decision, proof artifact or implementation was deleted.
+- Preserved: every accepted contract, source and model behavior, measured result, security gate,
+  current limitation, and link to the authoritative planning records.
+- Deferred: all production implementation and external approvals; this correction changes no source
+  code, schema, migration, runtime, credentials, deployment, provider access, or activation.
