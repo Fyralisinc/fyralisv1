@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-26
+- Last updated: 2026-09-27
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -108,6 +108,13 @@ dated journey entries are append-only and preserve what happened, including mist
   one searchable chunk and deterministic import/composition replay. Final App removal failed closed;
   the temporary admin token was removed and only owner deletion of the private synthetic Repository
   remains.
+- The complete-product architecture is now consolidated in one engineering-lead document. It maps
+  source capture through custody, canonical Evidence, grounding, authorization, Retrieval, Think,
+  State and answers; incorporates the completed GitHub V1 code-context lane; separates parallel
+  ingestion, semantic and derived-index work; records measured resource evidence and provisional
+  capacity envelopes; and proposes one rebaselined PROD-R0 through PROD-R12 completion sequence.
+  This is documentation and planning only: no runtime, source, model, deployment or activation state
+  changed, and the new production choices remain subject to PROD-R0 approval.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18418,3 +18425,41 @@ Lifecycle accounting:
   deployed scheduling/transport and production qualification.
 
 No external model call, Think activation, production data or production deployment occurred.
+
+## 2026-09-27 — Complete V1 product architecture and production roadmap consolidated
+
+The engineering-lead architecture now follows one record from provider onboarding and concurrent
+live/backfill acquisition through S3-compatible raw custody, Kafka-compatible delivery, deterministic
+normalization, canonical Evidence, Object grounding, current authorization, fixed-count batching,
+Retrieval, Think, State, reconciliation and cited answers. It incorporates GitHub work Evidence and
+the separate exact-snapshot CocoIndex code-context lifecycle, including lexical-first publication,
+optional complete-only vectors and pull-request overlays.
+
+The document distinguishes implemented, proposed and externally gated behavior; maps the independent
+control, ingestion, derived-index, semantic and serving planes; and describes their queue ownership,
+serialization keys, failure isolation and scheduling priority. Hardware guidance is deliberately a
+benchmark starting envelope rather than an SLO. It records the existing Jira and code-index resource
+measurements, capacity formulas, qualification/medium-company envelopes and the load/recovery proof
+needed before sizing can be called production-ready.
+
+The earlier duplicate production-boundary sketch is superseded by one proposed PROD-R0 through
+PROD-R12 sequence. The immediate move is documentation-only PROD-R0 rebaselining and owner choices,
+then the shared durable S3/Kafka backbone before any source-specific production promotion. This entry
+does not approve those choices or activate a source, route, model, deployment, credential or external
+system.
+
+Lifecycle accounting:
+
+- Added: end-to-end flow, source behavior, Retrieval/code-search, concurrency, capacity, completion
+  gap, proposed roadmap, open-decision and product-definition-of-done sections.
+- Modified: document status, runtime-role explanation, source/current-state table and journey current
+  position.
+- Superseded: the pre-GitHub production boundary sketch inside the architecture document; section 35
+  is now its sole proposed successor.
+- Retired or deleted: no runtime, schema, migration, configuration, test, proof artifact or historical
+  record.
+- Preserved: DEC-245 through DEC-250, the governing production-readiness plan, existing downstream
+  batching and Think semantics, all trial/source paths, GitHub V1 implementation and every production
+  security/external gate.
+- Deferred: every PROD-R0 owner decision, production implementation, provider qualification and
+  activation described in sections 34 through 36.

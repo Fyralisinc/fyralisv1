@@ -1,8 +1,9 @@
 # Fyralis V1 ingestion and model-layer architecture
 
 - **Audience:** newly hired engineering leads, senior engineers, security reviewers, and operators
-- **Last reviewed against repository code:** 2026-09-07
-- **Status:** engineering-lead review draft; no implementation authorization follows from this file
+- **Last reviewed against repository code:** 2026-09-27
+- **Status:** consolidated target architecture and product-completion roadmap; proposed items still
+  require their named implementation and external gates
 - **Governing ingestion plan:**
   [`../plans/fyralis-v1-ingestion-production-readiness-plan.md`](../plans/fyralis-v1-ingestion-production-readiness-plan.md)
 - **Detailed Phase 0 contracts:**
@@ -11,6 +12,8 @@
   [`../plans/fyralis-v1-slack-notion-expedited-live-trial-plan.md`](../plans/fyralis-v1-slack-notion-expedited-live-trial-plan.md)
 - **Proposed expedited Jira trial:**
   [`../plans/fyralis-v1-jira-expedited-trial-integration-plan.md`](../plans/fyralis-v1-jira-expedited-trial-integration-plan.md)
+- **GitHub work and code architecture:**
+  [`../plans/fyralis-v1-github-ingestion-and-code-graph-plan.md`](../plans/fyralis-v1-github-ingestion-and-code-graph-plan.md)
 
 ## 1. Purpose and authority
 
@@ -35,6 +38,11 @@ The document uses three labels:
   been implemented or accepted merely by appearing here.
 - **External gate** means repository work alone cannot prove the requirement. Real infrastructure,
   credentials, company scope, security authority, or production operation is needed.
+
+For a first reading, sections 2 and 29 give the whole-system flow; sections 30 and 31 explain
+source-specific behavior and Retrieval; sections 32 and 33 cover parallelism and capacity; and
+sections 34 through 37 give the current gap, implementation order, decisions, and definition of
+done. Sections 3 through 28 are the detailed contract and security reference behind that summary.
 
 ## 2. The system in one page
 
@@ -109,6 +117,33 @@ The normalized transport can be acknowledged after durable
 `EVIDENCE_STORED_PENDING_GROUNDING`. Object resolution, access readiness, route claim, model calls,
 and State changes happen later. A model outage therefore does not hold source acquisition or Kafka
 custody open.
+
+The complete product has five cooperating planes. They share contracts and PostgreSQL identities,
+but they do not share one synchronous request:
+
+```text
+CONTROL PLANE
+  installations, resource allowlists, generations, secret references, activation epochs
+       |                         |                         |
+       v                         v                         v
+INGESTION PLANE             DERIVED-INDEX PLANE        SEMANTIC PLANE
+  provider -> S3 -> Kafka     Evidence vectors           ready routes
+  -> Evidence -> grounding    code chunks/graph/vectors  -> batching -> Think
+       |                         |                         |
+       +-------------------------+-------------------------+
+                                 v
+                           SERVING PLANE
+                    authorized Retrieval and answers
+```
+
+The planes progress independently. In particular:
+
+- live capture may continue while a historical backfill is throttled;
+- Evidence may become durable while grounding waits;
+- lexical Retrieval may operate while vectors build;
+- GitHub work Evidence may flow while a Repository graph refresh runs;
+- Think may be paused while ingestion, grounding, and derived indexing continue;
+- question answering reads only a frozen, authorized, internally consistent snapshot.
 
 ## 3. Product concepts and ownership
 
@@ -211,20 +246,27 @@ untrusted provider payload from gaining canonical or semantic authority.
 | Area | Current repository state | Production target |
 | --- | --- | --- |
 | Normalized contract | **Implemented:** strict V1 codec, canonical bytes, fixtures, command separation | Retain V1; add N/N-1 reader/writer policy before V2 |
-| Jira acquisition | **Implemented locally:** loopback mock, sanitized fixtures, bounded read-only poll/backfill | Live-qualify one approved Jira site and scope |
+| Jira | **Implemented trial lane:** mock/provider-free qualification plus an owner-sandbox live canary and 11,301-observation local import | Move the reviewed client/normalizer onto governed custody; qualify move/delete/access/revision behavior for a consenting pilot |
+| Slack | **Implemented trial lane:** public/private/DM-aware read-only capture, normalization, sealed import and Think rehearsal | Governed OAuth/secret flow, S3/Kafka path, capability-row access/revocation, edits/deletes/files, live shadow and canary |
+| Notion | **Implemented trial lane:** page discovery, read-only capture, large-document normalization and sealed import | Governed OAuth/secret flow, mutable block/page lifecycle, inherited sharing, removal, S3/Kafka path, live shadow and canary |
+| GitHub work | **Implemented V1 company-test lane:** GitHub App authority, issues/PRs/comments/reviews, incremental refresh, Evidence/grounding and live disposable lifecycle | Put work capture through governed S3/Kafka, add deployed scheduling/webhooks, production access overlays and live-company shadow |
+| GitHub code | **Implemented V1 local/live qualification:** exact commits, CocoIndex chunks, minimal graph, PR overlays, lexical/V2 model retrieval, optional vectors, code-only refresh | Durable source-snapshot custody, deployed index ownership, resource isolation, access reconciliation and company-scale qualification |
 | Raw custody | **Implemented locally:** ports and deterministic memory fakes | Durable S3-compatible store, Kafka-compatible broker, persistent leases/checkpoints |
 | Normalization delivery | **Implemented locally:** raw verification, Jira normalization, memory broker/offset proof | Durable raw/normalized/control/DLQ topics and operated redrive |
 | Evidence coordinator | **Implemented locally:** PostgreSQL Evidence/pending-grounding handoff | Source-neutral adapter dispatch, Kafka offset composition, production isolation/RLS |
 | Route fence | **Implemented:** `source_ingestion_v1` routes require current `READY_FOR_THINK` | Preserve and recheck at claim, pre-model, and final admission |
 | Object grounding | Existing exact Object primitives; temporary trial grounding exists | Durable governed source claims, exact resolution, correction/redrive |
 | Mutable authorization | Document entitlements exist; ordinary Evidence lacks the full proposed overlay | Append-only installation/project/item authorization and lifecycle heads |
+| Evidence/Memory embeddings | **Implemented optional core:** immutable 512-dimensional generations over Evidence and Propositions | Select/qualify a model and transport, add an asynchronous deployed owner, freshness/retention/resource gates |
+| Code embeddings | **Implemented optional core:** pinned 768-dimensional local Jina path, resumable cache and complete-only promotion | Faster qualified execution or another model, dedicated resource pool, company-scale SLO; lexical remains the readiness baseline |
 | Think | **Implemented:** assimilation, reconciliation, Retrieval, Semantic Loop, trusted admission | Compose roles only after Phase 5 security gate and explicit activation |
-| Slack/Notion | **Implemented as a temporary sealed local/company-trial lane** | Move source clients/normalizers onto the governed production path, then retire trial custody/vault/composition |
 | Deployment | Wheel/image/chart, roles, migration/recovery contracts implemented locally and fail-closed | Signed exact image, target-cluster, IAM/CNI/DNS, RLS, rollout, PITR and recovery qualification |
 
-No source currently has an end-to-end production-approved path. The temporary Slack/Notion lane is
-valuable trial evidence, but it intentionally bypasses the still-unimplemented S3/Kafka/current-
-authorization production stages and must not be mistaken for the final architecture.
+No source currently has an end-to-end production-approved path. Slack, Notion, Jira, and GitHub have
+valuable trial or local/live qualification evidence, but they intentionally bypass some combination
+of S3/Kafka, durable scheduling, current authorization, production isolation, or production
+operations. “Functionally complete for a company test” and “production activated” are separate
+claims.
 
 ## 6. Proposed source-extension model
 
@@ -977,7 +1019,7 @@ target deployment's IAM/CNI/DNS enforcement.
 
 ## 17. Runtime processes and deployment
 
-The accepted role catalog is:
+The accepted Phase 1 role catalog is:
 
 | Role | Responsibility | Think-bearing? |
 | --- | --- | --- |
@@ -992,6 +1034,21 @@ The accepted role catalog is:
 Route release is a claim predicate, not an eighth role. Think is implemented by assimilation and
 reconciliation, not a standalone deployment.
 
+That seven-role catalog covers source ingestion and Think, but current code now exposes two costly
+derived-index lifecycles that were not present when the catalog was accepted:
+
+| Proposed role | Work | Why it must not be hidden in another role |
+| --- | --- | --- |
+| `retrieval-indexer` | Build immutable Evidence/Proposition embedding generations and activate only complete cutoffs | Embedding is optional, slow, replayable work; it must not delay Evidence custody or consume Think leases |
+| `code-indexer` | Materialize exact GitHub snapshots, run CocoIndex, publish lexical graphs, then optionally build/promote vectors | Repository parsing and code embeddings have different CPU/RAM/GPU and scheduling behavior from source polling or model calls |
+
+These names are proposed and require an explicit role/chart/database-access decision before source
+implementation resumes. The architectural requirement is firm even if the names change: derived
+indexing needs independently queued ownership, resource ceilings, receipts, cancellation and
+recovery. It must not run inline in `evidence-coordinator`, `assimilation`, or `reconciliation`.
+Small installations may schedule both job kinds on one physical worker pool, but their queues,
+identities, limits and readiness products remain separate.
+
 All roles currently remain disabled and runtime-unavailable in the production Helm contract. The
 target enables each only after its owning phase proves:
 
@@ -1003,6 +1060,10 @@ target enables each only after its owning phase proves:
 - tenant isolation;
 - exact release-manifest/image binding;
 - independent rollback and kill switch.
+
+The tiny Helm CPU/memory values currently checked into `values.yaml` are fail-closed manifest
+defaults for disabled roles. They are not measured production recommendations and must not be used
+as capacity guidance.
 
 One image does not mean one process. It ensures contract/version consistency while preserving
 independent replicas, service accounts, resources, failure domains, and activation controls.
@@ -1113,27 +1174,12 @@ layer.
 The new source does not add a new Evidence writer, Object store, Retrieval engine, Semantic Loop,
 Think service, or answer path.
 
-## 22. Proposed production implementation boundaries
+## 22. Production implementation boundary pointer
 
-These boundaries refine the governing plan for review. Names are provisional until the plan is
-amended and owner-approved.
-
-| Boundary | Smallest deliverable | Gate |
-| --- | --- | --- |
-| PROD-0 | Rebaseline plans/current state; approve reference source, infrastructure choices, lifecycle inventory | Documentation and named owner decisions only |
-| PROD-1 | Source-neutral adapter registry/coordinator contracts and static application composition | No provider/storage/model I/O; all current Jira and trial regressions pass |
-| PROD-2 | Durable S3/Kafka-compatible raw custody plus persistent lease/cursor | Object + broker receipts before cursor; crash/replay and least privilege |
-| PROD-3 | Durable raw normalization, normalized/control/DLQ topics and redrive | Confirmed publish before raw offset; corrupt/malformed recovery |
-| PROD-4 | Durable normalized consumer and source-neutral Evidence coordinator | Receipt before offset; exact duplicate/concurrency recovery; no route claim |
-| PROD-5 | Source claims, exact grounding, correction/redrive | Required miss parks; no LLM identity choice; no READY writer |
-| PROD-6 | Current authorization/lifecycle overlay, RLS, READY promotion and race fences | Revocation matrix and cross-tenant denial; first claimable canary route |
-| PROD-7 | Operability, load, backup/restore, N/N-1 rollout and disaster recovery | Approved SLO/RPO/RTO and sustained capacity evidence |
-| PROD-8 | Live bounded reference-source shadow/canary | Consenting company, exact scope, rollback, no unresolved high-severity findings |
-| PROD-9 | Promote one Slack public-channel capability row | Same governed path and its own provider/security gate |
-| Later | Slack private/DM rows, then Notion document rows | Separate authority and lifecycle certification per row |
-
-No boundary should combine a new provider, new transport, new persistence model, new identity
-semantics, and Think activation in one PR.
+The earlier pre-GitHub production boundary sketch has been rebaselined against the current code and
+proof state. Section 35 is the sole current proposed PR sequence. The governing production-
+readiness plan remains authoritative until PROD-R0 amends it; this explanatory document does not by
+itself authorize implementation or activation.
 
 ## 23. Temporary Slack/Notion trial lifecycle
 
@@ -1212,31 +1258,13 @@ A provider-free pass is not live-provider proof. A live connector pass is not au
 A complete ingestion pass is not model-quality proof. A bounded model canary is not production
 capacity or disaster-recovery proof.
 
-## 25. Review decisions required before implementation resumes
+## 25. Review-decision pointer
 
-The following recommendations should be explicitly accepted, changed, or deferred before PROD-1:
-
-1. Use Jira issue descriptions as the first governed production reference row, pending a real pilot
-   selection; otherwise name the replacement row and its primary Object/lifecycle semantics.
-2. Keep a static application-owned source registry rather than dynamic runtime plugins.
-3. Use PostgreSQL for canonical/workflow state, an S3-compatible object store for raw custody, and a
-   Kafka-compatible broker for transport; select concrete local and production products separately.
-4. Keep adapters in `fyralis.ingestion`, acquisition/normalizers in `fyralis.connectors`, and all
-   multi-package composition in `fyralis.app`.
-5. Generalize the current Jira-specific coordinator through a source adapter protocol without
-   weakening trusted source-specific authority checks.
-6. Implement current authorization and lifecycle overlays before any production-ingested route can
-   become claimable.
-7. Promote Slack public channels only after the reference row passes; treat private channels/DMs as
-   separate capability rows and Notion as a later document row.
-8. Preserve existing downstream assimilation batching and the current State-first Semantic Loop;
-   ingestion may filter readiness but may not redesign model semantics.
-9. Retire the temporary trial lane only after governed Slack/Notion parity canaries and an explicit
-   cleanup gate.
-
-External decisions are additionally required for the selected company/source, real credentials,
-provider scope and permissions, cloud/cluster topology, secret manager, signing/publication, RLS
-authority, retention/purge, SLO/RPO/RTO, model egress, and Think activation.
+DEC-245 through DEC-250 already govern the Phase 0 contracts. The remaining production choices are
+collected once in section 36 and enter the proposed sequence through PROD-R0 in section 35. Existing
+downstream batching, State-first Think semantics, fail-closed authorization, static source registry,
+package boundaries and trial-lane cleanup gates remain as stated elsewhere in this document and in
+the governing plan.
 
 ## 26. Non-goals and prohibited shortcuts
 
@@ -1296,3 +1324,627 @@ When reviewing any ingestion change, ask five questions in order:
 If those answers are clear, adding a source is mainly a provider client, deterministic normalizer,
 pure adapter, fixtures, and a capability-specific qualification. The rest of Fyralis—Evidence,
 Objects, Retrieval, Think, State, reconciliation, and answers—remains one shared governed system.
+
+## 29. Complete product flow, end to end
+
+This section joins the component descriptions above into one operational sequence. A record does not
+travel through one long synchronous function. Each arrow below is a durable boundary, independently
+retryable job, or frozen read snapshot.
+
+```text
+OPERATOR                         SOURCE                     FYRALIS
+   |                               |                           |
+   | install + secret reference    |                           |
+   |------------------------------>| installation registry     |
+   | select native resource IDs    |                           |
+   |------------------------------>| disabled authority        |
+   |                               |                           |
+   | enable intake                 |                           |
+   |------------------------------>| lease/cursor owner         |
+   |                               |<---- poll/webhook ---------|
+   |                               |----- exact response ------>|
+   |                               |       S3 raw object         |
+   |                               |       raw Kafka receipt     |
+   |                               |       cursor commit         |
+   |                               |                           |
+   |                               |       normalizer            |
+   |                               |       normalized Kafka      |
+   |                               |                           |
+   |                               |       coordinator           |
+   |                               |       Evidence + route      |
+   |                               |       pending work/receipt  |
+   |                               |       normalized ACK        |
+   |                               |                           |
+   |                               |       grounding/access      |
+   |                               |       READY or parked       |
+   |                               |                           |
+   | enable Think after gate       |                           |
+   |------------------------------>| batch -> Retrieval snapshot|
+   |                               |       model/Search          |
+   |                               |       trusted admission     |
+   |                               |       State/reconciliation  |
+   |                               |                           |
+   | ask a question                |                           |
+   |------------------------------>| frozen authorized Retrieval|
+   |<------------------------------| cited answer + coverage     |
+```
+
+### 29.1 Installation and onboarding
+
+The company operator deploys Fyralis in its own environment, creates one provider installation, and
+supplies a reference to a credential held in its approved secret manager. Fyralis discovers native
+resources read-only. The operator selects immutable resource IDs—not display names—and enables an
+explicit capability row. Installation, source intake, route release, and Think remain separate
+switches.
+
+For production, browser token copy/paste and the temporary encrypted local vault disappear. OAuth,
+GitHub App installation, or provider-native service credentials terminate into the customer's
+managed secret store. Only acquisition processes receive source credentials.
+
+### 29.2 Live capture and historical backfill
+
+Live events and backfill run concurrently but under different budgets:
+
+- live webhook/poll work has latency priority;
+- backfill owns a bounded time/range cursor and is rate-limited;
+- only one lease owner advances a given installation/resource cursor;
+- provider 429 responses slow that provider scope rather than the entire tenant;
+- every page crosses raw custody before its cursor advances;
+- overlapping live/backfill delivery is expected and absorbed by canonical idempotency.
+
+Backfill should prefer current mutable snapshots plus a bounded history window. It should not create
+model work for every obsolete intermediate revision unless product semantics explicitly require it.
+
+### 29.3 Custody, normalization, and canonical Evidence
+
+The raw object store keeps exact provider bytes. Kafka carries compact references and trusted
+capture metadata, not customer bodies. The raw normalizer rehydrates and verifies the object,
+produces deterministic `NormalizedEnvelopeV1` bytes, and publishes either normalized work, a typed
+control record, or a recoverable metadata-only DLQ outcome.
+
+The Evidence coordinator reloads current trusted authority, adapts the envelope, derives the command
+locally, and performs one PostgreSQL transaction. Once Evidence, route, delivery lineage, pending
+grounding work and custody receipt agree, Kafka may acknowledge even though semantic work has not
+started.
+
+### 29.4 Grounding, authorization, and readiness
+
+The grounding worker resolves the source-grounded primary Object first, then exact actor references
+and literal mentions. Missing required identity parks the route; incidental unresolved mentions do
+not force a guess. The authorization evaluator combines immutable arrival access with current
+installation, resource, item-lifecycle and group/entitlement heads. Only it may promote the route to
+`READY_FOR_THINK`.
+
+Revocation immediately removes the record from normal reads, Retrieval, prompts, route claims and
+answer release. Reconciliation of old derived State follows asynchronously; security never waits for
+that cleanup.
+
+### 29.5 Derived indexes
+
+Evidence and State truth are already usable without embeddings. Indexing consumes canonical
+cutoffs asynchronously:
+
+```text
+Evidence/Proposition cutoff -> building vector generation -> complete verification -> active head
+Git commit snapshot          -> CocoIndex lexical graph    -> active lexical head
+active lexical generation    -> optional code vectors      -> complete hybrid head
+```
+
+A failed generation remains invisible. Previous active generations stay readable until a complete
+replacement is atomically promoted. Derived indexes can always be rebuilt from canonical Evidence,
+Memory or exact code custody.
+
+### 29.6 Batch formation and Think
+
+Ready routes are claimed under tenant leases. Fixed-count batching persists the exact ordered member
+set before Retrieval or a model call. A partial final batch exists only during an explicit drain.
+Each batch freezes a Retrieval snapshot, loads mandatory trigger Evidence for every member, and then
+allows bounded Search for additional context.
+
+The model proposes State or Memory operations using only issued handles. Trusted admission reloads
+current authority, Evidence, Objects and State versions immediately before the atomic write. A
+revocation, stale head, invalid citation, invented handle or incomplete batch causes the draft to be
+discarded or enter only the explicitly bounded repair path.
+
+### 29.7 After Think
+
+An initial route normally creates or updates Object-local State. A later source revision, identity
+correction or Object merge schedules reconciliation over affected State/Memory lineage. Scientific
+Learning is an independently scheduled higher-order process over settled State histories; it is not
+an automatic side effect of every batch.
+
+Question answering is read-only. It freezes authorized State/Evidence context, may Search within the
+same scope, checks reconciliation coverage, rechecks access and citations immediately before
+release, and returns an answer plus coverage limits. It never treats a model answer as a canonical
+write.
+
+## 30. Source-specific production behavior
+
+The shared path stays unchanged; each source implements only its provider edge and capability-row
+semantics.
+
+### 30.1 Jira
+
+The first recommended governed reference row remains issue descriptions/comments in selected
+Projects. Jira supplies strong Project and issue identifiers and exercises moves, edits, comments,
+pagination and access narrowing. Production completion requires authoritative treatment of issue
+moves, deletes, Project removal, history limits and ambiguous 403/404 responses. The 11,301-record
+owner-sandbox run proved the trial path but also exposed sequential grounding as the current large-
+import bottleneck; it is not a production throughput result.
+
+### 30.2 Slack
+
+Slack must be certified as separate capability rows:
+
+```text
+public channels
+private channels for approved installation authority
+direct/group messages for approved user/workspace authority
+files and file revisions
+message edit/delete lifecycle
+```
+
+The primary Object is normally the conversation. Sender identity is provenance, not the primary
+subject. Membership and enterprise retention can change after capture, so current conversation
+authorization must govern Evidence, embeddings, prompts, State and answers. Public channels should
+be promoted first; private channels and DMs require a separate security gate even though the trial
+client can read them.
+
+### 30.3 Notion
+
+Notion is a mutable document source, not merely a stream of messages. Raw capture must preserve page,
+block, parent and pagination topology. Normalization creates deterministic section/chunk Evidence
+while retaining page revision identity and exact citations. Current inherited sharing applies to
+every section. Block deletion, page moves, page removal, workspace disconnect and changed section
+boundaries require explicit lifecycle behavior and document-affine reconciliation.
+
+Large pages are split for physical storage and Retrieval, but semantic batching remains the existing
+Think batching. An ingest-time summary must never replace exact raw custody or canonical Evidence.
+
+### 30.4 GitHub work lane
+
+Issues, pull requests, comments, reviews and narrow provider lifecycle projections enter the same
+governed Evidence path as other sources. Repository ID is the source-grounded primary Object.
+Commits/code changes alone do not automatically run Think; human-authored work records normally
+provide the Evidence trigger. Incremental polling rereads all open work and changed closed work from
+an overlapping prior capture-start cursor. Absence never silently means deletion.
+
+### 30.5 GitHub code lane
+
+The code lane is a derived context product, not canonical Evidence:
+
+```text
+selected Repository + exact default commit
+  -> exact snapshot custody/checkout
+  -> file/blob inventory
+  -> CocoIndex logical chunks across its qualified language profile
+  -> file containment + previous/next chunk edges
+  -> optional Python/Rust/Go symbol enrichment
+  -> ready lexical graph
+  -> optional 768-dimensional code embeddings
+  -> complete hybrid graph promotion
+```
+
+For an open pull request, Fyralis keeps the complete default graph and a small exact head overlay for
+changed files. Retrieval constructs the effective view as default files minus changed paths plus the
+head versions of those paths. It does not index every branch. Closing the PR retires overlay access;
+default-branch promotion follows a later exact commit.
+
+A code-only default commit may produce zero work Evidence. The zero-work receipt still refreshes the
+graph, but Think remains unavailable without independent Evidence. This prevents stale code context
+without fabricating company activity.
+
+### 30.6 Adding later sources
+
+Email, CRM, calendars, drives and future providers should not add new canonical stores or model
+loops. Each adds installation facts, a read-only client, raw normalizer, pure adapter, primary Object
+relationship, lifecycle/access policy and fixtures. “Source supported” means every enabled matrix
+row passed its own provider, revision, access, recovery and canary gate.
+
+## 31. Retrieval and embedding architecture
+
+### 31.1 Non-code Retrieval
+
+Every Think or answer run starts with mandatory context: trigger Evidence, grounded Objects, current
+State and relevant reconciliation coverage. Trusted Retrieval then expands under fixed budgets using
+several complementary routes:
+
+1. exact issued handles and source references;
+2. Object, actor and source postings;
+3. lexical matches over canonical text;
+4. optional 512-dimensional Evidence/Proposition vector candidates;
+5. temporal/currentness filters and deterministic fusion;
+6. canonical PostgreSQL rehydration under the frozen cutoff and principal.
+
+Vector search never replaces lexical or exact lookup. It helps with paraphrases that share meaning
+but not words; lexical search remains better for IDs, names, error strings and exact terminology.
+The active vector generation pins model ID, model digest, dimensions, Evidence sequence and semantic
+version, so replay cannot silently use a newer index.
+
+### 31.2 How the model asks for more context
+
+The model emits a bounded natural-language Search need and references handles already issued in that
+turn. Trusted code—not the model—selects tenant, Objects, repositories, commits, access policy,
+generation and result budgets. Search is executed within the original frozen snapshot, results are
+journaled, and only returned handles/excerpts become usable in the next turn.
+
+```text
+model need
+  -> validate issued trigger/Object handles
+  -> compile trusted scope and query plan
+  -> exact/Object/lexical/vector candidate discovery
+  -> access/currentness filtering
+  -> deterministic fusion and bounded hydration
+  -> journal results
+  -> resume the same semantic run
+```
+
+Search does not spawn an unrelated reasoning session. A provider transport may make another physical
+model call, but the journal keeps one semantic run, one frozen authority boundary and one final
+atomic admission.
+
+### 31.3 Code Retrieval
+
+Code Search is available only when trusted GitHub Evidence in the current turn identifies an
+authorized Repository or exact open-PR overlay. The model provides the question, not an arbitrary
+Repository or branch selector. The V2 executor performs:
+
+```text
+need text + issued GitHub Evidence
+  -> resolve Repository/default-or-PR snapshot from trusted bindings
+  -> lexical search
+  -> exact-symbol search where qualified symbols exist
+  -> optional semantic vector search
+  -> reject contradictory same-node candidates
+  -> fuse ranks
+  -> add bounded containment/adjacent structural context
+  -> return exact path, commit, lines, digest and route provenance
+```
+
+The minimal graph answers “where is this chunk and what surrounds it?” File nodes contain chunks;
+chunks have deterministic previous/next relations; qualified symbols map to their chunks. It avoids
+returning one isolated fragment when the definition begins immediately above or the guard continues
+below. V1 does not claim exhaustive cross-file references, call graphs or impact analysis. SCIP and
+live language servers remain outside the V1 completion boundary unless measured failures justify
+them later.
+
+Code can help interpret Evidence—for example, verifying which retry default a pull request changes—
+but code alone cannot justify Object State. Final writes still cite canonical Evidence and pass
+trusted admission.
+
+### 31.4 Embedding lifecycle and cost controls
+
+Embedding work is content-addressed and resumable. Identical canonical inputs under the same tenant
+and model digest reuse cached vectors. Builders checkpoint validated batches, but graph/vector heads
+become query-visible only when the complete generation passes integrity checks.
+
+Production policy should be lexical-first:
+
+- make exact/lexical Retrieval available immediately;
+- enqueue vectors at lower priority;
+- promote hybrid search only after complete coverage;
+- retain the lexical generation if embedding fails or exceeds its budget;
+- rebuild a new generation for a model change rather than mutating active vectors;
+- purge retired derived vectors according to policy without deleting canonical Evidence or code
+  custody.
+
+The code path currently pins a local 768-dimensional Jina ONNX artifact and CPU execution. The
+general Evidence path fixes 512 dimensions but deliberately leaves the embedding transport/model
+caller-selected. Neither is yet a production-selected embedding service.
+
+## 32. Parallel execution and scheduling
+
+### 32.1 Dependency graph
+
+```text
+per-source live capture ─┐
+per-source backfill ─────┴─> raw custody/topic ─> normalization ─> Evidence coordinator
+                                                              |
+                                                              v
+                                                   grounding/authorization
+                                                              |
+                         ┌────────────────────────────────────┴─────────────┐
+                         v                                                  v
+              Evidence vector jobs                                  ready-route queue
+                                                                            |
+GitHub snapshot jobs -> lexical graph -> optional vectors                    v
+                         |                                      assimilation/reconciliation
+                         +---------------- Retrieval ------------------------+
+                                                                            |
+                                                                            v
+                                                                   State/answers/Learning
+```
+
+### 32.2 Concurrency keys
+
+| Work | Safe parallelism | Required serialization/fence |
+| --- | --- | --- |
+| Provider acquisition | Across tenants/installations/resources | One cursor/lease owner per installation-resource-generation |
+| Raw upload/publish | Across pages/objects | Cursor advances only after every page receipt |
+| Normalization | Across raw partitions and objects | Deterministic output identity; one offset commit after all outputs |
+| Evidence append | Across different source items | Transactional revision/head compare per tenant/source/item |
+| Grounding | Across Evidence/work items | Object/source-reference uniqueness and work-generation lease |
+| Authorization controls | Across scopes | Ordered compare-and-set head per installation/resource/item |
+| Signal embeddings | Across tenants and batches | One building/active generation transition per tenant/model |
+| Code extraction | Across repositories and unchanged blobs | One exact generation identity; atomic head promotion per Repository role |
+| Code embeddings | Across repositories/batches | Bounded model worker; complete-only generation promotion |
+| Assimilation | Across tenants and persisted batches | Tenant formation lease and exact stored member set |
+| Reconciliation | Across independent scopes | Exact target generation and admission fence |
+| Questions | Across requests | Frozen snapshot and final access/coverage recheck |
+
+### 32.3 Priority and fairness
+
+A recommended priority order is:
+
+1. access revocation and lifecycle-deny controls;
+2. live provider capture;
+3. Evidence custody and pending-grounding recovery;
+4. grounding/readiness for live work;
+5. reconciliation triggered by corrections or revocation cleanup;
+6. bounded Think for ready live routes;
+7. historical backfill;
+8. signal/code embeddings and other rebuildable enrichment;
+9. Scientific Learning and offline evaluation.
+
+Use per-tenant quotas at every shared queue so one large backfill or monorepo cannot starve another
+tenant. Autoscaling should use queue lag/oldest age and service latency, not CPU alone. Backpressure
+first pauses lower-priority producers; it never drops accepted data or widens access.
+
+### 32.4 What can be paused safely
+
+| Paused component | Expected result |
+| --- | --- |
+| One connector | Only that source's provider backlog grows; other sources continue |
+| Kafka/S3 | Cursor/offset stops before custody; provider retry/backoff applies |
+| Normalizer | Raw topic lag grows; captured bytes remain recoverable |
+| Grounding | Pending-grounding age grows; normalized offsets may already be acknowledged |
+| Embeddings | Lexical Retrieval remains available; vector freshness stops advancing |
+| GitHub code indexing | Work Evidence continues; old authorized graph remains active |
+| Think/model provider | Ready-route backlog grows; ingestion continues |
+| Answering | Canonical State/Evidence continues evolving; no stale answer is released |
+
+## 33. Hardware, storage, and capacity planning
+
+There is no honest single machine specification for every company. Volume, raw attachment size,
+Repository count, code language mix, model latency, retention and backfill deadline dominate the
+answer. The numbers below are deployment starting envelopes to benchmark, not production SLOs.
+
+### 33.1 Measured repository evidence
+
+Current local measurements establish useful lower bounds:
+
+- CocoIndex lexical construction over a 926-file retained tree, with 885 files selected and 5,555
+  chunks emitted, completed in about 28 seconds and observed roughly 764 MB process peak RSS on the
+  recorded host.
+- The same 5,555 chunks took about 56 minutes to embed on a four-core CPU and used about 2.12 GB RSS;
+  a larger Go run exceeded 60 minutes near 3.81 GB RSS without publication.
+- The retained private V1 snapshot produced 33,667 chunks, 7,632 symbols and 121,223 edges from
+  2,324 selected files.
+- The Jira owner-sandbox imported 11,301 observations, but sequential trial grounding took roughly
+  49 minutes. Grounding writes—not provider acquisition—were the observed bottleneck.
+
+These results support lexical-first publication, separate index resources and concurrent/bulk
+grounding work. They do not prove a production throughput target or a GPU implementation.
+
+### 33.2 Required production services
+
+| Service | Primary resource | Production requirement |
+| --- | --- | --- |
+| PostgreSQL 16 + qualified pgvector | Fast durable IOPS, RAM for hot indexes, connection control | HA/PITR, encrypted storage, tested restore, pgBouncer or equivalent pool, tenant/RLS proof |
+| Kafka-compatible transport | Disk throughput, partitions, network | At least three failure-domain replicas or managed equivalent, ACLs, quotas, monitored lag |
+| S3-compatible custody | Durable capacity and request throughput | Versioning/immutability policy, encryption, lifecycle/retention, tenant prefix isolation |
+| General workers | CPU/network | At least two replicas for stateless roles after singleton leases are proven |
+| Grounding/readiness workers | PostgreSQL write capacity | Bounded parallelism, batched reads/writes, per-tenant fairness |
+| Code-index workers | CPU/RAM/local scratch | Separate queue/node pool, exact snapshot storage, hard time/RAM/disk limits |
+| Embedding workers | Accelerator or substantial CPU | Separate queue; digest-pinned model; no effect on canonical custody when unavailable |
+| Think workers | Network/model concurrency and modest CPU/RAM | Per-tenant/model call quotas, durable journals, cost ceilings and kill switch |
+| Observability | Metrics/log/trace storage | Content-free labels, alert ownership and retention |
+
+If models are accessed through an external API, Fyralis itself needs no inference GPU for Think. If
+the customer self-hosts the LLM, that inference cluster is a separate capacity plan and must not
+share guarantees with ingestion or indexing. A local GPU for embeddings is recommended only after
+the exact runtime/model passes quality, determinism and resource qualification; the current pinned
+code embedder is CPU-only.
+
+### 33.3 Starting deployment envelopes
+
+| Envelope | General application workers | PostgreSQL | Kafka/object custody | Derived indexing | Intended use |
+| --- | --- | --- | --- | --- | --- |
+| Qualification/pilot | Three nodes totaling 12–24 vCPU and 48–96 GB RAM | 8 vCPU, 32 GB RAM, 500 GB fast SSD | Managed/dev HA-equivalent; size from retained raw bytes | 16 vCPU/64 GB isolated worker; vectors optional | One company, bounded sources/backfill, low Think concurrency |
+| Medium-company starting point | Three nodes each 8–16 vCPU/32–64 GB RAM | 16–32 vCPU, 64–128 GB RAM, 1–4 TB fast SSD plus PITR | Three managed/HA brokers; object storage sized for raw retention | 32 vCPU/128 GB scratch-capable pool and, after qualification, one 16–48 GB VRAM embedding worker | Multi-year Slack/Notion/Jira plus tens of repositories |
+| Larger/monorepo | Benchmark-derived only | Separate primary/read capacity or partitioning decision | Partition count and retention from measured peak | Multiple repository workers and qualified accelerator pool | Requires a company-specific load/soak and recovery design |
+
+These envelopes assume managed or separately operated Kafka/S3 and an external model provider. They
+must be reduced or enlarged from measured queue lag, p95/p99 latency, DB IOPS, index size, model call
+concurrency and recovery time. The current Helm defaults of 100–250 millicores and 128–256 MiB are
+disabled-contract fixtures, not these envelopes.
+
+### 33.4 Capacity formulas
+
+Use measurements from representative data rather than record count alone:
+
+```text
+raw object capacity
+  = daily captured bytes * raw retention days * version/replication overhead
+
+Kafka capacity
+  = peak accepted bytes/second * topic retention seconds * replication factor
+
+canonical database capacity
+  = Evidence payload/indexes + Object/binding history + workflow journals
+    + State/Memory history + derived vectors/graph indexes + safety headroom
+
+Think throughput
+  = admitted batches/hour * expected physical calls/batch * p95 provider latency
+
+backfill completion time
+  = max(provider rate-limit time,
+        raw/normalization throughput,
+        PostgreSQL append+grounding throughput,
+        optional indexing throughput)
+```
+
+A 512-float Evidence vector is roughly 2 KiB before tuple and HNSW overhead; a 768-float code vector
+is roughly 3 KiB before overhead. Vector indexes can therefore exceed the raw vector payload by a
+material factor and must be measured on the exact pgvector settings and corpus. Raw attachments and
+large Notion pages often dominate object storage rather than row count.
+
+### 33.5 “Runs smoothly” operational criteria
+
+Hardware is sufficient only when a peak-plus-headroom soak proves:
+
+- live capture latency remains within the approved target during backfill;
+- no tenant starves another;
+- PostgreSQL connection, IOPS and lock budgets remain below saturation;
+- all durable queues stay within oldest-age limits and drain after dependency recovery;
+- lexical code/search stays available during embedding builds;
+- Think concurrency respects cost/token ceilings without delaying ingestion;
+- revocation controls beat ordinary work and propagate within the approved security SLO;
+- backup/PITR restore and backlog recovery meet approved RPO/RTO;
+- a node/process loss does not produce duplicate canonical effects.
+
+## 34. What is complete and what remains
+
+### 34.1 Complete or substantially implemented
+
+- strict `NormalizedEnvelopeV1`, stable Evidence canonicalization and trusted command derivation;
+- immutable PostgreSQL Evidence Ledger, revision/head/anomaly behavior and guarded routes;
+- Object Registry, exact source identities, aliases, bindings and correction/merge lineage;
+- State-first Semantic Loop, trusted admission, durable journals, assimilation batching,
+  reconciliation, Investigations, Scientific Learning contracts and cited answering;
+- deterministic lexical Retrieval plus optional generation-pinned Evidence/Proposition vectors;
+- local release image, migrations, chart structure, role commands and backup/restore contracts;
+- provider-free S3/Kafka custody semantics using memory fakes;
+- trial-quality Slack, Notion and Jira acquisition-to-Think paths;
+- functionally complete GitHub V1 company-test path, including work Evidence, exact code snapshots,
+  CocoIndex graphs, PR overlays, V2 code Search, optional vectors and code-only refresh;
+- substantial fixture, fault, replay, scale and live-sandbox evidence.
+
+### 34.2 Not production complete
+
+- actual Kafka/S3 implementations and persistent connector leases/cursors;
+- runnable role composition behind the existing deployment commands;
+- managed OAuth/secret lifecycle and production onboarding;
+- source-neutral adapter/normalizer registry wired to durable transport;
+- governed production grounding, source-claim persistence, redrive and throughput improvements;
+- current authorization/lifecycle overlays for ordinary Evidence plus complete RLS/tenant isolation;
+- deployed owners for signal embeddings and GitHub code indexing;
+- production-selected embedding model/transport and representative resource qualification;
+- Slack edit/delete/file and private/DM capability certification;
+- Notion block/page removal, moves, inherited entitlement and document reconciliation certification;
+- Jira live move/delete/Project-removal/rate/history/access qualification for a consenting pilot;
+- GitHub production custody/scheduling/webhook, company-scale access and index operations;
+- observability, SLOs, retention/purge, PITR, disaster recovery and on-call ownership;
+- external image signing/publication and target-cluster IAM/CNI/DNS/admission proof;
+- shadow runs, bounded company canaries and explicit Think activation.
+
+The product is therefore model-core complete and source-trial capable, with GitHub V1 functionally
+complete for testing. It is not yet a production ingestion product.
+
+## 35. Recommended implementation roadmap
+
+The fastest reliable path is to finish the shared backbone once, prove one complete capability row,
+then promote the existing source implementations. Building four separate production lanes first
+would duplicate custody, recovery, access and operational defects.
+
+### 35.1 Workstreams and dependency order
+
+```text
+TRACK A — shared durable backbone
+  decisions -> S3/Kafka/checkpoints -> normalizer runtime -> Evidence consumer
+       -> grounding -> authorization/readiness -> operability
+
+TRACK B — source promotion
+  Jira reference row ─┐
+  Slack public row ───┼─> shared backbone fixtures/shadow/canary
+  Slack private/DM ───┤
+  Notion documents ───┤
+  GitHub work ─────────┘
+
+TRACK C — derived context
+  signal embedding owner
+  GitHub snapshot/code-index owner -> lexical -> optional vectors/PR overlays
+
+TRACK D — production foundation
+  signed image + target cluster + RLS + secrets + telemetry + backup/PITR
+```
+
+Tracks can develop provider-specific fixtures and isolated components in parallel. Integration gates
+remain ordered: no source gets route release until the common grounding/access gate passes, and no
+Think worker activates until security and external authorization pass.
+
+### 35.2 Proposed PR boundaries
+
+| Boundary | Deliverable | Exit gate |
+| --- | --- | --- |
+| PROD-R0 | Rebaseline the governing plan after GitHub V1; decide concrete local/production Kafka, S3, secret manager, index-role names and first pilot row | Named decisions, lifecycle inventory and no code |
+| PROD-R1 | Real S3-compatible immutable raw store, Kafka producer/consumer receipts, persistent installation/resource lease and cursor | Object + broker confirmation before cursor; crash/replay/ACL tests |
+| PROD-R2 | Runnable raw-normalizer over durable raw messages with normalized/control/DLQ topics | Confirmed output before raw offset; malformed/partial publish/redrive tests |
+| PROD-R3 | Source-neutral normalized consumer and Evidence coordinator using current Jira/GitHub adapters | Durable pending-grounding receipt before offset; duplicate/conflict/concurrency tests |
+| PROD-R4 | Durable primary-claim/actor/mention grounding and repair/redrive | Exact hit/miss/ambiguity/correction; no readiness promotion |
+| PROD-R5 | Current installation/resource/item authorization heads, revocation propagation, RLS and sole READY writer | Complete operation/race/cross-tenant matrix; first claimable scripted route |
+| PROD-R6 | Retrieval-index and code-index job ownership, lexical-first promotion, resource/cancellation/retry telemetry | Failure leaves canonical data and previous indexes usable; exact replay |
+| PROD-R7 | Jira reference row through the complete governed path | Provider-free load/failure gate, then consenting-company shadow with Think off |
+| PROD-R8 | Promote GitHub work and code lanes to governed custody/index roles | Multi-Repository incremental/code-only/PR/access/recovery and company-scale gate |
+| PROD-R9 | Promote Slack public channels, then private/DM rows separately | Membership/edit/delete/revocation/shadow gates per row |
+| PROD-R10 | Promote Notion pages/blocks | Large-document revision/removal/move/entitlement/reconciliation gates |
+| PROD-R11 | Operability and release qualification | Sustained load, backlog recovery, signed image, target cluster, PITR/RPO/RTO |
+| PROD-R12 | Bounded company canary and activation | Exact scope, cost cap, rollback, observation window and explicit Think approval |
+
+No PR should introduce a provider, transport, persistence design, identity semantics and Think
+activation simultaneously. Each boundary starts with tests, keeps new roles disabled, and leaves a
+recoverable previous state.
+
+### 35.3 Immediate next move
+
+Before source code resumes, amend the production-readiness plan with the post-GitHub state and obtain
+the concrete PROD-R0 decisions. Then implement PROD-R1 with one local/provider-free S3/Kafka stack
+and abstract protocols that also support the selected BYOC services. Jira remains the best reference
+row because it is structured and already exposed the grounding throughput bottleneck. Slack, Notion
+and GitHub teams can concurrently prepare raw/normalized parity fixtures, but they should not create
+parallel production coordinators.
+
+## 36. Decisions and external facts still required
+
+Repository work can recommend but cannot invent:
+
+1. the supported BYOC Kafka-compatible and S3-compatible products, plus the local reference stack;
+2. the customer secret manager and OAuth/App credential handoff model;
+3. whether `retrieval-indexer` and `code-indexer` become two deployed roles or two isolated job
+   classes under one role, including their database grants and node pools;
+4. the production Evidence embedding model/transport and whether code embedding uses a qualified
+   accelerator, different model, or remains optional lexical-first;
+5. the first consenting pilot company/source/resource scope and exact permissions;
+6. retention, deletion/legal purge, latency, backlog, throughput, cost, RPO/RTO and on-call targets;
+7. target Kubernetes/cloud topology, IAM, CNI, DNS, registry and OIDC signing authority;
+8. model provider, data-egress policy, per-tenant token/call budgets and activation authority;
+9. the precise certification order after Jira: GitHub, Slack public, Slack private/DM, and Notion;
+10. explicit Think activation for each serving scope.
+
+Until those facts are approved, local/provider-free work may prove mechanisms and failure recovery,
+but it must remain disabled and must not claim production readiness.
+
+## 37. Final product definition of done
+
+Fyralis V1 ingestion is complete only when every enabled capability row satisfies all of the
+following at the same released revision:
+
+- trusted installation and managed secrets;
+- bounded live/backfill acquisition with one cursor owner;
+- immutable raw custody and broker-confirmed handoffs;
+- deterministic normalized envelopes and redrive;
+- canonical Evidence with exact revision/idempotency behavior;
+- required Object grounding and correction;
+- current mutable access/lifecycle enforcement at every exposure point;
+- asynchronous, rebuildable Retrieval/code indexes with proven resource bounds;
+- durable batching, Retrieval, Semantic Loop, admission and reconciliation;
+- cited answer release under current access;
+- tenant isolation and least privilege across database, Kafka, S3 and runtime identities;
+- privacy-safe telemetry, on-call recovery, backup/PITR and approved SLO/RPO/RTO;
+- deterministic replay, sustained load, provider shadow, bounded canary and rollback;
+- exact signed release and target-cluster qualification;
+- explicit scope-by-scope source intake, route release and Think activation.
+
+At that point, adding another source is mostly a new certified provider edge. Until then, the right
+strategy is not to add more direct trial paths; it is to finish the shared custody, authorization,
+indexing and operating system that lets every source use the same trustworthy company brain.
