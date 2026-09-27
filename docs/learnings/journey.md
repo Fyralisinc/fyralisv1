@@ -151,6 +151,12 @@ dated journey entries are append-only and preserve what happened, including mist
   Provider clients, runnable acquisition workers, normalization, Evidence, grounding, access and
   Think remain uncomposed; Jira memory state and the direct document importer retain explicit C12/C6
   retirement gates.
+- C5 now supplies the executable database-free raw-normalization core. A closed source/ingress
+  registry, verified S3 reads, strict canonical envelope validation, manifest-topic routing, typed
+  metadata-only DLQ, contiguous Kafka commit and bounded generation-fenced redrive with a confirmed
+  control audit pass focused tests and real disposable MinIO/Kafka composition before and after
+  restart. Canonical Evidence consumption begins at C6; provider rows, deployed process activation,
+  production transport policy, Object, authorization and Think behavior remain unchanged/off.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18736,3 +18742,45 @@ Lifecycle accounting:
 - Deferred: source adoption and provider workers to C12 onward; the direct document importer to C6
   parity; operated normalization/DLQ/redrive to C5; production credentials, deployment, security
   qualification and activation remain external/later gates.
+
+## 2026-09-27 — C5 raw normalization, typed DLQ and audited redrive passed provider-free
+
+C5 added the smallest executable database-free raw normalizer. A closed application registry binds
+exact source topics and ingress kinds to injected pure normalizers, rewrites their declared stage to
+the C3 manifest topic and parks an unsupported source/resource instead of guessing. The bounded
+worker polls through the manual C3 consumer and uses that same consumer as the sole raw-offset
+committer, preserving per-partition order and revocation fencing.
+
+The delivery path now treats raw-message decoding, stream equality, S3 key/digest/length and strict
+canonical `NormalizedEnvelopeV1` reserialization as pre-publication gates. Every successful output
+must be confirmed before commit. Invalid input produces a versioned metadata-only DLQ containing an
+exact broker recovery coordinate, message digest, optional raw-object pointer, typed reason, attempt
+generation and parked state. Failed output or DLQ publication leaves the input uncommitted.
+
+Redrive matches the exact parked delivery and generation, enforces an explicit maximum generation,
+never recommits the already-safe raw offset, and confirms a deterministic control-topic audit with
+operator/reason and retried-outcome digest. This provides operated recovery without adding a second
+PostgreSQL offset ledger. No source polling, canonical Evidence, grounding, access overlay, Object,
+model or Think behavior changed, and deployed roles remain disabled.
+
+The C2/C3 adapter regressions passed against a separately named disposable MinIO/Kafka stack. The
+new composed worker then captured synthetic raw bytes into S3, consumed the broker delivery,
+confirmed its manifest control output and committed the exact contiguous input. The same composition
+passed again after both services restarted with their bind data preserved. All C5 containers,
+synthetic credentials and data were removed; unrelated local containers were not touched.
+
+Lifecycle accounting:
+
+- Added: strict DLQ/redrive contracts and codecs, typed reasons, closed normalizer registry, bounded
+  worker, deterministic control audit and focused tests.
+- Modified: raw delivery validates canonical normalized wire bytes; package exports and C5 records
+  describe the executable provider-free boundary.
+- Superseded: the ad hoc untyped synthetic DLQ JSON/stream. Exact source DLQ topics and the typed
+  versioned record now own active C5 behavior.
+- Retired or deleted: no historical fixture, migration, proof or source implementation.
+- Preserved: C2 S3 and C3 Kafka ports, manual contiguous broker offsets, raw/canonical envelope
+  bytes, provider/trial paths, Evidence/Object/State semantics, downstream batching and all disabled
+  deployment/Think gates.
+- Deferred: exact deployed process configuration and source rows to their later governed boundaries;
+  production ACL/retention/security/recovery qualification to C19; one fixture-only synthetic Jira
+  mapping to C12 with an explicit consumer-cleanup gate.

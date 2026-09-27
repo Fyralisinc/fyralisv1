@@ -395,6 +395,27 @@ normalizer, canonical Evidence write, grounding, access overlay or Think behavio
 For every raw offset, all normalized/control outputs or one recoverable DLQ are broker-confirmed
 before commit. A failed DLQ publish leaves the input uncommitted.
 
+C5 implements the provider-free executable core without adding a database to the normalizer. A
+closed application registry selects a source normalizer from the exact raw topic and ingress kind,
+routes its outputs onto the static C3 topic catalog, and rejects unregistered source/resource rows
+to that source's DLQ. The worker verifies raw wire bytes and S3 bytes, strictly decodes and
+re-serializes every normalized envelope before publish, waits for every broker receipt, and then
+uses the C3 consumer's digest-bound contiguous commit. It performs no canonical Evidence write.
+
+The versioned DLQ contains only the Kafka recovery coordinate, raw message digest, optional exact
+raw-object key/digest, typed reason, attempt generation and parked state. A redrive is fenced by the
+prior generation and exact delivery identity, bounded by the caller's generation ceiling, never
+recommits the already-safe raw offset, and publishes a deterministic control-topic audit after the
+retried outcome. An audit failure fails the redrive and is idempotently retryable. PostgreSQL
+normalization state is deliberately absent: Kafka owns durable input/output position, S3 owns raw
+bytes, and C6 owns canonical custody.
+
+The executable class remains an injected provider-free composition rather than an activated Helm
+role. Source authority/configuration binding and deployed process configuration are required before
+activation and remain disabled. The old `raw.synthetic.v1` Jira fixture mapping is preserved only
+for the pre-C3 normalization regression; exact manifest topics are mandatory in the C5 registry and
+the compatibility branch is removed when Jira moves to its governed C12 path.
+
 ## 10. Phase P4 — Source-neutral normalized consumer and Evidence custody
 
 ### Deliverables

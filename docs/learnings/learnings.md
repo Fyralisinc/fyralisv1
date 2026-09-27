@@ -6587,3 +6587,15 @@ tenant/source/installation/generation authority before any lookup or mutation. R
 protect database access only for the key they receive; they do not prove that two caller-supplied
 objects belong together. Preserve an explicit cross-tenant pairing regression at every composition
 boundary.
+
+## LRN-20260927-INGESTION-83 — A redrive must not become a second input-offset authority
+
+Once a recoverable DLQ is broker-confirmed, the original raw offset is safe to commit. Recommitting
+that offset during operator redrive couples recovery to stale partition ownership and can conflict
+with newer contiguous work. Returning only an in-memory redrive result is insufficient audit.
+
+Future guardrail: fence redrive by the exact parked delivery digest and attempt generation, reuse
+deterministic output identities, never mutate the original raw offset, and confirm a separate
+metadata-only audit on the source control lane. If either the retried outcome or audit fails, retry
+the same generation idempotently; do not create a PostgreSQL offset ledger beside Kafka without a
+measured need.

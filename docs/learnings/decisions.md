@@ -10162,3 +10162,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   not claim cross-system exactly-once delivery. Existing Jira memory state remains test/trial-only
   until C12 adoption, and the direct document importer remains until C6 parity. No provider client,
   runnable worker, normalization, Evidence, Object, authorization or Think path is added.
+
+## DEC-20260927-355 — Keep normalization database-free and make Kafka outcomes the recovery boundary
+
+- Status: accepted through the owner's standing authorization of the C5 boundary and implemented
+  provider-free; deployed activation, provider traffic and canonical custody are not approved.
+- Context: C5 needs recoverable normalization and audited redrive, while the approved role contract
+  gives `raw-normalizer` zero database connections. Adding a PostgreSQL attempt ledger would create
+  a second offset authority beside Kafka before a demonstrated need.
+- Decision: bind raw work to the C3 manual consumer, S3 recovery pointer and closed application
+  normalizer registry. Strictly verify raw message/object identity and canonical normalized wire
+  bytes. Publish every normal/control output or one typed metadata-only DLQ before the digest-bound
+  contiguous raw commit. Encode parked attempt generation in the DLQ. Redrive only an exact parked
+  delivery, require a named operator/reason and matching generation, enforce a caller-supplied
+  attempt ceiling, do not recommit the original raw offset, and confirm a deterministic
+  control-topic audit after the retried outcome.
+- Reason: Kafka already durably owns delivery position and confirmed output while S3 owns raw bytes.
+  This is the smallest recoverable core and preserves the zero-database normalizer boundary.
+- Consequences: the C5 worker cannot write Evidence, Object, authorization or Think state. A failed
+  output, DLQ or redrive-audit confirmation remains retryable; deterministic keys make replay
+  idempotent and collisions fail closed. Deployment configuration/activation and provider-specific
+  registry entries remain later gates. The legacy synthetic Jira stream mapping is fixture-only and
+  must be removed at the governed C12 adoption gate.

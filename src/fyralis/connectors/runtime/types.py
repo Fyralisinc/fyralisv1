@@ -61,6 +61,75 @@ class NormalizationOutputKindV1(StrEnum):
     DLQ = "dlq"
 
 
+class NormalizationDlqReasonV1(StrEnum):
+    INVALID_RAW_MESSAGE = "invalid_raw_message"
+    RAW_STREAM_MISMATCH = "raw_stream_mismatch"
+    RAW_OBJECT_MISSING = "raw_object_missing"
+    RAW_OBJECT_DIGEST_MISMATCH = "raw_object_digest_mismatch"
+    UNSUPPORTED_SOURCE = "unsupported_source"
+    UNSUPPORTED_RESOURCE = "unsupported_resource"
+    NORMALIZATION_REJECTED = "normalization_rejected"
+    NORMALIZATION_PRODUCED_NO_OUTCOME = "normalization_produced_no_outcome"
+
+
+class NormalizationDlqV1(Contract):
+    schema_version: Literal["normalization-dlq-v1"] = "normalization-dlq-v1"
+    raw_stream_name: SafeName
+    raw_partition: NonNegativeInteger
+    raw_offset: NonNegativeInteger
+    raw_message_digest: Sha256Hex
+    object_key: Annotated[str, Field(pattern=r"^raw/v1/[a-f0-9]{64}$")] | None
+    object_content_digest: Sha256Hex | None
+    reason: NormalizationDlqReasonV1
+    attempt_generation: PositiveInteger
+    redrive_state: Literal["parked"] = "parked"
+
+    @model_validator(mode="after")
+    def object_pointer_is_complete(self) -> "NormalizationDlqV1":
+        if (self.object_key is None) != (self.object_content_digest is None):
+            raise ValueError("DLQ raw object pointer must be complete")
+        return self
+
+
+class NormalizationRedriveReceiptV1(Contract):
+    schema_version: Literal["normalization-redrive-receipt-v1"] = "normalization-redrive-receipt-v1"
+    raw_stream_name: SafeName
+    raw_partition: NonNegativeInteger
+    raw_offset: NonNegativeInteger
+    prior_attempt_generation: PositiveInteger
+    attempt_generation: PositiveInteger
+    operator_id: NonBlank
+    operator_reason: NonBlank
+    outcome: Literal["resolved", "parked"]
+    delivery_receipt: "NormalizationDeliveryReceiptV1"
+    audit_publish_receipt: "NormalizationPublishReceiptV1"
+
+    @model_validator(mode="after")
+    def generation_and_outcome_are_coherent(self) -> "NormalizationRedriveReceiptV1":
+        if self.attempt_generation != self.prior_attempt_generation + 1:
+            raise ValueError("redrive attempt generation must advance exactly once")
+        expected = "parked" if self.delivery_receipt.outcome == "dlq" else "resolved"
+        if self.outcome != expected:
+            raise ValueError("redrive outcome does not match delivery outcome")
+        if self.audit_publish_receipt.kind is not NormalizationOutputKindV1.CONTROL:
+            raise ValueError("redrive audit must be a control publication")
+        return self
+
+
+class NormalizationRedriveAuditV1(Contract):
+    schema_version: Literal["normalization-redrive-audit-v1"] = "normalization-redrive-audit-v1"
+    raw_stream_name: SafeName
+    raw_partition: NonNegativeInteger
+    raw_offset: NonNegativeInteger
+    raw_message_digest: Sha256Hex
+    prior_attempt_generation: PositiveInteger
+    attempt_generation: PositiveInteger
+    operator_id: NonBlank
+    operator_reason: NonBlank
+    outcome: Literal["resolved", "parked"]
+    delivery_receipt_digest: Sha256Hex
+
+
 class NormalizationOutputV1(Contract):
     stream_name: SafeName
     kind: NormalizationOutputKindV1
@@ -98,6 +167,51 @@ class NormalizationDeliveryReceiptV1(Contract):
         if self.outcome != "dlq" and NormalizationOutputKindV1.DLQ in kinds:
             raise ValueError("successful normalization cannot contain a DLQ receipt")
         return self
+
+
+def serialize_normalization_dlq_v1(value: NormalizationDlqV1) -> bytes:
+    return json.dumps(
+        value.model_dump(mode="json"),
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+
+def serialize_normalization_redrive_audit_v1(value: NormalizationRedriveAuditV1) -> bytes:
+    return json.dumps(
+        value.model_dump(mode="json"),
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+
+def deserialize_normalization_dlq_v1(payload: bytes) -> NormalizationDlqV1:
+    if not isinstance(payload, bytes):
+        raise TypeError("normalization DLQ payload must be bytes")
+
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate field")
+            result[key] = value
+        return result
+
+    try:
+        decoded = json.loads(payload, object_pairs_hook=reject_duplicates)
+        if not isinstance(decoded, dict):
+            raise ValueError("not an object")
+        if decoded.get("schema_version") != "normalization-dlq-v1":
+            raise ValueError("unsupported version")
+        reason = decoded.get("reason")
+        if not isinstance(reason, str):
+            raise ValueError("invalid reason")
+        decoded["reason"] = NormalizationDlqReasonV1(reason)
+        return NormalizationDlqV1.model_validate(decoded)
+    except (UnicodeDecodeError, json.JSONDecodeError, ValidationError, ValueError) as error:
+        raise ValueError("invalid normalization DLQ payload") from error
 
 
 class RawObjectReceiptV1(Contract):

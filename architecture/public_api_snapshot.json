@@ -6304,6 +6304,115 @@
       "truncations"
     ]
   },
+  "fyralis.connectors.runtime.types.NormalizationDeliveryReceiptV1": {
+    "$defs": {
+      "NormalizationOutputKindV1": {
+        "enum": [
+          "normalized_envelope",
+          "control",
+          "dlq"
+        ],
+        "title": "NormalizationOutputKindV1",
+        "type": "string"
+      },
+      "NormalizationPublishReceiptV1": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/NormalizationOutputKindV1"
+          },
+          "message_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Message Digest",
+            "type": "string"
+          },
+          "message_key": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Message Key",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "partition": {
+            "minimum": 0,
+            "title": "Partition",
+            "type": "integer"
+          },
+          "stream_name": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Stream Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stream_name",
+          "partition",
+          "offset",
+          "kind",
+          "message_key",
+          "message_digest"
+        ],
+        "title": "NormalizationPublishReceiptV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "outcome": {
+        "enum": [
+          "normalized",
+          "control",
+          "dlq"
+        ],
+        "title": "Outcome",
+        "type": "string"
+      },
+      "publish_receipts": {
+        "items": {
+          "$ref": "#/$defs/NormalizationPublishReceiptV1"
+        },
+        "title": "Publish Receipts",
+        "type": "array"
+      },
+      "raw_message_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Message Digest",
+        "type": "string"
+      },
+      "raw_offset": {
+        "minimum": 0,
+        "title": "Raw Offset",
+        "type": "integer"
+      },
+      "raw_partition": {
+        "minimum": 0,
+        "title": "Raw Partition",
+        "type": "integer"
+      },
+      "raw_stream_name": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+        "title": "Raw Stream Name",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "normalization-delivery-receipt-v1",
+        "default": "normalization-delivery-receipt-v1",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "raw_stream_name",
+      "raw_partition",
+      "raw_offset",
+      "raw_message_digest",
+      "outcome",
+      "publish_receipts"
+    ]
+  },
   "fyralis.connectors.runtime.types.NormalizationOutputV1": {
     "$defs": {
       "NormalizationOutputKindV1": {
@@ -6342,6 +6451,109 @@
       "kind",
       "message_key",
       "payload"
+    ]
+  },
+  "fyralis.connectors.runtime.types.RawCaptureMessageV1": {
+    "additionalProperties": false,
+    "properties": {
+      "capture_id": {
+        "pattern": "^[a-f0-9]{32}$",
+        "title": "Capture Id",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "ingress_kind": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+        "title": "Ingress Kind",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "object_content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Object Content Digest",
+        "type": "string"
+      },
+      "object_content_length": {
+        "minimum": 0,
+        "title": "Object Content Length",
+        "type": "integer"
+      },
+      "object_key": {
+        "pattern": "^raw/v1/[a-f0-9]{64}$",
+        "title": "Object Key",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "raw-capture-message-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "stream_name": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+        "title": "Stream Name",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "schema_version",
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "capture_id",
+      "ingress_kind",
+      "stream_name",
+      "object_key",
+      "object_content_digest",
+      "object_content_length"
+    ]
+  },
+  "fyralis.connectors.runtime.types.RawDeliveryV1": {
+    "additionalProperties": false,
+    "properties": {
+      "message": {
+        "format": "binary",
+        "title": "Message",
+        "type": "string"
+      },
+      "offset": {
+        "minimum": 0,
+        "title": "Offset",
+        "type": "integer"
+      },
+      "partition": {
+        "minimum": 0,
+        "title": "Partition",
+        "type": "integer"
+      },
+      "stream_name": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+        "title": "Stream Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "stream_name",
+      "partition",
+      "offset",
+      "message"
     ]
   },
   "fyralis.connectors.slack.types.SlackDiscoveryConfigV1": {
