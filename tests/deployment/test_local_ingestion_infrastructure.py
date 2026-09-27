@@ -35,10 +35,8 @@ def test_ingestion_runtime_dependencies_are_optional_and_exactly_pinned() -> Non
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
 
     assert project["optional-dependencies"]["ingestion-runtime"] == [
-        "aiokafka==0.14.0",
         "boto3==1.40.61",
         "confluent-kafka==2.14.2",
-        "cramjam==2.11.0",
     ]
     assert not set(project["dependencies"]) & set(
         project["optional-dependencies"]["ingestion-runtime"]
@@ -47,13 +45,11 @@ def test_ingestion_runtime_dependencies_are_optional_and_exactly_pinned() -> Non
     locked = {
         package["name"]: package["version"]
         for package in tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))["package"]
-        if package["name"] in {"aiokafka", "boto3", "confluent-kafka", "cramjam"}
+        if package["name"] in {"boto3", "confluent-kafka"}
     }
     assert locked == {
-        "aiokafka": "0.14.0",
         "boto3": "1.40.61",
         "confluent-kafka": "2.14.2",
-        "cramjam": "2.11.0",
     }
 
 

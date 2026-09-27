@@ -10077,7 +10077,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 - Status: accepted under the owner's 2026-09-27 approval of the C1 implementation boundary and
   implemented locally; the `aioboto3` client selection alone is superseded by DEC-20260927-352.
-  The stack and remaining Kafka/compression client pins remain active.
+  The `aiokafka` and `cramjam` client selections are superseded by DEC-20260927-353. The stack and
+  remaining Kafka client pin remain active.
 - Decision: use digest-pinned Apache Kafka 4.0.2 in single-node KRaft mode with topic auto-creation
   disabled, digest-pinned MinIO/MinIO Client with a versioned raw bucket, loopback-only host ports,
   externally supplied synthetic local credentials, and disposable named volumes. Pin
@@ -10108,5 +10109,32 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   conditional operation directly and passed the pinned MinIO contract.
 - Consequences: C2 has one storage architecture and no unused asynchronous S3 dependency. A future
   measured need for async acquisition must redesign the entire owning worker boundary rather than
-  wrap this adapter ad hoc. Kafka's separately selected async consumer remains a C3 decision. This
-  decision changes no canonical receipt bytes, source, database, Object, model or Think behavior.
+  wrap this adapter ad hoc. At C2 close the Kafka consumer choice remained a C3 decision; it is now
+  resolved by DEC-20260927-353. This decision changes no canonical receipt bytes, source, database,
+  Object, model or Think behavior.
+
+## DEC-20260927-353 — Use one synchronous Kafka client behind the accepted receipt ports
+
+- Status: accepted through the owner's authorized C3 boundary and implemented provider-free; no
+  production broker, credential, source or application activation is approved.
+- Context: C1 retained both `confluent-kafka` and `aiokafka` as donor-informed candidates. The
+  accepted V1 custody and normalization ports are synchronous, and no runtime path consumed the
+  asynchronous candidate. Keeping both would create two lifecycle, rebalance and error models for
+  one broker boundary.
+- Decision: use pinned `confluent-kafka==2.14.2` with native zstd for callback-confirmed idempotent
+  publication, exact topic administration and manual synchronous consumption/commit. Remove
+  `aiokafka` and its
+  transitive async-timeout dependency, and remove unused `cramjam`. Restrict SDK imports to
+  `connectors/runtime/kafka.py`.
+  Cooperative-sticky assignment must use incremental assign/unassign; revocation fences pending
+  local deliveries. A commit requires the oldest delivered offset and its exact processed-message
+  digest, and advances the broker to offset plus one only after synchronous broker success.
+- Reason: one client matches the current synchronous transaction boundaries and avoids event-loop
+  bridges or parallel shutdown semantics. Real disposable Kafka exposed that cooperative assignment
+  rejects eager `assign()`, so the exact rebalance protocol is part of the qualified contract rather
+  than an implementation detail.
+- Consequences: producer-local queue acceptance is never a custody receipt, automatic topic creation
+  and offset advancement remain disabled, and failures are bounded and content-free. C3 proves the
+  provider-free adapter and restart contract only. Persistent acquisition/cursor composition,
+  workers, ACLs, production TLS/SASL identities, provider traffic and canonical writes remain later
+  boundaries. No canonical bytes, database schema, Object, model or Think behavior changed.

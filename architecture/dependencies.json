@@ -38,7 +38,8 @@
   "external_import_owners": {
     "boto3": ["connectors/runtime/s3.py"],
     "botocore": ["connectors/runtime/s3.py"],
-    "cocoindex": ["code_index/cocoindex_adapter.py"]
+    "cocoindex": ["code_index/cocoindex_adapter.py"],
+    "confluent_kafka": ["connectors/runtime/kafka.py"]
   },
   "scoped_forbidden_imports": {
     "connectors/jira": ["fyralis.evidence"],

@@ -260,9 +260,11 @@ C1 selected Apache Kafka 4.0.2, MinIO `RELEASE.2025-09-07T16-13-09Z`, and MinIO 
 `RELEASE.2025-08-13T08-35-41Z`, each by immutable image digest, for disposable local qualification
 only. It initially selected the donor's `aioboto3` candidate; C2 rejected that unused asynchronous
 client because the accepted custody port is synchronous and replaced it with direct
-`boto3==1.40.61`. The remaining optional set is `aiokafka==0.14.0`,
-`confluent-kafka==2.14.2`, and `cramjam==2.11.0`. Selection proves installability and local
-infrastructure startup; Kafka adapter semantics remain a C3 gate.
+`boto3==1.40.61`. C3 then removed the unused asynchronous `aiokafka` candidate and retained
+`confluent-kafka==2.14.2` for both sides of the accepted synchronous broker boundary. The unused
+`cramjam` candidate was also removed because native librdkafka zstd compression passed the real
+broker path without it. C1 selection proved installability and local infrastructure startup; the
+C3 result below owns Kafka adapter semantics.
 
 ### P1B: S3 adapter
 
@@ -287,6 +289,21 @@ cloud-provider or production-storage qualification.
 - bounded retries, delivery/flush deadlines, graceful shutdown, rebalance handling, TLS/SASL hooks,
   quotas, and content-free metrics;
 - auto-topic creation disabled; topic manifests and registry must match exactly.
+
+C3 implements one synchronous `confluent-kafka` adapter family behind the existing raw and
+normalization broker ports. A publish completes only from the delivery callback and returns the
+broker topic/partition/offset plus the locally verified key and content digest. The consumer has
+auto-commit and auto-offset-store disabled, accepts only exact raw-stage manifest topics, tracks
+delivered offsets per assigned partition, and synchronously commits only the oldest matching
+processed receipt. Cooperative rebalances use incremental assign/unassign and revoke uncommitted
+local deliveries. Configuration keeps SASL passwords out of the immutable public contract, restricts
+explicit plaintext opt-in to loopback, and bounds message size and every publish/poll/admin/shutdown
+wait. Content-free immutable metric snapshots expose only operation/failure/rebalance/pending
+counts. The provisioner creates the exact sixteen source/stage topics and fails on name, partition
+or replication drift. A pinned disposable Kafka run passed raw and normalized publication, manual
+consumption and commit, broker-outage deadlines, and the same sequence after broker restart. This
+remains provider-free local evidence; no worker, source, cursor, S3 composition or production
+broker is activated.
 
 ### Required tests
 

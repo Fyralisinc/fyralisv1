@@ -6562,3 +6562,15 @@ emulator before calling a dependency selected. Prefer one matching execution mod
 that start private loops. Test conditional duplicate bytes and metadata, bounded reads, restart and
 real failure codes; preserve an infrastructure refusal as a safe typed failure rather than treating
 local enqueue or attempted I/O as custody.
+
+## LRN-20260927-INGESTION-81 — A Kafka rebalance strategy and its assignment API are one contract
+
+Mock callbacks accepted eager `assign()` while the real cooperative-sticky consumer rejected it.
+The same-looking callback therefore had different correctness rules: cooperative rebalancing must
+incrementally add and remove partitions, and revoked pending deliveries must never remain
+committable.
+
+Future guardrail: qualify the configured rebalance strategy against a real broker, not callback
+shape alone. Bind assignment, revocation fencing, pending-delivery ownership and synchronous commit
+tests to that exact strategy, and rerun them across broker restart before treating manual offsets as
+durable behavior.

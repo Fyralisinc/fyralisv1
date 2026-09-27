@@ -135,6 +135,14 @@ dated journey entries are append-only and preserve what happened, including mist
   client candidate was removed in favor of direct synchronous boto3; its import is architecture-
   restricted to the adapter. No source, worker, Kafka, database, Evidence, Object or Think path is
   composed or activated.
+- C3 now supplies the real Kafka-compatible publisher, normalization-broker wrapper, manual
+  consumer and exact topic provisioner behind the unchanged receipt ports. Callback-confirmed
+  delivery, bounded queue pressure/outage/shutdown, source/stage topic and partition drift,
+  cooperative rebalance fencing, contiguous digest-matched synchronous commits, raw/normalized
+  publication, content-free metrics and restart recovery pass against pinned disposable Kafka. The
+  unused `aiokafka` candidate is removed and `confluent-kafka` imports are architecture-confined.
+  No source, S3 composition, cursor, worker, database, Evidence, Object or Think path is composed or
+  activated.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18631,3 +18639,52 @@ Lifecycle accounting:
 - Deferred: Kafka adapters remain C3; deployed composition, cloud S3/IAM/KMS/lifecycle policy,
   provider capture, DLQ policy, database work and activation remain later gates. `todo.md` did not
   need a C2 change because no new work was explicitly postponed beyond the existing plan.
+
+## 2026-09-27 — C3 real Kafka receipt and offset adapters passed provider-free
+
+C3 implemented one synchronous Kafka adapter family behind the existing `RawBroker`,
+`NormalizationBroker` and `RawOffsetStore` shapes. An idempotent producer returns only after its
+delivery callback supplies matching topic, key, partition and offset; local queue acceptance is not
+a receipt. Queue pressure, broker delivery and shutdown have one bounded deadline. The normalization
+wrapper preserves output kind and content digest without changing canonical payload bytes.
+
+The manual consumer disables automatic commit and offset storage. It accepts only the exact
+source/stage topic catalog, tracks delivered offsets by current partition assignment, requires the
+oldest pending offset and exact message digest in the processing receipt, and removes pending state
+only after a synchronous broker commit succeeds. Revocation fences old deliveries. The first real
+broker run found that cooperative-sticky assignment rejects eager `assign()`; the adapter was
+corrected to use incremental assign/unassign before qualification continued.
+
+The provisioner owns the same sixteen-topic manifest as the local stack, creates missing topics and
+fails on additional Fyralis topic names or partition-count drift. Plaintext requires explicit opt-in
+and loopback endpoints; TLS/SASL settings are supported while the password remains an injected
+secret rather than public configuration. `confluent-kafka==2.14.2` now owns both producer and
+consumer behavior and native zstd compression; the unused `aiokafka`/`async-timeout` dependency
+family and `cramjam` candidate were removed.
+
+The affected connector/ingestion/architecture/local-deployment suite passes at 343 passed and 29
+environment/opt-in skips. Ruff over the repository, strict mypy over all 227 source files, the
+architecture checker, lock check and diff check pass. A disposable digest-pinned Kafka instance on
+an explicit `/dev/shm` data bind passed exact provisioning, raw and normalized callback-confirmed
+publishes, manual consume/commit and a bounded unreachable-broker check: all 14 tests passed before
+and after service restart. The container and data were removed. The complete repository suite is
+explicitly non-green at 1,571 passed, 614 skipped and 125 failed. Seven failures are the unchanged
+59-versus-60 migration/digest baseline; the remainder are the established absent or drifted
+historical evaluation artifacts and their dependent checks. C3 changes no migration or evaluation
+artifact, and its affected regressions introduced no new failure.
+
+Lifecycle accounting:
+
+- Added: one Kafka adapter/configuration, normalization wrapper, exact topic provisioner, typed
+  failures, exports, unit/real-broker tests and architecture fixtures/rules.
+- Modified: the optional dependency lock, execution plan, decision record, current journey position,
+  TODO status and reusable learning record.
+- Superseded: C1's unused two-client Kafka candidate; one synchronous `confluent-kafka` lifecycle
+  now matches the accepted ports. No compatibility or dual-client path remains.
+- Retired or deleted: `aiokafka`, `async-timeout` and unused `cramjam` from the optional dependency
+  graph. No runtime producer, schema, migration or historical proof was removed.
+- Preserved: all wire/canonical bytes, in-memory fakes, S3 adapter, source/trial paths,
+  Evidence/Object/State semantics, downstream Think batching and disabled production gates.
+- Deferred: persistent installations/leases/cursors and S3+Kafka acquisition composition remain C4;
+  the operated normalizer/DLQ/redrive remains C5; ACLs, production TLS/SASL identities, deployed
+  roles, providers and activation remain later gates.

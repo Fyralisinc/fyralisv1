@@ -108,6 +108,16 @@ def test_only_the_s3_runtime_adapter_may_import_the_s3_sdk() -> None:
     }
 
 
+def test_only_the_kafka_runtime_adapter_may_import_the_kafka_sdk() -> None:
+    allowed = FIXTURE_SOURCE / "connectors" / "runtime" / "kafka.py"
+    forbidden = FIXTURE_SOURCE / "connectors" / "jira" / "forbidden_kafka_client.py"
+
+    assert check_file(allowed, FIXTURE_SOURCE) == []
+    assert {item.message for item in check_file(forbidden, FIXTURE_SOURCE)} == {
+        "external import confluent_kafka is restricted to connectors/runtime/kafka.py"
+    }
+
+
 def test_trial_provider_connectors_cannot_import_canonical_or_runtime_layers() -> None:
     expected = {
         "connectors cannot import later/unapproved component app",
