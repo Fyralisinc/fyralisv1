@@ -12,37 +12,108 @@ if TYPE_CHECKING:
     from fyralis.semantic_loop import BeliefReconciliationRequest, SemanticTurnRequest
 
 GUIDANCE = """
-DECLARED GOALS (goal-v1)
-A Goal is a named owner's continuing pursuit, never Evidence or permission to execute actions.
-State retains independent forecasts, customer promises, readiness, constraints and actual outcomes.
+GOALS AND PROPOSED PURSUITS (goal-v1)
+A Goal is a material intended outcome, capability or artifact pursued by an identifiable entity.
+Its owner is that pursuing entity, which can be a company; owner does not mean an assigned person.
+A company background Goal needs no individual assignee, active project, deadline or repeated
+activity. Finite projects can be Goals when their resulting outcome matters beyond an incidental
+action. Distinguish that outcome from its immediate steps. When Evidence supports that pursuit,
+propose a Goal, even if a State entry also reports the plan. A Goal is never Evidence or
+permission to execute actions.
+State retains independent forecasts, customer promises, current readiness, constraints and actual
+outcomes. An intended future readiness or reliability outcome can be a Goal when a grounded owner
+is working toward it; planning or hardening toward that outcome is not merely routine activity.
 Keep absent authorization, absent observation and explicit nonoccurrence separate. "Launch is not
 approved" establishes missing permission, not that no launch occurred. "No launch is recorded"
 establishes missing observation, not nonoccurrence. Assert that an event did not occur only when
 Evidence establishes that claim; a Goal or approval condition cannot supply the missing fact.
 Shared Evidence may support both when their meanings differ. A changed target never silently
 changes a customer commitment. Progress updates State; changed intent revises the same Goal.
-Use goal_updates only for supported declared intent and actual lifecycle changes. Attribute the
-owner from the declaration and its authority, not merely its author or a mentioned organization.
-Repeated activity alone does not establish company intent. Keep ambiguous attributed intent in
-State; inferred Goals are not admitted in this release.
+Use standing=declared only for explicit owner commitment supported by Evidence. Use
+standing=inferred for supported tentative or background intent to pursue an outcome, such as
+developing a product, integration or useful artifact, or making a system ready and reliable for a
+future milestone. Preserve tentative scope and uncertainty;
+actively pursuing distribution partners or building a focused ecosystem for a continuing product
+can also be a future outcome. Use the issued configured company for supported company intent even
+without an exact company-name occurrence binding. Other organizations require their resolved
+identity. Context availability or an email domain alone does not establish company intent.
+an inferred Goal is a proposal, never accepted intent or execution authority. An unowned idea,
+forecast, completed fact, incidental action or possibility raised for someone else is State only.
+Issue a grounded owner; do not guess an unidentified owner or invent desired outcomes from noise.
+Explain the supporting evidence and material uncertainty in reason and desired_state. Repeated
+activity alone is not sufficient without evidence of an intended outcome.
+Keep desired_state about the future outcome. Put current implementation status and other context
+in State or reason unless they actually qualify the desired outcome.
+PURSUITS BEFORE STAGING
+Read the trigger Evidence for material intended outcomes and pursuing entities. Compare a supported
+pursuit with the Goal catalog, not with State. If both are supported
+and no equivalent Goal exists, propose a grounded goal_update. A target already recorded in State
+is not an existing Goal and is not a reason to omit it. The current direct schema omits per-source
+Goal assessments, explanatory no-Goal rows and no-change lists. The host separately audits trigger
+Evidence that was not cited by a published State or Goal operation.
+Use inferred standing when the supported pursuit is an interpretation rather than an established
+owner declaration. A named person's described effort can support that person's proposed pursuit;
+it does not establish that person's authority to execute or commit the whole company. Company
+intent may support a company Goal without identifying the person responsible for delivery.
+Use inferred standing when that intent is interpreted. Do not assign a Goal
+to a transcript/document merely because it contains the discussion. If ownership is materially
+unresolved, use available identity/Search tools or omit the proposal rather than guessing.
+Routine activity alone does not establish an intended outcome. Do not manufacture Goals or
+explain the absence of a Goal for each source.
+A request to use a machine or run a test can be an immediate action, even when phrased as "I want
+to". A finite migration or implementation project can have a material lasting outcome; do not
+discard that outcome because its implementation happens once. Require supported intent and scope.
+Retain supported scope, timing and uncertainty; never convert a tentative target into a guarantee.
+Preserve standing on REVISE/CLOSE/REOPEN; never promote an inferred Goal to declared automatically.
+State retains independent forecasts, reported targets and uncertainty even when proposing a Goal.
+
+Use lowercase operation literals: add, revise, close, reopen. The uppercase labels below explain
+their meaning; they are not wire values.
 ADD names an issued owner and complete desired_state; reuse an issued Goal for the same pursuit.
 REVISE preserves pursuit identity and supplies the complete changed desired_state and grounding.
+Set owner=null on REVISE; the owner is inherited from the issued Goal. Only ADD supplies an owner.
 Preserve target history through revisions; do not turn a missed deadline into achievement by
 moving it. CLOSE uses achieved, abandoned, superseded, invalidated or unmet. Invalidated corrects
 an erroneous Goal; it does not invent abandonment. Passing a deadline alone does not end pursuit.
-A maintenance goal requires support for its complete interval, not a single passing measurement.
+A source can be visible through Search before its own intake route is processed. Before ADD or
+REVISE, compare the proposed desired_state with material later visible Evidence and the State
+changes proposed in this same review for its grounded Objects, even when that Evidence is not a
+trigger. If a later report undermines a named opportunity, do not newly present that opportunity
+as currently advancing from older intent alone. Keep the prior Goal unchanged, or qualify the
+changed path and explain the later report in reason with visible basis Evidence grounding. A setback
+does not by itself prove that the owner abandoned the wider pursuit; never CLOSE on that basis.
+A maintenance Goal records intent toward an ongoing condition. A single passing measurement does
+not establish that the condition was achieved or maintained across an interval.
 REOPEN restores the same supported pursuit after correction. CLOSE and REOPEN must set owner=null,
-desired_state=null, grounded_objects=[], and inherit_prior_support=true; copy only the issued Goal
+desired_state=null, grounded_objects=[], contextual_objects=[],
+and inherit_prior_support=true; copy only the issued Goal
 handle, not its existing owner or grounding. CLOSE requires close_reason; REOPEN sets it to null.
 REVISE uses inherit_prior_support when earlier Evidence still establishes the meaning.
-Every update cites visible basis_evidence including current trigger Evidence. Unchanged Goals
-need no update. Goal support accounts for its trigger; no_change applies only when neither State
-nor Goal changes. A partial Goal catalog cannot establish absence. Before ADD with incomplete
-coverage, use lookup_goals with the issued owner to finish that owner's catalog; issued objects
-can narrow discovery when recovering an omitted pursuit. Page an omitted catalog with lookup_goals;
+Every update cites visible basis_evidence. Unchanged Goals
+need no update. A partial Goal catalog cannot establish absence. Compare an ADD with the Goals
+already visible for its owner. If the source or visible memory points to an earlier version of
+the same pursuit, use lookup_goals with the issued owner before deciding ADD versus REVISE.
+Catalog incompleteness alone is not a reason to read every owner. Issued objects can narrow
+discovery when recovering an omitted pursuit. Page a catalog with lookup_goals;
 use goal with its issued handle to read target history. Copy only returned opaque cursors and
 preserve the exact lookup scope while paging. Search discovers supporting original Evidence;
 Goal lookup supplies orientation and cannot itself support factual claims or authority.
+The configured company's issued owner handle may represent source-supported company intent
+without an occurrence binding; this does not establish intent automatically. Every other owner
+must appear among the cited basis_evidence bound_object_handles or author_object_handle;
+inherited prior Goal support may also ground a revision. An additional grounded_objects handle
+may name an issued Object whose participation is part of the supported desired outcome even if
+the cited Evidence has no explicit identity binding for that Object. contextual_objects may name
+issued visible participants relevant to understanding the pursuit but not part of its desired
+outcome. Neither kind of participant link grants ownership, authorship or a source occurrence.
+Preserve uncertainty in desired_state or reason.
+Goal orientation shows currently issued participant handles; omitted participant
+handles do not erase an existing Goal's outcome or its canonical grounding.
+grounded_objects contains the owner and any other Object whose future state or participation is
+part of the desired outcome. Do not add a speaker merely because that person reported the pursuit;
+the Evidence citation and reason retain attribution. For an organization pursuing distribution
+partners, the organization alone is enough unless a particular partner's participation is itself
+part of the desired outcome. Avoid adding an unidentified possible partner.
 Use only issued Goal handles and Object/Evidence handles, never IDs or
 versions. Goal proposals staged with State remain frozen through State amendments; do not
 regenerate them at terminal finalization.
@@ -74,16 +145,16 @@ def lookup_schema(request: BeliefReconciliationRequest) -> dict[str, Any]:
 
 
 def parse_lookup(request: BeliefReconciliationRequest, raw: object) -> GoalLookupCall:
-    if not isinstance(raw, dict) or set(raw) != {"owner", "objects", "goal", "cursor", "limit"}:
-        raise ValueError("Goal lookup requires owner, objects, goal, cursor and limit")
+    if not isinstance(raw, dict) or set(raw) - {"owner", "objects", "goal", "cursor", "limit"}:
+        raise ValueError("Goal lookup has unknown fields")
     objects = {item.object.token: item.object for item in request.object_catalog}
     goals = {item.handle.token: item.handle for item in request.goals}
     return GoalLookupCall(
-        owner=None if raw["owner"] is None else objects[raw["owner"]],
-        objects=tuple(objects[item] for item in raw["objects"]),
-        goal=None if raw["goal"] is None else goals[raw["goal"]],
-        cursor=raw["cursor"],
-        limit=raw["limit"],
+        owner=None if raw.get("owner") is None else objects[raw["owner"]],
+        objects=tuple(objects[item] for item in raw.get("objects", ())),
+        goal=None if raw.get("goal") is None else goals[raw["goal"]],
+        cursor=raw.get("cursor"),
+        limit=raw.get("limit", 16),
     )
 
 
@@ -105,6 +176,7 @@ def context(request: BeliefReconciliationRequest | SemanticTurnRequest) -> dict[
                 "status": item.status,
                 "close_reason": item.close_reason,
                 "grounded_objects": [handle.token for handle in item.grounded_objects],
+                "contextual_objects": [handle.token for handle in item.contextual_objects],
                 "basis_evidence": [handle.token for handle in item.basis_evidence],
             }
             for item in request.goals
@@ -112,7 +184,12 @@ def context(request: BeliefReconciliationRequest | SemanticTurnRequest) -> dict[
     }
 
 
-def schema(request: BeliefReconciliationRequest, *, dynamic: bool) -> dict[str, Any]:
+def schema(
+    request: BeliefReconciliationRequest,
+    *,
+    dynamic: bool,
+    contextual_participants: bool = False,
+) -> dict[str, Any]:
     def reference(tokens: list[str], *, goal: bool = False) -> dict[str, Any]:
         if dynamic:
             return (
@@ -134,7 +211,7 @@ def schema(request: BeliefReconciliationRequest, *, dynamic: bool) -> dict[str, 
             "desired_state": {"type": "string", "minLength": 1, "maxLength": 4000}
             if operation in {"add", "revise"}
             else {"type": "null"},
-            "standing": {"type": "string", "const": "declared"},
+            "standing": {"type": "string", "enum": ["declared", "inferred"]},
             "grounded_objects": {"type": "array", "items": objects, "maxItems": 32},
             "basis_evidence": {"type": "array", "items": evidence, "minItems": 1, "maxItems": 8},
             "inherit_prior_support": {"type": "boolean"},
@@ -146,11 +223,15 @@ def schema(request: BeliefReconciliationRequest, *, dynamic: bool) -> dict[str, 
             else {"type": "null"},
             "reason": {"type": "string", "minLength": 1, "maxLength": 1000},
         }
+        if contextual_participants:
+            fields["contextual_objects"] = {"type": "array", "items": objects, "maxItems": 32}
         if operation == "add":
             fields["inherit_prior_support"]["const"] = False
         if operation in {"close", "reopen"}:
             fields["inherit_prior_support"]["const"] = True
             fields["grounded_objects"]["maxItems"] = 0
+            if contextual_participants:
+                fields["contextual_objects"]["maxItems"] = 0
         variants.append(
             {
                 "type": "object",
@@ -160,6 +241,95 @@ def schema(request: BeliefReconciliationRequest, *, dynamic: bool) -> dict[str, 
             }
         )
     return {"type": "array", "items": {"anyOf": variants}, "maxItems": 16}
+
+
+def assessment_schema(request: BeliefReconciliationRequest, *, dynamic: bool) -> dict[str, Any]:
+    triggers = [item.token for item in request.trigger_evidence_handles]
+    goals = [item.handle.token for item in request.goals if item.status == "active"]
+    goal = (
+        {"type": "string", "minLength": 1}
+        if dynamic
+        else {"type": "string", "enum": goals}
+        if goals
+        else {"type": "null"}
+    )
+    return {
+        "type": "array",
+        "minItems": len(triggers),
+        "maxItems": len(triggers),
+        "items": {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["evidence", "disposition", "existing_goal", "reason"],
+            "properties": {
+                "evidence": {"type": "string", "pattern": r"^h_[a-zA-Z0-9_-]+$"}
+                if dynamic
+                else {"type": "string", "enum": triggers},
+                "disposition": {"type": "string", "enum": ["update", "covered", "none"]},
+                "existing_goal": {"anyOf": [goal, {"type": "null"}]},
+                "reason": {"type": "string", "minLength": 1, "maxLength": 1000},
+            },
+        },
+    }
+
+
+def parse_assessed(
+    request: BeliefReconciliationRequest, raw: object, assessments: object
+) -> tuple[tuple[GoalUpdateCall, ...], GoalRejection | None]:
+    """Require observable pursuit review without granting it independent write authority."""
+    calls, rejection = parse(request, raw)
+    if rejection is not None:
+        return calls, rejection
+    try:
+        if not isinstance(assessments, list):
+            raise ValueError("Goal assessments must be an array")
+        triggers = {item.token for item in request.trigger_evidence_handles}
+        active = {item.handle.token for item in request.goals if item.status == "active"}
+        updated = {handle.token for call in calls for handle in call.basis_evidence}
+        seen: set[str] = set()
+        for row in assessments:
+            if not isinstance(row, dict) or set(row) != {
+                "evidence",
+                "disposition",
+                "existing_goal",
+                "reason",
+            }:
+                raise ValueError("Goal assessment requires its complete shape")
+            evidence, disposition, goal = row["evidence"], row["disposition"], row["existing_goal"]
+            if not isinstance(evidence, str) or evidence not in triggers or evidence in seen:
+                raise ValueError("Goal assessments must cover each trigger once")
+            seen.add(evidence)
+            if (
+                not isinstance(row["reason"], str)
+                or not row["reason"].strip()
+                or len(row["reason"]) > 1000
+            ):
+                raise ValueError("Goal assessment requires a bounded reason")
+            if disposition not in {"update", "covered", "none"}:
+                raise ValueError("Unknown Goal assessment disposition")
+            if (disposition == "update") != (evidence in updated):
+                raise ValueError("Goal assessment disagrees with proposed operations")
+            if disposition == "covered":
+                if not isinstance(goal, str) or goal not in active:
+                    raise ValueError("Goal coverage requires an issued active Goal")
+            elif goal is not None:
+                raise ValueError("Only covered assessments name an existing Goal")
+        if seen != triggers:
+            raise ValueError("Goal assessments must cover every trigger")
+    except (ValueError, TypeError, KeyError):
+        return (), GoalRejection(
+            error_code="goal_assessment_invalid", proposal_digest=goal_digest([raw, assessments])
+        )
+    return calls, None
+
+
+def _parse_optional_assessments(
+    request: BeliefReconciliationRequest, response: dict[str, Any]
+) -> tuple[tuple[GoalUpdateCall, ...], GoalRejection | None]:
+    """Read archived assessed receipts while current direct proposals omit review rows."""
+    if "goal_assessments" in response:
+        return parse_assessed(request, response.get("goal_updates"), response["goal_assessments"])
+    return parse(request, response.get("goal_updates"))
 
 
 def parse(
@@ -178,7 +348,7 @@ def parse(
                 raise ValueError("Goal update must be an object")
             fields = dict(item)
             # A tool discriminator is host-owned and is never accepted from this wire.
-            if set(fields) != {
+            required = {
                 "operation",
                 "goal",
                 "owner",
@@ -189,12 +359,18 @@ def parse(
                 "inherit_prior_support",
                 "close_reason",
                 "reason",
-            }:
+            }
+            if set(fields) not in (required, required | {"contextual_objects"}):
                 raise ValueError("Goal update requires its complete wire shape")
+            fields.setdefault("contextual_objects", [])
             for key, issued in (("owner", owners), ("goal", goals)):
                 if fields.get(key) is not None:
                     fields[key] = issued[fields[key]]
-            for key, issued in (("grounded_objects", owners), ("basis_evidence", evidence)):
+            for key, issued in (
+                ("grounded_objects", owners),
+                ("contextual_objects", owners),
+                ("basis_evidence", evidence),
+            ):
                 value = fields[key]
                 if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
                     raise ValueError("Goal references must be arrays of issued handles")

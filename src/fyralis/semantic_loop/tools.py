@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field, TypeAdapter, model_validator
 from fyralis.foundation import Contract, HandleKind, RunHandle
 from fyralis.semantic_loop.citations import require_citations
 from fyralis.semantic_loop.object_states import (
-    MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateEntryHandle,
@@ -21,8 +20,9 @@ OBJECT_STATE_ENTRY_CONTRACT = (
     "The complete warranted answer to one independently maintained material question about the "
     "target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed "
     "versus confirmed status with the claim they qualify. Fuse reports answering the same "
-    "question. Explicitly name "
-    "the target Object and every referenced actor with issued canonical names. Preserve semantic "
+    "question. Identify the chosen State owner clearly and attribute other actors only when "
+    "the source supports that attribution; ordinary source words are not Object links. "
+    "Preserve semantic "
     "time: a useful latest-episode outcome or measurement need not be a present-tense condition."
 )
 
@@ -54,7 +54,6 @@ class StateEntryAdd(Contract):
         str,
         Field(
             min_length=1,
-            max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS,
             description=OBJECT_STATE_ENTRY_CONTRACT,
         ),
     ]
@@ -62,10 +61,12 @@ class StateEntryAdd(Contract):
         tuple[RunHandle, ...],
         Field(min_length=1, max_length=MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE),
     ]
+    contextual_objects: Annotated[tuple[RunHandle, ...], Field(max_length=32)] = ()
 
     @model_validator(mode="after")
     def evidence_handles(self) -> "StateEntryAdd":
         _evidence_handles(self.basis_evidence_handles)
+        _object_handles(self.contextual_objects)
         return self
 
 
@@ -77,7 +78,6 @@ class StateEntryRevision(Contract):
         str,
         Field(
             min_length=1,
-            max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS,
             description=OBJECT_STATE_ENTRY_CONTRACT,
         ),
     ]
@@ -85,10 +85,12 @@ class StateEntryRevision(Contract):
         tuple[RunHandle, ...],
         Field(min_length=1, max_length=MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE),
     ]
+    contextual_objects: Annotated[tuple[RunHandle, ...], Field(max_length=32)] = ()
 
     @model_validator(mode="after")
     def evidence_handles(self) -> "StateEntryRevision":
         _evidence_handles(self.basis_evidence_handles)
+        _object_handles(self.contextual_objects)
         return self
 
 
@@ -296,7 +298,7 @@ class InvestigateCall(Contract):
     tool: Literal["open_investigation"] = "open_investigation"
     focus_objects: Annotated[tuple[RunHandle, ...], Field(min_length=1, max_length=8)]
     question: Annotated[str, Field(min_length=1, max_length=1_000)]
-    materiality: Annotated[str, Field(min_length=1, max_length=1_000)]
+    materiality: Annotated[str, Field(min_length=1)]
     resolution_need: Annotated[str, Field(min_length=1, max_length=2_000)]
     seed_evidence_handles: Annotated[tuple[RunHandle, ...], Field(min_length=1, max_length=8)]
 
@@ -353,3 +355,10 @@ def _evidence_handles(handles: tuple[RunHandle, ...]) -> None:
         _is(handle, HandleKind.EVIDENCE, "State-entry basis Evidence")
     if len(handles) != len(set(handles)):
         raise ValueError("State-entry basis Evidence handles must be unique")
+
+
+def _object_handles(handles: tuple[RunHandle, ...]) -> None:
+    for handle in handles:
+        _is(handle, HandleKind.OBJECT, "State-entry contextual Object")
+    if len(handles) != len(set(handles)):
+        raise ValueError("State-entry contextual Object handles must be unique")

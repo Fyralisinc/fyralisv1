@@ -47,6 +47,7 @@ class RetrievalReason(StrEnum):
     REVISION = "revision"
     LIFECYCLE = "lifecycle"
     DOCUMENT_NEIGHBOR = "document_neighbor"
+    SOURCE_PARENT = "source_parent"
     FUSED = "fused"
 
 
@@ -75,9 +76,9 @@ class RetrievalSnapshot(Contract):
     document_entitlement_version: Annotated[int, Field(ge=0)] = 0
     access_policy_version: AccessPolicyVersion
     access_scope_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
-    compiler_version: NonEmpty = "deterministic-query-v3"
+    compiler_version: NonEmpty = "deterministic-query-v7"
     program_version: NonEmpty = "retrieval-algebra-v3"
-    fusion_version: NonEmpty = "integer-rrf-v4"
+    fusion_version: NonEmpty = "integer-rrf-v5"
     candidate_backend: CandidateBackendSnapshot | None = None
     candidate_backend_omission: NonEmpty | None = None
 
@@ -202,6 +203,7 @@ class ContextReference(Contract):
 
 
 class ContextEvidence(Contract):
+    parent_source_locator: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     surface: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     parent_item_id: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     handle: RunHandle
@@ -711,6 +713,14 @@ class SearchAnchorSet(Contract):
 
 
 class SearchRequest(Contract):
+    delivery_breadth: Literal["focused", "expanded"] | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None or value == "expanded",
+    )
+    source_reads: Annotated[
+        tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...],
+        Field(max_length=3),
+    ] = Field(default=(), exclude_if=lambda value: not value)
     questions: Annotated[
         tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...],
         Field(min_length=1, max_length=4),

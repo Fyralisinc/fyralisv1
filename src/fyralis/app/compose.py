@@ -7,6 +7,7 @@ from psycopg import Connection
 
 from fyralis.answering import PostgresGoalGapStore, QuestionAnsweringService
 from fyralis.app.authority_bindings import AuthorityBindingAuthorizer, AuthorityBindingService
+from fyralis.app.database_scope import RuntimeDatabaseScope
 from fyralis.app.decisions import DecisionAuthorizer, DecisionService
 from fyralis.app.delegations import DelegationAuthorizer, DelegationService
 from fyralis.app.goal_clarifications import GoalClarificationService
@@ -73,6 +74,7 @@ class RuntimeApplication:
 
     config: SemanticExecutionConfig
     connect: ConnectionFactory
+    database_scope: RuntimeDatabaseScope
     workflow_lease_duration: timedelta
     evidence: EvidenceLedger
     objects: ObjectRegistry
@@ -209,10 +211,17 @@ def compose_runtime(
         raise ValueError(
             "leases must cover all provider calls plus semantic/workflow processing margins"
         )
+    database_scope = RuntimeDatabaseScope(connect, clock)
+    connect = database_scope.connect
     evidence = EvidenceLedger(connect, clock=clock)
     objects = ObjectRegistry(connect, evidence, clock=clock)
     memory = MemoryLedger(connect, clock=clock)
-    retrieval = PostgresRetrieval(connect, candidate_backend=candidate_backend, clock=clock)
+    retrieval = PostgresRetrieval(
+        connect,
+        candidate_backend=candidate_backend,
+        clock=clock,
+        in_write_transaction=lambda: database_scope.in_publication,
+    )
     journal = PostgresRunJournal(
         connect,
         clock=clock,
@@ -220,21 +229,12 @@ def compose_runtime(
     )
     investigations = PostgresInvestigationStore(connect, clock=clock)
     object_states = PostgresObjectLocalStateStore(
-        connect, clock=clock, embedding_transport=state_embedding_transport
+        connect,
+        clock=clock,
+        embedding_transport=state_embedding_transport,
+        in_write_transaction=lambda: database_scope.in_publication,
     )
     learning = PostgresLearningStateWriter(connect, object_states, clock=clock)
-    scientific_learning_loop = (
-        None
-        if scientific_learning_model is None
-        else PostgresScientificLearningLoop(
-            connect,
-            scientific_learning_model,
-            object_states,
-            learning,
-            investigations,
-            clock=clock,
-        )
-    )
     selected_model = (
         model
         if belief_reconciliation_model is None
@@ -263,6 +263,7 @@ def compose_runtime(
         referenced_state_evidence_hydrator,
         search_replay_resolver=retrieval,
         goal_store=goals,
+        publication_transaction=database_scope.publication,
     )
     if assimilation_batch_policy is not None and assimilation_batch_size != 1:
         raise ValueError("set assimilation_batch_size or assimilation_batch_policy, not both")
@@ -282,6 +283,7 @@ def compose_runtime(
         lease_duration=workflow_lease_duration,
         max_attempts=workflow_max_attempts,
         fault_injector=assimilation_fault_injector,
+        ownership_scope=database_scope.owned,
     )
     document_checkpoints = PostgresDocumentCheckpoints(connect, clock=clock)
     document_routes = DocumentRouteCoordinator(
@@ -321,6 +323,18 @@ def compose_runtime(
         goal_store=goals,
         object_reader=objects,
     )
+    scientific_learning_loop = (
+        None
+        if scientific_learning_model is None
+        else PostgresScientificLearningLoop(
+            connect,
+            scientific_learning_model,
+            object_states,
+            learning,
+            investigations,
+            clock=clock,
+        )
+    )
     goal_gaps = GoalGapService(
         connect,
         answering=answering,
@@ -343,6 +357,7 @@ def compose_runtime(
     )
     return RuntimeApplication(
         connect=connect,
+        database_scope=database_scope,
         goal_outcomes=GoalOutcomeService(
             connect,
             answering=answering,

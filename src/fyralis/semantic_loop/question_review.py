@@ -1,4 +1,4 @@
-"""Private source review routing new and changed answers in shared assimilation.
+"""Direct State/Goal decisions and historical source-review replay.
 
 Candidate answers are the new State proposals, not a second copy of them. This makes
 consideration observable; it cannot prove that the model discovered every material question.
@@ -15,7 +15,6 @@ from pydantic import AliasChoices, Field, model_validator
 from fyralis.foundation import Contract
 from fyralis.semantic_loop.belief_reconciliation import BeliefReconciliationRequest
 from fyralis.semantic_loop.object_states import (
-    MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
 )
 
@@ -36,9 +35,7 @@ class _QuestionCandidate(Contract):
     )
     disposition: Literal["state", "evidence_only"]
     object: Text | None
-    current_answer: (
-        Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)] | None
-    )
+    current_answer: Annotated[str, Field(min_length=1)] | None
     admission_path: Literal["direct_durable", "existing_consequence", "new_consequence"] | None
     consequence: Annotated[str, Field(min_length=1, max_length=1000)] | None
     reason: Annotated[str, Field(min_length=1, max_length=1000)] | None
@@ -151,6 +148,44 @@ no_change_evidence_handles retains ordinary trigger accounting. This comparison 
 model judgment, not Evidence, a semantic oracle, or proof of completeness.
 """
 
+DIRECT_GUIDANCE = """
+STATE AND GOAL DECISIONS
+Compare the visible Evidence with issued State and Goals before writing. Return only decisions
+that change or independently support an existing answer, add a material answer, close an answer,
+or update a supported continuing Goal. Put State decisions directly in response.objects and Goal
+decisions directly in response.goal_updates. Do not write source reviews, comparison paragraphs,
+Evidence-only candidates or Goal assessments. An unchanged issued answer needs no decision unless
+independent support or an explicitly required review warrants one.
+
+Every State or Goal operation must cite its issued supporting Evidence handles. A changed existing
+State answer uses its issued belief ID and a complete current_answer; a new independent question
+uses belief:null and its stable_question. Preserve still-supported qualifications and scope.
+contextual_objects may name issued visible Objects that help explain a State answer even when
+that cited source does not explicitly mention them. This is an interpretive relationship, not
+a source occurrence or permission. Keep uncertainty in the answer; do not turn a possible
+participant into a confirmed fact. Use [] when no contextual participant is material.
+For a genuinely new Object, use its source-qualified S1/N1 creation reference as the State owner.
+Read the trigger Evidence and write only material, supported State and Goal decisions. The host
+derives which trigger records were cited and keeps uncited records available for separate coverage
+audit. Do not classify uncited records as reviewed no-change or add a per-record checklist.
+Omit unrelated existing entries. Identity, Evidence grounding, State/Goal admission and publication
+remain trusted host decisions; a mechanically valid draft is not semantic approval.
+"""
+
+
+def direct_schema(base: dict[str, Any], request: BeliefReconciliationRequest) -> dict[str, Any]:
+    """Current provider wire: direct canonical operations, without per-source review rows."""
+    result = copy.deepcopy(base)
+    for variant in result["properties"]["response"]["anyOf"]:
+        properties = variant["properties"]
+        if "objects" not in properties:
+            continue
+        properties.pop("goal_assessments", None)
+        properties.pop("no_change_evidence_handles", None)
+        properties.pop("investigation_assessment", None)
+        variant["required"] = list(properties)
+    return result
+
 
 def schema(base: dict[str, Any], request: BeliefReconciliationRequest) -> dict[str, Any]:
     """Route shared changes through source reviews; no ordinary schema change."""
@@ -200,10 +235,6 @@ def schema(base: dict[str, Any], request: BeliefReconciliationRequest) -> dict[s
             fields["question"] = {"type": "null"}
         else:
             fields["reason"] = next(v for v in fields["reason"]["anyOf"] if v.get("type") != "null")
-        if route != "evidence_only":
-            fields["current_answer"]["maxLength"] = MAX_OBJECT_STATE_ENTRY_CHARACTERS - len(
-                "Qualified synthesis: "
-            )
         variants.append(variant)
     review["$defs"]["_QuestionCandidate"] = {"anyOf": variants}
     triggers = [h.token for h in request.trigger_evidence_handles]
@@ -241,6 +272,22 @@ def schema(base: dict[str, Any], request: BeliefReconciliationRequest) -> dict[s
 
 def normalize(payload: dict[str, Any], request: BeliefReconciliationRequest) -> dict[str, Any]:
     """Consume reviewed candidates once, before ordinary identity binding and State admission."""
+    if "source_reviews" not in payload:
+        if set(payload) != {"response", "identity_batch"}:
+            raise ValueError("direct finalization requires response and identity_batch")
+        if not isinstance(payload["response"], dict):
+            raise ValueError("direct finalization requires a response object")
+        visible = {item.handle.token for item in request.evidence}
+        for owner in payload["response"].get("objects", []):
+            for belief in owner.get("beliefs", []):
+                basis = belief.get("basis_evidence_handles", [])
+                if basis and not set(basis) <= visible:
+                    raise ValueError("State basis requires issued Evidence")
+            for removal in owner.get("remove", []):
+                basis = removal.get("basis_evidence_handles", [])
+                if basis and not set(basis) <= visible:
+                    raise ValueError("State removal requires issued Evidence")
+        return copy.deepcopy(payload)
     if set(payload) != {"source_reviews", "response", "identity_batch"}:
         raise ValueError("shared finalization requires source_reviews, response and identity_batch")
     reviews = _QuestionReviews.model_validate_json(

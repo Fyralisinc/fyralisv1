@@ -100,8 +100,47 @@ class SharedIdentitySessions:
     def record_recovery(self, tenant: TenantId, batch_id: str, value: dict[str, Any]) -> None:
         """Single tenant-owned coordinator; identity receipts remain commit authority."""
         with self.connect() as connection:
+            row = connection.execute(
+                "SELECT recovery_json FROM workflow_assimilation.shared_identity_sessions "
+                "WHERE tenant_id=%s AND batch_id=%s FOR UPDATE",
+                (str(tenant), batch_id),
+            ).fetchone()
+            if row is None:
+                raise ValueError("shared batch session is missing")
+            # Identity/State checkpoint writes must not erase the rebased turn journal.
+            preserved = {key: item for key, item in row[0].items() if key == "workspace"}
             connection.execute(
                 "UPDATE workflow_assimilation.shared_identity_sessions SET recovery_json=%s "
                 "WHERE tenant_id=%s AND batch_id=%s",
-                (Jsonb(value), str(tenant), batch_id),
+                (Jsonb({**value, **preserved}), str(tenant), batch_id),
+            )
+
+    def update_workspace(
+        self,
+        tenant: TenantId,
+        batch_id: str,
+        expected_revision: int | None,
+        expected_digest: str | None,
+        workspace: dict[str, Any],
+    ) -> None:
+        """Commit one host-owned workspace transition without losing other recovery data."""
+        with self.connect() as connection:
+            row = connection.execute(
+                "SELECT recovery_json FROM workflow_assimilation.shared_identity_sessions "
+                "WHERE tenant_id=%s AND batch_id=%s FOR UPDATE",
+                (str(tenant), batch_id),
+            ).fetchone()
+            if row is None:
+                raise ValueError("shared batch session is missing")
+            recovery = row[0]
+            old = recovery.get("workspace")
+            if (None if old is None else old.get("revision")) != expected_revision or (
+                None if old is None else old.get("digest")
+            ) != expected_digest:
+                raise ValueError("stale semantic workspace revision")
+            recovery["workspace"] = workspace
+            connection.execute(
+                "UPDATE workflow_assimilation.shared_identity_sessions SET recovery_json=%s "
+                "WHERE tenant_id=%s AND batch_id=%s",
+                (Jsonb(recovery), str(tenant), batch_id),
             )

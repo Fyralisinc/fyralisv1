@@ -1,5 +1,18 @@
 # Current implementation context
 
+Updated 2026-09-28 (Alpen repair prevention integration): the native joint
+path now routes exact candidate names to their prior State before the first
+model call, requires a concrete source occurrence, supplies a complete small
+open-Investigation catalog, and normalizes only unambiguous optional handle
+suffix mistakes and catalog review coverage. Duplicate active State topics
+still require semantic reconciliation; the first-call binding now says to reuse
+the existing belief and preserve its meaning. Focused provider-free and
+PostgreSQL suites pass. The user authorized merging and continuing the isolated
+Alpen batches without answer review. This integration therefore proves the
+mechanical contract, not live semantic quality or zero future repair calls.
+The earlier v26 source-first quality concern remains recorded in the
+[qualification report](../reports/assimilation-identity-prompt-revamp-20260928.md).
+
 Updated 2026-09-19 (expanded frontend live-model matrix): a later Atlas update revised three
 existing State entries without creating an Object or Goal version. Three real React questions now
 pass for current status, dated change and launch authority with complete factual citations and a

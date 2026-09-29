@@ -1,0 +1,653 @@
+"""The new native contract publishes one accepted joint decision atomically."""
+
+import copy
+
+import pytest
+
+from fyralis.app.shared_identity_batch import (
+    SharedIdentityBatchRunner,
+    _BatchSession,
+    _complete_investigation_review_ids,
+    _link_initial_candidates,
+)
+from fyralis.providers import IdentityBatchLookup
+from fyralis.semantic_loop import RunCapability, reconciliation_request
+from tests.retrieval.conftest import register_object
+from tests.support.app_shared_identity_batch import CONFIG, counts, staged
+from tests.support.providers_shared_identity_core import final
+
+
+def test_complete_first_call_inquiry_catalog_supplies_review_coverage() -> None:
+    opening = {
+        "question": "What blocks public testnet access?",
+        "resolution_need": "A decision on public testnet access.",
+        "reviewed_investigation_ids": [],
+        "novelty_reason": "This needs a distinct access decision.",
+    }
+    proposal = {"response": {"open_investigations": [opening]}}
+    catalog = {
+        "complete": True,
+        "items": [{
+            "investigation_id": "existing-1",
+            "question": "Did a partner commit to public testnet access?",
+            "resolution_need": "Evidence of partner support for public testnet access.",
+            "access_compartments": [],
+        }],
+    }
+    _complete_investigation_review_ids(proposal, catalog)
+    assert opening["reviewed_investigation_ids"] == ["existing-1"]
+
+    opening["reviewed_investigation_ids"] = []
+    _complete_investigation_review_ids(proposal, {**catalog, "complete": False})
+    assert opening["reviewed_investigation_ids"] == []
+
+
+class AtomicProposalModel:
+    supports_identity_selectors = True
+    supports_atomic_joint_submission = True
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def propose_atomic_joint_batch(
+        self, request, sources, search, lookup, current, **kwargs
+    ):
+        self.calls += 1
+        assert sources[0]["passages"]
+        assert kwargs["repair_feedback"] is None
+        source = reconciliation_request(request, identity_pending=True)
+        basis = source.evidence[0].handle.token
+        proposal = final("S1/N1")
+        response = proposal["response"]
+        response.pop("investigation_assessment")
+        response.pop("no_change_evidence_handles")
+        response["objects"][0]["beliefs"][0].update(
+            current_answer="Project Lantern's delivery milestone is August 7.",
+            basis_evidence_handles=[basis],
+            contextual_objects=[],
+        )
+        response["goal_updates"] = [
+            {
+                "operation": "add",
+                "goal": None,
+                "owner": "S1/N1",
+                "desired_state": "Deliver Project Lantern by August 7.",
+                "standing": "inferred",
+                "grounded_objects": ["S1/N1"],
+                "contextual_objects": [],
+                "basis_evidence": [basis],
+                "inherit_prior_support": False,
+                "close_reason": None,
+                "reason": "The source states the delivery outcome.",
+            }
+        ]
+        proposal["identity_batch"] = {
+            "sources": [
+                {
+                    "source": "S1",
+                    "decisions": {
+                        "proposals": [
+                            {
+                                "action": "create",
+                                "mention": {
+                                    "text": "Project Lantern",
+                                    "passage": sources[0]["passages"][0]["handle"],
+                                },
+                                "targets": [],
+                                "local_id": "N1",
+                                "name": "Project Lantern",
+                                "kind": "project",
+                                "support": [],
+                                "reason": "The source introduces a continuing project.",
+                                "author_fallback": False,
+                            }
+                        ]
+                    },
+                }
+            ],
+            "finish": True,
+        }
+        return proposal
+
+
+SOURCE = (
+    "Start Project Lantern, our continuing recovery engine. "
+    "Its delivery milestone is August 7."
+)
+
+
+def test_initial_candidate_links_keep_local_selectors_and_define_names_once() -> None:
+    card = {
+        "trigger": {
+            "author_candidate": {"selector": "S1/C1", "name": "Maya", "kind": "person"},
+            "prior_bindings": [
+                {"candidates": [{"selector": "S1/C1", "name": "Maya", "kind": "person"}]}
+            ],
+        },
+        "context": [],
+        "initial_exact_candidates": [
+            {"selector": "S1/C1", "name": "Maya", "kind": "person"},
+            {"selector": "S1/C2", "name": "Other", "kind": "project"},
+        ],
+        "initial_affiliation_candidates": [],
+    }
+    candidates = {
+        "S1/C1": {"selector": "S1/C1", "name": "Maya", "kind": "person"},
+        "S1/C2": {"selector": "S1/C2", "name": "Other", "kind": "project"},
+    }
+    _link_initial_candidates(card, candidates, {"S1/C1": "o_maya"})
+    assert card["candidate_links"] == [
+        {"selector": "S1/C1", "object": "o_maya"},
+        {"selector": "S1/C2", "name": "Other", "kind": "project"},
+    ]
+    assert card["initial_exact_candidates"] == ["S1/C1", "S1/C2"]
+    assert card["trigger"]["author_candidate"] == "S1/C1"
+    assert card["trigger"]["prior_bindings"][0]["candidates"] == ["S1/C1"]
+
+
+def test_atomic_initial_candidate_link_uses_issued_catalog_handle(
+    connection_factory, tenant
+) -> None:
+    from fyralis.objects import ObjectKind
+
+    app, ids, viewer = staged(connection_factory, tenant, ("Jessica Payne joined the review.",))
+    register_object(
+        app.objects, tenant, "Jessica Payne", "jessica-person", kind=ObjectKind.PERSON
+    )
+
+    class Captured(Exception):
+        pass
+
+    class Model:
+        supports_identity_selectors = True
+        supports_atomic_joint_submission = True
+
+        def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
+            card = sources[0]
+            assert card["initial_exact_candidates"] == ["S1/C1"]
+            assert card["candidate_links"] == [
+                {
+                    "selector": "S1/C1",
+                    "object": next(
+                        item.object.token
+                        for item in reconciliation_request(
+                            request, identity_pending=True
+                        ).object_catalog
+                        if item.canonical_name == "Jessica Payne"
+                    ),
+                }
+            ]
+            raise Captured
+
+    with pytest.raises(Captured):
+        SharedIdentityBatchRunner(app, Model(), CONFIG).run(viewer, ids)
+
+
+class QuoteFirstAtomicModel(AtomicProposalModel):
+    def __init__(self, connect) -> None:
+        super().__init__()
+        self.connect = connect
+        self.initial_objects = counts(connect)[0]
+
+    def propose_atomic_joint_batch(self, *args, **kwargs):
+        feedback = kwargs.get("repair_feedback")
+        if self.calls:
+            assert feedback["code"] == "identity_passage_required"
+            assert counts(self.connect)[0] == self.initial_objects
+        kwargs["repair_feedback"] = None
+        proposal = super().propose_atomic_joint_batch(*args, **kwargs)
+        if self.calls == 1:
+            mention = proposal["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
+                "mention"
+            ]
+            mention.pop("passage")
+            mention["quote"] = SOURCE
+        return proposal
+
+
+class TwoRepairAtomicModel(AtomicProposalModel):
+    def propose_atomic_joint_batch(self, *args, **kwargs):
+        feedback = kwargs.get("repair_feedback")
+        if self.calls == 1:
+            assert feedback["code"] == "identity_passage_required"
+        if self.calls == 2:
+            assert feedback["code"] == "identity_rejected"
+        kwargs["repair_feedback"] = None
+        proposal = super().propose_atomic_joint_batch(*args, **kwargs)
+        mention = proposal["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
+            "mention"
+        ]
+        if self.calls == 1:
+            mention.pop("passage")
+            mention["quote"] = SOURCE
+        elif self.calls == 2:
+            mention["text"] = "Project LanternX"
+        return proposal
+
+
+class ContextualAtomicModel(AtomicProposalModel):
+    def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
+        found = lookup(
+            IdentityBatchLookup.model_validate_json(
+                '{"sources":[{"source":"S1","names":["OL"]}]}'
+            )
+        )
+        assert found["sources"][0]["candidates"]
+        visible = current()
+        partner = next(
+            item.handle.token
+            for item in visible.context.resolved_objects
+            if item.canonical_name == "OL"
+        )
+        proposal = super().propose_atomic_joint_batch(
+            request, sources, search, lookup, current, **kwargs
+        )
+        proposal["response"]["objects"][0]["beliefs"][0]["contextual_objects"] = [partner]
+        proposal["response"]["goal_updates"][0]["contextual_objects"] = [partner]
+        return proposal
+
+
+def test_atomic_joint_commit_and_replay(connection_factory, tenant):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+    model = AtomicProposalModel()
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
+    result = runner.run(viewer, ids)
+    assert result.acknowledged
+    assert model.calls == 1
+    assert result.batch.terminal_outcome is not None
+    assert result.batch.terminal_outcome.goal_receipt is not None
+    assert result.batch.terminal_outcome.object_state_receipt is not None
+    assert runner.run(viewer, ids).replayed
+    assert model.calls == 1
+
+
+@pytest.mark.parametrize(
+    "fault_stage",
+    ("after_identity_checkpoint", "after_state_commit", "after_batch_receipt"),
+)
+def test_atomic_joint_fault_rolls_back_identity_state_goal_and_route(
+    connection_factory, tenant, fault_stage
+):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+    before = counts(connection_factory)
+
+    def fault(stage: str) -> None:
+        if stage == fault_stage:
+            raise RuntimeError("injected publication failure")
+
+    with pytest.raises(RuntimeError, match="injected publication failure"):
+        SharedIdentityBatchRunner(app, AtomicProposalModel(), CONFIG, fault=fault).run(viewer, ids)
+    after = counts(connection_factory)
+    assert after == before
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.goal_versions"
+        ).fetchone() == (0,)
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
+        ).fetchone() == (0,)
+
+
+def test_atomic_joint_replays_saved_candidate_after_publication_fault(
+    connection_factory, tenant
+):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+    model = AtomicProposalModel()
+
+    def fault(stage: str) -> None:
+        if stage == "after_identity_checkpoint":
+            raise RuntimeError("injected publication failure")
+
+    with pytest.raises(RuntimeError, match="injected publication failure"):
+        SharedIdentityBatchRunner(app, model, CONFIG, fault=fault).run(viewer, ids)
+    assert model.calls == 1
+    result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
+    assert result.acknowledged
+    assert model.calls == 1
+
+
+def test_atomic_joint_rejects_legacy_quote_then_repairs_without_partial_identity(
+    connection_factory, tenant
+):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+    model = QuoteFirstAtomicModel(connection_factory)
+    result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
+    assert result.acknowledged
+    assert model.calls == 2
+
+
+def test_atomic_joint_can_repair_two_distinct_errors_within_three_call_allowance(
+    connection_factory, tenant
+):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+    before = counts(connection_factory)
+    model = TwoRepairAtomicModel()
+    result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
+    assert result.acknowledged
+    assert model.calls == 3
+    assert counts(connection_factory)[0] == before[0] + 1
+    assert counts(connection_factory)[2] == [('published',)]
+
+
+def test_atomic_joint_repairs_repeated_identity_mention_without_rewriting_goals(
+    connection_factory, tenant
+):
+    repeated = SOURCE + " Project Lantern remains the delivery project."
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (repeated,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+
+    class LocalIdentityRepair(AtomicProposalModel):
+        def __init__(self):
+            super().__init__()
+            self.repairs = 0
+
+        def review_atomic_joint_proposal(self, request, previous, feedback):
+            self.repairs += 1
+            assert feedback["code"] == "identity_rejected"
+            assert feedback["issues"][0]["path"][-1] == "mention"
+            amended = copy.deepcopy(previous)
+            amended["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
+                "mention"
+            ]["occurrence"] = 1
+            return amended
+
+    model = LocalIdentityRepair()
+    result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
+    assert result.acknowledged
+    assert (model.calls, model.repairs) == (1, 1)
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.goal_versions"
+        ).fetchone() == (1,)
+
+
+def test_atomic_joint_repairs_unsupported_goal_owner_without_rewriting_state(
+    connection_factory, tenant
+):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+    register_object(app.objects, tenant, "OL", "atomic-goal-owner-ol")
+
+    class LocalGoalRepair(ContextualAtomicModel):
+        def __init__(self):
+            super().__init__()
+            self.repairs = 0
+
+        def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
+            proposal = super().propose_atomic_joint_batch(
+                request, sources, search, lookup, current, **kwargs
+            )
+            proposal["response"]["goal_updates"][0]["owner"] = proposal["response"][
+                "goal_updates"
+            ][0]["contextual_objects"][0]
+            return proposal
+
+        def review_atomic_joint_proposal(self, request, previous, feedback):
+            self.repairs += 1
+            assert feedback["code"] == "canonical_admission_rejected"
+            assert feedback["errors"] == ("goal_object_not_grounded",)
+            assert feedback["goal_rows"][0]["index"] == 0
+            amended = copy.deepcopy(previous)
+            amended["response"]["goal_updates"][0]["owner"] = "S1/N1"
+            return amended
+
+    model = LocalGoalRepair()
+    result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
+    assert result.acknowledged
+    assert (model.calls, model.repairs) == (1, 1)
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
+        ).fetchone() == (1,)
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.goal_versions"
+        ).fetchone() == (1,)
+
+
+@pytest.mark.parametrize("request_full_repair", (False, True))
+def test_new_state_context_uses_saved_proposal_review_and_full_validation(
+    connection_factory, tenant, monkeypatch, request_full_repair
+):
+    from tests.evidence.conftest import candidate
+
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+    assert SharedIdentityBatchRunner(app, AtomicProposalModel(), CONFIG).run(
+        viewer, ids
+    ).acknowledged
+    later = candidate(
+        tenant,
+        "decisions",
+        "atomic-context-review",
+        "1",
+        order=2,
+        content="Project Lantern's delivery milestone moved to August 9.",
+    ).model_copy(
+        update={"attributes": (("native_signal_type", "architecture_decisions.adr.decision"),)}
+    )
+    later_id = app.evidence.append_for_identity(
+        later, "held:atomic-context-review"
+    ).evidence.evidence_id
+    before_review = counts(connection_factory)[:2]
+    with connection_factory() as connection:
+        before_state = connection.execute(
+            "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
+        ).fetchone()[0]
+    original_turn = _BatchSession.turn
+    original_apply = _BatchSession.apply
+
+    def turn_with_initial_routing_miss(self):
+        turn = original_turn(self)
+        if getattr(self, "_test_identity_applied", False):
+            return turn
+        return turn.model_copy(
+            update={
+                "object_local_states": tuple(
+                    owner.model_copy(update={"entries": ()})
+                    for owner in turn.object_local_states
+                ),
+                "required_state_review_entry_handles": (),
+            }
+        )
+
+    def mark_identity_applied(self, decisions):
+        result = original_apply(self, decisions)
+        self._test_identity_applied = bool(result.get("state_ready"))
+        return result
+
+    monkeypatch.setattr(_BatchSession, "turn", turn_with_initial_routing_miss)
+    monkeypatch.setattr(_BatchSession, "apply", mark_identity_applied)
+
+    class ContextReviewModel:
+        supports_identity_selectors = True
+        supports_atomic_joint_submission = True
+
+        def __init__(self):
+            self.full_calls = 0
+            self.review_calls = 0
+
+        def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
+            self.full_calls += 1
+            feedback = kwargs["repair_feedback"]
+            if self.full_calls == 1:
+                assert feedback is None
+            else:
+                assert feedback["code"] == "proposal_review_requires_full_repair"
+            card = sources[0]
+            projected = reconciliation_request(request, identity_pending=True)
+            lantern = next(
+                item.object.token
+                for item in projected.object_catalog
+                if item.canonical_name == "Project Lantern"
+            )
+            owner = next(
+                link for link in card["candidate_links"]
+                if link.get("object") == lantern
+            )
+            basis = projected.trigger_evidence_handles[0]
+            proposal = {"identity_batch": None, **final(owner["object"])}
+            response = proposal["response"]
+            response.pop("investigation_assessment")
+            response.pop("no_change_evidence_handles")
+            response["objects"][0]["beliefs"][0].update(
+                current_answer="Project Lantern's delivery milestone is August 9.",
+                basis_evidence_handles=[basis.token],
+                contextual_objects=[],
+            )
+            if feedback is not None:
+                response["objects"][0]["beliefs"][0].update(
+                    belief=feedback["new_state"][0]["belief"]["token"],
+                    stable_question=None,
+                )
+            response["goal_updates"] = []
+            proposal["identity_batch"] = {
+                "sources": [
+                    {
+                        "source": card["source"],
+                        "decisions": {
+                            "proposals": [
+                                {
+                                    "action": "match",
+                                    "mention": {
+                                        "text": "Project Lantern",
+                                        "passage": card["passages"][0]["handle"],
+                                    },
+                                    "targets": [owner["selector"]],
+                                    "local_id": None,
+                                    "name": None,
+                                    "kind": None,
+                                    "support": [],
+                                    "reason": "The source continues the same project.",
+                                    "author_fallback": False,
+                                }
+                            ]
+                        },
+                    }
+                ],
+                "finish": True,
+            }
+            return proposal
+
+        def review_atomic_joint_proposal(self, request, previous, feedback):
+            self.review_calls += 1
+            assert feedback["code"] == "new_context_requires_review"
+            assert len(feedback["new_state"]) == 1
+            assert counts(connection_factory)[:2] == before_review
+            with connection_factory() as connection:
+                assert connection.execute(
+                    "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
+                ).fetchone()[0] == before_state
+            if request_full_repair:
+                return None
+            amended = copy.deepcopy(previous)
+            belief = amended["response"]["objects"][0]["beliefs"][0]
+            belief["belief"] = feedback["new_state"][0]["belief"]["token"]
+            belief["stable_question"] = None
+            return amended
+
+    model = ContextReviewModel()
+    result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, (later_id,))
+    assert result.acknowledged
+    assert (model.full_calls, model.review_calls) == (
+        2 if request_full_repair else 1,
+        1,
+    )
+    with connection_factory() as connection:
+        versions = connection.execute(
+            "SELECT entry_version, statement FROM "
+            "semantic_runs.object_local_state_entry_versions ORDER BY entry_version"
+        ).fetchall()
+    assert versions[-1] == (2, "Project Lantern's delivery milestone is August 9.")
+
+
+def test_atomic_joint_accepts_visible_contextual_participant_absent_from_source(
+    connection_factory, tenant
+):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+    partner = register_object(app.objects, tenant, "OL", "atomic-contextual-ol")
+    model = ContextualAtomicModel()
+    result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
+    assert result.acknowledged
+    assert model.calls == 1
+    with connection_factory() as connection:
+        goal = connection.execute(
+            "SELECT contextual_object_ids FROM semantic_runs.goal_versions"
+        ).fetchone()
+        state = connection.execute(
+            "SELECT contextual_object_ids FROM semantic_runs.object_local_state_entry_versions"
+        ).fetchone()
+    assert goal[0] == [str(partner.object_id)]
+    assert state[0] == [str(partner.object_id)]
+
+
+def test_atomic_joint_goal_writer_failure_rolls_back_earlier_identity_and_state(
+    connection_factory, tenant
+):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+    before = counts(connection_factory)
+    with connection_factory() as connection:
+        connection.execute(
+            """CREATE FUNCTION semantic_runs.reject_atomic_goal() RETURNS trigger
+            LANGUAGE plpgsql AS $$ BEGIN
+              RAISE EXCEPTION 'injected goal writer failure';
+            END $$"""
+        )
+        connection.execute(
+            """CREATE TRIGGER reject_atomic_goal BEFORE INSERT
+            ON semantic_runs.goal_versions FOR EACH ROW
+            EXECUTE FUNCTION semantic_runs.reject_atomic_goal()"""
+        )
+    with pytest.raises(Exception, match="injected goal writer failure"):
+        SharedIdentityBatchRunner(app, AtomicProposalModel(), CONFIG).run(viewer, ids)
+    assert counts(connection_factory) == before
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
+        ).fetchone() == (0,)

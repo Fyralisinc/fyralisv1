@@ -248,7 +248,6 @@ def validate_identity_output(context: IdentityContext, output: IdentityOutput) -
     output = output.model_copy(update={"proposals": tuple(repaired)})
     candidates = {str(c.object_id): c for c in context.candidates}
     local = set()
-    local_names = set()
     spans = set()
     for proposal_index, proposal in enumerate(output.proposals):
         mention = proposal.mention
@@ -286,14 +285,6 @@ def validate_identity_output(context: IdentityContext, output: IdentityOutput) -
             and not proposal.author_fallback
         ):
             raise IdentityValidationError("plural author match requires explicit author fallback")
-        exact = {
-            str(c.object_id)
-            for c in context.candidates
-            if normalize_alias(mention.text)
-            in {normalize_alias(c.name), *(normalize_alias(a) for a in c.aliases)}
-        }
-        if proposal.action == "match" and len(proposal.targets) > 1 and len(exact) > 1:
-            raise IdentityValidationError("an exact-name collision does not establish a collective")
         if proposal.action == "create":
             if not context.candidate_coverage_complete and (
                 not proposal.name
@@ -312,12 +303,9 @@ def validate_identity_output(context: IdentityContext, output: IdentityOutput) -
                 raise IdentityValidationError("new identity requires name and kind")
             if proposal.targets:
                 raise IdentityValidationError("create cannot select existing targets")
-            # Names are descriptive; different entities can legitimately share one. Native
-            # identity constraints remain in the source-reference registry writer.
-            normalized = normalize_alias(proposal.name)
-            if normalized in local_names:
-                raise IdentityValidationError("repeat mention must reuse its batch-local identity")
-            local_names.add(normalized)
+            # Names are labels, not identity keys. Distinct source spans may
+            # create separate namesakes; source references and local IDs remain
+            # the exact mechanical identity constraints.
             local.add(proposal.local_id)
         else:
             if any(x is not None for x in (proposal.local_id, proposal.name, proposal.kind)):

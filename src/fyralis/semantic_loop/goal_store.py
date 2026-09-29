@@ -129,6 +129,28 @@ class PostgresGoalStore:
                 watermark = publication_sequence
             rows: list[Any] = []
             if object_ids or owner_object_ids or goal_ids:
+                requested_objects = tuple(dict.fromkeys((*object_ids, *owner_object_ids)))
+                cursor.execute(
+                    """SELECT object_id FROM objects.objects
+                    WHERE tenant_id=%s AND object_id=ANY(%s::text[])
+                      AND created_registry_version<=%s
+                      AND objects.identity_visible(tenant_id,object_id,%s,%s::text[])
+                      AND NOT EXISTS (SELECT 1 FROM objects.object_merges AS merge
+                        WHERE merge.tenant_id=objects.objects.tenant_id
+                          AND merge.source_object_id=objects.objects.object_id)""",
+                    (
+                        str(tenant_id),
+                        [str(item) for item in requested_objects],
+                        snapshot.object_cutoff_version,
+                        str(principal.principal_id),
+                        sorted(principal.compartments),
+                    ),
+                )
+                authorized_objects = {ObjectId(row["object_id"]) for row in cursor.fetchall()}
+                object_ids = tuple(item for item in object_ids if item in authorized_objects)
+                owner_object_ids = tuple(
+                    item for item in owner_object_ids if item in authorized_objects
+                )
                 # Choose the head first. A hidden head must never reveal an older readable target.
                 cursor.execute(
                     """WITH candidates AS (
@@ -140,6 +162,10 @@ class PostgresGoalStore:
                         UNION
                         SELECT goal_id FROM semantic_runs.goal_versions
                         WHERE tenant_id=%s AND grounded_object_ids && %s::text[]
+                          AND publication_sequence<=%s
+                        UNION
+                        SELECT goal_id FROM semantic_runs.goal_versions
+                        WHERE tenant_id=%s AND contextual_object_ids && %s::text[]
                           AND publication_sequence<=%s
                     )
                     SELECT head.record FROM candidates
@@ -153,7 +179,8 @@ class PostgresGoalStore:
                     ) AS head ON true
                     WHERE (
                         entry.goal_id=ANY(%s::text[]) OR entry.owner_object_id=ANY(%s::text[])
-                        OR head.grounded_object_ids && %s::text[])
+                        OR head.grounded_object_ids && %s::text[]
+                        OR head.contextual_object_ids && %s::text[])
                       AND (%s::text IS NULL OR entry.goal_id > %s::text)
                     ORDER BY entry.goal_id LIMIT %s""",
                     (
@@ -165,9 +192,13 @@ class PostgresGoalStore:
                         list(object_ids),
                         watermark,
                         str(tenant_id),
+                        list(object_ids),
+                        watermark,
+                        str(tenant_id),
                         watermark,
                         list(goal_ids),
                         list(owner_object_ids),
+                        list(object_ids),
                         list(object_ids),
                         after_goal_id,
                         after_goal_id,
@@ -325,8 +356,6 @@ class PostgresGoalStore:
     ) -> GoalReceipt:
         if tenant_id != principal.tenant_id:
             raise GoalStoreConflict("Goal Principal and tenant must match")
-        if any(op.standing != "declared" for op in operations):
-            raise GoalStoreConflict("Inferred Goals are not qualified for admission")
         if not operations or tuple(op.ordinal for op in operations) != tuple(
             range(1, len(operations) + 1)
         ):
@@ -396,9 +425,13 @@ class PostgresGoalStore:
                 _validate_transition(op, previous)
                 if previous and not _visible_versions(cursor, tenant_id, principal, (previous,)):
                     raise GoalStoreConflict("Goal predecessor is no longer accessible or grounded")
-                if not _visible_versions(cursor, tenant_id, principal, (op,)):
+                checked = _visible_versions(cursor, tenant_id, principal, (op,))
+                if not checked or set(checked[0].contextual_object_ids) != set(
+                    op.contextual_object_ids
+                ):
                     raise GoalStoreConflict(
-                        "Goal support or grounded identity is no longer visible"
+                        "Goal support or grounded identity or contextual participant "
+                        "is no longer visible"
                     )
                 predecessors[op.goal_id] = previous
             versions: list[GoalVersion] = []
@@ -434,8 +467,8 @@ class PostgresGoalStore:
                 cursor.execute(
                     """INSERT INTO semantic_runs.goal_versions
                     (tenant_id,goal_id,version,version_id,semantic_run_id,ordinal,
-                     publication_sequence,grounded_object_ids,effect_digest,record)
-                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                     publication_sequence,grounded_object_ids,contextual_object_ids,effect_digest,record)
+                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
                     (
                         str(tenant_id),
                         op.goal_id,
@@ -445,6 +478,7 @@ class PostgresGoalStore:
                         op.ordinal,
                         sequence,
                         list(op.grounded_object_ids),
+                        list(op.contextual_object_ids),
                         digest,
                         Jsonb(version.model_dump(mode="json")),
                     ),
@@ -495,6 +529,8 @@ def _validate_transition(op: GoalOperation, previous: GoalVersion | None) -> Non
     elif previous is None:
         raise GoalStoreConflict("Goal predecessor is absent")
     if previous:
+        if op.standing != previous.standing:
+            raise GoalStoreConflict("Goal standing requires explicit adoption")
         if op.owner_object_id != previous.owner_object_id:
             raise GoalStoreConflict("Goal ownership is immutable")
         if op.operation == "reopen" and previous.status != "closed":
@@ -530,6 +566,7 @@ def _visible_versions(
         """SELECT object.object_id, object.object_kind FROM objects.objects AS object
         WHERE object.tenant_id=%s AND object.object_id=ANY(%s::text[])
           AND (%s::bigint IS NULL OR object.created_registry_version<=%s)
+          AND objects.identity_visible(object.tenant_id,object.object_id,%s,%s::text[])
           AND NOT EXISTS (SELECT 1 FROM objects.object_merges AS merge
             WHERE merge.tenant_id=object.tenant_id AND merge.source_object_id=object.object_id)""",
         (
@@ -537,9 +574,29 @@ def _visible_versions(
             list(object_ids),
             None if snapshot is None else snapshot.object_cutoff_version,
             None if snapshot is None else snapshot.object_cutoff_version,
+            str(principal.principal_id),
+            sorted(principal.compartments),
         ),
     )
     objects = {row["object_id"]: row["object_kind"] for row in cursor.fetchall()}
+    contextual_ids = {item for v in versions for item in v.contextual_object_ids}
+    cursor.execute(
+        """SELECT object.object_id FROM objects.objects AS object
+        WHERE object.tenant_id=%s AND object.object_id=ANY(%s::text[])
+          AND (%s::bigint IS NULL OR object.created_registry_version<=%s)
+          AND objects.identity_visible(object.tenant_id,object.object_id,%s,%s::text[])
+          AND NOT EXISTS (SELECT 1 FROM objects.object_merges AS merge
+            WHERE merge.tenant_id=object.tenant_id AND merge.source_object_id=object.object_id)""",
+        (
+            str(tenant_id),
+            list(contextual_ids),
+            None if snapshot is None else snapshot.object_cutoff_version,
+            None if snapshot is None else snapshot.object_cutoff_version,
+            str(principal.principal_id),
+            sorted(principal.compartments),
+        ),
+    )
+    visible_contextual = {row["object_id"] for row in cursor.fetchall()}
     cursor.execute(
         """SELECT binding.evidence_id, target.object_id
         FROM objects.current_evidence_bindings AS binding
@@ -565,6 +622,11 @@ def _visible_versions(
         if not support <= visible or not grounded <= objects.keys():
             continue
         authorized = {obj for evidence, obj in bindings if evidence in support}
+        # Canonical admission owns organizational intent. A trusted organization
+        # owner can pursue an outcome without an exact name binding or assignee;
+        # visibility still requires its existing identity and accessible support.
+        if objects.get(version.owner_object_id) == "organization":
+            authorized.add(version.owner_object_id)
         # An exact registered personal author may declare their own pursuit. Authorship
         # never confers authority to declare on behalf of another owner.
         authors = _registered_evidence_authors(cursor, tenant_id, list(support))
@@ -582,6 +644,13 @@ def _visible_versions(
             )
             authors &= {row["object_id"] for row in cursor.fetchall()}
         authorized.update(author for author in authors if objects.get(author) == "person")
-        if grounded <= authorized and version.owner_object_id in grounded:
-            result.append(version)
+        # Only the Goal owner needs direct source authority. Other grounded
+        # Objects are material outcome participants and must be visible, but a
+        # separate occurrence binding is not required for each one.
+        if version.owner_object_id in authorized and version.owner_object_id in grounded:
+            context = tuple(
+                identifier for identifier in version.contextual_object_ids
+                if identifier in visible_contextual
+            )
+            result.append(version.model_copy(update={"contextual_object_ids": context}))
     return tuple(result)

@@ -1,5 +1,22 @@
 # Implementation journey
 
+## 2026-09-28 — Alpen first-call repair prevention prepared for main
+
+Repaired exact candidate prior-State routing, repeated-mention occurrence
+schema, small complete Investigation catalog presentation, and two narrow
+mechanical normalizations. Kept the duplicate active-State-topic validator and
+clarified the model's reconciliation duty. A saved batch-38 first proposal
+published provider-free; the saved batch-40 first proposal progressed to the
+remaining semantic duplicate guard. Focused native and PostgreSQL suites,
+compilation and scoped Ruff pass. The user directed a merge and continued
+isolated batches without answer review; this closeout does not claim semantic
+quality or that all future repairs are eliminated. Removed the avoidable
+first-call context gap and nullable occurrence contract; preserved legacy
+scripted paths, source authority, atomic publication, the original paused
+v159 worker, and immutable failed receipts. Added the two pending versioned
+migrations and no temporary compatibility path, configuration, public API or
+background worker. No further cleanup is intentionally deferred.
+
 ### 2026-09-17 — Outcome live semantic gate passed within 32 calls
 
 User approved 1,000,000 reported input with the unchanged 32-call cap. Calls 31–32 completed final

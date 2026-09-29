@@ -77,6 +77,84 @@ use only the State handles issued after identity acceptance.
 """
 
 
+SHARED_SELECTOR_GUIDANCE = (
+    COMPACT_IDENTITY_GUIDANCE.split("Submit material decisions with apply_identity_decisions.")[0]
+    .replace("SHARED IDENTITY — compact-v1", "SHARED IDENTITY — sparse-v1")
+    .replace(
+        "Resolve material\nparticipants, enduring entities and meaningful ambiguity, "
+        "including related people/projects and\nclear introductions even when no State "
+        "entry changes.",
+        "Resolve the enduring subjects of material State and Goal changes, including a "
+        "counterparty's own plans and named projects. Preserve meaningful ambiguity and "
+        "clear continuing introductions. A mixed-party source may have several subjects.",
+    )
+    .replace(
+        'Before action="create", look up its proposed name unless the\ncontext\n'
+        "explicitly reports complete registry coverage.",
+        "The host checks each proposed creation's exact name for collisions on submission. "
+        "Use lookup_objects for related existing candidates or to review a reported collision. "
+        "A missing initial candidate is not evidence against creation.",
+    )
+    + """Return material identity decisions with the final joint State and Goal proposal.
+Use lookup_objects and lookup_goals for missing context before deciding. Use
+apply_identity_decisions only for a deliberate prefix or concrete binding correction. A source
+with no material identity decision needs no identity proposal. Batch independent names into
+one lookup_objects call when existing-Object candidates are needed. Lookup returns
+source-qualified selectors such as S2/C1; exact author and prior-binding hints may also
+carry such selectors. Use only a selector issued for that source, or an
+accepted new local identity such as S1/N1. State Object handles, Search Object handles and
+canonical obj_ IDs are orientation, never identity targets. No initial candidate list is
+complete or required for creation. If a source clearly introduces an enduring entity,
+propose create even when no candidate card was supplied; the host checks its exact name
+on submission.
+Call lookup_objects before matching an
+existing plain-text name only when its source-local selector was not issued among
+initial_exact_candidates. These compact exact hits are precomputed by the host; their
+absence is not a novelty proof. A name match does not prove sameness; retain uncertainty
+for unresolved namesakes.
+Give each supported State or Goal its source-established enduring subject. When that subject
+is genuinely new, propose its creation with its State and Goals in the final joint proposal. Do not
+create an incidental Object merely to give State an owner;
+no separate apply call is needed merely to obtain its handle. If a material fact remains useful
+but its specific owner is not established, retain that fact
+under the issued company State fallback. Keep the source label and
+uncertainty explicit. Company ownership is not an identity binding. A later reassessment can
+resolve it.
+Each proposal has one mention {text,passage,quote,occurrence}. Prefer an issued passage handle
+from that source and the short name as text, with quote:null and occurrence:null. The host
+finds the exact raw span and attaches support. Passage previews only orient you; select a
+passage whose full source text was delivered. If the name repeats inside it, set occurrence
+to its one-based local position. An ambiguous locator returns the available count.
+Legacy quote or source-wide occurrence remains available for saved proposals.
+The passage index points into the already delivered source text; it is not a second copy.
+Do not claim a passage explicitly mentions a contextual State or Goal participant when it does not.
+For legacy proposals, prefer a short unique exact source quote
+containing the mention once, with occurrence:null; the host finds its span and attaches support.
+Do not count earlier repeated words when a quote distinguishes the intended mention. If a unique
+Jira smart link repeats an identical URL as target and label, those copies locate one link;
+either its URL or the whole link may be quoted without counting the duplicate rendering.
+Explicit occurrence numbers still count raw whole-token mentions. If another unique
+quote contains the mention more than once, occurrence counts whole-token mentions within that
+quote. With quote:null, occurrence counts from the source beginning. Substrings inside longer
+names do not count. Supply no character offsets. Omit ordinary pronoun bindings unless needed
+to resolve material identity; a supported company State or Goal need not bind every "we" or "our".
+Omit incidental mentions and routine not_entity proposals; explicitly correct an old wrong binding.
+Use support: [] when the trigger is sufficient. Additional support must quote issued Evidence.
+Creation uses nonempty local_id, name and kind with targets: []; later mentions may use that
+local_id in the same source. Other actions use local_id/name/kind: null. Match uses at least one
+target, ambiguous at least two, unresolved/not_entity none. Keep reasons brief, especially for
+creation, namesake distinction, collective reference or unresolved material identity.
+Accepted replies preserve your source/local references and contain context_delta. Merge
+context_delta with the current State view; unchanged sources and State are not repeated.
+Exact name lookup also issues relevant current State before submission; a bare catalog card
+does not establish absent State. Identity selectors are used for matching, while issued Object
+handles from that context are used for State and Goals.
+Candidate selectors never become State-write handles. Preserve accepted sources when
+correcting a rejected proposal.
+"""
+)
+
+
 def compact_identity_context(
     context: IdentityContext, evidence: list[dict[str, Any]] | tuple[dict[str, Any], ...] = ()
 ) -> dict[str, Any]:

@@ -122,7 +122,8 @@
         "semantic_runs/054_decisions.sql",
         "semantic_runs/055_scenarios.sql",
         "semantic_runs/056_delegations.sql",
-        "semantic_runs/057_product_notifications.sql"
+        "semantic_runs/057_product_notifications.sql",
+        "semantic_runs/075_contextual_object_participants.sql"
       ]
     },
     {
@@ -133,7 +134,8 @@
         "workflow_assimilation/003_reconciliation_fence_indexes.sql",
         "workflow_assimilation/004_shared_identity.sql",
         "workflow_assimilation/005_identity_recovery.sql",
-        "workflow_assimilation/006_gap_processing_changes.sql"
+        "workflow_assimilation/006_gap_processing_changes.sql",
+        "workflow_assimilation/007_recovery_accounting.sql"
       ]
     },
     {

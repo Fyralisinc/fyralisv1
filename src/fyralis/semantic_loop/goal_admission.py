@@ -43,7 +43,10 @@ def goal_contexts(
     for version in snapshot.goals:
         owner = handle(HandleKind.OBJECT, version.owner_object_id)
         grounded = tuple(handle(HandleKind.OBJECT, oid) for oid in version.grounded_object_ids)
-        if owner not in exposed_object_handles or not set(grounded) <= exposed_object_handles:
+        contextual = tuple(
+            handle(HandleKind.OBJECT, oid) for oid in version.contextual_object_ids
+        )
+        if owner not in exposed_object_handles:
             continue
         result.append(
             GoalContext(
@@ -53,7 +56,12 @@ def goal_contexts(
                 standing=version.standing,
                 status=version.status,
                 close_reason=version.close_reason,
-                grounded_objects=grounded,
+                # Orientation exposes usable handles, not a replacement for the
+                # canonical Goal's complete grounding retained by admission/store.
+                grounded_objects=tuple(h for h in grounded if h in exposed_object_handles),
+                contextual_objects=tuple(
+                    h for h in contextual if h in exposed_object_handles
+                ),
                 basis_evidence=tuple(
                     handle(HandleKind.EVIDENCE, eid) for eid in version.supporting_evidence_ids
                 ),
@@ -68,7 +76,6 @@ def admit_goal_group(
     context: AdmissionContext,
     snapshot: GoalSnapshot,
     visible_goals: tuple[GoalContext, ...],
-    catalog_complete: bool,
     *,
     max_actions: int = 16,
     max_evidence_references: int = 64,
@@ -85,7 +92,7 @@ def admit_goal_group(
         if len({h for call in calls for h in call.basis_evidence}) > max_evidence_references:
             raise ValueError("goal_evidence_budget_exceeded")
         return GoalDisposition(
-            operations=_bind(calls, context, snapshot, visible_goals, catalog_complete)
+            operations=_bind(calls, context, snapshot, visible_goals)
         )
     except (KeyError, ValueError) as error:
         code = str(error) if isinstance(error, ValueError) else "goal_handle_not_issued"
@@ -99,7 +106,6 @@ def _bind(
     context: AdmissionContext,
     snapshot: GoalSnapshot,
     visible_goals: tuple[GoalContext, ...],
-    catalog_complete: bool,
     *,
     explicit_creation: bool = False,
 ) -> tuple[GoalOperation, ...]:
@@ -110,12 +116,6 @@ def _bind(
     operations = []
     changed = set()
     for ordinal, call in enumerate(calls, start=1):
-        if call.standing != "declared":
-            raise ValueError("inferred_goal_not_qualified")
-        if context.trigger_evidence_handles and not set(call.basis_evidence) & set(
-            context.trigger_evidence_handles
-        ):
-            raise ValueError("goal_trigger_evidence_missing")
         basis = tuple(evidence[item] for item in call.basis_evidence)
         source_ids = tuple(sorted((item.evidence_id for item in basis), key=str))
         if call.operation != "add" and call.goal is None:
@@ -124,15 +124,15 @@ def _bind(
         if predecessor is None:
             assert call.owner is not None
             owner = objects[call.owner].object_id
-            if not explicit_creation and (
-                not catalog_complete
-                or owner
-                not in {
-                    *snapshot.object_ids,
-                    *snapshot.owner_object_ids,
-                }
-            ):
-                raise ValueError("goal_catalog_incomplete")
+            # Completeness is orientation for the model, not evidence that an ADD
+            # is semantically novel. Keep the issued, frozen owner scope and let
+            # source-grounded model judgment distinguish a new pursuit from a
+            # revision of an earlier one.
+            if not explicit_creation and owner not in {
+                *snapshot.object_ids,
+                *snapshot.owner_object_ids,
+            }:
+                raise ValueError("goal_owner_outside_snapshot")
             goal_id = (
                 "goal:"
                 + goal_digest([str(context.tenant_id), str(context.semantic_run_id), ordinal])[:32]
@@ -144,6 +144,8 @@ def _bind(
                 raise ValueError("goal_not_active")
             if call.operation == "reopen" and predecessor.status != "closed":
                 raise ValueError("goal_not_closed")
+        if predecessor is not None and call.standing != predecessor.standing:
+            raise ValueError("goal_standing_requires_explicit_adoption")
         if goal_id in changed:
             raise ValueError("goal_updated_twice")
         changed.add(goal_id)
@@ -156,6 +158,7 @@ def _bind(
             )
         )
         grounded = {owner, *(objects[item].object_id for item in call.grounded_objects)}
+        contextual = {objects[item].object_id for item in call.contextual_objects}
         if inherit and predecessor:
             grounded.update(predecessor.grounded_object_ids)
         bound = {oid for item in basis for oid in item.bound_object_ids}
@@ -166,7 +169,13 @@ def _bind(
             if inherit and predecessor
             else set()
         )
-        if not {owner, *grounded} <= bound | prior_grounded:
+        company_owner = (
+            {owner} if owner == context.company_state_owner_object_id else set()
+        )
+        # The owner needs source or inherited authority. Other issued Objects may be
+        # material participants in the desired outcome without an occurrence binding
+        # in each cited source; their inclusion does not grant ownership or authorship.
+        if owner not in bound | prior_grounded | company_owner:
             raise ValueError("goal_object_not_grounded")
         desired_state = call.desired_state or (predecessor.desired_state if predecessor else "")
         operations.append(
@@ -181,6 +190,7 @@ def _bind(
                 status="closed" if call.operation == "close" else "active",
                 close_reason=call.close_reason,
                 grounded_object_ids=tuple(sorted(grounded, key=str)),
+                contextual_object_ids=tuple(sorted(contextual, key=str)),
                 operation_evidence_ids=source_ids,
                 supporting_evidence_ids=support,
                 inherit_prior_support=inherit,
@@ -204,4 +214,4 @@ def admit_goal_declaration(call: GoalUpdateCall, context: AdmissionContext) -> G
         access_scope_digest=_access_scope_digest(context.principal),
         complete=False,
     )
-    return _bind((call,), context, snapshot, (), False, explicit_creation=True)[0]
+    return _bind((call,), context, snapshot, (), explicit_creation=True)[0]

@@ -27,6 +27,7 @@ from fyralis.retrieval import (
     ContextSource,
     SearchReplayPayload,
     SearchRequest,
+    make_run_handle,
 )
 from fyralis.semantic_loop.goal_gap import GoalGapAnswerDetails, GoalGapRejection
 from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt
@@ -44,7 +45,6 @@ from fyralis.semantic_loop.goals import (
     GoalUpdateCall,
 )
 from fyralis.semantic_loop.object_states import (
-    MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
     MAX_SYNTHESIZED_STATE_EVIDENCE,
     CapabilityAssessment,
@@ -160,9 +160,9 @@ class QuestionUncertainty(Contract):
 
     investigation_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     question: Annotated[str, Field(min_length=1, max_length=1_000)]
-    materiality: Annotated[str, Field(min_length=1, max_length=1_000)]
+    materiality: Annotated[str, Field(min_length=1)]
     resolution_need: Annotated[str, Field(min_length=1, max_length=2_000)]
-    working_state: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
+    working_state: Annotated[str, Field(min_length=1)] | None = None
     next_needed: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
 
 
@@ -170,9 +170,9 @@ class ActivatedInvestigation(Contract):
     handle: InvestigationHandle
     focus_object_handles: Annotated[tuple[RunHandle, ...], Field(min_length=1, max_length=8)]
     question: Annotated[str, Field(min_length=1, max_length=1_000)]
-    materiality: Annotated[str, Field(min_length=1, max_length=1_000)]
+    materiality: Annotated[str, Field(min_length=1)]
     resolution_need: Annotated[str, Field(min_length=1, max_length=2_000)]
-    working_state: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
+    working_state: Annotated[str, Field(min_length=1)] | None = None
     next_needed: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
     progress_count: Annotated[int, Field(ge=0)] = 0
     no_progress_count: Annotated[int, Field(ge=0)] = 0
@@ -204,7 +204,7 @@ class InvestigationDecision(Contract):
     disposition: InvestigationDisposition
     reason: NonEmpty
     evidence_handles: tuple[RunHandle, ...] = ()
-    working_state: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
+    working_state: Annotated[str, Field(min_length=1)] | None = None
     next_needed: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
     durability: InvestigationDurability | None = None
     represented_by: RunHandle | None = None
@@ -240,7 +240,7 @@ class ContinueInvestigationCall(Contract):
     investigation: InvestigationHandle
     reason: NonEmpty
     evidence_handles: tuple[RunHandle, ...] = ()
-    working_state: Annotated[str, Field(min_length=1, max_length=2_000)]
+    working_state: Annotated[str, Field(min_length=1)]
     next_needed: Annotated[str, Field(min_length=1, max_length=2_000)]
 
     @model_validator(mode="after")
@@ -611,7 +611,7 @@ class ObjectLocalStateEntryContext(Contract):
     presentation: Literal["detailed", "catalog"] = "detailed"
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
     lifecycle: ObjectLocalStateLifecycle = ObjectLocalStateLifecycle.CONTINUOUS
-    statement: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)]
+    statement: Annotated[str, Field(min_length=1)]
     entry_version_id: NonEmpty | None = None
     capability: CapabilityAssessment | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -625,6 +625,9 @@ class ObjectLocalStateEntryContext(Contract):
     corroborating_evidence_handles: tuple[RunHandle, ...] = ()
 
     grounded_object_handles: tuple[RunHandle, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    contextual_object_handles: tuple[RunHandle, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
 
@@ -641,6 +644,10 @@ class ObjectLocalStateEntryContext(Contract):
             raise ValueError("State grounded links require Object handles")
         if len(self.grounded_object_handles) != len(set(self.grounded_object_handles)):
             raise ValueError("State grounded Object handles must be unique")
+        if any(handle.kind != HandleKind.OBJECT for handle in self.contextual_object_handles):
+            raise ValueError("State contextual links require Object handles")
+        if len(self.contextual_object_handles) != len(set(self.contextual_object_handles)):
+            raise ValueError("State contextual Object handles must be unique")
         if self.formation_mode == "synthesized":
             if self.entry_version_id is None or self.learning_receipt_digest is None:
                 raise ValueError("synthesized State context requires exact Learning lineage")
@@ -1373,7 +1380,7 @@ class SemanticExecutionConfig(Contract):
     )
     provider_id: NonEmpty = "scripted"
     model_version: NonEmpty = "scripted-v1"
-    prompt_version: NonEmpty = "semantic-state-backed-answering-v74-capability-advisory"
+    prompt_version: NonEmpty = "semantic-state-backed-answering-v75-compact-envelope"
     protocol_version: NonEmpty = "capability-calls-v38"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"
@@ -1422,6 +1429,12 @@ class SemanticRunRequest(Contract):
     prior_goal_lookups: tuple[GoalLookupReceipt, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
+    retained_state_entry_handles: tuple[ObjectLocalStateEntryHandle, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    direct_state_object_ids: tuple[ObjectId, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     @field_serializer("capabilities", when_used="json")
     def serialize_capabilities(
@@ -1458,6 +1471,32 @@ class SemanticRunRequest(Contract):
             raise ValueError("prior Search exceeds shared budget")
         if self.prior_searches and RunCapability.SEARCH not in self.capabilities:
             raise ValueError("prior Search requires Search capability")
+        if len(self.retained_state_entry_handles) != len(set(self.retained_state_entry_handles)):
+            raise ValueError("retained State-entry handles must be unique")
+        # The issued context below bounds the seeds. An arbitrary owner count can
+        # hide relevant State in a mixed-source batch even when every seed is issued.
+        if len(self.direct_state_object_ids) != len(set(self.direct_state_object_ids)):
+            raise ValueError("direct State Object seeds must be unique")
+        if self.direct_state_object_ids and (
+            self.mode != RunMode.ASSIMILATE
+            or RunCapability.OBJECT_STATE not in self.capabilities
+            or not {
+                make_run_handle(
+                    self.tenant_id,
+                    self.context.snapshot,
+                    HandleKind.OBJECT,
+                    str(identifier),
+                )
+                for identifier in self.direct_state_object_ids
+            }
+            <= {item.handle for item in self.context.resolved_objects}
+        ):
+            raise ValueError("direct State Object seeds must be issued assimilation Objects")
+        if (
+            self.retained_state_entry_handles
+            and RunCapability.OBJECT_STATE not in self.capabilities
+        ):
+            raise ValueError("retained State-entry handles require Object State capability")
         if any(s.request.snapshot != self.context.snapshot for s in self.prior_searches):
             raise ValueError("prior Search must use the run snapshot")
         expected_mode = {

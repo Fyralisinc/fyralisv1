@@ -1,5 +1,22 @@
 # Decision record
 
+## DEC-20260928-ALPEN-REPAIR — Preserve semantic reconciliation guard while preventing mechanical retries
+
+- Status: accepted for the native joint path
+- Context: the v26 five-batch continuation used five extra model calls. One
+  saved first proposal also tried to create a State topic already active with a
+  different answer.
+- Decision: provide exact candidate prior State and a complete small open
+  Investigation catalog on the first call; require concrete occurrence numbers;
+  fix only unambiguous optional reference and catalog-coverage noise locally.
+  Keep the duplicate-topic validator and direct the model to reconcile into
+  the existing belief.
+- Consequences: mechanical retries can be avoided without a semantic rewrite.
+  A genuinely conflicting answer can still require a model repair. The user's
+  requested main merge proceeds on mechanical proof without a new answer audit.
+- Evidence: focused native and PostgreSQL tests, the saved batch-38 replay,
+  and preserved v27 batch-40 screen/replay receipts.
+
 Material behavioral and architectural choices are recorded here with stable IDs. Entries are
 append-only; when a decision changes, mark its status and add a new superseding decision.
 

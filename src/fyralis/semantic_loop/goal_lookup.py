@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from fyralis.foundation import Contract, ObjectId, PrincipalContext, TenantId
+from fyralis.foundation import Contract, PrincipalContext, TenantId
 from fyralis.retrieval import RetrievalSnapshot
 from fyralis.semantic_loop.goals import (
     GoalLookupCall,
@@ -16,6 +16,7 @@ from fyralis.semantic_loop.goals import (
 
 if TYPE_CHECKING:
     from fyralis.retrieval import CanonicalExposure
+    from fyralis.semantic_loop.admission import IssuedObject
     from fyralis.semantic_loop.goal_store import PostgresGoalStore
     from fyralis.semantic_loop.types import SemanticRunRequest
 
@@ -44,12 +45,15 @@ def lookup_goal_page(
     receipts: tuple[GoalLookupReceipt, ...],
     call: GoalLookupCall,
     attempt_number: int,
+    *,
+    issued_state_objects: tuple[IssuedObject, ...] = (),
 ) -> GoalLookupReceipt:
     from fyralis.semantic_loop.goal_admission import goal_contexts, goal_handle
 
     if len(receipts) >= MAX_GOAL_LOOKUPS:
         raise ValueError("goal_lookup_budget_exhausted")
     objects = {item.handle: item.object_id for item in exposure.objects}
+    objects.update({item.handle: item.object_id for item in issued_state_objects})
     if any(
         handle not in objects for handle in (*call.objects, *((call.owner,) if call.owner else ()))
     ):
@@ -186,10 +190,18 @@ def merge_goal_lookup(catalog: GoalSnapshot, receipt: GoalLookupReceipt) -> Goal
     ):
         raise GoalStoreConflict("goal_lookup_snapshot_changed")
     versions = {v.goal_id: v for v in (*catalog.goals, *receipt.snapshot.goals)}
+    # Reading a subset of an already complete catalog does not hide its other
+    # owners. In particular, restoring a lookup after identity scope expansion
+    # must not demand redundant empty lookups for freshly created owners.
+    covered = (
+        set(receipt.snapshot.object_ids) <= set(catalog.object_ids)
+        and set(receipt.snapshot.owner_object_ids)
+        <= set((*catalog.object_ids, *catalog.owner_object_ids))
+    )
     return catalog.model_copy(
         update={
             "goals": tuple(sorted(versions.values(), key=lambda v: v.goal_id)),
-            "complete": catalog.complete if receipt.call.goal is not None else False,
+            "complete": catalog.complete and (receipt.call.goal is not None or covered),
             "owner_object_ids": tuple(
                 sorted(
                     set(catalog.owner_object_ids) | set(receipt.snapshot.owner_object_ids), key=str
@@ -199,21 +211,18 @@ def merge_goal_lookup(catalog: GoalSnapshot, receipt: GoalLookupReceipt) -> Goal
     )
 
 
-def complete_lookup_owners(receipts: tuple[GoalLookupReceipt, ...]) -> set[ObjectId]:
-    return {
-        owner
-        for r in receipts
-        if r.complete and r.call.goal is None
-        for owner in r.snapshot.owner_object_ids
-    }
-
-
 def goal_lookup_result(
-    receipt: GoalLookupReceipt, request: SemanticRunRequest, exposure: CanonicalExposure
+    receipt: GoalLookupReceipt,
+    request: SemanticRunRequest,
+    exposure: CanonicalExposure,
+    *,
+    issued_state_objects: tuple[IssuedObject, ...] = (),
 ) -> dict[str, Any]:
     from fyralis.semantic_loop.goal_admission import goal_contexts
 
-    handles = {item.handle for item in exposure.objects}
+    handles = {item.handle for item in exposure.objects} | {
+        item.handle for item in issued_state_objects
+    }
     current = goal_contexts(receipt.snapshot, request, handles)
     history = goal_contexts(
         receipt.snapshot.model_copy(update={"goals": receipt.history}), request, handles
