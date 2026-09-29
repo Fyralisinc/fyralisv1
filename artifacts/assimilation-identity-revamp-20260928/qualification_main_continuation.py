@@ -55,17 +55,20 @@ def setup() -> None:
         )
     else:
         OUT.mkdir(exist_ok=False)
-    for base in ("src/fyralis", "migrations"):
-        shutil.copytree(
-            q.ROOT / base,
-            OUT / "runtime" / base,
-            dirs_exist_ok=existing_database,
-            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
-        )
-    (OUT / "runtime/scripts").mkdir(parents=True)
-    shutil.copy2(q.ROOT / "scripts/migrate.py", OUT / "runtime/scripts/migrate.py")
-    shutil.copy2(Path(q.__file__), OUT / "qualification_v26_five.py")
-    shutil.copy2(Path(__file__), OUT / "qualification_main_continuation.py")
+    if not existing_database:
+        for base in ("src/fyralis", "migrations"):
+            shutil.copytree(
+                q.ROOT / base,
+                OUT / "runtime" / base,
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+            )
+        (OUT / "runtime/scripts").mkdir(parents=True)
+        shutil.copy2(q.ROOT / "scripts/migrate.py", OUT / "runtime/scripts/migrate.py")
+        shutil.copy2(Path(q.__file__), OUT / "qualification_v26_five.py")
+        shutil.copy2(Path(__file__), OUT / "qualification_main_continuation.py")
+    else:
+        assert (OUT / "runtime/src/fyralis").is_dir()
+        assert (OUT / "runtime/migrations/manifest.json").is_file()
     if not existing_database:
         with psycopg.connect("postgresql:///postgres", autocommit=True) as connection:
             connection.execute(
