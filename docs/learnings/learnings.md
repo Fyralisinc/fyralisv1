@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20260929-RETRY-POLICY — Internal repair changes need a durable compatibility check
+
+The first V06 batch-48 replay made no model call. It stopped because an
+internal repair-path rename changed `policy_id`, which is part of the frozen
+batch configuration digest. A retryable saved proposal cannot be found and
+continued under a different durable ID. Keep that ID stable when proposal,
+membership and execution contracts are compatible; version it only for a
+real incompatible saved-session change. Prove recovery on a clone of the
+original failed batch before launching further live calls.
+
 ## LRN-20260929-CITATION-SCOPE — A citation is support, not an identity binding
 
 Batch 48's Goal used an issued owner identified elsewhere but cited Evidence

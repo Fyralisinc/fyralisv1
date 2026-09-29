@@ -2,7 +2,7 @@
 
 2026-09-29. Integration branch: `codex/local-first-repair-merge-20260929`.
 
-Status: the v27 local-first host/provider path and focused regressions are
+Status: the local-first host/provider path and focused regressions are
 implemented. The [provider-free report](../reports/local-joint-repair-20260929.md)
 records the actual selection boundary and checks. No live-model qualification
 or full Alpen continuation was run.
@@ -32,7 +32,8 @@ deleted. Errors without a trustworthy target still use counted full repair.
   regressions, including sibling preservation and wrong-path rejection.
 - Modify: native rejection feedback for targetable identity, State-binding,
   and canonical call failures; native provider review routing and its scoped
-  prompt; atomic policy contract version; current-position documentation.
+  prompt and current-position documentation. Keep the durable v26 policy ID:
+  the saved proposal and execution contract are compatible.
 - Supersede: full proposal regeneration for those targetable failures.
 - Retire/delete now: no existing persistence or writer. Keep the v26
   identity-mention, Goal-owner and newly exposed context patch shapes for
@@ -52,12 +53,13 @@ remain separate gates.
 ## Closeout inventory
 
 Added exact-path review and tests. Modified the native runner, provider,
-initial-State binder, direct source review and v27 policy identifier. The
+initial-State binder and direct source review. The v26 policy identifier is
+preserved for retryable batch compatibility. The
 targetable cases above now supersede their full-rewrite path. No runtime
 module, migration, schema, configuration, artifact or historical receipt was
 deleted. The v26 row-review contract remains for its existing cases and old
 recovery; it has one owner, the native provider, and can be retired only after
 old pending v26 sessions are no longer resumable and its three cases pass the
-same v27 path with saved-response parity. Broad errors with no exact target
+same exact-path reviewer with saved-response parity. Broad errors with no exact target
 remain counted full repair; this is the intentional escape, not a second
 writer. The existing paused-run and live semantic gates remain open.

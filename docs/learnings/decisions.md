@@ -9,7 +9,9 @@
 - Decision: when the host can name an exact existing path, ask the provider
   for only that replacement, preserve sibling decisions, and rerun full atomic
   validation. Keep the current canonical row reviewer for its existing cases.
-  If the path cannot express the correction, use a counted full repair.
+  If the path cannot express the correction, use a counted full repair. Keep
+  the durable v26 policy ID because the saved proposal contract is unchanged;
+  an unnecessary v27 rename blocked retryable batch 48.
 - Consequences: the new path does not change Evidence authority, citation
   scope, schemas, migrations, or publication. Retain the v26 patch shapes for
   saved-session compatibility until the parity gate in the plan is met.

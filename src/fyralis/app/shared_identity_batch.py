@@ -781,7 +781,7 @@ class SharedIdentityBatchRunner:
             "config": self.config.model_dump(mode="json"),
             "contract": "shared-identity-batch-v5-sparse-rebased"
             if self.identity_selectors and self.execution_mode == "rebased"
-            else "shared-identity-batch-v27-local-first-repair"
+            else "shared-identity-batch-v26-local-repair-goal-participants"
             if self.atomic_joint
             else "shared-identity-batch-v21-full-wire-host-fixes"
             if self.identity_selectors

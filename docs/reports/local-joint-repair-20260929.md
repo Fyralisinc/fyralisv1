@@ -4,7 +4,7 @@
 The named prompt-revamp and relationship branch refs share the same base
 commit; the older v26 behavior was compared with its frozen runtime bundle.
 
-The integrated v27 native runner still saves one complete proposal and publishes only
+The integrated native runner still saves one complete proposal and publishes only
 after full atomic validation. When the host can identify an existing rejected
 path, it now asks for replacements only at those paths. The provider sends the
 affected row, its complete cited Evidence and, for identity targets, the
@@ -40,3 +40,9 @@ failure, reproduced unchanged on the main commit before this integration.
 Scoped Ruff passes. No new model call, live quality/cost comparison, full
 Alpen continuation, migration or production operation was performed. The
 saved v26 failures, V05 bundle and relationship-run receipts remain unchanged.
+
+The first isolated V06 replay stopped before transport: renaming the durable
+batch policy ID to v27 changed the configuration digest of retryable batch 48.
+The new repair path does not change the saved proposal or execution contract,
+so the policy ID remains v26. V06 and its zero-call failure receipt are
+preserved. A fresh clone is required to prove resumed publication.

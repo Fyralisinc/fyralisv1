@@ -887,6 +887,9 @@ def test_atomic_joint_repairs_invalid_state_owner_without_rewriting_siblings(
     assert (model.calls, model.repairs) == (1, 1)
     with connection_factory() as connection:
         assert connection.execute(
+            "SELECT policy_id FROM workflow_assimilation.batches"
+        ).fetchone() == ("shared-identity-batch-v26-local-repair-goal-participants",)
+        assert connection.execute(
             "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
         ).fetchone() == (1,)
         assert connection.execute(

@@ -11,6 +11,10 @@ reviewer remains for saved sessions and its proven cases until a parity gate
 allows retirement. Added focused provider-free regressions; the paused Alpen
 bundles and databases remain untouched. No migration, schema, configuration,
 background worker, or public API changed. Live repair quality is untested.
+The first isolated V06 replay failed before transport because a v27 policy-ID
+rename changed the retryable batch's configuration digest. Restored the v26
+durable ID: local repair changes the recovery method, not the saved proposal
+contract. V06 and its failure receipt remain preserved for attribution.
 See the [plan](../plans/fyralis-v1-local-joint-repair-20260929.md) and
 [report](../reports/local-joint-repair-20260929.md).
 

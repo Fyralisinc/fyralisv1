@@ -8,7 +8,9 @@ and reruns full admission. Main's canonical row review and relaxed State/Goal
 Evidence citation rule remain in force. Unmapped errors or repairs requiring
 added/deleted rows use the counted full proposal path. Focused provider-free
 tests pass; no new Alpen worker has started, and live repair quality remains
-untested. See the [integration report](../reports/local-joint-repair-20260929.md).
+untested. A V06 saved-response replay exposed an unnecessary durable policy-ID
+bump; the v26 ID is restored for retryable batches. See the
+[integration report](../reports/local-joint-repair-20260929.md).
 
 Updated 2026-09-29 (Evidence citation scope): an issued, accessible Evidence
 item can support a State entry or Goal without an exact owner identity binding
