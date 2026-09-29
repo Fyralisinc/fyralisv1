@@ -33,9 +33,9 @@ def setup() -> None:
     assert batches and batches[0]["ordinal"] == 43
     assert [batch["ordinal"] for batch in batches] == list(range(43, len(plan["batches"]) + 1))
     with psycopg.connect("postgresql:///postgres", autocommit=True) as connection:
-        assert not connection.execute(
+        existing_database = bool(connection.execute(
             "SELECT 1 FROM pg_database WHERE datname=%s", (DATABASE,)
-        ).fetchone(), "continuation database already exists"
+        ).fetchone())
         assert not connection.execute(
             "SELECT 1 FROM pg_stat_activity WHERE datname=%s", (SOURCE_DATABASE,)
         ).fetchone(), "isolated source database has active connections"
@@ -49,23 +49,30 @@ def setup() -> None:
         ).fetchone()[0] == 649
         before = q.counts(connection)
 
-    OUT.mkdir(exist_ok=False)
+    if existing_database:
+        assert OUT.is_dir() and not (OUT / "manifest.json").exists(), (
+            "only an incomplete pre-model setup can be resumed"
+        )
+    else:
+        OUT.mkdir(exist_ok=False)
     for base in ("src/fyralis", "migrations"):
         shutil.copytree(
             q.ROOT / base,
             OUT / "runtime" / base,
+            dirs_exist_ok=existing_database,
             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
         )
     (OUT / "runtime/scripts").mkdir(parents=True)
     shutil.copy2(q.ROOT / "scripts/migrate.py", OUT / "runtime/scripts/migrate.py")
     shutil.copy2(Path(q.__file__), OUT / "qualification_v26_five.py")
     shutil.copy2(Path(__file__), OUT / "qualification_main_continuation.py")
-    with psycopg.connect("postgresql:///postgres", autocommit=True) as connection:
-        connection.execute(
-            sql.SQL("CREATE DATABASE {} TEMPLATE {}").format(
-                sql.Identifier(DATABASE), sql.Identifier(SOURCE_DATABASE)
+    if not existing_database:
+        with psycopg.connect("postgresql:///postgres", autocommit=True) as connection:
+            connection.execute(
+                sql.SQL("CREATE DATABASE {} TEMPLATE {}").format(
+                    sql.Identifier(DATABASE), sql.Identifier(SOURCE_DATABASE)
+                )
             )
-        )
     with psycopg.connect("postgresql:///" + DATABASE) as connection:
         q.apply_migrations(connection)
         assert q.counts(connection) == before
