@@ -29,3 +29,11 @@ Gate: focused tests and lint, merge to local main, then replay V15's saved
 batch-80 proposal on an isolated V16 clone with provider calls forbidden for
 that batch. Future batches permit one call and stop before repair. Route
 publication is mechanical proof; model answers are not reviewed.
+
+## Gate result
+
+Focused atomic and passage suites, scoped Ruff, diff check and saved-locator
+revalidation passed. Commit `45f9f75f` was merged to local main and frozen into
+V16. The isolated V16 replay completed batch 80 in 53.220 seconds with zero
+provider calls and exact 12/12 route publication, then advanced to batch 81.
+V04–V15 evidence remains preserved. No answer quality was reviewed.

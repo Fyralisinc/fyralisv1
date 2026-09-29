@@ -6,8 +6,10 @@ repair at batch 80. One identity mention selected occurrence 2, but its issued
 passage and whole delivered source each contain exactly one whole-token match.
 The locator now uses that unique source match despite the mistaken ordinal;
 repeated, absent and wrong-passage mentions still reject. Focused atomic and
-passage tests, saved-locator replay and lint pass. Full saved-proposal replay
-on an isolated V16 clone is the next gate. V04–V15 artifacts remain preserved.
+passage tests, saved-locator replay and lint pass. Local main commit `45f9f75f`
+is frozen into V16. The isolated saved-proposal replay completed batch 80 with
+zero provider calls and exact 12/12 route publication, then advanced to batch
+81. V04–V15 artifacts remain preserved.
 No model answers were reviewed. See the
 [plan](../plans/fyralis-v1-batch80-unique-identity-occurrence-20260929.md) and
 [report](../reports/alpen-batch80-unique-identity-occurrence-20260929.md).

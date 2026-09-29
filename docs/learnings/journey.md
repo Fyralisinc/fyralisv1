@@ -7,8 +7,9 @@ locator chose occurrence 2, while its selected issued passage and entire
 delivered source each have one exact whole-token match. The host now resolves
 that sole occurrence and still rejects repeated, absent or wrong-passage
 mentions. Focused atomic and passage tests, the saved locator and scoped lint
-pass. The full saved proposal must still pass on an isolated V16 clone before
-the run advances. V04–V15 bundles and databases remain intact. No answer
+pass. Local main commit `45f9f75f` is frozen into V16, where the full saved
+proposal completed with zero provider calls and exact 12/12 route publication;
+batch 81 began. V04–V15 bundles and databases remain intact. No answer
 quality was reviewed. No schema, migration, configuration, public API,
 persistence writer, feature flag or compatibility path changed. The obsolete
 rejection for a globally unique exact mention was removed; no cleanup was

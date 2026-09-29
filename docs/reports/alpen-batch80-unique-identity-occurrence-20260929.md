@@ -14,7 +14,10 @@ saved batch-80 locator returns the same raw source span. The atomic validator
 and passage suites, scoped Ruff and diff checks pass. This is a mechanical
 correction; no model answers were reviewed.
 
-The full saved-proposal replay on an isolated V16 database remains the
-publication gate. V15 and all earlier bundles, databases and receipts are
-preserved. No schema, migration, configuration, public API, persistence
-writer or temporary compatibility path changed. No cleanup was deferred.
+Commit `45f9f75f` was merged to local main. V16 cloned V15's stopped database,
+revalidated the saved first proposal with provider calls forbidden for batch
+80, completed in 53.220 seconds and published exactly 12/12 routes. V16 then
+advanced to batch 81 under the one-call stop rule. V15 and all earlier bundles,
+databases and receipts are preserved. No schema, migration, configuration,
+public API, persistence writer or temporary compatibility path changed. No
+cleanup was deferred.
