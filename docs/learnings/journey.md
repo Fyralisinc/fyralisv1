@@ -1,5 +1,26 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-71 late State review follows indirect Object links
+
+V13 completed batches 69 and 70 in one call each with exact publication. At
+batch 71, identity routing revealed one existing State entry absent from the
+first-call budgeted view. Its owner had no proposed decisions, but its
+contextual Objects overlapped a proposed State row, a Goal row and an
+Investigation focus. The review guard correctly stopped the batch before a
+second call; the local selector incorrectly offered zero State or Goal edits.
+The selector now follows the newly revealed entry's grounded and contextual
+Objects. A related Goal ADD can keep its target while correcting supporting
+details. Unrelated rows remain frozen and the complete validator still runs.
+Focused provider and atomic validator tests and Ruff pass. The fix is on
+local main at `18486af2`; V14 used one localized review call, completed batch
+71 and published exactly 12/12 routes, then advanced to batch 72. V13 and
+earlier receipts remain preserved. This is mechanical evidence only; model
+answers were not reviewed. No schema,
+migration, public API, configuration, persistence writer or temporary
+compatibility path changed. The superseded owner-only local selector was
+removed. See the [plan](../plans/fyralis-v1-batch71-indirect-state-review-20260929.md)
+and [report](../reports/alpen-batch71-indirect-state-review-20260929.md).
+
 ## 2026-09-29 — Batch-68 focus handle truncated in first proposal
 
 V11 completed batch 67 with one physical call and exact 16/16 route

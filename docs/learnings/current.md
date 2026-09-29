@@ -1,5 +1,20 @@
 # Current implementation context
 
+Updated 2026-09-29 (Alpen batch-71 indirect late State): V13 completed
+batches 69 and 70 in one call each with exact route publication, then stopped
+before repair at batch 71. The first call omitted one existing State entry
+under the 8,000-character detail budget; identity routing subsequently exposed
+it. Although its owner has no proposed State row, its contextual Objects
+overlap a proposed State row and a Goal row. Local review previously offered
+zero editable rows. It now selects State and Goal rows on all Objects named by
+new context, and permits a related Goal ADD to keep its target while its
+supporting details are corrected. Focused tests and lint pass. Local main
+contains commit `18486af2`; V14 used one localized call on the saved proposal,
+completed batch 71 and published exactly 12/12 routes, then advanced to batch
+72. All V04–V13 evidence is preserved. No answer quality was reviewed. See
+the [plan](../plans/fyralis-v1-batch71-indirect-state-review-20260929.md) and
+[report](../reports/alpen-batch71-indirect-state-review-20260929.md).
+
 Updated 2026-09-29 (Alpen batch-68 Investigation focus): V11 completed batch
 67 in one call and published 16/16 routes. It stopped before a second call on
 batch 68 after a proposed Investigation focus handle omitted its final

@@ -32,3 +32,13 @@ must change. Full admission still validates the amended proposal.
 Gate: focused provider-free tests and scoped lint, then a V14 isolated clone
 using one localized call for batch 71 and one-call stop rule thereafter. Exact
 route publication is mechanical proof only; answer quality remains unreviewed.
+
+## Gate result
+
+Focused provider and atomic validator tests, scoped Ruff and `git diff --check`
+passed. Local main commit `18486af2` supplied V14's frozen runtime. V14
+reviewed the saved batch-71 proposal with one localized call (9.341 seconds),
+completed the batch in 63.059 seconds and published exactly 12/12 routes.
+It advanced to batch 72. All earlier failed bundles and databases remain
+preserved; no answer content was reviewed. See the
+[report](../reports/alpen-batch71-indirect-state-review-20260929.md).
