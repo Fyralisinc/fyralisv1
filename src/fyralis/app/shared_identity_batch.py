@@ -140,8 +140,28 @@ class _AtomicJointRejected(ValueError):
         self.feedback = feedback
 
 
+def _canonical_repair_feedback(turn: SemanticTurnRequest) -> dict[str, Any]:
+    """Return the runtime's actionable rejection instead of hiding its repair scope."""
+    scope = turn.repair_scope
+    if scope is None:
+        raise SemanticHostDefect("atomic_joint_unexpected_runtime_continuation")
+    return {
+        "code": "canonical_semantic_repair",
+        "path": "response",
+        "issues": [issue.code for issue in scope.issues],
+        "invalid_calls": [
+            {"ordinal": ordinal, "call": call.model_dump(mode="json")}
+            for ordinal, call in zip(
+                scope.original_ordinals, scope.invalid_calls, strict=True
+            )
+        ],
+    }
+
+
 def _complete_investigation_review_ids(
-    proposal: dict[str, Any], catalog: dict[str, Any]
+    proposal: dict[str, Any],
+    catalog: dict[str, Any],
+    lookup: Callable[[dict[str, Any]], dict[str, Any]],
 ) -> None:
     """Attach lookup coverage already delivered in the complete first-call catalog.
 
@@ -150,21 +170,7 @@ def _complete_investigation_review_ids(
     """
     if not catalog.get("complete"):
         return
-    from fyralis.semantic_loop.inquiry_lookup import (
-        InvestigationLookupItem,
-        rank_open_inquiries,
-    )
-
-    candidates = tuple(
-        InvestigationLookupItem(
-            investigation_id=item["investigation_id"],
-            question=item["question"],
-            resolution_need=item["resolution_need"],
-            focus_object_ids=(),
-            access_compartments=tuple(item["access_compartments"]),
-        )
-        for item in catalog["items"]
-    )
+    issued_ids = {item["investigation_id"] for item in catalog["items"]}
     for opening in proposal.get("response", {}).get("open_investigations", []):
         if not isinstance(opening, dict):
             continue
@@ -172,13 +178,22 @@ def _complete_investigation_review_ids(
         resolution_need = opening.get("resolution_need")
         if not isinstance(question, str) or not isinstance(resolution_need, str):
             continue
-        ranked = rank_open_inquiries(candidates, question, resolution_need, ())
-        supplied = opening.get("reviewed_investigation_ids", [])
-        if not isinstance(supplied, list):
-            continue
-        opening["reviewed_investigation_ids"] = list(
-            dict.fromkeys((*supplied, *(item.investigation_id for item in ranked)))
+        result = lookup(
+            {
+                "question": question,
+                "resolution_need": resolution_need,
+                "focus_objects": opening.get("focus_objects", []),
+            }
         )
+        if result.get("next_offset") is not None:
+            raise SemanticHostDefect("investigation_catalog_changed")
+        try:
+            reviewed_ids = [item["investigation_id"] for item in result["items"]]
+        except (KeyError, TypeError) as error:
+            raise SemanticHostDefect("investigation_lookup_contract_invalid") from error
+        if not set(reviewed_ids) <= issued_ids:
+            raise SemanticHostDefect("investigation_catalog_changed")
+        opening["reviewed_investigation_ids"] = reviewed_ids
 
 
 def _ungrounded_goal_owner_rows(
@@ -1332,7 +1347,9 @@ class SharedIdentityBatchRunner:
                             bound, reconciliation_request(turn)
                         )
                         _complete_investigation_review_ids(
-                            normalized, initial_investigation_catalog
+                            normalized,
+                            initial_investigation_catalog,
+                            session.lookup_investigations,
                         )
                         normalized.pop("identity_batch")
                         output = _parse_belief_reconciliation_response(
@@ -1349,17 +1366,17 @@ class SharedIdentityBatchRunner:
                         ) from error
                     errors = session.validate_proposal(response)
                     if errors:
-                        feedback: dict[str, Any] = {
+                        validation_feedback: dict[str, Any] = {
                             "code": "canonical_admission_rejected",
                             "path": "response",
                             "errors": errors,
                         }
                         if errors == ("goal_object_not_grounded",):
-                            feedback["goal_rows"] = _ungrounded_goal_owner_rows(
+                            validation_feedback["goal_rows"] = _ungrounded_goal_owner_rows(
                                 normalized, reconciliation_request(turn)
                             )
                         raise _AtomicJointRejected(
-                            feedback
+                            validation_feedback
                         )
                     request = session.request()
                     self.app.assimilation_batches.record_snapshot(
@@ -1370,11 +1387,7 @@ class SharedIdentityBatchRunner:
                             conversation.accept(response)
                         if conversation.turn is not None:
                             raise _AtomicJointRejected(
-                                {
-                                    "code": "semantic_repair_required",
-                                    "path": "response",
-                                    "error": "canonical runtime requested a revised decision",
-                                }
+                                _canonical_repair_feedback(conversation.turn.request)
                             )
                         outcome = conversation.outcome
                     assert outcome is not None
@@ -1382,16 +1395,17 @@ class SharedIdentityBatchRunner:
                         SemanticDisposition.FAILED_RETRYABLE,
                         SemanticDisposition.FAILED_TERMINAL,
                     } or outcome.goal_rejection is not None:
+                        rejection = outcome.error_code or (
+                            outcome.goal_rejection.error_code
+                            if outcome.goal_rejection is not None else None
+                        )
+                        if rejection is None:
+                            raise SemanticHostDefect("atomic_joint_outcome_diagnostic_missing")
                         raise _AtomicJointRejected(
                                 {
                                     "code": "semantic_outcome_rejected",
                                     "path": "response",
-                                    "error": outcome.error_code
-                                    or (
-                                        outcome.goal_rejection.error_code
-                                        if outcome.goal_rejection is not None
-                                        else "Goal admission rejected"
-                                    ),
+                                    "error": rejection,
                                 }
                         )
                     self.fault("after_state_commit")
@@ -2804,7 +2818,9 @@ class _BatchSession:
         return result
 
     def lookup_investigations(self, payload: dict[str, Any]) -> dict[str, Any]:
-        return self.app.semantic_loop.lookup_investigations(self.request(), payload)
+        return self.app.semantic_loop.lookup_investigations(
+            self.request(), payload, before_run=True
+        )
 
     def search(self, value: InlineSearchQuestions) -> InlineSearchResult:
         # A model response is journaled before its action. If the process stops after the

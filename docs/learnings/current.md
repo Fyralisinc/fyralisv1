@@ -1,5 +1,17 @@
 # Current implementation context
 
+Updated 2026-09-29 (Alpen batch-43 repair boundary): the first live proposal's
+Investigation review failed because three inquiries shown as open before the
+model call were scheduled to expire when the journaled runtime began. The
+native catalog, lookup and preview validator now use the same read-only
+expiration projection as actual activation; runtime repair scope reaches the
+next model request instead of a generic code. A saved first-response/Search
+replay from the 42-batch prefix published all 12 batch-43 routes on one
+provider response with zero new model calls. Thirty-three focused tests and
+scoped Ruff pass. This is mechanical proof only; the live continuation and
+original v159 worker remain paused, and answer quality was not reviewed. See
+the [repair audit](../reports/alpen-batch43-repair-boundary-20260929.md).
+
 Updated 2026-09-28 (Alpen catalog preflight): v03 batch 43 stopped before a
 model call because the clean checkout's signal-type catalog omitted the
 Fireflies transcript type present in the frozen Evidence. Restored the current

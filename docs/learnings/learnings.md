@@ -1,5 +1,21 @@
 # Engineering learnings
 
+## LRN-20260929-ALPEN-REPAIR — A preview must include pending lifecycle effects
+
+Batch 43's read-only Investigation preview correctly predicted three expiries,
+but its catalog lookup and validation still read their stored `open` status.
+The model received obsolete candidates and the host appended their IDs. The
+runtime then rejected them after persisting expiration. A second integration
+error replaced the specific rejection with a generic repair code.
+
+Future guardrail: when a first-call catalog precedes a journaled lifecycle
+change, use the same projected effective set for catalog, tool lookup and
+preflight. Never turn a trusted lookup drift or lost diagnostic into a model
+repair. Replay a saved first response through the actual runtime before
+claiming avoidable calls are closed.
+
+Evidence: `docs/reports/alpen-batch43-repair-boundary-20260929.md`.
+
 This is the curated record of reusable lessons established by implementation and testing. It is not
 an activity log. Add or revise an entry only when evidence changes what future work should do.
 

@@ -1,5 +1,19 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-43 repair boundary made consistent
+
+Traced the two generic repairs to an atomic-wrapper diagnostic loss and an
+Investigation catalog that included three inquiries due to expire on runtime
+activation. The initial catalog, pre-model lookup and preview validator now
+apply the same projected expiry; actual activation still writes expiration.
+Canonical repair feedback carries exact issue and invalid-call detail, and
+changed host lookup context stops without blaming the model. Thirty-three
+focused tests and scoped Ruff pass. A zero-model-call replay of batch 43's
+first response and Search published all 12 routes on an isolated clone.
+Preserved historical failed bundles, receipts and both paused workers. No
+schema, migration, configuration or temporary compatibility path changed.
+See the [audit](../reports/alpen-batch43-repair-boundary-20260929.md).
+
 ## 2026-09-28 — Frozen source signal catalog restored
 
 The next batch-43 attempt reached reconciliation request construction but

@@ -1,5 +1,23 @@
 # Decision record
 
+## DEC-20260929-ALPEN-REPAIR — Preview the effective Investigation backlog
+
+- Status: accepted for the native atomic batch path
+- Context: batch 43's first-call catalog included three stored open inquiries
+  that actual activation expired before validating the proposal; the wrapper
+  also hid the canonical repair issue behind a generic code.
+- Decision: project pending expiry into pre-run catalog, lookup and validation,
+  while retaining journaled expiration as the only writer. Complete review IDs
+  only from issued catalog candidates and forward exact canonical repair scope.
+  Treat catalog drift or missing diagnostics as host failures.
+- Consequences: preflight and publication judge the same effective candidate
+  set; an unseen candidate cannot be silently marked reviewed. A genuine
+  semantic rejection receives specific feedback. No second Investigation
+  writer, schema or model stage is introduced.
+- Evidence: batch-43 saved call metadata, 33 focused tests and the zero-model
+  first-response replay in
+  `docs/reports/alpen-batch43-repair-boundary-20260929.md`.
+
 ## DEC-20260928-ALPEN-REPAIR — Preserve semantic reconciliation guard while preventing mechanical retries
 
 - Status: accepted for the native joint path

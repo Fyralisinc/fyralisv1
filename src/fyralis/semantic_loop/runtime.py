@@ -501,6 +501,7 @@ class SemanticLoop:
         payload: dict[str, Any],
         *,
         turn: SemanticTurnRequest | None = None,
+        before_run: bool = False,
     ) -> dict[str, Any]:
         """Lookup IDs authorize reuse only, never State or Investigation mutation."""
         if self._investigation_store is None:
@@ -542,7 +543,21 @@ class SemanticLoop:
             offset=int(payload.get("offset", 0)),
             limit=int(payload.get("limit", 20)),
             snapshot=request.context.snapshot,
+            exclude_investigation_ids=(
+                self._projected_expired_investigation_ids(request) if before_run else ()
+            ),
         ).model_dump(mode="json")
+
+    def _projected_expired_investigation_ids(
+        self, request: SemanticRunRequest
+    ) -> tuple[str, ...]:
+        """Use the same read-only expiration projection as the native preview."""
+        exposure = self._exposure_resolver.expose(
+            request.tenant_id, request.principal, request.context
+        )
+        return self._activate_investigations(
+            request, exposure, persist_expiration=False
+        ).expired_investigation_ids
 
     def initial_investigation_catalog(
         self, request: SemanticRunRequest, *, limit: int = 20
@@ -559,6 +574,7 @@ class SemanticLoop:
             evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
             limit=limit,
             snapshot=request.context.snapshot,
+            exclude_investigation_ids=self._projected_expired_investigation_ids(request),
         )
         complete = page.next_offset is None
         return {
@@ -2131,6 +2147,9 @@ class SemanticLoop:
                     opening,
                     evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
                     snapshot=request.context.snapshot,
+                    exclude_investigation_ids=(
+                        state.investigation_activation.expired_investigation_ids
+                    ),
                 )
             except GroundingAdmissionError as error:
                 if error.code == "object_registry_changed":

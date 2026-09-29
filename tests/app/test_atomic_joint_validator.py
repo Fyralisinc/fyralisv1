@@ -1,17 +1,25 @@
 """The new native contract publishes one accepted joint decision atomically."""
 
 import copy
+from types import SimpleNamespace
 
 import pytest
 
 from fyralis.app.shared_identity_batch import (
     SharedIdentityBatchRunner,
     _BatchSession,
+    _canonical_repair_feedback,
     _complete_investigation_review_ids,
     _link_initial_candidates,
 )
 from fyralis.providers import IdentityBatchLookup
-from fyralis.semantic_loop import RunCapability, reconciliation_request
+from fyralis.semantic_loop import RunCapability, SemanticHostDefect, reconciliation_request
+from fyralis.semantic_loop.types import (
+    NoChangeCall,
+    SemanticIssue,
+    SemanticRepairScope,
+    SemanticToolName,
+)
 from tests.retrieval.conftest import register_object
 from tests.support.app_shared_identity_batch import CONFIG, counts, staged
 from tests.support.providers_shared_identity_core import final
@@ -21,7 +29,8 @@ def test_complete_first_call_inquiry_catalog_supplies_review_coverage() -> None:
     opening = {
         "question": "What blocks public testnet access?",
         "resolution_need": "A decision on public testnet access.",
-        "reviewed_investigation_ids": [],
+        "focus_objects": ["O1"],
+        "reviewed_investigation_ids": ["unavailable-global-match"],
         "novelty_reason": "This needs a distinct access decision.",
     }
     proposal = {"response": {"open_investigations": [opening]}}
@@ -34,12 +43,60 @@ def test_complete_first_call_inquiry_catalog_supplies_review_coverage() -> None:
             "access_compartments": [],
         }],
     }
-    _complete_investigation_review_ids(proposal, catalog)
+    calls = []
+
+    def scoped_lookup(payload):
+        calls.append(payload)
+        return {
+            "items": [{"investigation_id": "existing-1"}],
+            "total": 1,
+            "next_offset": None,
+        }
+
+    _complete_investigation_review_ids(proposal, catalog, scoped_lookup)
     assert opening["reviewed_investigation_ids"] == ["existing-1"]
+    assert calls == [{
+        "question": opening["question"],
+        "resolution_need": opening["resolution_need"],
+        "focus_objects": ["O1"],
+    }]
 
     opening["reviewed_investigation_ids"] = []
-    _complete_investigation_review_ids(proposal, {**catalog, "complete": False})
+    _complete_investigation_review_ids(
+        proposal, {**catalog, "complete": False}, scoped_lookup
+    )
     assert opening["reviewed_investigation_ids"] == []
+    assert len(calls) == 1
+
+    with pytest.raises(SemanticHostDefect, match="investigation_catalog_changed"):
+        _complete_investigation_review_ids(
+            proposal,
+            catalog,
+            lambda _: {
+                "items": [{"investigation_id": "not-issued-to-model"}],
+                "total": 1,
+                "next_offset": None,
+            },
+        )
+
+
+def test_canonical_repair_feedback_preserves_precise_runtime_issue() -> None:
+    call = NoChangeCall(reason="No supported change")
+    scope = SemanticRepairScope(
+        original_ordinals=(9,),
+        invalid_calls=(call,),
+        issues=(SemanticIssue(code="call_9:invalid_investigation_request[unavailable]"),),
+        allowed_replacement_tools=(SemanticToolName.NO_CHANGE,),
+    )
+    feedback = _canonical_repair_feedback(SimpleNamespace(repair_scope=scope))
+    assert feedback == {
+        "code": "canonical_semantic_repair",
+        "path": "response",
+        "issues": ["call_9:invalid_investigation_request[unavailable]"],
+        "invalid_calls": [{"ordinal": 9, "call": call.model_dump(mode="json")}],
+    }
+    with pytest.raises(SemanticHostDefect, match="unexpected_runtime_continuation"):
+        _canonical_repair_feedback(SimpleNamespace(repair_scope=None))
 
 
 class AtomicProposalModel:

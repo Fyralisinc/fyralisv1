@@ -1,5 +1,16 @@
 # Native Assimilation prompt and identity revamp
 
+2026-09-29 repair follow-up: batch 43 exposed a pre-run Investigation catalog
+that included inquiries due to expire at actual runtime activation, plus an
+atomic wrapper that hid the runtime's exact repair issue. Project pending
+expiration into the first catalog, callable lookup and preview validation;
+pass canonical issue/call detail to repair, and treat newly unissued lookup
+candidates as changed host context. Preserve atomic publication, novelty
+judgment, prior receipts and both paused runs. No migration, configuration,
+public API or model prompt policy was added. The [repair audit](../reports/alpen-batch43-repair-boundary-20260929.md)
+records the 33-test and saved first-response replay gate; live answer quality
+and resumed-batch performance remain untested.
+
 Updated 2026-09-28: the user authorized integration and isolated Alpen
 continuation with mechanical monitoring only. The earlier semantic promotion
 gate failure remains evidence, not a passing result. Repair prevention now

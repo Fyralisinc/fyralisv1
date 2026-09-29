@@ -505,6 +505,35 @@ def test_frontier_backlog_cap_and_lazy_expiry_are_fail_closed(
     assert preview.records == ()
     assert preview.expired_investigation_ids == opened.opened_investigation_ids
     assert preview.open_investigation_backlog == 0
+    still_open = store.search_open(
+        tenant, viewer, "", "", (),
+        evidence_cutoff_sequence=preview_context.snapshot.evidence_cutoff_sequence,
+    )
+    effective = store.search_open(
+        tenant, viewer, "", "", (),
+        evidence_cutoff_sequence=preview_context.snapshot.evidence_cutoff_sequence,
+        exclude_investigation_ids=preview.expired_investigation_ids,
+    )
+    assert tuple(item.investigation_id for item in still_open.items) == (
+        opened.opened_investigation_ids
+    )
+    assert effective.items == ()
+    new_opening = _open_effect(
+        question="Why does Atlas status remain unexplained now?",
+        seed_evidence_ids=(trigger.evidence_id,),
+        focus_object_ids=(atlas.object_id,),
+        resolution_need="Find the current cause of Atlas's unexplained status.",
+    )
+    with pytest.raises(ValueError, match="reviewing all matching"):
+        store.validate_opening(
+            tenant, viewer, new_opening,
+            evidence_cutoff_sequence=preview_context.snapshot.evidence_cutoff_sequence,
+        )
+    store.validate_opening(
+        tenant, viewer, new_opening,
+        evidence_cutoff_sequence=preview_context.snapshot.evidence_cutoff_sequence,
+        exclude_investigation_ids=preview.expired_investigation_ids,
+    )
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT count(*) FROM semantic_runs.runs WHERE tenant_id=%s AND semantic_run_id=%s",

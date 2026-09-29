@@ -276,6 +276,7 @@ class InvestigationStore(Protocol):
         offset: int = 0,
         limit: int = 20,
         snapshot: RetrievalSnapshot | None = None,
+        exclude_investigation_ids: tuple[str, ...] = (),
     ) -> InvestigationLookupPage: ...
 
     def validate_opening(
@@ -286,6 +287,7 @@ class InvestigationStore(Protocol):
         *,
         evidence_cutoff_sequence: int,
         snapshot: RetrievalSnapshot | None = None,
+        exclude_investigation_ids: tuple[str, ...] = (),
     ) -> None: ...
 
     def apply_effects(
@@ -809,6 +811,7 @@ class PostgresInvestigationStore:
         offset: int = 0,
         limit: int = 20,
         snapshot: RetrievalSnapshot | None = None,
+        exclude_investigation_ids: tuple[str, ...] = (),
     ) -> InvestigationLookupPage:
         """Read the authorized backlog without changing the activation shortlist."""
         if tenant_id != principal.tenant_id:
@@ -827,11 +830,13 @@ class PostgresInvestigationStore:
                             ORDER BY seed.evidence_id) AS seed_evidence_ids
                    FROM semantic_runs.investigations
                    WHERE tenant_id = %s AND status = 'open' AND frontier_contract_version = 2
+                     AND NOT (investigation_id = ANY(%s::text[]))
                      AND (access_compartments || state_access_compartments) <@ %s::text[]
                      AND created_evidence_sequence <= %s
                      AND last_evaluated_evidence_sequence <= %s""",
                 (
                     str(tenant_id),
+                    list(exclude_investigation_ids),
                     sorted(principal.compartments),
                     evidence_cutoff_sequence,
                     evidence_cutoff_sequence,
@@ -858,6 +863,7 @@ class PostgresInvestigationStore:
         *,
         evidence_cutoff_sequence: int,
         snapshot: RetrievalSnapshot | None = None,
+        exclude_investigation_ids: tuple[str, ...] = (),
     ) -> None:
         candidates: list[InvestigationLookupItem] = []
         offset = 0
@@ -872,6 +878,7 @@ class PostgresInvestigationStore:
                 offset=offset,
                 limit=50,
                 snapshot=snapshot,
+                exclude_investigation_ids=exclude_investigation_ids,
             )
             candidates.extend(page.items)
             if page.next_offset is None:
