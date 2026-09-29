@@ -1,5 +1,18 @@
 # Implementation journey
 
+## 2026-09-29 — Canonical repairs can amend one rejected proposal unit
+
+Extended the existing atomic proposal reviewer to canonical call failures.
+Call ordinals map to the affected State owner section, Goal row, Investigation
+opening or Investigation decision. A missing identity passage now carries a
+specific mention path. The review packet omits the full proposal, limits
+Evidence to cited sources, and edits only issued indices. The merger freezes
+other rows and the host revalidates the whole assembled decision before one
+publication. Ambiguous mappings, missing lookup context or broader semantic
+changes use the existing counted full repair. No database, migration,
+configuration or public API changed; failed bundles and paused workers remain
+preserved. See the [localized repair report](../reports/alpen-localized-semantic-repair-20260929.md).
+
 ## 2026-09-29 — Batch-43 repair boundary made consistent
 
 Traced the two generic repairs to an atomic-wrapper diagnostic loss and an

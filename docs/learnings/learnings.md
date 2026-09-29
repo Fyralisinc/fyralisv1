@@ -1,5 +1,21 @@
 # Engineering learnings
 
+## LRN-20260929-LOCAL-REPAIR — Validator call ordinals can bound model rereading
+
+The canonical runtime already identifies invalid calls. In the atomic batch
+wrapper, treating that result as a request for a new complete proposal made
+the model reread and rewrite unaffected decisions. Mapping only unambiguous
+call ordinals back to saved proposal rows allows a smaller review packet while
+the unchanged canonical validator still checks the assembled result.
+
+Future guardrail: keep the saved proposal and its sibling decisions immutable
+through a local repair; include only the affected authorized context and
+Evidence. Fall back to a counted full decision when the validator cannot name
+a safe edit unit. Measure live token and latency changes separately from
+provider-free mechanical acceptance.
+
+Evidence: `docs/reports/alpen-localized-semantic-repair-20260929.md`.
+
 ## LRN-20260929-ALPEN-REPAIR — A preview must include pending lifecycle effects
 
 Batch 43's read-only Investigation preview correctly predicted three expiries,

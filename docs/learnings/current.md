@@ -1,5 +1,15 @@
 # Current implementation context
 
+Updated 2026-09-29 (localized atomic repair): a canonical rejection that names
+call ordinals now maps to the affected Object State section, Goal row,
+Investigation opening or Investigation decision. The native review receives
+only those rows, relevant current context and cited Evidence; it returns
+bounded edits while the host preserves siblings and reruns the complete
+validator. Missing identity passages also use the existing mention-only
+review. Unmapped or insufficiently supported scopes retain the counted full
+repair. Focused provider-free suites pass; the live Alpen continuation remains
+paused. See the [localized repair report](../reports/alpen-localized-semantic-repair-20260929.md).
+
 Updated 2026-09-29 (Alpen batch-43 repair boundary): the first live proposal's
 Investigation review failed because three inquiries shown as open before the
 model call were scheduled to expire when the journaled runtime began. The

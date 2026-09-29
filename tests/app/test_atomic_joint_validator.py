@@ -11,6 +11,7 @@ from fyralis.app.shared_identity_batch import (
     _canonical_repair_feedback,
     _complete_investigation_review_ids,
     _link_initial_candidates,
+    _localize_semantic_feedback,
 )
 from fyralis.providers import IdentityBatchLookup
 from fyralis.semantic_loop import RunCapability, SemanticHostDefect, reconciliation_request
@@ -97,6 +98,64 @@ def test_canonical_repair_feedback_preserves_precise_runtime_issue() -> None:
     }
     with pytest.raises(SemanticHostDefect, match="unexpected_runtime_continuation"):
         _canonical_repair_feedback(SimpleNamespace(repair_scope=None))
+
+
+def test_semantic_repair_locates_only_rejected_proposal_rows() -> None:
+    body = {
+        "objects": [{"object": "h_owner", "beliefs": [], "remove": []}],
+        "goal_updates": [{"goal": None, "owner": "h_owner"}],
+        "open_investigations": [{
+            "question": "What blocks launch?", "resolution_need": "Find the blocker",
+            "focus_objects": ["h_owner"], "seed_evidence_handles": ["h_evidence"],
+        }],
+        "investigation_decisions": [{"investigation": "h_inquiry"}],
+    }
+    proposal = {"response": copy.deepcopy(body)}
+    normalized = {"response": copy.deepcopy(body)}
+    calls = (
+        SimpleNamespace(tool="update_object_state", object=SimpleNamespace(token="h_owner")),
+        SimpleNamespace(tool="update_goal"),
+        SimpleNamespace(tool="open_investigation"),
+        SimpleNamespace(
+            tool="continue_investigation", investigation=SimpleNamespace(token="h_inquiry")
+        ),
+    )
+    searches = []
+
+    def lookup(payload):
+        searches.append(payload)
+        return {"items": [{"investigation_id": "existing"}], "next_offset": None}
+
+    feedback = _localize_semantic_feedback(
+        {"code": "canonical_admission_rejected", "errors": [
+            "semantic_repair[3]|call_3:invalid_investigation_request"
+        ]},
+        SimpleNamespace(calls=calls), normalized, proposal, lookup,
+    )
+    assert feedback["semantic_rows"] == {
+        "object_sections": [], "goal_rows": [], "opening_rows": [{"index": 0}],
+        "decision_rows": [],
+    }
+    assert feedback["investigation_candidates"] == [
+        {"index": 0, "items": [{"investigation_id": "existing"}]}
+    ]
+    assert searches[0]["focus_objects"] == ["h_owner"]
+    other = _localize_semantic_feedback(
+        {"code": "canonical_semantic_repair", "invalid_calls": [
+            {"ordinal": 1}, {"ordinal": 2}, {"ordinal": 4}
+        ]},
+        SimpleNamespace(calls=calls), normalized, proposal, lookup,
+    )
+    assert other["semantic_rows"] == {
+        "object_sections": [{"index": 0}], "goal_rows": [{"index": 0}],
+        "opening_rows": [], "decision_rows": [{"index": 0}],
+    }
+    unsupported = {"code": "canonical_admission_rejected", "errors": [
+        "semantic_repair[5]|unknown"
+    ]}
+    assert _localize_semantic_feedback(
+        unsupported, SimpleNamespace(calls=calls), normalized, proposal, lookup
+    ) == unsupported
 
 
 class AtomicProposalModel:
@@ -445,6 +504,48 @@ def test_atomic_joint_repairs_repeated_identity_mention_without_rewriting_goals(
         assert connection.execute(
             "SELECT count(*) FROM semantic_runs.goal_versions"
         ).fetchone() == (1,)
+
+
+def test_missing_identity_passage_uses_one_locator_review(connection_factory, tenant):
+    app, ids, viewer = staged(
+        connection_factory, tenant, (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+
+    class MissingPassage(AtomicProposalModel):
+        def __init__(self):
+            super().__init__()
+            self.repairs = 0
+            self.passage = None
+
+        def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
+            proposal = super().propose_atomic_joint_batch(
+                request, sources, search, lookup, current, **kwargs
+            )
+            mention = proposal["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
+                "mention"
+            ]
+            self.passage = mention["passage"]
+            mention["passage"] = None
+            mention["occurrence"] = 1
+            return proposal
+
+        def review_atomic_joint_proposal(self, request, previous, feedback):
+            self.repairs += 1
+            assert feedback["code"] == "identity_passage_required"
+            assert feedback["issues"][0]["path"] == [
+                "identity_batch", "sources", 0, "decisions", "proposals", 0, "mention"
+            ]
+            amended = copy.deepcopy(previous)
+            amended["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
+                "mention"
+            ]["passage"] = self.passage
+            return amended
+
+    model = MissingPassage()
+    result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
+    assert result.acknowledged
+    assert (model.calls, model.repairs) == (1, 1)
 
 
 def test_atomic_joint_repairs_unsupported_goal_owner_without_rewriting_state(

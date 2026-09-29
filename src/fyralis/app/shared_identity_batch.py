@@ -6,7 +6,7 @@ import re
 from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 from uuid import uuid4
 
 from fyralis.app.compose import RuntimeApplication
@@ -156,6 +156,98 @@ def _canonical_repair_feedback(turn: SemanticTurnRequest) -> dict[str, Any]:
             )
         ],
     }
+
+
+def _localize_semantic_feedback(
+    feedback: dict[str, Any],
+    response: SemanticTurnResponse,
+    normalized: dict[str, Any],
+    proposal: dict[str, Any],
+    lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]],
+) -> dict[str, Any]:
+    """Map rejected canonical call ordinals to original joint-proposal rows.
+
+    Only a complete, unambiguous map enables row review. The canonical validator
+    still checks the assembled proposal; unsupported scopes use full repair.
+    """
+    ordinals: list[int] = []
+    if feedback.get("code") == "canonical_semantic_repair":
+        ordinals = [item["ordinal"] for item in feedback.get("invalid_calls", [])]
+    elif feedback.get("code") == "canonical_admission_rejected":
+        errors = feedback.get("errors", [])
+        if len(errors) == 1:
+            match = re.fullmatch(r"semantic_repair\[([0-9,]+)\]\|.+", errors[0])
+            if match:
+                ordinals = [int(value) for value in match.group(1).split(",")]
+    if not ordinals or len(ordinals) > 8 or len(set(ordinals)) != len(ordinals):
+        return feedback
+    bound = normalized.get("response", {})
+    raw = proposal.get("response", {})
+    if not isinstance(bound, dict) or not isinstance(raw, dict):
+        return feedback
+    keys = ("objects", "goal_updates", "open_investigations", "investigation_decisions")
+    if any(
+        not isinstance(bound.get(key, []), list)
+        or not isinstance(raw.get(key, []), list)
+        or len(bound.get(key, [])) != len(raw.get(key, []))
+        for key in keys
+    ):
+        return feedback
+    calls = response.calls
+    rows: dict[str, list[dict[str, int]]] = {
+        "object_sections": [], "goal_rows": [], "opening_rows": [], "decision_rows": []
+    }
+    for ordinal in ordinals:
+        if ordinal < 1 or ordinal > len(calls):
+            return feedback
+        call = calls[ordinal - 1]
+        tool = call.tool
+        if tool == "update_object_state":
+            matches = [
+                index for index, item in enumerate(bound.get("objects", []))
+                if item.get("object") == cast(Any, call).object.token
+            ]
+            if len(matches) != 1:
+                return feedback
+            target, index = "object_sections", matches[0]
+        elif tool in {"update_goal", "open_investigation"}:
+            key = "goal_updates" if tool == "update_goal" else "open_investigations"
+            target = "goal_rows" if tool == "update_goal" else "opening_rows"
+            positions = [i for i, item in enumerate(calls) if item.tool == tool]
+            index = positions.index(ordinal - 1)
+            if len(positions) != len(bound.get(key, [])):
+                return feedback
+        elif tool in {
+            "continue_investigation", "resolve_investigation", "reject_investigation"
+        }:
+            matches = [
+                index for index, item in enumerate(bound.get("investigation_decisions", []))
+                if item.get("investigation") == cast(Any, call).investigation.token
+            ]
+            if len(matches) != 1:
+                return feedback
+            target, index = "decision_rows", matches[0]
+        else:
+            return feedback
+        row = {"index": index}
+        if row not in rows[target]:
+            rows[target].append(row)
+    candidate_context = []
+    for row in rows["opening_rows"]:
+        opening = bound["open_investigations"][row["index"]]
+        try:
+            result = lookup_investigations({
+                "question": opening["question"],
+                "resolution_need": opening["resolution_need"],
+                "focus_objects": opening["focus_objects"],
+                "limit": 50,
+            })
+        except (ValueError, KeyError, TypeError):
+            return feedback
+        if result.get("next_offset") is not None:
+            return feedback
+        candidate_context.append({"index": row["index"], "items": result["items"]})
+    return {**feedback, "semantic_rows": rows, "investigation_candidates": candidate_context}
 
 
 def _complete_investigation_review_ids(
@@ -1223,11 +1315,16 @@ class SharedIdentityBatchRunner:
                     feedback is not None
                     and (
                         feedback.get("code") == "new_context_requires_review"
-                        or (feedback.get("code") == "identity_rejected" and feedback.get("issues"))
+                        or (
+                            feedback.get("code")
+                            in {"identity_rejected", "identity_passage_required"}
+                            and feedback.get("issues")
+                        )
                         or (
                             feedback.get("code") == "canonical_admission_rejected"
                             and feedback.get("goal_rows")
                         )
+                        or feedback.get("semantic_rows")
                     )
                     and callable(review)
                 ):
@@ -1301,15 +1398,30 @@ class SharedIdentityBatchRunner:
                                 "error": str(error),
                             }
                         ) from error
-                    if any(
-                        proposal.mention.passage is None or proposal.mention.quote is not None
-                        for source in identity.sources
-                        for proposal in source.decisions.proposals
-                    ):
+                    locator_issues = [
+                        {
+                            "code": "identity_passage_required",
+                            "source": source.source,
+                            "path": [
+                                "identity_batch", "sources", source_index,
+                                "decisions", "proposals", proposal_index, "mention",
+                            ],
+                        }
+                        for source_index, source in enumerate(identity.sources)
+                        for proposal_index, identity_proposal in enumerate(
+                            source.decisions.proposals
+                        )
+                        if (
+                            identity_proposal.mention.passage is None
+                            or identity_proposal.mention.quote is not None
+                        )
+                    ]
+                    if locator_issues:
                         raise _AtomicJointRejected(
                             {
                                 "code": "identity_passage_required",
                                 "path": "identity_batch.sources[].decisions.proposals[].mention",
+                                "issues": locator_issues,
                             }
                         )
                     result = session.apply(identity)
@@ -1375,6 +1487,10 @@ class SharedIdentityBatchRunner:
                             validation_feedback["goal_rows"] = _ungrounded_goal_owner_rows(
                                 normalized, reconciliation_request(turn)
                             )
+                        validation_feedback = _localize_semantic_feedback(
+                            validation_feedback, response, normalized, proposal,
+                            session.lookup_investigations,
+                        )
                         raise _AtomicJointRejected(
                             validation_feedback
                         )
@@ -1387,7 +1503,11 @@ class SharedIdentityBatchRunner:
                             conversation.accept(response)
                         if conversation.turn is not None:
                             raise _AtomicJointRejected(
-                                _canonical_repair_feedback(conversation.turn.request)
+                                _localize_semantic_feedback(
+                                    _canonical_repair_feedback(conversation.turn.request),
+                                    response, normalized, proposal,
+                                    session.lookup_investigations,
+                                )
                             )
                         outcome = conversation.outcome
                     assert outcome is not None

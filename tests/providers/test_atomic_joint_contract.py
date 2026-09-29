@@ -456,6 +456,141 @@ def test_atomic_provider_reviews_new_context_without_resending_batch() -> None:
     )
 
 
+def test_canonical_investigation_repair_edits_one_opening_and_preserves_siblings() -> None:
+    request = reconciliation_request(SharedFixture().turn, identity_pending=True)
+    previous = {"identity_batch": None, **final()}
+    opening = {
+        "question": "What blocks launch?",
+        "resolution_need": "Find the remaining blocker.",
+        "focus_objects": ["h_created_1"],
+        "seed_evidence_handles": ["h_trigger"],
+        "reviewed_investigation_ids": [],
+        "novelty_reason": "Distinct unresolved launch risk.",
+        "reuse_investigation_id": None,
+    }
+    previous["response"]["open_investigations"] = [opening]
+    feedback = {
+        "code": "canonical_admission_rejected",
+        "errors": ["semantic_repair[2]|call_2:invalid_investigation_request"],
+        "semantic_rows": {
+            "object_sections": [], "goal_rows": [], "opening_rows": [{"index": 0}],
+            "decision_rows": [],
+        },
+        "investigation_candidates": [{
+            "index": 0,
+            "items": [{"investigation_id": "inquiry-1", "question": "What blocks launch?"}],
+        }],
+    }
+    replacement = {**opening, "reviewed_investigation_ids": ["inquiry-1"]}
+    repair = {
+        "full_repair_required": False, "identity_edits": [], "state_edits": [],
+        "goal_edits": [], "object_edits": [],
+        "opening_edits": [{"index": 0, "replacement": replacement}],
+        "decision_edits": [],
+    }
+    amended = apply_context_repair(
+        previous, repair, feedback=feedback, readable_evidence={"h_trigger"}
+    )
+    assert amended["response"]["open_investigations"] == [replacement]
+    assert amended["response"]["objects"] == previous["response"]["objects"]
+    with pytest.raises(ValueError, match="underlying question"):
+        apply_context_repair(
+            previous,
+            {**repair, "opening_edits": [{"index": 0, "replacement": {
+                **replacement, "question": "A different question?"
+            }}]},
+            feedback=feedback, readable_evidence={"h_trigger"},
+        )
+    joint = direct_schema(
+        joint_identity_schema(
+            _belief_reconciliation_output_schema(
+                request, dynamic_identity=True, contextual_participants=True
+            ), selector_mode=True, passage_mode=True,
+        ), request,
+    )
+    schema = context_repair_schema(joint, previous, feedback)
+    assert schema["properties"]["opening_edits"]["maxItems"] == 1
+    assert schema["properties"]["object_edits"]["maxItems"] == 0
+    payload = _atomic_joint_repair_payload(request, previous, feedback)
+    assert payload["affected_openings"] == [{"index": 0, "proposal": opening}]
+    assert payload["investigation_candidates"] == feedback["investigation_candidates"]
+    assert payload["affected_source_evidence"][0]["handle"] == "h_trigger"
+    assert "previous_proposal" not in payload
+    prompts = []
+
+    def runner(command, prompt, workspace, timeout):
+        prompts.append(prompt)
+        Path(command[command.index("--output-last-message") + 1]).write_text(
+            json.dumps(repair)
+        )
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    provider = CodexCliProvider(CodexCliConfig(), runner=runner)
+    assert (
+        provider.review_atomic_joint_proposal(SharedFixture().turn, previous, feedback)
+        == amended
+    )
+    assert len(prompts) == 1
+    assert "affected_openings" in prompts[0]
+    assert "previous_proposal" not in prompts[0]
+
+
+def test_canonical_repair_freezes_other_state_rows_and_investigations() -> None:
+    previous = {"identity_batch": None, **final()}
+    section = previous["response"]["objects"][0]
+    section["beliefs"].append({
+        **section["beliefs"][0],
+        "stable_question": "What is the second milestone?",
+        "current_answer": "The second milestone is September 1.",
+    })
+    previous["response"]["investigation_decisions"] = [{
+        "investigation": "h_inquiry", "disposition": "keep_open", "reason": "Still open",
+        "evidence_handles": [], "working_state": None, "next_needed": "Find a decision",
+        "durability": None,
+    }]
+    feedback = {
+        "code": "canonical_semantic_repair",
+        "issues": ["call_1:invalid_object_state_update", "call_2:invalid_investigation_request"],
+        "semantic_rows": {
+            "object_sections": [{"index": 0}], "goal_rows": [], "opening_rows": [],
+            "decision_rows": [{"index": 0}],
+        },
+    }
+    revised_section = copy.deepcopy(section)
+    revised_section["beliefs"][0]["current_answer"] = "The first milestone is August 8."
+    revised_decision = {
+        **previous["response"]["investigation_decisions"][0],
+        "reason": "The question remains unresolved.",
+    }
+    repair = {
+        "full_repair_required": False, "identity_edits": [], "state_edits": [],
+        "goal_edits": [],
+        "object_edits": [{"index": 0, "replacement": revised_section}],
+        "opening_edits": [],
+        "decision_edits": [{"index": 0, "replacement": revised_decision}],
+    }
+    amended = apply_context_repair(
+        previous, repair, feedback=feedback, readable_evidence={"h_trigger"}
+    )
+    assert amended["response"]["objects"][0]["beliefs"][1] == section["beliefs"][1]
+    assert amended["response"]["investigation_decisions"] == [revised_decision]
+    assert previous["response"]["objects"][0] == section
+    with pytest.raises(ValueError, match="exactly one row"):
+        changed_two = copy.deepcopy(revised_section)
+        changed_two["beliefs"][1]["current_answer"] = "A changed second milestone."
+        apply_context_repair(
+            previous,
+            {**repair, "object_edits": [{"index": 0, "replacement": changed_two}]},
+            feedback=feedback, readable_evidence={"h_trigger"},
+        )
+    with pytest.raises(ValueError, match="must change an affected row"):
+        apply_context_repair(
+            previous,
+            {**repair, "object_edits": [], "decision_edits": []},
+            feedback=feedback, readable_evidence={"h_trigger"},
+        )
+
+
 def test_context_review_schema_reuses_active_native_row_contract() -> None:
     request = reconciliation_request(SharedFixture().turn, identity_pending=True)
     joint = direct_schema(

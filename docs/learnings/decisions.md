@@ -1,5 +1,22 @@
 # Decision record
 
+## DEC-20260929-LOCAL-REPAIR — Patch the rejected canonical call in the saved joint proposal
+
+- Status: accepted for the native atomic batch path
+- Context: the canonical validator identifies invalid call ordinals, but the
+  atomic wrapper sent a complete batch prompt for every such repair.
+- Decision: map an ordinal to one proposal unit, supply only that unit and its
+  authorized context to the existing bounded reviewer, freeze sibling rows and
+  rerun full canonical validation after applying the patch. A State call is
+  grouped by Object; its section edit may change exactly one existing row.
+  A missing identity passage uses mention-only review. If mapping or support
+  is incomplete, use the existing counted full repair.
+- Consequences: model input and output on a localized repair are bounded by
+  the affected unit. Atomic publication and source authority stay unchanged.
+  No new writer, schema, migration, flag or uncounted model stage is added.
+- Evidence: focused provider-free tests and the isolated saved batch-43
+  mutation replay in `docs/reports/alpen-localized-semantic-repair-20260929.md`.
+
 ## DEC-20260929-ALPEN-REPAIR — Preview the effective Investigation backlog
 
 - Status: accepted for the native atomic batch path

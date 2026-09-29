@@ -1,5 +1,16 @@
 # Native Assimilation prompt and identity revamp
 
+2026-09-29 localized-repair follow-up: preserve the saved joint decision when
+canonical preflight or runtime identifies invalid call ordinals. Map the failed
+call to one State owner section, Goal row, Investigation opening or Investigation
+decision; repair that unit with a compact packet and rerun the full validator.
+Missing identity passages also use mention-only review. Unmapped scopes retain
+the counted full-repair path. Modify only the native runner, existing repair
+schema/prompt/merger, tests and learning records; preserve scripted execution,
+atomic publication, migrations, configuration, public API, original receipts
+and paused Alpen runs. No compatibility path or cleanup remains. See the
+[localized repair report](../reports/alpen-localized-semantic-repair-20260929.md).
+
 2026-09-29 repair follow-up: batch 43 exposed a pre-run Investigation catalog
 that included inquiries due to expire at actual runtime activation, plus an
 atomic wrapper that hid the runtime's exact repair issue. Project pending
