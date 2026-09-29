@@ -1,5 +1,20 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-67 duplicate Goal lookup delivery removed
+
+V10 stopped at batch 67 after its single model call reached the 600-second
+deadline, without a final proposal or repair call. All 16 routes remain
+pending. One Search and five Goal lookup calls completed early; repeated
+`goal_lookup_results` in their refreshed context delivered about 337 KB of
+duplicate prior pages. The Goal tool now omits only that cumulative field from
+model-visible responses, preserving direct pages, other context updates and
+durable host receipts. The focused provider test and scoped lint pass. The
+later provider inactivity is not attributable from these diagnostics alone.
+V10 and earlier bundles and databases remain preserved. No schema, migration,
+configuration, model setting, admission check or public API changed. See the
+[plan](../plans/fyralis-v1-batch67-goal-lookup-duplication-20260929.md) and
+[report](../reports/alpen-batch67-goal-lookup-duplication-20260929.md).
+
 ## 2026-09-29 — Batch-66 unissued inquiry action handled at its boundary
 
 V09 stopped at batch 66 before repair. The saved proposal's `keep_open`

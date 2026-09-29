@@ -705,7 +705,17 @@ class CodexSearchMcpServer:
                 try:
                     result = lookup_goals(query)
                     if self._refresh_context is not None:
-                        result = {**result, "context_delta": self._refresh_context()}
+                        # The page already contains its Goals and history. The
+                        # cumulative lookup receipts in the refreshed packet
+                        # repeat every previously delivered page on each call.
+                        delta = self._refresh_context()
+                        result = {
+                            **result,
+                            "context_delta": {
+                                key: value for key, value in delta.items()
+                                if key != "goal_lookup_results"
+                            },
+                        }
                 except (ValueError, TypeError, KeyError) as error:
                     result = {
                         "status": "rejected",

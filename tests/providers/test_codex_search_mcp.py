@@ -408,7 +408,11 @@ def test_goal_lookup_gateway_refreshes_issued_context_and_scopes_rejection():
             assert bad_envelope.is_error
 
     with CodexSearchMcpServer(
-        _callback([]), lookup_goals=lookup, refresh_context=lambda: {"goals": ["goal-issued"]}
+        _callback([]), lookup_goals=lookup,
+        refresh_context=lambda: {
+            "goals": ["goal-issued"],
+            "goal_lookup_results": {"prior_pages": ["already delivered"]},
+        },
     ) as server:
         asyncio.run(exercise(server))
     assert len(calls) == 2

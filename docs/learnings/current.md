@@ -1,5 +1,15 @@
 # Current implementation context
 
+Updated 2026-09-29 (Alpen batch-67 Goal lookup delivery): V10 stopped after
+one model call reached its 600-second deadline; batch 67's 16 routes remain
+pending in the preserved database. One Search and five Goal lookups completed
+by second 157, with no recorded progress for the remaining 443 seconds. The
+Goal tool response redundantly included cumulative prior lookup pages, adding
+about 337 KB to the five results. It now returns the requested page and other
+context updates while keeping complete host receipts. Focused tests and lint
+pass. This removes observed duplication; the timeout's final cause remains
+unproven. See the [batch-67 plan](../plans/fyralis-v1-batch67-goal-lookup-duplication-20260929.md).
+
 Updated 2026-09-29 (Alpen batch-66 unissued inquiry): V09 stopped after one
 call before a repair because the proposal tried to keep open an inquiry that
 was never activated. Generic handle feedback lost its row. The native parser
