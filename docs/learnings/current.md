@@ -7,9 +7,10 @@ character budget. The review guard was warranted, but exact-question-only
 selection offered zero editable rows despite three saved decisions on the
 same owner. The local reviewer now receives those owner decisions and may
 reuse the newly revealed issued handle without exact wording equality; all
-siblings and full admission remain protected. Focused tests pass. V08 and its
-pending routes remain preserved. A live localized review and continuation
-remain to be qualified. See the
+siblings and full admission remain protected. Focused tests pass. An isolated
+V09 clone completed batch 59 with one localized review call and exact 12/12
+route publication, then advanced to batch 60. V08 and its pending routes
+remain preserved. Answer quality was not reviewed. See the
 [batch-59 report](../reports/alpen-batch59-late-state-review-20260929.md).
 
 Updated 2026-09-29 (Alpen batch-52 issued belief owner): V07 stopped before a

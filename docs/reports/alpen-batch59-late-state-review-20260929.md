@@ -22,6 +22,9 @@ including differently worded questions. A selected new belief may reuse a
 newly exposed issued belief on the same owner; unrelated Object and Goal rows
 remain frozen. The analogous late-Goal selector uses the issued owner rather
 than exact desired-state wording. Forty-four adjacent provider and atomic
-validator tests and scoped Ruff pass. A versioned isolated replay and live
-continuation will establish whether this particular proposal needs an edit
-and whether publication is exact; tests alone do not establish either.
+validator tests and scoped Ruff pass. An isolated V09 clone resumed the saved
+batch-59 proposal. Its one live model call was a localized review prompt of
+43,832 characters, compared with 158,341 in the original first-call prompt.
+The review call took 7.084 seconds; the batch completed in 55.531 seconds and
+published exactly 12/12 planned routes. The worker advanced to batch 60.
+This proves mechanical admission and publication, not answer quality.
