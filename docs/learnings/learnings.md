@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20260929-ACTIVE-DEADLINE — An absolute ceiling can kill useful work
+
+A CLI timeout proves only that no complete provider response arrived before
+the configured ceiling. Batch 100 still completed a tool lookup at second 593
+of 600. Preserve the trace and pending routes, and retry an active timed-out
+qualification call under a longer bounded run deadline without changing model
+quality or semantic admission. A longer deadline does not establish why the
+model needed the time and should not be repeated automatically if it is hit.
+
+
 ## LRN-20260929-INQUIRY-CHOICE — A complete catalog does not supply semantic novelty
 
 A complete first-call Investigation catalog lets the host attach deterministic

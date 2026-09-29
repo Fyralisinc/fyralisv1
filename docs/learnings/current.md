@@ -1,5 +1,15 @@
 # Current implementation context
 
+Updated 2026-09-29 (Alpen batch-100 active timeout): V18 completed batches
+89–99 in one call each with exact route publication, then its first batch-100
+call hit the fixed 600-second CLI deadline. The call completed a Goal lookup at
+second 593, seven seconds before termination; no final proposal or usage was
+saved. All 12 routes are retryable and unpublished. An isolated V19 continuation
+will retain the same model, prompt, runtime and one-call stop rule while using
+a bounded 1,200-second worker deadline. V04–V18 evidence remains preserved.
+This is a run-scoped timeout correction, not a semantic quality finding. See
+the [plan](../plans/fyralis-v1-batch100-active-timeout-20260929.md).
+
 Updated 2026-09-29 (Alpen batch-88 Investigation choice): V17 replayed batch
 87 with zero new model calls and exact 16/16 publication, then stopped before
 repair at batch 88. Its complete 22-item Investigation catalog was visible,

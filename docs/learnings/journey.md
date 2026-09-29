@@ -1,5 +1,21 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-100 active call exceeded its absolute deadline
+
+V18 completed batches 89–99 with one physical call each, no repairs and exact
+publication. Batch 100's first call completed eight tools, including a Goal
+lookup at second 593, then the 600-second absolute deadline terminated it
+without a final proposal. All 12 routes remain unpublished and retryable in
+the preserved V18 database. The precise remaining model work is unknown.
+The continuation will use an isolated V19 clone with the same runtime, model,
+prompt, membership and one-call stop rule, and a bounded 1,200-second worker
+deadline. No schema, migration, public API, product configuration,
+persistence path or compatibility layer changed. The V18 bundle and database
+remain intact; no cleanup was deferred. This is an operational retry gate,
+not a model-answer review. See the
+[plan](../plans/fyralis-v1-batch100-active-timeout-20260929.md).
+
+
 ## 2026-09-29 — Batch-88 Investigation novelty or reuse choice
 
 V17 replayed batch 87 with zero provider calls and exact 16/16 publication,
