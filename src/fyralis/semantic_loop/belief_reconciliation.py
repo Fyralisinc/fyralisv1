@@ -1246,8 +1246,32 @@ def resolve_initial_state(
                 f"/response/objects/{index}", "object_row",
             )
         row["object"] = token
-    for opening in payload["response"]["open_investigations"]:
-        opening["focus_objects"] = [mappings.get(ref, ref) for ref in opening["focus_objects"]]
+    issued_objects = {item.object.token for item in current.object_catalog}
+    for index, opening in enumerate(payload["response"]["open_investigations"]):
+        focus = []
+        for ref in opening["focus_objects"]:
+            token = mappings.get(ref, ref)
+            if (
+                token not in issued_objects
+                and isinstance(token, str)
+                and token.startswith("h_")
+                and len(token) == 25
+            ):
+                # A single omitted final hex digit is unambiguous only when one
+                # Object in this issued catalog has the complete handle.
+                matches = [
+                    issued for issued in issued_objects
+                    if len(issued) == 26 and issued.startswith(token)
+                ]
+                if len(matches) == 1:
+                    token = matches[0]
+            if token not in issued_objects:
+                raise JointResponsePathError(
+                    "Investigation focus requires an issued Object handle",
+                    f"/response/open_investigations/{index}", "opening_row",
+                )
+            focus.append(token)
+        opening["focus_objects"] = focus
     raw_goals = payload["response"].get("goal_updates", [])
     if isinstance(raw_goals, list):
         for update in raw_goals:

@@ -19,7 +19,8 @@ def test_mixed_existing_and_created_state_keeps_existing_decisions(monkeypatch):
             objects=[
                 NS(object=NS(token="issued"), beliefs=["old"]),
                 NS(object=NS(token="created"), beliefs=[]),
-            ]
+            ],
+            object_catalog=[NS(object=NS(token="issued")), NS(object=NS(token="created"))],
         ),
     )
     monkeypatch.setattr(fyralis.retrieval, "make_run_handle", lambda *args: NS(token="created"))
@@ -36,6 +37,39 @@ def test_mixed_existing_and_created_state_keeps_existing_decisions(monkeypatch):
     assert bound["response"]["objects"][0] == existing
     assert bound["response"]["objects"][1]["object"] == "created"
     assert bound["response"]["open_investigations"][0]["focus_objects"] == ["issued", "created"]
+
+
+def test_truncated_issued_investigation_focus_is_completed_only_when_unique(monkeypatch):
+    import fyralis.semantic_loop.belief_reconciliation as reconciliation
+
+    full = "h_" + "1" * 24
+    short = full[:-1]
+    issued = [full]
+    monkeypatch.setattr(
+        reconciliation,
+        "reconciliation_request",
+        lambda turn: NS(
+            objects=[],
+            object_catalog=[NS(object=NS(token=token)) for token in issued],
+        ),
+    )
+    payload = {
+        "response": {
+            "objects": [],
+            "open_investigations": [{"focus_objects": [short]}],
+        }
+    }
+    turn = NS(context=NS(tenant_id="t", snapshot="s"))
+    result = {"local_to_object_ids": {}}
+    bound = json.loads(resolve_initial_state(payload, result, turn))
+    assert bound["response"]["open_investigations"][0]["focus_objects"] == [full]
+
+    issued.append(short + "2")
+    payload["response"]["open_investigations"][0]["focus_objects"] = [short]
+    with pytest.raises(reconciliation.JointResponsePathError) as error:
+        resolve_initial_state(payload, result, turn)
+    assert error.value.path == "/response/open_investigations/0"
+    assert error.value.kind == "opening_row"
 
 
 @pytest.mark.parametrize(

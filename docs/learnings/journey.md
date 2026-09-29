@@ -1,5 +1,20 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-68 focus handle truncated in first proposal
+
+V11 completed batch 67 with one physical call and exact 16/16 route
+publication. Its batch-68 first response shortened one issued Object handle
+by one final character in an Investigation focus. The lookup rejected it
+without a row path, so the runner would have asked for a whole proposal
+rewrite. The binder now completes that exact prefix only when the current
+issued catalog has one matching Object; all other invalid focuses identify
+their opening row for local review. Seven focused tests and scoped Ruff pass.
+V11 and earlier bundles and databases remain preserved. No answer content was
+reviewed. No schema, migration, configuration, model setting, persistence
+writer or public API changed. See the
+[plan](../plans/fyralis-v1-batch68-investigation-focus-20260929.md) and
+[report](../reports/alpen-batch68-investigation-focus-20260929.md).
+
 ## 2026-09-29 — Batch-67 duplicate Goal lookup delivery removed
 
 V10 stopped at batch 67 after its single model call reached the 600-second
