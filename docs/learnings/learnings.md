@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20260929-IDENTITY-HANDLE — Issued references can cross wire fields
+
+The native State catalog may show an Object handle for a candidate also
+offered under a source-specific identity selector. When the model uses that
+handle in an identity match, the host can translate it without another model
+decision only if the handle is visible and the same source already received
+that candidate. A hidden or other-source handle is still invalid and should
+identify the exact proposal row for localized correction.
+
+
 ## LRN-20260929-ACTIVE-DEADLINE — An absolute ceiling can kill useful work
 
 A CLI timeout proves only that no complete provider response arrived before

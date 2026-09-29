@@ -47,3 +47,13 @@ investigate anew; do not silently extend it again.
 This gate establishes mechanical continuation, not semantic answer quality or
 proof that every future batch fits the new ceiling. Do not inspect model
 answers for this operational gate.
+
+## Gate observation
+
+V19's retry completed its first model call in 348 seconds, below the former
+600-second deadline, so the longer ceiling was not exercised on this retry.
+The host then rejected a source identity target that used a globally issued
+Object handle for an already issued same-source candidate. The V19 worker
+stopped before repair and published no routes. This is a separate reference
+conversion defect; see the
+[batch-100 identity plan](fyralis-v1-batch100-issued-object-identity-target-20260929.md).

@@ -12,13 +12,17 @@ from fyralis.app.shared_identity_batch import (
     _BatchSession,
     _canonical_repair_feedback,
     _complete_investigation_review_ids,
+    _identity_issue_targets,
+    _IdentityTargetErrors,
     _link_initial_candidates,
     _localize_semantic_feedback,
     _validation_targets,
 )
+from fyralis.foundation import HandleKind, TenantId
 from fyralis.objects import IdentityValidationError
 from fyralis.providers import IdentityBatchLookup, IdentityWireBatchDecisions
 from fyralis.providers.source_passages import issue_passages
+from fyralis.retrieval import make_run_handle
 from fyralis.semantic_loop import (
     RunCapability,
     SemanticHostDefect,
@@ -315,6 +319,71 @@ def test_initial_candidate_links_keep_local_selectors_and_define_names_once() ->
     assert card["initial_exact_candidates"] == ["S1/C1", "S1/C2"]
     assert card["trigger"]["author_candidate"] == "S1/C1"
     assert card["trigger"]["prior_bindings"][0]["candidates"] == ["S1/C1"]
+
+
+def test_identity_wire_accepts_issued_global_handle_for_same_source_candidate(
+    monkeypatch,
+) -> None:
+    snapshot = SimpleNamespace(scope_id="test-run", access_scope_digest="0" * 64)
+    tenant = TenantId("tenant-test")
+    object_id = "obj_" + "1" * 32
+    other_id = "obj_" + "2" * 32
+    handle = make_run_handle(tenant, snapshot, HandleKind.OBJECT, object_id).token
+    other_handle = make_run_handle(tenant, snapshot, HandleKind.OBJECT, other_id).token
+    session = object.__new__(_BatchSession)
+    session.tenant = tenant
+    session.snapshot = snapshot
+    session.refs = {"S1": "ev_source"}
+    session.principal = object()
+    session.app = SimpleNamespace(evidence=SimpleNamespace(get=lambda *_: SimpleNamespace(
+        candidate=SimpleNamespace(content="Existing partner arrived."),
+    )))
+    session.candidate_selectors = {
+        "S1": {"S1/C1": object_id},
+        "S2": {"S2/C1": other_id},
+    }
+    session._locate_wire_mention = lambda *_: (0, len("Existing partner"))
+    session.turn = lambda: object()
+    visible = {handle, other_handle}
+    monkeypatch.setattr(
+        "fyralis.app.shared_identity_batch.reconciliation_request",
+        lambda *_args, **_kwargs: SimpleNamespace(object_catalog=tuple(
+            SimpleNamespace(object=SimpleNamespace(token=token)) for token in visible
+        )),
+    )
+
+    def wire(target):
+        return IdentityWireBatchDecisions.model_validate_json(json.dumps({
+            "sources": [{"source": "S1", "decisions": {"proposals": [{
+                "action": "match", "mention": {
+                    "text": "Existing partner", "passage": "S1/P1", "occurrence": 1,
+                }, "targets": [target], "reason": "Issued candidate.",
+            }]}}],
+            "finish": True,
+        }))
+
+    converted, _ = session._convert_wire(wire(handle))
+    assert converted.sources[0].decisions.proposals[0].targets == (object_id,)
+
+    for invalid in (other_handle, "h_" + "f" * 24):
+        with pytest.raises(_IdentityTargetErrors) as rejected:
+            session._convert_wire(wire(invalid))
+        assert rejected.value.issues[0]["path"] == [
+            "identity_batch", "sources", 0, "decisions", "proposals", 0,
+            "targets", 0,
+        ]
+        selected = _identity_issue_targets(
+            rejected.value.issues,
+            {"identity_batch": wire(invalid).model_dump(mode="json")},
+        )
+        assert selected == [{
+            "path": "/identity_batch/sources/0/decisions/proposals/0",
+            "kind": "identity_proposal",
+        }]
+
+    visible.clear()
+    with pytest.raises(_IdentityTargetErrors):
+        session._convert_wire(wire(handle))
 
 
 def test_atomic_initial_candidate_link_uses_issued_catalog_handle(

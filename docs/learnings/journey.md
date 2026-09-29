@@ -1,5 +1,21 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-100 issued Object handle in an identity target
+
+V19 retried batch 100 from the preserved V18 database with a longer bounded
+deadline. Its first call completed in 348 seconds, then the host rejected a
+global Object handle used as an identity match target. That handle denotes an
+already issued candidate on the same source. The conversion boundary now
+translates only such model-visible, same-source candidate handles. Unknown,
+hidden and other-source handles reject with a precise proposal path for local
+review. Focused validator and provider suites pass; the saved V19 proposal
+will be replayed on an isolated V20 clone before live calls resume. No schema,
+migration, public API, persistence path, product configuration or feature flag
+changed. V04–V19 artifacts are preserved and no cleanup is deferred. No model
+answer quality was reviewed. See the
+[plan](../plans/fyralis-v1-batch100-issued-object-identity-target-20260929.md).
+
+
 ## 2026-09-29 — Batch-100 active call exceeded its absolute deadline
 
 V18 completed batches 89–99 with one physical call each, no repairs and exact

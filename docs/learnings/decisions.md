@@ -1,5 +1,25 @@
 # Decision record
 
+## DEC-20260929-IDENTITY-HANDLE — Normalize issued Object handles at the identity wire boundary
+
+- Status: accepted for native shared-batch identity conversion.
+- Context: batch 100's first V19 proposal used a globally issued Object handle
+  where the identity wire asked for a source-specific candidate selector. The
+  handle denotes a candidate already issued for that same source. The old
+  converter requested repair with no exact row.
+- Decision: translate a global Object handle only when it is in the current
+  model-visible catalog and denotes a candidate already issued for the source
+  being decided. Otherwise reject with an exact proposal path. Keep canonical
+  identity admission unchanged.
+- Consequences: source-specific authority remains the boundary. No new
+  candidate is inferred from the handle; valid reference-shape variation needs
+  no model repair. Invalid references can use existing local path repair.
+  No persistent or public contract changes.
+- Evidence: V19 batch-100 diagnostics, focused validator/provider tests and
+  the isolated V20 replay gate in
+  `docs/plans/fyralis-v1-batch100-issued-object-identity-target-20260929.md`.
+
+
 ## DEC-20260929-INQUIRY-CHOICE — Native openings require a semantic choice
 
 - Status: accepted for native atomic reconciliation.

@@ -143,6 +143,12 @@ class _IdentityLocatorErrors(IdentityValidationError):
         self.issues = issues
 
 
+class _IdentityTargetErrors(IdentityValidationError):
+    def __init__(self, issues: list[dict[str, Any]]) -> None:
+        super().__init__("identity target is not an issued source-specific selector")
+        self.issues = issues
+
+
 class _AtomicJointRejected(ValueError):
     def __init__(self, feedback: dict[str, Any]) -> None:
         super().__init__(str(feedback.get("error", "joint decision rejected")))
@@ -2184,7 +2190,8 @@ class _BatchSession:
             raise _IdentityLocatorErrors(issues)
         rows = []
         locations = {}
-        for item in batch.sources:
+        catalog_handles: set[str] | None = None
+        for source_index, item in enumerate(batch.sources):
             source_id = self.refs.get(item.source)
             if source_id is None:
                 raise IdentityValidationError("identity source selector was not issued")
@@ -2199,7 +2206,7 @@ class _BatchSession:
                 for proposal in item.decisions.proposals
                 if proposal.action == "create" and proposal.local_id is not None
             }
-            for proposal in item.decisions.proposals:
+            for proposal_index, proposal in enumerate(item.decisions.proposals):
                 if (
                     proposal.action == "create"
                     and proposal.local_id is not None
@@ -2215,7 +2222,7 @@ class _BatchSession:
                           if support.evidence_id == source_id),
                 )
                 targets = []
-                for target in proposal.targets:
+                for target_index, target in enumerate(proposal.targets):
                     if target in issued:
                         targets.append(issued[target])
                     elif target in created_here and target.startswith(f"{item.source}/"):
@@ -2225,9 +2232,41 @@ class _BatchSession:
                     ):
                         targets.append(target)
                     else:
-                        raise IdentityValidationError(
-                            "identity target is not an issued source-specific selector"
-                        )
+                        if target.startswith("h_"):
+                            if catalog_handles is None:
+                                catalog_handles = {
+                                    entry.object.token
+                                    for entry in reconciliation_request(
+                                        self.turn(), identity_pending=True
+                                    ).object_catalog
+                                }
+                            if target in catalog_handles:
+                                candidate = next(
+                                    (
+                                        object_id
+                                        for object_id in issued.values()
+                                        if make_run_handle(
+                                            self.tenant, self.snapshot, HandleKind.OBJECT,
+                                            object_id,
+                                        ).token == target
+                                    ),
+                                    None,
+                                )
+                                if candidate is not None:
+                                    targets.append(candidate)
+                                    continue
+                        raise _IdentityTargetErrors([{
+                            "source": item.source,
+                            "path": [
+                                "identity_batch", "sources", source_index,
+                                "decisions", "proposals", proposal_index,
+                                "targets", target_index,
+                            ],
+                            "target": target,
+                            "error": "target is not an issued candidate for this source",
+                            "instruction": "Choose an issued selector for this source or "
+                            "an Object handle linked to one of its issued candidates.",
+                        }])
                 proposals.append(
                     {
                         **proposal.model_dump(mode="json", exclude={"mention"}),
@@ -2824,7 +2863,7 @@ class _BatchSession:
                     "error": str(error),
                     **(
                         {"issues": error.issues}
-                        if isinstance(error, _IdentityLocatorErrors)
+                        if isinstance(error, (_IdentityLocatorErrors, _IdentityTargetErrors))
                         else {}
                     ),
                     "pending_sources": list(self.pending),

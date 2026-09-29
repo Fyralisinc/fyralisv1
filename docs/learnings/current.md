@@ -1,5 +1,17 @@
 # Current implementation context
 
+Updated 2026-09-29 (Alpen batch-100 identity target): V19's batch-100 retry
+completed one model call in 348 seconds but stopped before repair. A match
+target used a global Object handle that denotes candidate `S7/C5` already
+issued for the same source. The wire converter rejected this structurally
+equivalent reference and gave generic feedback with no selected row. The
+converter now resolves an Object handle only if it is in the current visible
+catalog and maps to a candidate issued for that source. Other handles reject
+with an exact proposal path. Focused tests pass; isolated saved-proposal replay
+is next. V04–V19 bundles, databases and receipts remain preserved. No answers
+were reviewed. See the
+[plan](../plans/fyralis-v1-batch100-issued-object-identity-target-20260929.md).
+
 Updated 2026-09-29 (Alpen batch-100 active timeout): V18 completed batches
 89–99 in one call each with exact route publication, then its first batch-100
 call hit the fixed 600-second CLI deadline. The call completed a Goal lookup at
