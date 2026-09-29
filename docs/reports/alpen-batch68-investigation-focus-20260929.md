@@ -19,5 +19,7 @@ The initial larger test selection also encountered unrelated stale joint-runner
 test wiring; it was not used as proof for this change. No model answers were
 reviewed or new model calls made during diagnosis.
 
-V11, V12 and prior bundles, databases and receipts are preserved. The isolated
-saved-response replay and subsequent live continuation are separate gates.
+V13 revalidated the saved first proposal with zero model calls and published
+the exact 15/15 batch-68 routes, then advanced to batch 69 under the one-call
+stop rule. V11, V12, the diagnostic clone and prior bundles, databases and
+receipts are preserved. This proves mechanical recovery, not answer quality.

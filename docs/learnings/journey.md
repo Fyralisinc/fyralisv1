@@ -12,7 +12,9 @@ published. The binder now completes this prefix only when one issued Object
 matches, across Investigation focus, State contextual and Goal Object fields.
 Other invalid references identify their affected row for local review. V11,
 V12 and earlier bundles and databases remain preserved. Seven focused tests
-and scoped Ruff pass. No answer content was
+and scoped Ruff pass. V13 revalidated the saved first proposal with zero model
+calls, published exact 15/15 batch-68 routes and advanced to batch 69 under
+the one-call stop rule. No answer content was
 reviewed. No schema, migration, configuration, model setting, persistence
 writer or public API changed. See the
 [plan](../plans/fyralis-v1-batch68-investigation-focus-20260929.md) and

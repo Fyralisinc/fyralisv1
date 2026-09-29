@@ -8,7 +8,9 @@ calls, then exposed the same shortened handle in a State contextual link; no
 route published. The initial-State binder now completes a unique one-character
 short issued Object handle across these and Goal Object references, and gives
 the affected row for unresolved references. V11, V12 and earlier receipts
-remain preserved; another isolated replay is the next gate. See
+remain preserved. V13 revalidated the saved proposal with zero calls,
+published exactly 15/15 batch-68 routes and advanced to batch 69 under the
+one-call stop rule. This is mechanical proof; answer quality was not reviewed. See
 the [plan](../plans/fyralis-v1-batch68-investigation-focus-20260929.md).
 
 Updated 2026-09-29 (Alpen batch-67 Goal lookup delivery): V10 stopped after

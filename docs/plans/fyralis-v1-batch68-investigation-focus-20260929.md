@@ -26,3 +26,7 @@ bundles, databases, prompts, responses and receipts. Prove the binder with
 focused tests, merge to local main, then replay V11's saved first response on
 an isolated database clone with zero new calls. Continue the frozen plan under
 the one-call stop rule only if publication is exact.
+
+Closeout: V13 revalidated the saved first proposal with zero model calls and
+published the exact 15/15 batch-68 routes. It advanced to batch 69 under the
+one-call stop rule. V11, V12 and the diagnostic clone remain preserved.
