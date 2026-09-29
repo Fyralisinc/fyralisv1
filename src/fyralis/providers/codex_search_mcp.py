@@ -151,7 +151,6 @@ class _StrictSearchArguments(Extension):
         required = expected.get(params.name, set())
         optional = {
             "search_memory": {"breadth"},
-            "search_state_history": {"rationale", "source_reads"},
         }.get(params.name, set())
         invalid = params.name in expected and not (required <= supplied <= required | optional)
         if invalid:
@@ -322,7 +321,7 @@ class CodexSearchMcpServer:
         event_context: dict[str, object] | None = None,
         apply_identity: Callable[[IdentityModelOutput], dict[str, object]] | None = None,
         lookup_identity: Callable[[tuple[str, ...]], dict[str, object]] | None = None,
-        learning_search: Callable[..., dict[str, object]] | None = None,
+        learning_search: Callable[[tuple[str, ...]], dict[str, object]] | None = None,
         submit_learning: Callable[[object], dict[str, object]] | None = None,
         learning_pass_tools: dict[str, Callable[[dict[str, Any]], dict[str, object]]] | None = None,
         discovery_schema: dict[str, object] | None = None,
@@ -565,13 +564,17 @@ class CodexSearchMcpServer:
                 name="lookup_objects",
                 structured_output=True,
                 description="Look up names for multiple incoming sources. Repeat incomplete names "
-                "to receive further candidates; previously returned candidates remain usable.",
+                "to receive further candidates; previously returned candidates remain usable. "
+                "Merge context_delta before deciding changes or no change: exact name matches "
+                "can expose existing State and Goals.",
             )
             def lookup_objects_batch(
                 lookup: Annotated[IdentityBatchLookup, BeforeValidator(_batch_lookup_input)],
             ) -> dict[str, object]:
                 with self._execution_lock:
                     result = identity_batch_tools["lookup"](lookup)
+                    if self._refresh_context is not None:
+                        result = {**result, "context_delta": self._refresh_context()}
                     self._emit_tool_result(
                         {
                             "event": "identity_batch_lookup",
@@ -583,6 +586,7 @@ class CodexSearchMcpServer:
                     return result
 
             if "apply" in identity_batch_tools:
+
                 @self._mcp.tool(
                     name="apply_identity_decisions",
                     structured_output=True,
@@ -712,7 +716,8 @@ class CodexSearchMcpServer:
                         result = {
                             **result,
                             "context_delta": {
-                                key: value for key, value in delta.items()
+                                key: value
+                                for key, value in delta.items()
                                 if key != "goal_lookup_results"
                             },
                         }
@@ -841,7 +846,7 @@ class CodexSearchMcpServer:
 
     def _register_learning_hypothesis(
         self,
-        learning_search: Callable[..., dict[str, object]] | None,
+        learning_search: Callable[[tuple[str, ...]], dict[str, object]] | None,
         submit_learning: Callable[[object], dict[str, object]] | None,
         strict_arguments: _StrictSearchArguments,
     ) -> None:
@@ -886,14 +891,8 @@ class CodexSearchMcpServer:
                 structured_output=True,
                 description=(
                     "Search authorized observed State histories for missing comparisons or "
-                    "counterexamples, plus original Evidence when source_search_enabled. "
-                    "One round, up to three questions. source_reads specifies exact retrieval "
-                    "scope "
-                    "for the first question. An individual comment locator reads that comment "
-                    "and its supported descendants, not its parent issue or sibling comments. "
-                    "To read an issue history, use its issue-root locator or exact issue key. "
-                    "Natural-language requests do not expand supplied locators. A truncated "
-                    "result does not establish that the requested history was fully inspected."
+                    "counterexamples. One round, up to three questions. A truncated result "
+                    "does not establish that the requested history was fully inspected."
                 ),
             )
             def search_state_history(
@@ -901,24 +900,8 @@ class CodexSearchMcpServer:
                     tuple[Annotated[str, Field(min_length=1, max_length=1000)], ...],
                     Field(min_length=1, max_length=3),
                 ],
-                rationale: str | None = None,
-                source_reads: Annotated[
-                    tuple[Annotated[str, Field(min_length=1, max_length=1000)], ...],
-                    Field(max_length=3),
-                ] = (),
             ) -> dict[str, object]:
-                return learning_call(
-                    "search_state_history",
-                    lambda: (
-                        learning_search(questions, rationale=rationale, source_reads=source_reads)
-                        if source_reads
-                        else (
-                            learning_search(questions, rationale=rationale)
-                            if rationale
-                            else learning_search(questions)
-                        )
-                    ),
-                )
+                return learning_call("search_state_history", lambda: learning_search(questions))
 
             @self._mcp.tool(
                 name="submit_learning_result",
@@ -948,7 +931,6 @@ class CodexSearchMcpServer:
                 "select_learning_questions": {"result"},
                 "prepare_learning_question": {"seed_id"},
                 "read_learning_material": {"seed_id", "entry_version_ids"},
-                "finish_learning_explanation": {"seed_id", "explanation"},
                 "search_state_history": {"seed_id", "questions"},
                 "submit_learning_result": {"seed_id", "result"},
             }
@@ -1056,20 +1038,8 @@ class CodexSearchMcpServer:
                     tuple[Annotated[str, Field(min_length=1, max_length=1000)], ...],
                     Field(min_length=1, max_length=3),
                 ],
-                rationale: str | None = None,
-                source_reads: Annotated[
-                    tuple[Annotated[str, Field(min_length=1, max_length=1000)], ...],
-                    Field(max_length=3),
-                ] = (),
             ) -> MaterialContext:
-                """Search authorized State histories and available original Evidence.
-
-                source_reads specifies exact retrieval scope for the first question. An individual
-                comment locator reads that comment and its supported descendants, not its parent
-                issue or sibling comments. To read an issue history, use its issue-root locator or
-                exact issue key. Natural-language requests do not expand supplied locators. A
-                truncated result does not establish that the requested history was fully inspected.
-                """
+                """Search authorized State histories for up to three focused questions."""
                 return MaterialContext.model_validate_json(
                     json.dumps(
                         material_call(
@@ -1077,25 +1047,9 @@ class CodexSearchMcpServer:
                             {
                                 "seed_id": seed_id,
                                 "questions": questions,
-                                "rationale": rationale,
-                                "source_reads": source_reads,
                             },
                         )
                     )
-                )
-
-            @self._mcp.tool(name="finish_learning_explanation", structured_output=True)
-            def finish_learning_explanation(
-                seed_id: str,
-                explanation: Annotated[str, Field(min_length=1)],
-            ) -> dict[str, object]:
-                """Save a source-grounded explanation, then receive publication rules/schema."""
-                return pass_call(
-                    "finish_learning_explanation",
-                    {
-                        "seed_id": seed_id,
-                        "explanation": explanation,
-                    },
                 )
 
             @self._mcp.tool(name="submit_learning_result", structured_output=True)
@@ -1130,17 +1084,24 @@ class CodexSearchMcpServer:
             self._reject,
             lambda count: self._emit("mcp_response_body", bytes=count),
         )
-        self._server = Server(
-            Config(
-                app,
-                host=_HOST,
-                port=self.port,
-                log_level="error",
-                access_log=False,
-                lifespan="on",
-                timeout_graceful_shutdown=2,
-            )
+        config = Config(
+            app,
+            host=_HOST,
+            port=self.port,
+            log_level="error",
+            access_log=False,
+            lifespan="on",
+            timeout_graceful_shutdown=2,
         )
+        try:
+            # Import protocol/lifespan dependencies before timing server readiness.
+            # Cold filesystem imports cannot respond to should_exit in the thread.
+            config.load()
+        except BaseException:
+            listener.close()
+            self._socket = None
+            raise
+        self._server = Server(config)
         self._thread = Thread(
             target=self._server.run,
             kwargs={"sockets": [listener]},
@@ -1152,9 +1113,7 @@ class CodexSearchMcpServer:
         if not self._server.started:
             deadline = readiness_started + 30
             while (
-                not self._server.started
-                and self._thread.is_alive()
-                and time.monotonic() < deadline
+                not self._server.started and self._thread.is_alive() and time.monotonic() < deadline
             ):
                 self._thread.join(0.05)
         if not self._server.started:
@@ -1163,8 +1122,12 @@ class CodexSearchMcpServer:
                 thread_alive=self._thread.is_alive(),
                 elapsed_milliseconds=round((time.monotonic() - readiness_started) * 1000),
             )
-            self.close(reason="readiness_failure")
-            raise RuntimeError("MCP server failed to become ready")
+            error = RuntimeError("MCP server failed to become ready")
+            try:
+                self.close(reason="readiness_failure")
+            except RuntimeError as cleanup_error:
+                error.add_note(f"MCP cleanup also failed: {cleanup_error}")
+            raise error
         self._emit("server_ready", server_port=self.port)
         return self
 
@@ -1190,10 +1153,12 @@ class CodexSearchMcpServer:
             self._server.should_exit = True
         if self._thread is not None:
             self._thread.join(5)
-            if self._thread.is_alive():
-                raise RuntimeError("MCP server failed to stop")
         if self._socket is not None:
             self._socket.close()
+            self._socket = None
+        if self._thread is not None and self._thread.is_alive():
+            # Keep the thread reference so a second start cannot hide a stuck server.
+            raise RuntimeError("MCP server failed to stop")
         self._thread = None
         self._server = None
         self._socket = None

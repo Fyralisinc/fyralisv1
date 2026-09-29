@@ -347,7 +347,13 @@ def test_historical_owner_diagnostic_repair_runtime_and_transport(
 
             raw = {"calls": [_compact_semantic_call(call.model_dump(mode="json"))]}
             for addition in raw["calls"][0]["add"]:
-                addition.pop("lifecycle")
+                for key in set(addition) - {
+                    "dimension",
+                    "epistemic_form",
+                    "statement",
+                    "basis_evidence_handles",
+                }:
+                    addition.pop(key)
             return _parse_transport_response(request, json.dumps(raw).encode())
 
     class HistoricalAdmission(TrustedAdmission):

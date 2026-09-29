@@ -465,6 +465,7 @@ def test_batch_tenant_lease_serializes_workers_without_holding_a_database_sessio
             SELECT count(*)
             FROM pg_stat_activity
             WHERE datname = current_database() AND pid <> pg_backend_pid()
+              AND backend_type = 'client backend'
             """
         ).fetchone()
     assert other_sessions == (0,)

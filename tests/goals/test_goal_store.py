@@ -145,7 +145,10 @@ def test_person_goal_remains_visible_without_binding_on_cited_evidence(
         registry, tenant, "Maya Chen", "goal-owner-maya", kind=ObjectKind.PERSON
     )
     evidence = commit_evidence(
-        ledger, tenant, source="person-goal", item="intent",
+        ledger,
+        tenant,
+        source="person-goal",
+        item="intent",
         content="Maya Chen intends to complete the Atlas launch review.",
     )
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))

@@ -1,5 +1,24 @@
 # Engineering learnings
 
+## LRN-20260929-COMPOSITION-GATE — Test delivery and transitions, not just helpers
+
+A complete 50-item first catalog followed by a default 20-item host lookup
+failed only when the backlog crossed 20. Exact Object lookup loaded State in
+the host but did not deliver its delta to the model. These failures require
+real producer/consumer tests, including the actual MCP return and canonical
+admission. Test below, at and above each limit, plus repeated interruption and
+replay. A local fix and one saved response passing do not establish general
+completion. Keep proof claims tied to the enumerated state families.
+
+A second failure class was partially integrated code: missing lazy imports and
+provider adapters using fields/callbacks absent from the committed core. Add
+static local-import coverage, use concrete callback types, and run installed
+package plus real tool-path tests. Update tests with intentional contract
+changes while preserving negative authorization and atomicity coverage; do not
+restore obsolete lexical heuristics just to make stale expectations pass.
+
+Evidence: [state verification report](../reports/assimilation-state-verification-20260929.md).
+
 ## LRN-20260929-IDENTITY-HANDLE — Issued references can cross wire fields
 
 The native State catalog may show an Object handle for a candidate also

@@ -43,9 +43,7 @@ def goal_contexts(
     for version in snapshot.goals:
         owner = handle(HandleKind.OBJECT, version.owner_object_id)
         grounded = tuple(handle(HandleKind.OBJECT, oid) for oid in version.grounded_object_ids)
-        contextual = tuple(
-            handle(HandleKind.OBJECT, oid) for oid in version.contextual_object_ids
-        )
+        contextual = tuple(handle(HandleKind.OBJECT, oid) for oid in version.contextual_object_ids)
         if owner not in exposed_object_handles:
             continue
         result.append(
@@ -59,9 +57,7 @@ def goal_contexts(
                 # Orientation exposes usable handles, not a replacement for the
                 # canonical Goal's complete grounding retained by admission/store.
                 grounded_objects=tuple(h for h in grounded if h in exposed_object_handles),
-                contextual_objects=tuple(
-                    h for h in contextual if h in exposed_object_handles
-                ),
+                contextual_objects=tuple(h for h in contextual if h in exposed_object_handles),
                 basis_evidence=tuple(
                     handle(HandleKind.EVIDENCE, eid) for eid in version.supporting_evidence_ids
                 ),
@@ -91,9 +87,7 @@ def admit_goal_group(
             raise ValueError("goal_basis_budget_exceeded")
         if len({h for call in calls for h in call.basis_evidence}) > max_evidence_references:
             raise ValueError("goal_evidence_budget_exceeded")
-        return GoalDisposition(
-            operations=_bind(calls, context, snapshot, visible_goals)
-        )
+        return GoalDisposition(operations=_bind(calls, context, snapshot, visible_goals))
     except (KeyError, ValueError) as error:
         code = str(error) if isinstance(error, ValueError) else "goal_handle_not_issued"
         return GoalDisposition(

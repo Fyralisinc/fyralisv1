@@ -15,7 +15,7 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v74-capability-advisory"
+PROMPT_VERSION = "semantic-state-backed-answering-v75-compact-envelope"
 PROTOCOL_VERSION = "capability-calls-v38"
 STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v79-plural-perspectives"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v55"

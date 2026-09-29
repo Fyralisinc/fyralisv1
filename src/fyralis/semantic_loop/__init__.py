@@ -33,6 +33,7 @@ from fyralis.semantic_loop.belief_reconciliation import (
     BeliefReconciliationOutput,
     BeliefReconciliationRequest,
     InvestigationAssessment,
+    JointResponsePathError,
     ReconciledBelief,
     ReconciledObject,
     ReconciliationBeliefContext,
@@ -188,6 +189,7 @@ from fyralis.semantic_loop.scientific_learning import (
     LearningProposal,
     LearningSearchRound,
     LearningSeedProposal,
+    NativeLearningQuestion,
     PostgresScientificLearningLoop,
     ScientificLearningFrontierOutcome,
     ScientificLearningFrontierRequest,
@@ -376,6 +378,7 @@ __all__ = [
     "LearningTrajectory",
     "MemoryToolCall",
     "MemoryToolName",
+    "NativeLearningQuestion",
     "NoChange",
     "NoChangeCall",
     "ObjectDossier",
@@ -548,7 +551,7 @@ from fyralis.semantic_loop.scientific_learning import (
     learning_discovery_instructions,
     learning_hypothesis_instructions,
 )
-from fyralis.semantic_loop.state_change_review import StateChangeReview
+from fyralis.semantic_loop.state_change_review import StateChangeReview, apply_path_replacements
 
 __all__ += [
     "Decision",
@@ -582,3 +585,6 @@ __all__ += [
     "validate_goal_next",
     "waiting_on_user",
 ]
+
+
+__all__ += ["JointResponsePathError", "apply_path_replacements"]

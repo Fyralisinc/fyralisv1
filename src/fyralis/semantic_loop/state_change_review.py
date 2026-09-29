@@ -54,9 +54,9 @@ def apply_path_replacements(payload: dict[str, Any], edits: list[dict[str, Any]]
         path = edit["path"]
         parent: Any = candidate
         for part in path[:-1]:
-            if (type(parent) is dict and type(part) is str and part in parent) or (
-                type(parent) is list and type(part) is int and part < len(parent)
-            ):
+            if type(parent) is dict and type(part) is str and part in parent:
+                parent = parent.get(part)
+            elif type(parent) is list and type(part) is int and part < len(parent):
                 parent = parent[part]
             else:
                 raise ValueError("amendment path is outside the pending proposal")
@@ -145,7 +145,12 @@ class StateChangeReview:
             touched: set[tuple[str, int]] = set()
             for edit in edits:
                 owner, index = edit.get("object"), edit.get("belief_index")
-                if owner not in objects or type(index) is not int or "belief" not in edit:
+                if (
+                    not isinstance(owner, str)
+                    or owner not in objects
+                    or type(index) is not int
+                    or "belief" not in edit
+                ):
                     raise ValueError(
                         "direct amendment requires an issued Object, belief_index and belief"
                     )
@@ -169,7 +174,7 @@ class StateChangeReview:
                 row["beliefs"] = [belief for belief in row["beliefs"] if belief is not None]
         else:
             rows = {r["evidence"]: r for r in candidate_payload["source_reviews"]}
-            touched: set[tuple[str, int]] = set()
+            touched = set()
             for edit in edits:
                 evidence, index = edit["evidence"], edit["candidate_index"]
                 if evidence not in rows or not isinstance(index, int) or isinstance(index, bool):

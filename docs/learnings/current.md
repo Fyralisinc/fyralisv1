@@ -1,5 +1,21 @@
 # Current implementation context
 
+## Paused Alpen: systematic state verification — 2026-09-29
+
+Alpen V21 and its heartbeat remain paused. The selected native assimilation
+flow now has a repeatable provider-free composition, repair and recovery gate.
+Confirmed corrections include the complete Investigation catalog / host-page
+mismatch, Object lookup omitting loaded State from the MCP response, selected
+local repairs exceeding eight rows, same-owner Goal review choices, and current
+CLI/SQL/package integration gaps. Unsupported Learning adapter callbacks and
+Search arguments have been removed to match the existing typed core; its
+scientific admission remains unchanged. An unused incomplete alternate batch
+mode was retired. Four preserved failed proposals replayed mechanically in
+isolated clones without inference; a new-context control correctly refused
+mechanical acceptance. Final proof and limits are recorded in the
+[verification report](../reports/assimilation-state-verification-20260929.md).
+No original run database, bundle, receipt or model answer was modified/reviewed.
+
 Updated 2026-09-29 (Alpen batch-100 identity target): V19's batch-100 retry
 completed one model call in 348 seconds but stopped before repair. A match
 target used a global Object handle that denotes candidate `S7/C5` already

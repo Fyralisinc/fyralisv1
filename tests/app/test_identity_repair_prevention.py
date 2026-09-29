@@ -6,7 +6,6 @@ import pytest
 
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 from fyralis.providers import IdentityBatchDecisions
-from fyralis.workflows import SharedIdentitySessions
 from tests.support.app_shared_identity_batch import CONFIG, TwoSources, counts, decision, staged
 
 
@@ -45,39 +44,55 @@ def test_identity_support_resolves_only_issued_search_evidence_handles() -> None
             "support": [{"evidence_id": evidence_id, "quote": "Project Lantern"}],
         }
 
-    canonical = batch([
-        {"source": "S1", "decisions": {"proposals": [proposal(issued)]}}
-    ])
+    canonical = batch([{"source": "S1", "decisions": {"proposals": [proposal(issued)]}}])
     resolved = session._resolve_issued_identity_support(canonical)
     assert resolved.sources[0].decisions.proposals[0].support[0].evidence_id == "ev_search"
     assert canonical.sources[0].decisions.proposals[0].support[0].evidence_id == issued
 
-    wire = IdentityWireBatchDecisions.model_validate_json(json.dumps({
-        "sources": [{
-            "source": "S1",
-            "decisions": {"proposals": [{
-                **proposal(issued),
-                "mention": {
-                    "text": "Project Lantern", "passage": "S1/P1",
-                    "quote": None, "occurrence": None,
-                },
-            }]},
-        }],
-    }))
-    assert (
-        session._resolve_issued_identity_support(wire).sources[0]
-        .decisions.proposals[0].support[0].evidence_id == "ev_search"
+    wire = IdentityWireBatchDecisions.model_validate_json(
+        json.dumps(
+            {
+                "sources": [
+                    {
+                        "source": "S1",
+                        "decisions": {
+                            "proposals": [
+                                {
+                                    **proposal(issued),
+                                    "mention": {
+                                        "text": "Project Lantern",
+                                        "passage": "S1/P1",
+                                        "quote": None,
+                                        "occurrence": None,
+                                    },
+                                }
+                            ]
+                        },
+                    }
+                ],
+            }
+        )
     )
-    correction = IdentityModelOutput.model_validate_json(json.dumps({
-        "proposals": [proposal(issued)],
-    }))
     assert (
-        session._resolve_issued_identity_support(correction).proposals[0]
-        .support[0].evidence_id == "ev_search"
+        session._resolve_issued_identity_support(wire)
+        .sources[0]
+        .decisions.proposals[0]
+        .support[0]
+        .evidence_id
+        == "ev_search"
     )
-    unknown = batch([
-        {"source": "S1", "decisions": {"proposals": [proposal(unissued)]}}
-    ])
+    correction = IdentityModelOutput.model_validate_json(
+        json.dumps(
+            {
+                "proposals": [proposal(issued)],
+            }
+        )
+    )
+    assert (
+        session._resolve_issued_identity_support(correction).proposals[0].support[0].evidence_id
+        == "ev_search"
+    )
+    unknown = batch([{"source": "S1", "decisions": {"proposals": [proposal(unissued)]}}])
     assert session._resolve_issued_identity_support(unknown) is unknown
 
 
@@ -129,9 +144,7 @@ def test_rejected_work_cannot_be_omitted_and_accepted_prefix_survives(
             )
 
     model = Model()
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), model, CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
     result = runner.run(viewer, ids)
     assert result.acknowledged
     before = counts(connection_factory)
@@ -195,9 +208,7 @@ def test_restart_preserves_rejection_and_pending_later_sources(connection_factor
             raise Interrupted()
 
     model = Model()
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), model, CONFIG, fault=fault
-    )
+    runner = SharedIdentityBatchRunner(app, model, CONFIG, fault=fault)
     with pytest.raises(Interrupted):
         runner.run(viewer, ids)
     with pytest.raises(RuntimeError, match="recovered withdrawal proof complete"):
@@ -234,17 +245,16 @@ def test_ambiguous_locator_is_rejected_before_commit_then_corrected(connection_f
                 request, sources, search, intercepted, lookup, turn
             )
 
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), Model(), CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, Model(), CONFIG)
     assert runner.run(viewer, ids).acknowledged
     assert runner.run(viewer, ids).replayed
 
 
 @pytest.mark.parametrize("issued", [True, False])
-def test_candidate_shown_in_other_source_is_available_without_lookup(
+def test_candidate_looked_up_in_other_source_is_available_across_batch(
     connection_factory, tenant, issued
 ):
+    from fyralis.providers import IdentityBatchLookup
     from fyralis.semantic_loop import BeliefReconciliationOutput, InvestigationAssessment
     from tests.retrieval.conftest import register_object
 
@@ -261,7 +271,14 @@ def test_candidate_shown_in_other_source_is_available_without_lookup(
     class Model:
         def reconcile_identity_batch(self, request, sources, search, apply, lookup, turn):
             assert not sources[0]["candidates"]
-            assert bool(sources[1]["candidates"]) is issued
+            assert not sources[1]["candidates"]
+            if issued:
+                found = lookup(
+                    IdentityBatchLookup.model_validate_json(
+                        json.dumps({"sources": [{"source": "S2", "names": ["Project Lantern"]}]})
+                    )
+                )["sources"][0]["candidates"]
+                assert str(obj.object_id) in {candidate["object_id"] for candidate in found}
             proposal = decision(
                 "match", "recovery work", "The recovery work is ready.", (str(obj.object_id),)
             )
@@ -289,9 +306,7 @@ def test_candidate_shown_in_other_source_is_available_without_lookup(
                 ),
             )
 
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), Model(), CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, Model(), CONFIG)
     if issued:
         assert runner.run(viewer, ids).acknowledged
         assert runner.run(viewer, ids).replayed
@@ -335,10 +350,14 @@ def test_actual_mcp_batch_rejection_and_correction_preserve_prefix(connection_fa
                         ):
                             await session.initialize()
                             rows = value.model_dump(mode="json")["sources"]
+                            for row in rows:
+                                for proposal in row["decisions"]["proposals"]:
+                                    proposal["mention"] = {
+                                        "text": proposal["mention"]["text"],
+                                        "occurrence": 1,
+                                    }
                             bad = json.loads(json.dumps(rows))
-                            bad[1]["decisions"]["proposals"][0]["mention"]["quote"] = (
-                                "missing quote"
-                            )
+                            bad[1]["decisions"]["proposals"][0]["targets"] = ["S9/N1"]
                             rejected = await session.call_tool(
                                 "apply_identity_decisions",
                                 {"batch": {"sources": bad, "finish": True}},
@@ -364,9 +383,7 @@ def test_actual_mcp_batch_rejection_and_correction_preserve_prefix(connection_fa
             return super().reconcile_identity_batch(request, sources, search, via_mcp, lookup, turn)
 
     model = Model()
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), model, CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
     assert runner.run(viewer, ids).acknowledged
     assert runner.run(viewer, ids).replayed and model.calls == 1
 
@@ -409,9 +426,7 @@ def test_nonempty_retry_cannot_silently_drop_pending_mentions(connection_factory
                 request, sources, search, intercepted, lookup, turn
             )
 
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), Model(), CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, Model(), CONFIG)
     assert runner.run(viewer, ids).acknowledged
     assert runner.run(viewer, ids).replayed
 
@@ -474,8 +489,6 @@ def test_initial_identity_context_is_issued_support_without_search(connection_fa
                 ),
             )
 
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), Model(), CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, Model(), CONFIG)
     assert runner.run(viewer, (current.evidence_id,)).acknowledged
     assert runner.run(viewer, (current.evidence_id,)).replayed

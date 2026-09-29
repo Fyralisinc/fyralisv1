@@ -52,7 +52,7 @@ def test_reconciliation_prompt_is_compact_semantic_and_handle_only() -> None:
     assert prompt.count(OBJECT_STATE_MEANING_GUIDANCE) == 1
     assert "REUSE BEFORE CREATE" in prompt
     assert "For a new belief set `belief` to null" in prompt
-    assert "SOURCE-LINKED STATE REVIEW" in prompt
+    assert "STATE DECISIONS" in prompt
     assert "omission preserves them unchanged" in prompt
     normalized = " ".join(prompt.split())
     assert "Every Object with an issued belief must be returned" not in normalized
@@ -301,7 +301,7 @@ def test_reconciliation_transport_round_trips_strict_response() -> None:
     }
     assert belief_schema["properties"]["current_answer"] == {
         "anyOf": [
-            {"type": "string", "minLength": 1, "maxLength": 1_980 - len("Qualified synthesis: ")},
+            {"type": "string", "minLength": 1},
             {"type": "null"},
         ]
     }
@@ -415,7 +415,7 @@ def test_reconciliation_transport_routes_issued_belief_to_its_owner() -> None:
                     canonical_name="Alice",
                     write_scope="direct",
                 ),
-            )
+            ),
         }
     )
 
@@ -832,7 +832,7 @@ def test_stable_question_catalog_constrains_new_belief_identity_and_owner_kind()
     assert caught.value.failure_category == "protocol_belief_reconciliation_response_invalid"
 
 
-def test_reconciliation_finalization_requires_curiosity_when_opening_is_available() -> None:
+def test_reconciliation_finalization_uses_openings_without_redundant_assessment() -> None:
     request = _request().model_copy(
         update={
             "allowed_tools": (
@@ -850,16 +850,10 @@ def test_reconciliation_finalization_requires_curiosity_when_opening_is_availabl
     prompt = provider.render_belief_reconciliation_prompt(request)
     variants = schema["properties"]["response"]["anyOf"]
     by_kind = {item["properties"]["kind"]["const"]: item for item in variants}
-    assessment = by_kind["finalize"]["properties"]["investigation_assessment"]
-
-    assert "investigation_assessment" in by_kind["finalize"]["required"]
-    assert assessment["properties"]["disposition"]["enum"] == ["open", "none"]
+    assert "investigation_assessment" not in by_kind["finalize"]["properties"]
+    assert "open_investigations" in by_kind["finalize"]["required"]
     assert "investigation_assessment" not in by_kind["search"]["properties"]
-    assert "Every finalization that permits opening must explicitly return" in prompt
-    assert "smallest highest-consequence unknown" in prompt
-    assert "direct gating power" in prompt
-    assert "upstream gating unknown" in prompt
-    assert "strongest alternative" in prompt
+    assert "Do not perform a separate per-trigger Investigation review" in prompt
 
 
 def test_reconciliation_transport_schema_separates_search_from_finalization() -> None:
@@ -1000,7 +994,7 @@ def test_reconciliation_transport_round_trips_investigation_only() -> None:
     assert output.no_change_evidence_handles == (EVIDENCE,)
 
 
-def test_reconciliation_transport_rejects_finalization_that_omits_curiosity() -> None:
+def test_reconciliation_transport_accepts_no_change_without_redundant_curiosity() -> None:
     request = _request().model_copy(
         update={
             "allowed_tools": (
@@ -1023,7 +1017,6 @@ def test_reconciliation_transport_rejects_finalization_that_omits_curiosity() ->
                         "objects": [],
                         "open_investigations": [],
                         "investigation_decisions": [],
-                        "no_change_evidence_handles": ["e2"],
                     }
                 }
             ),
@@ -1031,10 +1024,8 @@ def test_reconciliation_transport_rejects_finalization_that_omits_curiosity() ->
         )
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
 
-    with pytest.raises(CodexCliProtocolError) as caught:
-        CodexCliProvider(CodexCliConfig(), runner=runner).reconcile_beliefs(request)
-
-    assert caught.value.failure_category == "protocol_belief_reconciliation_response_invalid"
+    result = CodexCliProvider(CodexCliConfig(), runner=runner).reconcile_beliefs(request)
+    assert result.objects == () and result.open_investigations == ()
 
 
 def test_reconciliation_transport_round_trips_search_and_investigation_resolution() -> None:

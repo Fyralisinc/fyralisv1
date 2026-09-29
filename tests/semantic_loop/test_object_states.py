@@ -87,7 +87,11 @@ def test_object_state_entry_capacity_constraints_are_migrated(
         "64 * GREATEST(1, cardinality(basis_state_entry_version_ids))"
         in definitions["object_local_state_entry_versions_basis_evidence_ids_check"]
     )
-    assert "<= 1980" in definitions["object_local_state_entry_versions_statement_check"]
+    assert (
+        "length(btrim(statement)) > 0"
+        in definitions["object_local_state_entry_versions_statement_check"]
+    )
+    assert "<=" not in definitions["object_local_state_entry_versions_statement_check"]
 
 
 def _effect(
@@ -1483,14 +1487,14 @@ def test_entry_support_is_atomic_replayable_and_does_not_create_a_state_version(
     }
 
 
-@pytest.mark.parametrize("context_enrichment", [False, True])
-def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
+@pytest.mark.parametrize("case", ["older", "stale", "ambiguous", "enrichment", "correction"])
+def test_entry_store_retains_effective_time_and_quality_for_model_decisions(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
-    context_enrichment: bool,
+    case: str,
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
@@ -1602,13 +1606,6 @@ def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
         content="Atlas was queued earlier.",
         source_created_at=current_time - timedelta(days=10),
     )
-    with pytest.raises(ObjectLocalStateConflict, match="regress current effective time"):
-        store.apply_effects(
-            tenant,
-            RunId("temporal-state-older"),
-            viewer,
-            (attempted_revision(older, "temporal-state-older", "Atlas is queued."),),
-        )
 
     stale = commit_evidence(
         evidence_ledger,
@@ -1619,13 +1616,6 @@ def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
         source_created_at=current_time + timedelta(days=1),
         attributes=(("quality.stale_replica", "true"),),
     )
-    with pytest.raises(ObjectLocalStateConflict, match="stale-replica"):
-        store.apply_effects(
-            tenant,
-            RunId("temporal-state-stale"),
-            viewer,
-            (attempted_revision(stale, "temporal-state-stale", "Atlas is blocked."),),
-        )
 
     ambiguous = commit_evidence(
         evidence_ledger,
@@ -1636,21 +1626,36 @@ def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
         source_created_at=current_time + timedelta(days=2),
         attributes=(("quality.ambiguous_event_time", "true"),),
     )
-    with pytest.raises(ObjectLocalStateConflict, match="ambiguous-time"):
+    if case in {"older", "stale", "ambiguous"}:
+        evidence, meaning, expected_time, flags = {
+            "older": (older, "Atlas was queued earlier.", current_time - timedelta(days=10), ()),
+            "stale": (
+                stale,
+                "A stale replica reports Atlas blocked.",
+                current_time + timedelta(days=1),
+                ("stale_replica",),
+            ),
+            "ambiguous": (
+                ambiguous,
+                "Atlas may be complete; event time is ambiguous.",
+                None,
+                ("ambiguous_event_time",),
+            ),
+        }[case]
+        run_id = "temporal-state-" + case
         store.apply_effects(
             tenant,
-            RunId("temporal-state-ambiguous"),
+            RunId(run_id),
             viewer,
-            (
-                attempted_revision(
-                    ambiguous,
-                    "temporal-state-ambiguous",
-                    "Atlas is complete.",
-                ),
-            ),
+            (attempted_revision(evidence, run_id, meaning),),
         )
+        stored = store.load_version(tenant, viewer, atlas.object_id, 2)
+        assert stored.active_entries[0].statement == meaning
+        assert stored.active_entries[0].effective_at == expected_time
+        assert stored.active_entries[0].basis_quality_flags == flags
+        return
 
-    if context_enrichment:
+    if case == "enrichment":
         meaning = "Atlas is currently in review; an older report records its earlier queued status."
         effect = attempted_revision(older, "older-context", meaning, extra_basis=(initial,))
         store.apply_effects(tenant, RunId("older-context"), viewer, (effect,))

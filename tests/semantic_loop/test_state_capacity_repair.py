@@ -147,9 +147,9 @@ def test_large_state_is_persisted_and_read_then_repair_is_actionable(
             if repair:
                 code = turn.repair_scope.issues[0].code
                 assert "call_1:invalid_object_state_update[" in code
-                assert "revision does not change its statement" in code
+                assert "revision changes neither statement nor participants" in code
                 guidance = _repair_diagnostic_guidance(code)
-                assert "revision does not change its statement" in guidance
+                assert "revision changes neither statement nor participants" in guidance
                 assert "ABSTAIN terminates the whole proposal" in guidance
                 if abort:
                     return SemanticTurnResponse(
@@ -212,7 +212,7 @@ def test_validation_diagnostic_keeps_field_and_limit_without_dumping_rejected_in
             {"dimension": "scope", "statement": "SECRET" * 400, "basis_evidence_handles": []}
         )
     code = _validation_error_code("invalid_object_state_update", caught.value)
-    assert "statement:" in code and "1980" in code
+    assert "statement:" not in code  # Statement length is intentionally unbounded.
     assert "basis_evidence_handles:" in code
     assert "SECRET" not in code and "https://" not in code
     assert "\n" not in code and ";" not in code

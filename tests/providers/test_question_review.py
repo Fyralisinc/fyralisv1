@@ -625,14 +625,13 @@ def test_unissued_owner_recovers_only_from_exact_existing_entry():
     candidate.update(belief=entry.belief.token, question=None, object=other.object.token)
     normalized = question_review.normalize(payload, req)
     assert normalized["response"]["objects"][0]["object"] == other.object.token
-    with pytest.raises(ValueError, match="moved to another Object"):
-        _parse_belief_reconciliation_response(
-            req, json.dumps({"response": normalized["response"]}).encode()
-        )
+    parsed = _parse_belief_reconciliation_response(
+        req, json.dumps({"response": normalized["response"]}).encode()
+    )
+    assert parsed.objects[0].object == owner.object
 
 
-def test_candidate_schema_reserves_host_qualification_prefix():
-    from fyralis.semantic_loop.object_states import MAX_OBJECT_STATE_ENTRY_CHARACTERS
+def test_candidate_schema_has_no_statement_length_cap():
 
     req, _ = fixture()
     result = question_review.schema(
@@ -641,7 +640,4 @@ def test_candidate_schema_reserves_host_qualification_prefix():
     for variant in result["$defs"]["_QuestionCandidate"]["anyOf"]:
         field = variant["properties"]["current_answer"]
         if field["type"] == "string":
-            assert (
-                field["maxLength"] + len("Qualified synthesis: ")
-                <= MAX_OBJECT_STATE_ENTRY_CHARACTERS
-            )
+            assert "maxLength" not in field

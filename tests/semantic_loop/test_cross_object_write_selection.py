@@ -11,6 +11,7 @@ def test_search_reached_owner_is_writable_without_trigger_binding():
     origin = NS(handle="h-origin", object_id="trigger-owner")
     discovered = NS(handle="h-search", object_id="search-owner")
     request = NS(
+        direct_state_object_ids=(),
         mode=RunMode.ASSIMILATE,
         capabilities={RunCapability.OBJECT_STATE},
         config=NS(company_state_owner_object_id=None),

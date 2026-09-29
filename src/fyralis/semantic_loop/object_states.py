@@ -1038,9 +1038,7 @@ class PostgresObjectLocalStateStore:
                     sorted(principal.compartments),
                 ),
             )
-            referenced_object_ids = tuple(
-                ObjectId(row["object_id"]) for row in cursor.fetchall()
-            )
+            referenced_object_ids = tuple(ObjectId(row["object_id"]) for row in cursor.fetchall())
             if not referenced_object_ids:
                 return ObjectLocalStateSnapshot(access_scope_digest=snapshot.access_scope_digest)
             cursor.execute(
@@ -3080,9 +3078,7 @@ def _visible_entry_records_current(
     )
     visible_owners = {row["object_id"] for row in cursor.fetchall()}
     rows = [row for row in rows if row["object_id"] in visible_owners]
-    contextual_ids = {
-        item for row in rows for item in row.get("contextual_object_ids") or ()
-    }
+    contextual_ids = {item for row in rows for item in row.get("contextual_object_ids") or ()}
     if contextual_ids:
         cursor.execute(
             """SELECT object_id FROM objects.objects
@@ -3107,7 +3103,8 @@ def _visible_entry_records_current(
         visible_contextual = {row["object_id"] for row in cursor.fetchall()}
         for row in rows:
             row["contextual_object_ids"] = [
-                item for item in row.get("contextual_object_ids") or ()
+                item
+                for item in row.get("contextual_object_ids") or ()
                 if item in visible_contextual
             ]
     _mark_pending_learning_support(cursor, tenant_id, principal, rows)

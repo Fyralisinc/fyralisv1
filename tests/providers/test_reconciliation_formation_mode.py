@@ -43,7 +43,9 @@ def test_formation_survives_adapter_primary_delta_and_repair(mode):
             "entries": [entry.model_dump(mode="json")],
         }
     )
-    assert ("synthesized" in repair["entries"][0]["status"]) == (mode == "synthesized")
+    assert ("synthesized" in repair["entries"][0].get("status", "writable_observed_state")) == (
+        mode == "synthesized"
+    )
 
     for value in (
         packet["objects"][0]["current_beliefs"][0],

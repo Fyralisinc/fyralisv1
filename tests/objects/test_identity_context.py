@@ -128,7 +128,7 @@ def test_candidate_excerpts_are_separate_exact_sources_not_synthetic_joined_text
         anchor_identity_output(ctx, IdentityModelOutput(proposals=(p,)))
 
 
-def test_same_named_people_are_not_a_collective_without_collective_reference():
+def test_collective_referent_is_model_judgment_but_targets_remain_issued():
     ctx = IdentityContext(
         trigger=IdentitySource(evidence_id=EvidenceId("s"), text="Alex"),
         candidates=tuple(
@@ -143,8 +143,13 @@ def test_same_named_people_are_not_a_collective_without_collective_reference():
         support=(IdentitySupport(evidence_id=EvidenceId("s"), quote="Alex"),),
         reason="Unsupported attempt to turn alternatives into a group.",
     )
-    with pytest.raises(IdentityValidationError, match="collective"):
-        anchor_identity_output(ctx, IdentityModelOutput(proposals=(p,)))
+    result = anchor_identity_output(ctx, IdentityModelOutput(proposals=(p,)))
+    assert result.proposals[0].targets == ("one", "two")
+    with pytest.raises(IdentityValidationError, match="not issued"):
+        anchor_identity_output(
+            ctx,
+            IdentityModelOutput(proposals=(p.model_copy(update={"targets": ("one", "unissued")}),)),
+        )
 
 
 @pytest.mark.parametrize("start,expected", [(3, True), (5, True), (6, False)])

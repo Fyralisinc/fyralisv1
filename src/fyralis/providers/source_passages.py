@@ -32,8 +32,12 @@ class IssuedPassage:
 
 
 def issue_passages(
-    source: str, content: str, *, target_size: int = 3500,
-    start: int = 0, end: int | None = None,
+    source: str,
+    content: str,
+    *,
+    target_size: int = 3500,
+    start: int = 0,
+    end: int | None = None,
 ) -> tuple[IssuedPassage, ...]:
     """Index exactly the delivered range, preserving offsets in the raw source."""
     if not source or target_size < 128:
@@ -152,8 +156,10 @@ def locate_surface(
             end < len(display) and _word(display[end - 1]) and _word(display[end])
         ):
             continue
-        span = (passage.start + display_offsets[start],
-                passage.start + display_offsets[end - 1] + 1)
+        span = (
+            passage.start + display_offsets[start],
+            passage.start + display_offsets[end - 1] + 1,
+        )
         if not matches or matches[-1] != span:
             matches.append(span)
     if occurrence is None and len(matches) > 1:
@@ -167,10 +173,7 @@ def locate_surface(
             left = content.find(quote, passage.start, passage.end)
             if left < 0 or content.find(quote, left + 1, passage.end) >= 0:
                 continue
-            within = [
-                span for span in matches
-                if left <= span[0] and span[1] <= left + len(quote)
-            ]
+            within = [span for span in matches if left <= span[0] and span[1] <= left + len(quote)]
             if len(within) == 1:
                 hinted.add(within[0])
         if len(hinted) == 1:
@@ -180,13 +183,14 @@ def locate_surface(
             snippets = []
             for index, (left, right) in enumerate(matches[:8], 1):
                 snippet = content[
-                    max(passage.start, left - 32):min(passage.end, right + 32)
+                    max(passage.start, left - 32) : min(passage.end, right + 32)
                 ].strip()
                 snippets.append(f"{index}: {snippet!r}")
             options = "; ".join(snippets)
             raise PassageLocationError(
-                "surface absent from passage" if not matches else
-                f"surface ambiguous in passage; choose occurrence 1..{len(matches)}"
+                "surface absent from passage"
+                if not matches
+                else f"surface ambiguous in passage; choose occurrence 1..{len(matches)}"
                 + (f"; options: {options}" if options else "")
             )
         return matches[0]

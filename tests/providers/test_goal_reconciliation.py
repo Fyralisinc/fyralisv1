@@ -307,7 +307,11 @@ def test_joint_schema_permits_only_local_object_references_before_canonical_bind
     payload["response"]["goal_assessments"][0]["evidence"] = "h_e2"
     schema = joint_identity_schema(_belief_reconciliation_output_schema(req, dynamic_identity=True))
     jsonschema.validate(payload, schema)
-    monkeypatch.setattr(reconciliation, "reconciliation_request", lambda turn: NS(objects=[]))
+    monkeypatch.setattr(
+        reconciliation,
+        "reconciliation_request",
+        lambda turn: NS(objects=[], object_catalog=[NS(object=NS(token="h_new"))]),
+    )
     monkeypatch.setattr(fyralis.retrieval, "make_run_handle", lambda *args: NS(token="h_new"))
     result = json.loads(
         reconciliation.resolve_initial_state(

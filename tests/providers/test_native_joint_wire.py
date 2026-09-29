@@ -47,7 +47,8 @@ def test_native_investigation_opening_requires_one_semantic_choice() -> None:
     request, _ = fixture()
     _, compact = _schema(request)
     final = next(
-        item for item in compact["properties"]["response"]["anyOf"]
+        item
+        for item in compact["properties"]["response"]["anyOf"]
         if "open_investigations" in item["properties"]
     )
     opening_schema = final["properties"]["open_investigations"]["items"]
@@ -68,11 +69,14 @@ def test_native_investigation_opening_requires_one_semantic_choice() -> None:
     )
     jsonschema.validate({**opening, "reuse_investigation_id": "inq-existing"}, opening_schema)
     with pytest.raises(jsonschema.ValidationError):
-        jsonschema.validate({
-            **opening,
-            "novelty_reason": "A distinct access decision.",
-            "reuse_investigation_id": "inq-existing",
-        }, opening_schema)
+        jsonschema.validate(
+            {
+                **opening,
+                "novelty_reason": "A distinct access decision.",
+                "reuse_investigation_id": "inq-existing",
+            },
+            opening_schema,
+        )
 
 
 def test_unissued_inquiry_keep_open_without_active_target_is_inert() -> None:
@@ -89,7 +93,9 @@ def test_unissued_inquiry_keep_open_without_active_target_is_inert() -> None:
     }
     response = {
         "response": {
-            "kind": "finalize", "objects": [], "open_investigations": [],
+            "kind": "finalize",
+            "objects": [],
+            "open_investigations": [],
             "investigation_decisions": [decision],
         }
     }
@@ -191,16 +197,18 @@ def test_native_wire_deduplicates_set_like_object_and_evidence_references() -> N
             "objects": [],
             "open_investigations": [],
             "investigation_decisions": [],
-            "goal_updates": [{
-                "operation": "add",
-                "owner": owner,
-                "desired_state": "Launch Atlas.",
-                "standing": "inferred",
-                "grounded_objects": [owner, owner],
-                "contextual_objects": [owner, owner],
-                "basis_evidence": ["h_e2", "h_e2"],
-                "reason": "The source describes the launch.",
-            }],
+            "goal_updates": [
+                {
+                    "operation": "add",
+                    "owner": owner,
+                    "desired_state": "Launch Atlas.",
+                    "standing": "inferred",
+                    "grounded_objects": [owner, owner],
+                    "contextual_objects": [owner, owner],
+                    "basis_evidence": ["h_e2", "h_e2"],
+                    "reason": "The source describes the launch.",
+                }
+            ],
         },
     }
     goal = expand(proposal)["response"]["goal_updates"][0]

@@ -592,6 +592,7 @@ class TrustedAdmission:
                 "Object-state formation synthesized inputs must match the frozen State snapshot"
             )
         object_by_handle = {item.handle: item for item in context.objects}
+
         def contextual_ids(handles: tuple[RunHandle, ...]) -> tuple[ObjectId, ...]:
             try:
                 return tuple(sorted((object_by_handle[h].object_id for h in handles), key=str))

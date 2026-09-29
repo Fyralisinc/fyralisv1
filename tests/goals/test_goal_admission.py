@@ -205,10 +205,12 @@ def test_visible_contextual_participant_need_not_be_named_by_cited_source(issued
     context, snapshot, call = issued
     source = context.evidence[0].model_copy(update={"bound_object_ids": ("org",)})
     context = context.model_copy(update={"evidence": (source,)})
-    contextual = call.model_copy(update={
-        "grounded_objects": (),
-        "contextual_objects": (context.objects[1].handle,),
-    })
+    contextual = call.model_copy(
+        update={
+            "grounded_objects": (),
+            "contextual_objects": (context.objects[1].handle,),
+        }
+    )
     result = admit_goal_group((contextual,), context, snapshot, ())
     assert result.rejection is None
     assert result.operations[0].grounded_object_ids == ("org",)
@@ -216,9 +218,9 @@ def test_visible_contextual_participant_need_not_be_named_by_cited_source(issued
     participant = admit_goal_group((call,), context, snapshot, ())
     assert participant.rejection is None
     assert set(participant.operations[0].grounded_object_ids) == {"org", "atlas"}
-    invented = contextual.model_copy(update={
-        "contextual_objects": (_handle(HandleKind.OBJECT, "unissued"),)
-    })
+    invented = contextual.model_copy(
+        update={"contextual_objects": (_handle(HandleKind.OBJECT, "unissued"),)}
+    )
     assert admit_goal_group((invented,), context, snapshot, ()).rejection.error_code == (
         "goal_handle_not_issued"
     )
@@ -294,7 +296,8 @@ def test_scoped_lookup_preserves_only_already_covered_catalog_completeness(
         call=GoalLookupCall(owner=context.objects[1].handle),
         snapshot=snapshot.model_copy(
             update={
-                "object_ids": (), "owner_object_ids": (lookup_owner,),
+                "object_ids": (),
+                "owner_object_ids": (lookup_owner,),
                 "complete": lookup_complete,
             }
         ),

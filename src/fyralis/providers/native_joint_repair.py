@@ -58,7 +58,8 @@ def editable_rows(
     code = feedback.get("code")
     if semantic := feedback.get("semantic_rows"):
         return {
-            "identity_rows": [], "state_rows": [],
+            "identity_rows": [],
+            "state_rows": [],
             **{
                 key: list(semantic[key])
                 for key in ("object_sections", "goal_rows", "opening_rows", "decision_rows")
@@ -131,13 +132,15 @@ def editable_rows(
             *_tokens(row.get("grounded_objects")),
             *_tokens(row.get("contextual_objects")),
         }
-        if (code == "new_context_requires_review" and bool(participants & related_objects)) or (
-            row.get("goal") is not None and row.get("goal") in goal_ids
-        ) or (
-            row.get("operation") == "add"
-            and (
-                (code == "new_context_requires_review" and row.get("owner") in goal_owners)
-                or (row.get("owner"), _meaning(row.get("desired_state"))) in goal_adds
+        if (
+            (code == "new_context_requires_review" and bool(participants & related_objects))
+            or (row.get("goal") is not None and row.get("goal") in goal_ids)
+            or (
+                row.get("operation") == "add"
+                and (
+                    (code == "new_context_requires_review" and row.get("owner") in goal_owners)
+                    or (row.get("owner"), _meaning(row.get("desired_state"))) in goal_adds
+                )
             )
         ):
             goal_rows.append({"index": index})
@@ -169,7 +172,7 @@ def schema(
                         "mention": joint_schema["$defs"]["IdentityWireMention"],
                     }
                 ),
-                "maxItems": min(8, len(editable["identity_rows"])),
+                "maxItems": len(editable["identity_rows"]),
             },
             "state_edits": {
                 "type": "array",
@@ -180,7 +183,7 @@ def schema(
                         "replacement": belief_row,
                     }
                 ),
-                "maxItems": min(8, len(editable["state_rows"])),
+                "maxItems": len(editable["state_rows"]),
             },
             "goal_edits": {
                 "type": "array",
@@ -190,37 +193,45 @@ def schema(
                         "replacement": goal_row if goal_row is not None else {"type": "null"},
                     }
                 ),
-                "maxItems": min(8, len(editable["goal_rows"])),
+                "maxItems": len(editable["goal_rows"]),
             },
         }
     )
     if feedback.get("semantic_rows"):
-        result["properties"].update({
-            "object_edits": {
-                "type": "array",
-                "items": _object({
-                    "index": {"type": "integer", "minimum": 0},
-                    "replacement": fields["objects"]["items"],
-                }),
-                "maxItems": len(editable["object_sections"]),
-            },
-            "opening_edits": {
-                "type": "array",
-                "items": _object({
-                    "index": {"type": "integer", "minimum": 0},
-                    "replacement": fields["open_investigations"]["items"],
-                }),
-                "maxItems": len(editable["opening_rows"]),
-            },
-            "decision_edits": {
-                "type": "array",
-                "items": _object({
-                    "index": {"type": "integer", "minimum": 0},
-                    "replacement": fields["investigation_decisions"]["items"],
-                }),
-                "maxItems": len(editable["decision_rows"]),
-            },
-        })
+        result["properties"].update(
+            {
+                "object_edits": {
+                    "type": "array",
+                    "items": _object(
+                        {
+                            "index": {"type": "integer", "minimum": 0},
+                            "replacement": fields["objects"]["items"],
+                        }
+                    ),
+                    "maxItems": len(editable["object_sections"]),
+                },
+                "opening_edits": {
+                    "type": "array",
+                    "items": _object(
+                        {
+                            "index": {"type": "integer", "minimum": 0},
+                            "replacement": fields["open_investigations"]["items"],
+                        }
+                    ),
+                    "maxItems": len(editable["opening_rows"]),
+                },
+                "decision_edits": {
+                    "type": "array",
+                    "items": _object(
+                        {
+                            "index": {"type": "integer", "minimum": 0},
+                            "replacement": fields["investigation_decisions"]["items"],
+                        }
+                    ),
+                    "maxItems": len(editable["decision_rows"]),
+                },
+            }
+        )
         result["required"] = list(result["properties"])
     if "$defs" in joint_schema:
         result["$defs"] = copy.deepcopy(joint_schema["$defs"])
@@ -254,27 +265,26 @@ def apply(
         or not isinstance(object_edits, list)
         or not isinstance(opening_edits, list)
         or not isinstance(decision_edits, list)
-        or len(identity_edits) > 8
-        or len(state_edits) > 8
-        or len(goal_edits) > 8
-        or len(object_edits) > 8
-        or len(opening_edits) > 8
-        or len(decision_edits) > 8
     ):
         raise ValueError("joint repair exceeds its edit contract")
     if repair["full_repair_required"]:
-        if any((
-            identity_edits, state_edits, goal_edits,
-            object_edits, opening_edits, decision_edits,
-        )):
+        if any(
+            (
+                identity_edits,
+                state_edits,
+                goal_edits,
+                object_edits,
+                opening_edits,
+                decision_edits,
+            )
+        ):
             raise ValueError("full repair request cannot also contain edits")
         return None
     if semantic and not (object_edits or goal_edits or opening_edits or decision_edits):
         raise ValueError("canonical repair must change an affected row")
     editable = editable_rows(previous, feedback)
     identity_allowed = {
-        (item["source_index"], item["proposal_index"])
-        for item in editable["identity_rows"]
+        (item["source_index"], item["proposal_index"]) for item in editable["identity_rows"]
     }
     state_allowed = {
         (item["object_index"], item["belief_index"]) for item in editable["state_rows"]
@@ -286,9 +296,7 @@ def apply(
     updated = copy.deepcopy(previous)
     seen_identity: set[tuple[int, int]] = set()
     for edit in identity_edits:
-        if not isinstance(edit, dict) or set(edit) != {
-            "source_index", "proposal_index", "mention"
-        }:
+        if not isinstance(edit, dict) or set(edit) != {"source_index", "proposal_index", "mention"}:
             raise ValueError("invalid identity mention edit")
         source_index, proposal_index = edit["source_index"], edit["proposal_index"]
         key = (source_index, proposal_index)
@@ -304,21 +312,22 @@ def apply(
             or not mention["text"].strip()
             or not isinstance(mention["passage"], str)
             or mention["quote"] is not None
-            or (mention["occurrence"] is not None and (
-                type(mention["occurrence"]) is not int or mention["occurrence"] < 1
-            ))
+            or (
+                mention["occurrence"] is not None
+                and (type(mention["occurrence"]) is not int or mention["occurrence"] < 1)
+            )
         ):
             raise ValueError("unrelated or malformed identity mention edit")
-        original = updated["identity_batch"]["sources"][source_index]["decisions"][
-            "proposals"
-        ][proposal_index]["mention"]
+        original = updated["identity_batch"]["sources"][source_index]["decisions"]["proposals"][
+            proposal_index
+        ]["mention"]
         # This path fixes a locator. Changing the subject, target or action needs
         # the explicit full repair path.
         if mention["text"] != original.get("text"):
             raise ValueError("identity locator repair changed the mention subject")
-        updated["identity_batch"]["sources"][source_index]["decisions"][
-            "proposals"
-        ][proposal_index]["mention"] = mention
+        updated["identity_batch"]["sources"][source_index]["decisions"]["proposals"][
+            proposal_index
+        ]["mention"] = mention
         seen_identity.add(key)
     response = updated.get("response")
     if not isinstance(response, dict):
@@ -374,17 +383,22 @@ def apply(
             if _token(item.get("owner")) == previous_goal.get("owner")
         }
         if semantic or feedback.get("code") == "canonical_admission_rejected":
-            if (
-                replacement.get("operation") != previous_goal.get("operation")
-                or replacement.get("goal") != previous_goal.get("goal")
-            ):
+            if replacement.get("operation") != previous_goal.get("operation") or replacement.get(
+                "goal"
+            ) != previous_goal.get("goal"):
                 raise ValueError("Goal repair changed the target pursuit")
         elif previous_goal.get("operation") == "add" and permitted_goal_ids:
-            if (
-                replacement.get("operation") != "revise"
-                or replacement.get("goal") not in permitted_goal_ids
-            ):
-                raise ValueError("Goal ADD may only become a revealed Goal revision")
+            keeps_add = (
+                replacement.get("operation") == "add"
+                and replacement.get("goal") is None
+                and replacement.get("owner") == previous_goal.get("owner")
+            )
+            revises_revealed = (
+                replacement.get("operation") == "revise"
+                and replacement.get("goal") in permitted_goal_ids
+            )
+            if not (keeps_add or revises_revealed):
+                raise ValueError("Goal ADD must stay on its owner or revise a revealed Goal")
         elif replacement.get("goal") != previous_goal.get("goal") or replacement.get(
             "operation"
         ) != previous_goal.get("operation"):
@@ -428,7 +442,9 @@ def apply(
                 if any(
                     replacement.get(field) != old.get(field)
                     for field in (
-                        "question", "resolution_need", "focus_objects",
+                        "question",
+                        "resolution_need",
+                        "focus_objects",
                         "seed_evidence_handles",
                     )
                 ):
@@ -459,6 +475,7 @@ def _check_basis(row: Any, key: str, readable: set[str]) -> None:
     ):
         raise ValueError("context repair cites Evidence not delivered in full")
 
+
 def _target_schema(joint_schema: dict[str, Any], kind: str) -> dict[str, Any]:
     final = next(
         item
@@ -487,9 +504,8 @@ def _target_schema(joint_schema: dict[str, Any], kind: str) -> dict[str, Any]:
         raise ValueError("joint repair target has no active row schema")
     return copy.deepcopy(rows[kind])
 
-def target_schema(
-    joint_schema: dict[str, Any], feedback: dict[str, Any]
-) -> dict[str, Any]:
+
+def target_schema(joint_schema: dict[str, Any], feedback: dict[str, Any]) -> dict[str, Any]:
     """One replacement shape per exact host-selected path."""
     targets = feedback.get("targets", [])
     if not targets:
@@ -516,6 +532,7 @@ def target_schema(
     result["$defs"] = copy.deepcopy(joint_schema.get("$defs", {}))
     return result
 
+
 def target_value(previous: dict[str, Any], path: str) -> Any:
     """Resolve an existing path without permitting insertion or deletion."""
     if not path.startswith("/"):
@@ -532,6 +549,7 @@ def target_value(previous: dict[str, Any], path: str) -> Any:
             raise ValueError("joint repair path is not an existing field")
     return value
 
+
 def _replace_target(previous: dict[str, Any], path: str, replacement: Any) -> None:
     parent_path, _, key = path.rpartition("/")
     parent = target_value(previous, parent_path)
@@ -539,6 +557,7 @@ def _replace_target(previous: dict[str, Any], path: str, replacement: Any) -> No
         parent[int(key)] = replacement
     else:
         parent[key] = replacement
+
 
 def apply_targets(
     previous: dict[str, Any],
@@ -573,10 +592,7 @@ def apply_targets(
         original = target_value(previous, path)
         replacement = edit["replacement"]
         if kind == "identity_mention":
-            if (
-                not isinstance(replacement, dict)
-                or replacement.get("text") != original.get("text")
-            ):
+            if not isinstance(replacement, dict) or replacement.get("text") != original.get("text"):
                 raise ValueError("identity locator repair changed the mention subject")
         elif kind == "identity_proposal":
             old_mention = original.get("mention") if isinstance(original, dict) else None
@@ -602,16 +618,14 @@ def apply_targets(
         elif kind == "opening_row":
             _check_basis(replacement, "seed_evidence_handles", readable_evidence)
             if isinstance(original, dict) and any(
-                replacement.get(key) != original.get(key)
-                for key in ("question", "resolution_need")
+                replacement.get(key) != original.get(key) for key in ("question", "resolution_need")
             ):
                 raise ValueError("Investigation repair changed the question")
         elif kind == "object_row":
             if not isinstance(replacement, dict):
                 raise ValueError("Object repair requires a complete replacement row")
-            if (
-                not isinstance(replacement.get("beliefs"), list)
-                or not isinstance(replacement.get("remove"), list)
+            if not isinstance(replacement.get("beliefs"), list) or not isinstance(
+                replacement.get("remove"), list
             ):
                 raise ValueError("Object repair requires complete belief and removal rows")
             if (
@@ -626,7 +640,8 @@ def apply_targets(
                     before != after
                     for key in ("beliefs", "remove")
                     for before, after in zip(original[key], replacement[key], strict=True)
-                ) > 1
+                )
+                > 1
             ):
                 raise ValueError("Object repair changed ownership or sibling State decisions")
             for row in (*replacement.get("beliefs", []), *replacement.get("remove", [])):
@@ -634,8 +649,7 @@ def apply_targets(
         elif kind == "investigation_decision_row":
             basis = replacement.get("evidence_handles") if isinstance(replacement, dict) else None
             if not isinstance(basis, list) or any(
-                not isinstance(handle, str) or handle not in readable_evidence
-                for handle in basis
+                not isinstance(handle, str) or handle not in readable_evidence for handle in basis
             ):
                 raise ValueError("Investigation repair cites Evidence not delivered in full")
             if isinstance(original, dict) and any(
@@ -650,8 +664,7 @@ def apply_targets(
                 continue
             basis = replacement.get("evidence_handles") if isinstance(replacement, dict) else None
             if not isinstance(basis, list) or any(
-                not isinstance(handle, str) or handle not in readable_evidence
-                for handle in basis
+                not isinstance(handle, str) or handle not in readable_evidence for handle in basis
             ):
                 raise ValueError("Investigation repair cites Evidence not delivered in full")
         _replace_target(updated, path, replacement)

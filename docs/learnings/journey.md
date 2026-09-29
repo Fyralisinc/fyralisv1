@@ -1,5 +1,26 @@
 # Implementation journey
 
+## 2026-09-29 — Paused Alpen state and transition qualification
+
+The user requested near-zero avoidable run issues through systematic
+verification. The worker and heartbeat stayed paused. The audit expanded from
+the batch-104 page mismatch into actual native Object lookup delivery, local
+repair boundaries, atomic publication/recovery, ownership, access, current CLI
+composition, installed-package imports and Learning MCP integration. Concrete
+failures were corrected and regression tests now exercise the affected
+connections. The repeatable gate is `make test-assimilation-gate`.
+
+Saved batches 104, 100, 87 and 80 completed in separate provider-free clones
+with exact route publication and unchanged duplicate replay/source checkpoint.
+Batch 103 remains a negative control: new semantic context is not automatically
+accepted. Runtime/test cleanup removes obsolete argument/field assumptions and
+the unused incomplete batch mode, preserving historical evidence and the
+current semantic/authorization boundary. No migration, product flag or
+compatibility cleanup is deferred; `todo.md` therefore needs no change.
+The [report](../reports/assimilation-state-verification-20260929.md) records final
+results, artifact paths and the distinction between mechanical proof and live
+semantic quality. No new model call or manual answer review was performed.
+
 ## 2026-09-29 — Batch-100 issued Object handle in an identity target
 
 V19 retried batch 100 from the preserved V18 database with a longer bounded

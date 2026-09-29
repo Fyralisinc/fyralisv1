@@ -783,7 +783,8 @@ def acknowledge_document_outbox(
                     tenant_id, event_id, evidence_id, semantic_route,
                     old_head_evidence_id, new_head_evidence_id, status, created_at
                 ) VALUES (%s, %s, %s, %s, NULL, %s, 'pending', %s)
-                ON CONFLICT (tenant_id, evidence_id) DO NOTHING
+                ON CONFLICT (tenant_id, evidence_id)
+                    WHERE reassessment_of_event_id IS NULL DO NOTHING
                 """,
                 (
                     str(tenant_id),

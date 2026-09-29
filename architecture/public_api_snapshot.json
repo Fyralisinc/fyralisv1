@@ -492,6 +492,19 @@
             "default": null,
             "title": "Parent Item Id"
           },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
+          },
           "predecessor_revision_key": {
             "anyOf": [
               {
@@ -2021,6 +2034,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -2602,7 +2623,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
+              "prompt_version": "semantic-state-backed-answering-v75-compact-envelope",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -3043,6 +3064,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -3091,7 +3113,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -3119,7 +3141,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -3306,7 +3328,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v74-capability-advisory",
+            "default": "semantic-state-backed-answering-v75-compact-envelope",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -3855,6 +3877,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -4897,7 +4932,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
+              "prompt_version": "semantic-state-backed-answering-v75-compact-envelope",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -5120,6 +5155,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -5168,7 +5204,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -5196,7 +5232,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -5383,7 +5419,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v74-capability-advisory",
+            "default": "semantic-state-backed-answering-v75-compact-envelope",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -5996,6 +6032,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -7635,6 +7684,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -8216,7 +8273,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
+              "prompt_version": "semantic-state-backed-answering-v75-compact-envelope",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -8657,6 +8714,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -8705,7 +8763,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -8733,7 +8791,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -8920,7 +8978,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v74-capability-advisory",
+            "default": "semantic-state-backed-answering-v75-compact-envelope",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -9439,6 +9497,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -10535,7 +10606,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
+              "prompt_version": "semantic-state-backed-answering-v75-compact-envelope",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -10758,6 +10829,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -10806,7 +10878,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -10834,7 +10906,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -11021,7 +11093,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v74-capability-advisory",
+            "default": "semantic-state-backed-answering-v75-compact-envelope",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -11804,6 +11876,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -13472,6 +13557,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -14053,7 +14146,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
+              "prompt_version": "semantic-state-backed-answering-v75-compact-envelope",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -14494,6 +14587,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -14542,7 +14636,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -14570,7 +14664,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -14757,7 +14851,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v74-capability-advisory",
+            "default": "semantic-state-backed-answering-v75-compact-envelope",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -16187,7 +16281,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -16215,7 +16309,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -16872,6 +16966,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -18574,6 +18681,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -19155,7 +19270,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
+              "prompt_version": "semantic-state-backed-answering-v75-compact-envelope",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -19596,6 +19711,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -19644,7 +19760,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -19672,7 +19788,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -19859,7 +19975,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v74-capability-advisory",
+            "default": "semantic-state-backed-answering-v75-compact-envelope",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -20316,6 +20432,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -21387,7 +21516,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
+              "prompt_version": "semantic-state-backed-answering-v75-compact-envelope",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -21610,6 +21739,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -21658,7 +21788,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -21686,7 +21816,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -21873,7 +22003,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v74-capability-advisory",
+            "default": "semantic-state-backed-answering-v75-compact-envelope",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -23421,7 +23551,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -23449,7 +23579,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -24723,7 +24853,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -24751,7 +24881,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -25262,6 +25392,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -26103,6 +26246,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -26151,7 +26295,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -26179,7 +26323,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -27206,7 +27350,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -27234,7 +27378,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -27973,6 +28117,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -28878,6 +29035,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -29212,7 +29377,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
+              "prompt_version": "semantic-state-backed-answering-v75-compact-envelope",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -29490,6 +29655,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -29538,7 +29704,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -29566,7 +29732,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -29753,7 +29919,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v74-capability-advisory",
+            "default": "semantic-state-backed-answering-v75-compact-envelope",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -30251,6 +30417,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -31380,6 +31559,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -31428,7 +31608,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -31456,7 +31636,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -31643,7 +31823,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v74-capability-advisory",
+            "default": "semantic-state-backed-answering-v75-compact-envelope",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -31734,7 +31914,7 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
+          "prompt_version": "semantic-state-backed-answering-v75-compact-envelope",
           "protocol_version": "capability-calls-v38",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
@@ -32663,6 +32843,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -34193,6 +34386,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -34774,7 +34975,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
+              "prompt_version": "semantic-state-backed-answering-v75-compact-envelope",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -35198,6 +35399,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -35246,7 +35448,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -35274,7 +35476,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -35461,7 +35663,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v74-capability-advisory",
+            "default": "semantic-state-backed-answering-v75-compact-envelope",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -36399,6 +36601,14 @@
             ],
             "default": null,
             "title": "Close Reason"
+          },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
           },
           "created_at": {
             "format": "date-time",
@@ -38116,7 +38326,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -38144,7 +38354,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -39407,7 +39617,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -39435,7 +39645,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -40652,6 +40862,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -41210,7 +41428,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -41238,7 +41456,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -43100,7 +43318,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -43128,7 +43346,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -44712,7 +44930,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -44740,7 +44958,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -60969,7 +61187,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -60997,7 +61215,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -61556,7 +61774,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -61584,7 +61802,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -61905,6 +62123,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -62535,6 +62766,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -62583,7 +62815,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -62611,7 +62843,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -62993,6 +63225,19 @@
         ],
         "default": null,
         "title": "Parent Item Id"
+      },
+      "parent_source_locator": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Parent Source Locator"
       },
       "predecessor_revision_key": {
         "anyOf": [
@@ -63810,6 +64055,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -64841,7 +65099,7 @@
         "title": "Candidate Backend Omission"
       },
       "compiler_version": {
-        "default": "deterministic-query-v3",
+        "default": "deterministic-query-v7",
         "minLength": 1,
         "title": "Compiler Version",
         "type": "string"
@@ -64869,7 +65127,7 @@
         "type": "string"
       },
       "fusion_version": {
-        "default": "integer-rrf-v4",
+        "default": "integer-rrf-v5",
         "minLength": 1,
         "title": "Fusion Version",
         "type": "string"
@@ -65384,6 +65642,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -65685,7 +65944,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -65713,7 +65972,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -65855,6 +66114,22 @@
           "max_results": 20
         }
       },
+      "delivery_breadth": {
+        "anyOf": [
+          {
+            "enum": [
+              "focused",
+              "expanded"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Delivery Breadth"
+      },
       "hard_object_handles": {
         "default": [],
         "items": {
@@ -65876,6 +66151,17 @@
       },
       "snapshot": {
         "$ref": "#/$defs/RetrievalSnapshot"
+      },
+      "source_reads": {
+        "default": [],
+        "items": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 3,
+        "title": "Source Reads",
+        "type": "array"
       }
     },
     "required": [
@@ -66211,6 +66497,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -66982,6 +67281,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -67030,7 +67330,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -67058,7 +67358,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -67200,6 +67500,22 @@
               "max_results": 20
             }
           },
+          "delivery_breadth": {
+            "anyOf": [
+              {
+                "enum": [
+                  "focused",
+                  "expanded"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Delivery Breadth"
+          },
           "hard_object_handles": {
             "default": [],
             "items": {
@@ -67221,6 +67537,17 @@
           },
           "snapshot": {
             "$ref": "#/$defs/RetrievalSnapshot"
+          },
+          "source_reads": {
+            "default": [],
+            "items": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Source Reads",
+            "type": "array"
           }
         },
         "required": [
@@ -67357,6 +67684,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -67510,6 +67838,18 @@
       "IssuedObject": {
         "additionalProperties": false,
         "properties": {
+          "canonical_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Canonical Name"
+          },
           "handle": {
             "$ref": "#/$defs/RunHandle"
           },
@@ -68226,6 +68566,18 @@
     },
     "additionalProperties": false,
     "properties": {
+      "canonical_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Canonical Name"
+      },
       "handle": {
         "$ref": "#/$defs/RunHandle"
       },
@@ -68329,6 +68681,22 @@
   "fyralis.semantic_loop.api.InlineSearchQuestions": {
     "additionalProperties": false,
     "properties": {
+      "breadth": {
+        "anyOf": [
+          {
+            "enum": [
+              "focused",
+              "expanded"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Breadth"
+      },
       "questions": {
         "items": {
           "maxLength": 1000,
@@ -68450,6 +68818,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -69385,7 +69766,6 @@
             "type": "string"
           },
           "working_state": {
-            "maxLength": 2000,
             "minLength": 1,
             "title": "Working State",
             "type": "string"
@@ -69532,6 +69912,15 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 32,
+            "title": "Contextual Objects",
+            "type": "array"
+          },
           "desired_state": {
             "anyOf": [
               {
@@ -69646,7 +70035,6 @@
             "type": "array"
           },
           "materiality": {
-            "maxLength": 1000,
             "minLength": 1,
             "title": "Materiality",
             "type": "string"
@@ -69873,6 +70261,15 @@
             "default": null,
             "title": "Consequence"
           },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 32,
+            "title": "Contextual Objects",
+            "type": "array"
+          },
           "lifecycle": {
             "anyOf": [
               {
@@ -69890,7 +70287,6 @@
             "type": "boolean"
           },
           "statement": {
-            "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -70256,7 +70652,6 @@
             "type": "array"
           },
           "materiality": {
-            "maxLength": 1000,
             "minLength": 1,
             "title": "Materiality",
             "type": "string"
@@ -70302,7 +70697,6 @@
           "working_state": {
             "anyOf": [
               {
-                "maxLength": 2000,
                 "minLength": 1,
                 "type": "string"
               },
@@ -70428,6 +70822,14 @@
             ],
             "default": null,
             "title": "Close Reason"
+          },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Contextual Objects",
+            "type": "array"
           },
           "desired_state": {
             "maxLength": 4000,
@@ -70593,6 +70995,14 @@
             ],
             "default": null
           },
+          "contextual_object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Contextual Object Handles",
+            "type": "array"
+          },
           "effective_at": {
             "anyOf": [
               {
@@ -70627,7 +71037,6 @@
             "$ref": "#/$defs/ObjectLocalStateLifecycle"
           },
           "statement": {
-            "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -71390,6 +71799,15 @@
         "default": null,
         "title": "Consequence"
       },
+      "contextual_objects": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/RunHandle"
+        },
+        "maxItems": 32,
+        "title": "Contextual Objects",
+        "type": "array"
+      },
       "lifecycle": {
         "anyOf": [
           {
@@ -71407,7 +71825,6 @@
         "type": "boolean"
       },
       "statement": {
-        "maxLength": 1980,
         "minLength": 1,
         "title": "Statement",
         "type": "string"
@@ -71532,6 +71949,15 @@
             "default": null,
             "title": "Consequence"
           },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 32,
+            "title": "Contextual Objects",
+            "type": "array"
+          },
           "lifecycle": {
             "anyOf": [
               {
@@ -71549,7 +71975,6 @@
             "type": "boolean"
           },
           "statement": {
-            "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -71792,6 +72217,14 @@
         ],
         "default": null
       },
+      "contextual_object_handles": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/RunHandle"
+        },
+        "title": "Contextual Object Handles",
+        "type": "array"
+      },
       "effective_at": {
         "anyOf": [
           {
@@ -71826,7 +72259,6 @@
         "$ref": "#/$defs/ObjectLocalStateLifecycle"
       },
       "statement": {
-        "maxLength": 1980,
         "minLength": 1,
         "title": "Statement",
         "type": "string"
@@ -72261,6 +72693,14 @@
             ],
             "default": null
           },
+          "contextual_object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Contextual Object Handles",
+            "type": "array"
+          },
           "effective_at": {
             "anyOf": [
               {
@@ -72295,7 +72735,6 @@
             "$ref": "#/$defs/ObjectLocalStateLifecycle"
           },
           "statement": {
-            "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -74235,6 +74674,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -76060,6 +76507,14 @@
         "default": null,
         "title": "Close Reason"
       },
+      "contextual_objects": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/RunHandle"
+        },
+        "title": "Contextual Objects",
+        "type": "array"
+      },
       "desired_state": {
         "maxLength": 4000,
         "minLength": 1,
@@ -76139,6 +76594,14 @@
             ],
             "default": null,
             "title": "Close Reason"
+          },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
           },
           "desired_state": {
             "maxLength": 4000,
@@ -76480,6 +76943,14 @@
         "default": null,
         "title": "Close Reason"
       },
+      "contextual_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Contextual Object Ids",
+        "type": "array"
+      },
       "desired_state": {
         "maxLength": 4000,
         "minLength": 1,
@@ -76624,6 +77095,14 @@
             ],
             "default": null,
             "title": "Close Reason"
+          },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
           },
           "created_at": {
             "format": "date-time",
@@ -76867,6 +77346,14 @@
             ],
             "default": null,
             "title": "Close Reason"
+          },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
           },
           "created_at": {
             "format": "date-time",
@@ -77173,6 +77660,15 @@
         "default": null,
         "title": "Close Reason"
       },
+      "contextual_objects": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/RunHandle"
+        },
+        "maxItems": 32,
+        "title": "Contextual Objects",
+        "type": "array"
+      },
       "desired_state": {
         "anyOf": [
           {
@@ -77287,6 +77783,14 @@
         ],
         "default": null,
         "title": "Close Reason"
+      },
+      "contextual_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Contextual Object Ids",
+        "type": "array"
       },
       "created_at": {
         "format": "date-time",
@@ -77670,7 +78174,6 @@
             "title": "Investigation Id"
           },
           "materiality": {
-            "maxLength": 1000,
             "minLength": 1,
             "title": "Materiality",
             "type": "string"
@@ -77704,7 +78207,6 @@
           "working_state": {
             "anyOf": [
               {
-                "maxLength": 2000,
                 "minLength": 1,
                 "type": "string"
               },
@@ -78559,6 +79061,14 @@
         ],
         "default": null
       },
+      "contextual_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Contextual Object Ids",
+        "type": "array"
+      },
       "corroborating_evidence_ids": {
         "default": [],
         "items": {
@@ -78669,7 +79179,6 @@
         "title": "Predecessor Version Id"
       },
       "statement": {
-        "maxLength": 1980,
         "minLength": 1,
         "title": "Statement",
         "type": "string"
@@ -78976,6 +79485,14 @@
             ],
             "default": null
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "corroborating_evidence_ids": {
             "default": [],
             "items": {
@@ -79086,7 +79603,6 @@
             "title": "Predecessor Version Id"
           },
           "statement": {
-            "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -83923,7 +84439,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -83951,7 +84467,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -84099,7 +84615,6 @@
         "type": "array"
       },
       "materiality": {
-        "maxLength": 1000,
         "minLength": 1,
         "title": "Materiality",
         "type": "string"
@@ -84473,6 +84988,15 @@
         "title": "Basis Evidence Handles",
         "type": "array"
       },
+      "contextual_objects": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/RunHandle"
+        },
+        "maxItems": 32,
+        "title": "Contextual Objects",
+        "type": "array"
+      },
       "dimension": {
         "description": "A specific natural-language question or precise label for one maintained responsibility or situation, not a topic containing different questions. Keep changeable answer values out of the question identity.",
         "maxLength": 200,
@@ -84489,8 +85013,7 @@
         "default": "continuous"
       },
       "statement": {
-        "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
-        "maxLength": 1980,
+        "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Identify the chosen State owner clearly and attribute other actors only when the source supports that attribution; ordinary source words are not Object links. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
         "minLength": 1,
         "title": "Statement",
         "type": "string"
@@ -84750,6 +85273,15 @@
         "title": "Basis Evidence Handles",
         "type": "array"
       },
+      "contextual_objects": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/RunHandle"
+        },
+        "maxItems": 32,
+        "title": "Contextual Objects",
+        "type": "array"
+      },
       "entry": {
         "$ref": "#/$defs/ObjectLocalStateEntryHandle"
       },
@@ -84758,8 +85290,7 @@
         "default": "governing_fact"
       },
       "statement": {
-        "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
-        "maxLength": 1980,
+        "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Identify the chosen State owner clearly and attribute other actors only when the source supports that attribution; ordinary source words are not Object links. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
         "minLength": 1,
         "title": "Statement",
         "type": "string"
@@ -84959,6 +85490,15 @@
             "title": "Basis Evidence Handles",
             "type": "array"
           },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 32,
+            "title": "Contextual Objects",
+            "type": "array"
+          },
           "dimension": {
             "description": "A specific natural-language question or precise label for one maintained responsibility or situation, not a topic containing different questions. Keep changeable answer values out of the question identity.",
             "maxLength": 200,
@@ -84975,8 +85515,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
-            "maxLength": 1980,
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Identify the chosen State owner clearly and attribute other actors only when the source supports that attribution; ordinary source words are not Object links. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -85078,6 +85617,15 @@
             "title": "Basis Evidence Handles",
             "type": "array"
           },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 32,
+            "title": "Contextual Objects",
+            "type": "array"
+          },
           "entry": {
             "$ref": "#/$defs/ObjectLocalStateEntryHandle"
           },
@@ -85086,8 +85634,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
-            "maxLength": 1980,
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Identify the chosen State owner clearly and attribute other actors only when the source supports that attribution; ordinary source words are not Object links. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -85339,7 +85886,6 @@
         "type": "array"
       },
       "materiality": {
-        "maxLength": 1000,
         "minLength": 1,
         "title": "Materiality",
         "type": "string"
@@ -85385,7 +85931,6 @@
       "working_state": {
         "anyOf": [
           {
-            "maxLength": 2000,
             "minLength": 1,
             "type": "string"
           },
@@ -87196,7 +87741,6 @@
         "type": "string"
       },
       "working_state": {
-        "maxLength": 2000,
         "minLength": 1,
         "title": "Working State",
         "type": "string"
@@ -87704,6 +88248,14 @@
             ],
             "default": null
           },
+          "contextual_object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Contextual Object Handles",
+            "type": "array"
+          },
           "corroborating_evidence_handles": {
             "default": [],
             "items": {
@@ -87799,7 +88351,6 @@
             "type": "string"
           },
           "statement": {
-            "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -88036,6 +88587,14 @@
         ],
         "default": null
       },
+      "contextual_object_handles": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/RunHandle"
+        },
+        "title": "Contextual Object Handles",
+        "type": "array"
+      },
       "corroborating_evidence_handles": {
         "default": [],
         "items": {
@@ -88131,7 +88690,6 @@
         "type": "string"
       },
       "statement": {
-        "maxLength": 1980,
         "minLength": 1,
         "title": "Statement",
         "type": "string"
@@ -88601,6 +89159,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -88649,7 +89208,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -88677,7 +89236,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -88939,6 +89498,22 @@
               "max_results": 20
             }
           },
+          "delivery_breadth": {
+            "anyOf": [
+              {
+                "enum": [
+                  "focused",
+                  "expanded"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Delivery Breadth"
+          },
           "hard_object_handles": {
             "default": [],
             "items": {
@@ -88960,6 +89535,17 @@
           },
           "snapshot": {
             "$ref": "#/$defs/RetrievalSnapshot"
+          },
+          "source_reads": {
+            "default": [],
+            "items": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Source Reads",
+            "type": "array"
           }
         },
         "required": [
@@ -89386,6 +89972,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -90133,6 +90732,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -90181,7 +90781,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -90209,7 +90809,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -90673,7 +91273,7 @@
         "type": "string"
       },
       "prompt_version": {
-        "default": "semantic-state-backed-answering-v74-capability-advisory",
+        "default": "semantic-state-backed-answering-v75-compact-envelope",
         "minLength": 1,
         "title": "Prompt Version",
         "type": "string"
@@ -90922,7 +91522,6 @@
             "type": "string"
           },
           "working_state": {
-            "maxLength": 2000,
             "minLength": 1,
             "title": "Working State",
             "type": "string"
@@ -91735,6 +92334,15 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 32,
+            "title": "Contextual Objects",
+            "type": "array"
+          },
           "desired_state": {
             "anyOf": [
               {
@@ -91849,7 +92457,6 @@
             "type": "array"
           },
           "materiality": {
-            "maxLength": 1000,
             "minLength": 1,
             "title": "Materiality",
             "type": "string"
@@ -92429,6 +93036,15 @@
             "title": "Basis Evidence Handles",
             "type": "array"
           },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 32,
+            "title": "Contextual Objects",
+            "type": "array"
+          },
           "dimension": {
             "description": "A specific natural-language question or precise label for one maintained responsibility or situation, not a topic containing different questions. Keep changeable answer values out of the question identity.",
             "maxLength": 200,
@@ -92445,8 +93061,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
-            "maxLength": 1980,
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Identify the chosen State owner clearly and attribute other actors only when the source supports that attribution; ordinary source words are not Object links. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -92548,6 +93163,15 @@
             "title": "Basis Evidence Handles",
             "type": "array"
           },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 32,
+            "title": "Contextual Objects",
+            "type": "array"
+          },
           "entry": {
             "$ref": "#/$defs/ObjectLocalStateEntryHandle"
           },
@@ -92556,8 +93180,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
-            "maxLength": 1980,
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Identify the chosen State owner clearly and attribute other actors only when the source supports that attribution; ordinary source words are not Object links. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -93360,6 +93983,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -94687,6 +95323,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -95379,6 +96023,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -95427,7 +96072,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -95455,7 +96100,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -96150,6 +96795,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -97160,6 +97818,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -97427,6 +98093,22 @@
         "title": "InformationNeedResult",
         "type": "object"
       },
+      "ObjectLocalStateEntryHandle": {
+        "additionalProperties": false,
+        "description": "Opaque stable reference to one active Object-local State entry.",
+        "properties": {
+          "token": {
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "ObjectLocalStateEntryHandle",
+        "type": "object"
+      },
       "PrincipalContext": {
         "additionalProperties": false,
         "properties": {
@@ -97643,6 +98325,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -97691,7 +98374,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -97719,7 +98402,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -98001,6 +98684,22 @@
               "max_results": 20
             }
           },
+          "delivery_breadth": {
+            "anyOf": [
+              {
+                "enum": [
+                  "focused",
+                  "expanded"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Delivery Breadth"
+          },
           "hard_object_handles": {
             "default": [],
             "items": {
@@ -98022,6 +98721,17 @@
           },
           "snapshot": {
             "$ref": "#/$defs/RetrievalSnapshot"
+          },
+          "source_reads": {
+            "default": [],
+            "items": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Source Reads",
+            "type": "array"
           }
         },
         "required": [
@@ -98159,7 +98869,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v74-capability-advisory",
+            "default": "semantic-state-backed-answering-v75-compact-envelope",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -98258,7 +98968,7 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
+          "prompt_version": "semantic-state-backed-answering-v75-compact-envelope",
           "protocol_version": "capability-calls-v38",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
@@ -98268,6 +98978,14 @@
       },
       "context": {
         "$ref": "#/$defs/ContextBundle"
+      },
+      "direct_state_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Direct State Object Ids",
+        "type": "array"
       },
       "goal_feedback_context": {
         "anyOf": [
@@ -98322,6 +99040,14 @@
           "$ref": "#/$defs/PriorSearch"
         },
         "title": "Prior Searches",
+        "type": "array"
+      },
+      "retained_state_entry_handles": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+        },
+        "title": "Retained State Entry Handles",
         "type": "array"
       },
       "semantic_run_id": {
@@ -98447,6 +99173,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -99032,7 +99771,6 @@
             "type": "array"
           },
           "materiality": {
-            "maxLength": 1000,
             "minLength": 1,
             "title": "Materiality",
             "type": "string"
@@ -99078,7 +99816,6 @@
           "working_state": {
             "anyOf": [
               {
-                "maxLength": 2000,
                 "minLength": 1,
                 "type": "string"
               },
@@ -99601,6 +100338,19 @@
             "default": null,
             "title": "Parent Item Id"
           },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
+          },
           "predecessor_revision_key": {
             "anyOf": [
               {
@@ -100063,7 +100813,6 @@
             "type": "string"
           },
           "working_state": {
-            "maxLength": 2000,
             "minLength": 1,
             "title": "Working State",
             "type": "string"
@@ -100233,6 +100982,14 @@
             ],
             "default": null,
             "title": "Close Reason"
+          },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Contextual Objects",
+            "type": "array"
           },
           "desired_state": {
             "maxLength": 4000,
@@ -101277,6 +102034,15 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 32,
+            "title": "Contextual Objects",
+            "type": "array"
+          },
           "desired_state": {
             "anyOf": [
               {
@@ -101413,7 +102179,6 @@
             "type": "array"
           },
           "materiality": {
-            "maxLength": 1000,
             "minLength": 1,
             "title": "Materiality",
             "type": "string"
@@ -101702,6 +102467,14 @@
             ],
             "default": null
           },
+          "contextual_object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Contextual Object Handles",
+            "type": "array"
+          },
           "corroborating_evidence_handles": {
             "default": [],
             "items": {
@@ -101797,7 +102570,6 @@
             "type": "string"
           },
           "statement": {
-            "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -101893,7 +102665,6 @@
             "title": "Investigation Id"
           },
           "materiality": {
-            "maxLength": 1000,
             "minLength": 1,
             "title": "Materiality",
             "type": "string"
@@ -101927,7 +102698,6 @@
           "working_state": {
             "anyOf": [
               {
-                "maxLength": 2000,
                 "minLength": 1,
                 "type": "string"
               },
@@ -102216,6 +102986,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -102264,7 +103035,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -102292,7 +103063,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -103116,6 +103887,15 @@
             "title": "Basis Evidence Handles",
             "type": "array"
           },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 32,
+            "title": "Contextual Objects",
+            "type": "array"
+          },
           "dimension": {
             "description": "A specific natural-language question or precise label for one maintained responsibility or situation, not a topic containing different questions. Keep changeable answer values out of the question identity.",
             "maxLength": 200,
@@ -103132,8 +103912,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
-            "maxLength": 1980,
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Identify the chosen State owner clearly and attribute other actors only when the source supports that attribution; ordinary source words are not Object links. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -103235,6 +104014,15 @@
             "title": "Basis Evidence Handles",
             "type": "array"
           },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 32,
+            "title": "Contextual Objects",
+            "type": "array"
+          },
           "entry": {
             "$ref": "#/$defs/ObjectLocalStateEntryHandle"
           },
@@ -103243,8 +104031,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
-            "maxLength": 1980,
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Identify the chosen State owner clearly and attribute other actors only when the source supports that attribution; ordinary source words are not Object links. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -103872,7 +104659,6 @@
             "type": "string"
           },
           "working_state": {
-            "maxLength": 2000,
             "minLength": 1,
             "title": "Working State",
             "type": "string"
@@ -104681,6 +105467,15 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 32,
+            "title": "Contextual Objects",
+            "type": "array"
+          },
           "desired_state": {
             "anyOf": [
               {
@@ -104795,7 +105590,6 @@
             "type": "array"
           },
           "materiality": {
-            "maxLength": 1000,
             "minLength": 1,
             "title": "Materiality",
             "type": "string"
@@ -105337,6 +106131,15 @@
             "title": "Basis Evidence Handles",
             "type": "array"
           },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 32,
+            "title": "Contextual Objects",
+            "type": "array"
+          },
           "dimension": {
             "description": "A specific natural-language question or precise label for one maintained responsibility or situation, not a topic containing different questions. Keep changeable answer values out of the question identity.",
             "maxLength": 200,
@@ -105353,8 +106156,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
-            "maxLength": 1980,
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Identify the chosen State owner clearly and attribute other actors only when the source supports that attribution; ordinary source words are not Object links. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -105456,6 +106258,15 @@
             "title": "Basis Evidence Handles",
             "type": "array"
           },
+          "contextual_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 32,
+            "title": "Contextual Objects",
+            "type": "array"
+          },
           "entry": {
             "$ref": "#/$defs/ObjectLocalStateEntryHandle"
           },
@@ -105464,8 +106275,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
-            "maxLength": 1980,
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Identify the chosen State owner clearly and attribute other actors only when the source supports that attribution; ordinary source words are not Object links. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "minLength": 1,
             "title": "Statement",
             "type": "string"
@@ -106413,6 +107223,19 @@
             ],
             "default": null,
             "title": "Parent Item Id"
+          },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -107740,6 +108563,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -108432,6 +109263,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -108480,7 +109312,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -108508,7 +109340,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -109621,6 +110453,19 @@
             "default": null,
             "title": "Parent Item Id"
           },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
+          },
           "predecessor_revision_key": {
             "anyOf": [
               {
@@ -110947,6 +111792,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -111639,6 +112492,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -111687,7 +112541,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -111715,7 +112569,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -113045,6 +113899,19 @@
             "default": null,
             "title": "Parent Item Id"
           },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
+          },
           "predecessor_revision_key": {
             "anyOf": [
               {
@@ -114371,6 +115238,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -115063,6 +115938,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -115111,7 +115987,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -115139,7 +116015,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -116166,6 +117042,19 @@
             "default": null,
             "title": "Parent Item Id"
           },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
+          },
           "predecessor_revision_key": {
             "anyOf": [
               {
@@ -117492,6 +118381,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -118184,6 +119081,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -118232,7 +119130,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -118260,7 +119158,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -119486,6 +120384,19 @@
             "default": null,
             "title": "Parent Item Id"
           },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
+          },
           "predecessor_revision_key": {
             "anyOf": [
               {
@@ -120812,6 +121723,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -121504,6 +122423,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -121552,7 +122472,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -121580,7 +122500,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -122520,6 +123440,19 @@
             "default": null,
             "title": "Parent Item Id"
           },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
+          },
           "predecessor_revision_key": {
             "anyOf": [
               {
@@ -123846,6 +124779,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -124548,6 +125489,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -124596,7 +125538,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -124624,7 +125566,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -125624,6 +126566,19 @@
             "default": null,
             "title": "Parent Item Id"
           },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
+          },
           "predecessor_revision_key": {
             "anyOf": [
               {
@@ -126950,6 +127905,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -127767,6 +128730,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -127815,7 +128779,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -127843,7 +128807,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -128899,6 +129863,19 @@
             "default": null,
             "title": "Parent Item Id"
           },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
+          },
           "predecessor_revision_key": {
             "anyOf": [
               {
@@ -130225,6 +131202,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -130927,6 +131912,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -130975,7 +131961,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -131003,7 +131989,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -132064,6 +133050,19 @@
             "default": null,
             "title": "Parent Item Id"
           },
+          "parent_source_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Source Locator"
+          },
           "predecessor_revision_key": {
             "anyOf": [
               {
@@ -133390,6 +134389,14 @@
             "default": null,
             "title": "Close Reason"
           },
+          "contextual_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Contextual Object Ids",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -134346,6 +135353,7 @@
           "revision",
           "lifecycle",
           "document_neighbor",
+          "source_parent",
           "fused"
         ],
         "title": "RetrievalReason",
@@ -134394,7 +135402,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v3",
+            "default": "deterministic-query-v7",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -134422,7 +135430,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v4",
+            "default": "integer-rrf-v5",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"

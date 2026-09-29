@@ -408,7 +408,8 @@ def test_goal_lookup_gateway_refreshes_issued_context_and_scopes_rejection():
             assert bad_envelope.is_error
 
     with CodexSearchMcpServer(
-        _callback([]), lookup_goals=lookup,
+        _callback([]),
+        lookup_goals=lookup,
         refresh_context=lambda: {
             "goals": ["goal-issued"],
             "goal_lookup_results": {"prior_pages": ["already delivered"]},
@@ -416,3 +417,61 @@ def test_goal_lookup_gateway_refreshes_issued_context_and_scopes_rejection():
     ) as server:
         asyncio.run(exercise(server))
     assert len(calls) == 2
+
+
+def test_failed_shutdown_closes_listener_and_keeps_thread_fence():
+    import socket
+
+    server = CodexSearchMcpServer(_callback([]))
+    listener = socket.socket()
+    server._socket = listener
+    server._server = SimpleNamespace(should_exit=False)
+    thread = SimpleNamespace(join=lambda _: None, is_alive=lambda: True)
+    server._thread = thread
+    with pytest.raises(RuntimeError, match="failed to stop"):
+        server.close()
+    assert listener.fileno() == -1
+    assert server._server.should_exit
+    assert server._thread is thread
+    with pytest.raises(RuntimeError, match="already started"):
+        server.start()
+
+
+def test_readiness_failure_preserves_primary_error_when_cleanup_also_fails(monkeypatch):
+    import fyralis.providers.codex_search_mcp as module
+
+    class UnreadyThread:
+        def __init__(self, **kwargs):
+            pass
+
+        def start(self):
+            pass
+
+        def is_alive(self):
+            return True
+
+        def join(self, timeout):
+            pass
+
+    monotonic = iter((0, 31, 32))
+    monkeypatch.setattr(module, "Thread", UnreadyThread)
+    monkeypatch.setattr(module.time, "monotonic", lambda: next(monotonic))
+    server = CodexSearchMcpServer(_callback([]))
+    with pytest.raises(RuntimeError, match="failed to become ready") as error:
+        server.start()
+    assert any("failed to stop" in note for note in error.value.__notes__)
+    assert server._socket is None
+
+
+def test_dependency_load_failure_closes_listener(monkeypatch):
+    import fyralis.providers.codex_search_mcp as module
+
+    def fail(_):
+        raise RuntimeError("protocol dependency failed")
+
+    monkeypatch.setattr(module.Config, "load", fail)
+    server = CodexSearchMcpServer(_callback([]))
+    with pytest.raises(RuntimeError, match="protocol dependency failed"):
+        server.start()
+    assert server._socket is None
+    assert server._thread is None

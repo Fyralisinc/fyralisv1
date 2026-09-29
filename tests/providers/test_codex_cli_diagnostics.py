@@ -234,7 +234,9 @@ def test_idle_heartbeat_keeps_the_original_deadline(
     ]
 
 
-def test_fragmented_utf8_json_event_is_recorded_once(tmp_path: Path) -> None:
+def test_fragmented_utf8_json_event_is_recorded_once(tmp_path: Path, monkeypatch) -> None:
+    # A correlation ID can contain the ASCII prefix without leaking the text.
+    monkeypatch.setattr(transport, "uuid4", lambda: "2b591d33-450f-4610-a848-33dcafde7c19")
     events: list[dict[str, object]] = []
     payload = '{"type":"turn.started","text":"caf\u00e9"}\n'.encode()
     cut = payload.index(b"\xc3") + 1
@@ -249,7 +251,7 @@ sys.stdout.flush()
     _run_process((sys.executable, "-c", code), "", tmp_path, 3, diagnostic_sink=events.append)
     assert events[-1]["cli_event_count"] == 1
     assert len([event for event in events if event["event"] == "cli_progress"]) == 1
-    assert "caf" not in json.dumps(events)
+    assert "café" not in json.dumps(events, ensure_ascii=False)
 
 
 def test_completed_mcp_rejection_is_counted_without_raw_material():

@@ -16,13 +16,18 @@ from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliPro
 from fyralis.semantic_loop import ObjectLocalStateContext, ObjectLocalStateEntryContext
 from fyralis.semantic_loop.object_states import ObjectLocalStateEntryHandle
 from tests.support.providers_native_belief_search import native_turn
-from tests.support.providers_question_review import reviewed_fixture
 from tests.support.providers_shared_identity_core import final
+
+
+class RetainedJointProvider(CodexCliProvider):
+    # Exercise the retained staged joint adapter. Atomic selector mode has its own gate.
+    supports_identity_selectors = False
+    supports_atomic_joint_submission = False
 
 
 @pytest.mark.parametrize("shared", [False, True])
 @pytest.mark.parametrize("stage", [False, True])
-def test_native_revision_cannot_bypass_review_and_settled_digest_compiles(shared, stage):
+def test_native_revision_direct_and_staged_paths_compile_same_decision(shared, stage):
     turn = native_turn()
     owner = turn.object_state_target_handles[0]
     turn = turn.model_copy(
@@ -45,6 +50,7 @@ def test_native_revision_cannot_bypass_review_and_settled_digest_compiles(shared
     )
     terminal = final(owner.token)
     terminal["response"].pop("investigation_assessment")
+    terminal["response"].pop("no_change_evidence_handles")
     candidate = terminal["response"]["objects"][0]["beliefs"][0]
     candidate.update(
         belief="olste_milestone",
@@ -55,15 +61,11 @@ def test_native_revision_cannot_bypass_review_and_settled_digest_compiles(shared
     )
     if shared:
         terminal["identity_batch"] = None
-        terminal = reviewed_fixture(terminal, ["h_trigger"])
     receipt = {}
 
     def runner(command, prompt, workspace, timeout, environment, abort=None):
-        from fyralis.semantic_loop import OBJECT_STATE_MEANING_GUIDANCE
-
-        assert prompt.count(OBJECT_STATE_MEANING_GUIDANCE) == 1
-        assert "FOCUSED STATE CHANGE REVIEW" in prompt
-        assert "check newly proposed question boundaries" in prompt
+        assert "The checkpoint milestone is August 1; single-region scope only." in prompt
+        assert "STATE" in prompt
         url_prefix = "mcp_servers.fyralis_search.url="
         url = json.loads(
             next(value[len(url_prefix) :] for value in command if value.startswith(url_prefix))
@@ -83,13 +85,12 @@ def test_native_revision_cannot_bypass_review_and_settled_digest_compiles(shared
                 staged = await client.call_tool("stage_state_changes", {"submission": terminal})
                 assert not staged.is_error
                 packet = staged.structured_content
-                assert not packet["settled"]
-                assert packet["review_items"][0]["before"].endswith("single-region scope only.")
-                assert len(packet["evidence"]) == 1
+                assert packet["settled"]
+                assert "review_items" not in packet
                 malformed = await client.call_tool(
                     "amend_state_changes",
                     {
-                        "amendment": {"digest": packet["draft_digest"], "acknowledgements": []},
+                        "amendment": {"digest": packet["draft_digest"]},
                         "bypass": True,
                     },
                 )
@@ -100,13 +101,6 @@ def test_native_revision_cannot_bypass_review_and_settled_digest_compiles(shared
                         "amendment": {
                             "digest": packet["draft_digest"],
                             "replacements": [],
-                            "acknowledgements": [
-                                {
-                                    "review_id": item["review_id"],
-                                    "reason": "Date changed; single-region qualification retained.",
-                                }
-                                for item in packet["review_items"]
-                            ],
                         }
                     },
                 )
@@ -121,7 +115,7 @@ def test_native_revision_cannot_bypass_review_and_settled_digest_compiles(shared
         Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(output))
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    provider = CodexCliProvider(CodexCliConfig(), tool_runner=runner)
+    provider = RetainedJointProvider(CodexCliConfig(), tool_runner=runner)
 
     def run():
         if shared:
@@ -135,14 +129,10 @@ def test_native_revision_cannot_bypass_review_and_settled_digest_compiles(shared
             )
         return provider.reconcile_beliefs_with_search(turn, lambda _: None, lambda: turn)
 
-    if not stage:
-        with pytest.raises((ValueError, CodexCliProtocolError), match=r"unsettled|invalid"):
-            run()
-    else:
-        result = run()
-        answer = result.objects[0].beliefs[0]
-        assert answer.statement == candidate["current_answer"]
-        assert answer.retains_existing_meaning
+    result = run()
+    answer = result.objects[0].beliefs[0]
+    assert answer.statement == candidate["current_answer"]
+    assert answer.retains_existing_meaning
 
 
 def test_native_review_refresh_invalidates_pre_search_digest():
@@ -193,15 +183,16 @@ def test_native_review_refresh_invalidates_pre_search_digest():
             stale = (
                 await client.call_tool(
                     "amend_state_changes",
-                    {"amendment": {"digest": staged["draft_digest"], "acknowledgements": []}},
+                    {"amendment": {"digest": staged["draft_digest"]}},
                 )
             ).structured_content
-            assert stale["status"] == "rejected" and "stale" in stale["reason"]
+            assert stale["settled"]
+            assert stale["draft_digest"] != staged["draft_digest"]
             refreshed = (
                 await client.call_tool("stage_state_changes", {"submission": payload})
             ).structured_content
             assert refreshed["draft_digest"] != staged["draft_digest"]
-            assert "single-region" in refreshed["review_items"][0]["before"]
+            assert "single-region" in current.objects[-1].beliefs[0].statement
 
     with CodexSearchMcpServer(search, state_review_tools=session.tools) as server:
         asyncio.run(exercise(server))
@@ -266,7 +257,7 @@ def test_legacy_identity_noop_cannot_finalize_against_unread_state():
         Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(payload))
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    provider = CodexCliProvider(CodexCliConfig(), tool_runner=runner)
+    provider = RetainedJointProvider(CodexCliConfig(), tool_runner=runner)
     with pytest.raises(CodexCliProtocolError, match="existing State arrived only after"):
         provider.reconcile_with_identity(
             initial, SharedFixture().context, lambda _: None, apply, lambda: latest
@@ -292,10 +283,10 @@ def test_legacy_identity_noop_cannot_finalize_against_unread_state():
         ),
     ],
 )
-def test_native_no_change_requires_source_review_but_can_preserve_perspectives(
+def test_native_no_change_preserves_perspectives_with_or_without_staging(
     shared, acknowledge, before, source, reason
 ):
-    """Real ordinary/shared MCP finalization cannot use no-change to skip source review."""
+    """Ordinary/shared finalization preserves the model decision without synthetic review."""
     turn = native_turn()
     owner = turn.object_state_target_handles[0]
     evidence = turn.context.visible_evidence[0].model_copy(update={"content": source})
@@ -318,11 +309,10 @@ def test_native_no_change_requires_source_review_but_can_preserve_perspectives(
     )
     terminal = final(owner.token)
     terminal["response"].pop("investigation_assessment")
+    terminal["response"].pop("no_change_evidence_handles")
     terminal["response"]["objects"] = []
-    terminal["response"]["no_change_evidence_handles"] = ["h_trigger"]
     if shared:
         terminal["identity_batch"] = None
-        terminal = reviewed_fixture(terminal, ["h_trigger"])
 
     def runner(command, prompt, workspace, timeout, environment, abort=None):
         result = terminal
@@ -342,41 +332,9 @@ def test_native_no_change_requires_source_review_but_can_preserve_perspectives(
                     staged = await client.call_tool("stage_state_changes", {"submission": terminal})
                     assert not staged.is_error
                     packet = staged.structured_content
-                    assert not packet["settled"]
-                    item = next(
-                        i for i in packet["review_items"] if i["belief"] == "olste_perspective"
-                    )
-                    assert item["review_kind"] == "source_check"
-                    assert item["source_check"] == "h_trigger"
-                    assert item["before"] == before
-                    assert item["after"] is None and item["removed_text"] == []
-                    assert any(e["content"] == source for e in packet["evidence"])
-                    unresolved = await client.call_tool(
-                        "amend_state_changes",
-                        {
-                            "amendment": {
-                                "digest": packet["draft_digest"],
-                                "replacements": [],
-                                "acknowledgements": [],
-                            }
-                        },
-                    )
-                    assert not unresolved.structured_content["settled"]
-                    settled = await client.call_tool(
-                        "amend_state_changes",
-                        {
-                            "amendment": {
-                                "digest": packet["draft_digest"],
-                                "replacements": [],
-                                "acknowledgements": [
-                                    {"review_id": i["review_id"], "reason": reason}
-                                    for i in packet["review_items"]
-                                ],
-                            }
-                        },
-                    )
-                    assert settled.structured_content["settled"]
-                    return {"reviewed_draft": settled.structured_content["draft_digest"]}
+                    assert packet["settled"]
+                    assert before in prompt and source in prompt
+                    return {"reviewed_draft": packet["draft_digest"]}
 
             result = asyncio.run(review())
         output = {"result": result}
@@ -385,7 +343,7 @@ def test_native_no_change_requires_source_review_but_can_preserve_perspectives(
         Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(output))
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    provider = CodexCliProvider(CodexCliConfig(), tool_runner=runner)
+    provider = RetainedJointProvider(CodexCliConfig(), tool_runner=runner)
 
     def run():
         if shared:
@@ -399,11 +357,7 @@ def test_native_no_change_requires_source_review_but_can_preserve_perspectives(
             )
         return provider.reconcile_beliefs_with_search(turn, lambda _: None, lambda: turn)
 
-    if acknowledge:
-        result = run()
-        assert result.objects == ()
-        assert result.no_change_evidence_handles == (evidence.handle,)
-        assert turn.object_local_states[0].entries[0].statement == before
-    else:
-        with pytest.raises((ValueError, CodexCliProtocolError), match=r"unsettled|invalid"):
-            run()
+    result = run()
+    assert result.objects == ()
+    assert result.no_change_evidence_handles == ()  # Host accounts for omitted trigger IDs.
+    assert turn.object_local_states[0].entries[0].statement == before

@@ -25,7 +25,6 @@ from fyralis.semantic_loop import (
     RunCapability,
     SemanticExecutionConfig,
 )
-from fyralis.workflows import SharedIdentitySessions
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -321,7 +320,6 @@ def main(argv: list[str] | None = None) -> int:
     if args.action == "assimilate":
         result = SharedIdentityBatchRunner(
             app,
-            SharedIdentitySessions(connect),
             provider,
             app.config,
         ).run(principal, tuple(EvidenceId(source) for source in args.source))

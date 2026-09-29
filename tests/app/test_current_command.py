@@ -8,6 +8,40 @@ from scripts import run_current
 from tests.support.app_shared_identity_batch import TwoSources, staged
 
 
+def test_native_atomic_command_publishes_and_replays_without_another_call(
+    connection_factory, postgres_database_url, tenant, tmp_path, monkeypatch
+):
+    from tests.app.test_atomic_joint_validator import SOURCE, AtomicProposalModel
+
+    _, ids, viewer = staged(connection_factory, tenant, (SOURCE,))
+    model = AtomicProposalModel()
+
+    class Provider(CodexCliProvider):
+        def propose_atomic_joint_batch(self, *args, **kwargs):
+            return model.propose_atomic_joint_batch(*args, **kwargs)
+
+    monkeypatch.setattr(run_current, "CodexCliProvider", Provider)
+    monkeypatch.setenv("FYRALIS_DATABASE_URL", postgres_database_url)
+    arguments = [
+        "assimilate",
+        "--authorize-live",
+        "--goals",
+        "--tenant",
+        str(tenant),
+        "--principal",
+        str(viewer.principal_id),
+        "--source",
+        str(ids[0]),
+    ]
+    for attempt in ("first", "replay"):
+        output = tmp_path / attempt
+        assert run_current.main([*arguments, "--receipts", str(output)]) == 0
+        receipt = json.loads((output / "result.json").read_text())
+        assert receipt["acknowledged"]
+        assert receipt["replayed"] == (attempt == "replay")
+        assert model.calls == 1
+
+
 @pytest.mark.parametrize("goals", (False, True))
 def test_inspect_exposes_resolved_selection_without_database_or_provider(
     monkeypatch, capsys, goals
@@ -43,6 +77,9 @@ def test_command_uses_shared_identity_service_and_replays(
     model = TwoSources()
 
     class Provider(CodexCliProvider):
+        supports_identity_selectors = False
+        supports_atomic_joint_submission = False
+
         def reconcile_identity_batch(self, *args, **kwargs):
             assert (RunCapability.GOAL in args[0].capabilities) == goals
             return model.reconcile_identity_batch(*args)

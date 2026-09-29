@@ -13,9 +13,9 @@ from fyralis.semantic_loop import (
     BeliefReconciliationRequest,
     SemanticToolName,
     StateChangeReview,
+    apply_path_replacements,
     question_review,
 )
-from fyralis.semantic_loop.state_change_review import apply_path_replacements
 
 
 def restore_truncated_belief_refs(
@@ -47,6 +47,7 @@ def restore_truncated_belief_refs(
             if len(matches) == 1:
                 row["belief"] = matches[0]
     return result
+
 
 GUIDANCE = """
 MECHANICAL STATE VALIDATION

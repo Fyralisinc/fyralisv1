@@ -95,6 +95,10 @@ def test_failed_native_lookup_attempt_replays_before_saved_terminal(
     assert provider.native_calls == 2
     assert provider.lookup_calls == 1
     with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT (SELECT count(*) FROM semantic_runs.goal_versions), "
+            "(SELECT count(*) FROM semantic_runs.object_local_state_effects)"
+        ).fetchone() == (0, 0)
         row = connection.execute(
             "SELECT goal_lookups, terminal_outcome FROM semantic_runs.runs "
             "WHERE tenant_id=%s AND semantic_run_id=%s",
@@ -115,7 +119,21 @@ def test_failed_native_lookup_attempt_replays_before_saved_terminal(
     assert recovered.searches == int(search_first)
     assert provider.native_calls == 2
     assert provider.lookup_calls == 1
-    assert recovered.goal_receipt == terminal_attempts[0].goal_receipt
+    prior = terminal_attempts[0].goal_receipt
+    if write:
+        assert prior is not None and recovered.goal_receipt is not None
+        # The interrupted publication rolled back. Recovery writes the same
+        # operations with a fresh publication time and non-transactional sequence.
+        exclude = {"versions": {"__all__": {"created_at", "publication_sequence"}}}
+        assert recovered.goal_receipt.model_dump(exclude=exclude) == prior.model_dump(
+            exclude=exclude
+        )
+        assert (
+            recovered.goal_receipt.versions[0].publication_sequence
+            > prior.versions[0].publication_sequence
+        )
+    else:
+        assert recovered.goal_receipt is None and prior is None
     assert recovered.object_state_receipt == terminal_attempts[0].object_state_receipt
     replay = app.semantic_loop.run(request)
     assert replay.replayed

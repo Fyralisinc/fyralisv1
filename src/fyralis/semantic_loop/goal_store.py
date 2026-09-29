@@ -604,7 +604,8 @@ def _visible_versions(
             continue
         if version.owner_object_id in grounded:
             context = tuple(
-                identifier for identifier in version.contextual_object_ids
+                identifier
+                for identifier in version.contextual_object_ids
                 if identifier in visible_contextual
             )
             result.append(version.model_copy(update={"contextual_object_ids": context}))

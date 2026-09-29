@@ -51,8 +51,12 @@ def test_atomic_tool_configuration_has_lookup_without_identity_write() -> None:
 
 def test_exhausted_search_budget_removes_callable_search() -> None:
     config = _mcp_command_config(
-        "http://localhost/search", "TOKEN", 600,
-        identity_lookup_enabled=True, evidence_read_enabled=True, search_enabled=False,
+        "http://localhost/search",
+        "TOKEN",
+        600,
+        identity_lookup_enabled=True,
+        evidence_read_enabled=True,
+        search_enabled=False,
     )
     assert "search_memory" not in " ".join(config)
     prompt = _atomic_joint_prompt(
@@ -91,12 +95,14 @@ def test_complete_investigation_catalog_is_available_on_first_joint_call() -> No
     catalog = {
         "complete": True,
         "total": 1,
-        "items": [{
-            "investigation_id": "inquiry-existing",
-            "question": "What blocks access?",
-            "resolution_need": "An access decision",
-            "access_compartments": (),
-        }],
+        "items": [
+            {
+                "investigation_id": "inquiry-existing",
+                "question": "What blocks access?",
+                "resolution_need": "An access decision",
+                "access_compartments": (),
+            }
+        ],
     }
     prompt = _atomic_joint_prompt(
         request,
@@ -366,27 +372,43 @@ def test_late_state_review_selects_rows_on_related_objects_only() -> None:
     )
     previous["response"]["goal_updates"] = [
         {
-            "operation": "add", "goal": None, "owner": "h_unrelated",
-            "desired_state": "Ship unrelated work.", "standing": "declared",
-            "grounded_objects": [], "contextual_objects": ["h_related"],
-            "basis_evidence": ["h_trigger"], "inherit_prior_support": False,
-            "close_reason": None, "reason": "Source support.",
+            "operation": "add",
+            "goal": None,
+            "owner": "h_unrelated",
+            "desired_state": "Ship unrelated work.",
+            "standing": "declared",
+            "grounded_objects": [],
+            "contextual_objects": ["h_related"],
+            "basis_evidence": ["h_trigger"],
+            "inherit_prior_support": False,
+            "close_reason": None,
+            "reason": "Source support.",
         },
         {
-            "operation": "add", "goal": None, "owner": "h_unrelated",
-            "desired_state": "Ship other work.", "standing": "declared",
-            "grounded_objects": [], "contextual_objects": [],
-            "basis_evidence": ["h_trigger"], "inherit_prior_support": False,
-            "close_reason": None, "reason": "Source support.",
+            "operation": "add",
+            "goal": None,
+            "owner": "h_unrelated",
+            "desired_state": "Ship other work.",
+            "standing": "declared",
+            "grounded_objects": [],
+            "contextual_objects": [],
+            "basis_evidence": ["h_trigger"],
+            "inherit_prior_support": False,
+            "close_reason": None,
+            "reason": "Source support.",
         },
     ]
     feedback = {
         "code": "new_context_requires_review",
-        "new_state": [{
-            "object": "h_hidden_owner", "belief": {"token": "h_revealed"},
-            "topic": "Existing question", "contextual_object_handles": ["h_created_1", "h_related"],
-            "grounded_object_handles": [],
-        }],
+        "new_state": [
+            {
+                "object": "h_hidden_owner",
+                "belief": {"token": "h_revealed"},
+                "topic": "Existing question",
+                "contextual_object_handles": ["h_created_1", "h_related"],
+                "grounded_object_handles": [],
+            }
+        ],
         "new_goals": [],
     }
     assert editable_rows(previous, feedback)["state_rows"] == [
@@ -396,18 +418,24 @@ def test_late_state_review_selects_rows_on_related_objects_only() -> None:
     amended = apply_context_repair(
         previous,
         {
-            "full_repair_required": False, "identity_edits": [],
-            "state_edits": [{
-                "object_index": 0, "belief_index": 0,
-                "replacement": {**first, "current_answer": "Updated answer."},
-            }],
-            "goal_edits": [{
-                "index": 0,
-                "replacement": {
-                    **previous["response"]["goal_updates"][0],
-                    "reason": "Updated source support.",
-                },
-            }],
+            "full_repair_required": False,
+            "identity_edits": [],
+            "state_edits": [
+                {
+                    "object_index": 0,
+                    "belief_index": 0,
+                    "replacement": {**first, "current_answer": "Updated answer."},
+                }
+            ],
+            "goal_edits": [
+                {
+                    "index": 0,
+                    "replacement": {
+                        **previous["response"]["goal_updates"][0],
+                        "reason": "Updated source support.",
+                    },
+                }
+            ],
         },
         feedback=feedback,
         readable_evidence={"h_trigger"},
@@ -434,7 +462,9 @@ def test_context_review_goal_edits_are_scoped_and_keep_siblings() -> None:
         "reason": "The source names this pursuit.",
     }
     unrelated = {
-        **goal, "owner": "h_unrelated", "grounded_objects": ["h_unrelated"],
+        **goal,
+        "owner": "h_unrelated",
+        "grounded_objects": ["h_unrelated"],
         "desired_state": "Ship another project.",
     }
     previous["response"]["goal_updates"] = [goal, unrelated]
@@ -487,9 +517,12 @@ def test_context_review_goal_edits_are_scoped_and_keep_siblings() -> None:
         "new_goals": [{**feedback["new_goals"][0], "desired_state": "Reach the milestone."}],
     }
     assert editable_rows(previous, differently_worded)["goal_rows"] == [{"index": 0}]
-    assert apply_context_repair(
-        previous, repair, feedback=differently_worded, readable_evidence={"h_trigger"}
-    )["response"]["goal_updates"][0] == replacement
+    assert (
+        apply_context_repair(
+            previous, repair, feedback=differently_worded, readable_evidence={"h_trigger"}
+        )["response"]["goal_updates"][0]
+        == replacement
+    )
     with pytest.raises(ValueError, match="unrelated"):
         apply_context_repair(
             previous,
@@ -497,10 +530,29 @@ def test_context_review_goal_edits_are_scoped_and_keep_siblings() -> None:
             feedback=feedback,
             readable_evidence={"h_trigger"},
         )
+    distinct = {**goal, "reason": "Reviewed the existing pursuit; this outcome is distinct."}
+    kept = apply_context_repair(
+        previous,
+        {**repair, "goal_edits": [{"index": 0, "replacement": distinct}]},
+        feedback=feedback,
+        readable_evidence={"h_trigger"},
+    )
+    assert kept["response"]["goal_updates"] == [distinct, unrelated]
     with pytest.raises(ValueError, match="revealed Goal"):
         apply_context_repair(
             previous,
-            {**repair, "goal_edits": [{"index": 0, "replacement": goal}]},
+            {
+                **repair,
+                "goal_edits": [
+                    {
+                        "index": 0,
+                        "replacement": {
+                            **distinct,
+                            "owner": "h_unrelated",
+                        },
+                    }
+                ],
+            },
             feedback=feedback,
             readable_evidence={"h_trigger"},
         )
@@ -549,12 +601,14 @@ def test_atomic_provider_reviews_new_context_without_resending_batch() -> None:
         schema_path = Path(command[command.index("--output-schema") + 1])
         calls.append((prompt, json.loads(schema_path.read_text())))
         Path(command[command.index("--output-last-message") + 1]).write_text(
-            json.dumps({
-                "full_repair_required": False,
-                "identity_edits": [],
-                "state_edits": [],
-                "goal_edits": [],
-            })
+            json.dumps(
+                {
+                    "full_repair_required": False,
+                    "identity_edits": [],
+                    "state_edits": [],
+                    "goal_edits": [],
+                }
+            )
         )
         return subprocess.CompletedProcess(command, 0, "", "")
 
@@ -595,18 +649,25 @@ def test_canonical_investigation_repair_edits_one_opening_and_preserves_siblings
         "code": "canonical_admission_rejected",
         "errors": ["semantic_repair[2]|call_2:invalid_investigation_request"],
         "semantic_rows": {
-            "object_sections": [], "goal_rows": [], "opening_rows": [{"index": 0}],
+            "object_sections": [],
+            "goal_rows": [],
+            "opening_rows": [{"index": 0}],
             "decision_rows": [],
         },
-        "investigation_candidates": [{
-            "index": 0,
-            "items": [{"investigation_id": "inquiry-1", "question": "What blocks launch?"}],
-        }],
+        "investigation_candidates": [
+            {
+                "index": 0,
+                "items": [{"investigation_id": "inquiry-1", "question": "What blocks launch?"}],
+            }
+        ],
     }
     replacement = {**opening, "reviewed_investigation_ids": ["inquiry-1"]}
     repair = {
-        "full_repair_required": False, "identity_edits": [], "state_edits": [],
-        "goal_edits": [], "object_edits": [],
+        "full_repair_required": False,
+        "identity_edits": [],
+        "state_edits": [],
+        "goal_edits": [],
+        "object_edits": [],
         "opening_edits": [{"index": 0, "replacement": replacement}],
         "decision_edits": [],
     }
@@ -618,17 +679,27 @@ def test_canonical_investigation_repair_edits_one_opening_and_preserves_siblings
     with pytest.raises(ValueError, match="underlying question"):
         apply_context_repair(
             previous,
-            {**repair, "opening_edits": [{"index": 0, "replacement": {
-                **replacement, "question": "A different question?"
-            }}]},
-            feedback=feedback, readable_evidence={"h_trigger"},
+            {
+                **repair,
+                "opening_edits": [
+                    {
+                        "index": 0,
+                        "replacement": {**replacement, "question": "A different question?"},
+                    }
+                ],
+            },
+            feedback=feedback,
+            readable_evidence={"h_trigger"},
         )
     joint = direct_schema(
         joint_identity_schema(
             _belief_reconciliation_output_schema(
                 request, dynamic_identity=True, contextual_participants=True
-            ), selector_mode=True, passage_mode=True,
-        ), request,
+            ),
+            selector_mode=True,
+            passage_mode=True,
+        ),
+        request,
     )
     schema = context_repair_schema(joint, previous, feedback)
     assert schema["properties"]["opening_edits"]["maxItems"] == 1
@@ -642,15 +713,12 @@ def test_canonical_investigation_repair_edits_one_opening_and_preserves_siblings
 
     def runner(command, prompt, workspace, timeout):
         prompts.append(prompt)
-        Path(command[command.index("--output-last-message") + 1]).write_text(
-            json.dumps(repair)
-        )
+        Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(repair))
         return subprocess.CompletedProcess(command, 0, "", "")
 
     provider = CodexCliProvider(CodexCliConfig(), runner=runner)
     assert (
-        provider.review_atomic_joint_proposal(SharedFixture().turn, previous, feedback)
-        == amended
+        provider.review_atomic_joint_proposal(SharedFixture().turn, previous, feedback) == amended
     )
     assert len(prompts) == 1
     assert "affected_openings" in prompts[0]
@@ -660,21 +728,31 @@ def test_canonical_investigation_repair_edits_one_opening_and_preserves_siblings
 def test_canonical_repair_freezes_other_state_rows_and_investigations() -> None:
     previous = {"identity_batch": None, **final()}
     section = previous["response"]["objects"][0]
-    section["beliefs"].append({
-        **section["beliefs"][0],
-        "stable_question": "What is the second milestone?",
-        "current_answer": "The second milestone is September 1.",
-    })
-    previous["response"]["investigation_decisions"] = [{
-        "investigation": "h_inquiry", "disposition": "keep_open", "reason": "Still open",
-        "evidence_handles": [], "working_state": None, "next_needed": "Find a decision",
-        "durability": None,
-    }]
+    section["beliefs"].append(
+        {
+            **section["beliefs"][0],
+            "stable_question": "What is the second milestone?",
+            "current_answer": "The second milestone is September 1.",
+        }
+    )
+    previous["response"]["investigation_decisions"] = [
+        {
+            "investigation": "h_inquiry",
+            "disposition": "keep_open",
+            "reason": "Still open",
+            "evidence_handles": [],
+            "working_state": None,
+            "next_needed": "Find a decision",
+            "durability": None,
+        }
+    ]
     feedback = {
         "code": "canonical_semantic_repair",
         "issues": ["call_1:invalid_object_state_update", "call_2:invalid_investigation_request"],
         "semantic_rows": {
-            "object_sections": [{"index": 0}], "goal_rows": [], "opening_rows": [],
+            "object_sections": [{"index": 0}],
+            "goal_rows": [],
+            "opening_rows": [],
             "decision_rows": [{"index": 0}],
         },
     }
@@ -685,7 +763,9 @@ def test_canonical_repair_freezes_other_state_rows_and_investigations() -> None:
         "reason": "The question remains unresolved.",
     }
     repair = {
-        "full_repair_required": False, "identity_edits": [], "state_edits": [],
+        "full_repair_required": False,
+        "identity_edits": [],
+        "state_edits": [],
         "goal_edits": [],
         "object_edits": [{"index": 0, "replacement": revised_section}],
         "opening_edits": [],
@@ -703,13 +783,15 @@ def test_canonical_repair_freezes_other_state_rows_and_investigations() -> None:
         apply_context_repair(
             previous,
             {**repair, "object_edits": [{"index": 0, "replacement": changed_two}]},
-            feedback=feedback, readable_evidence={"h_trigger"},
+            feedback=feedback,
+            readable_evidence={"h_trigger"},
         )
     with pytest.raises(ValueError, match="must change an affected row"):
         apply_context_repair(
             previous,
             {**repair, "object_edits": [], "decision_edits": []},
-            feedback=feedback, readable_evidence={"h_trigger"},
+            feedback=feedback,
+            readable_evidence={"h_trigger"},
         )
 
 
@@ -841,79 +923,139 @@ def test_context_review_sources_include_contextual_participants_and_predecessors
 
 
 def test_identity_locator_repair_changes_only_one_issued_mention() -> None:
-    previous = {"identity_batch": {
-        "sources": [{"source": "S3", "decisions": {"proposals": [
-            {"action": "match", "mention": {
-                "text": "Alpen", "passage": "S3/P1", "quote": None, "occurrence": None,
-            }, "targets": ["S3/C1"], "support": [], "reason": "The chain.",
-             "author_fallback": False},
-            {"action": "match", "mention": {
-                "text": "Other", "passage": "S3/P1", "quote": None, "occurrence": 1,
-            }, "targets": ["S3/C2"], "support": [], "reason": "Another subject.",
-             "author_fallback": False},
-        ]}}], "finish": True,
-    }, **final()}
-    feedback = {"code": "identity_rejected", "issues": [{
-        "source": "S3",
-        "path": ["identity_batch", "sources", 0, "decisions", "proposals", 0, "mention"],
-        "text": "Alpen",
-        "error": "surface ambiguous; choose occurrence 1..2",
-    }]}
+    previous = {
+        "identity_batch": {
+            "sources": [
+                {
+                    "source": "S3",
+                    "decisions": {
+                        "proposals": [
+                            {
+                                "action": "match",
+                                "mention": {
+                                    "text": "Alpen",
+                                    "passage": "S3/P1",
+                                    "quote": None,
+                                    "occurrence": None,
+                                },
+                                "targets": ["S3/C1"],
+                                "support": [],
+                                "reason": "The chain.",
+                                "author_fallback": False,
+                            },
+                            {
+                                "action": "match",
+                                "mention": {
+                                    "text": "Other",
+                                    "passage": "S3/P1",
+                                    "quote": None,
+                                    "occurrence": 1,
+                                },
+                                "targets": ["S3/C2"],
+                                "support": [],
+                                "reason": "Another subject.",
+                                "author_fallback": False,
+                            },
+                        ]
+                    },
+                }
+            ],
+            "finish": True,
+        },
+        **final(),
+    }
+    feedback = {
+        "code": "identity_rejected",
+        "issues": [
+            {
+                "source": "S3",
+                "path": ["identity_batch", "sources", 0, "decisions", "proposals", 0, "mention"],
+                "text": "Alpen",
+                "error": "surface ambiguous; choose occurrence 1..2",
+            }
+        ],
+    }
     payload = _atomic_joint_repair_payload(
         reconciliation_request(SharedFixture().turn, identity_pending=True), previous, feedback
     )
-    assert payload["editable_rows"]["identity_rows"] == [
-        {"source_index": 0, "proposal_index": 0}
-    ]
+    assert payload["editable_rows"]["identity_rows"] == [{"source_index": 0, "proposal_index": 0}]
     assert "response" not in payload
     repair = {
         "full_repair_required": False,
-        "identity_edits": [{
-            "source_index": 0, "proposal_index": 0,
-            "mention": {"text": "Alpen", "passage": "S3/P1", "quote": None, "occurrence": 2},
-        }],
-        "state_edits": [], "goal_edits": [],
+        "identity_edits": [
+            {
+                "source_index": 0,
+                "proposal_index": 0,
+                "mention": {"text": "Alpen", "passage": "S3/P1", "quote": None, "occurrence": 2},
+            }
+        ],
+        "state_edits": [],
+        "goal_edits": [],
     }
     changed = apply_context_repair(previous, repair, feedback=feedback, readable_evidence=set())
     assert changed is not None
-    assert changed["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
-        "mention"
-    ]["occurrence"] == 2
-    assert changed["identity_batch"]["sources"][0]["decisions"]["proposals"][1] == (
-        previous["identity_batch"]["sources"][0]["decisions"]["proposals"][1]
+    assert (
+        changed["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["mention"][
+            "occurrence"
+        ]
+        == 2
+    )
+    assert (
+        changed["identity_batch"]["sources"][0]["decisions"]["proposals"][1]
+        == (previous["identity_batch"]["sources"][0]["decisions"]["proposals"][1])
     )
     assert changed["response"] == previous["response"]
     with pytest.raises(ValueError, match="subject"):
-        apply_context_repair(previous, {
-            **repair,
-            "identity_edits": [{**repair["identity_edits"][0], "mention": {
-                **repair["identity_edits"][0]["mention"], "text": "Other"
-            }}],
-        }, feedback=feedback, readable_evidence=set())
+        apply_context_repair(
+            previous,
+            {
+                **repair,
+                "identity_edits": [
+                    {
+                        **repair["identity_edits"][0],
+                        "mention": {**repair["identity_edits"][0]["mention"], "text": "Other"},
+                    }
+                ],
+            },
+            feedback=feedback,
+            readable_evidence=set(),
+        )
 
 
 def test_goal_row_repair_keeps_sibling_goal_and_requires_delivered_evidence() -> None:
     previous = {"identity_batch": None, **final()}
     goal = {
-        "operation": "add", "goal": None, "owner": "h_unbound",
-        "desired_state": "Ship the system.", "standing": "inferred",
-        "grounded_objects": ["h_system"], "contextual_objects": [],
-        "basis_evidence": ["h_trigger"], "inherit_prior_support": False,
-        "close_reason": None, "reason": "The source describes the outcome.",
+        "operation": "add",
+        "goal": None,
+        "owner": "h_unbound",
+        "desired_state": "Ship the system.",
+        "standing": "inferred",
+        "grounded_objects": ["h_system"],
+        "contextual_objects": [],
+        "basis_evidence": ["h_trigger"],
+        "inherit_prior_support": False,
+        "close_reason": None,
+        "reason": "The source describes the outcome.",
     }
     sibling = {**goal, "owner": "h_company", "desired_state": "Support partners."}
     previous["response"]["goal_updates"] = [goal, sibling]
     feedback = {
         "code": "canonical_semantic_repair",
         "semantic_rows": {
-            "object_sections": [], "goal_rows": [{"index": 0}],
-            "opening_rows": [], "decision_rows": [],
+            "object_sections": [],
+            "goal_rows": [{"index": 0}],
+            "opening_rows": [],
+            "decision_rows": [],
         },
     }
     repair = {
-        "full_repair_required": False, "identity_edits": [], "state_edits": [],
+        "full_repair_required": False,
+        "identity_edits": [],
+        "state_edits": [],
         "goal_edits": [{"index": 0, "replacement": {**goal, "owner": "h_company"}}],
-        "object_edits": [], "opening_edits": [], "decision_edits": [],
+        "object_edits": [],
+        "opening_edits": [],
+        "decision_edits": [],
     }
     changed = apply_context_repair(
         previous, repair, feedback=feedback, readable_evidence={"h_trigger"}
@@ -922,11 +1064,25 @@ def test_goal_row_repair_keeps_sibling_goal_and_requires_delivered_evidence() ->
     assert changed["response"]["goal_updates"][0]["owner"] == "h_company"
     assert changed["response"]["goal_updates"][1] == sibling
     with pytest.raises(ValueError, match="not delivered"):
-        apply_context_repair(previous, {
-            **repair, "goal_edits": [{"index": 0, "replacement": {
-                **goal, "owner": "h_company", "basis_evidence": ["h_unread"]
-            }}],
-        }, feedback=feedback, readable_evidence={"h_trigger"})
+        apply_context_repair(
+            previous,
+            {
+                **repair,
+                "goal_edits": [
+                    {
+                        "index": 0,
+                        "replacement": {
+                            **goal,
+                            "owner": "h_company",
+                            "basis_evidence": ["h_unread"],
+                        },
+                    }
+                ],
+            },
+            feedback=feedback,
+            readable_evidence={"h_trigger"},
+        )
+
 
 def test_atomic_provider_reviews_exact_path_without_resending_batch() -> None:
     fixture = SharedFixture()
@@ -936,9 +1092,15 @@ def test_atomic_provider_reviews_exact_path_without_resending_batch() -> None:
         "error": "joint State requires an accepted new Object with empty State",
         "targets": [{"path": "/response/objects/0/object", "kind": "object_owner"}],
     }
-    answer = {"full_repair_required": False, "edits": [{
-        "path": "/response/objects/0/object", "replacement": "S1/N1",
-    }]}
+    answer = {
+        "full_repair_required": False,
+        "edits": [
+            {
+                "path": "/response/objects/0/object",
+                "replacement": "S1/N1",
+            }
+        ],
+    }
     calls = []
 
     def runner(command, prompt, workspace, timeout):
@@ -957,9 +1119,15 @@ def test_atomic_provider_reviews_exact_path_without_resending_batch() -> None:
     assert "PROPOSAL_TARGET_REVIEW_JSON_BEGIN" in prompt
     assert "BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN" not in prompt
     assert "edits" in schema["properties"]
-    answer = {"full_repair_required": False, "edits": [{
-        "path": "/response/objects/1/object", "replacement": "S1/N1",
-    }]}
+    answer = {
+        "full_repair_required": False,
+        "edits": [
+            {
+                "path": "/response/objects/1/object",
+                "replacement": "S1/N1",
+            }
+        ],
+    }
     assert provider.review_atomic_joint_proposal(fixture.turn, previous, feedback) is None
 
 
@@ -970,123 +1138,224 @@ def test_unissued_inquiry_decision_can_be_deleted_locally() -> None:
         {"investigation": "ih_sibling", "disposition": "keep_open", "evidence_handles": []},
     ]
     previous["response"]["investigation_decisions"] = copy.deepcopy(decisions)
-    feedback = {"code": "joint_response_invalid", "targets": [{
-        "path": "/response/investigation_decisions/0",
-        "kind": "unissued_investigation_decision",
-    }]}
+    feedback = {
+        "code": "joint_response_invalid",
+        "targets": [
+            {
+                "path": "/response/investigation_decisions/0",
+                "kind": "unissued_investigation_decision",
+            }
+        ],
+    }
     request = reconciliation_request(SharedFixture().turn, identity_pending=True)
-    joint = direct_schema(joint_identity_schema(
-        _belief_reconciliation_output_schema(
-            request, dynamic_identity=True, contextual_participants=True
-        ), selector_mode=True, passage_mode=True,
-    ), request)
-    repair = {"full_repair_required": False, "edits": [{
-        "path": "/response/investigation_decisions/0", "replacement": None,
-    }]}
-    jsonschema.validate(repair, target_schema(joint, feedback))
-    changed = apply_targets(
-        previous, repair, feedback=feedback, readable_evidence=set()
+    joint = direct_schema(
+        joint_identity_schema(
+            _belief_reconciliation_output_schema(
+                request, dynamic_identity=True, contextual_participants=True
+            ),
+            selector_mode=True,
+            passage_mode=True,
+        ),
+        request,
     )
+    repair = {
+        "full_repair_required": False,
+        "edits": [
+            {
+                "path": "/response/investigation_decisions/0",
+                "replacement": None,
+            }
+        ],
+    }
+    jsonschema.validate(repair, target_schema(joint, feedback))
+    changed = apply_targets(previous, repair, feedback=feedback, readable_evidence=set())
     assert changed is not None
     assert changed["response"]["investigation_decisions"] == [decisions[1]]
     assert previous["response"]["investigation_decisions"] == decisions
 
+
 def test_path_repair_changes_only_selected_state_owner() -> None:
     request = reconciliation_request(SharedFixture().turn, identity_pending=True)
     previous = {"identity_batch": None, **final("N1")}
-    previous["response"]["objects"].append({
-        "object": "h_sibling", "beliefs": [copy.deepcopy(
-            previous["response"]["objects"][0]["beliefs"][0]
-        )], "remove": [],
-    })
+    previous["response"]["objects"].append(
+        {
+            "object": "h_sibling",
+            "beliefs": [copy.deepcopy(previous["response"]["objects"][0]["beliefs"][0])],
+            "remove": [],
+        }
+    )
     feedback = {
         "code": "joint_response_invalid",
         "error": "joint State requires an accepted new Object with empty State",
         "targets": [{"path": "/response/objects/0/object", "kind": "object_owner"}],
     }
-    joint = direct_schema(joint_identity_schema(
-        _belief_reconciliation_output_schema(
-            request, dynamic_identity=True, contextual_participants=True
-        ), selector_mode=True, passage_mode=True,
-    ), request)
-    repair = {"full_repair_required": False, "edits": [{
-        "path": "/response/objects/0/object", "replacement": "S1/N1",
-    }]}
+    joint = direct_schema(
+        joint_identity_schema(
+            _belief_reconciliation_output_schema(
+                request, dynamic_identity=True, contextual_participants=True
+            ),
+            selector_mode=True,
+            passage_mode=True,
+        ),
+        request,
+    )
+    repair = {
+        "full_repair_required": False,
+        "edits": [
+            {
+                "path": "/response/objects/0/object",
+                "replacement": "S1/N1",
+            }
+        ],
+    }
     jsonschema.validate(repair, target_schema(joint, feedback))
     payload = _atomic_joint_target_payload(request, previous, feedback)
     assert [item["handle"] for item in payload["affected_source_evidence"]] == ["h_trigger"]
     assert "saved atomic proposal" in _atomic_joint_target_prompt(payload)
-    changed = apply_targets(
-        previous, repair, feedback=feedback, readable_evidence={"h_trigger"}
-    )
+    changed = apply_targets(previous, repair, feedback=feedback, readable_evidence={"h_trigger"})
     assert changed is not None
     assert changed["response"]["objects"][0]["object"] == "S1/N1"
     assert changed["response"]["objects"][1] == previous["response"]["objects"][1]
     assert previous["response"]["objects"][0]["object"] == "N1"
     with pytest.raises(ValueError, match="unrelated"):
-        apply_targets(previous, {**repair, "edits": [{
-            "path": "/response/objects/1/object", "replacement": "S1/N1",
-        }]}, feedback=feedback, readable_evidence={"h_trigger"})
-    assert apply_targets(
-        previous, {"full_repair_required": True, "edits": []},
-        feedback=feedback, readable_evidence={"h_trigger"},
-    ) is None
+        apply_targets(
+            previous,
+            {
+                **repair,
+                "edits": [
+                    {
+                        "path": "/response/objects/1/object",
+                        "replacement": "S1/N1",
+                    }
+                ],
+            },
+            feedback=feedback,
+            readable_evidence={"h_trigger"},
+        )
+    assert (
+        apply_targets(
+            previous,
+            {"full_repair_required": True, "edits": []},
+            feedback=feedback,
+            readable_evidence={"h_trigger"},
+        )
+        is None
+    )
+
 
 def test_path_repair_opening_keeps_sibling_and_rejects_unread_support() -> None:
     previous = {"identity_batch": None, **final()}
     opening = {
-        "focus_objects": ["h_created_1"], "question": "What blocks access?",
-        "materiality": "Access matters.", "resolution_need": "A partner decision.",
-        "reviewed_investigation_ids": [], "novelty_reason": "Distinct decision.",
-        "reuse_investigation_id": None, "seed_evidence_handles": ["h_trigger"],
+        "focus_objects": ["h_created_1"],
+        "question": "What blocks access?",
+        "materiality": "Access matters.",
+        "resolution_need": "A partner decision.",
+        "reviewed_investigation_ids": [],
+        "novelty_reason": "Distinct decision.",
+        "reuse_investigation_id": None,
+        "seed_evidence_handles": ["h_trigger"],
     }
     previous["response"]["open_investigations"] = [opening, {**opening, "question": "Other?"}]
-    feedback = {"code": "canonical_admission_rejected", "targets": [{
-        "path": "/response/open_investigations/0", "kind": "opening_row",
-    }]}
-    repair = {"full_repair_required": False, "edits": [{
-        "path": "/response/open_investigations/0",
-        "replacement": {
-            **opening, "novelty_reason": "Unlike the existing question, this needs access."
-        },
-    }]}
-    changed = apply_targets(
-        previous, repair, feedback=feedback, readable_evidence={"h_trigger"}
-    )
+    feedback = {
+        "code": "canonical_admission_rejected",
+        "targets": [
+            {
+                "path": "/response/open_investigations/0",
+                "kind": "opening_row",
+            }
+        ],
+    }
+    repair = {
+        "full_repair_required": False,
+        "edits": [
+            {
+                "path": "/response/open_investigations/0",
+                "replacement": {
+                    **opening,
+                    "novelty_reason": "Unlike the existing question, this needs access.",
+                },
+            }
+        ],
+    }
+    changed = apply_targets(previous, repair, feedback=feedback, readable_evidence={"h_trigger"})
     assert changed is not None
-    assert changed["response"]["open_investigations"][1] == previous["response"][
-        "open_investigations"
-    ][1]
+    assert (
+        changed["response"]["open_investigations"][1]
+        == previous["response"]["open_investigations"][1]
+    )
     with pytest.raises(ValueError, match="not delivered"):
-        apply_targets(previous, {**repair, "edits": [{
-            **repair["edits"][0], "replacement": {**opening, "seed_evidence_handles": ["h_unread"]},
-        }]}, feedback=feedback, readable_evidence={"h_trigger"})
+        apply_targets(
+            previous,
+            {
+                **repair,
+                "edits": [
+                    {
+                        **repair["edits"][0],
+                        "replacement": {**opening, "seed_evidence_handles": ["h_unread"]},
+                    }
+                ],
+            },
+            feedback=feedback,
+            readable_evidence={"h_trigger"},
+        )
     with pytest.raises(ValueError, match="changed the question"):
-        apply_targets(previous, {**repair, "edits": [{
-            **repair["edits"][0], "replacement": {**opening, "question": "A shorter question?"},
-        }]}, feedback=feedback, readable_evidence={"h_trigger"})
+        apply_targets(
+            previous,
+            {
+                **repair,
+                "edits": [
+                    {
+                        **repair["edits"][0],
+                        "replacement": {**opening, "question": "A shorter question?"},
+                    }
+                ],
+            },
+            feedback=feedback,
+            readable_evidence={"h_trigger"},
+        )
+
 
 def test_path_repair_object_row_cannot_drop_sibling_belief() -> None:
     previous = {"identity_batch": None, **final()}
     owner = previous["response"]["objects"][0]
-    owner["beliefs"].append({
-        **owner["beliefs"][0], "stable_question": "Who owns the work?",
-        "current_answer": "Nora owns the work.",
-    })
-    feedback = {"targets": [{"path": "/response/objects/0", "kind": "object_row"}]}
-    repair = {"full_repair_required": False, "edits": [{
-        "path": "/response/objects/0",
-        "replacement": {**owner, "beliefs": [
-            {**owner["beliefs"][0], "current_answer": "August 9."},
-            owner["beliefs"][1],
-        ]},
-    }]}
-    changed = apply_targets(
-        previous, repair, feedback=feedback, readable_evidence={"h_trigger"}
+    owner["beliefs"].append(
+        {
+            **owner["beliefs"][0],
+            "stable_question": "Who owns the work?",
+            "current_answer": "Nora owns the work.",
+        }
     )
+    feedback = {"targets": [{"path": "/response/objects/0", "kind": "object_row"}]}
+    repair = {
+        "full_repair_required": False,
+        "edits": [
+            {
+                "path": "/response/objects/0",
+                "replacement": {
+                    **owner,
+                    "beliefs": [
+                        {**owner["beliefs"][0], "current_answer": "August 9."},
+                        owner["beliefs"][1],
+                    ],
+                },
+            }
+        ],
+    }
+    changed = apply_targets(previous, repair, feedback=feedback, readable_evidence={"h_trigger"})
     assert changed is not None
     assert changed["response"]["objects"][0]["beliefs"][1] == owner["beliefs"][1]
     with pytest.raises(ValueError, match="sibling"):
-        apply_targets(previous, {**repair, "edits": [{
-            **repair["edits"][0], "replacement": {**owner, "beliefs": [owner["beliefs"][0]]},
-        }]}, feedback=feedback, readable_evidence={"h_trigger"})
+        apply_targets(
+            previous,
+            {
+                **repair,
+                "edits": [
+                    {
+                        **repair["edits"][0],
+                        "replacement": {**owner, "beliefs": [owner["beliefs"][0]]},
+                    }
+                ],
+            },
+            feedback=feedback,
+            readable_evidence={"h_trigger"},
+        )

@@ -131,23 +131,29 @@ def test_pages_recover_omitted_goal_identity_history_and_exact_replay(connection
 
 
 @pytest.mark.parametrize(
-    "lookup,owner,accepted",
+    "lookup,owner",
     [
-        (False, "Rook", False),
-        (True, "Rook", True),
-        (True, "Atlas", False),
+        (False, "Rook"),
+        (True, "Rook"),
+        (True, "Atlas"),
     ],
 )
-def test_add_needs_complete_catalog_for_its_actual_owner(
-    connection_factory, lookup, owner, accepted
+def test_add_uses_issued_owner_scope_without_requiring_complete_catalog(
+    connection_factory, lookup, owner
 ):
     provider = PagesThenWrite(operation="add", lookup=lookup, add_owner=owner)
     app, request = seeded(connection_factory, provider)
     result = app.semantic_loop.run(request)
-    assert (result.goal_receipt is not None) == accepted
-    if not accepted:
-        assert result.goal_rejection.error_code == "goal_catalog_incomplete"
-        assert result.disposition == SemanticDisposition.UNRESOLVED_NO_WRITE
+    assert result.goal_receipt is not None
+    assert result.goal_rejection is None
+    assert result.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+    version = result.goal_receipt.versions[0]
+    assert (
+        app.objects.get(
+            request.tenant_id, version.owner_object_id, request.principal
+        ).canonical_name
+        == owner
+    )
 
 
 def test_cursor_is_scoped_and_lookup_recheck_denies_changed_access(connection_factory):

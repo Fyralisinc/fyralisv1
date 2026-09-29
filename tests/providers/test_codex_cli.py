@@ -73,6 +73,14 @@ def test_codex_cli_provider_renders_capabilities_in_stable_wire_order() -> None:
     ]
 
 
+def test_codex_cli_omits_reference_modules_that_cannot_affect_the_turn() -> None:
+    prompt = CodexCliProvider(CodexCliConfig()).render_prompt(_request())
+
+    assert "state_uncertainty_not_supported_by_basis" not in prompt
+    assert "Evidence references are source-local" not in prompt
+    assert "company_state_fallback_handle is supplied" not in prompt
+
+
 def _assert_strict_object_schemas(node: object) -> None:
     if isinstance(node, dict):
         properties = node.get("properties")
@@ -100,8 +108,12 @@ def _assert_supported_union_schema(node: object) -> None:
 def test_codex_cli_config_defaults_to_sol_medium() -> None:
     config = CodexCliConfig()
 
-    assert config.model == "gpt-5.6-sol"
+    assert config.model == "gpt-6-sol"
     assert config.reasoning_effort == "medium"
+    bundled = Path("/Applications/ChatGPT.app/Contents/Resources/codex")
+    assert config.executable == (
+        str(bundled) if bundled.is_file() and os.access(bundled, os.X_OK) else "codex"
+    )
 
 
 def test_codex_cli_provider_uses_isolated_schema_constrained_exec() -> None:
@@ -164,7 +176,7 @@ def test_codex_cli_provider_uses_isolated_schema_constrained_exec() -> None:
     assert response.calls[0].reason == "Already represented."
     command = observed["command"]
     assert isinstance(command, tuple)
-    assert command[:2] == ("codex", "exec")
+    assert command[:2] == (provider.config.executable, "exec")
     assert "--ephemeral" in command
     assert (
         command[command.index("--sandbox")],
@@ -179,9 +191,9 @@ def test_codex_cli_provider_uses_isolated_schema_constrained_exec() -> None:
     assert command[-1] == "-"
     assert observed["timeout"] == 45
     prompt = str(observed["prompt"])
-    assert "Do not execute external tools" in prompt
+    assert "Do not execute tools" in prompt
     assert "or private reasoning" not in prompt
-    assert "plural-trigger run does not require one action per trigger" in prompt
+    assert "plural-trigger run does not require one action per trigger" not in prompt
     assert "one flat `calls` list" in prompt
     assert '"remaining_search_rounds":2' in prompt
     assert '"remaining_search_rounds": 2' not in prompt
@@ -288,8 +300,7 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update(assessmen
             "description"
         ].startswith("The complete warranted answer")
         assert (
-            state_schema["properties"]["add"]["items"]["properties"]["statement"]["maxLength"]
-            == 1_959  # Reserve the host-applied qualification prefix.
+            "maxLength" not in state_schema["properties"]["add"]["items"]["properties"]["statement"]
         )
         assert (
             state_schema["properties"]["add"]["items"]["properties"]["basis_evidence_handles"][
@@ -306,8 +317,8 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update(assessmen
             "enum"
         ] == ["governing_fact", "attributed_report", "qualified_synthesis"]
         assert (
-            state_schema["properties"]["revise"]["items"]["properties"]["statement"]["maxLength"]
-            == 1_959  # Host reserves qualification prefix for both ADD and REVISE.
+            "maxLength"
+            not in state_schema["properties"]["revise"]["items"]["properties"]["statement"]
         )
         assert (
             state_schema["properties"]["close"]["items"]["properties"]["reason"]["maxLength"]
@@ -388,10 +399,8 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update(assessmen
             "entries": [
                 {
                     "entry": atlas_entry.token,
-                    "presentation": "detailed",
                     "dimension": "deployment review status",
                     "statement": "Atlas deployment has recently stalled during review.",
-                    "status": "writable_observed_state",
                 }
             ],
         },
@@ -405,7 +414,7 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update(assessmen
     ]
     assert payload["required_state_review_entry_handles"] == [atlas_entry.token]
     assert payload["object_state_target_handles"] == [atlas.token]
-    assert payload["model_evidence_handles"] == ["e1"]
+    assert "model_evidence_handles" not in payload
 
 
 def test_codex_cli_payload_exposes_affected_existing_write_scope() -> None:
@@ -518,7 +527,6 @@ def test_codex_cli_question_cites_opaque_state_support_without_rendering_raw_evi
         {
             "handle": "e1",
             "content": "Atlas is approved.",
-            "references": [],
             "source_handle": "source-1",
             "bound_object_handles": ["object-1"],
             "recorded_at": "2026-08-10T00:00:00Z",
@@ -526,7 +534,6 @@ def test_codex_cli_question_cites_opaque_state_support_without_rendering_raw_evi
     ]
     assert payload["object_local_states"][0]["entries"][0] == {
         "entry": "atlas-approval",
-        "presentation": "detailed",
         "dimension": "launch approval status",
         "statement": "Atlas is currently approved for launch.",
         "status": "read_only_current_state",
@@ -576,10 +583,8 @@ def test_codex_cli_projects_bounded_history_as_superseded_orientation_only() -> 
             "entries": [
                 {
                     "entry": "atlas-approval",
-                    "presentation": "detailed",
                     "dimension": "launch approval status",
                     "statement": "Atlas is currently approved for launch.",
-                    "status": "writable_observed_state",
                 }
             ],
             "historical_states": [
@@ -597,9 +602,9 @@ def test_codex_cli_projects_bounded_history_as_superseded_orientation_only() -> 
         }
     ]
     assert "historical_superseded_orientation_only" in rendered
-    assert payload["model_evidence_handles"] == ["e1"]
-    assert payload["mutable_proposition_handles"] == []
-    assert payload["corroboration_proposition_handles"] == []
+    assert "model_evidence_handles" not in payload
+    assert "mutable_proposition_handles" not in payload
+    assert "corroboration_proposition_handles" not in payload
     assert turn_request_digest(request) != turn_request_digest(base)
 
 
@@ -739,13 +744,8 @@ def test_codex_cli_provider_projects_only_semantic_context_into_the_prompt() -> 
     assert payload["object_dossiers"] == [
         {
             "object_handle": "object-1",
-            "current_proposition_handles": [],
-            "historical_proposition_handles": [],
-            "lifecycle_target_handles": [],
             "trigger_evidence_handles": ["e1"],
             "relevant_evidence_handles": ["e1"],
-            "source_groups": [],
-            "investigation_handles": [],
         }
     ]
     assert "document_key" not in evidence
@@ -961,8 +961,6 @@ def test_codex_cli_provider_projects_only_opaque_frontier_context() -> None:
             "question": "Why does Atlas repeatedly stall at compliance review?",
             "materiality": "Repeated Atlas stalls threaten durable delivery commitments.",
             "resolution_need": "Atlas compliance review records and authoritative decisions.",
-            "working_state": None,
-            "next_needed": None,
             "progress_count": 0,
             "no_progress_count": 0,
             "created_at": "2026-08-10T00:00:00Z",

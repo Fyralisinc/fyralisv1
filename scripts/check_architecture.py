@@ -169,7 +169,23 @@ def check_file(path: Path, source: Path = SOURCE) -> list[Violation]:
 
 
 def check_tree(source: Path = SOURCE) -> list[Violation]:
-    return [violation for path in source.rglob("*.py") for violation in check_file(path, source)]
+    boundaries = [
+        violation for path in source.rglob("*.py") for violation in check_file(path, source)
+    ]
+    return boundaries + check_local_imports(source)
+
+
+def check_local_imports(source: Path = SOURCE) -> list[Violation]:
+    """Catch omitted modules, including imports inside rarely exercised functions."""
+    violations = []
+    for path in source.rglob("*.py"):
+        for line, module in _imports(path, source):
+            if module != source.name and not module.startswith(source.name + "."):
+                continue
+            target = source.parent.joinpath(*module.split("."))
+            if not target.with_suffix(".py").is_file() and not (target / "__init__.py").is_file():
+                violations.append(Violation(path, line, f"local import has no module: {module}"))
+    return violations
 
 
 def main() -> int:

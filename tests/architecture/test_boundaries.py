@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from scripts.check_architecture import check_file, check_tree
+from scripts.check_architecture import check_file, check_local_imports, check_tree
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_SOURCE = ROOT / "tests" / "architecture" / "fixtures" / "fyralis"
@@ -8,6 +8,18 @@ FIXTURE_SOURCE = ROOT / "tests" / "architecture" / "fixtures" / "fyralis"
 
 def test_repository_has_no_dependency_violations() -> None:
     assert check_tree() == []
+
+
+def test_missing_lazy_import_is_rejected_before_runtime(tmp_path) -> None:
+    source = tmp_path / "fyralis"
+    source.mkdir()
+    (source / "__init__.py").write_text("")
+    (source / "caller.py").write_text("def later():\n    from fyralis.missing import helper\n")
+    assert [v.message for v in check_local_imports(source)] == [
+        "local import has no module: fyralis.missing"
+    ]
+    (source / "missing.py").write_text("helper = None\n")
+    assert check_local_imports(source) == []
 
 
 def test_positive_and_negative_architecture_fixtures() -> None:

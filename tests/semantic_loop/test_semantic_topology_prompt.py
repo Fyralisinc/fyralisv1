@@ -10,7 +10,7 @@ from fyralis.semantic_loop.types import RunMode, SemanticExecutionConfig, Semant
 
 
 def test_prompt_versions_and_shared_result_first_contract() -> None:
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v74-capability-advisory"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v75-compact-envelope"
     assert STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v79-plural-perspectives"
     assert STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v55"
     assert SemanticExecutionConfig().prompt_version == PROMPT_VERSION

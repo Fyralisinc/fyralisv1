@@ -87,6 +87,7 @@ from fyralis.semantic_loop import (
     LearningHypothesisBatchRequest,
     LearningHypothesisOutput,
     LearningHypothesisRequest,
+    NativeLearningQuestion,
     NoChangeCall,
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateEntryHandle,
@@ -754,14 +755,15 @@ class CodexCliProvider:
 
         targeted = bool(feedback.get("targets"))
         if not targeted and feedback.get("code") not in {
-            "new_context_requires_review", "identity_rejected", "identity_passage_required",
+            "new_context_requires_review",
+            "identity_rejected",
+            "identity_passage_required",
             "canonical_admission_rejected",
             "canonical_semantic_repair",
         }:
             raise ValueError("joint repair requires a precise rejected row")
-        if (
-            feedback.get("code") == "canonical_semantic_repair"
-            and not feedback.get("semantic_rows")
+        if feedback.get("code") == "canonical_semantic_repair" and not feedback.get(
+            "semantic_rows"
         ):
             raise ValueError("canonical repair requires an affected proposal row")
         projected = reconciliation_request(request, identity_pending=True)
@@ -784,9 +786,7 @@ class CodexCliProvider:
             except (ValueError, TypeError, KeyError):
                 return None
         else:
-            review_payload = _atomic_joint_repair_payload(
-                projected, previous_proposal, feedback
-            )
+            review_payload = _atomic_joint_repair_payload(projected, previous_proposal, feedback)
             review_schema = joint_repair_schema(joint, previous_proposal, feedback)
         raw = self._run_structured_stage(
             prompt=(
@@ -1872,23 +1872,6 @@ treat an existing Object as new.
 
         return question_review.direct_schema(_belief_reconciliation_output_schema(request), request)
 
-    def rebased_identity_turn(
-        self, request: SemanticTurnRequest, prompt: str, schema: dict[str, Any]
-    ) -> dict[str, Any]:
-        """One isolated model call; the host owns all context and tool execution."""
-        raw = self._run_structured_stage(
-            prompt=prompt,
-            schema=schema,
-            stage_slug="rebased-identity-turn",
-            response_label="rebased identity turn",
-        )
-        value = json.loads(raw)
-        if not isinstance(value, dict):
-            raise CodexCliProtocolError(
-                "rebased identity turn must be an object", diagnostic_response_bytes=raw
-            )
-        return value
-
     def _run_structured_stage(
         self,
         *,
@@ -1986,12 +1969,7 @@ treat an existing Object as new.
         )
 
         response_bytes = self._run_structured_stage(
-            prompt=render_learning_hypothesis_prompt(
-                request,
-                exploratory=not request.search_rounds
-                and request.target_entry_version_id is None
-                and request.repair is None,
-            ),
+            prompt=render_learning_hypothesis_prompt(request),
             schema=reference_repair_schema(request.repair)
             if isinstance(request.repair, LearningReferenceRepair)
             else _learning_hypothesis_schema(),
@@ -2035,7 +2013,7 @@ treat an existing Object as new.
     def _learning_question_tools(
         self,
         request: LearningHypothesisRequest,
-        search_history: Callable[..., dict[str, object]],
+        search_history: Callable[[tuple[str, ...]], dict[str, object]],
         submit_result: Callable[[LearningHypothesisOutput], dict[str, object]],
         current_context: Callable[[], LearningHypothesisRequest],
         *,
@@ -2059,15 +2037,7 @@ treat an existing Object as new.
         accepted_receipt: dict[str, object] | None = None
         repair_context: LearningHypothesisRequest | None = None
         terminal_rejection = False
-        searched = {
-            (
-                round_.questions,
-                round_.source_search.request.source_reads
-                if round_.source_search is not None
-                else (),
-            )
-            for round_ in request.search_rounds
-        }
+        searched = {round_.questions for round_ in request.search_rounds}
         format_failures = 0
 
         def submit(envelope: object) -> dict[str, object]:
@@ -2212,24 +2182,14 @@ treat an existing Object as new.
                 terminal_rejection = True
             return receipt
 
-        def search(
-            questions: tuple[str, ...],
-            rationale: str | None = None,
-            source_reads: tuple[str, ...] = (),
-        ) -> dict[str, object]:
+        def search(questions: tuple[str, ...]) -> dict[str, object]:
             questions = tuple(questions)
             if accepted is not None or repair_context is not None or terminal_rejection:
                 raise ValueError("Exploration closed after final submission")
-            key = (questions, tuple(source_reads))
-            if key not in searched and len(searched) >= request.search_round_limit:
+            if questions not in searched and len(searched) >= 1:
                 raise ValueError("Search allowance exhausted; assess the issued context")
-            kwargs: dict[str, Any] = {}
-            if rationale:
-                kwargs["rationale"] = rationale
-            if source_reads:
-                kwargs["source_reads"] = tuple(source_reads)
-            result = search_history(questions, **kwargs)
-            searched.add(key)
+            result = search_history(questions)
+            searched.add(questions)
             return result
 
         return search, submit, lambda: accepted
@@ -2237,7 +2197,7 @@ treat an existing Object as new.
     def test_learning_hypothesis_with_tools(
         self,
         request: LearningHypothesisRequest,
-        search_history: Callable[..., dict[str, object]],
+        search_history: Callable[[tuple[str, ...]], dict[str, object]],
         submit_result: Callable[[LearningHypothesisOutput], dict[str, object]],
         current_context: Callable[[], LearningHypothesisRequest],
         *,
@@ -2267,15 +2227,14 @@ treat an existing Object as new.
             from fyralis.semantic_loop import learning_hypothesis_instructions
 
             prompt = (
-                learning_hypothesis_instructions(exploratory=True)
+                learning_hypothesis_instructions()
                 + "\nPUBLICATION RULES — apply when ready to submit, not as a barrier to Search\n"
                 + prompt
             )
         prompt += (
             "\nUNIFIED LEARNING CONVERSATION — candidate-v2\n"
             "Use search_state_history, lookup_investigations and submit_learning_result. "
-            "Supply rationale with Search: the working explanation, uncertain link and how "
-            "the requested evidence distinguishes credible alternatives. "
+            "Use focused Search questions to distinguish credible alternatives. "
             "Before a new inquiry, lookup its question/resolution_need with issued owner IDs in "
             "focus_objects; review all pages, set proposal.reviewed_investigation_ids, and either "
             "reuse_investigation_id or novelty_reason explaining its distinct resolution need. "
@@ -2358,14 +2317,21 @@ treat an existing Object as new.
         self,
         request: LearningDiscoveryRequest,
         select_questions: Callable[[LearningDiscoveryOutput], tuple[str, ...]],
-        prepare_question: Callable[[str], Any],
+        prepare_question: Callable[[str], NativeLearningQuestion],
     ) -> None:
         """One provider session for discovery and up to four independently submitted questions."""
         selected: tuple[str, ...] | None = None
         selection: LearningDiscoveryOutput | None = None
-        prepared: dict[str, Any] = {}
+        prepared: dict[str, NativeLearningQuestion] = {}
         material_delivery = LearningMaterialDelivery()
-        callbacks: dict[str, Any] = {}
+        callbacks: dict[
+            str,
+            tuple[
+                Callable[[tuple[str, ...]], dict[str, object]],
+                Callable[[object], dict[str, object]],
+                Callable[[], LearningHypothesisOutput | None],
+            ],
+        ] = {}
         selection_errors = 0
         handles = LearningHandles()
         discovery_view = handles.issue(request.model_dump(mode="json"))
@@ -2434,10 +2400,7 @@ treat an existing Object as new.
             seed_id = payload["seed_id"]
             if seed_id not in callbacks:
                 raise ValueError("Prepare the selected question before Search")
-            kwargs: dict[str, Any] = {"rationale": payload.get("rationale")}
-            if payload.get("source_reads"):
-                kwargs["source_reads"] = tuple(payload["source_reads"])
-            callbacks[seed_id][0](payload["questions"], **kwargs)
+            callbacks[seed_id][0](tuple(payload["questions"]))
             return handles.issue(
                 material_delivery.context(prepared[seed_id].current()).model_dump(mode="json")
             )
@@ -2451,30 +2414,10 @@ treat an existing Object as new.
                 raise ValueError("Inquiry lookup unavailable for this question")
             return handles.display(callback(handles.decode(payload)))
 
-        def explain(payload: dict[str, Any]) -> dict[str, object]:
-            seed_id = payload["seed_id"]
-            if seed_id not in prepared or prepared[seed_id].explain is None:
-                raise ValueError("Prepare the question before explaining it")
-            saved = prepared[seed_id].explain(payload["explanation"])
-            return {
-                **saved,
-                "publication_instructions": learning_hypothesis_instructions(),
-                "submission_schema": handles.schema(_learning_hypothesis_schema()),
-                "instruction": "Your full working explanation is saved separately. Now assess "
-                "what qualifies for publication under these rules. Keep the publication reason "
-                "focused on that judgment; the host preserves the explanation. If Search adds "
-                "new material, refresh the explanation before submitting.",
-            }
-
         def submit(payload: dict[str, Any]) -> dict[str, object]:
             seed_id = payload["seed_id"]
             if seed_id not in callbacks:
                 raise ValueError("Prepare the selected question before submission")
-            context = prepared[seed_id].current()
-            if context.working_explanation is None or (
-                context.explanation_search_count != len(context.search_rounds)
-            ):
-                raise ValueError("Call finish_learning_explanation before publication")
             envelope = payload.get("invalid_envelope", {"result": payload.get("result")})
             return handles.display(
                 learning_acknowledgement(callbacks[seed_id][1](handles.decode(envelope)), seed_id)
@@ -2490,7 +2433,7 @@ treat an existing Object as new.
         )
         prompt += (
             "\nINVESTIGATION FIRST\n"
-            + learning_hypothesis_instructions(exploratory=True)
+            + learning_hypothesis_instructions()
             + "\nCONTINUOUS LEARNING PASS — compact-handoffs-v1\n"
             "Reference fields use conversation-local O (Object), S (State version), and E "
             "(logical State entry) handles. Copy issued handles exactly; they remain stable after "
@@ -2534,14 +2477,11 @@ treat an existing Object as new.
             "source_searches_update is append; reuse earlier sources only within this seed. "
             "Replace other fields, and read relevant new entries without preparing "
             "again. Reuse read records; repeated prepare returns the current compact index. "
-            "Stay in this conversation: use search_state_history(seed_id, questions, rationale) "
+            "Stay in this conversation: use search_state_history(seed_id, questions) "
             "for a missing "
-            "comparison. Before judging publication, call finish_learning_explanation(seed_id, "
-            "explanation) with your full source-grounded account, consequential connections, "
-            "competing explanations, uncertainties and next evidence. This preserves understanding "
-            "and returns publication instructions/schema. Only then use submit_learning_result. "
-            "In rationale, preserve the working explanation, uncertain link and how Search "
-            "distinguishes credible alternatives. Investigate before filling the assessment; "
+            "comparison. Develop the source-grounded account, consequential connections, "
+            "competing explanations and uncertainties before using submit_learning_result. "
+            "Use Search to distinguish credible alternatives before filling the assessment; "
             "publication requirements apply to the final claim, not provisional explanations. "
             "Do not return a Search decision or assessment as the final chat response. "
             "Question coverage: preserve the requested parts of an investigation when selecting "
@@ -2568,8 +2508,8 @@ treat an existing Object as new.
             "Review possible matching resolution needs; set proposal.reviewed_investigation_ids, "
             "and reuse_investigation_id for an equivalent inquiry or novelty_reason explaining "
             "why it is distinct. Returned IDs authorize reuse, never settlement or proof. "
-            "Do not decide State admission while developing the explanation. Publication "
-            "instructions and schema arrive only after finish_learning_explanation.\n"
+            "Submission schema:\n"
+            + json.dumps(handles.schema(_learning_hypothesis_schema()), separators=(",", ":"))
         )
         with CodexSearchMcpServer(
             None,
@@ -2578,7 +2518,6 @@ treat an existing Object as new.
                 "select_learning_questions": select,
                 "prepare_learning_question": prepare,
                 "read_learning_material": read_entries,
-                "finish_learning_explanation": explain,
                 "search_state_history": search,
                 "submit_learning_result": submit,
             },
@@ -2881,19 +2820,19 @@ def _atomic_joint_repair_payload(
             "affected_openings": openings,
             "affected_decisions": decisions,
             "current_objects": [
-                item for item in cast(list[dict[str, Any]], semantic_issued["objects"])
+                item
+                for item in cast(list[dict[str, Any]], semantic_issued["objects"])
                 if item["object"] in owners
             ],
             "current_investigations": [
                 item
-                for item in cast(
-                    list[dict[str, Any]], semantic_issued["activated_investigations"]
-                )
+                for item in cast(list[dict[str, Any]], semantic_issued["activated_investigations"])
                 if item["investigation"] in inquiries
             ],
             "investigation_candidates": feedback.get("investigation_candidates", []),
             "affected_source_evidence": [
-                item for item in cast(list[dict[str, Any]], semantic_issued["evidence"])
+                item
+                for item in cast(list[dict[str, Any]], semantic_issued["evidence"])
                 if item["handle"] in semantic_support
             ],
         }
@@ -2972,7 +2911,9 @@ def _atomic_joint_target_payload(
         if isinstance(value, dict):
             for key, item in value.items():
                 if key in {
-                    "basis_evidence_handles", "basis_evidence", "seed_evidence_handles",
+                    "basis_evidence_handles",
+                    "basis_evidence",
+                    "seed_evidence_handles",
                     "evidence_handles",
                 } and isinstance(item, list):
                     support.update(token for token in item if isinstance(token, str))
@@ -3000,6 +2941,7 @@ def _atomic_joint_target_payload(
             item.handle.token for item in request.activated_investigations
         ],
     }
+
 
 def _atomic_joint_target_prompt(payload: dict[str, Any]) -> str:
     return (
@@ -3115,7 +3057,6 @@ def _mcp_command_config(
             "select_learning_questions",
             "prepare_learning_question",
             "read_learning_material",
-            "finish_learning_explanation",
             "search_state_history",
             "submit_learning_result",
         )
@@ -5558,7 +5499,7 @@ def _parse_belief_reconciliation_response(
             # carry a material close/rejection and require an exact row review.
             if not activated and raw.get("disposition") == "keep_open":
                 continue
-            from fyralis.semantic_loop.belief_reconciliation import JointResponsePathError
+            from fyralis.semantic_loop import JointResponsePathError
 
             raise JointResponsePathError(
                 "Investigation decision references an inquiry that was not activated",

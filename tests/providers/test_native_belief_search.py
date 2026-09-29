@@ -107,7 +107,6 @@ def test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication
                 ],
                 "open_investigations": [],
                 "investigation_decisions": [],
-                "no_change_evidence_handles": [],
             }
         }
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())

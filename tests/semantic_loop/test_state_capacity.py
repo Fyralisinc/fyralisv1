@@ -35,13 +35,14 @@ def test_state_entry_accepts_1980_characters_and_sixty_four_evidence_handles() -
     assert len(entry.basis_evidence_handles) == 64
 
 
-def test_state_entry_rejects_1981_characters_or_sixty_five_evidence_handles() -> None:
-    with pytest.raises(ValidationError, match="at most 1980 characters"):
-        StateEntryAdd(
-            dimension="execution status",
-            statement="x" * 1_981,
-            basis_evidence_handles=_evidence_handles(1),
-        )
+@pytest.mark.parametrize("size", [1980, 1981, 8000, 16000])
+def test_state_entry_has_no_character_cap_but_bounds_evidence_count(size) -> None:
+    entry = StateEntryAdd(
+        dimension="execution status",
+        statement="x" * size,
+        basis_evidence_handles=_evidence_handles(1),
+    )
+    assert len(entry.statement) == size
     with pytest.raises(ValidationError, match="at most 64 items"):
         StateEntryAdd(
             dimension="execution status",

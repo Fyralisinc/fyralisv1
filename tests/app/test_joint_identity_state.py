@@ -12,11 +12,9 @@ from fyralis.providers import (
     IdentityBatchLookup,
 )
 from fyralis.semantic_loop import reconciliation_request
-from fyralis.workflows import SharedIdentitySessions
 from tests.providers.state_review_fixture import ScriptedReviewProvider, reviewed_terminal
 from tests.support.app_joint_identity_state import JointProvider, setup
 from tests.support.app_shared_identity_batch import CONFIG, counts, decision, staged
-from tests.support.providers_question_review import reviewed_fixture
 from tests.support.providers_shared_identity_core import final
 
 
@@ -49,7 +47,7 @@ def test_joint_terminal_restart_preserves_identity_and_state(connection_factory,
     assert model.calls == (2 if point == "after_identity_checkpoint" else 1)
 
 
-@pytest.mark.parametrize("failure", ["unchecked", "forged", "bad_basis", "existing_entry"])
+@pytest.mark.parametrize("failure", ["invalid_target", "forged", "bad_basis", "existing_entry"])
 def test_invalid_joint_response_cannot_publish_state(connection_factory, tenant, failure):
     _app, ids, viewer, _model, runner = setup(connection_factory, tenant, failure=failure)
     with pytest.raises((ValueError, CodexCliProtocolError)):
@@ -61,7 +59,7 @@ def test_invalid_joint_response_cannot_publish_state(connection_factory, tenant,
             ).fetchone()[0]
             == 0
         )
-    assert counts(connection_factory)[0] == (0 if failure in {"unchecked", "bad_basis"} else 1)
+    assert counts(connection_factory)[0] == (0 if failure in {"invalid_target", "bad_basis"} else 1)
 
 
 @pytest.mark.parametrize("reject_second", [False, True])
@@ -77,9 +75,7 @@ def test_joint_cross_source_local_binding_and_rejected_prefix_recovery(
         ),
     )
     model = JointProvider("second_rejected" if reject_second else None)
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), model, CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
     if reject_second:
         with pytest.raises(CodexCliProtocolError, match="joint identity rejected"):
             runner.run(viewer, ids)
@@ -119,6 +115,9 @@ def test_tool_continuation_still_reads_and_revises_existing_state(
     later = app.evidence.append_for_identity(source, "held:later").evidence.evidence_id
 
     class ExistingProvider(ScriptedReviewProvider):
+        # Deliberately exercise legacy joint-terminal admission/recovery.
+        supports_proposal_validation = False
+
         def reconcile_identity_batch(
             self, request, sources, search, apply, lookup, current, **kwargs
         ):
@@ -127,7 +126,9 @@ def test_tool_continuation_still_reads_and_revises_existing_state(
                     json.dumps({"sources": [{"source": "S1", "names": ["Project Lantern"]}]})
                 )
             )
-            identifier = found["sources"][0]["candidates"][0]["object_id"]
+            identifier = (sources[0]["candidates"] + found["sources"][0]["candidates"])[0][
+                "object_id"
+            ]
             pending = reconciliation_request(request, identity_pending=True)
             text = next(
                 e.content for e in pending.evidence if e.handle in pending.trigger_evidence_handles
@@ -150,6 +151,8 @@ def test_tool_continuation_still_reads_and_revises_existing_state(
         def _run_structured_stage(self, *, schema, **kwargs):
             obj = self.actual.objects[0]
             response = final(obj.object.token)
+            response["response"].pop("investigation_assessment", None)
+            response["response"].pop("no_change_evidence_handles", None)
             belief = response["response"]["objects"][0]["beliefs"][0]
             belief.update(
                 belief=obj.beliefs[0].belief.token,
@@ -167,16 +170,11 @@ def test_tool_continuation_still_reads_and_revises_existing_state(
                 response["response"]["objects"][0]["object"] = "S1/N1"
                 belief["belief"] = None
                 belief["stable_question"] = obj.beliefs[0].topic
-            response = reviewed_fixture(
-                response, [h.token for h in self.actual.trigger_evidence_handles]
-            )
             response = reviewed_terminal(self, response, schema)
             jsonschema.validate(json.loads(json.dumps(response)), schema)
             return json.dumps(response).encode()
 
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), ExistingProvider(CodexCliConfig()), CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, ExistingProvider(CodexCliConfig()), CONFIG)
     if joint_existing is True:
         with pytest.raises(ValueError, match="accepted new Object"):
             runner.run(viewer, (later,))
@@ -211,9 +209,6 @@ class JointInvestigationProvider(JointProvider):
                 ],
             }
         ]
-        payload["response"]["investigation_assessment"].update(
-            disposition="open", reason="The milestone is documented but its outcome is unknown."
-        )
         if self.failure != "local_citation":
             jsonschema.validate({"result": payload}, schema)
         return json.dumps({"result": payload}).encode()
@@ -232,9 +227,7 @@ def test_joint_investigation_publishes_with_state_and_recovers(connection_factor
 
     app, ids, viewer, _model, _runner = setup(connection_factory, tenant)
     model = JointInvestigationProvider()
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), model, CONFIG, fault=fault
-    )
+    runner = SharedIdentityBatchRunner(app, model, CONFIG, fault=fault)
     if point:
         with pytest.raises(RuntimeError, match="injected"):
             runner.run(viewer, ids)
@@ -251,14 +244,12 @@ def test_joint_investigation_publishes_with_state_and_recovers(connection_factor
     assert counts(connection_factory)[:2] == (1, 1)
 
 
-@pytest.mark.parametrize("failure", ["unchecked", "bad_focus", "local_citation"])
+@pytest.mark.parametrize("failure", ["invalid_target", "bad_focus", "local_citation"])
 def test_joint_investigation_rejection_publishes_neither_state_nor_investigation(
     connection_factory, tenant, failure
 ):
     app, ids, viewer, _model, _runner = setup(connection_factory, tenant)
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), JointInvestigationProvider(failure), CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, JointInvestigationProvider(failure), CONFIG)
     with pytest.raises((ValueError, CodexCliProtocolError)):
         runner.run(viewer, ids)
     with connection_factory() as conn:
@@ -284,8 +275,8 @@ class RepairingJointProvider(JointProvider):
             assert "TERMINAL IDENTITY REPAIR" in prompt
             assert "rejected_submission" in prompt and "current_context" in prompt
             assert 'remaining_terminal_repairs":0' in prompt
-            if self.failure == "unchecked":
-                assert "look up the proposed name" in prompt
+            if self.failure == "invalid_target":
+                assert "obj_unissued" in prompt
                 self.lookup_tool(
                     IdentityBatchLookup.model_validate_json(
                         json.dumps({"sources": [{"source": "S1", "names": ["Project Lantern"]}]})
@@ -312,9 +303,7 @@ def test_terminal_identity_repair_receives_error_and_preserves_prefix(
             if self.calls:
                 repair = json.loads(kwargs["prompt"].split("TERMINAL IDENTITY REPAIR\n", 1)[1])
                 assert repair["rejected_submission"] == self.rejected_submission
-                assert {"response", "identity_batch", "source_reviews"} == set(
-                    repair["rejected_submission"]
-                )
+                assert {"response", "identity_batch"} == set(repair["rejected_submission"])
                 if staged_terminal:
                     with pytest.raises(ValueError, match="no State draft"):
                         self.scripted_review_tools["amend"]({"digest": self.old_digest})
@@ -328,10 +317,8 @@ def test_terminal_identity_repair_receives_error_and_preserves_prefix(
                     return json.dumps({"result": {"reviewed_draft": self.old_digest}}).encode()
             return raw
 
-    model = StagedRepairProvider("second_rejected" if prefix else "unchecked")
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), model, CONFIG
-    )
+    model = StagedRepairProvider("second_rejected" if prefix else "invalid_target")
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
     assert runner.run(viewer, ids).acknowledged
     before = counts(connection_factory)
     assert before[:2] == (1, len(texts))
@@ -341,7 +328,7 @@ def test_terminal_identity_repair_receives_error_and_preserves_prefix(
 
 
 def test_terminal_identity_repair_is_bounded(connection_factory, tenant):
-    _app, ids, viewer, model, runner = setup(connection_factory, tenant, failure="unchecked")
+    _app, ids, viewer, model, runner = setup(connection_factory, tenant, failure="invalid_target")
     with pytest.raises(CodexCliProtocolError, match="after one repair"):
         runner.run(viewer, ids)
     assert model.calls == 2
@@ -363,10 +350,8 @@ def test_terminal_repair_cannot_silently_drop_rejected_sources(
                 )
             return json.dumps({"result": payload}).encode()
 
-    model = DroppingRepair("unchecked")
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), model, CONFIG
-    )
+    model = DroppingRepair("invalid_target")
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
     with pytest.raises(CodexCliProtocolError):
         runner.run(viewer, ids)
     assert model.calls == 2 and counts(connection_factory)[:2] == (0, 0)
@@ -394,6 +379,9 @@ def test_existing_state_reference_repair_is_bounded_and_admitted_normally(
     later = app.evidence.append_for_identity(source, "held:reference-test").evidence.evidence_id
 
     class ReferenceProvider(ScriptedReviewProvider):
+        # The legacy terminal-reference repair remains replay coverage.
+        supports_proposal_validation = False
+
         calls = 0
 
         def reconcile_identity_batch(
@@ -404,7 +392,7 @@ def test_existing_state_reference_repair_is_bounded_and_admitted_normally(
                     json.dumps({"sources": [{"source": "S1", "names": ["Project Lantern"]}]})
                 )
             )
-            obj = found["sources"][0]["candidates"][0]["object_id"]
+            obj = (sources[0]["candidates"] + found["sources"][0]["candidates"])[0]["object_id"]
             p = decision("match", "Project Lantern", source.content, (obj,))
             assert apply(
                 IdentityBatchDecisions.model_validate_json(
@@ -433,6 +421,8 @@ def test_existing_state_reference_repair_is_bounded_and_admitted_normally(
                 payload = {"corrections": payload}
             else:
                 payload = final(obj.object.token)
+                payload["response"].pop("investigation_assessment", None)
+                payload["response"].pop("no_change_evidence_handles", None)
                 b = payload["response"]["objects"][0]["beliefs"][0]
                 b.update(
                     belief=token if correction == "none" else token[:-1],
@@ -443,18 +433,13 @@ def test_existing_state_reference_repair_is_bounded_and_admitted_normally(
                 if correction == "duplicate":
                     payload["response"]["objects"][0]["beliefs"].append({**b, "belief": token[:-2]})
                 payload["identity_batch"] = None
-                payload = reviewed_fixture(
-                    payload, [h.token for h in self.actual.trigger_evidence_handles]
-                )
             payload = reviewed_terminal(self, payload, schema)
             if correction != "invalid":
                 jsonschema.validate(payload, schema)
             return json.dumps(payload).encode()
 
     model = ReferenceProvider(CodexCliConfig())
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), model, CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
     if correction in {"invalid", "abstain", "duplicate"}:
         with pytest.raises(ValueError):
             runner.run(viewer, (later,))

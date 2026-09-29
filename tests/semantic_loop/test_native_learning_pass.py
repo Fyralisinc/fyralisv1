@@ -129,9 +129,10 @@ def test_actual_mcp_whole_pass_uses_one_session(pass_runtime, connection_factory
                     "search_state_history",
                     "submit_learning_result",
                 }
-                schemas = {
-                    tool.name: tool.output_schema for tool in (await session.list_tools()).tools
-                }
+                tools = (await session.list_tools()).tools
+                schemas = {tool.name: tool.output_schema for tool in tools}
+                search_tool = next(tool for tool in tools if tool.name == "search_state_history")
+                assert set(search_tool.input_schema["properties"]) == {"seed_id", "questions"}
                 for name in ("prepare_learning_question", "search_state_history"):
                     assert "index" in schemas[name]["properties"]
                     assert "result" not in schemas[name]["properties"]
@@ -361,7 +362,14 @@ def test_actual_mcp_whole_pass_uses_one_session(pass_runtime, connection_factory
             ).fetchone()
         assert row == ("completed", "learning_submission_rejected", True)
     assert sessions == 1
-    assert sum(item.get("tool") == "prepare_learning_question" for item in tool_results) == 1
+    assert (
+        sum(
+            item.get("tool") == "prepare_learning_question"
+            and item.get("event") == "learning_tool_result"
+            for item in tool_results
+        )
+        == 1
+    )
 
 
 def test_pass_replay_rejects_changed_context(pass_runtime):

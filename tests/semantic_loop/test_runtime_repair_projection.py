@@ -204,6 +204,21 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
             )
 
     provider = RepairProvider()
+
+    class HistoricalAdmission(TrustedAdmission):
+        """Inject a retired diagnostic to qualify saved local-repair contracts."""
+
+        def bind_object_states(self, calls, context, *args, **kwargs):
+            from fyralis.semantic_loop.admission import GroundingAdmissionError
+
+            if any(
+                add.epistemic_form == StateEntryEpistemicForm.QUALIFIED_SYNTHESIS
+                for call in calls
+                for add in call.add
+            ):
+                raise GroundingAdmissionError("object_state_synthesis_requires_independent_sources")
+            return super().bind_object_states(calls, context, *args, **kwargs)
+
     run_request = _request(tenant, viewer, context)
     if inline:
         run_request = run_request.model_copy(
@@ -220,7 +235,7 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
         provider,
         retrieval,
         retrieval,
-        TrustedAdmission(evidence_ledger, object_registry),
+        HistoricalAdmission(evidence_ledger, object_registry),
         memory_ledger,
         PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
         object_state_store=state_store,

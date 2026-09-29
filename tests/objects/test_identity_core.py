@@ -67,18 +67,33 @@ def test_ambiguous_and_unresolved_are_distinct():
         reason="no distinguishing context",
     )
     validate_identity_output(ctx, IdentityOutput(proposals=(p,)))
+    collective = validate_identity_output(
+        ctx, IdentityOutput(proposals=(p.model_copy(update={"action": "match"}),))
+    )
+    assert collective.proposals[0].targets == p.targets
+    unresolved = p.model_copy(update={"action": "unresolved", "targets": ()})
+    assert validate_identity_output(ctx, IdentityOutput(proposals=(unresolved,))).proposals == (
+        unresolved,
+    )
     with pytest.raises(IdentityValidationError):
         validate_identity_output(
-            ctx, IdentityOutput(proposals=(p.model_copy(update={"action": "match"}),))
+            ctx, IdentityOutput(proposals=(unresolved.model_copy(update={"targets": p.targets}),))
         )
 
 
-def test_duplicate_batch_creation_requires_local_reuse():
+def test_namesake_creations_require_distinct_local_ids():
     ctx = context("Launch Lantern. Lantern starts today.")
     first = proposal()
     second = proposal(mention=Mention(text="Lantern", start=16, end=23), local_id="new:2")
+    result = validate_identity_output(ctx, IdentityOutput(proposals=(first, second)))
+    assert result.proposals == (first, second)
     with pytest.raises(IdentityValidationError):
-        validate_identity_output(ctx, IdentityOutput(proposals=(first, second)))
+        validate_identity_output(
+            ctx,
+            IdentityOutput(
+                proposals=(first, second.model_copy(update={"local_id": first.local_id}))
+            ),
+        )
 
 
 @pytest.mark.parametrize("gap", ["\n", "\r\n", "\t", "   "])

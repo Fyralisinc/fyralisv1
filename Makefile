@@ -28,6 +28,30 @@ test-current:
 test-unit:
 	PYTHONPATH=src:. uv run pytest tests -m "not postgres"
 
+# Real composition, boundary values, local repair and recovery; inference is
+# forbidden by tests/conftest.py. Run before any paid Alpen qualification.
+.PHONY: test-assimilation-gate
+test-assimilation-gate: typecheck architecture contracts
+	PYTHONPATH=src:. uv run pytest \
+	  tests/architecture \
+	  tests/app/test_atomic_joint_validator.py \
+	  tests/app/test_current_command.py \
+	  tests/app/test_shared_identity_batch.py \
+	  tests/app/test_identity_repair_prevention.py \
+	  tests/app/test_shared_state_readiness.py \
+	  tests/app/test_system_soundness.py \
+	  tests/providers/test_atomic_joint_contract.py \
+	  tests/providers/test_joint_repair_gate.py \
+	  tests/providers/test_codex_search_mcp.py \
+	  tests/providers/test_native_joint_wire.py \
+	  tests/providers/test_source_passages.py \
+	  tests/semantic_loop/test_catalog_composition_gate.py \
+	  tests/semantic_loop/test_inquiry_lookup.py \
+	  tests/semantic_loop/test_investigations.py \
+	  tests/workflows/test_assimilation.py \
+	  tests/evidence/test_document_store.py \
+	  tests/goals/test_goal_safety.py
+
 test-historical:
 	PYTHONPATH=src:. uv run pytest --historical tests/evaluation tests/scripts tests/historical
 

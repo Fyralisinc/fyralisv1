@@ -13,7 +13,6 @@ from fyralis.semantic_loop import (
     RunCapability,
     SemanticExecutionConfig,
 )
-from fyralis.workflows import SharedIdentitySessions
 
 PILOT_SOURCE = (
     "September 16, 2026. Rook Systems is a continuing company and owns Project Atlas, "
@@ -83,7 +82,6 @@ def stage_source(app, *, content=PILOT_SOURCE, source_created_at=datetime(2026, 
 def run_source(app, connect, model, viewer, evidence_ids, fault=None):
     runner = SharedIdentityBatchRunner(
         app,
-        SharedIdentitySessions(connect),
         model,
         app.config,
         fault=fault,

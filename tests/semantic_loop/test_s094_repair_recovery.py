@@ -85,12 +85,24 @@ def test_invalid_withdrawal_preserves_original_proposal_and_budget(
                 return SemanticTurnResponse(calls=(final,))
             return SemanticTurnResponse(calls=(original if self.calls == 1 else invalid,))
 
+    class HistoricalAdmission(TrustedAdmission):
+        """Replay an old rejection without restoring its retired source heuristic."""
+
+        def bind_object_states(self, calls, context, *args, **kwargs):
+            from fyralis.semantic_loop.admission import GroundingAdmissionError
+
+            if original in calls:
+                raise GroundingAdmissionError(
+                    "object_state_synthesis_requires_independent_sources", ("add_1",)
+                )
+            return super().bind_object_states(calls, context, *args, **kwargs)
+
     def loop(model):
         return SemanticLoop(
             model,
             retrieval,
             retrieval,
-            TrustedAdmission(evidence_ledger, object_registry),
+            HistoricalAdmission(evidence_ledger, object_registry),
             memory_ledger,
             journal,
             object_state_store=store,

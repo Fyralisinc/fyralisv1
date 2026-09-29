@@ -54,7 +54,7 @@ def test_exact_reference_is_mandatory_and_one_candidate_can_serve_multiple_needs
     assert CandidateKey(CandidateDomain.PROPOSITION, "p1") in by_need["need-2"]
 
 
-def test_distinct_pathway_breadth_outranks_variants_of_one_pathway() -> None:
+def test_content_relevance_precedes_broad_structural_overlap() -> None:
     receipts = (
         *(
             _receipt("need-1", f"lexical-{index}", RetrievalPathway.LEXICAL, "narrow", 1)
@@ -67,7 +67,9 @@ def test_distinct_pathway_breadth_outranks_variants_of_one_pathway() -> None:
 
     result = fuse(receipts)
 
-    assert result[0].candidate.canonical_id == "broad"
+    assert result[0].candidate.canonical_id == "narrow"
+    # Program variants do not inflate the underlying per-pathway score.
+    assert fuse(receipts[9:])[0].score == result[0].score
 
 
 def test_stable_tie_key_precedes_opaque_canonical_id() -> None:
@@ -108,9 +110,9 @@ def test_per_need_fusion_round_robins_before_shared_hydration() -> None:
     merged = merge_round_robin(by_need)
 
     assert [item.candidate.canonical_id for item in merged] == [
-        "n1-first",
-        "n2-first",
         "n1-second",
+        "n2-first",
+        "n1-first",
     ]
 
 

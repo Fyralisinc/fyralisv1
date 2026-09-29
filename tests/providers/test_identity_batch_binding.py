@@ -55,17 +55,21 @@ def test_truncated_issued_investigation_focus_is_completed_only_when_unique(monk
     )
     payload = {
         "response": {
-            "objects": [{
-                "object": full,
-                "beliefs": [{"belief": None, "contextual_objects": [short]}],
-                "remove": [],
-            }],
+            "objects": [
+                {
+                    "object": full,
+                    "beliefs": [{"belief": None, "contextual_objects": [short]}],
+                    "remove": [],
+                }
+            ],
             "open_investigations": [{"focus_objects": [short]}],
-            "goal_updates": [{
-                "owner": full,
-                "grounded_objects": [short],
-                "contextual_objects": [short],
-            }],
+            "goal_updates": [
+                {
+                    "owner": full,
+                    "grounded_objects": [short],
+                    "contextual_objects": [short],
+                }
+            ],
         }
     }
     turn = NS(context=NS(tenant_id="t", snapshot="s"))

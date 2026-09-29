@@ -548,9 +548,7 @@ class SemanticLoop:
             ),
         ).model_dump(mode="json")
 
-    def _projected_expired_investigation_ids(
-        self, request: SemanticRunRequest
-    ) -> tuple[str, ...]:
+    def _projected_expired_investigation_ids(self, request: SemanticRunRequest) -> tuple[str, ...]:
         """Use the same read-only expiration projection as the native preview."""
         exposure = self._exposure_resolver.expose(
             request.tenant_id, request.principal, request.context
@@ -588,7 +586,9 @@ class SemanticLoop:
                     "access_compartments": item.access_compartments,
                 }
                 for item in page.items
-            ] if complete else [],
+            ]
+            if complete
+            else [],
         }
 
     def _provider_current_turn(
@@ -3736,8 +3736,7 @@ def _object_local_state_contexts(
             for target in state.object_state_snapshot.targets
             if target.current is not None
             for entry in target.current.active_entries
-            if entry.formation_mode == "synthesized"
-            or target.object_id in search_owner_ids
+            if entry.formation_mode == "synthesized" or target.object_id in search_owner_ids
         )
         trigger_handles = set(request.context.trigger.evidence_handles)
         evidence_by_handle = {item.handle: item for item in state.exposure.evidence}
@@ -3759,52 +3758,49 @@ def _object_local_state_contexts(
                 metadata[object_id] = StateEntryRoutingObjectMetadata(
                     object_id=object_id, name=item.canonical_name, aliases=item.aliases
                 )
-        signals = (
-            tuple(
-                StateEntryRoutingSignal(
-                    signal_id=str(evidence_by_handle[item.handle].evidence_id),
-                    text=item.content,
-                    object_ids=tuple(
-                        dict.fromkeys(
-                            (
-                                *evidence_by_handle[item.handle].bound_object_ids,
-                                *_mentioned_state_seed_ids(
-                                    item.content,
-                                    request.direct_state_object_ids,
-                                    metadata,
-                                ),
-                            )
-                        )
-                    ),
-                    corrected_evidence_ids=corrected,
-                )
-                for item in state.context.visible_evidence
-                if item.handle in trigger_handles
-            )
-            + tuple(
-                StateEntryRoutingSignal(
-                    signal_id=f"inquiry:{record.investigation_id}",
-                    text=" ".join(
-                        filter(
-                            None,
-                            (
-                                record.question,
-                                record.resolution_need,
-                                record.working_state,
-                                record.next_needed,
+        signals = tuple(
+            StateEntryRoutingSignal(
+                signal_id=str(evidence_by_handle[item.handle].evidence_id),
+                text=item.content,
+                object_ids=tuple(
+                    dict.fromkeys(
+                        (
+                            *evidence_by_handle[item.handle].bound_object_ids,
+                            *_mentioned_state_seed_ids(
+                                item.content,
+                                request.direct_state_object_ids,
+                                metadata,
                             ),
                         )
-                    ),
-                    object_ids=record.focus_object_ids,
-                )
-                for record in state.investigation_activation.records
+                    )
+                ),
+                corrected_evidence_ids=corrected,
             )
+            for item in state.context.visible_evidence
+            if item.handle in trigger_handles
+        ) + tuple(
+            StateEntryRoutingSignal(
+                signal_id=f"inquiry:{record.investigation_id}",
+                text=" ".join(
+                    filter(
+                        None,
+                        (
+                            record.question,
+                            record.resolution_need,
+                            record.working_state,
+                            record.next_needed,
+                        ),
+                    )
+                ),
+                object_ids=record.focus_object_ids,
+            )
+            for record in state.investigation_activation.records
         )
         semantic_entry_version_ids = tuple(
-                hit.entry.entry_version_id
-                for hit in state.object_state_snapshot.discovered_entries
-                if hit.is_current
-            )
+            hit.entry.entry_version_id
+            for hit in state.object_state_snapshot.discovered_entries
+            if hit.is_current
+        )
         baseline = route_active_state_entries(
             candidates,
             signals=signals,

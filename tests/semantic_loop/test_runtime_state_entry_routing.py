@@ -113,9 +113,11 @@ def test_unbound_exact_candidate_exposes_prior_state_on_first_turn(
     assert _mentioned_state_seed_ids(
         "The ledger records changed.",
         (ledger.object_id,),
-        {ledger.object_id: StateEntryRoutingObjectMetadata(
-            object_id=ledger.object_id, name="Ledger"
-        )},
+        {
+            ledger.object_id: StateEntryRoutingObjectMetadata(
+                object_id=ledger.object_id, name="Ledger"
+            )
+        },
     ) == (ledger.object_id,)
 
 

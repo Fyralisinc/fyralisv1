@@ -167,6 +167,10 @@ class EvidenceOutbox(Protocol):
         lease_until: datetime,
     ) -> tuple[EvidenceRouteEvent, ...]: ...
 
+    def release_outbox_batch(
+        self, tenant_id: TenantId, event_ids: tuple[str, ...], worker_id: str
+    ) -> None: ...
+
     def acknowledge_outbox(self, tenant_id: TenantId, event_id: str, worker_id: str) -> None: ...
 
     def acknowledge_outbox_batch(

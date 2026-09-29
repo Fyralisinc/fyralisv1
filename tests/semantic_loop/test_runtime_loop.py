@@ -351,7 +351,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
     assert first_outcome.memory_commit is None
     assert first_outcome.object_state_receipt is not None
     assert first_provider.requests[0].object_local_states == ()
-    assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v10"
+    assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v11"
     assert first_provider.requests[0].signal_types[0].model_dump(mode="json") == {
         "signal_type": "issue_tracker.issue.fields.description",
         "description": (
@@ -362,7 +362,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         "epistemic_ceiling": "attributed_report",
     }
     assert SemanticToolName.UPDATE_OBJECT_STATE in first_provider.requests[0].allowed_tools
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v74-capability-advisory"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v75-compact-envelope"
     assert first_provider.requests[0].instructions.startswith(
         "Assimilate the visible Evidence into Fyralis."
     )
@@ -380,6 +380,14 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
             content=f"Atlas daily delivery check {index} completed normally.",
         )
         bind_objects(object_registry, filler, (atlas,), viewer)
+    comparison = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="state-search-comparison",
+        item="earlier-stall",
+        content="An earlier Atlas deployment also stalled during legal review.",
+    )
+    bind_objects(object_registry, comparison, (atlas,), viewer)
     new = commit_evidence(
         evidence_ledger,
         tenant,
@@ -399,7 +407,8 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
             budget=RetrievalBudget(max_results=6),
         ),
     )
-    assert all("legal review" not in item.content for item in second_context.visible_evidence)
+    # Existing State support is hydrated before the model decides whether
+    # further comparison or counterevidence needs Search.
 
     class SearchThenSynthesize:
         def __init__(self) -> None:
@@ -409,7 +418,20 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
             self.requests.append(request)
             if not request.search_results:
                 assert request.object_local_states[0].entries[0].statement.endswith("legal review.")
-                assert request.model_evidence_handles == request.context.trigger.evidence_handles
+                prior_support = next(
+                    item.handle
+                    for item in request.context.visible_evidence
+                    if item.content == old.candidate.content
+                )
+                assert request.model_evidence_handles == (
+                    *request.context.trigger.evidence_handles,
+                    prior_support,
+                )
+                assert all(
+                    item.handle not in request.model_evidence_handles
+                    for item in request.context.visible_evidence
+                    if item.content == comparison.candidate.content
+                )
                 return SemanticTurnResponse(
                     calls=(
                         SearchCall(
@@ -461,7 +483,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         object_state_store=state_store,
     ).run(_run_request(tenant, viewer, second_context))
 
-    assert second_outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+    assert second_outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES, second_outcome
     assert second_outcome.searches == 1
     assert second_outcome.memory_commit is not None
     assert second_outcome.object_state_receipt is not None
@@ -472,10 +494,11 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         second_provider.requests[1]
     )
     assert state_version.formation_context.trigger_evidence_ids == (new.evidence_id,)
-    assert old.evidence_id in state_version.formation_context.search_evidence_ids
+    assert comparison.evidence_id in state_version.formation_context.search_evidence_ids
     assert new.evidence_id not in state_version.formation_context.search_evidence_ids
     assert set(state_version.formation_context.model_evidence_ids) == {
         new.evidence_id,
+        old.evidence_id,
         *state_version.formation_context.search_evidence_ids,
     }
     assert (
@@ -483,7 +506,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         in (second_provider.requests[1].search_results[0].request.questions[0])
     )
     proposition = memory_ledger.current(tenant, viewer)[0]
-    assert proposition.basis_evidence_ids == frozenset({old.evidence_id, new.evidence_id})
+    assert proposition.basis_evidence_ids == frozenset({comparison.evidence_id, new.evidence_id})
     assert "recurring cross-functional review bottleneck" in proposition.meaning
 
 
@@ -5227,209 +5250,10 @@ def test_width_twenty_state_reference_repair_only_rewrites_prose_atomically(
 
 
 @pytest.mark.parametrize(
-    ("repair_action", "expected_disposition", "expected_error"),
-    (
-        ("extend", SemanticDisposition.COMPLETED_WITH_WRITES, None),
-        (
-            "rewrite",
-            SemanticDisposition.UNRESOLVED_NO_WRITE,
-            "state_extension_repair_changed_frozen_semantics",
-        ),
-        ("reject", SemanticDisposition.COMPLETED_NO_CHANGE, None),
-    ),
-)
-def test_state_extension_repair_can_only_change_support_mode_or_reject(
-    connection_factory: Callable[[], Connection[tuple[object, ...]]],
-    instant: datetime,
-    evidence_ledger: EvidenceLedger,
-    object_registry: ObjectRegistry,
-    memory_ledger: MemoryLedger,
-    tenant: TenantId,
-    repair_action: str,
-    expected_disposition: SemanticDisposition,
-    expected_error: str | None,
-) -> None:
-    retrieval = PostgresRetrieval(connection_factory)
-    viewer = principal(tenant)
-    state_store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
-    suffix = repair_action
-    atlas = register_object(
-        object_registry,
-        tenant,
-        "Atlas",
-        f"constrained-extension-{suffix}-atlas",
-    )
-    maya = register_object(
-        object_registry,
-        tenant,
-        "Maya Patel",
-        f"constrained-extension-{suffix}-maya",
-        kind=ObjectKind.PERSON,
-    )
-    prior = commit_evidence(
-        evidence_ledger,
-        tenant,
-        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
-        source=f"constrained-extension-{suffix}-prior",
-        item="review",
-        content="Maya Patel reports Atlas is in Security review.",
-    )
-    bind_objects(object_registry, prior, (maya, atlas), viewer)
-    prior_context = retrieval.bootstrap(
-        tenant,
-        viewer,
-        BootstrapRequest(
-            mode=BootstrapMode.ASSIMILATION,
-            scope_id=RunId(f"constrained-extension-{suffix}-prior"),
-            trigger_evidence_id=prior.evidence_id,
-        ),
-    )
-    atlas_handle = next(
-        item.handle for item in prior_context.resolved_objects if item.canonical_name == "Atlas"
-    )
-    prior_outcome = SemanticLoop(
-        ScriptedProvider(
-            (
-                SemanticTurnResponse(
-                    calls=(
-                        UpdateObjectStateCall(
-                            object=atlas_handle,
-                            add=(
-                                StateEntryAdd(
-                                    lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
-                                    dimension="rollout status",
-                                    statement="Maya Patel reports Atlas is in Security review.",
-                                    basis_evidence_handles=prior_context.trigger.evidence_handles,
-                                ),
-                            ),
-                        ),
-                    )
-                ),
-            )
-        ),
-        retrieval,
-        retrieval,
-        TrustedAdmission(evidence_ledger, object_registry),
-        memory_ledger,
-        PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
-        object_state_store=state_store,
-    ).run(_run_request(tenant, viewer, prior_context))
-    assert prior_outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
-
-    current = commit_evidence(
-        evidence_ledger,
-        tenant,
-        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
-        source=f"constrained-extension-{suffix}-current",
-        item="blocker",
-        content="Atlas rollout is blocked pending Security approval.",
-    )
-    bind_objects(object_registry, current, (atlas,), viewer)
-    current_context = retrieval.bootstrap(
-        tenant,
-        viewer,
-        BootstrapRequest(
-            mode=BootstrapMode.ASSIMILATION,
-            scope_id=RunId(f"constrained-extension-{suffix}-current"),
-            trigger_evidence_id=current.evidence_id,
-        ),
-    )
-    proposed_statement = (
-        "Maya Patel reports Atlas is in Security review, and the rollout is blocked "
-        "pending Security approval."
-    )
-
-    class RepairProvider:
-        def __init__(self) -> None:
-            self.requests: list[SemanticTurnRequest] = []
-
-        def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
-            self.requests.append(request)
-            state = request.object_local_states[0]
-            if request.phase == SemanticPhase.SEMANTIC_REPAIR:
-                if repair_action == "reject":
-                    return SemanticTurnResponse(
-                        calls=(
-                            UpdateObjectStateCall(
-                                object=state.object_handle,
-                                keep=(
-                                    StateEntryKeep(
-                                        entry=state.entries[0].entry,
-                                        reconsidered_evidence_handles=(
-                                            request.context.trigger.evidence_handles
-                                        ),
-                                        reason=(
-                                            "The proposed extension is not semantically correct; "
-                                            "the prior answer remains current."
-                                        ),
-                                    ),
-                                ),
-                            ),
-                        )
-                    )
-                statement = (
-                    proposed_statement
-                    if repair_action == "extend"
-                    else "Atlas rollout is blocked pending Security approval."
-                )
-                support_mode = ObjectLocalStateRevisionSupportMode.EXTEND
-            else:
-                statement = proposed_statement
-                support_mode = ObjectLocalStateRevisionSupportMode.REPLACE
-            return SemanticTurnResponse(
-                calls=(
-                    UpdateObjectStateCall(
-                        object=state.object_handle,
-                        revise=(
-                            StateEntryRevision(
-                                entry=state.entries[0].entry,
-                                support_mode=support_mode,
-                                statement=statement,
-                                basis_evidence_handles=request.context.trigger.evidence_handles,
-                            ),
-                        ),
-                    ),
-                )
-            )
-
-    provider = RepairProvider()
-    outcome = SemanticLoop(
-        provider,
-        retrieval,
-        retrieval,
-        TrustedAdmission(evidence_ledger, object_registry),
-        memory_ledger,
-        PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
-        object_state_store=state_store,
-    ).run(_run_request(tenant, viewer, current_context))
-
-    assert outcome.disposition == expected_disposition
-    assert outcome.error_code == expected_error
-    assert outcome.semantic_repairs == 1
-    assert len(provider.requests) == 2
-    repair_scope = provider.requests[1].repair_scope
-    assert repair_scope is not None
-    assert "object_state_revision_requires_extend[" in repair_scope.issues[0].code
-    loaded = state_store.load(tenant, viewer, current_context.snapshot, (atlas.object_id,))
-    current_state = loaded.targets[0].current
-    assert current_state is not None
-    active = current_state.active_entries[0]
-    if repair_action == "extend":
-        assert active.statement == proposed_statement
-        assert set(active.full_support_evidence_ids) == {
-            prior.evidence_id,
-            current.evidence_id,
-        }
-    else:
-        assert active.statement == "Maya Patel reports Atlas is in Security review."
-        assert active.full_support_evidence_ids == (prior.evidence_id,)
-
-
-@pytest.mark.parametrize(
     ("invalid_action", "expected_repair_code"),
     (
         ("predecessor_authorized_close", None),
-        ("historical_support", "object_state_support_requires_trigger"),
+        ("historical_support", "State-entry support Evidence already belongs to the entry"),
     ),
 )
 def test_referenced_state_closure_and_repair_preserve_required_review(

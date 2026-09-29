@@ -140,7 +140,11 @@ def test_recorded_july15_addition_real_admission(connection_factory, tenant, ver
             additions = []
             for entry in original.add:
                 value = entry.model_dump(mode="json")
-                value.pop("lifecycle")
+                value = {
+                    key: val
+                    for key, val in value.items()
+                    if key in {"dimension", "epistemic_form", "statement", "basis_evidence_handles"}
+                }
                 value["basis_evidence_handles"] = [
                     evidence[case["evidence"][h.token]] for h in entry.basis_evidence_handles
                 ]

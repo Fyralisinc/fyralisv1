@@ -1,5 +1,29 @@
 # Decision record
 
+## DEC-20260929-STATE-GATE — Qualify mechanical transitions before live continuation
+
+- Status: accepted for the paused Alpen verification task.
+- Decision: verify the active composition using real PostgreSQL, real local MCP
+  with scripted responses, boundary/generative local-repair tests, injected
+  publication failures, and isolated saved-checkpoint replay with inference
+  forbidden. Preserve original receipts and require exact route publication
+  and unchanged duplicate replay. New semantic context still requires model
+  judgment; mechanical replay cannot waive it.
+- Runtime corrections: return existing context deltas from Object lookup, use
+  the complete catalog page for host review, bound local repair by selected
+  rows, and allow a distinct same-owner Goal ADD after localized review. Keep
+  full canonical admission and issued-reference authority.
+- Cleanup: retire the unused incomplete rebased batch mode and unsupported
+  Learning explanation/source-read adapter interface; restore the existing
+  typed Learning core rather than introduce new persistence. Include the
+  missing current helper and update stale CLI/SQL/protocol consumers. Historical
+  Git, migrations, failed bundles and receipts remain evidence.
+- Consequences: a passing gate supports enumerated mechanical invariants. It
+  does not establish semantic quality or guarantee zero future model/provider
+  failures. No new compatibility flag, migration or live worker is introduced.
+- Evidence: [plan](../plans/fyralis-v1-assimilation-state-verification-20260929.md)
+  and [report](../reports/assimilation-state-verification-20260929.md).
+
 ## DEC-20260929-IDENTITY-HANDLE — Normalize issued Object handles at the identity wire boundary
 
 - Status: accepted for native shared-batch identity conversion.

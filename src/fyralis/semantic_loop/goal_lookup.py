@@ -193,11 +193,9 @@ def merge_goal_lookup(catalog: GoalSnapshot, receipt: GoalLookupReceipt) -> Goal
     # Reading a subset of an already complete catalog does not hide its other
     # owners. In particular, restoring a lookup after identity scope expansion
     # must not demand redundant empty lookups for freshly created owners.
-    covered = (
-        set(receipt.snapshot.object_ids) <= set(catalog.object_ids)
-        and set(receipt.snapshot.owner_object_ids)
-        <= set((*catalog.object_ids, *catalog.owner_object_ids))
-    )
+    covered = set(receipt.snapshot.object_ids) <= set(catalog.object_ids) and set(
+        receipt.snapshot.owner_object_ids
+    ) <= set((*catalog.object_ids, *catalog.owner_object_ids))
     return catalog.model_copy(
         update={
             "goals": tuple(sorted(versions.values(), key=lambda v: v.goal_id)),

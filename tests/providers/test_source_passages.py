@@ -17,17 +17,16 @@ def test_passage_locator_maps_one_same_word_mention_to_raw_source() -> None:
     assert locate_surface(source, passages[0], "fluid") == (25, 30)
     with pytest.raises(PassageLocationError, match="ambiguous"):
         locate_surface(source, passages[0], "Circle")
-    assert source[slice(*locate_surface(source, passages[0], "Circle", occurrence=2))] == (
-        "Circle"
-    )
+    assert source[slice(*locate_surface(source, passages[0], "Circle", occurrence=2))] == ("Circle")
 
 
 def test_unique_source_support_excerpt_disambiguates_repeated_mention() -> None:
     source = "Agora may sign.\n\nLater, Agora signed the term sheet."
     passage = issue_passages("S1", source)[0]
-    assert locate_surface(
-        source, passage, "Agora", support_quotes=("Later, Agora signed",)
-    ) == (source.rindex("Agora"), source.rindex("Agora") + 5)
+    assert locate_surface(source, passage, "Agora", support_quotes=("Later, Agora signed",)) == (
+        source.rindex("Agora"),
+        source.rindex("Agora") + 5,
+    )
     with pytest.raises(PassageLocationError, match="ambiguous"):
         locate_surface(source, passage, "Agora", support_quotes=("Agora",))
     with pytest.raises(PassageLocationError, match="ambiguous"):
@@ -35,9 +34,15 @@ def test_unique_source_support_excerpt_disambiguates_repeated_mention() -> None:
     with pytest.raises(PassageLocationError, match="ambiguous"):
         locate_surface(source, passage, "Agora", support_quotes=(source,))
     with pytest.raises(PassageLocationError, match="ambiguous"):
-        locate_surface(source, passage, "Agora", support_quotes=(
-            "Agora may sign.", "Later, Agora signed",
-        ))
+        locate_surface(
+            source,
+            passage,
+            "Agora",
+            support_quotes=(
+                "Agora may sign.",
+                "Later, Agora signed",
+            ),
+        )
 
 
 def test_exact_support_can_select_an_adjacent_issued_passage() -> None:
@@ -46,12 +51,16 @@ def test_exact_support_can_select_an_adjacent_issued_passage() -> None:
     assert locate_supported_surface(
         source, (first, second), "Nick Vanek", ("Nick Vanek's perspective",)
     ) == (source.index("Nick Vanek"), source.index("Nick Vanek") + 10)
-    assert locate_supported_surface(
-        source, (first,), "Nick Vanek", ("Nick Vanek's perspective",)
-    ) is None
-    assert locate_supported_surface(
-        source, (first, second), "Nick Vanek", ("Nick Varek's perspective",)
-    ) is None
+    assert (
+        locate_supported_surface(source, (first,), "Nick Vanek", ("Nick Vanek's perspective",))
+        is None
+    )
+    assert (
+        locate_supported_surface(
+            source, (first, second), "Nick Vanek", ("Nick Varek's perspective",)
+        )
+        is None
+    )
 
 
 def test_support_cannot_choose_repeated_or_conflicting_mentions() -> None:
@@ -62,7 +71,9 @@ def test_support_cannot_choose_repeated_or_conflicting_mentions() -> None:
     distinct_passages = issue_passages("S2", distinct)
     with pytest.raises(PassageLocationError, match="conflicting"):
         locate_supported_surface(
-            distinct, distinct_passages, "Agora",
+            distinct,
+            distinct_passages,
+            "Agora",
             ("Agora maybe agreed.", "Agora denied."),
         )
 

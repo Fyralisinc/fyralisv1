@@ -24,7 +24,7 @@ def test_actual_state_only_wire_has_one_policy_and_preserves_evidence_and_identi
     assert payload["instructions"] == fixture.request.instructions
     assert payload["instructions"].count("CONSTRUCT THE RESULTING UNDERSTANDING") == 1
     assert "CURRENT-STATE PROJECTION" not in payload["instructions"]
-    assert "Do not execute external tools" in rendered
+    assert "Do not execute tools" in rendered
     assert "or private reasoning" not in rendered
     visible = {item["handle"]: item for item in payload["record_catalog"]["evidence"]}
     for evidence in fixture.request.context.visible_evidence:

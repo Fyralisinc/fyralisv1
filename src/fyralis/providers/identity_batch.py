@@ -90,8 +90,11 @@ class IdentityBatchLookup(Contract):
 
 
 def joint_identity_schema(
-    schema: dict[str, Any], *, allow_terminal_identity: bool = True,
-    selector_mode: bool = False, passage_mode: bool = False
+    schema: dict[str, Any],
+    *,
+    allow_terminal_identity: bool = True,
+    selector_mode: bool = False,
+    passage_mode: bool = False,
 ) -> dict[str, Any]:
     """Extend the batch envelope without exposing unreachable terminal identity shapes."""
     if not allow_terminal_identity:
@@ -116,9 +119,7 @@ def joint_identity_schema(
                         fields["owner"] = {"type": "string", "minLength": 1}
                     fields["grounded_objects"]["items"] = {"type": "string", "minLength": 1}
                     if "contextual_objects" in fields:
-                        fields["contextual_objects"]["items"] = {
-                            "type": "string", "minLength": 1
-                        }
+                        fields["contextual_objects"]["items"] = {"type": "string", "minLength": 1}
     identity = (
         IdentityWireBatchDecisions.model_json_schema()
         if selector_mode

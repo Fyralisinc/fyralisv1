@@ -18,7 +18,7 @@ from fyralis.app.shared_identity_batch import (
     _localize_semantic_feedback,
     _validation_targets,
 )
-from fyralis.foundation import HandleKind, TenantId
+from fyralis.foundation import EvidenceId, HandleKind, TenantId
 from fyralis.objects import IdentityValidationError
 from fyralis.providers import IdentityBatchLookup, IdentityWireBatchDecisions
 from fyralis.providers.source_passages import issue_passages
@@ -51,17 +51,20 @@ def test_first_call_catalog_covers_21_open_investigations_and_scoped_review() ->
         )
         for index in range(21)
     )
-    store = SimpleNamespace(search_open=lambda *args, **kwargs: SimpleNamespace(
-        items=items[:kwargs["limit"]],
-        total=len(items),
-        next_offset=kwargs["limit"] if kwargs["limit"] < len(items) else None,
-    ))
+    store = SimpleNamespace(
+        search_open=lambda *args, **kwargs: SimpleNamespace(
+            items=items[: kwargs["limit"]],
+            total=len(items),
+            next_offset=kwargs["limit"] if kwargs["limit"] < len(items) else None,
+        )
+    )
     loop = SimpleNamespace(
         _investigation_store=store,
         _projected_expired_investigation_ids=lambda request: (),
     )
     request = SimpleNamespace(
-        tenant_id="tenant", principal=SimpleNamespace(),
+        tenant_id="tenant",
+        principal=SimpleNamespace(),
         context=SimpleNamespace(snapshot=SimpleNamespace(evidence_cutoff_sequence=100)),
     )
     catalog = SemanticLoop.initial_investigation_catalog(loop, request)
@@ -69,21 +72,23 @@ def test_first_call_catalog_covers_21_open_investigations_and_scoped_review() ->
     assert catalog["total"] == len(catalog["items"]) == 21
 
     opening = {
-        "question": "A distinct question", "resolution_need": "A distinct resolution",
-        "focus_objects": [], "reviewed_investigation_ids": [],
+        "question": "A distinct question",
+        "resolution_need": "A distinct resolution",
+        "focus_objects": [],
+        "reviewed_investigation_ids": [],
         "novelty_reason": "A distinct resolution is needed.",
     }
     proposal = {"response": {"open_investigations": [opening]}}
     _complete_investigation_review_ids(
-        proposal, catalog,
+        proposal,
+        catalog,
         lambda _: {
             "items": [{"investigation_id": item.investigation_id} for item in items[:18]],
-            "total": 18, "next_offset": None,
+            "total": 18,
+            "next_offset": None,
         },
     )
-    assert opening["reviewed_investigation_ids"] == [
-        item.investigation_id for item in items[:18]
-    ]
+    assert opening["reviewed_investigation_ids"] == [item.investigation_id for item in items[:18]]
 
 
 def test_complete_first_call_inquiry_catalog_supplies_review_coverage() -> None:
@@ -97,12 +102,14 @@ def test_complete_first_call_inquiry_catalog_supplies_review_coverage() -> None:
     proposal = {"response": {"open_investigations": [opening]}}
     catalog = {
         "complete": True,
-        "items": [{
-            "investigation_id": "existing-1",
-            "question": "Did a partner commit to public testnet access?",
-            "resolution_need": "Evidence of partner support for public testnet access.",
-            "access_compartments": [],
-        }],
+        "items": [
+            {
+                "investigation_id": "existing-1",
+                "question": "Did a partner commit to public testnet access?",
+                "resolution_need": "Evidence of partner support for public testnet access.",
+                "access_compartments": [],
+            }
+        ],
     }
     calls = []
 
@@ -116,16 +123,17 @@ def test_complete_first_call_inquiry_catalog_supplies_review_coverage() -> None:
 
     _complete_investigation_review_ids(proposal, catalog, scoped_lookup)
     assert opening["reviewed_investigation_ids"] == ["existing-1"]
-    assert calls == [{
-        "question": opening["question"],
-        "resolution_need": opening["resolution_need"],
-        "focus_objects": ["O1"],
-    }]
+    assert calls == [
+        {
+            "question": opening["question"],
+            "resolution_need": opening["resolution_need"],
+            "focus_objects": ["O1"],
+            "limit": 50,
+        }
+    ]
 
     opening["reviewed_investigation_ids"] = []
-    _complete_investigation_review_ids(
-        proposal, {**catalog, "complete": False}, scoped_lookup
-    )
+    _complete_investigation_review_ids(proposal, {**catalog, "complete": False}, scoped_lookup)
     assert opening["reviewed_investigation_ids"] == []
     assert len(calls) == 1
 
@@ -139,6 +147,37 @@ def test_complete_first_call_inquiry_catalog_supplies_review_coverage() -> None:
                 "next_offset": None,
             },
         )
+
+
+def test_complete_catalog_host_review_reads_past_scoped_default_page() -> None:
+    identifiers = [f"existing-{index}" for index in range(27)]
+    proposal = {
+        "response": {
+            "open_investigations": [
+                {
+                    "question": "New question",
+                    "resolution_need": "New decision",
+                    "focus_objects": [],
+                }
+            ]
+        }
+    }
+    catalog = {
+        "complete": True,
+        "items": [{"investigation_id": identifier} for identifier in identifiers],
+    }
+
+    def lookup(payload: dict[str, object]) -> dict[str, object]:
+        limit = int(payload.get("limit", 20))
+        return {
+            "items": [{"investigation_id": identifier} for identifier in identifiers[:limit]],
+            "next_offset": limit if limit < len(identifiers) else None,
+        }
+
+    _complete_investigation_review_ids(proposal, catalog, lookup)
+    assert (
+        proposal["response"]["open_investigations"][0]["reviewed_investigation_ids"] == identifiers
+    )
 
 
 def test_canonical_repair_feedback_preserves_precise_runtime_issue() -> None:
@@ -160,14 +199,35 @@ def test_canonical_repair_feedback_preserves_precise_runtime_issue() -> None:
         _canonical_repair_feedback(SimpleNamespace(repair_scope=None))
 
 
+@pytest.mark.parametrize("count", [7, 8, 9, 20])
+def test_semantic_repair_can_select_every_rejected_row(count) -> None:
+    body = {"goal_updates": [{"goal": None, "owner": f"h_owner_{i}"} for i in range(count + 1)]}
+    proposal = {"response": body}
+    feedback = _localize_semantic_feedback(
+        {
+            "code": "canonical_semantic_repair",
+            "invalid_calls": [{"ordinal": i + 1} for i in range(count)],
+        },
+        SimpleNamespace(calls=tuple(SimpleNamespace(tool="update_goal") for _ in range(count + 1))),
+        proposal,
+        proposal,
+        lambda _: pytest.fail("Goal repair must not look up inquiries"),
+    )
+    assert feedback["semantic_rows"]["goal_rows"] == [{"index": i} for i in range(count)]
+
+
 def test_semantic_repair_locates_only_rejected_proposal_rows() -> None:
     body = {
         "objects": [{"object": "h_owner", "beliefs": [], "remove": []}],
         "goal_updates": [{"goal": None, "owner": "h_owner"}],
-        "open_investigations": [{
-            "question": "What blocks launch?", "resolution_need": "Find the blocker",
-            "focus_objects": ["h_owner"], "seed_evidence_handles": ["h_evidence"],
-        }],
+        "open_investigations": [
+            {
+                "question": "What blocks launch?",
+                "resolution_need": "Find the blocker",
+                "focus_objects": ["h_owner"],
+                "seed_evidence_handles": ["h_evidence"],
+            }
+        ],
         "investigation_decisions": [{"investigation": "h_inquiry"}],
     }
     proposal = {"response": copy.deepcopy(body)}
@@ -187,13 +247,19 @@ def test_semantic_repair_locates_only_rejected_proposal_rows() -> None:
         return {"items": [{"investigation_id": "existing"}], "next_offset": None}
 
     feedback = _localize_semantic_feedback(
-        {"code": "canonical_admission_rejected", "errors": [
-            "semantic_repair[3]|call_3:invalid_investigation_request"
-        ]},
-        SimpleNamespace(calls=calls), normalized, proposal, lookup,
+        {
+            "code": "canonical_admission_rejected",
+            "errors": ["semantic_repair[3]|call_3:invalid_investigation_request"],
+        },
+        SimpleNamespace(calls=calls),
+        normalized,
+        proposal,
+        lookup,
     )
     assert feedback["semantic_rows"] == {
-        "object_sections": [], "goal_rows": [], "opening_rows": [{"index": 0}],
+        "object_sections": [],
+        "goal_rows": [],
+        "opening_rows": [{"index": 0}],
         "decision_rows": [],
     }
     assert feedback["investigation_candidates"] == [
@@ -201,21 +267,28 @@ def test_semantic_repair_locates_only_rejected_proposal_rows() -> None:
     ]
     assert searches[0]["focus_objects"] == ["h_owner"]
     other = _localize_semantic_feedback(
-        {"code": "canonical_semantic_repair", "invalid_calls": [
-            {"ordinal": 1}, {"ordinal": 2}, {"ordinal": 4}
-        ]},
-        SimpleNamespace(calls=calls), normalized, proposal, lookup,
+        {
+            "code": "canonical_semantic_repair",
+            "invalid_calls": [{"ordinal": 1}, {"ordinal": 2}, {"ordinal": 4}],
+        },
+        SimpleNamespace(calls=calls),
+        normalized,
+        proposal,
+        lookup,
     )
     assert other["semantic_rows"] == {
-        "object_sections": [{"index": 0}], "goal_rows": [{"index": 0}],
-        "opening_rows": [], "decision_rows": [{"index": 0}],
+        "object_sections": [{"index": 0}],
+        "goal_rows": [{"index": 0}],
+        "opening_rows": [],
+        "decision_rows": [{"index": 0}],
     }
-    unsupported = {"code": "canonical_admission_rejected", "errors": [
-        "semantic_repair[5]|unknown"
-    ]}
-    assert _localize_semantic_feedback(
-        unsupported, SimpleNamespace(calls=calls), normalized, proposal, lookup
-    ) == unsupported
+    unsupported = {"code": "canonical_admission_rejected", "errors": ["semantic_repair[5]|unknown"]}
+    assert (
+        _localize_semantic_feedback(
+            unsupported, SimpleNamespace(calls=calls), normalized, proposal, lookup
+        )
+        == unsupported
+    )
 
 
 class AtomicProposalModel:
@@ -225,9 +298,7 @@ class AtomicProposalModel:
     def __init__(self) -> None:
         self.calls = 0
 
-    def propose_atomic_joint_batch(
-        self, request, sources, search, lookup, current, **kwargs
-    ):
+    def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
         self.calls += 1
         assert sources[0]["passages"]
         assert kwargs["repair_feedback"] is None
@@ -287,8 +358,7 @@ class AtomicProposalModel:
 
 
 SOURCE = (
-    "Start Project Lantern, our continuing recovery engine. "
-    "Its delivery milestone is August 7."
+    "Start Project Lantern, our continuing recovery engine. Its delivery milestone is August 7."
 )
 
 
@@ -335,9 +405,13 @@ def test_identity_wire_accepts_issued_global_handle_for_same_source_candidate(
     session.snapshot = snapshot
     session.refs = {"S1": "ev_source"}
     session.principal = object()
-    session.app = SimpleNamespace(evidence=SimpleNamespace(get=lambda *_: SimpleNamespace(
-        candidate=SimpleNamespace(content="Existing partner arrived."),
-    )))
+    session.app = SimpleNamespace(
+        evidence=SimpleNamespace(
+            get=lambda *_: SimpleNamespace(
+                candidate=SimpleNamespace(content="Existing partner arrived."),
+            )
+        )
+    )
     session.candidate_selectors = {
         "S1": {"S1/C1": object_id},
         "S2": {"S2/C1": other_id},
@@ -347,20 +421,40 @@ def test_identity_wire_accepts_issued_global_handle_for_same_source_candidate(
     visible = {handle, other_handle}
     monkeypatch.setattr(
         "fyralis.app.shared_identity_batch.reconciliation_request",
-        lambda *_args, **_kwargs: SimpleNamespace(object_catalog=tuple(
-            SimpleNamespace(object=SimpleNamespace(token=token)) for token in visible
-        )),
+        lambda *_args, **_kwargs: SimpleNamespace(
+            object_catalog=tuple(
+                SimpleNamespace(object=SimpleNamespace(token=token)) for token in visible
+            )
+        ),
     )
 
     def wire(target):
-        return IdentityWireBatchDecisions.model_validate_json(json.dumps({
-            "sources": [{"source": "S1", "decisions": {"proposals": [{
-                "action": "match", "mention": {
-                    "text": "Existing partner", "passage": "S1/P1", "occurrence": 1,
-                }, "targets": [target], "reason": "Issued candidate.",
-            }]}}],
-            "finish": True,
-        }))
+        return IdentityWireBatchDecisions.model_validate_json(
+            json.dumps(
+                {
+                    "sources": [
+                        {
+                            "source": "S1",
+                            "decisions": {
+                                "proposals": [
+                                    {
+                                        "action": "match",
+                                        "mention": {
+                                            "text": "Existing partner",
+                                            "passage": "S1/P1",
+                                            "occurrence": 1,
+                                        },
+                                        "targets": [target],
+                                        "reason": "Issued candidate.",
+                                    }
+                                ]
+                            },
+                        }
+                    ],
+                    "finish": True,
+                }
+            )
+        )
 
     converted, _ = session._convert_wire(wire(handle))
     assert converted.sources[0].decisions.proposals[0].targets == (object_id,)
@@ -369,17 +463,25 @@ def test_identity_wire_accepts_issued_global_handle_for_same_source_candidate(
         with pytest.raises(_IdentityTargetErrors) as rejected:
             session._convert_wire(wire(invalid))
         assert rejected.value.issues[0]["path"] == [
-            "identity_batch", "sources", 0, "decisions", "proposals", 0,
-            "targets", 0,
+            "identity_batch",
+            "sources",
+            0,
+            "decisions",
+            "proposals",
+            0,
+            "targets",
+            0,
         ]
         selected = _identity_issue_targets(
             rejected.value.issues,
             {"identity_batch": wire(invalid).model_dump(mode="json")},
         )
-        assert selected == [{
-            "path": "/identity_batch/sources/0/decisions/proposals/0",
-            "kind": "identity_proposal",
-        }]
+        assert selected == [
+            {
+                "path": "/identity_batch/sources/0/decisions/proposals/0",
+                "kind": "identity_proposal",
+            }
+        ]
 
     visible.clear()
     with pytest.raises(_IdentityTargetErrors):
@@ -392,9 +494,7 @@ def test_atomic_initial_candidate_link_uses_issued_catalog_handle(
     from fyralis.objects import ObjectKind
 
     app, ids, viewer = staged(connection_factory, tenant, ("Jessica Payne joined the review.",))
-    register_object(
-        app.objects, tenant, "Jessica Payne", "jessica-person", kind=ObjectKind.PERSON
-    )
+    register_object(app.objects, tenant, "Jessica Payne", "jessica-person", kind=ObjectKind.PERSON)
 
     class Captured(Exception):
         pass
@@ -455,9 +555,7 @@ class TwoRepairAtomicModel(AtomicProposalModel):
             assert feedback["code"] == "identity_rejected"
         kwargs["repair_feedback"] = None
         proposal = super().propose_atomic_joint_batch(*args, **kwargs)
-        mention = proposal["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
-            "mention"
-        ]
+        mention = proposal["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["mention"]
         if self.calls == 1:
             mention.pop("passage")
             mention["quote"] = SOURCE
@@ -469,9 +567,7 @@ class TwoRepairAtomicModel(AtomicProposalModel):
 class ContextualAtomicModel(AtomicProposalModel):
     def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
         found = lookup(
-            IdentityBatchLookup.model_validate_json(
-                '{"sources":[{"source":"S1","names":["OL"]}]}'
-            )
+            IdentityBatchLookup.model_validate_json('{"sources":[{"source":"S1","names":["OL"]}]}')
         )
         assert found["sources"][0]["candidates"]
         visible = current()
@@ -486,6 +582,32 @@ class ContextualAtomicModel(AtomicProposalModel):
         proposal["response"]["objects"][0]["beliefs"][0]["contextual_objects"] = [partner]
         proposal["response"]["goal_updates"][0]["contextual_objects"] = [partner]
         return proposal
+
+
+def test_invalid_batch_membership_stops_before_provider_or_durable_work(connection_factory, tenant):
+    app, ids, viewer = staged(connection_factory, tenant, (SOURCE,))
+    model = AtomicProposalModel()
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
+    many = tuple(EvidenceId(f"not-issued-{i}") for i in range(101))
+    invalid = (
+        ((), None),
+        ((ids[0], ids[0]), None),
+        (many[:9], None),
+        (many, tuple(f"route-{i}" for i in range(101))),
+        (ids, ()),
+        (many[:2], ("duplicate", "duplicate")),
+        (many[:2], ("only-one",)),
+    )
+    for sources, routes in invalid:
+        with pytest.raises(ValueError):
+            runner.run(viewer, sources, route_event_ids=routes)
+    assert model.calls == 0
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT (SELECT count(*) FROM workflow_assimilation.batches), "
+            "(SELECT count(*) FROM workflow_assimilation.shared_identity_sessions), "
+            "(SELECT count(*) FROM objects.identity_runs)"
+        ).fetchone() == (0, 0, 0)
 
 
 def test_atomic_joint_commit_and_replay(connection_factory, tenant):
@@ -539,8 +661,12 @@ def test_atomic_joint_fault_rolls_back_identity_state_goal_and_route(
         ).fetchone() == (0,)
 
 
+@pytest.mark.parametrize(
+    "fault_stage",
+    ("after_identity_checkpoint", "after_state_commit", "after_batch_receipt"),
+)
 def test_atomic_joint_replays_saved_candidate_after_publication_fault(
-    connection_factory, tenant
+    connection_factory, tenant, fault_stage
 ):
     app, ids, viewer = staged(
         connection_factory,
@@ -551,14 +677,19 @@ def test_atomic_joint_replays_saved_candidate_after_publication_fault(
     model = AtomicProposalModel()
 
     def fault(stage: str) -> None:
-        if stage == "after_identity_checkpoint":
+        if stage == fault_stage:
             raise RuntimeError("injected publication failure")
 
-    with pytest.raises(RuntimeError, match="injected publication failure"):
-        SharedIdentityBatchRunner(app, model, CONFIG, fault=fault).run(viewer, ids)
-    assert model.calls == 1
+    for _ in range(2):
+        with pytest.raises(RuntimeError, match="injected publication failure"):
+            SharedIdentityBatchRunner(app, model, CONFIG, fault=fault).run(viewer, ids)
+        assert model.calls == 1
     result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
     assert result.acknowledged
+    assert model.calls == 1
+    after = counts(connection_factory)
+    assert SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids).replayed
+    assert counts(connection_factory) == after
     assert model.calls == 1
 
 
@@ -592,7 +723,7 @@ def test_atomic_joint_can_repair_two_distinct_errors_within_three_call_allowance
     assert result.acknowledged
     assert model.calls == 3
     assert counts(connection_factory)[0] == before[0] + 1
-    assert counts(connection_factory)[2] == [('published',)]
+    assert counts(connection_factory)[2] == [("published",)]
 
 
 def test_atomic_joint_repairs_repeated_identity_mention_without_rewriting_goals(
@@ -616,9 +747,9 @@ def test_atomic_joint_repairs_repeated_identity_mention_without_rewriting_goals(
             assert feedback["code"] == "identity_rejected"
             assert feedback["issues"][0]["path"][-1] == "mention"
             amended = copy.deepcopy(previous)
-            amended["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
-                "mention"
-            ]["occurrence"] = 1
+            amended["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["mention"][
+                "occurrence"
+            ] = 1
             return amended
 
     model = LocalIdentityRepair()
@@ -633,7 +764,9 @@ def test_atomic_joint_repairs_repeated_identity_mention_without_rewriting_goals(
 
 def test_missing_identity_passage_uses_one_locator_review(connection_factory, tenant):
     app, ids, viewer = staged(
-        connection_factory, tenant, (SOURCE,),
+        connection_factory,
+        tenant,
+        (SOURCE,),
         write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
     )
 
@@ -659,17 +792,25 @@ def test_missing_identity_passage_uses_one_locator_review(connection_factory, te
             self.repairs += 1
             assert feedback["code"] == "identity_passage_required"
             assert feedback["issues"][0]["path"] == [
-                "identity_batch", "sources", 0, "decisions", "proposals", 0, "mention"
+                "identity_batch",
+                "sources",
+                0,
+                "decisions",
+                "proposals",
+                0,
+                "mention",
             ]
-            assert feedback["targets"] == [{
-                "path": "/identity_batch/sources/0/decisions/proposals/0/mention",
-                "kind": "identity_mention",
-            }]
+            assert feedback["targets"] == [
+                {
+                    "path": "/identity_batch/sources/0/decisions/proposals/0/mention",
+                    "kind": "identity_mention",
+                }
+            ]
             assert feedback["source_cards"][0]["source"] == "S1"
             amended = copy.deepcopy(previous)
-            amended["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
-                "mention"
-            ]["passage"] = self.passage
+            amended["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["mention"][
+                "passage"
+            ] = self.passage
             return amended
 
     model = MissingPassage()
@@ -698,9 +839,9 @@ def test_atomic_joint_accepts_goal_owner_with_evidence_without_exact_binding(
             proposal = super().propose_atomic_joint_batch(
                 request, sources, search, lookup, current, **kwargs
             )
-            proposal["response"]["goal_updates"][0]["owner"] = proposal["response"][
-                "goal_updates"
-            ][0]["contextual_objects"][0]
+            proposal["response"]["goal_updates"][0]["owner"] = proposal["response"]["goal_updates"][
+                0
+            ]["contextual_objects"][0]
             return proposal
 
         def review_atomic_joint_proposal(self, request, previous, feedback):
@@ -732,9 +873,9 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
         (SOURCE,),
         write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
     )
-    assert SharedIdentityBatchRunner(app, AtomicProposalModel(), CONFIG).run(
-        viewer, ids
-    ).acknowledged
+    assert (
+        SharedIdentityBatchRunner(app, AtomicProposalModel(), CONFIG).run(viewer, ids).acknowledged
+    )
     later = candidate(
         tenant,
         "decisions",
@@ -763,8 +904,7 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
         return turn.model_copy(
             update={
                 "object_local_states": tuple(
-                    owner.model_copy(update={"entries": ()})
-                    for owner in turn.object_local_states
+                    owner.model_copy(update={"entries": ()}) for owner in turn.object_local_states
                 ),
                 "required_state_review_entry_handles": (),
             }
@@ -800,10 +940,7 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
                 for item in projected.object_catalog
                 if item.canonical_name == "Project Lantern"
             )
-            owner = next(
-                link for link in card["candidate_links"]
-                if link.get("object") == lantern
-            )
+            owner = next(link for link in card["candidate_links"] if link.get("object") == lantern)
             basis = projected.trigger_evidence_handles[0]
             proposal = {"identity_batch": None, **final(owner["object"])}
             response = proposal["response"]
@@ -854,9 +991,12 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
             assert len(feedback["new_state"]) == 1
             assert counts(connection_factory)[:2] == before_review
             with connection_factory() as connection:
-                assert connection.execute(
-                    "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
-                ).fetchone()[0] == before_state
+                assert (
+                    connection.execute(
+                        "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
+                    ).fetchone()[0]
+                    == before_state
+                )
             if request_full_repair:
                 return None
             amended = copy.deepcopy(previous)
@@ -935,6 +1075,7 @@ def test_atomic_joint_goal_writer_failure_rolls_back_earlier_identity_and_state(
             "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
         ).fetchone() == (0,)
 
+
 def test_unique_issued_identity_mention_ignores_wrong_occurrence_only_when_safe() -> None:
     session = object.__new__(_BatchSession)
     source = "Agora signed. " + "x" * 128 + "\n\nOther work."
@@ -944,9 +1085,9 @@ def test_unique_issued_identity_mention_ignores_wrong_occurrence_only_when_safe(
     assert session._locate_wire_mention("S2", source, mention) == (0, 5)
 
     repeated = source.replace("Other work.", "Agora worked.")
-    session.issued_passages = {"S2": {
-        item.handle: item for item in issue_passages("S2", repeated, target_size=128)
-    }}
+    session.issued_passages = {
+        "S2": {item.handle: item for item in issue_passages("S2", repeated, target_size=128)}
+    }
     with pytest.raises(IdentityValidationError, match="selected occurrence absent"):
         session._locate_wire_mention("S2", repeated, mention)
 
@@ -956,35 +1097,65 @@ def test_unique_issued_identity_mention_ignores_wrong_occurrence_only_when_safe(
 
 
 def test_invalid_identity_wire_keeps_its_exact_proposal_target() -> None:
-    previous = {"identity_batch": {
-        "sources": [{"source": "S1", "decisions": {"proposals": [{
-            "action": "invented", "mention": {
-                "text": "Lantern", "passage": "S1/P1", "quote": None, "occurrence": 1,
-            }, "targets": [], "local_id": None, "name": None, "kind": None,
-            "support": [], "reason": "A named project.", "author_fallback": False,
-        }]} }], "finish": True,
-    }, **final()}
+    previous = {
+        "identity_batch": {
+            "sources": [
+                {
+                    "source": "S1",
+                    "decisions": {
+                        "proposals": [
+                            {
+                                "action": "invented",
+                                "mention": {
+                                    "text": "Lantern",
+                                    "passage": "S1/P1",
+                                    "quote": None,
+                                    "occurrence": 1,
+                                },
+                                "targets": [],
+                                "local_id": None,
+                                "name": None,
+                                "kind": None,
+                                "support": [],
+                                "reason": "A named project.",
+                                "author_fallback": False,
+                            }
+                        ]
+                    },
+                }
+            ],
+            "finish": True,
+        },
+        **final(),
+    }
     with pytest.raises(ValidationError) as error:
         IdentityWireBatchDecisions.model_validate_json(json.dumps(previous["identity_batch"]))
-    assert _validation_targets(error.value, previous) == [{
-        "path": "/identity_batch/sources/0/decisions/proposals/0",
-        "kind": "identity_proposal",
-    }]
+    assert _validation_targets(error.value, previous) == [
+        {
+            "path": "/identity_batch/sources/0/decisions/proposals/0",
+            "kind": "identity_proposal",
+        }
+    ]
 
 
 def test_joint_response_error_selects_only_an_existing_field() -> None:
     proposal = {"identity_batch": None, **final("N2")}
     error = JointResponsePathError(
         "joint State requires an accepted new Object with empty State",
-        "/response/objects/0/object", "object_owner",
+        "/response/objects/0/object",
+        "object_owner",
     )
     assert _validation_targets(error, proposal) == [
         {"path": "/response/objects/0/object", "kind": "object_owner"}
     ]
-    assert _validation_targets(
-        JointResponsePathError("bad", "/response/objects/2/object", "object_owner"),
-        proposal,
-    ) == []
+    assert (
+        _validation_targets(
+            JointResponsePathError("bad", "/response/objects/2/object", "object_owner"),
+            proposal,
+        )
+        == []
+    )
+
 
 def test_atomic_joint_repairs_invalid_state_owner_without_rewriting_siblings(
     connection_factory, tenant
@@ -1011,9 +1182,12 @@ def test_atomic_joint_repairs_invalid_state_owner_without_rewriting_siblings(
         def review_atomic_joint_proposal(self, request, previous, feedback):
             self.repairs += 1
             assert feedback["code"] == "joint_response_invalid"
-            assert feedback["targets"] == [{
-                "path": "/response/objects/0/object", "kind": "object_owner",
-            }]
+            assert feedback["targets"] == [
+                {
+                    "path": "/response/objects/0/object",
+                    "kind": "object_owner",
+                }
+            ]
             amended = copy.deepcopy(previous)
             amended["response"]["objects"][0]["object"] = "S1/N1"
             return amended

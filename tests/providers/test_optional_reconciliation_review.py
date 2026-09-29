@@ -39,7 +39,6 @@ def final(objects, evidence):
             "objects": objects,
             "open_investigations": [],
             "investigation_decisions": [],
-            "no_change_evidence_handles": [evidence],
         }
     }
 

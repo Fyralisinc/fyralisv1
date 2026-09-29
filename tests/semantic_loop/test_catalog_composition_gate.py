@@ -1,0 +1,126 @@
+"""Real catalog -> scoped lookup -> host coverage -> canonical admission."""
+
+import pytest
+
+from fyralis.app import compose_runtime
+from fyralis.app.shared_identity_batch import _complete_investigation_review_ids
+from fyralis.foundation import FrozenClock, RunId
+from fyralis.providers import ScriptedProvider
+from fyralis.retrieval import BootstrapMode, BootstrapRequest
+from fyralis.semantic_loop import RunCapability, RunMode, SemanticRunRequest
+from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
+from tests.semantic_loop.test_investigations import _open_effect, _run
+
+
+@pytest.mark.parametrize("count", [0, 1, 19, 20, 21, 27, 49, 50, 51])
+def test_real_catalog_paging_and_admission_agree(connection_factory, tenant, instant, count):
+    app = compose_runtime(connection_factory, ScriptedProvider(()), clock=FrozenClock(instant))
+    viewer = principal(tenant)
+    owner = register_object(app.objects, tenant, "Atlas", "catalog-owner")
+    seed = commit_evidence(
+        app.evidence,
+        tenant,
+        source="catalog",
+        item="seed",
+        content="Atlas has unresolved launch dependencies.",
+    )
+    bind_objects(app.objects, seed, (owner,), viewer)
+    _run(app.retrieval, app.journal, tenant, viewer, seed, "catalog-seed")
+    effects = tuple(
+        _open_effect(
+            question=f"What blocks Atlas launch scenario {i}?",
+            resolution_need=f"Atlas launch dependency decision for scenario {i}.",
+            focus_object_ids=(owner.object_id,),
+            seed_evidence_ids=(seed.evidence_id,),
+            effect_ordinal=i + 1,
+            novelty_reason=f"Independent scenario {i}.",
+        )
+        for i in range(count)
+    )
+    app.investigations.apply_effects(
+        tenant,
+        RunId("catalog-seed"),
+        effects,
+        (),
+        max_open=100,
+        inactivity_window=5000,
+    )
+    context = app.retrieval.bootstrap(
+        tenant,
+        viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("catalog-review"),
+            trigger_evidence_id=seed.evidence_id,
+        ),
+    )
+    request = SemanticRunRequest(
+        tenant_id=tenant,
+        principal=viewer,
+        semantic_run_id=RunId("catalog-review"),
+        mode=RunMode.ASSIMILATE,
+        context=context,
+        capabilities=frozenset({RunCapability.SEARCH, RunCapability.MEMORY_EDIT}),
+    )
+    catalog = app.semantic_loop.initial_investigation_catalog(request)
+    assert catalog["total"] == count
+    assert catalog["complete"] == (count <= 50)
+    assert len(catalog["items"]) == (count if count <= 50 else 0)
+    owner_handle = next(
+        o.handle.token for o in context.resolved_objects if o.canonical_name == "Atlas"
+    )
+    opening = {
+        "question": "What blocks Atlas launch final review?",
+        "resolution_need": "Atlas launch dependency decision for final review.",
+        "focus_objects": [owner_handle],
+        "reviewed_investigation_ids": [],
+        "novelty_reason": "The final review requires its own decision.",
+    }
+
+    def lookup(payload):
+        return app.semantic_loop.lookup_investigations(request, payload, before_run=True)
+
+    # The default tool page stays small. The host's complete-catalog path must
+    # deliberately request enough for the catalog it already delivered.
+    page = lookup(opening)
+    assert len(page["items"]) == min(20, count)
+    assert page["next_offset"] == (20 if count > 20 else None)
+    _complete_investigation_review_ids(
+        {"response": {"open_investigations": [opening]}}, catalog, lookup
+    )
+    if count > 50:
+        assert opening["reviewed_investigation_ids"] == []
+        # Incomplete first-call catalogs require actual tool pagination. Never
+        # manufacture review credit for entries not delivered to the model.
+        while True:
+            opening["reviewed_investigation_ids"].extend(
+                i["investigation_id"] for i in page["items"]
+            )
+            if page["next_offset"] is None:
+                break
+            page = lookup({**opening, "offset": page["next_offset"]})
+    assert len(set(opening["reviewed_investigation_ids"])) == count
+    effect = _open_effect(
+        question=opening["question"],
+        resolution_need=opening["resolution_need"],
+        focus_object_ids=(owner.object_id,),
+        seed_evidence_ids=(seed.evidence_id,),
+        reviewed_investigation_ids=tuple(opening["reviewed_investigation_ids"]),
+        novelty_reason=opening["novelty_reason"],
+    )
+    app.investigations.validate_opening(
+        tenant,
+        viewer,
+        effect,
+        evidence_cutoff_sequence=context.snapshot.evidence_cutoff_sequence,
+        snapshot=context.snapshot,
+    )
+    if count:
+        with pytest.raises(ValueError, match="review"):
+            app.investigations.validate_opening(
+                tenant,
+                viewer,
+                effect.model_copy(update={"reviewed_investigation_ids": ()}),
+                evidence_cutoff_sequence=context.snapshot.evidence_cutoff_sequence,
+                snapshot=context.snapshot,
+            )

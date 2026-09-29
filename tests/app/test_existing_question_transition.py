@@ -14,7 +14,6 @@ from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 from fyralis.objects import ObjectKind
 from fyralis.providers import CodexCliConfig
 from fyralis.semantic_loop import reconciliation_request
-from fyralis.workflows import SharedIdentitySessions
 from tests.evidence.conftest import candidate
 from tests.providers.state_review_fixture import ScriptedReviewProvider, reviewed_terminal
 from tests.retrieval.conftest import bind_objects, register_object
@@ -50,9 +49,7 @@ class SequenceProvider(ScriptedReviewProvider):
 
     def scripted_turn(self, command, prompt, workspace, timeout, environment, abort=None):
         self.calls += 1
-        assert "RECONCILE SOURCE MEANING WITH EXISTING QUESTIONS" in prompt
-        assert "For a new belief set `belief` to null" not in prompt
-        assert prompt.count("This shared wire format routes both changed and new") == 1
+        assert "STATE DECISIONS" in prompt
         initial = json.loads(
             prompt.split("BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n", 1)[1].split(
                 "\nBELIEF_RECONCILIATION_REQUEST_JSON_END", 1
@@ -148,9 +145,7 @@ def test_done_revises_existing_person_question_after_new_harness_and_late_search
     sara = register_object(app.objects, tenant, "Sara Kim", "sara", kind=ObjectKind.PERSON)
     loom = register_object(app.objects, tenant, "Loom", "loom")
     provider = SequenceProvider()
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), provider, CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, provider, CONFIG)
     texts = [
         "Sara Kim is a research engineer. Sara Kim is assigned LNS-22 to align Experiment 12 "
         "harness timers for Loom; status is In Progress.",
@@ -254,9 +249,7 @@ def test_recovered_command_revises_existing_entry_preserving_unconfirmed_signoff
     evan = register_object(app.objects, tenant, "Evan Brooks", "evan", kind=ObjectKind.PERSON)
     nikhil = register_object(app.objects, tenant, "Nikhil Rao", "nikhil", kind=ObjectKind.PERSON)
     provider = RecoveryProvider(CodexCliConfig())
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), provider, CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, provider, CONFIG)
     texts = [
         "Evan Brooks is assigned QRY-31 to measure cold-tier readback. "
         "The run command and tier setting are missing; sign-off remains open.",

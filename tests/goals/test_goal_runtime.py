@@ -23,11 +23,12 @@ CAPABILITIES = frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE, RunC
 
 
 class GoalProvider:
-    def __init__(self, *, sibling_state=False, inferred=False):
+    def __init__(self, *, sibling_state=False, inferred=False, invalid_owner=False):
         self.requests = []
         self.operation = "add"
         self.sibling_state = sibling_state
         self.inferred = inferred
+        self.invalid_owner = invalid_owner
 
     def deliberate(self, request):
         self.requests.append(request)
@@ -62,6 +63,10 @@ class GoalProvider:
             close_reason="achieved" if self.operation == "close" else None,
             reason="Explicit declared pursuit or source-supported lifecycle update.",
         )
+        if self.invalid_owner:
+            goal = goal.model_copy(
+                update={"owner": owner.model_copy(update={"token": "h_unissued"})}
+            )
         calls = [goal]
         if self.sibling_state:
             calls.insert(
@@ -165,7 +170,7 @@ def test_goal_only_lifecycle_and_exact_replay(connection_factory):
 
 
 def test_invalid_goal_preserves_valid_state_and_replays_rejection(connection_factory):
-    provider = GoalProvider(sibling_state=True, inferred=True)
+    provider = GoalProvider(sibling_state=True, invalid_owner=True)
     app, tenant, viewer, owner, atlas = prepare(connection_factory, provider)
     request = request_for(app, tenant, viewer, owner, atlas, 1)
     outcome = app.semantic_loop.run(request)
@@ -173,7 +178,7 @@ def test_invalid_goal_preserves_valid_state_and_replays_rejection(connection_fac
     assert outcome.object_state_receipt is not None
     assert outcome.goal_receipt is None
     assert outcome.goal_rejection is not None
-    assert outcome.goal_rejection.error_code == "inferred_goal_not_qualified"
+    assert outcome.goal_rejection.error_code == "goal_handle_not_issued"
     replay = app.semantic_loop.run(request)
     assert replay.replayed
     assert replay.goal_rejection == outcome.goal_rejection
@@ -181,7 +186,7 @@ def test_invalid_goal_preserves_valid_state_and_replays_rejection(connection_fac
 
 
 def test_rejected_goal_only_is_not_successful_processing(connection_factory):
-    provider = GoalProvider(inferred=True)
+    provider = GoalProvider(invalid_owner=True)
     app, tenant, viewer, owner, atlas = prepare(connection_factory, provider)
     outcome = app.semantic_loop.run(request_for(app, tenant, viewer, owner, atlas, 1))
     assert outcome.disposition == SemanticDisposition.UNRESOLVED_NO_WRITE
@@ -193,7 +198,7 @@ def test_rejected_goal_only_is_not_successful_processing(connection_factory):
 @pytest.mark.parametrize(
     "persist_first", (False, True), ids=("before-goal-write", "after-goal-write")
 )
-def test_goal_database_failure_recovers_after_state_without_recalling_provider(
+def test_goal_database_failure_rolls_back_state_and_recovers_without_recalling_provider(
     connection_factory, persist_first
 ):
     provider = GoalProvider(sibling_state=True)
@@ -213,7 +218,7 @@ def test_goal_database_failure_recovers_after_state_without_recalling_provider(
                 self.failed = True
                 if persist_first:
                     store.apply(*args, **kwargs)
-                raise RuntimeError("injected Goal database failure after State commit")
+                raise RuntimeError("injected Goal database failure during publication")
             return store.apply(*args, **kwargs)
 
     app.semantic_loop._goal_store = FailOnce()
@@ -224,7 +229,10 @@ def test_goal_database_failure_recovers_after_state_without_recalling_provider(
             "SELECT count(*) FROM semantic_runs.object_local_state_effects WHERE tenant_id=%s",
             (str(tenant),),
         ).fetchone()[0]
-    assert state_count == 1
+        goal_count = connection.execute(
+            "SELECT count(*) FROM semantic_runs.goal_versions"
+        ).fetchone()[0]
+    assert (state_count, goal_count) == (0, 0)
     recovered = app.semantic_loop.run(request)
     assert recovered.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
     assert recovered.object_state_receipt is not None

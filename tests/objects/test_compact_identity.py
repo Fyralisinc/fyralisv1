@@ -128,11 +128,12 @@ def test_shared_source_tools_apply_real_identity_and_restart_call_free(
     assert model.calls == 0
 
 
-def test_truncated_namesake_lookup_does_not_block_an_unrelated_complete_lookup(
-    connection_factory, evidence_ledger, object_registry, tenant
+@pytest.mark.parametrize("count", [66, 129])
+def test_namesake_paging_preserves_name_scoped_completion(
+    connection_factory, evidence_ledger, object_registry, tenant, count
 ):
     viewer = _principal(tenant)
-    for index in range(66):
+    for index in range(count):
         object_registry.register(
             RegisterObjectRequest(
                 tenant_id=tenant, canonical_name="Lantern", kind=ObjectKind.PROJECT
@@ -146,12 +147,15 @@ def test_truncated_namesake_lookup_does_not_block_an_unrelated_complete_lookup(
     partial = service.lookup_prepared_objects(
         tenant, viewer, source.evidence_id, "compact", ("Lantern",)
     )
-    assert "lantern" not in partial.checked_candidate_names
+    assert ("lantern" in partial.checked_candidate_names) == (count <= 128)
+    assert len(partial.candidates) == min(count, 128)
     checked = service.lookup_prepared_objects(
         tenant, viewer, source.evidence_id, "compact", ("Quartz",)
     )
-    assert checked.checked_candidate_names == ("quartz",)
-    assert len(checked.candidates) == 64
+    assert checked.checked_candidate_names == (
+        ("lantern", "quartz") if count <= 128 else ("quartz",)
+    )
+    assert len(checked.candidates) == min(count, 128)
     assert not checked.candidate_coverage_complete
 
 

@@ -883,9 +883,9 @@ def compile_reconciliation(
             if belief.belief.token in changed_existing:
                 raise ValueError("one existing belief may be reconciled only once")
             changed_existing.add(belief.belief.token)
-            if belief.statement == predecessor.statement and set(
-                belief.contextual_objects
-            ) == set(predecessor.contextual_object_handles):
+            if belief.statement == predecessor.statement and set(belief.contextual_objects) == set(
+                predecessor.contextual_object_handles
+            ):
                 independent_evidence = _independent_support_evidence(
                     request,
                     predecessor,
@@ -1233,17 +1233,20 @@ def resolve_initial_state(
         if token is None or token not in objects:
             raise JointResponsePathError(
                 "joint State requires an accepted new Object with empty State",
-                f"/response/objects/{index}/object", "object_owner",
+                f"/response/objects/{index}/object",
+                "object_owner",
             )
         if objects[token].beliefs:
             raise JointResponsePathError(
                 "joint State requires an accepted new Object with empty State",
-                f"/response/objects/{index}", "object_row",
+                f"/response/objects/{index}",
+                "object_row",
             )
         if row["remove"] or any(belief["belief"] is not None for belief in row["beliefs"]):
             raise JointResponsePathError(
                 "joint submission can only establish initial State",
-                f"/response/objects/{index}", "object_row",
+                f"/response/objects/{index}",
+                "object_row",
             )
         row["object"] = token
     issued_objects = {item.object.token for item in current.object_catalog}
@@ -1254,14 +1257,17 @@ def resolve_initial_state(
             # A single omitted final hex digit is unambiguous only when one
             # Object in this issued catalog has the complete handle.
             matches = [
-                issued for issued in issued_objects
+                issued
+                for issued in issued_objects
                 if len(issued) == 26 and issued.startswith(token)
             ]
             if len(matches) == 1:
                 token = matches[0]
         if token not in issued_objects:
             raise JointResponsePathError(
-                "Object reference requires an issued Object handle", path, kind,
+                "Object reference requires an issued Object handle",
+                path,
+                kind,
             )
         return token
 
@@ -1278,7 +1284,9 @@ def resolve_initial_state(
             owner = update.get("owner")
             if isinstance(owner, str):
                 update["owner"] = bind_object_ref(
-                    owner, f"/response/goal_updates/{index}", "goal_row",
+                    owner,
+                    f"/response/goal_updates/{index}",
+                    "goal_row",
                 )
             grounded = update.get("grounded_objects")
             if isinstance(grounded, list) and all(isinstance(ref, str) for ref in grounded):
@@ -1298,7 +1306,8 @@ def resolve_initial_state(
             if isinstance(contextual, list) and all(isinstance(ref, str) for ref in contextual):
                 belief["contextual_objects"] = [
                     bind_object_ref(
-                        ref, f"/response/objects/{owner_index}/beliefs/{belief_index}",
+                        ref,
+                        f"/response/objects/{owner_index}/beliefs/{belief_index}",
                         "state_belief",
                     )
                     for ref in contextual
