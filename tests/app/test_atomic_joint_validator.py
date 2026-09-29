@@ -22,6 +22,7 @@ from fyralis.providers.source_passages import issue_passages
 from fyralis.semantic_loop import (
     RunCapability,
     SemanticHostDefect,
+    SemanticLoop,
     reconciliation_request,
 )
 from fyralis.semantic_loop.belief_reconciliation import JointResponsePathError
@@ -34,6 +35,51 @@ from fyralis.semantic_loop.types import (
 from tests.retrieval.conftest import register_object
 from tests.support.app_shared_identity_batch import CONFIG, counts, staged
 from tests.support.providers_shared_identity_core import final
+
+
+def test_first_call_catalog_covers_21_open_investigations_and_scoped_review() -> None:
+    items = tuple(
+        SimpleNamespace(
+            investigation_id=f"existing-{index}",
+            question=f"Question {index}",
+            resolution_need=f"Resolution {index}",
+            access_compartments=(),
+        )
+        for index in range(21)
+    )
+    store = SimpleNamespace(search_open=lambda *args, **kwargs: SimpleNamespace(
+        items=items[:kwargs["limit"]],
+        total=len(items),
+        next_offset=kwargs["limit"] if kwargs["limit"] < len(items) else None,
+    ))
+    loop = SimpleNamespace(
+        _investigation_store=store,
+        _projected_expired_investigation_ids=lambda request: (),
+    )
+    request = SimpleNamespace(
+        tenant_id="tenant", principal=SimpleNamespace(),
+        context=SimpleNamespace(snapshot=SimpleNamespace(evidence_cutoff_sequence=100)),
+    )
+    catalog = SemanticLoop.initial_investigation_catalog(loop, request)
+    assert catalog["complete"] is True
+    assert catalog["total"] == len(catalog["items"]) == 21
+
+    opening = {
+        "question": "A distinct question", "resolution_need": "A distinct resolution",
+        "focus_objects": [], "reviewed_investigation_ids": [],
+        "novelty_reason": "A distinct resolution is needed.",
+    }
+    proposal = {"response": {"open_investigations": [opening]}}
+    _complete_investigation_review_ids(
+        proposal, catalog,
+        lambda _: {
+            "items": [{"investigation_id": item.investigation_id} for item in items[:18]],
+            "total": 18, "next_offset": None,
+        },
+    )
+    assert opening["reviewed_investigation_ids"] == [
+        item.investigation_id for item in items[:18]
+    ]
 
 
 def test_complete_first_call_inquiry_catalog_supplies_review_coverage() -> None:

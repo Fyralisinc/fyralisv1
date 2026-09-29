@@ -560,7 +560,7 @@ class SemanticLoop:
         ).expired_investigation_ids
 
     def initial_investigation_catalog(
-        self, request: SemanticRunRequest, *, limit: int = 20
+        self, request: SemanticRunRequest, *, limit: int = 50
     ) -> dict[str, Any]:
         """Expose a complete small authorized backlog before the first joint model call."""
         if self._investigation_store is None:

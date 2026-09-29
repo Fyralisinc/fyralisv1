@@ -1,5 +1,22 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-87 Investigation catalog one entry past the limit
+
+V16 completed batches 81–86 in one call each with exact publication. Batch 87
+stopped before a second call after proposing an Investigation without a scoped
+lookup. The prompt had delivered an empty global catalog because the open
+backlog had 21 entries and the catalog's 20-item cap was exceeded by one.
+Canonical admission found 18 possible matching candidates and rejected the
+missing review coverage. The catalog now uses the existing 50-item lookup
+page size; the saved backlog fits and the established host step attaches
+review IDs already visible in that complete first-call catalog. Focused tests
+and an isolated saved-proposal replay are the gate. V04–V16 evidence is
+preserved and no model answer quality was reviewed. No schema, migration,
+configuration, public API, persistence writer, feature flag or compatibility
+path changed. The obsolete 20-entry cap was removed; no cleanup was deferred.
+See the [plan](../plans/fyralis-v1-batch87-investigation-catalog-20260929.md)
+and [report](../reports/alpen-batch87-investigation-catalog-20260929.md).
+
 ## 2026-09-29 — Batch-80 unique identity occurrence
 
 V15 stopped before a second call at batch 80. The single rejected identity

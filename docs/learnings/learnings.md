@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20260929-CATALOG-CLIFF — Small first-call catalogs need the full backlog
+
+An all-or-nothing 20-item Investigation catalog went empty at 21 open items.
+That made a routine opening depend on a model-initiated lookup and caused a
+repair when the model skipped it. Use the existing 50-item lookup page for the
+first-call catalog while the backlog fits; then the host can attach review
+coverage from candidates actually shown to the model. If the backlog exceeds
+the bound, keep the catalog incomplete and require scoped lookup. Never
+pretend hidden candidates were reviewed.
+
 ## LRN-20260929-UNIQUE-LOCATOR — A source-unique mention fixes a mistaken count
 
 A model can select an occurrence number beyond the matches in its issued

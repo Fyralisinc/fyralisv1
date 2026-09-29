@@ -1,5 +1,18 @@
 # Current implementation context
 
+Updated 2026-09-29 (Alpen batch-87 Investigation catalog): V16 completed
+batches 81–86 in one model call each with exact route publication, then stopped
+before repair at batch 87. The first-call Investigation catalog withheld its
+21 open entries because its limit was 20; the model did not call the scoped
+lookup for a proposed opening, and canonical admission correctly rejected
+missing review coverage for 18 matching candidates. The catalog now uses the
+existing 50-item lookup page size. At this backlog, all 21 entries are visible
+and the host can attach deterministic scoped review IDs already shown to the
+model. Focused tests and isolated saved-proposal replay are the gates. V04–V16
+bundles/databases/receipts remain preserved; no answers were reviewed. See the
+[plan](../plans/fyralis-v1-batch87-investigation-catalog-20260929.md) and
+[report](../reports/alpen-batch87-investigation-catalog-20260929.md).
+
 Updated 2026-09-29 (Alpen batch-80 unique identity occurrence): V15 completed
 batch 79 in one call and exact 14/14 route publication, then stopped before
 repair at batch 80. One identity mention selected occurrence 2, but its issued
