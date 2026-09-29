@@ -13,6 +13,13 @@ mechanical contract, not live semantic quality or zero future repair calls.
 The earlier v26 source-first quality concern remains recorded in the
 [qualification report](../reports/assimilation-identity-prompt-revamp-20260928.md).
 
+Updated 2026-09-28 (continuation setup correction): the first post-merge
+isolated database clone stopped at migration verification before any model
+call. Its source lineage already had historical Evidence 009 and semantic-run
+058–074 migrations, which the clean integration manifest omitted. Their
+unchanged files and manifest entries are included in main. The failed v01
+setup clone and bundle are preserved; the continuation uses a new v02 clone.
+
 Updated 2026-09-19 (expanded frontend live-model matrix): a later Atlas update revised three
 existing State entries without creating an Object or Goal version. Three real React questions now
 pass for current status, dated change and launch authority with complete factual citations and a

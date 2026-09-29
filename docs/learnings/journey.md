@@ -1,5 +1,14 @@
 # Implementation journey
 
+## 2026-09-28 — Alpen continuation migration closure
+
+The first isolated post-merge clone failed before model execution because its
+source database had historical applied migrations absent from the clean
+integration manifest. Added the unchanged Evidence 009 and semantic-run
+058–074 files and manifest entries, preserving their migration identity.
+The failed v01 clone and bundle remain available. A new v02 clone will be used
+for the frozen continuation. No runtime behavior or semantic decision changed.
+
 ## 2026-09-28 — Alpen first-call repair prevention prepared for main
 
 Repaired exact candidate prior-State routing, repeated-mention occurrence
