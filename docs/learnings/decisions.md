@@ -16,8 +16,8 @@
   no model repair. Invalid references can use existing local path repair.
   No persistent or public contract changes.
 - Evidence: V19 batch-100 diagnostics, focused validator/provider tests and
-  the isolated V20 replay gate in
-  `docs/plans/fyralis-v1-batch100-issued-object-identity-target-20260929.md`.
+  the isolated V20 saved-proposal replay in
+  `docs/reports/alpen-batch100-timeout-and-identity-20260929.md`.
 
 
 ## DEC-20260929-INQUIRY-CHOICE — Native openings require a semantic choice

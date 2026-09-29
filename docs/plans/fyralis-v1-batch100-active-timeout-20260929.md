@@ -57,3 +57,6 @@ Object handle for an already issued same-source candidate. The V19 worker
 stopped before repair and published no routes. This is a separate reference
 conversion defect; see the
 [batch-100 identity plan](fyralis-v1-batch100-issued-object-identity-target-20260929.md).
+After that correction, V20 replayed V19's saved proposal with zero provider
+calls and exact 12/12 publication. The longer worker deadline was never
+exercised by V19 or the provider-free replay; its benefit remains unproven.

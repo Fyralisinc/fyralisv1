@@ -8,12 +8,15 @@ global Object handle used as an identity match target. That handle denotes an
 already issued candidate on the same source. The conversion boundary now
 translates only such model-visible, same-source candidate handles. Unknown,
 hidden and other-source handles reject with a precise proposal path for local
-review. Focused validator and provider suites pass; the saved V19 proposal
-will be replayed on an isolated V20 clone before live calls resume. No schema,
+review. Focused validator and provider suites pass; commit `9d7b1217` was
+merged to local main. V20 replayed the saved V19 proposal with zero model
+calls, completed in 90.400 seconds and published exact 12/12 routes before
+advancing to batch 101. No schema,
 migration, public API, persistence path, product configuration or feature flag
 changed. V04–V19 artifacts are preserved and no cleanup is deferred. No model
 answer quality was reviewed. See the
-[plan](../plans/fyralis-v1-batch100-issued-object-identity-target-20260929.md).
+[plan](../plans/fyralis-v1-batch100-issued-object-identity-target-20260929.md)
+and [report](../reports/alpen-batch100-timeout-and-identity-20260929.md).
 
 
 ## 2026-09-29 — Batch-100 active call exceeded its absolute deadline

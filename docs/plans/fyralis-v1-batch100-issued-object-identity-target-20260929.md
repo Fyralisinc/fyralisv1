@@ -42,3 +42,12 @@ Gate: focused tests for the issued same-source handle and rejection of hidden
 or other-source handles; replay the saved V19 proposal in an isolated V20
 clone with zero provider calls and require exact 12/12 publication before
 continuing. Report mechanical proof only.
+
+## Gate result
+
+The focused atomic validator and provider suites passed (49 tests), along
+with Ruff and diff checks. Commit `9d7b1217` was merged to local main. V20
+replayed V19's saved proposal with zero provider calls, completed batch 100
+in 90.400 seconds and published exactly 12/12 routes before advancing to
+batch 101. V04–V19 evidence remains preserved. No model answer was reviewed.
+See the [report](../reports/alpen-batch100-timeout-and-identity-20260929.md).

@@ -7,10 +7,13 @@ issued for the same source. The wire converter rejected this structurally
 equivalent reference and gave generic feedback with no selected row. The
 converter now resolves an Object handle only if it is in the current visible
 catalog and maps to a candidate issued for that source. Other handles reject
-with an exact proposal path. Focused tests pass; isolated saved-proposal replay
-is next. V04–V19 bundles, databases and receipts remain preserved. No answers
-were reviewed. See the
-[plan](../plans/fyralis-v1-batch100-issued-object-identity-target-20260929.md).
+with an exact proposal path. The focused suites passed; commit `9d7b1217` was
+merged to local main. V20 replayed V19's saved first proposal with zero model
+calls, completed batch 100 in 90.400 seconds, published exact 12/12 routes,
+and advanced to batch 101. V04–V19 bundles, databases and receipts remain
+preserved. No answers were reviewed. See the
+[plan](../plans/fyralis-v1-batch100-issued-object-identity-target-20260929.md)
+and [report](../reports/alpen-batch100-timeout-and-identity-20260929.md).
 
 Updated 2026-09-29 (Alpen batch-100 active timeout): V18 completed batches
 89–99 in one call each with exact route publication, then its first batch-100
