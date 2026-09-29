@@ -403,9 +403,10 @@ def test_reconciliation_transport_rejects_invalid_required_belief_decisions(
     assert caught.value.failure_category == "protocol_belief_reconciliation_response_invalid"
 
 
-def test_reconciliation_transport_rejects_belief_decision_on_wrong_owner() -> None:
+def test_reconciliation_transport_routes_issued_belief_to_its_owner() -> None:
     request = _request().model_copy(
         update={
+            "required_state_review_entry_handles": (BELIEF,),
             "objects": (
                 *_request().objects,
                 ReconciliationObjectContext(
@@ -444,10 +445,95 @@ def test_reconciliation_transport_rejects_belief_decision_on_wrong_owner() -> No
         )
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
 
-    with pytest.raises(CodexCliProtocolError) as caught:
-        CodexCliProvider(CodexCliConfig(), runner=runner).reconcile_beliefs(request)
+    output = CodexCliProvider(CodexCliConfig(), runner=runner).reconcile_beliefs(request)
 
-    assert caught.value.failure_category == "protocol_belief_reconciliation_response_invalid"
+    assert len(output.objects) == 1
+    assert output.objects[0].object == ATLAS
+    assert output.objects[0].keep == (BELIEF,)
+
+
+@pytest.mark.parametrize(
+    ("field", "row"),
+    [
+        (
+            "beliefs",
+            {
+                **_unaffected_belief(),
+                "decision": "current",
+                "basis_evidence_handles": ["e2"],
+            },
+        ),
+        (
+            "remove",
+            {
+                "belief": "belief-1",
+                "disposition": "no_longer_current",
+                "reason": "Superseded by the issued Evidence.",
+                "basis_evidence_handles": ["e2"],
+            },
+        ),
+    ],
+)
+def test_issued_belief_effects_rehome_without_changing_the_decision(field, row) -> None:
+    request = _request().model_copy(
+        update={
+            "objects": (
+                *_request().objects,
+                ReconciliationObjectContext(
+                    object=ALICE,
+                    kind="person",
+                    canonical_name="Alice",
+                    write_scope="direct",
+                ),
+            )
+        }
+    )
+    response = {
+        "response": {
+            "kind": "finalize",
+            "objects": [
+                {
+                    "object": "alice",
+                    "beliefs": [row] if field == "beliefs" else [],
+                    "remove": [row] if field == "remove" else [],
+                }
+            ],
+            "open_investigations": [],
+            "investigation_decisions": [],
+        }
+    }
+    parsed = _parse_belief_reconciliation_response(request, json.dumps(response).encode())
+    assert len(parsed.objects) == 1
+    assert parsed.objects[0].object == ATLAS
+    effect = parsed.objects[0].beliefs if field == "beliefs" else parsed.objects[0].remove
+    assert len(effect) == 1
+    assert effect[0].belief == BELIEF
+
+
+def test_wrong_owner_routing_still_rejects_duplicate_issued_decisions() -> None:
+    request = _request().model_copy(
+        update={
+            "objects": (
+                *_request().objects,
+                ReconciliationObjectContext(
+                    object=ALICE, kind="person", canonical_name="Alice", write_scope="direct"
+                ),
+            )
+        }
+    )
+    response = {
+        "response": {
+            "kind": "finalize",
+            "objects": [
+                {"object": owner, "beliefs": [_unaffected_belief()], "remove": []}
+                for owner in ("alice", "atlas")
+            ],
+            "open_investigations": [],
+            "investigation_decisions": [],
+        }
+    }
+    with pytest.raises(ValueError, match="one issued belief may be decided only once"):
+        _parse_belief_reconciliation_response(request, json.dumps(response).encode())
 
 
 def test_reconciliation_transport_accepts_new_belief_without_lifecycle() -> None:

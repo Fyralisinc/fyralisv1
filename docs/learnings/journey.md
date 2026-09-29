@@ -1,5 +1,19 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-52 issued belief owner normalized before admission
+
+V07 paused before a second call because one issued belief decision was grouped
+under another Object. The request already fixed its unique owner; a global
+schema and bare parser error converted a transport grouping mistake into a
+full proposal rewrite. The parser now routes only issued belief decisions and
+removals to their authoritative owner and then runs ordinary validation.
+Focused tests and scoped lint pass. V08, cloned from the paused V07 database,
+accepted the saved first response with zero model calls and published all
+18 planned routes. The original V07 failure and its database remain intact.
+No schema, migration, configuration, public API, persistence writer or
+compatibility path changed. See the [plan](../plans/fyralis-v1-issued-belief-owner-normalization-20260929.md)
+and [report](../reports/alpen-batch52-issued-belief-owner-20260929.md).
+
 ## 2026-09-29 — Integrated local-first repair from the company-legibility task
 
 Ported exact-path review from its uncommitted checkout onto current main while

@@ -5279,6 +5279,26 @@ def _parse_belief_reconciliation_response(
                 *_object_list(grouped, "remove"),
                 *_object_list(raw_object, "remove"),
             ]
+    # An issued belief handle already fixes its Object. The wire's Object row is
+    # only grouping, so put a misplaced decision under that issued owner before
+    # validating write scope, duplicates and the decision itself.
+    belief_owner_tokens = {belief.token: owner.token for belief, owner in belief_owners.items()}
+    for token, grouped in list(grouped_objects.items()):
+        for field in ("beliefs", "remove"):
+            retained = []
+            for row in _object_list(grouped, field):
+                belief_token = row.get("belief")
+                owner = (
+                    belief_owner_tokens.get(belief_token) if isinstance(belief_token, str) else None
+                )
+                if owner is None or owner == token:
+                    retained.append(row)
+                    continue
+                destination = grouped_objects.setdefault(
+                    owner, {"object": owner, "beliefs": [], "remove": []}
+                )
+                cast(list[dict[str, Any]], destination[field]).append(row)
+            grouped[field] = retained
     for raw_object in grouped_objects.values():
         token = _required_string(raw_object, "object")
         if token in catalog_object_handles and token not in object_handles:

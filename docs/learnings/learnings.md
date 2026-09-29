@@ -1,5 +1,18 @@
 # Engineering learnings
 
+## LRN-20260929-ISSUED-OWNER — Use issued handles to normalize wire grouping
+
+Batch 52 showed that a globally valid belief handle can appear under the
+wrong Object row when the schema cannot freeze per-Object choices across
+Search. The issued handle already gives the authoritative owner. Rejecting
+the row before using that metadata caused a full proposal rewrite request.
+
+Future guardrail: normalize only structure fixed by issued authority, such as
+an existing belief's owner, before asking a model to repair. Preserve the
+model's decision and source support, and run the usual duplicate, scope and
+canonical checks afterward. Replay the saved response on an isolated clone;
+mechanical acceptance does not prove its semantic quality.
+
 ## LRN-20260929-RETRY-POLICY — Internal repair changes need a durable compatibility check
 
 The first V06 batch-48 replay made no model call. It stopped because an

@@ -1,5 +1,21 @@
 # Decision record
 
+## DEC-20260929-ISSUED-BELIEF-OWNER — Route issued belief effects to their owner
+
+- Status: accepted for native belief reconciliation.
+- Context: batch 52's issued belief handle was valid but placed under another
+  Object row. The native schema permits global handles because Search can
+  change the issued set; a bare parser error then requested a full rewrite.
+- Decision: treat the row as transport grouping when an issued belief handle
+  uniquely fixes its Object. Move that decision or removal to the issued owner
+  without changing its content, then run ordinary parser, duplicate,
+  write-scope and canonical admission checks. Unknown handles still reject.
+- Consequences: no second model call is needed for this grouping error. This
+  does not validate the semantic meaning of the belief or weaken Evidence
+  admission. No schema, migration, durable policy or new writer is introduced.
+- Evidence: focused tests and isolated zero-call saved-response replay in
+  `docs/reports/alpen-batch52-issued-belief-owner-20260929.md`.
+
 ## DEC-20260929-LOCAL-FIRST-REPAIR — Prefer exact paths in saved atomic proposals
 
 - Status: accepted for the native atomic batch path; extends the canonical

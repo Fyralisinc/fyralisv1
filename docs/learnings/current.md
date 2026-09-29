@@ -1,5 +1,16 @@
 # Current implementation context
 
+Updated 2026-09-29 (Alpen batch-52 issued belief owner): V07 stopped before a
+second call after one issued belief decision was placed under another Object
+row. The issued handle already fixed its owner, but the parser raised an
+unlocalized error and selected full proposal regeneration. The parser now
+routes issued belief decisions and removals to their recorded owner, then
+runs all existing duplicate, write-scope and canonical checks. A saved first
+response replay on isolated V08 completed batch 52 with zero new model calls
+and exact 18/18 route publication. V07 and its receipts remain preserved; this
+is mechanical proof, not an answer-quality review. See the
+[batch-52 report](../reports/alpen-batch52-issued-belief-owner-20260929.md).
+
 Updated 2026-09-29 (local-first repair integration): exact existing paths from
 identity wire errors, source passage requirements, State owner and basis
 errors, and structured response validation can now be reviewed as small
