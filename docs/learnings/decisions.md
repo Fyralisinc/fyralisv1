@@ -1,5 +1,22 @@
 # Decision record
 
+## DEC-20260929-UNISSUED-INQUIRY — Do not repair an inert keep-open action
+
+- Status: accepted for native atomic reconciliation.
+- Context: batch 66's saved first proposal included a `keep_open` decision
+  for a handle never issued; the final request had no activated inquiries.
+  Generic parser feedback lost the exact row and would ask for a broad repair.
+- Decision: omit only this no-target `keep_open` action when the active set is
+  empty. An unissued close/reject action or an invalid reference with active
+  inquiries remains a rejection with an exact row. The local reviewer may
+  replace or delete that row, and the host revalidates the complete proposal.
+- Consequences: no call is spent on an action with no possible write. The
+  independent Investigation opening and all other decisions remain subject
+  to normal admission. No inferred inquiry identity, migration, policy ID,
+  schema or persistent writer is added.
+- Evidence: batch-66 diagnostics, focused tests and saved-response replay in
+  `docs/reports/alpen-batch66-unissued-inquiry-20260929.md`.
+
 ## DEC-20260929-LATE-STATE-REVIEW — Compare late context within its issued owner
 
 - Status: accepted for native atomic reconciliation.

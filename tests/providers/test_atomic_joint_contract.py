@@ -898,6 +898,35 @@ def test_atomic_provider_reviews_exact_path_without_resending_batch() -> None:
     }]}
     assert provider.review_atomic_joint_proposal(fixture.turn, previous, feedback) is None
 
+
+def test_unissued_inquiry_decision_can_be_deleted_locally() -> None:
+    previous = {"identity_batch": None, **final()}
+    decisions = [
+        {"investigation": "ih_unissued", "disposition": "resolved", "evidence_handles": []},
+        {"investigation": "ih_sibling", "disposition": "keep_open", "evidence_handles": []},
+    ]
+    previous["response"]["investigation_decisions"] = copy.deepcopy(decisions)
+    feedback = {"code": "joint_response_invalid", "targets": [{
+        "path": "/response/investigation_decisions/0",
+        "kind": "unissued_investigation_decision",
+    }]}
+    request = reconciliation_request(SharedFixture().turn, identity_pending=True)
+    joint = direct_schema(joint_identity_schema(
+        _belief_reconciliation_output_schema(
+            request, dynamic_identity=True, contextual_participants=True
+        ), selector_mode=True, passage_mode=True,
+    ), request)
+    repair = {"full_repair_required": False, "edits": [{
+        "path": "/response/investigation_decisions/0", "replacement": None,
+    }]}
+    jsonschema.validate(repair, target_schema(joint, feedback))
+    changed = apply_targets(
+        previous, repair, feedback=feedback, readable_evidence=set()
+    )
+    assert changed is not None
+    assert changed["response"]["investigation_decisions"] == [decisions[1]]
+    assert previous["response"]["investigation_decisions"] == decisions
+
 def test_path_repair_changes_only_selected_state_owner() -> None:
     request = reconciliation_request(SharedFixture().turn, identity_pending=True)
     previous = {"identity_batch": None, **final("N1")}

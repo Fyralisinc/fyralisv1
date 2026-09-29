@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20260929-INQUIRY-HANDLE — A reuse reference is not an activated inquiry
+
+An Investigation decision needs an activated inquiry handle. A schema frozen
+before tools run cannot enumerate all possible later handles, so the final
+parser must still check issuance. Its rejection should identify the exact
+row. When no inquiry is active, an unissued `keep_open` is inert and can be
+omitted mechanically; a close/reject decision needs local correction rather
+than a whole-batch rewrite.
+
 ## LRN-20260929-LATE-STATE — Budgeted State can change after identity binding
 
 An existing belief may become newly visible after the model's identity

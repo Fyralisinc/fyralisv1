@@ -467,6 +467,9 @@ def _target_schema(joint_schema: dict[str, Any], kind: str) -> dict[str, Any]:
         "state_remove": objects["properties"]["remove"]["items"],
         "opening_row": final["open_investigations"]["items"],
         "investigation_decision_row": final["investigation_decisions"]["items"],
+        "unissued_investigation_decision": {
+            "anyOf": [final["investigation_decisions"]["items"], {"type": "null"}]
+        },
     }
     if "goal_updates" in final:
         rows["goal_row"] = final["goal_updates"]["items"]
@@ -551,6 +554,7 @@ def apply_targets(
         return None
     updated = copy.deepcopy(previous)
     seen: set[str] = set()
+    deleted_decisions: list[int] = []
     for edit in edits:
         if not isinstance(edit, dict) or set(edit) != {"path", "replacement"}:
             raise ValueError("path repair has an invalid edit")
@@ -631,6 +635,19 @@ def apply_targets(
                 for key in ("investigation", "disposition")
             ):
                 raise ValueError("Investigation repair changed the target decision")
+        elif kind == "unissued_investigation_decision":
+            if replacement is None:
+                deleted_decisions.append(int(path.rsplit("/", 1)[1]))
+                seen.add(path)
+                continue
+            basis = replacement.get("evidence_handles") if isinstance(replacement, dict) else None
+            if not isinstance(basis, list) or any(
+                not isinstance(handle, str) or handle not in readable_evidence
+                for handle in basis
+            ):
+                raise ValueError("Investigation repair cites Evidence not delivered in full")
         _replace_target(updated, path, replacement)
         seen.add(path)
+    for index in sorted(deleted_decisions, reverse=True):
+        del updated["response"]["investigation_decisions"][index]
     return updated

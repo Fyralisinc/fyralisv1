@@ -1,5 +1,20 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-66 unissued inquiry action handled at its boundary
+
+V09 stopped at batch 66 before repair. The saved proposal's `keep_open`
+decision referenced an inquiry absent from the activated set; the parser
+returned a generic handle error and lost the row path. When no inquiry is
+activated, that action has no writable effect and is omitted before normal
+admission. Other unissued Investigation decisions now identify their exact
+row for local replacement or deletion. Thirty-two focused tests and scoped
+lint pass. An isolated saved-response replay completed batch 66 with zero
+new model calls and exact 17/17 route publication. No model answers were
+reviewed. V09 and earlier failure bundles remain intact. No schema, migration,
+configuration, persistence contract or public API changed. See the
+[plan](../plans/fyralis-v1-batch66-unissued-inquiry-decision-20260929.md) and
+[report](../reports/alpen-batch66-unissued-inquiry-20260929.md).
+
 ## 2026-09-29 — Late State comparison localized by issued owner
 
 Batch 59 paused before its second model call when an accepted identity

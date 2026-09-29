@@ -12,7 +12,10 @@ from fyralis.providers.codex_cli import (
 )
 from fyralis.providers.identity_batch import joint_identity_schema
 from fyralis.providers.native_joint_wire import expand, schema
-from fyralis.semantic_loop.belief_reconciliation import compile_reconciliation
+from fyralis.semantic_loop.belief_reconciliation import (
+    JointResponsePathError,
+    compile_reconciliation,
+)
 from fyralis.semantic_loop.question_review import direct_schema
 from tests.providers.test_goal_reconciliation import request as goal_request
 from tests.support.providers_question_review import fixture
@@ -38,6 +41,34 @@ def test_native_identity_requires_a_specific_passage_occurrence() -> None:
     mention = full["$defs"]["IdentityWireMention"]
     assert mention["properties"]["occurrence"] == {"type": "integer", "minimum": 1}
     assert "occurrence" in mention["required"]
+
+
+def test_unissued_inquiry_keep_open_without_active_target_is_inert() -> None:
+    request, _ = fixture()
+    assert not request.activated_investigations
+    decision = {
+        "investigation": "ih_unissued",
+        "disposition": "keep_open",
+        "reason": "Still unresolved.",
+        "evidence_handles": [],
+        "working_state": "A possible update.",
+        "next_needed": "A decision.",
+        "durability": None,
+    }
+    response = {
+        "response": {
+            "kind": "finalize", "objects": [], "open_investigations": [],
+            "investigation_decisions": [decision],
+        }
+    }
+    parsed = _parse_belief_reconciliation_response(request, json.dumps(response).encode())
+    assert parsed.investigation_decisions == ()
+
+    response["response"]["investigation_decisions"][0]["disposition"] = "resolved"
+    with pytest.raises(JointResponsePathError) as caught:
+        _parse_belief_reconciliation_response(request, json.dumps(response).encode())
+    assert caught.value.path == "/response/investigation_decisions/0"
+    assert caught.value.kind == "unissued_investigation_decision"
 
 
 def test_new_state_compact_wire_expands_to_full_canonical_shape() -> None:

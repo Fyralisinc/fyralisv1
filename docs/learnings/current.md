@@ -1,5 +1,15 @@
 # Current implementation context
 
+Updated 2026-09-29 (Alpen batch-66 unissued inquiry): V09 stopped after one
+call before a repair because the proposal tried to keep open an inquiry that
+was never activated. Generic handle feedback lost its row. The native parser
+now omits this inert `keep_open` action only when no inquiry is active; other
+unissued decisions receive exact row feedback and a local replace/delete
+option. Focused tests and scoped lint pass. A saved-response replay on an
+isolated clone published batch 66's exact 17/17 routes with zero model calls.
+V09 and prior receipts remain preserved. Answer quality was not reviewed. See
+the [batch-66 report](../reports/alpen-batch66-unissued-inquiry-20260929.md).
+
 Updated 2026-09-29 (Alpen batch-59 late State): V08 stopped before a repair
 call after accepted identity made one additional existing State entry visible
 on a proposed owner. The first-call detailed State view was near its 8,000
