@@ -6,7 +6,7 @@ import re
 from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Any, Protocol, cast
+from typing import Any, Protocol, TypeVar, cast
 from uuid import uuid4
 
 from pydantic import ValidationError
@@ -81,6 +81,13 @@ from fyralis.workflows import (
     AssimilationBatchWorkResult,
     AssimilationStatus,
     SharedIdentitySessions,
+)
+
+_IdentitySupportEnvelope = TypeVar(
+    "_IdentitySupportEnvelope",
+    IdentityBatchDecisions,
+    IdentityWireBatchDecisions,
+    IdentityModelOutput,
 )
 
 
@@ -2477,6 +2484,7 @@ class _BatchSession:
         assert self.app.identities is not None
         if not self.ready:
             raise IdentityValidationError("finish initial identity before correcting bindings")
+        decisions = self._resolve_issued_identity_support(decisions)
         decisions = self.translate(decisions)
         output = self._anchored_wire_output(ref, decisions, locations, raw)
         accepted_output = self.accepted[ref].accepted_output
@@ -2721,7 +2729,43 @@ class _BatchSession:
             keys.add((normalize_alias(mention["text"]), *span))
         return keys
 
+    def _resolve_issued_identity_support(
+        self, value: _IdentitySupportEnvelope
+    ) -> _IdentitySupportEnvelope:
+        """Accept a visible Evidence handle only when this batch actually issued it."""
+        issued_ids = (
+            set(self.refs.values())
+            | self.issued_evidence
+            | {e for search in self.searches for e in search.replay.evidence_ids}
+        )
+        by_handle = {
+            make_run_handle(
+                self.tenant, self.snapshot, HandleKind.EVIDENCE, str(evidence_id)
+            ).token: str(evidence_id)
+            for evidence_id in issued_ids
+        }
+        data = value.model_dump(mode="json")
+        decisions = (
+            [source["decisions"] for source in data["sources"]]
+            if "sources" in data
+            else [data]
+        )
+        changed = False
+        for decision in decisions:
+            for proposal in decision["proposals"]:
+                for support in proposal["support"]:
+                    evidence_id = support["evidence_id"]
+                    if evidence_id in by_handle:
+                        support["evidence_id"] = by_handle[evidence_id]
+                        changed = True
+        return (
+            cast(_IdentitySupportEnvelope, type(value).model_validate_json(json.dumps(data)))
+            if changed
+            else value
+        )
+
     def apply(self, batch: IdentityBatchDecisions | IdentityWireBatchDecisions) -> dict[str, Any]:
+        batch = self._resolve_issued_identity_support(batch)
         wire_rows = (
             {item.source: item.decisions.model_dump(mode="json") for item in batch.sources}
             if isinstance(batch, IdentityWireBatchDecisions)

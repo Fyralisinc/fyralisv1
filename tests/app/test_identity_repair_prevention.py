@@ -14,6 +14,73 @@ def batch(rows=(), **kwargs):
     return IdentityBatchDecisions.model_validate_json(json.dumps({"sources": list(rows), **kwargs}))
 
 
+def test_identity_support_resolves_only_issued_search_evidence_handles() -> None:
+    from types import SimpleNamespace
+
+    from fyralis.app.shared_identity_batch import _BatchSession
+    from fyralis.foundation import EvidenceId, HandleKind, TenantId
+    from fyralis.objects import IdentityModelOutput
+    from fyralis.providers import IdentityWireBatchDecisions
+    from fyralis.retrieval import make_run_handle
+    from tests.support.providers_native_belief_search import native_turn
+
+    session = object.__new__(_BatchSession)
+    session.tenant = TenantId("tenant-support-test")
+    session.snapshot = native_turn().context.snapshot
+    session.refs = {"S1": EvidenceId("ev_trigger")}
+    session.issued_evidence = set()
+    session.searches = [
+        SimpleNamespace(replay=SimpleNamespace(evidence_ids=(EvidenceId("ev_search"),)))
+    ]
+    issued = make_run_handle(
+        session.tenant, session.snapshot, HandleKind.EVIDENCE, "ev_search"
+    ).token
+    unissued = make_run_handle(
+        session.tenant, session.snapshot, HandleKind.EVIDENCE, "ev_unissued"
+    ).token
+
+    def proposal(evidence_id: str) -> dict:
+        return {
+            **decision("create", "Project Lantern", "Project Lantern"),
+            "support": [{"evidence_id": evidence_id, "quote": "Project Lantern"}],
+        }
+
+    canonical = batch([
+        {"source": "S1", "decisions": {"proposals": [proposal(issued)]}}
+    ])
+    resolved = session._resolve_issued_identity_support(canonical)
+    assert resolved.sources[0].decisions.proposals[0].support[0].evidence_id == "ev_search"
+    assert canonical.sources[0].decisions.proposals[0].support[0].evidence_id == issued
+
+    wire = IdentityWireBatchDecisions.model_validate_json(json.dumps({
+        "sources": [{
+            "source": "S1",
+            "decisions": {"proposals": [{
+                **proposal(issued),
+                "mention": {
+                    "text": "Project Lantern", "passage": "S1/P1",
+                    "quote": None, "occurrence": None,
+                },
+            }]},
+        }],
+    }))
+    assert (
+        session._resolve_issued_identity_support(wire).sources[0]
+        .decisions.proposals[0].support[0].evidence_id == "ev_search"
+    )
+    correction = IdentityModelOutput.model_validate_json(json.dumps({
+        "proposals": [proposal(issued)],
+    }))
+    assert (
+        session._resolve_issued_identity_support(correction).proposals[0]
+        .support[0].evidence_id == "ev_search"
+    )
+    unknown = batch([
+        {"source": "S1", "decisions": {"proposals": [proposal(unissued)]}}
+    ])
+    assert session._resolve_issued_identity_support(unknown) is unknown
+
+
 @pytest.mark.parametrize("withdraw", [False, True])
 def test_rejected_work_cannot_be_omitted_and_accepted_prefix_survives(
     connection_factory, tenant, withdraw
