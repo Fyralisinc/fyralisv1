@@ -357,6 +357,66 @@ def test_late_state_review_can_compare_differently_worded_questions_on_its_owner
     assert amended["response"]["objects"][1] == previous["response"]["objects"][1]
 
 
+def test_late_state_review_selects_rows_on_related_objects_only() -> None:
+    previous = {"identity_batch": None, **final()}
+    first = previous["response"]["objects"][0]["beliefs"][0]
+    previous["response"]["objects"].append(
+        {"object": "h_unrelated", "beliefs": [{**first}], "remove": []}
+    )
+    previous["response"]["goal_updates"] = [
+        {
+            "operation": "add", "goal": None, "owner": "h_unrelated",
+            "desired_state": "Ship unrelated work.", "standing": "declared",
+            "grounded_objects": [], "contextual_objects": ["h_related"],
+            "basis_evidence": ["h_trigger"], "inherit_prior_support": False,
+            "close_reason": None, "reason": "Source support.",
+        },
+        {
+            "operation": "add", "goal": None, "owner": "h_unrelated",
+            "desired_state": "Ship other work.", "standing": "declared",
+            "grounded_objects": [], "contextual_objects": [],
+            "basis_evidence": ["h_trigger"], "inherit_prior_support": False,
+            "close_reason": None, "reason": "Source support.",
+        },
+    ]
+    feedback = {
+        "code": "new_context_requires_review",
+        "new_state": [{
+            "object": "h_hidden_owner", "belief": {"token": "h_revealed"},
+            "topic": "Existing question", "contextual_object_handles": ["h_created_1", "h_related"],
+            "grounded_object_handles": [],
+        }],
+        "new_goals": [],
+    }
+    assert editable_rows(previous, feedback)["state_rows"] == [
+        {"object_index": 0, "belief_index": 0}
+    ]
+    assert editable_rows(previous, feedback)["goal_rows"] == [{"index": 0}]
+    amended = apply_context_repair(
+        previous,
+        {
+            "full_repair_required": False, "identity_edits": [],
+            "state_edits": [{
+                "object_index": 0, "belief_index": 0,
+                "replacement": {**first, "current_answer": "Updated answer."},
+            }],
+            "goal_edits": [{
+                "index": 0,
+                "replacement": {
+                    **previous["response"]["goal_updates"][0],
+                    "reason": "Updated source support.",
+                },
+            }],
+        },
+        feedback=feedback,
+        readable_evidence={"h_trigger"},
+    )
+    assert amended is not None
+    assert amended["response"]["objects"][1] == previous["response"]["objects"][1]
+    assert amended["response"]["goal_updates"][0]["reason"] == "Updated source support."
+    assert amended["response"]["goal_updates"][1] == previous["response"]["goal_updates"][1]
+
+
 def test_context_review_goal_edits_are_scoped_and_keep_siblings() -> None:
     previous = {"identity_batch": None, **final()}
     goal = {
@@ -372,7 +432,10 @@ def test_context_review_goal_edits_are_scoped_and_keep_siblings() -> None:
         "close_reason": None,
         "reason": "The source names this pursuit.",
     }
-    unrelated = {**goal, "owner": "h_unrelated", "desired_state": "Ship another project."}
+    unrelated = {
+        **goal, "owner": "h_unrelated", "grounded_objects": ["h_unrelated"],
+        "desired_state": "Ship another project.",
+    }
     previous["response"]["goal_updates"] = [goal, unrelated]
     feedback = {
         "new_state": [],

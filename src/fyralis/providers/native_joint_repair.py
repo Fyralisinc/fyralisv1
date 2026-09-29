@@ -91,6 +91,7 @@ def editable_rows(
                     rows.append(row)
         return {"identity_rows": rows, "state_rows": [], "goal_rows": []}
     response = previous.get("response", {})
+    related_objects = affected_objects(feedback) if code == "new_context_requires_review" else set()
     state_by_owner: dict[str, tuple[set[str], set[str]]] = {}
     for item in feedback.get("new_state", []):
         owner = _token(item.get("object"))
@@ -109,8 +110,8 @@ def editable_rows(
             # matching the model's question text. Let the model compare saved
             # decisions on that owner; the host still freezes all other rows.
             owner_or_context = code == "new_context_requires_review" and (
-                eligible is not None
-                or bool(_tokens(row.get("contextual_objects")) & state_by_owner.keys())
+                owner.get("object") in related_objects
+                or bool(_tokens(row.get("contextual_objects")) & related_objects)
             )
             exact = eligible is not None and (
                 row.get("belief") in eligible[0]
@@ -125,7 +126,14 @@ def editable_rows(
     goal_adds = {(_token(item.get("owner")), _meaning(item.get("desired_state"))) for item in goals}
     goal_rows = []
     for index, row in enumerate(response.get("goal_updates", [])):
-        if (row.get("goal") is not None and row.get("goal") in goal_ids) or (
+        participants = {
+            row.get("owner"),
+            *_tokens(row.get("grounded_objects")),
+            *_tokens(row.get("contextual_objects")),
+        }
+        if (code == "new_context_requires_review" and bool(participants & related_objects)) or (
+            row.get("goal") is not None and row.get("goal") in goal_ids
+        ) or (
             row.get("operation") == "add"
             and (
                 (code == "new_context_requires_review" and row.get("owner") in goal_owners)
@@ -371,7 +379,7 @@ def apply(
                 or replacement.get("goal") != previous_goal.get("goal")
             ):
                 raise ValueError("Goal repair changed the target pursuit")
-        elif previous_goal.get("operation") == "add":
+        elif previous_goal.get("operation") == "add" and permitted_goal_ids:
             if (
                 replacement.get("operation") != "revise"
                 or replacement.get("goal") not in permitted_goal_ids
