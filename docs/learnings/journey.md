@@ -1,5 +1,19 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-107 identity surface absent from source
+
+V24 batch 107 stopped after one call and before repair. Its selected identity
+surface was absent from every delivered passage; the host could not locate an
+exact occurrence or infer a safe replacement. The first-call prompt's “surface
+text” wording is now explicit: copy the exact short text from the selected
+passage without paraphrasing. A prompt-contract regression guards the wording.
+The one rejected identity row remains local to the saved proposal; the host
+will validate the full amended proposal. No schema, migration, persistence,
+configuration or public snapshot changes. No compatibility path was added or
+cleanup deferred; `decisions.md` and `todo.md` need no new entry. V24 and all
+earlier bundles and receipts remain intact. No model-answer quality was
+reviewed.
+
 ## 2026-09-29 — Batch-105 late State review input localized
 
 V22 batch 105 stopped before a second call. The identity stage revealed an

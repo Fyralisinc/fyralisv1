@@ -1,5 +1,16 @@
 # Current implementation context
 
+## Alpen batch 107 exact identity surface — 2026-09-29
+
+V24 completed batch 106 with one localized review call and exact 18/18 route
+publication, then stopped before repair at batch 107. One identity locator used
+a 13-character surface absent from both its selected passage and the entire
+delivered source. No deterministic location exists. The native first-call prompt
+now explicitly requires copying the exact short surface from the selected
+passage without paraphrasing. The saved proposal's one affected identity row
+remains eligible for localized model correction. V24 and all prior evidence
+remain preserved; no route from batch 107 was published.
+
 ## Alpen batch 105 localized context review — 2026-09-29
 
 V22 stopped at batch 105 after one model call and before a second call. Identity

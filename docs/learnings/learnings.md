@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20260929-EXACT-SURFACE — Identity locators need copied source text
+
+“Surface text” can be interpreted as a short description or canonical name.
+When a generated identity surface is absent from the entire delivered source,
+the host has no deterministic occurrence to bind. Require an exact copied
+surface in the first-call instruction. Keep an absent surface as a one-row
+identity repair; do not infer a fuzzy mention or republish sibling decisions.
+
 ## LRN-20260929-REPAIR-INPUT — Bound both sides of a localized review
 
 Restricting a repair's output schema does not make its prompt local. Batch 105's

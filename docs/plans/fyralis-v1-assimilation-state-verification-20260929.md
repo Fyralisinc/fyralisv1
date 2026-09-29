@@ -1,5 +1,17 @@
 # Assimilation state and transition verification
 
+## Batch-107 live finding — 2026-09-29
+
+The V24 first proposal selected one identity surface absent from its chosen
+passage and the complete delivered source. This is an invalid model locator,
+not an exact-reference shape the host can normalize. Clarify the native
+first-call instruction to copy the short surface exactly from the selected
+passage and add a prompt-contract test. Preserve the one-row localized repair
+path and full amended-proposal validation. Retire the ambiguous wording; add
+no schema, migration, persistence, configuration or compatibility behavior.
+Clone V24 after focused tests and local-main merge, then use one localized
+model call to correct only the saved identity row before batches 108–114.
+
 ## Batch-105 live finding — 2026-09-29
 
 The first V22 call surfaced one existing State entry after identity resolution.

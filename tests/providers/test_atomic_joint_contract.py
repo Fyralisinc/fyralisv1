@@ -87,6 +87,7 @@ def test_native_prompt_has_one_tool_inventory_and_correct_basis_contract() -> No
     )
     assert "State and Goal basis fields cite issued Evidence handles, not passage handles" in prompt
     assert "identity_sources=" in prompt
+    assert "copy the exact short surface text from that passage without paraphrasing" in prompt
     assert "## Investigations" in prompt
 
 
