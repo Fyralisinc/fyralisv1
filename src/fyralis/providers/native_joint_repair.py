@@ -90,14 +90,6 @@ def editable_rows(
                 if row not in rows:
                     rows.append(row)
         return {"identity_rows": rows, "state_rows": [], "goal_rows": []}
-    if code == "canonical_admission_rejected":
-        goals = previous.get("response", {}).get("goal_updates", [])
-        rows = [
-            {"index": item["index"]}
-            for item in feedback.get("goal_rows", [])
-            if type(item.get("index")) is int and 0 <= item["index"] < len(goals)
-        ]
-        return {"identity_rows": [], "state_rows": [], "goal_rows": rows}
     response = previous.get("response", {})
     state_by_owner: dict[str, tuple[set[str], set[str]]] = {}
     for item in feedback.get("new_state", []):

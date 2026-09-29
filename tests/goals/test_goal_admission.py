@@ -188,7 +188,7 @@ def test_revise_retains_original_support_only_when_requested_and_rejects_unissue
     assert invented.rejection.error_code == "goal_handle_not_issued"
 
 
-def test_ungrounded_issued_owner_does_not_get_authority_from_availability(issued):
+def test_issued_goal_owner_may_use_evidence_without_an_exact_owner_binding(issued):
     context, snapshot, call = issued
     context = context.model_copy(
         update={
@@ -196,7 +196,9 @@ def test_ungrounded_issued_owner_does_not_get_authority_from_availability(issued
         }
     )
     result = admit_goal_group((call,), context, snapshot, ())
-    assert result.rejection.error_code == "goal_object_not_grounded"
+    assert result.rejection is None
+    assert result.operations[0].owner_object_id == "org"
+    assert result.operations[0].supporting_evidence_ids == ("e1",)
 
 
 def test_visible_contextual_participant_need_not_be_named_by_cited_source(issued):
@@ -244,11 +246,12 @@ def test_configured_company_can_pursue_background_outcome_without_assignee(issue
     assert result.operations[0].grounded_object_ids == ("org",)
     assert result.operations[0].standing == standing
     assert result.operations[0].operation_evidence_ids == ("e1",)
-    # The company fallback cannot authorize another owner, but an issued Object
-    # can still be a material participant in the supported outcome.
-    unsupported_owner = call.model_copy(update={"owner": context.objects[1].handle})
-    rejected = admit_goal_group((unsupported_owner,), context, snapshot, ())
-    assert rejected.rejection.error_code == "goal_object_not_grounded"
+    # A different issued, scoped owner can use the same Evidence when the
+    # proposed pursuit is about that Object.
+    other_owner = call.model_copy(update={"owner": context.objects[1].handle})
+    admitted = admit_goal_group((other_owner,), context, snapshot, ())
+    assert admitted.rejection is None
+    assert admitted.operations[0].owner_object_id == "atlas"
     participant = admit_goal_group(
         (call.model_copy(update={"grounded_objects": (context.objects[1].handle,)}),),
         context,

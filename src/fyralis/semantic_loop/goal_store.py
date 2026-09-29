@@ -23,7 +23,6 @@ from fyralis.semantic_loop.goals import (
 )
 from fyralis.semantic_loop.object_states import (
     _access_scope_digest,
-    _registered_evidence_authors,
     _visible_evidence_ids,
 )
 
@@ -563,7 +562,7 @@ def _visible_versions(
         visible &= _visible_evidence_ids(cursor, tenant_id, principal, evidence_ids, snapshot)
     object_ids = {item for v in versions for item in v.grounded_object_ids}
     cursor.execute(
-        """SELECT object.object_id, object.object_kind FROM objects.objects AS object
+        """SELECT object.object_id FROM objects.objects AS object
         WHERE object.tenant_id=%s AND object.object_id=ANY(%s::text[])
           AND (%s::bigint IS NULL OR object.created_registry_version<=%s)
           AND objects.identity_visible(object.tenant_id,object.object_id,%s,%s::text[])
@@ -578,7 +577,7 @@ def _visible_versions(
             sorted(principal.compartments),
         ),
     )
-    objects = {row["object_id"]: row["object_kind"] for row in cursor.fetchall()}
+    objects = {row["object_id"] for row in cursor.fetchall()}
     contextual_ids = {item for v in versions for item in v.contextual_object_ids}
     cursor.execute(
         """SELECT object.object_id FROM objects.objects AS object
@@ -597,57 +596,13 @@ def _visible_versions(
         ),
     )
     visible_contextual = {row["object_id"] for row in cursor.fetchall()}
-    cursor.execute(
-        """SELECT binding.evidence_id, target.object_id
-        FROM objects.current_evidence_bindings AS binding
-        JOIN objects.evidence_binding_decisions AS decision
-          ON decision.tenant_id=binding.tenant_id AND decision.binding_id=binding.binding_id
-        JOIN objects.evidence_binding_objects AS target
-          ON target.tenant_id=binding.tenant_id AND target.binding_id=binding.binding_id
-        WHERE binding.tenant_id=%s AND binding.evidence_id=ANY(%s::text[])
-          AND decision.resolution_kind='resolved'
-          AND (%s::bigint IS NULL OR decision.binding_sequence<=%s)""",
-        (
-            str(tenant_id),
-            list(visible),
-            None if snapshot is None else snapshot.binding_cutoff_sequence,
-            None if snapshot is None else snapshot.binding_cutoff_sequence,
-        ),
-    )
-    bindings = tuple((row["evidence_id"], row["object_id"]) for row in cursor.fetchall())
     result = []
     for version in versions:
         support = set(version.supporting_evidence_ids)
         grounded = set(version.grounded_object_ids)
-        if not support <= visible or not grounded <= objects.keys():
+        if not support <= visible or not grounded <= objects:
             continue
-        authorized = {obj for evidence, obj in bindings if evidence in support}
-        # Canonical admission owns organizational intent. A trusted organization
-        # owner can pursue an outcome without an exact name binding or assignee;
-        # visibility still requires its existing identity and accessible support.
-        if objects.get(version.owner_object_id) == "organization":
-            authorized.add(version.owner_object_id)
-        # An exact registered personal author may declare their own pursuit. Authorship
-        # never confers authority to declare on behalf of another owner.
-        authors = _registered_evidence_authors(cursor, tenant_id, list(support))
-        if snapshot is not None:
-            cursor.execute(
-                """SELECT ref.object_id FROM evidence.items AS item
-                JOIN objects.object_source_refs AS ref
-                  ON ref.tenant_id=item.tenant_id
-                 AND ref.source_instance_id=item.source_instance_id
-                 AND ref.reference_namespace='author'
-                 AND ref.reference_value=item.author_locator
-                WHERE item.tenant_id=%s AND item.evidence_id=ANY(%s::text[])
-                  AND ref.created_registry_version<=%s""",
-                (str(tenant_id), list(support), snapshot.object_cutoff_version),
-            )
-            authors &= {row["object_id"] for row in cursor.fetchall()}
-        authorized.update(author for author in authors if objects.get(author) == "person")
-        # Only the Goal owner needs direct source authority. Other grounded
-        # Objects are material outcome participants and must be visible, but a
-        # separate occurrence binding is not required for each one.
-        if version.owner_object_id in authorized and version.owner_object_id in grounded:
+        if version.owner_object_id in grounded:
             context = tuple(
                 identifier for identifier in version.contextual_object_ids
                 if identifier in visible_contextual

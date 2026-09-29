@@ -288,43 +288,6 @@ def _complete_investigation_review_ids(
         opening["reviewed_investigation_ids"] = reviewed_ids
 
 
-def _ungrounded_goal_owner_rows(
-    proposal: dict[str, Any], request: Any
-) -> list[dict[str, Any]]:
-    """Locate unsupported ADD owners for a precise Goal amendment."""
-    issued = {item.handle.token: item for item in request.evidence}
-    fallback = (
-        request.company_state_fallback_handle.token
-        if request.company_state_fallback_handle is not None
-        else None
-    )
-    rows = []
-    for index, row in enumerate(proposal["response"].get("goal_updates", [])):
-        if row.get("operation") != "add":
-            continue
-        owner = row.get("owner")
-        cited = [issued[token] for token in row.get("basis_evidence", []) if token in issued]
-        bound = {
-            handle.token
-            for item in cited
-            for handle in (
-                *item.bound_object_handles,
-                *((item.author_object_handle,) if item.author_object_handle else ()),
-            )
-        }
-        if owner is not None and owner != fallback and owner not in bound:
-            rows.append(
-                {
-                    "index": index,
-                    "owner": owner,
-                    "basis_evidence": row.get("basis_evidence", []),
-                    "source_bound_objects": sorted(bound),
-                    "issue": "Goal owner lacks source binding or company-owner authority",
-                }
-            )
-    return rows
-
-
 def _visible_markdown_source(content: str) -> tuple[str, tuple[int, ...]]:
     """Render inline link labels while retaining each visible character's raw offset."""
     visible: list[str] = []
@@ -1320,10 +1283,6 @@ class SharedIdentityBatchRunner:
                             in {"identity_rejected", "identity_passage_required"}
                             and feedback.get("issues")
                         )
-                        or (
-                            feedback.get("code") == "canonical_admission_rejected"
-                            and feedback.get("goal_rows")
-                        )
                         or feedback.get("semantic_rows")
                     )
                     and callable(review)
@@ -1483,10 +1442,6 @@ class SharedIdentityBatchRunner:
                             "path": "response",
                             "errors": errors,
                         }
-                        if errors == ("goal_object_not_grounded",):
-                            validation_feedback["goal_rows"] = _ungrounded_goal_owner_rows(
-                                normalized, reconciliation_request(turn)
-                            )
                         validation_feedback = _localize_semantic_feedback(
                             validation_feedback, response, normalized, proposal,
                             session.lookup_investigations,

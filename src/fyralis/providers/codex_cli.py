@@ -2894,26 +2894,6 @@ def _atomic_joint_repair_payload(
             ],
             "affected_source_evidence": [],
         }
-    if feedback.get("code") == "canonical_admission_rejected":
-        goals = previous_proposal.get("response", {}).get("goal_updates", [])
-        goal_support = {
-            token
-            for row in editable["goal_rows"]
-            for token in goals[row["index"]].get("basis_evidence", [])
-        }
-        issued = cast(list[dict[str, Any]], _native_joint_payload(request)["evidence"])
-        return {
-            "errors": feedback.get("errors", []),
-            "goal_rows": feedback.get("goal_rows", []),
-            "editable_rows": editable,
-            "affected_goals": [
-                {**row, "proposal": goals[row["index"]]} for row in editable["goal_rows"]
-            ],
-            "affected_source_evidence": [
-                item for item in issued if item["handle"] in goal_support
-            ],
-        }
-
     affected = affected_objects(feedback)
     new_goal_ids = {
         token

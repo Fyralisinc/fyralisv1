@@ -1,5 +1,23 @@
 # Engineering learnings
 
+## LRN-20260929-CITATION-SCOPE — A citation is support, not an identity binding
+
+Batch 48's Goal used an issued owner identified elsewhere but cited Evidence
+items without exact owner bindings. The host rejected the whole proposal and
+spent two repair calls on an identity-link condition that the citations did
+not need to satisfy. State-entry admission already treated the owner and
+support citation separately, so Goal admission/readback had drifted from the
+working boundary.
+
+Future guardrail: validate issued, accessible support and owner scope, while
+letting the semantic decision use the full context. Keep optional structured
+identity links distinct from whether a State entry or Goal can cite Evidence.
+Replay a saved proposal against its original issued session on an isolated
+database to measure repair prevention; a fresh session can issue different
+handles. The batch-48 first response published 17/17 routes with zero live
+model calls under the relaxed citation rule. Review semantic correctness
+separately when authorized.
+
 ## LRN-20260929-LOCAL-REPAIR — Validator call ordinals can bound model rereading
 
 The canonical runtime already identifies invalid calls. In the atomic batch

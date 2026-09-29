@@ -3018,7 +3018,7 @@ def test_observed_state_grammar_does_not_invent_identity(
 
 @pytest.mark.parametrize("punctuation", [". ", "; ", "\n"])
 @pytest.mark.parametrize("authorized", [False, True])
-def test_observed_state_person_pronoun_keeps_explicit_name_authority(
+def test_observed_state_accepts_cited_evidence_without_exact_person_link(
     evidence_ledger,
     object_registry,
     tenant,
@@ -3080,5 +3080,19 @@ def test_observed_state_person_pronoun_keeps_explicit_name_authority(
         effects = admission.bind_object_states(*args)
         assert set(effects[0].grounded_object_ids) == {atlas.object_id, alex.object_id}
     else:
-        with pytest.raises(GroundingAdmissionError, match="person_identity_not_authorized"):
-            admission.bind_object_states(*args)
+        effects = admission.bind_object_states(*args)
+        assert effects[0].object_id == atlas.object_id
+        assert effects[0].grounded_object_ids == (atlas.object_id,)
+        assert "Alex Chen owns Atlas" in effects[0].entry_mutations[0].statement
+        person_target = ObjectLocalStateTarget(
+            object_id=alex.object_id, object_version=alex.object_version
+        )
+        person_call = call.model_copy(update={"object": _object_handle("alex")})
+        person_effects = admission.bind_object_states(
+            (person_call,),
+            context,
+            args[2].model_copy(update={"targets": (person_target,)}),
+            args[3],
+        )
+        assert person_effects[0].object_id == alex.object_id
+        assert person_effects[0].supporting_evidence_ids == (evidence.evidence_id,)

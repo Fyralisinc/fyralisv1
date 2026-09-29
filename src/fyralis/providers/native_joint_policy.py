@@ -60,6 +60,10 @@ State or Goal change; cite the Evidence that jointly supports it and state any i
 uncertainty. Mere co-occurrence or repetition does not establish a causal link, commitment, or
 independent corroboration. Do this check internally; output only the resulting decisions.
 
+For each State entry and Goal, cite issued Evidence that supports its meaning. Any Evidence
+item may serve as a citation. The cited item need not carry an exact identity binding or
+author link to the chosen owner; choose that owner from the issued Objects using full context.
+
 ## Identify subjects without annotating every mention
 
 Resolve only identities needed for material understanding or to correct an existing binding. An

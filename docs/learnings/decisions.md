@@ -1,5 +1,26 @@
 # Decision record
 
+## DEC-20260929-EVIDENCE-CITATION — Let any issued Evidence support a State entry or Goal
+
+- Status: accepted; supersedes the v26 Goal-owner citation rule
+- Context: Alpen batch 48 exhausted three model calls because a Goal's issued
+  owner was identified elsewhere, while its cited Evidence items lacked an
+  exact binding to that owner. The native State-entry path already admitted
+  entries on issued Evidence without the same owner-binding requirement.
+- Decision: select State and Goal owners from the full authorized context.
+  Require cited issued Evidence for the claimed meaning, not an exact owner
+  occurrence or author link on every cited item. Keep identity bindings as
+  optional links and model context. Retain Object and Evidence visibility,
+  frozen scope, declaration grants and atomic publication.
+- Consequences: Goal admission/readback no longer reject or hide otherwise
+  visible pursuits solely for missing exact source-owner bindings. The
+  specialized `goal_object_not_grounded` repair path is removed. This does
+  not mechanically establish the semantic correctness of an owner or claim.
+- Evidence: batch-48 mechanical failure receipts, focused provider-free
+  admission/readback/State-entry/atomic-joint tests, and the isolated saved
+  first-proposal replay in
+  `/Users/rachinkalakheti/fyralis-company-trial-alpen/goal-citation-replay-20260929-02/mechanical-replay.json`.
+
 ## DEC-20260929-LOCAL-REPAIR — Patch the rejected canonical call in the saved joint proposal
 
 - Status: accepted for the native atomic batch path

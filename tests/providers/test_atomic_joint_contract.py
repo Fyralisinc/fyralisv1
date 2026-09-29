@@ -770,7 +770,7 @@ def test_identity_locator_repair_changes_only_one_issued_mention() -> None:
         }, feedback=feedback, readable_evidence=set())
 
 
-def test_goal_owner_repair_keeps_sibling_goal_and_requires_delivered_evidence() -> None:
+def test_goal_row_repair_keeps_sibling_goal_and_requires_delivered_evidence() -> None:
     previous = {"identity_batch": None, **final()}
     goal = {
         "operation": "add", "goal": None, "owner": "h_unbound",
@@ -782,13 +782,16 @@ def test_goal_owner_repair_keeps_sibling_goal_and_requires_delivered_evidence() 
     sibling = {**goal, "owner": "h_company", "desired_state": "Support partners."}
     previous["response"]["goal_updates"] = [goal, sibling]
     feedback = {
-        "code": "canonical_admission_rejected", "errors": ["goal_object_not_grounded"],
-        "goal_rows": [{"index": 0, "owner": "h_unbound",
-                       "basis_evidence": ["h_trigger"], "source_bound_objects": ["h_company"]}],
+        "code": "canonical_semantic_repair",
+        "semantic_rows": {
+            "object_sections": [], "goal_rows": [{"index": 0}],
+            "opening_rows": [], "decision_rows": [],
+        },
     }
     repair = {
         "full_repair_required": False, "identity_edits": [], "state_edits": [],
         "goal_edits": [{"index": 0, "replacement": {**goal, "owner": "h_company"}}],
+        "object_edits": [], "opening_edits": [], "decision_edits": [],
     }
     changed = apply_context_repair(
         previous, repair, feedback=feedback, readable_evidence={"h_trigger"}

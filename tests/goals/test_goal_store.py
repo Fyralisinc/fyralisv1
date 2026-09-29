@@ -137,6 +137,36 @@ def test_goal_lifecycle_preserves_support_history_and_exact_replay(scenario):
     assert third.versions[0].close_reason == "achieved"
 
 
+def test_person_goal_remains_visible_without_binding_on_cited_evidence(
+    scenario, connection_factory, instant
+):
+    tenant, viewer, _, _, store, _, op, retrieval, registry, ledger = scenario
+    person = register_object(
+        registry, tenant, "Maya Chen", "goal-owner-maya", kind=ObjectKind.PERSON
+    )
+    evidence = commit_evidence(
+        ledger, tenant, source="person-goal", item="intent",
+        content="Maya Chen intends to complete the Atlas launch review.",
+    )
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    context = _start_run(retrieval, journal, tenant, viewer, evidence, "person-goal")
+    operation = op(
+        goal_id="goal-maya",
+        owner_object_id=person.object_id,
+        grounded_object_ids=(person.object_id,),
+        desired_state="Maya Chen intends to complete the Atlas launch review.",
+        operation_evidence_ids=(evidence.evidence_id,),
+        supporting_evidence_ids=(evidence.evidence_id,),
+    )
+    receipt = store.apply(
+        tenant, RunId("person-goal"), viewer, (operation,), expected_publication_sequence=0
+    )
+    assert receipt.versions[0].owner_object_id == person.object_id
+    loaded = store.load(tenant, viewer, context.snapshot, goal_ids=("goal-maya",))
+    assert len(loaded.goals) == 1
+    assert loaded.goals[0].supporting_evidence_ids == (evidence.evidence_id,)
+
+
 def test_failed_member_rolls_back_entire_goal_group(scenario, connection_factory):
     tenant, viewer, _, _, store, _, op, *_ = scenario
     with pytest.raises(GoalStoreConflict, match="support or grounded"):

@@ -161,22 +161,8 @@ def _bind(
         contextual = {objects[item].object_id for item in call.contextual_objects}
         if inherit and predecessor:
             grounded.update(predecessor.grounded_object_ids)
-        bound = {oid for item in basis for oid in item.bound_object_ids}
-        # Exact native personal authorship is grounding only, never authority over a company.
-        bound.update(item.author_object_id for item in basis if item.author_object_id is not None)
-        prior_grounded = (
-            {predecessor.owner_object_id, *predecessor.grounded_object_ids}
-            if inherit and predecessor
-            else set()
-        )
-        company_owner = (
-            {owner} if owner == context.company_state_owner_object_id else set()
-        )
-        # The owner needs source or inherited authority. Other issued Objects may be
-        # material participants in the desired outcome without an occurrence binding
-        # in each cited source; their inclusion does not grant ownership or authorship.
-        if owner not in bound | prior_grounded | company_owner:
-            raise ValueError("goal_object_not_grounded")
+        # The issued owner identifies the pursuit. Cited Evidence supports the
+        # desired outcome without an occurrence binding on that particular item.
         desired_state = call.desired_state or (predecessor.desired_state if predecessor else "")
         operations.append(
             GoalOperation(

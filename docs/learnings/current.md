@@ -1,5 +1,17 @@
 # Current implementation context
 
+Updated 2026-09-29 (Evidence citation scope): an issued, accessible Evidence
+item can support a State entry or Goal without an exact owner identity binding
+on that item. State entry admission already accepted this; Goal admission and
+readback now match it. The obsolete `goal_object_not_grounded` rejection and
+its specialized repair packet are retired. Identity links remain useful
+context, while owner choice and claim meaning remain model judgments. Issued
+Object/Evidence handles, access, snapshot/write scope and atomic publication
+checks remain active. The failed Alpen V05 batch-48 bundle is preserved. Its
+first saved proposal published all 17 routes on a cloned session with zero
+live model calls; this proves the mechanical correction, not answer quality
+or live continuation.
+
 Updated 2026-09-29 (localized atomic repair): a canonical rejection that names
 call ordinals now maps to the affected Object State section, Goal row,
 Investigation opening or Investigation decision. The native review receives

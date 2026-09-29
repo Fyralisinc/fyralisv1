@@ -548,7 +548,7 @@ def test_missing_identity_passage_uses_one_locator_review(connection_factory, te
     assert (model.calls, model.repairs) == (1, 1)
 
 
-def test_atomic_joint_repairs_unsupported_goal_owner_without_rewriting_state(
+def test_atomic_joint_accepts_goal_owner_with_evidence_without_exact_binding(
     connection_factory, tenant
 ):
     app, ids, viewer = staged(
@@ -559,7 +559,7 @@ def test_atomic_joint_repairs_unsupported_goal_owner_without_rewriting_state(
     )
     register_object(app.objects, tenant, "OL", "atomic-goal-owner-ol")
 
-    class LocalGoalRepair(ContextualAtomicModel):
+    class CrossSectionGoal(ContextualAtomicModel):
         def __init__(self):
             super().__init__()
             self.repairs = 0
@@ -575,17 +575,12 @@ def test_atomic_joint_repairs_unsupported_goal_owner_without_rewriting_state(
 
         def review_atomic_joint_proposal(self, request, previous, feedback):
             self.repairs += 1
-            assert feedback["code"] == "canonical_admission_rejected"
-            assert feedback["errors"] == ("goal_object_not_grounded",)
-            assert feedback["goal_rows"][0]["index"] == 0
-            amended = copy.deepcopy(previous)
-            amended["response"]["goal_updates"][0]["owner"] = "S1/N1"
-            return amended
+            raise AssertionError("a missing exact owner binding must not trigger repair")
 
-    model = LocalGoalRepair()
+    model = CrossSectionGoal()
     result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
     assert result.acknowledged
-    assert (model.calls, model.repairs) == (1, 1)
+    assert (model.calls, model.repairs) == (1, 0)
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"

@@ -1,5 +1,22 @@
 # Native Assimilation prompt and identity revamp
 
+2026-09-29 Evidence citation simplification: the v26 rule below requiring a
+Goal owner to have an exact binding or author link on its cited Evidence is
+superseded. Choose issued State and Goal owners from the full authorized
+context. Cite issued Evidence that supports each State answer or Goal outcome;
+the cited item need not carry a separate owner binding. State-entry admission
+already followed this rule for its owner; retain optional source-bound lexical
+links as context, not an admission requirement. Goal admission and readback now
+use the same boundary. Retire the obsolete Goal-owner repair diagnostic and
+its special provider branch. Preserve issued handles, Evidence/Object access,
+snapshot scope, State write scopes, declaration grants, atomic publication,
+migrations and all failed-run receipts. There is no new schema, configuration,
+worker, dual path or deferred cleanup. Mechanical tests do not assess the
+model's semantic choice of owner or citation. The saved V05 batch-48 first
+proposal published all 17 routes on an isolated clone of its original session
+with zero live model calls; the original V05 database remains retryable at
+batch 48.
+
 2026-09-29 localized-repair follow-up: preserve the saved joint decision when
 canonical preflight or runtime identifies invalid call ordinals. Map the failed
 call to one State owner section, Goal row, Investigation opening or Investigation

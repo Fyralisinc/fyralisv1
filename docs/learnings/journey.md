@@ -1,5 +1,22 @@
 # Implementation journey
 
+## 2026-09-29 — Evidence citations no longer require an owner occurrence on each item
+
+Removed the v26 Goal owner-to-cited-Evidence binding check from admission and
+readback, and removed its obsolete special repair diagnostic and provider
+branch. The native policy and Goal wire now ask for supporting issued Evidence
+and an owner chosen from full authorized context. State entries already
+accepted this citation scope; a focused test now locks it down for an unbound
+Person owner while keeping optional lexical identity links source-bound.
+Preserved valid-handle, access, snapshot, write-scope and atomic publication
+boundaries. No migration, configuration, schema, public API, background work
+or temporary compatibility path was added. Historical receipts and failed
+Alpen bundles remain untouched. A clone of the V05 batch-48 session accepted
+its first saved proposal with zero live calls and published exactly 17/17
+routes. An earlier fresh-session replay failed because fresh handles did not
+match the saved request; both replay bundles remain preserved. Semantic
+quality and live continuation are separate gates.
+
 ## 2026-09-29 — Canonical repairs can amend one rejected proposal unit
 
 Extended the existing atomic proposal reviewer to canonical call failures.

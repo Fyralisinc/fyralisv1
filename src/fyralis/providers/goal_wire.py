@@ -98,10 +98,10 @@ discovery when recovering an omitted pursuit. Page a catalog with lookup_goals;
 use goal with its issued handle to read target history. Copy only returned opaque cursors and
 preserve the exact lookup scope while paging. Search discovers supporting original Evidence;
 Goal lookup supplies orientation and cannot itself support factual claims or authority.
-The configured company's issued owner handle may represent source-supported company intent
-without an occurrence binding; this does not establish intent automatically. Every other owner
-must appear among the cited basis_evidence bound_object_handles or author_object_handle;
-inherited prior Goal support may also ground a revision. An additional grounded_objects handle
+Choose the issued Goal owner from the full available context. Cite issued Evidence supporting
+the intended outcome; that item need not carry an exact occurrence binding or author link to
+the owner. The citation does not establish intent automatically. An additional
+grounded_objects handle
 may name an issued Object whose participation is part of the supported desired outcome even if
 the cited Evidence has no explicit identity binding for that Object. contextual_objects may name
 issued visible participants relevant to understanding the pursuit but not part of its desired
