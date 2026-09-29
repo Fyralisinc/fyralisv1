@@ -8,10 +8,11 @@ Investigation catalog was delivered, and the host supplied deterministic
 review IDs from that visible catalog. Two proposed openings supplied neither
 a model-authored novelty explanation nor a reuse choice; canonical admission
 correctly rejected them. The native opening schema now requires one of those
-choices, and first-call and localized repair instructions say so. The saved
-proposal's other decisions remain frozen; V18 will allow one localized model
-call for only the two opening rows. Focused tests and that isolated run are the
-gate. V04–V17 bundles/databases/receipts remain preserved. No answer quality
+choices, and first-call and localized repair instructions say so. Focused
+tests passed and commit `b6401e8e` was merged to local main. V18 used one
+localized call to amend only the two opening rows; its saved siblings stayed
+frozen. Batch 88 completed with exact 12/12 publication and V18 advanced to
+batch 89. V04–V17 bundles/databases/receipts remain preserved. No answer quality
 was reviewed. No schema migration, configuration, public API, persistence
 writer, feature flag or compatibility path changed. The obsolete both-null
 native opening shape was retired; no cleanup was deferred. See the

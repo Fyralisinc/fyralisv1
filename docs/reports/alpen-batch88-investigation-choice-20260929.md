@@ -11,9 +11,13 @@ opening rows for local review, with 16 possible candidates each.
 The native first-call schema now requires exactly one nonempty novelty reason
 or reuse ID on every proposed opening. The prompt clarifies the complete
 catalog path and the localized review instruction. Canonical candidate and
-meaning checks remain unchanged. Focused tests and an isolated V18 review are
-the gate. The review must use one model call limited to those two openings,
-preserve saved siblings and publish exactly 12/12 routes before advancing.
+meaning checks remain unchanged. The native wire, provider contract and atomic
+validator suites, scoped Ruff and diff checks passed. Commit `b6401e8e` was
+merged to local main and frozen into V18. The saved batch-88 proposal received
+one localized opening review call: 31,192 prompt characters, 28.612 provider
+seconds, 19,800 input and 1,362 output tokens. The host then validated and
+published exactly 12/12 routes in 77.939 seconds, and V18 advanced to batch
+89. Saved sibling decisions were not reopened for model review.
 
 V17 and earlier bundles, databases and receipts are preserved. No model
 answers were reviewed, so this is a mechanical investigation only. No

@@ -39,3 +39,13 @@ Gate: focused tests and lint, merge to local main, then run exactly one local
 opening review on V17's saved batch-88 proposal in V18. Require exact 12/12
 publication before proceeding. This is mechanical proof only; do not inspect
 or grade model answers.
+
+## Gate result
+
+The native wire, provider contract and atomic validator suites, scoped Ruff
+and diff checks passed. Commit `b6401e8e` was merged to local main and frozen
+into V18. Batch 88 used one localized opening review call (28.612 provider
+seconds, 19,800 input and 1,362 output tokens) and completed in 77.939 seconds
+with exact 12/12 route publication. The review request was 31,192 characters
+and selected only the two affected opening rows. V18 then advanced to batch
+89. V04–V17 evidence remains preserved. No answer quality was reviewed.

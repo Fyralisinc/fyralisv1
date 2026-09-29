@@ -6,9 +6,11 @@ repair at batch 88. Its complete 22-item Investigation catalog was visible,
 but two proposed openings supplied neither a novelty explanation nor a reuse
 choice. Canonical admission correctly rejected both. The native opening
 schema now requires exactly one model-authored choice, and the prompt states
-the complete-catalog path explicitly. Focused tests and a localized saved
-proposal review on an isolated V18 clone are the gates. All V04–V17 evidence
-remains preserved; no model answers were reviewed. See the
+the complete-catalog path explicitly. Focused tests passed; commit `b6401e8e`
+was merged to local main and frozen into V18. One localized model call amended
+the two opening rows, and batch 88 completed with exact 12/12 publication
+before advancing to batch 89. All V04–V17 evidence remains preserved; no
+model answers were reviewed. See the
 [plan](../plans/fyralis-v1-batch88-investigation-choice-20260929.md) and
 [report](../reports/alpen-batch88-investigation-choice-20260929.md).
 
