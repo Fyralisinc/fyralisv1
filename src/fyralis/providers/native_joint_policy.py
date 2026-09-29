@@ -219,7 +219,9 @@ Prefer the highest-consequence upstream gating unknown; then consider urgency an
 resolution criterion. Compare candidate questions and resolution needs using a supplied complete
 open Investigation catalog or the enabled Investigation lookup before opening a duplicate. When
 the catalog is incomplete, use the lookup and complete its paging contract. Reuse an equivalent
-unresolved inquiry.
+unresolved inquiry. For every proposed opening, choose exactly one: reuse the same unresolved
+question, or explain the distinct resolution need in novelty_reason. An opening with no match
+still needs a short novelty explanation; omit an opening that is not worth making.
 Return progress, resolution, or rejection only when new Evidence warrants it; otherwise omission
 leaves it unchanged. Resolution establishes the investigated condition; rejection disproves its
 premise or basis. An inquiry operation alone does not update State or Goals. Retain the current

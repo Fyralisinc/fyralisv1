@@ -43,6 +43,38 @@ def test_native_identity_requires_a_specific_passage_occurrence() -> None:
     assert "occurrence" in mention["required"]
 
 
+def test_native_investigation_opening_requires_one_semantic_choice() -> None:
+    request, _ = fixture()
+    _, compact = _schema(request)
+    final = next(
+        item for item in compact["properties"]["response"]["anyOf"]
+        if "open_investigations" in item["properties"]
+    )
+    opening_schema = final["properties"]["open_investigations"]["items"]
+    opening = {
+        "focus_objects": ["h_object"],
+        "question": "What blocks access?",
+        "materiality": "Access affects a planned launch.",
+        "resolution_need": "A decision about access.",
+        "reviewed_investigation_ids": [],
+        "novelty_reason": None,
+        "reuse_investigation_id": None,
+        "seed_evidence_handles": ["h_source"],
+    }
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(opening, opening_schema)
+    jsonschema.validate(
+        {**opening, "novelty_reason": "A distinct access decision."}, opening_schema
+    )
+    jsonschema.validate({**opening, "reuse_investigation_id": "inq-existing"}, opening_schema)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({
+            **opening,
+            "novelty_reason": "A distinct access decision.",
+            "reuse_investigation_id": "inq-existing",
+        }, opening_schema)
+
+
 def test_unissued_inquiry_keep_open_without_active_target_is_inert() -> None:
     request, _ = fixture()
     assert not request.activated_investigations

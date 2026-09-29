@@ -1,5 +1,23 @@
 # Decision record
 
+## DEC-20260929-INQUIRY-CHOICE — Native openings require a semantic choice
+
+- Status: accepted for native atomic reconciliation.
+- Context: batch 88 received a complete 22-item Investigation catalog, but
+  two proposed openings left both novelty and reuse fields null. Host-filled
+  reviewed IDs cannot establish semantic distinctness.
+- Decision: the native opening schema requires exactly one model-authored
+  nonempty novelty explanation or reuse ID. A no-match opening still explains
+  its distinct unresolved need; an unnecessary opening may be omitted. The
+  legacy non-native contracts remain unchanged.
+- Consequences: a both-null opening cannot reach canonical admission as a
+  repairable first-call output. The host still checks candidate coverage,
+  reuse authority and novelty. Existing saved proposals receive only localized
+  opening review. No persistence, migration or policy-ID change.
+- Evidence: batch-88 diagnostics, focused schema and provider tests, and the
+  isolated V18 gate in
+  `docs/reports/alpen-batch88-investigation-choice-20260929.md`.
+
 ## DEC-20260929-UNISSUED-INQUIRY — Do not repair an inert keep-open action
 
 - Status: accepted for native atomic reconciliation.

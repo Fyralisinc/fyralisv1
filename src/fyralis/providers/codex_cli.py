@@ -2812,9 +2812,12 @@ def _atomic_joint_prompt(
     ):
         binding += (
             "Existing open Investigation catalog (read-only, reuse references only). "
-            "When complete is true, compare each proposed opening against every same-scope "
-            "item and include any matching lookup candidates in reviewed_investigation_ids. "
-            "When complete is false, call lookup_investigations for each proposed opening.\n"
+            "When complete is true, compare each proposed opening against the catalog; the "
+            "host fills reviewed_investigation_ids for matching candidates already delivered "
+            "here. When complete is false, call lookup_investigations for each opening and "
+            "include its matching candidate IDs. In both cases choose one semantic result: "
+            "reuse the same unresolved question, or give a specific novelty_reason for the "
+            "distinct resolution need. Never leave both fields null on an opening.\n"
             "OPEN_INVESTIGATION_CATALOG_JSON_BEGIN\n"
             + json.dumps(initial_investigation_catalog, ensure_ascii=False, separators=(",", ":"))
             + "\nOPEN_INVESTIGATION_CATALOG_JSON_END\n"
@@ -3039,6 +3042,8 @@ def _atomic_joint_repair_prompt(
             "frozen. Return complete replacements only for affected indices; keep each Object, "
             "Goal or Investigation target unchanged. An Investigation opening may change its "
             "novelty review or reuse choice, but not its question, focus or seed Evidence. "
+            "Compare every supplied same-scope candidate. Reuse an equivalent unresolved "
+            "question; otherwise explain the distinct resolution need in novelty_reason. "
             "Use the supplied current context, candidates and cited Evidence. If a different "
             "decision or unprovided context is needed, request full repair."
         )

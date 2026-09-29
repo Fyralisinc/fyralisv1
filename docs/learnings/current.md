@@ -1,5 +1,17 @@
 # Current implementation context
 
+Updated 2026-09-29 (Alpen batch-88 Investigation choice): V17 replayed batch
+87 with zero new model calls and exact 16/16 publication, then stopped before
+repair at batch 88. Its complete 22-item Investigation catalog was visible,
+but two proposed openings supplied neither a novelty explanation nor a reuse
+choice. Canonical admission correctly rejected both. The native opening
+schema now requires exactly one model-authored choice, and the prompt states
+the complete-catalog path explicitly. Focused tests and a localized saved
+proposal review on an isolated V18 clone are the gates. All V04–V17 evidence
+remains preserved; no model answers were reviewed. See the
+[plan](../plans/fyralis-v1-batch88-investigation-choice-20260929.md) and
+[report](../reports/alpen-batch88-investigation-choice-20260929.md).
+
 Updated 2026-09-29 (Alpen batch-87 Investigation catalog): V16 completed
 batches 81–86 in one model call each with exact route publication, then stopped
 before repair at batch 87. The first-call Investigation catalog withheld its

@@ -108,6 +108,7 @@ def test_complete_investigation_catalog_is_available_on_first_joint_call() -> No
     )
     assert "OPEN_INVESTIGATION_CATALOG_JSON_BEGIN" in prompt
     assert '"investigation_id":"inquiry-existing"' in prompt
+    assert "Never leave both fields null on an opening" in prompt
 
 
 def test_native_payload_defines_each_object_and_evidence_once() -> None:

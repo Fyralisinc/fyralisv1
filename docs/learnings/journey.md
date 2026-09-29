@@ -1,5 +1,23 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-88 Investigation novelty or reuse choice
+
+V17 replayed batch 87 with zero provider calls and exact 16/16 publication,
+then stopped before a second call at batch 88. Its complete 22-entry open
+Investigation catalog was delivered, and the host supplied deterministic
+review IDs from that visible catalog. Two proposed openings supplied neither
+a model-authored novelty explanation nor a reuse choice; canonical admission
+correctly rejected them. The native opening schema now requires one of those
+choices, and first-call and localized repair instructions say so. The saved
+proposal's other decisions remain frozen; V18 will allow one localized model
+call for only the two opening rows. Focused tests and that isolated run are the
+gate. V04–V17 bundles/databases/receipts remain preserved. No answer quality
+was reviewed. No schema migration, configuration, public API, persistence
+writer, feature flag or compatibility path changed. The obsolete both-null
+native opening shape was retired; no cleanup was deferred. See the
+[plan](../plans/fyralis-v1-batch88-investigation-choice-20260929.md) and
+[report](../reports/alpen-batch88-investigation-choice-20260929.md).
+
 ## 2026-09-29 — Batch-87 Investigation catalog one entry past the limit
 
 V16 completed batches 81–86 in one call each with exact publication. Batch 87

@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20260929-INQUIRY-CHOICE — A complete catalog does not supply semantic novelty
+
+A complete first-call Investigation catalog lets the host attach deterministic
+review IDs, but it cannot decide whether a proposed question reuses an
+equivalent unresolved inquiry or has a distinct resolution need. The native
+output must require one explicit model choice for every opening, even when no
+candidate matches. The reviewer can correct only the affected opening rows;
+the host must not invent a novelty explanation or drop a consequential
+opening to save a call.
+
 ## LRN-20260929-CATALOG-CLIFF — Small first-call catalogs need the full backlog
 
 An all-or-nothing 20-item Investigation catalog went empty at 21 open items.

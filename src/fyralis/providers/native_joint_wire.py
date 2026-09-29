@@ -130,6 +130,21 @@ def schema(base: dict[str, Any]) -> dict[str, Any]:
                 name: field for name, field in goal["properties"].items() if name not in fixed
             }
             goal["required"] = list(goal["properties"])
+        opening = fields["open_investigations"]["items"]["properties"]
+        fields["open_investigations"]["items"] = {
+            "anyOf": [
+                _object({
+                    **opening,
+                    "novelty_reason": _nonnull(opening["novelty_reason"]),
+                    "reuse_investigation_id": {"type": "null"},
+                }),
+                _object({
+                    **opening,
+                    "novelty_reason": {"type": "null"},
+                    "reuse_investigation_id": _nonnull(opening["reuse_investigation_id"]),
+                }),
+            ]
+        }
     return result
 
 
