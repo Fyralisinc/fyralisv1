@@ -8,8 +8,10 @@ lookup for a proposed opening, and canonical admission correctly rejected
 missing review coverage for 18 matching candidates. The catalog now uses the
 existing 50-item lookup page size. At this backlog, all 21 entries are visible
 and the host can attach deterministic scoped review IDs already shown to the
-model. Focused tests and isolated saved-proposal replay are the gates. V04–V16
-bundles/databases/receipts remain preserved; no answers were reviewed. See the
+model. V04–V16 bundles, databases and receipts remain preserved. Focused
+suites and lint passed; local main commit `0991076a` was frozen into V17. Its
+saved-proposal replay completed batch 87 with zero new model calls and exact
+16/16 route publication, then advanced to batch 88. No answers were reviewed. See the
 [plan](../plans/fyralis-v1-batch87-investigation-catalog-20260929.md) and
 [report](../reports/alpen-batch87-investigation-catalog-20260929.md).
 

@@ -16,8 +16,12 @@ host step can attach only matching review IDs from candidates already visible
 to the model, while canonical novelty/reuse admission still runs. Above 50,
 scoped lookup remains required.
 
-Focused tests, lint and saved-proposal replay on an isolated V17 clone are the
-gate. V16 and earlier bundles, databases and receipts are preserved. This is
-mechanical proof only; no model answers were reviewed. No schema, migration,
-configuration, public API, persistence writer or compatibility path changed.
-No cleanup was deferred.
+The focused catalog, atomic validator, inquiry lookup and provider contract
+suites, scoped Ruff and diff checks passed. Commit `0991076a` was merged to
+local main. V17 cloned V16's stopped database and revalidated batch 87's saved
+first proposal with provider calls forbidden for that batch. It completed in
+62.224 seconds with zero new model calls and exact 16/16 route publication,
+then advanced to batch 88. V16 and earlier bundles, databases and receipts are
+preserved. This is mechanical proof only; no model answers were reviewed. No
+schema, migration, configuration, public API, persistence writer or
+compatibility path changed. No cleanup was deferred.

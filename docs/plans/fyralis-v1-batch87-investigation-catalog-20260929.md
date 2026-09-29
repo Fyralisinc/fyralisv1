@@ -32,3 +32,12 @@ Gate: focused tests and lint, merge to local main, then revalidate V16's saved
 batch-87 proposal on an isolated V17 clone with provider calls forbidden for
 that batch. Future batches permit one physical model call and stop before
 repair. Publication is mechanical proof only; do not review model answers.
+
+## Gate result
+
+The focused catalog, atomic validator, inquiry lookup and provider contract
+suites, scoped Ruff and diff checks passed. Commit `0991076a` was merged to
+local main and frozen into V17. Its isolated saved-proposal replay completed
+batch 87 in 62.224 seconds with zero provider calls and exact 16/16 route
+publication, then advanced to batch 88. V04–V16 evidence remains preserved.
+No answer quality was reviewed.

@@ -9,8 +9,10 @@ backlog had 21 entries and the catalog's 20-item cap was exceeded by one.
 Canonical admission found 18 possible matching candidates and rejected the
 missing review coverage. The catalog now uses the existing 50-item lookup
 page size; the saved backlog fits and the established host step attaches
-review IDs already visible in that complete first-call catalog. Focused tests
-and an isolated saved-proposal replay are the gate. V04–V16 evidence is
+review IDs already visible in that complete first-call catalog. Focused suites
+and lint passed; commit `0991076a` was merged to local main and frozen into
+V17. Its saved-proposal replay completed batch 87 with zero provider calls and
+exact 16/16 publication, then advanced to batch 88. V04–V16 evidence is
 preserved and no model answer quality was reviewed. No schema, migration,
 configuration, public API, persistence writer, feature flag or compatibility
 path changed. The obsolete 20-entry cap was removed; no cleanup was deferred.
