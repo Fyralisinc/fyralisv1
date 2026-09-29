@@ -2278,6 +2278,20 @@ class _BatchSession:
                                   occurrence=mention.get("occurrence"),
                                   support_quotes=support_quotes)
         except PassageLocationError as error:
+            if str(error) == "selected occurrence absent from passage":
+                issued = tuple(self.issued_passages[ref].values())
+                delivered = IssuedPassage(
+                    "delivered", passage.source_sha256,
+                    min(item.start for item in issued),
+                    max(item.end for item in issued),
+                )
+                try:
+                    unique = locate_surface(content, delivered, mention["text"])
+                except PassageLocationError:
+                    pass
+                else:
+                    if passage.start <= unique[0] and unique[1] <= passage.end:
+                        return unique
             raise IdentityValidationError(str(error)) from error
 
     def _anchored_wire_output(

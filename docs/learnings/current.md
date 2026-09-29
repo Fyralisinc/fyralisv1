@@ -1,5 +1,17 @@
 # Current implementation context
 
+Updated 2026-09-29 (Alpen batch-80 unique identity occurrence): V15 completed
+batch 79 in one call and exact 14/14 route publication, then stopped before
+repair at batch 80. One identity mention selected occurrence 2, but its issued
+passage and whole delivered source each contain exactly one whole-token match.
+The locator now uses that unique source match despite the mistaken ordinal;
+repeated, absent and wrong-passage mentions still reject. Focused atomic and
+passage tests, saved-locator replay and lint pass. Full saved-proposal replay
+on an isolated V16 clone is the next gate. V04–V15 artifacts remain preserved.
+No model answers were reviewed. See the
+[plan](../plans/fyralis-v1-batch80-unique-identity-occurrence-20260929.md) and
+[report](../reports/alpen-batch80-unique-identity-occurrence-20260929.md).
+
 Updated 2026-09-29 (Alpen batch-78 Search support handle): V14 completed
 batches 72–77 in one call each with exact route publication, then stopped
 before repair at batch 78. Its first proposal used an Evidence handle issued

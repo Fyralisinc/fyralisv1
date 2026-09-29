@@ -1,5 +1,20 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-80 unique identity occurrence
+
+V15 stopped before a second call at batch 80. The single rejected identity
+locator chose occurrence 2, while its selected issued passage and entire
+delivered source each have one exact whole-token match. The host now resolves
+that sole occurrence and still rejects repeated, absent or wrong-passage
+mentions. Focused atomic and passage tests, the saved locator and scoped lint
+pass. The full saved proposal must still pass on an isolated V16 clone before
+the run advances. V04–V15 bundles and databases remain intact. No answer
+quality was reviewed. No schema, migration, configuration, public API,
+persistence writer, feature flag or compatibility path changed. The obsolete
+rejection for a globally unique exact mention was removed; no cleanup was
+deferred. See the [plan](../plans/fyralis-v1-batch80-unique-identity-occurrence-20260929.md)
+and [report](../reports/alpen-batch80-unique-identity-occurrence-20260929.md).
+
 ## 2026-09-29 — Batch-78 Search handle resolved before identity admission
 
 V14 completed batches 72–77 in one physical call each with exact routes, then

@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20260929-UNIQUE-LOCATOR — A source-unique mention fixes a mistaken count
+
+A model can select an occurrence number beyond the matches in its issued
+passage even when the full delivered source has exactly one whole-token match.
+The host can use that unique match if it falls in the selected passage. A
+repeated mention, wrong passage, absent surface or changed source still needs
+rejection. This avoids a repair call for counting without inferring identity
+or weakening Evidence authority.
+
 ## LRN-20260929-SEARCH-SUPPORT — Resolve issued handles at the identity boundary
 
 Search gives the model a visible Evidence handle and the canonical Evidence ID

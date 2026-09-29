@@ -16,7 +16,9 @@ from fyralis.app.shared_identity_batch import (
     _localize_semantic_feedback,
     _validation_targets,
 )
+from fyralis.objects import IdentityValidationError
 from fyralis.providers import IdentityBatchLookup, IdentityWireBatchDecisions
+from fyralis.providers.source_passages import issue_passages
 from fyralis.semantic_loop import (
     RunCapability,
     SemanticHostDefect,
@@ -817,6 +819,26 @@ def test_atomic_joint_goal_writer_failure_rolls_back_earlier_identity_and_state(
         assert connection.execute(
             "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
         ).fetchone() == (0,)
+
+def test_unique_issued_identity_mention_ignores_wrong_occurrence_only_when_safe() -> None:
+    session = object.__new__(_BatchSession)
+    source = "Agora signed. " + "x" * 128 + "\n\nOther work."
+    passages = issue_passages("S2", source, target_size=128)
+    session.issued_passages = {"S2": {item.handle: item for item in passages}}
+    mention = {"text": "Agora", "passage": "S2/P1", "occurrence": 2}
+    assert session._locate_wire_mention("S2", source, mention) == (0, 5)
+
+    repeated = source.replace("Other work.", "Agora worked.")
+    session.issued_passages = {"S2": {
+        item.handle: item for item in issue_passages("S2", repeated, target_size=128)
+    }}
+    with pytest.raises(IdentityValidationError, match="selected occurrence absent"):
+        session._locate_wire_mention("S2", repeated, mention)
+
+    session.issued_passages = {"S2": {item.handle: item for item in passages}}
+    with pytest.raises(IdentityValidationError, match="selected occurrence absent"):
+        session._locate_wire_mention("S2", source, {**mention, "passage": "S2/P2"})
+
 
 def test_invalid_identity_wire_keeps_its_exact_proposal_target() -> None:
     previous = {"identity_batch": {
