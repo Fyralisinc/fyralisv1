@@ -622,7 +622,7 @@ class SemanticLoop:
             request.principal,
             request.context,
         )
-        activation = self._activate_investigations(request, exposure)
+        activation = self._activate_investigations(request, exposure, persist_expiration=False)
         goal_snapshot = None
         if RunCapability.GOAL in request.capabilities:
             assert self._goal_store is not None
@@ -2670,6 +2670,8 @@ class SemanticLoop:
         self,
         request: SemanticRunRequest,
         exposure: CanonicalExposure,
+        *,
+        persist_expiration: bool = True,
     ) -> InvestigationActivation:
         if (
             request.mode != RunMode.ASSIMILATE
@@ -2690,6 +2692,7 @@ class SemanticLoop:
                 request.config.investigation_focus_suppression_after_no_progress
             ),
             snapshot=request.context.snapshot,
+            persist_expiration=persist_expiration,
         )
 
     def _hydrate_discovered_state(

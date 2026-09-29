@@ -1,5 +1,16 @@
 # Current implementation context
 
+Updated 2026-09-28 (Alpen batch-43 pre-model repair): the first v02 live
+continuation stopped before transport because read-only identity preview
+called Investigation activation, which tried to expire an open inquiry using
+the new run ID before the run journal existed. The database foreign key
+correctly rejected it. Preview now computes pending expirations without a
+write and excludes them from its visible activation; the journaled run still
+performs the expiration. A PostgreSQL regression proves the preview works
+with no run row and leaves the inquiry open until the actual run. The v02
+failure bundle and database are preserved, and v03 restarts from the unchanged
+42-batch prefix. No answer quality was reviewed.
+
 Updated 2026-09-28 (Alpen repair prevention integration): the native joint
 path now routes exact candidate names to their prior State before the first
 model call, requires a concrete source occurrence, supplies a complete small

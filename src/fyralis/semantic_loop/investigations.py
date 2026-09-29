@@ -228,6 +228,7 @@ class InvestigationStore(Protocol):
         inactivity_window: int,
         focus_suppression_after_no_progress: int = 3,
         snapshot: RetrievalSnapshot | None = None,
+        persist_expiration: bool = True,
     ) -> InvestigationActivation: ...
 
     def read_for_question(
@@ -321,6 +322,7 @@ class PostgresInvestigationStore:
         inactivity_window: int,
         focus_suppression_after_no_progress: int = 3,
         snapshot: RetrievalSnapshot | None = None,
+        persist_expiration: bool = True,
     ) -> InvestigationActivation:
         if principal.tenant_id != tenant_id:
             raise InvestigationStoreConflict("investigation Principal and tenant must match")
@@ -386,32 +388,46 @@ class PostgresInvestigationStore:
                 raise InvestigationStoreConflict(
                     "open v1 investigations must be closed before frontier v2 activation"
                 )
-            cursor.execute(
-                """
-                UPDATE semantic_runs.investigations
-                SET status = 'expired',
-                    closed_by_run = %s,
-                    closed_at = %s,
-                    close_reason = 'inactivity_window_elapsed'
-                WHERE tenant_id = %s
-                  AND status = 'open'
-                  AND frontier_contract_version = 2
-                  AND expires_after_evidence_sequence < %s
-                """,
-                (str(semantic_run_id), self._clock.now(), str(tenant_id), current_sequence),
-            )
-            cursor.execute(
-                """
-                SELECT investigation_id
-                FROM semantic_runs.investigations
-                WHERE tenant_id = %s
-                  AND status = 'expired'
-                  AND closed_by_run = %s
-                  AND close_reason = 'inactivity_window_elapsed'
-                ORDER BY investigation_id
-                """,
-                (str(tenant_id), str(semantic_run_id)),
-            )
+            if persist_expiration:
+                cursor.execute(
+                    """
+                    UPDATE semantic_runs.investigations
+                    SET status = 'expired',
+                        closed_by_run = %s,
+                        closed_at = %s,
+                        close_reason = 'inactivity_window_elapsed'
+                    WHERE tenant_id = %s
+                      AND status = 'open'
+                      AND frontier_contract_version = 2
+                      AND expires_after_evidence_sequence < %s
+                    """,
+                    (str(semantic_run_id), self._clock.now(), str(tenant_id), current_sequence),
+                )
+                cursor.execute(
+                    """
+                    SELECT investigation_id
+                    FROM semantic_runs.investigations
+                    WHERE tenant_id = %s
+                      AND status = 'expired'
+                      AND closed_by_run = %s
+                      AND close_reason = 'inactivity_window_elapsed'
+                    ORDER BY investigation_id
+                    """,
+                    (str(tenant_id), str(semantic_run_id)),
+                )
+            else:
+                cursor.execute(
+                    """
+                    SELECT investigation_id
+                    FROM semantic_runs.investigations
+                    WHERE tenant_id = %s
+                      AND status = 'open'
+                      AND frontier_contract_version = 2
+                      AND expires_after_evidence_sequence < %s
+                    ORDER BY investigation_id
+                    """,
+                    (str(tenant_id), current_sequence),
+                )
             expired = tuple(row["investigation_id"] for row in cursor.fetchall())
             cursor.execute(
                 """
@@ -493,6 +509,7 @@ class PostgresInvestigationStore:
                   AND investigation.created_by_run <> %s
                   AND investigation.created_evidence_sequence <= %s
                   AND investigation.last_evaluated_evidence_sequence <= %s
+                  AND investigation.expires_after_evidence_sequence >= %s
                   AND (investigation.access_compartments || investigation.state_access_compartments)
                       <@ %s::text[]
                 ORDER BY investigation.last_evaluated_evidence_sequence,
@@ -503,6 +520,7 @@ class PostgresInvestigationStore:
                     str(semantic_run_id),
                     evidence_cutoff_sequence,
                     evidence_cutoff_sequence,
+                    current_sequence,
                     sorted(principal.compartments),
                 ),
             )
@@ -604,8 +622,9 @@ class PostgresInvestigationStore:
                 SELECT count(*)
                 FROM semantic_runs.investigations
                 WHERE tenant_id = %s AND status = 'open'
+                  AND expires_after_evidence_sequence >= %s
                 """,
-                (str(tenant_id),),
+                (str(tenant_id), current_sequence),
             )
             count_row = cursor.fetchone()
             assert count_row is not None

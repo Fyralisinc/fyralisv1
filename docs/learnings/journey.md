@@ -1,5 +1,18 @@
 # Implementation journey
 
+## 2026-09-28 — Batch-43 Investigation preview boundary corrected
+
+The first resumed batch stopped before a model call: preview attempted to
+expire an inquiry with an unjournaled run ID, violating the existing foreign
+key. Split preview selection from expiration persistence. Preview returns the
+same pending expiry IDs and excludes expired candidates while leaving stored
+status untouched; the journaled run performs the write. The existing
+Investigation, atomic-validator and shared-batch PostgreSQL suites pass.
+Preserved v02 failure/database and will restart from the isolated 42-batch
+prefix in v03. No schema, public contract, provider, configuration or new
+compatibility path changed. This repairs the old premature-write path rather
+than suppressing the foreign-key guard.
+
 ## 2026-09-28 — Alpen continuation migration closure
 
 The first isolated post-merge clone failed before model execution because its

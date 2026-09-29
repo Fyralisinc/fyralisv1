@@ -483,6 +483,38 @@ def test_frontier_backlog_cap_and_lazy_expiry_are_fail_closed(
         item="later",
         content="An unrelated routine observation arrived later.",
     )
+    preview_context = retrieval.bootstrap(
+        tenant,
+        viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("bounded-expiry"),
+            trigger_evidence_id=trigger.evidence_id,
+        ),
+    )
+    preview = store.activate(
+        tenant,
+        viewer,
+        RunId("bounded-expiry"),
+        (trigger.evidence_id,),
+        evidence_cutoff_sequence=preview_context.snapshot.evidence_cutoff_sequence,
+        max_results=3,
+        inactivity_window=1,
+        persist_expiration=False,
+    )
+    assert preview.records == ()
+    assert preview.expired_investigation_ids == opened.opened_investigation_ids
+    assert preview.open_investigation_backlog == 0
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.runs WHERE tenant_id=%s AND semantic_run_id=%s",
+            (str(tenant), "bounded-expiry"),
+        ).fetchone()[0] == 0
+        assert connection.execute(
+            "SELECT status FROM semantic_runs.investigations "
+            "WHERE tenant_id=%s AND investigation_id=%s",
+            (str(tenant), opened.opened_investigation_ids[0]),
+        ).fetchone()[0] == "open"
     context = _run(retrieval, journal, tenant, viewer, trigger, "bounded-expiry")
     activation = store.activate(
         tenant,
