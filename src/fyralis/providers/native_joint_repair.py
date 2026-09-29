@@ -104,21 +104,33 @@ def editable_rows(
     state_rows = []
     for object_index, owner in enumerate(response.get("objects", [])):
         eligible = state_by_owner.get(owner.get("object"))
-        if eligible is None:
-            continue
-        handles, questions = eligible
         for belief_index, row in enumerate(owner.get("beliefs", [])):
-            if row.get("belief") in handles or _meaning(row.get("stable_question")) in questions:
+            # A newly revealed question can be the same in meaning without
+            # matching the model's question text. Let the model compare saved
+            # decisions on that owner; the host still freezes all other rows.
+            owner_or_context = code == "new_context_requires_review" and (
+                eligible is not None
+                or bool(_tokens(row.get("contextual_objects")) & state_by_owner.keys())
+            )
+            exact = eligible is not None and (
+                row.get("belief") in eligible[0]
+                or _meaning(row.get("stable_question")) in eligible[1]
+            )
+            if owner_or_context or exact:
                 state_rows.append({"object_index": object_index, "belief_index": belief_index})
 
     goals = feedback.get("new_goals", [])
     goal_ids = {_token(item.get("handle")) for item in goals}
+    goal_owners = {_token(item.get("owner")) for item in goals}
     goal_adds = {(_token(item.get("owner")), _meaning(item.get("desired_state"))) for item in goals}
     goal_rows = []
     for index, row in enumerate(response.get("goal_updates", [])):
         if (row.get("goal") is not None and row.get("goal") in goal_ids) or (
             row.get("operation") == "add"
-            and (row.get("owner"), _meaning(row.get("desired_state"))) in goal_adds
+            and (
+                (code == "new_context_requires_review" and row.get("owner") in goal_owners)
+                or (row.get("owner"), _meaning(row.get("desired_state"))) in goal_adds
+            )
         ):
             goal_rows.append({"index": index})
     return {"identity_rows": [], "state_rows": state_rows, "goal_rows": goal_rows}
@@ -333,7 +345,6 @@ def apply(
                 _token(item.get("belief"))
                 for item in feedback.get("new_state", [])
                 if _token(item.get("object")) == owner
-                and _meaning(item.get("topic")) == _meaning(previous_belief.get("stable_question"))
             }
             if replacement.get("belief") not in revealed:
                 raise ValueError("State ADD may only become a revealed belief revision")
@@ -353,7 +364,6 @@ def apply(
             _token(item.get("handle"))
             for item in feedback.get("new_goals", [])
             if _token(item.get("owner")) == previous_goal.get("owner")
-            and _meaning(item.get("desired_state")) == _meaning(previous_goal.get("desired_state"))
         }
         if semantic or feedback.get("code") == "canonical_admission_rejected":
             if (

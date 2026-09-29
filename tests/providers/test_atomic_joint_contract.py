@@ -22,7 +22,7 @@ from fyralis.providers.codex_cli import (
 )
 from fyralis.providers.identity_batch import joint_identity_schema
 from fyralis.providers.native_joint_repair import apply as apply_context_repair
-from fyralis.providers.native_joint_repair import apply_targets, target_schema
+from fyralis.providers.native_joint_repair import apply_targets, editable_rows, target_schema
 from fyralis.providers.native_joint_repair import schema as context_repair_schema
 from fyralis.semantic_loop import reconciliation_request
 from fyralis.semantic_loop.question_review import direct_schema
@@ -311,6 +311,52 @@ def test_context_review_keeps_unchanged_rows_and_rejects_bad_edits() -> None:
             apply_context_repair(previous, bad, feedback=feedback, readable_evidence=read)
 
 
+def test_late_state_review_can_compare_differently_worded_questions_on_its_owner() -> None:
+    previous = {"identity_batch": None, **final()}
+    first = previous["response"]["objects"][0]["beliefs"][0]
+    second = {**first, "stable_question": "Who can authorize the checkpoint?"}
+    previous["response"]["objects"][0]["beliefs"].append(second)
+    previous["response"]["objects"].append(
+        {"object": "h_unrelated", "beliefs": [{**first}], "remove": []}
+    )
+    feedback = {
+        "code": "new_context_requires_review",
+        "new_state": [
+            {
+                "object": "h_created_1",
+                "belief": {"token": "h_revealed"},
+                "topic": "Which actor decides the checkpoint?",
+            }
+        ],
+        "new_goals": [],
+    }
+    assert editable_rows(previous, feedback)["state_rows"] == [
+        {"object_index": 0, "belief_index": 0},
+        {"object_index": 0, "belief_index": 1},
+    ]
+    amended = apply_context_repair(
+        previous,
+        {
+            "full_repair_required": False,
+            "identity_edits": [],
+            "state_edits": [
+                {
+                    "object_index": 0,
+                    "belief_index": 1,
+                    "replacement": {**second, "belief": "h_revealed", "stable_question": None},
+                }
+            ],
+            "goal_edits": [],
+        },
+        feedback=feedback,
+        readable_evidence={"h_trigger"},
+    )
+    assert amended is not None
+    assert amended["response"]["objects"][0]["beliefs"][0] == first
+    assert amended["response"]["objects"][0]["beliefs"][1]["belief"] == "h_revealed"
+    assert amended["response"]["objects"][1] == previous["response"]["objects"][1]
+
+
 def test_context_review_goal_edits_are_scoped_and_keep_siblings() -> None:
     previous = {"identity_batch": None, **final()}
     goal = {
@@ -371,6 +417,15 @@ def test_context_review_goal_edits_are_scoped_and_keep_siblings() -> None:
     assert changed is not None
     assert changed["response"]["goal_updates"] == [replacement, unrelated]
     assert previous["response"]["goal_updates"][0] == goal
+    differently_worded = {
+        **feedback,
+        "code": "new_context_requires_review",
+        "new_goals": [{**feedback["new_goals"][0], "desired_state": "Reach the milestone."}],
+    }
+    assert editable_rows(previous, differently_worded)["goal_rows"] == [{"index": 0}]
+    assert apply_context_repair(
+        previous, repair, feedback=differently_worded, readable_evidence={"h_trigger"}
+    )["response"]["goal_updates"][0] == replacement
     with pytest.raises(ValueError, match="unrelated"):
         apply_context_repair(
             previous,

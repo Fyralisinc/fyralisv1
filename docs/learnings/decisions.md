@@ -1,5 +1,24 @@
 # Decision record
 
+## DEC-20260929-LATE-STATE-REVIEW — Compare late context within its issued owner
+
+- Status: accepted for native atomic reconciliation.
+- Context: identity acceptance can rerank which existing State fits the fixed
+  first-call text budget. In batch 59 one additional belief became visible,
+  but exact question wording matched none of three saved decisions on its
+  Object, so the local repair contract offered no edit.
+- Decision: preserve the semantic review guard. Select saved decisions on the
+  revealed belief's owner and explicit contextual references; allow a new
+  decision to reuse a newly revealed issued handle on that owner. Apply the
+  same owner principle to late Goal reuse. Keep unrelated rows frozen and run
+  full validation after any review edit.
+- Consequences: late context can be compared in a bounded call without a
+  whole-batch rewrite. The host still cannot decide semantic equivalence by
+  wording alone, and a broader change can request full repair. No routing
+  budget, schema, migration, policy ID or writer changes.
+- Evidence: batch-59 saved structural diagnostics and focused tests in
+  `docs/reports/alpen-batch59-late-state-review-20260929.md`.
+
 ## DEC-20260929-ISSUED-BELIEF-OWNER — Route issued belief effects to their owner
 
 - Status: accepted for native belief reconciliation.

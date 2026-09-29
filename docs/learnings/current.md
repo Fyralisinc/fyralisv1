@@ -1,5 +1,17 @@
 # Current implementation context
 
+Updated 2026-09-29 (Alpen batch-59 late State): V08 stopped before a repair
+call after accepted identity made one additional existing State entry visible
+on a proposed owner. The first-call detailed State view was near its 8,000
+character budget. The review guard was warranted, but exact-question-only
+selection offered zero editable rows despite three saved decisions on the
+same owner. The local reviewer now receives those owner decisions and may
+reuse the newly revealed issued handle without exact wording equality; all
+siblings and full admission remain protected. Focused tests pass. V08 and its
+pending routes remain preserved. A live localized review and continuation
+remain to be qualified. See the
+[batch-59 report](../reports/alpen-batch59-late-state-review-20260929.md).
+
 Updated 2026-09-29 (Alpen batch-52 issued belief owner): V07 stopped before a
 second call after one issued belief decision was placed under another Object
 row. The issued handle already fixed its owner, but the parser raised an

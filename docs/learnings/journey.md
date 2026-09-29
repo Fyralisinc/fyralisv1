@@ -1,5 +1,20 @@
 # Implementation journey
 
+## 2026-09-29 — Late State comparison localized by issued owner
+
+Batch 59 paused before its second model call when an accepted identity
+exposed one more existing State entry. The first-call State view had nearly
+filled its fixed text budget. A semantic comparison was needed, but the
+reviewer could edit no rows because it matched question text exactly. Broadened
+the local selection to saved State decisions on the newly revealed entry's
+owner and allowed same-owner issued belief reuse even when question wording
+differs. Applied the corresponding owner rule to late Goal review. Forty-four
+adjacent tests and scoped lint pass. V08's failed bundle and database remain
+intact; the isolated live review gate is pending. No schema, migration,
+configuration, persistence writer or public API changed. See the
+[plan](../plans/fyralis-v1-late-state-local-review-20260929.md) and
+[report](../reports/alpen-batch59-late-state-review-20260929.md).
+
 ## 2026-09-29 — Batch-52 issued belief owner normalized before admission
 
 V07 paused before a second call because one issued belief decision was grouped

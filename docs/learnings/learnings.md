@@ -1,5 +1,19 @@
 # Engineering learnings
 
+## LRN-20260929-LATE-STATE — Budgeted State can change after identity binding
+
+An existing belief may become newly visible after the model's identity
+decisions change State routing, even when its owner was present in the first
+request. A fixed first-call State budget makes this possible without any
+storage drift. Comparing that belief with proposed new questions can require
+model judgment, but byte-equal question text is too narrow a selector for the
+review call.
+
+Future guardrail: localize the review by issued owner and explicit contextual
+references, preserve unrelated decisions, and let the complete validator
+check the amended proposal. Do not silently suppress newly revealed State or
+claim that a structural replay proves semantic quality.
+
 ## LRN-20260929-ISSUED-OWNER — Use issued handles to normalize wire grouping
 
 Batch 52 showed that a globally valid belief handle can appear under the
