@@ -1,5 +1,21 @@
 # Decision record
 
+## DEC-20260929-LOCAL-FIRST-REPAIR — Prefer exact paths in saved atomic proposals
+
+- Status: accepted for the native atomic batch path; extends the canonical
+  row decision below.
+- Context: identity wire, initial-State owner, and source-basis failures could
+  identify one existing field but still request a complete proposal rewrite.
+- Decision: when the host can name an exact existing path, ask the provider
+  for only that replacement, preserve sibling decisions, and rerun full atomic
+  validation. Keep the current canonical row reviewer for its existing cases.
+  If the path cannot express the correction, use a counted full repair.
+- Consequences: the new path does not change Evidence authority, citation
+  scope, schemas, migrations, or publication. Retain the v26 patch shapes for
+  saved-session compatibility until the parity gate in the plan is met.
+- Evidence: focused provider-free and database-backed tests in
+  `docs/reports/local-joint-repair-20260929.md`.
+
 ## DEC-20260929-EVIDENCE-CITATION — Let any issued Evidence support a State entry or Goal
 
 - Status: accepted; supersedes the v26 Goal-owner citation rule

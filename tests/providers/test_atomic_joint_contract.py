@@ -13,6 +13,8 @@ from fyralis.providers.codex_cli import (
     _atomic_joint_prompt,
     _atomic_joint_repair_payload,
     _atomic_joint_repair_prompt,
+    _atomic_joint_target_payload,
+    _atomic_joint_target_prompt,
     _belief_reconciliation_output_schema,
     _belief_reconciliation_payload,
     _mcp_command_config,
@@ -20,6 +22,7 @@ from fyralis.providers.codex_cli import (
 )
 from fyralis.providers.identity_batch import joint_identity_schema
 from fyralis.providers.native_joint_repair import apply as apply_context_repair
+from fyralis.providers.native_joint_repair import apply_targets, target_schema
 from fyralis.providers.native_joint_repair import schema as context_repair_schema
 from fyralis.semantic_loop import reconciliation_request
 from fyralis.semantic_loop.question_review import direct_schema
@@ -805,3 +808,137 @@ def test_goal_row_repair_keeps_sibling_goal_and_requires_delivered_evidence() ->
                 **goal, "owner": "h_company", "basis_evidence": ["h_unread"]
             }}],
         }, feedback=feedback, readable_evidence={"h_trigger"})
+
+def test_atomic_provider_reviews_exact_path_without_resending_batch() -> None:
+    fixture = SharedFixture()
+    previous = {"identity_batch": None, **final("unissued_local")}
+    feedback = {
+        "code": "joint_response_invalid",
+        "error": "joint State requires an accepted new Object with empty State",
+        "targets": [{"path": "/response/objects/0/object", "kind": "object_owner"}],
+    }
+    answer = {"full_repair_required": False, "edits": [{
+        "path": "/response/objects/0/object", "replacement": "S1/N1",
+    }]}
+    calls = []
+
+    def runner(command, prompt, workspace, timeout):
+        schema_path = Path(command[command.index("--output-schema") + 1])
+        calls.append((prompt, json.loads(schema_path.read_text())))
+        Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(answer))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    provider = CodexCliProvider(CodexCliConfig(), runner=runner)
+    changed = provider.review_atomic_joint_proposal(fixture.turn, previous, feedback)
+    assert changed is not None
+    assert changed["response"]["objects"][0]["object"] == "S1/N1"
+    assert previous["response"]["objects"][0]["object"] == "unissued_local"
+    assert len(calls) == 1
+    prompt, schema = calls[0]
+    assert "PROPOSAL_TARGET_REVIEW_JSON_BEGIN" in prompt
+    assert "BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN" not in prompt
+    assert "edits" in schema["properties"]
+    answer = {"full_repair_required": False, "edits": [{
+        "path": "/response/objects/1/object", "replacement": "S1/N1",
+    }]}
+    assert provider.review_atomic_joint_proposal(fixture.turn, previous, feedback) is None
+
+def test_path_repair_changes_only_selected_state_owner() -> None:
+    request = reconciliation_request(SharedFixture().turn, identity_pending=True)
+    previous = {"identity_batch": None, **final("N1")}
+    previous["response"]["objects"].append({
+        "object": "h_sibling", "beliefs": [copy.deepcopy(
+            previous["response"]["objects"][0]["beliefs"][0]
+        )], "remove": [],
+    })
+    feedback = {
+        "code": "joint_response_invalid",
+        "error": "joint State requires an accepted new Object with empty State",
+        "targets": [{"path": "/response/objects/0/object", "kind": "object_owner"}],
+    }
+    joint = direct_schema(joint_identity_schema(
+        _belief_reconciliation_output_schema(
+            request, dynamic_identity=True, contextual_participants=True
+        ), selector_mode=True, passage_mode=True,
+    ), request)
+    repair = {"full_repair_required": False, "edits": [{
+        "path": "/response/objects/0/object", "replacement": "S1/N1",
+    }]}
+    jsonschema.validate(repair, target_schema(joint, feedback))
+    payload = _atomic_joint_target_payload(request, previous, feedback)
+    assert [item["handle"] for item in payload["affected_source_evidence"]] == ["h_trigger"]
+    assert "saved atomic proposal" in _atomic_joint_target_prompt(payload)
+    changed = apply_targets(
+        previous, repair, feedback=feedback, readable_evidence={"h_trigger"}
+    )
+    assert changed is not None
+    assert changed["response"]["objects"][0]["object"] == "S1/N1"
+    assert changed["response"]["objects"][1] == previous["response"]["objects"][1]
+    assert previous["response"]["objects"][0]["object"] == "N1"
+    with pytest.raises(ValueError, match="unrelated"):
+        apply_targets(previous, {**repair, "edits": [{
+            "path": "/response/objects/1/object", "replacement": "S1/N1",
+        }]}, feedback=feedback, readable_evidence={"h_trigger"})
+    assert apply_targets(
+        previous, {"full_repair_required": True, "edits": []},
+        feedback=feedback, readable_evidence={"h_trigger"},
+    ) is None
+
+def test_path_repair_opening_keeps_sibling_and_rejects_unread_support() -> None:
+    previous = {"identity_batch": None, **final()}
+    opening = {
+        "focus_objects": ["h_created_1"], "question": "What blocks access?",
+        "materiality": "Access matters.", "resolution_need": "A partner decision.",
+        "reviewed_investigation_ids": [], "novelty_reason": "Distinct decision.",
+        "reuse_investigation_id": None, "seed_evidence_handles": ["h_trigger"],
+    }
+    previous["response"]["open_investigations"] = [opening, {**opening, "question": "Other?"}]
+    feedback = {"code": "canonical_admission_rejected", "targets": [{
+        "path": "/response/open_investigations/0", "kind": "opening_row",
+    }]}
+    repair = {"full_repair_required": False, "edits": [{
+        "path": "/response/open_investigations/0",
+        "replacement": {
+            **opening, "novelty_reason": "Unlike the existing question, this needs access."
+        },
+    }]}
+    changed = apply_targets(
+        previous, repair, feedback=feedback, readable_evidence={"h_trigger"}
+    )
+    assert changed is not None
+    assert changed["response"]["open_investigations"][1] == previous["response"][
+        "open_investigations"
+    ][1]
+    with pytest.raises(ValueError, match="not delivered"):
+        apply_targets(previous, {**repair, "edits": [{
+            **repair["edits"][0], "replacement": {**opening, "seed_evidence_handles": ["h_unread"]},
+        }]}, feedback=feedback, readable_evidence={"h_trigger"})
+    with pytest.raises(ValueError, match="changed the question"):
+        apply_targets(previous, {**repair, "edits": [{
+            **repair["edits"][0], "replacement": {**opening, "question": "A shorter question?"},
+        }]}, feedback=feedback, readable_evidence={"h_trigger"})
+
+def test_path_repair_object_row_cannot_drop_sibling_belief() -> None:
+    previous = {"identity_batch": None, **final()}
+    owner = previous["response"]["objects"][0]
+    owner["beliefs"].append({
+        **owner["beliefs"][0], "stable_question": "Who owns the work?",
+        "current_answer": "Nora owns the work.",
+    })
+    feedback = {"targets": [{"path": "/response/objects/0", "kind": "object_row"}]}
+    repair = {"full_repair_required": False, "edits": [{
+        "path": "/response/objects/0",
+        "replacement": {**owner, "beliefs": [
+            {**owner["beliefs"][0], "current_answer": "August 9."},
+            owner["beliefs"][1],
+        ]},
+    }]}
+    changed = apply_targets(
+        previous, repair, feedback=feedback, readable_evidence={"h_trigger"}
+    )
+    assert changed is not None
+    assert changed["response"]["objects"][0]["beliefs"][1] == owner["beliefs"][1]
+    with pytest.raises(ValueError, match="sibling"):
+        apply_targets(previous, {**repair, "edits": [{
+            **repair["edits"][0], "replacement": {**owner, "beliefs": [owner["beliefs"][0]]},
+        }]}, feedback=feedback, readable_evidence={"h_trigger"})

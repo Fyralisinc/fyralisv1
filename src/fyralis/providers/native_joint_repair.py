@@ -440,3 +440,187 @@ def _check_basis(row: Any, key: str, readable: set[str]) -> None:
         or any(not isinstance(handle, str) or handle not in readable for handle in basis)
     ):
         raise ValueError("context repair cites Evidence not delivered in full")
+
+def _target_schema(joint_schema: dict[str, Any], kind: str) -> dict[str, Any]:
+    final = next(
+        item
+        for item in joint_schema["properties"]["response"]["anyOf"]
+        if "objects" in item["properties"]
+    )["properties"]
+    objects = final["objects"]["items"]
+    rows = {
+        "identity_mention": joint_schema["$defs"]["IdentityWireMention"],
+        "identity_proposal": joint_schema["$defs"]["IdentityWireProposal"],
+        "object_owner": objects["properties"]["object"],
+        "object_row": objects,
+        "state_belief": objects["properties"]["beliefs"]["items"],
+        "state_remove": objects["properties"]["remove"]["items"],
+        "opening_row": final["open_investigations"]["items"],
+        "investigation_decision_row": final["investigation_decisions"]["items"],
+    }
+    if "goal_updates" in final:
+        rows["goal_row"] = final["goal_updates"]["items"]
+    if "investigation_assessment" in final:
+        rows["investigation_assessment"] = final["investigation_assessment"]
+    if kind not in rows:
+        raise ValueError("joint repair target has no active row schema")
+    return copy.deepcopy(rows[kind])
+
+def target_schema(
+    joint_schema: dict[str, Any], feedback: dict[str, Any]
+) -> dict[str, Any]:
+    """One replacement shape per exact host-selected path."""
+    targets = feedback.get("targets", [])
+    if not targets:
+        raise ValueError("path repair requires an exact target")
+    options = [
+        _object(
+            {
+                "path": {"type": "string", "const": target["path"]},
+                "replacement": _target_schema(joint_schema, target["kind"]),
+            }
+        )
+        for target in targets
+    ]
+    result = _object(
+        {
+            "full_repair_required": {"type": "boolean"},
+            "edits": {
+                "type": "array",
+                "items": {"anyOf": options},
+                "maxItems": len(options),
+            },
+        }
+    )
+    result["$defs"] = copy.deepcopy(joint_schema.get("$defs", {}))
+    return result
+
+def target_value(previous: dict[str, Any], path: str) -> Any:
+    """Resolve an existing path without permitting insertion or deletion."""
+    if not path.startswith("/"):
+        raise ValueError("joint repair path must be absolute")
+    value: Any = previous
+    for part in path[1:].split("/"):
+        if isinstance(value, list):
+            if not part.isdecimal() or int(part) >= len(value):
+                raise ValueError("joint repair path is not an existing row")
+            value = value[int(part)]
+        elif isinstance(value, dict) and part in value:
+            value = value[part]
+        else:
+            raise ValueError("joint repair path is not an existing field")
+    return value
+
+def _replace_target(previous: dict[str, Any], path: str, replacement: Any) -> None:
+    parent_path, _, key = path.rpartition("/")
+    parent = target_value(previous, parent_path)
+    if isinstance(parent, list):
+        parent[int(key)] = replacement
+    else:
+        parent[key] = replacement
+
+def apply_targets(
+    previous: dict[str, Any],
+    repair: dict[str, Any],
+    *,
+    feedback: dict[str, Any],
+    readable_evidence: set[str],
+) -> dict[str, Any] | None:
+    """Apply only host-selected existing paths, then let full admission revalidate."""
+    if set(repair) != {"full_repair_required", "edits"}:
+        raise ValueError("path repair has an invalid shape")
+    edits = repair["edits"]
+    if not isinstance(repair["full_repair_required"], bool) or not isinstance(edits, list):
+        raise ValueError("path repair has an invalid edit contract")
+    allowed = {item["path"]: item["kind"] for item in feedback.get("targets", [])}
+    if not allowed or len(edits) > len(allowed):
+        raise ValueError("path repair exceeds its selected targets")
+    if repair["full_repair_required"]:
+        if edits:
+            raise ValueError("full repair request cannot also contain edits")
+        return None
+    updated = copy.deepcopy(previous)
+    seen: set[str] = set()
+    for edit in edits:
+        if not isinstance(edit, dict) or set(edit) != {"path", "replacement"}:
+            raise ValueError("path repair has an invalid edit")
+        path = edit["path"]
+        if not isinstance(path, str) or path not in allowed or path in seen:
+            raise ValueError("unrelated or repeated joint repair path")
+        kind = allowed[path]
+        original = target_value(previous, path)
+        replacement = edit["replacement"]
+        if kind == "identity_mention":
+            if (
+                not isinstance(replacement, dict)
+                or replacement.get("text") != original.get("text")
+            ):
+                raise ValueError("identity locator repair changed the mention subject")
+        elif kind == "identity_proposal":
+            old_mention = original.get("mention") if isinstance(original, dict) else None
+            new_mention = replacement.get("mention") if isinstance(replacement, dict) else None
+            if (
+                isinstance(old_mention, dict)
+                and isinstance(old_mention.get("text"), str)
+                and (
+                    not isinstance(new_mention, dict)
+                    or new_mention.get("text") != old_mention["text"]
+                )
+            ):
+                raise ValueError("identity proposal repair changed the mention subject")
+        elif kind in {"state_belief", "state_remove"}:
+            _check_basis(replacement, "basis_evidence_handles", readable_evidence)
+        elif kind == "goal_row":
+            _check_basis(replacement, "basis_evidence", readable_evidence)
+            if isinstance(original, dict) and any(
+                replacement.get(key) != original.get(key)
+                for key in ("operation", "goal", "desired_state")
+            ):
+                raise ValueError("Goal row repair changed the pursuit")
+        elif kind == "opening_row":
+            _check_basis(replacement, "seed_evidence_handles", readable_evidence)
+            if isinstance(original, dict) and any(
+                replacement.get(key) != original.get(key)
+                for key in ("question", "resolution_need")
+            ):
+                raise ValueError("Investigation repair changed the question")
+        elif kind == "object_row":
+            if not isinstance(replacement, dict):
+                raise ValueError("Object repair requires a complete replacement row")
+            if (
+                not isinstance(replacement.get("beliefs"), list)
+                or not isinstance(replacement.get("remove"), list)
+            ):
+                raise ValueError("Object repair requires complete belief and removal rows")
+            if (
+                isinstance(original, dict)
+                and isinstance(original.get("beliefs"), list)
+                and isinstance(original.get("remove"), list)
+            ) and (
+                replacement.get("object") != original.get("object")
+                or len(replacement["beliefs"]) != len(original.get("beliefs", []))
+                or len(replacement["remove"]) != len(original.get("remove", []))
+                or sum(
+                    before != after
+                    for key in ("beliefs", "remove")
+                    for before, after in zip(original[key], replacement[key], strict=True)
+                ) > 1
+            ):
+                raise ValueError("Object repair changed ownership or sibling State decisions")
+            for row in (*replacement.get("beliefs", []), *replacement.get("remove", [])):
+                _check_basis(row, "basis_evidence_handles", readable_evidence)
+        elif kind == "investigation_decision_row":
+            basis = replacement.get("evidence_handles") if isinstance(replacement, dict) else None
+            if not isinstance(basis, list) or any(
+                not isinstance(handle, str) or handle not in readable_evidence
+                for handle in basis
+            ):
+                raise ValueError("Investigation repair cites Evidence not delivered in full")
+            if isinstance(original, dict) and any(
+                replacement.get(key) != original.get(key)
+                for key in ("investigation", "disposition")
+            ):
+                raise ValueError("Investigation repair changed the target decision")
+        _replace_target(updated, path, replacement)
+        seen.add(path)
+    return updated

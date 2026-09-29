@@ -9,6 +9,8 @@ from datetime import UTC, datetime
 from typing import Any, Protocol, cast
 from uuid import uuid4
 
+from pydantic import ValidationError
+
 from fyralis.app.compose import RuntimeApplication
 from fyralis.app.shared_identity import SharedIdentitySource
 from fyralis.evidence import EvidenceRouteEvent
@@ -248,6 +250,133 @@ def _localize_semantic_feedback(
             return feedback
         candidate_context.append({"index": row["index"], "items": result["items"]})
     return {**feedback, "semantic_rows": rows, "investigation_candidates": candidate_context}
+
+
+def _validation_targets(error: Exception, proposal: dict[str, Any]) -> list[dict[str, str]]:
+    """Keep a validator's exact existing row path when it supplied one."""
+    from fyralis.providers.native_joint_repair import target_value
+
+    paths: list[dict[str, str]] = []
+    if isinstance(error, ValidationError):
+        for issue in error.errors():
+            loc = tuple(issue["loc"])
+            if loc[:1] == ("response",):
+                loc = loc[1:]
+            if len(loc) >= 5 and loc[:1] == ("sources",) and isinstance(loc[1], int):
+                if loc[2:4] == ("decisions", "proposals") and isinstance(loc[4], int):
+                    paths.append({
+                        "path": f"/identity_batch/sources/{loc[1]}/decisions/proposals/{loc[4]}",
+                        "kind": "identity_proposal",
+                    })
+            elif len(loc) >= 2 and loc[:1] == ("objects",) and isinstance(loc[1], int):
+                if len(loc) >= 4 and loc[2] == "beliefs" and isinstance(loc[3], int):
+                    paths.append({
+                        "path": f"/response/objects/{loc[1]}/beliefs/{loc[3]}",
+                        "kind": "state_belief",
+                    })
+                elif len(loc) >= 4 and loc[2] == "remove" and isinstance(loc[3], int):
+                    paths.append({
+                        "path": f"/response/objects/{loc[1]}/remove/{loc[3]}",
+                        "kind": "state_remove",
+                    })
+                elif len(loc) >= 3 and loc[2] == "object":
+                    paths.append({
+                        "path": f"/response/objects/{loc[1]}/object",
+                        "kind": "object_owner",
+                    })
+                else:
+                    paths.append({"path": f"/response/objects/{loc[1]}", "kind": "object_row"})
+            elif len(loc) >= 2 and loc[0] == "goal_updates" and isinstance(loc[1], int):
+                paths.append({"path": f"/response/goal_updates/{loc[1]}", "kind": "goal_row"})
+            elif len(loc) >= 2 and loc[0] == "open_investigations" and isinstance(loc[1], int):
+                paths.append({
+                    "path": f"/response/open_investigations/{loc[1]}",
+                    "kind": "opening_row",
+                })
+            elif len(loc) >= 2 and loc[0] == "investigation_decisions" and isinstance(
+                loc[1], int
+            ):
+                paths.append({
+                    "path": f"/response/investigation_decisions/{loc[1]}",
+                    "kind": "investigation_decision_row",
+                })
+            elif loc[:1] == ("investigation_assessment",):
+                paths.append({
+                    "path": "/response/investigation_assessment",
+                    "kind": "investigation_assessment",
+                })
+    elif isinstance(getattr(error, "path", None), str) and isinstance(
+        getattr(error, "kind", None), str
+    ):
+        paths.append({"path": error.path, "kind": error.kind})
+    selected: list[dict[str, str]] = []
+    for target in paths:
+        try:
+            target_value(proposal, target["path"])
+        except ValueError:
+            continue
+        if target not in selected:
+            selected.append(target)
+    return selected
+
+def _identity_issue_targets(
+    issues: list[dict[str, Any]], proposal: dict[str, Any]
+) -> list[dict[str, str]]:
+    from fyralis.providers.native_joint_repair import target_value
+
+    targets: list[dict[str, str]] = []
+    for issue in issues:
+        path = issue.get("path")
+        if (
+            not isinstance(path, list)
+            or len(path) < 6
+            or path[:2] != ["identity_batch", "sources"]
+            or path[3:5] != ["decisions", "proposals"]
+            or type(path[2]) is not int
+            or type(path[5]) is not int
+        ):
+            return []
+        kind = (
+            "identity_mention"
+            if len(path) == 7 and path[6] == "mention"
+            else "identity_proposal"
+        )
+        selected = {
+            "path": f"/identity_batch/sources/{path[2]}/decisions/proposals/{path[5]}"
+            + ("/mention" if kind == "identity_mention" else ""),
+            "kind": kind,
+        }
+        try:
+            target_value(proposal, selected["path"])
+        except ValueError:
+            return []
+        if selected not in targets:
+            targets.append(selected)
+    return targets
+
+def _has_local_joint_review(feedback: dict[str, Any]) -> bool:
+    if feedback.get("targets") or feedback.get("semantic_rows"):
+        return True
+    code = feedback.get("code")
+    if code == "new_context_requires_review":
+        return True
+    if code in {"identity_rejected", "identity_passage_required"}:
+        return bool(feedback.get("issues"))
+    return False
+
+def _identity_target_cards(
+    targets: list[dict[str, str]], proposal: dict[str, Any], cards: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    identity = proposal.get("identity_batch")
+    sources = identity.get("sources", []) if isinstance(identity, dict) else []
+    selected: set[str] = set()
+    for target in targets:
+        match = re.match(r"^/identity_batch/sources/(\d+)/", target["path"])
+        if match is not None and int(match[1]) < len(sources):
+            source = sources[int(match[1])]
+            if isinstance(source, dict) and isinstance(source.get("source"), str):
+                selected.add(source["source"])
+    return [card for card in cards if card.get("source") in selected]
 
 
 def _complete_investigation_review_ids(
@@ -652,7 +781,7 @@ class SharedIdentityBatchRunner:
             "config": self.config.model_dump(mode="json"),
             "contract": "shared-identity-batch-v5-sparse-rebased"
             if self.identity_selectors and self.execution_mode == "rebased"
-            else "shared-identity-batch-v26-local-repair-goal-participants"
+            else "shared-identity-batch-v27-local-first-repair"
             if self.atomic_joint
             else "shared-identity-batch-v21-full-wire-host-fixes"
             if self.identity_selectors
@@ -1276,15 +1405,7 @@ class SharedIdentityBatchRunner:
                 review = getattr(self.model, "review_atomic_joint_proposal", None)
                 if (
                     feedback is not None
-                    and (
-                        feedback.get("code") == "new_context_requires_review"
-                        or (
-                            feedback.get("code")
-                            in {"identity_rejected", "identity_passage_required"}
-                            and feedback.get("issues")
-                        )
-                        or feedback.get("semantic_rows")
-                    )
+                    and _has_local_joint_review(feedback)
                     and callable(review)
                 ):
                     proposal = review(initial_turn, draft["proposal"], feedback)
@@ -1350,11 +1471,14 @@ class SharedIdentityBatchRunner:
                             )
                         )
                     except (ValueError, TypeError) as error:
+                        targets = _validation_targets(error, proposal)
                         raise _AtomicJointRejected(
                             {
                                 "code": "identity_wire_invalid",
                                 "path": "identity_batch",
                                 "error": str(error),
+                                "targets": targets,
+                                "source_cards": _identity_target_cards(targets, proposal, cards),
                             }
                         ) from error
                     locator_issues = [
@@ -1376,17 +1500,25 @@ class SharedIdentityBatchRunner:
                         )
                     ]
                     if locator_issues:
+                        targets = _identity_issue_targets(locator_issues, proposal)
                         raise _AtomicJointRejected(
                             {
                                 "code": "identity_passage_required",
                                 "path": "identity_batch.sources[].decisions.proposals[].mention",
                                 "issues": locator_issues,
+                                "targets": targets,
+                                "source_cards": _identity_target_cards(targets, proposal, cards),
                             }
                         )
                     result = session.apply(identity)
                     if not result.get("state_ready"):
+                        targets = _identity_issue_targets(result.get("issues", []), proposal)
                         raise _AtomicJointRejected(
-                            {"code": "identity_rejected", "path": "identity_batch", **result}
+                            {
+                                "code": "identity_rejected", "path": "identity_batch", **result,
+                                "targets": targets,
+                                "source_cards": _identity_target_cards(targets, proposal, cards),
+                            }
                         )
                     turn = session.turn()
                     after_identity = reconciliation_request(turn)
@@ -1433,6 +1565,7 @@ class SharedIdentityBatchRunner:
                                 "code": "joint_response_invalid",
                                 "path": "response",
                                 "error": str(error),
+                                "targets": _validation_targets(error, proposal),
                             }
                         ) from error
                     errors = session.validate_proposal(response)
@@ -1476,11 +1609,18 @@ class SharedIdentityBatchRunner:
                         )
                         if rejection is None:
                             raise SemanticHostDefect("atomic_joint_outcome_diagnostic_missing")
+                        targets = []
+                        if (
+                            outcome.goal_rejection is not None
+                            and len(proposal.get("response", {}).get("goal_updates", [])) == 1
+                        ):
+                            targets = [{"path": "/response/goal_updates/0", "kind": "goal_row"}]
                         raise _AtomicJointRejected(
                                 {
                                     "code": "semantic_outcome_rejected",
                                     "path": "response",
                                     "error": rejection,
+                                    "targets": targets,
                                 }
                         )
                     self.fault("after_state_commit")

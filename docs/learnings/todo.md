@@ -1,5 +1,10 @@
 # Explicitly deferred work
 
+2026-09-29 — Retire the v26 identity/State/Goal row patch shapes only after
+pending saved sessions are no longer resumable and the same cases pass the
+exact-path reviewer with saved-response parity. Owner: native atomic provider.
+Status: deferred. Historical failed-run bundles and receipts remain preserved.
+
 2026-09-09 — Automatic restructuring of already overbroad State and local-edit machinery remain
 deferred under the authorized question-continuity plan. Owner: State lifecycle implementation.
 Resume restructuring only when a current database requires conversion and the fresh-formation gate

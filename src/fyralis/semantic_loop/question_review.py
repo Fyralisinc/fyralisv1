@@ -13,7 +13,10 @@ from typing import Annotated, Any, Literal
 from pydantic import AliasChoices, Field, model_validator
 
 from fyralis.foundation import Contract
-from fyralis.semantic_loop.belief_reconciliation import BeliefReconciliationRequest
+from fyralis.semantic_loop.belief_reconciliation import (
+    BeliefReconciliationRequest,
+    JointResponsePathError,
+)
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
 )
@@ -278,15 +281,23 @@ def normalize(payload: dict[str, Any], request: BeliefReconciliationRequest) -> 
         if not isinstance(payload["response"], dict):
             raise ValueError("direct finalization requires a response object")
         visible = {item.handle.token for item in request.evidence}
-        for owner in payload["response"].get("objects", []):
-            for belief in owner.get("beliefs", []):
+        for object_index, owner in enumerate(payload["response"].get("objects", [])):
+            for belief_index, belief in enumerate(owner.get("beliefs", [])):
                 basis = belief.get("basis_evidence_handles", [])
                 if basis and not set(basis) <= visible:
-                    raise ValueError("State basis requires issued Evidence")
-            for removal in owner.get("remove", []):
+                    raise JointResponsePathError(
+                        "State basis requires issued Evidence",
+                        f"/response/objects/{object_index}/beliefs/{belief_index}",
+                        "state_belief",
+                    )
+            for removal_index, removal in enumerate(owner.get("remove", [])):
                 basis = removal.get("basis_evidence_handles", [])
                 if basis and not set(basis) <= visible:
-                    raise ValueError("State removal requires issued Evidence")
+                    raise JointResponsePathError(
+                        "State removal requires issued Evidence",
+                        f"/response/objects/{object_index}/remove/{removal_index}",
+                        "state_remove",
+                    )
         return copy.deepcopy(payload)
     if set(payload) != {"source_reviews", "response", "identity_batch"}:
         raise ValueError("shared finalization requires source_reviews, response and identity_batch")

@@ -1,5 +1,19 @@
 # Implementation journey
 
+## 2026-09-29 — Integrated local-first repair from the company-legibility task
+
+Ported exact-path review from its uncommitted checkout onto current main while
+preserving the newer canonical row reviewer and relaxed Evidence citation
+rule. The native provider receives only selected existing paths, cited
+Evidence and relevant identity source cards, returns replacements or requests
+full repair, and the host reruns complete atomic validation. The old v26
+reviewer remains for saved sessions and its proven cases until a parity gate
+allows retirement. Added focused provider-free regressions; the paused Alpen
+bundles and databases remain untouched. No migration, schema, configuration,
+background worker, or public API changed. Live repair quality is untested.
+See the [plan](../plans/fyralis-v1-local-joint-repair-20260929.md) and
+[report](../reports/local-joint-repair-20260929.md).
+
 ## 2026-09-29 — Evidence citations no longer require an owner occurrence on each item
 
 Removed the v26 Goal owner-to-cited-Evidence binding check from admission and

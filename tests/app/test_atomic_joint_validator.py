@@ -1,9 +1,11 @@
 """The new native contract publishes one accepted joint decision atomically."""
 
 import copy
+import json
 from types import SimpleNamespace
 
 import pytest
+from pydantic import ValidationError
 
 from fyralis.app.shared_identity_batch import (
     SharedIdentityBatchRunner,
@@ -12,9 +14,15 @@ from fyralis.app.shared_identity_batch import (
     _complete_investigation_review_ids,
     _link_initial_candidates,
     _localize_semantic_feedback,
+    _validation_targets,
 )
-from fyralis.providers import IdentityBatchLookup
-from fyralis.semantic_loop import RunCapability, SemanticHostDefect, reconciliation_request
+from fyralis.providers import IdentityBatchLookup, IdentityWireBatchDecisions
+from fyralis.semantic_loop import (
+    RunCapability,
+    SemanticHostDefect,
+    reconciliation_request,
+)
+from fyralis.semantic_loop.belief_reconciliation import JointResponsePathError
 from fyralis.semantic_loop.types import (
     NoChangeCall,
     SemanticIssue,
@@ -536,6 +544,11 @@ def test_missing_identity_passage_uses_one_locator_review(connection_factory, te
             assert feedback["issues"][0]["path"] == [
                 "identity_batch", "sources", 0, "decisions", "proposals", 0, "mention"
             ]
+            assert feedback["targets"] == [{
+                "path": "/identity_batch/sources/0/decisions/proposals/0/mention",
+                "kind": "identity_mention",
+            }]
+            assert feedback["source_cards"][0]["source"] == "S1"
             amended = copy.deepcopy(previous)
             amended["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
                 "mention"
@@ -804,3 +817,78 @@ def test_atomic_joint_goal_writer_failure_rolls_back_earlier_identity_and_state(
         assert connection.execute(
             "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
         ).fetchone() == (0,)
+
+def test_invalid_identity_wire_keeps_its_exact_proposal_target() -> None:
+    previous = {"identity_batch": {
+        "sources": [{"source": "S1", "decisions": {"proposals": [{
+            "action": "invented", "mention": {
+                "text": "Lantern", "passage": "S1/P1", "quote": None, "occurrence": 1,
+            }, "targets": [], "local_id": None, "name": None, "kind": None,
+            "support": [], "reason": "A named project.", "author_fallback": False,
+        }]} }], "finish": True,
+    }, **final()}
+    with pytest.raises(ValidationError) as error:
+        IdentityWireBatchDecisions.model_validate_json(json.dumps(previous["identity_batch"]))
+    assert _validation_targets(error.value, previous) == [{
+        "path": "/identity_batch/sources/0/decisions/proposals/0",
+        "kind": "identity_proposal",
+    }]
+
+
+def test_joint_response_error_selects_only_an_existing_field() -> None:
+    proposal = {"identity_batch": None, **final("N2")}
+    error = JointResponsePathError(
+        "joint State requires an accepted new Object with empty State",
+        "/response/objects/0/object", "object_owner",
+    )
+    assert _validation_targets(error, proposal) == [
+        {"path": "/response/objects/0/object", "kind": "object_owner"}
+    ]
+    assert _validation_targets(
+        JointResponsePathError("bad", "/response/objects/2/object", "object_owner"),
+        proposal,
+    ) == []
+
+def test_atomic_joint_repairs_invalid_state_owner_without_rewriting_siblings(
+    connection_factory, tenant
+):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+
+    class LocalOwnerRepair(AtomicProposalModel):
+        def __init__(self):
+            super().__init__()
+            self.repairs = 0
+
+        def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
+            proposal = super().propose_atomic_joint_batch(
+                request, sources, search, lookup, current, **kwargs
+            )
+            proposal["response"]["objects"][0]["object"] = "unissued_local"
+            return proposal
+
+        def review_atomic_joint_proposal(self, request, previous, feedback):
+            self.repairs += 1
+            assert feedback["code"] == "joint_response_invalid"
+            assert feedback["targets"] == [{
+                "path": "/response/objects/0/object", "kind": "object_owner",
+            }]
+            amended = copy.deepcopy(previous)
+            amended["response"]["objects"][0]["object"] = "S1/N1"
+            return amended
+
+    model = LocalOwnerRepair()
+    result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
+    assert result.acknowledged
+    assert (model.calls, model.repairs) == (1, 1)
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
+        ).fetchone() == (1,)
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.goal_versions"
+        ).fetchone() == (1,)

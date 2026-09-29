@@ -1198,6 +1198,15 @@ def _is_reconciliation_turn(turn: SemanticTurnRequest) -> bool:
     )
 
 
+class JointResponsePathError(ValueError):
+    """A joint response error with one exact existing field or row to review."""
+
+    def __init__(self, message: str, path: str, kind: str) -> None:
+        super().__init__(message)
+        self.path = path
+        self.kind = kind
+
+
 def resolve_initial_state(
     payload: dict[str, Any], result: dict[str, Any], turn: SemanticTurnRequest
 ) -> bytes:
@@ -1216,15 +1225,26 @@ def resolve_initial_state(
         for source, local_ids in result["local_to_object_ids"].items()
         for local, identifier in local_ids.items()
     }
-    for row in payload["response"]["objects"]:
+    for index, row in enumerate(payload["response"]["objects"]):
         if row["object"] in objects:
             # Issued owners retain ordinary existing-State reconciliation and validation.
             continue
         token = mappings.get(row["object"])
-        if token is None or token not in objects or objects[token].beliefs:
-            raise ValueError("joint State requires an accepted new Object with empty State")
+        if token is None or token not in objects:
+            raise JointResponsePathError(
+                "joint State requires an accepted new Object with empty State",
+                f"/response/objects/{index}/object", "object_owner",
+            )
+        if objects[token].beliefs:
+            raise JointResponsePathError(
+                "joint State requires an accepted new Object with empty State",
+                f"/response/objects/{index}", "object_row",
+            )
         if row["remove"] or any(belief["belief"] is not None for belief in row["beliefs"]):
-            raise ValueError("joint submission can only establish initial State")
+            raise JointResponsePathError(
+                "joint submission can only establish initial State",
+                f"/response/objects/{index}", "object_row",
+            )
         row["object"] = token
     for opening in payload["response"]["open_investigations"]:
         opening["focus_objects"] = [mappings.get(ref, ref) for ref in opening["focus_objects"]]

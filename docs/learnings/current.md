@@ -1,5 +1,15 @@
 # Current implementation context
 
+Updated 2026-09-29 (local-first repair integration): exact existing paths from
+identity wire errors, source passage requirements, State owner and basis
+errors, and structured response validation can now be reviewed as small
+replacements to the saved atomic proposal. The host protects sibling decisions
+and reruns full admission. Main's canonical row review and relaxed State/Goal
+Evidence citation rule remain in force. Unmapped errors or repairs requiring
+added/deleted rows use the counted full proposal path. Focused provider-free
+tests pass; no new Alpen worker has started, and live repair quality remains
+untested. See the [integration report](../reports/local-joint-repair-20260929.md).
+
 Updated 2026-09-29 (Evidence citation scope): an issued, accessible Evidence
 item can support a State entry or Goal without an exact owner identity binding
 on that item. State entry admission already accepted this; Goal admission and
