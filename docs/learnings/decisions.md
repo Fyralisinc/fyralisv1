@@ -13,6 +13,10 @@
   the complete catalog page for host review, bound local repair by selected
   rows, and allow a distinct same-owner Goal ADD after localized review. Keep
   full canonical admission and issued-reference authority.
+- Batch-105 input correction: the same selected rows also bound the review
+  prompt. The full saved proposal stays in the host for application and final
+  validation; it is no longer sent as review input. Newly visible State still
+  requires a model comparison when it can change selected decisions.
 - Cleanup: retire the unused incomplete rebased batch mode and unsupported
   Learning explanation/source-read adapter interface; restore the existing
   typed Learning core rather than introduce new persistence. Include the

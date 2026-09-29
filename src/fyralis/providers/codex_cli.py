@@ -2778,7 +2778,7 @@ def _atomic_joint_repair_payload(
     feedback: dict[str, Any],
 ) -> dict[str, Any]:
     """Give the reviewer only rejected rows and their available source context."""
-    from fyralis.providers.native_joint_repair import affected_objects, editable_rows
+    from fyralis.providers.native_joint_repair import editable_rows
 
     editable = editable_rows(previous_proposal, feedback)
     if feedback.get("semantic_rows"):
@@ -2853,27 +2853,25 @@ def _atomic_joint_repair_payload(
             ],
             "affected_source_evidence": [],
         }
-    affected = affected_objects(feedback)
-    new_goal_ids = {
-        token
-        for item in feedback.get("new_goals", [])
-        if isinstance((token := _handle_token(item.get("handle"))), str)
-    }
-    response = previous_proposal.get("response", {})
-    support: set[str] = set()
-    for owner in response.get("objects", []):
-        owner_affected = owner.get("object") in affected
-        for row in (*owner.get("beliefs", []), *owner.get("remove", [])):
-            if owner_affected or affected.intersection(row.get("contextual_objects", [])):
-                support.update(row.get("basis_evidence_handles", []))
-    for row in response.get("goal_updates", []):
-        participants = {
-            row.get("owner"),
-            *row.get("grounded_objects", []),
-            *row.get("contextual_objects", []),
+    state_rows = [
+        {
+            **row,
+            "object": previous_proposal["response"]["objects"][row["object_index"]]["object"],
+            "proposal": previous_proposal["response"]["objects"][row["object_index"]][
+                "beliefs"
+            ][row["belief_index"]],
         }
-        if row.get("goal") in new_goal_ids or affected.intersection(participants):
-            support.update(row.get("basis_evidence", []))
+        for row in editable["state_rows"]
+    ]
+    goal_rows = [
+        {**row, "proposal": previous_proposal["response"]["goal_updates"][row["index"]]}
+        for row in editable["goal_rows"]
+    ]
+    support: set[str] = set()
+    for item in state_rows:
+        support.update(item["proposal"].get("basis_evidence_handles", []))
+    for item in goal_rows:
+        support.update(item["proposal"].get("basis_evidence", []))
     for item in feedback.get("new_state", []):
         support.update(
             token
@@ -2889,10 +2887,11 @@ def _atomic_joint_repair_payload(
     issued_evidence = cast(list[dict[str, Any]], _native_joint_payload(request)["evidence"])
     evidence = [item for item in issued_evidence if item["handle"] in support]
     return {
-        "previous_proposal": previous_proposal,
         "new_context": feedback,
         "affected_source_evidence": evidence,
         "editable_rows": editable,
+        "affected_state_rows": state_rows,
+        "affected_goal_rows": goal_rows,
     }
 
 

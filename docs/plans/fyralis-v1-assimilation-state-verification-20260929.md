@@ -1,5 +1,19 @@
 # Assimilation state and transition verification
 
+## Batch-105 live finding — 2026-09-29
+
+The first V22 call surfaced one existing State entry after identity resolution.
+The host correctly stopped publication and selected four State and three Goal
+rows for review. The review prompt nevertheless included the entire prior
+proposal. Modify only the provider's review-packet construction to send those
+selected rows, the new context and their cited Evidence; retain the complete
+proposal internally for patching and final admission. Add a regression that
+excludes unrelated rows from review input. No persistence, migration, model
+policy, repair output contract or compatibility path changes. Preserve V22 and
+all prior receipts. Resume from an isolated database clone after focused tests
+and merge. A later semantic review call is legitimate; mechanical acceptance
+is not an authorized substitute.
+
 2026-09-29. User requests a systematic mechanical gate that prevents avoidable
 Alpen stops. The live run and its monitor remain paused. The verification
 boundary is the active native shared assimilation flow and its real consumers:

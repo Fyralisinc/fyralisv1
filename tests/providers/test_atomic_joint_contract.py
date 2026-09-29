@@ -415,6 +415,19 @@ def test_late_state_review_selects_rows_on_related_objects_only() -> None:
         {"object_index": 0, "belief_index": 0}
     ]
     assert editable_rows(previous, feedback)["goal_rows"] == [{"index": 0}]
+    payload = _atomic_joint_repair_payload(
+        reconciliation_request(SharedFixture().turn, identity_pending=True),
+        previous,
+        feedback,
+    )
+    assert "previous_proposal" not in payload
+    assert payload["affected_state_rows"] == [
+        {"object_index": 0, "belief_index": 0, "object": "h_created_1", "proposal": first}
+    ]
+    assert payload["affected_goal_rows"] == [
+        {"index": 0, "proposal": previous["response"]["goal_updates"][0]}
+    ]
+    assert "Ship other work." not in json.dumps(payload)
     amended = apply_context_repair(
         previous,
         {
@@ -899,6 +912,7 @@ def test_context_review_sources_include_contextual_participants_and_predecessors
         }
     ]
     feedback = {
+        "code": "new_context_requires_review",
         "new_state": [
             {
                 "object": "h_created_1",

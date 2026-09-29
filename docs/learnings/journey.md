@@ -1,5 +1,18 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-105 late State review input localized
+
+V22 batch 105 stopped before a second call. The identity stage revealed an
+existing State entry that affects four saved State rows and three Goal rows.
+The existing review output schema selected those rows, but the prompt carried
+the whole saved proposal. The review packet now carries only the selected
+rows, new context and cited Evidence. Focused provider and atomic validator
+tests pass; the host still validates the full amended proposal. No schema,
+migration, configuration or public snapshot changed. The full input path was
+retired; saved bundles and database receipts are preserved. No compatibility
+path or cleanup is deferred, so `todo.md` is unchanged. The semantic review
+remains necessary; this change does not claim zero live repairs.
+
 ## 2026-09-29 — Paused Alpen state and transition qualification
 
 The user requested near-zero avoidable run issues through systematic

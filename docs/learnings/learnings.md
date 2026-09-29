@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20260929-REPAIR-INPUT — Bound both sides of a localized review
+
+Restricting a repair's output schema does not make its prompt local. Batch 105's
+late State review selected seven saved rows but still sent the complete batch
+proposal to the model. Build the review packet from the same selected row set
+used by the schema, plus newly visible context and cited Evidence. Keep the
+saved full proposal inside the host for applying edits and final validation.
+
 ## LRN-20260929-COMPOSITION-GATE — Test delivery and transitions, not just helpers
 
 A complete 50-item first catalog followed by a default 20-item host lookup

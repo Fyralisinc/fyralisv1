@@ -1,5 +1,16 @@
 # Current implementation context
 
+## Alpen batch 105 localized context review — 2026-09-29
+
+V22 stopped at batch 105 after one model call and before a second call. Identity
+resolution exposed one existing State entry that was absent from the initial
+request. It intersects four saved State rows and three Goal rows, so a semantic
+comparison is required. The review schema already limited output to those rows,
+but its request included the complete prior batch proposal. The review packet
+now includes only selected State and Goal rows, the new context, and their
+issued cited Evidence. Full host validation and frozen sibling decisions remain.
+V22 and all earlier bundles, databases and receipts remain preserved.
+
 ## Paused Alpen: systematic state verification — 2026-09-29
 
 Alpen V21 and its heartbeat remain paused. The selected native assimilation
