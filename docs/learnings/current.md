@@ -3,11 +3,12 @@
 Updated 2026-09-29 (Alpen batch-68 Investigation focus): V11 completed batch
 67 in one call and published 16/16 routes. It stopped before a second call on
 batch 68 after a proposed Investigation focus handle omitted its final
-character. The full handle was in the issued Object catalog, but the lookup
-returned only a generic focus error. The initial-State binder now completes
-only a unique one-character-short issued handle and otherwise identifies the
-exact opening row for local review. Focused tests and lint pass. V11 and
-earlier receipts remain preserved; an isolated replay is the next gate. See
+character. An isolated V12 replay corrected that occurrence with zero model
+calls, then exposed the same shortened handle in a State contextual link; no
+route published. The initial-State binder now completes a unique one-character
+short issued Object handle across these and Goal Object references, and gives
+the affected row for unresolved references. V11, V12 and earlier receipts
+remain preserved; another isolated replay is the next gate. See
 the [plan](../plans/fyralis-v1-batch68-investigation-focus-20260929.md).
 
 Updated 2026-09-29 (Alpen batch-67 Goal lookup delivery): V10 stopped after

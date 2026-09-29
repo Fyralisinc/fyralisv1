@@ -1247,50 +1247,62 @@ def resolve_initial_state(
             )
         row["object"] = token
     issued_objects = {item.object.token for item in current.object_catalog}
+
+    def bind_object_ref(ref: str, path: str, kind: str) -> str:
+        token = mappings.get(ref, ref)
+        if token not in issued_objects and token.startswith("h_") and len(token) == 25:
+            # A single omitted final hex digit is unambiguous only when one
+            # Object in this issued catalog has the complete handle.
+            matches = [
+                issued for issued in issued_objects
+                if len(issued) == 26 and issued.startswith(token)
+            ]
+            if len(matches) == 1:
+                token = matches[0]
+        if token not in issued_objects:
+            raise JointResponsePathError(
+                "Object reference requires an issued Object handle", path, kind,
+            )
+        return token
+
     for index, opening in enumerate(payload["response"]["open_investigations"]):
-        focus = []
-        for ref in opening["focus_objects"]:
-            token = mappings.get(ref, ref)
-            if (
-                token not in issued_objects
-                and isinstance(token, str)
-                and token.startswith("h_")
-                and len(token) == 25
-            ):
-                # A single omitted final hex digit is unambiguous only when one
-                # Object in this issued catalog has the complete handle.
-                matches = [
-                    issued for issued in issued_objects
-                    if len(issued) == 26 and issued.startswith(token)
-                ]
-                if len(matches) == 1:
-                    token = matches[0]
-            if token not in issued_objects:
-                raise JointResponsePathError(
-                    "Investigation focus requires an issued Object handle",
-                    f"/response/open_investigations/{index}", "opening_row",
-                )
-            focus.append(token)
-        opening["focus_objects"] = focus
+        opening["focus_objects"] = [
+            bind_object_ref(ref, f"/response/open_investigations/{index}", "opening_row")
+            for ref in opening["focus_objects"]
+        ]
     raw_goals = payload["response"].get("goal_updates", [])
     if isinstance(raw_goals, list):
-        for update in raw_goals:
+        for index, update in enumerate(raw_goals):
             if not isinstance(update, dict):
                 continue
             owner = update.get("owner")
             if isinstance(owner, str):
-                update["owner"] = mappings.get(owner, owner)
+                update["owner"] = bind_object_ref(
+                    owner, f"/response/goal_updates/{index}", "goal_row",
+                )
             grounded = update.get("grounded_objects")
             if isinstance(grounded, list) and all(isinstance(ref, str) for ref in grounded):
-                update["grounded_objects"] = [mappings.get(ref, ref) for ref in grounded]
+                update["grounded_objects"] = [
+                    bind_object_ref(ref, f"/response/goal_updates/{index}", "goal_row")
+                    for ref in grounded
+                ]
             contextual = update.get("contextual_objects")
             if isinstance(contextual, list) and all(isinstance(ref, str) for ref in contextual):
-                update["contextual_objects"] = [mappings.get(ref, ref) for ref in contextual]
-    for owner in payload["response"]["objects"]:
-        for belief in owner["beliefs"]:
+                update["contextual_objects"] = [
+                    bind_object_ref(ref, f"/response/goal_updates/{index}", "goal_row")
+                    for ref in contextual
+                ]
+    for owner_index, owner in enumerate(payload["response"]["objects"]):
+        for belief_index, belief in enumerate(owner["beliefs"]):
             contextual = belief.get("contextual_objects")
             if isinstance(contextual, list) and all(isinstance(ref, str) for ref in contextual):
-                belief["contextual_objects"] = [mappings.get(ref, ref) for ref in contextual]
+                belief["contextual_objects"] = [
+                    bind_object_ref(
+                        ref, f"/response/objects/{owner_index}/beliefs/{belief_index}",
+                        "state_belief",
+                    )
+                    for ref in contextual
+                ]
     # The ordinary parser checks every resulting focus against the issued Object catalog;
     # unresolved local names and invented handles remain invalid, and citations are never mapped.
     return json.dumps(payload).encode()

@@ -7,18 +7,21 @@ character. The full handle was in the issued Object catalog. The host's
 pre-admission Investigation lookup returned a generic unissued-focus error
 without a row target, selecting a full proposal rewrite.
 
+An isolated V12 replay corrected that focus with zero model calls and exposed
+the same shortened handle in a State contextual link. No route published.
 At initial-State binding, complete a one-character-short opaque Object handle
-only if exactly one Object in the current issued catalog has that prefix.
+across Investigation focus, State contextual and Goal Object references only
+if exactly one Object in the current issued catalog has that prefix.
 Accepted creation references continue to use their exact source-qualified
-mapping. For any other unissued focus, report the exact opening row so the
-existing local reviewer can edit it; keep the usual canonical admission
+mapping. For any other unissued reference, report its exact opening, State or
+Goal row so the existing local reviewer can edit it; keep canonical admission
 checks. Never use names, fuzzy similarity, unseen Objects or ambiguous
 prefixes to infer identity.
 
 Lifecycle: modify the initial-State binder and its focused tests; supersede
 this avoidable model repair and generic Investigation focus feedback. Retire
 no runtime path. No schema, migration, configuration, model setting,
-persistence writer or public API changes. Preserve V11 and all earlier
+persistence writer or public API changes. Preserve V11, failed V12 and all earlier
 bundles, databases, prompts, responses and receipts. Prove the binder with
 focused tests, merge to local main, then replay V11's saved first response on
 an isolated database clone with zero new calls. Continue the frozen plan under

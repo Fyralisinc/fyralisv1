@@ -6,10 +6,13 @@ V11 completed batch 67 with one physical call and exact 16/16 route
 publication. Its batch-68 first response shortened one issued Object handle
 by one final character in an Investigation focus. The lookup rejected it
 without a row path, so the runner would have asked for a whole proposal
-rewrite. The binder now completes that exact prefix only when the current
-issued catalog has one matching Object; all other invalid focuses identify
-their opening row for local review. Seven focused tests and scoped Ruff pass.
-V11 and earlier bundles and databases remain preserved. No answer content was
+rewrite. V12 replayed the saved proposal with zero calls, corrected the focus
+and exposed the same shortened handle in a State contextual link; no routes
+published. The binder now completes this prefix only when one issued Object
+matches, across Investigation focus, State contextual and Goal Object fields.
+Other invalid references identify their affected row for local review. V11,
+V12 and earlier bundles and databases remain preserved. Seven focused tests
+and scoped Ruff pass. No answer content was
 reviewed. No schema, migration, configuration, model setting, persistence
 writer or public API changed. See the
 [plan](../plans/fyralis-v1-batch68-investigation-focus-20260929.md) and
