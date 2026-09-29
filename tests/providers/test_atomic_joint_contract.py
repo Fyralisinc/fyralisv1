@@ -1099,6 +1099,54 @@ def test_goal_row_repair_keeps_sibling_goal_and_requires_delivered_evidence() ->
         )
 
 
+def test_identity_target_review_receives_affected_source_text() -> None:
+    request = reconciliation_request(SharedFixture().turn, identity_pending=True)
+    previous = {
+        "identity_batch": {
+            "sources": [
+                {
+                    "source": "S1",
+                    "decisions": {
+                        "proposals": [
+                            {
+                                "mention": {
+                                    "text": "missing surface",
+                                    "passage": "S1/P1",
+                                    "quote": None,
+                                    "occurrence": 1,
+                                }
+                            }
+                        ]
+                    },
+                }
+            ]
+        }
+    }
+    feedback = {
+        "code": "identity_rejected",
+        "targets": [
+            {
+                "path": "/identity_batch/sources/0/decisions/proposals/0/mention",
+                "kind": "identity_mention",
+            }
+        ],
+        "source_cards": [
+            {
+                "source": "S1",
+                "trigger": {"text_from_evidence": {"kind": "evidence", "token": "h_trigger"}},
+                "passages": [{"handle": "S1/P1", "start": 0, "end": 20}],
+            }
+        ],
+    }
+    payload = _atomic_joint_target_payload(request, previous, feedback)
+    assert [item["handle"] for item in payload["affected_source_evidence"]] == [
+        "h_trigger"
+    ]
+    assert payload["affected_source_evidence"][0]["content"]
+    assert "previous_proposal" not in payload
+    assert "copy an exact surface" in _atomic_joint_target_prompt(payload)
+
+
 def test_atomic_provider_reviews_exact_path_without_resending_batch() -> None:
     fixture = SharedFixture()
     previous = {"identity_batch": None, **final("unissued_local")}

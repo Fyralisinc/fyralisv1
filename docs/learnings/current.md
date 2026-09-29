@@ -1,5 +1,16 @@
 # Current implementation context
 
+## Alpen batch 107 identity repair source — 2026-09-29
+
+V25 retried V24's saved batch-107 proposal with one local identity review call.
+The reviewer received only the rejected locator and two 80-character passage
+previews, without the source text needed to choose an exact replacement. It
+correctly requested full repair, and V25 stopped before that call. The target
+review packet now includes the affected source's already issued Evidence text
+when the selected path is an identity mention. Other sources and saved sibling
+decisions stay out of the review packet. V24, V25 and all earlier evidence remain
+preserved; batch 107's 14 routes are pending.
+
 ## Alpen batch 107 exact identity surface — 2026-09-29
 
 V24 completed batch 106 with one localized review call and exact 18/18 route

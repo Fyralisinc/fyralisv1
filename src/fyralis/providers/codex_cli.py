@@ -2932,6 +2932,11 @@ def _atomic_joint_target_payload(
         )
         cited(context)
         targets.append({**target, "current": value, "row_context": context})
+    if any(target.get("kind") == "identity_mention" for target in targets):
+        for card in feedback.get("source_cards", []):
+            trigger = card.get("trigger", {})
+            if isinstance((token := _handle_token(trigger.get("text_from_evidence"))), str):
+                support.add(token)
     issued = cast(list[dict[str, Any]], _native_joint_payload(request)["evidence"])
     return {
         "error": {key: value for key, value in feedback.items() if key != "targets"},
@@ -2947,7 +2952,9 @@ def _atomic_joint_target_prompt(payload: dict[str, Any]) -> str:
     return (
         "Repair only the listed existing paths in the saved atomic proposal. Keep every "
         "supported sibling decision and all unchanged parts of a replacement row. Use the "
-        "complete cited Evidence supplied here. For an unissued Investigation decision, "
+        "complete cited Evidence supplied here. For an identity mention, copy an exact surface "
+        "from its affected source Evidence and select the issued passage and local occurrence. "
+        "For an unissued Investigation decision, "
         "use an available_investigations handle only if the same decision is supported; "
         "otherwise use null to delete that invalid row. If the selected paths cannot express the "
         "correction, source context is insufficient, or another row must be added/deleted, "

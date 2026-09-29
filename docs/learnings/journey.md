@@ -1,5 +1,17 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-107 local identity review lacked source text
+
+V25's one-row review used 9 seconds of provider time but requested full repair
+because its packet omitted the source text; it contained only locator fields
+and short previews. The target packet now includes the selected source's issued
+Evidence, and the review instruction asks for an exact surface, passage and
+occurrence. A focused regression proves the source is present and the complete
+prior proposal remains absent. Full host validation is unchanged. No schema,
+migration, configuration or public snapshot changed, and no compatibility path
+or deferred cleanup was introduced. `todo.md` needs no update. V25 and prior
+failed bundles and receipts remain preserved; no answer quality was reviewed.
+
 ## 2026-09-29 — Batch-107 identity surface absent from source
 
 V24 batch 107 stopped after one call and before repair. Its selected identity

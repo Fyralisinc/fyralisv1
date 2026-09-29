@@ -1,5 +1,16 @@
 # Assimilation state and transition verification
 
+## Batch-107 local repair follow-up — 2026-09-29
+
+V25's localized identity review received the selected path but no full source
+text, so it correctly requested a full repair. Add the affected trigger's
+already issued Evidence to the target packet only for identity mention paths;
+keep unrelated source and sibling proposal rows absent. State the exact
+surface/passage/occurrence task in the review instruction and test the packet.
+Preserve V25. Merge after focused tests, clone V25, and retry only the saved
+identity row before batches 108–114. No migration, configuration, schema or
+compatibility path is added.
+
 ## Batch-107 live finding — 2026-09-29
 
 The V24 first proposal selected one identity surface absent from its chosen

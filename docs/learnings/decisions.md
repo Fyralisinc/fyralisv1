@@ -17,6 +17,10 @@
   prompt. The full saved proposal stays in the host for application and final
   validation; it is no longer sent as review input. Newly visible State still
   requires a model comparison when it can change selected decisions.
+- Batch-107 identity repair correction: a selected identity mention also
+  receives its own already issued source Evidence text, since passage previews
+  cannot supply an exact replacement. Other sources and sibling decisions stay
+  outside the review input; final admission remains complete.
 - Cleanup: retire the unused incomplete rebased batch mode and unsupported
   Learning explanation/source-read adapter interface; restore the existing
   typed Learning core rather than introduce new persistence. Include the

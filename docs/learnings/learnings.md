@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20260929-REPAIR-SOURCE — A selected row still needs its source
+
+An identity repair can be correctly limited to one saved row yet fail if the
+review packet contains only the bad locator and source previews. To replace an
+absent surface, the reviewer needs the already issued source text. Include that
+source and its passage ranges with the selected row; keep unrelated sources and
+all saved sibling decisions in the host. Test repair inputs as well as output
+schemas before treating a repair path as localized.
+
 ## LRN-20260929-EXACT-SURFACE — Identity locators need copied source text
 
 “Surface text” can be interpreted as a short description or canonical name.
