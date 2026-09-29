@@ -1,5 +1,15 @@
 # Implementation journey
 
+## 2026-09-28 — Frozen source signal catalog restored
+
+The next batch-43 attempt reached reconciliation request construction but
+stopped before transport because the clean checkout omitted the Fireflies
+signal type definition. Restored the current v11 catalog and matching test.
+The v03 failed bundle/database are preserved. A database-wide metadata check
+found six native signal types in the frozen 26,351 Evidence items, all now
+defined. V04 will restart from the unchanged isolated prefix. No model output
+was read and no semantic result or cost claim changed.
+
 ## 2026-09-28 — Batch-43 Investigation preview boundary corrected
 
 The first resumed batch stopped before a model call: preview attempted to

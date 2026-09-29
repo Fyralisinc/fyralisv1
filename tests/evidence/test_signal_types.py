@@ -22,7 +22,7 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         for item in native_source_profiles()
     }
 
-    assert catalog.version == "signal-types-v10"
+    assert catalog.version == "signal-types-v11"
     assert len(catalog.digest) == 64
     assert len(profile_keys) == 48
     assert {item.signal_type for item in catalog.definitions} == profile_keys | {
@@ -32,6 +32,8 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         "notion.page.blocks",
         "jira.issue.snapshot",
         "jira.comment.body",
+        "fireflies.transcript.sentences",
+        "web.public.document",
         "local_repository.record.content",
         "local_session.transcript.content",
         "human_goal_declaration.event.content",

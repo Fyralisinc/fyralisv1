@@ -1,6 +1,6 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v10`
+Catalog-Version: `signal-types-v11`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
@@ -306,6 +306,20 @@ uncertainty and scope. Capture time does not establish when its reported events 
 Rendered blocks and title of one captured Notion page revision, with source editor context where
 available. The document may state a policy, plan or decision; preserve the qualifications and
 attribution actually present. A current page snapshot is not a reconstruction of past page contents.
+
+## `fireflies.transcript.sentences`
+
+The title, participant metadata and speaker-attributed sentences of one captured Fireflies meeting
+transcript. It establishes what the transcript records participants saying; opinions, plans,
+commitments and observations retain their speakers and meeting context. A reported commitment does
+not prove execution, and an automated transcript may contain transcription errors.
+
+## `web.public.document`
+
+The rendered content of one explicitly selected public web page or repository document at its
+captured revision. It records what the publisher publicly stated in that document. Announcements,
+roadmaps and forward-looking claims do not prove later execution, and third-party statements retain
+their source and uncertainty.
 
 ## `jira.issue.snapshot`
 

@@ -1,5 +1,13 @@
 # Current implementation context
 
+Updated 2026-09-28 (Alpen catalog preflight): v03 batch 43 stopped before a
+model call because the clean checkout's signal-type catalog omitted the
+Fireflies transcript type present in the frozen Evidence. Restored the current
+v11 catalog and its test, then checked all six native signal types present in
+the 26,351-item frozen source database against it; none are unknown. The v03
+failure and database remain preserved. V04 starts from the same 42-batch
+prefix. This is a catalog/wiring correction, not semantic answer review.
+
 Updated 2026-09-28 (Alpen batch-43 pre-model repair): the first v02 live
 continuation stopped before transport because read-only identity preview
 called Investigation activation, which tried to expire an open inquiry using
