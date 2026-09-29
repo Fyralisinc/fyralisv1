@@ -19,8 +19,9 @@ which is why the earlier local patch failed replay.
 The runtime had the precise repair issue, but the atomic wrapper replaced it with
 `semantic_repair_required` and a generic sentence. Both later prompts carried
 that generic message. The saved receipts do not establish the second call's
-underlying validator issue. The third call completed. This was a host boundary
-failure, not evidence that the model needed to rethink the whole batch.
+underlying validator issue. The third call completed. The confirmed first-call
+rejection was a host boundary failure, not evidence that the model needed to
+rethink the whole batch.
 
 ## Correction and boundary audit
 
@@ -45,13 +46,18 @@ failure, not evidence that the model needed to rethink the whole batch.
 
 The focused atomic-validator, Investigation-store and conversation-continuation
 suites passed: 33 tests. Scoped Ruff passed. Scoped MyPy found no new errors;
-two unrelated missing-module errors remain in the copied checkout. A clone of the
-unchanged 42-batch prefix replayed the saved first batch-43 response and its
-original focused Search request with **zero model calls**. The exact batch routes
-published in one provider response. The original frozen databases and receipts
-were preserved. This proves the identified mechanical failure is removed for
-that saved proposal; it does not establish answer quality, future first-call
-rates, or a live continuation result.
+two unrelated missing-module errors remain in the copied checkout. Separate
+clones of the unchanged 42-batch prefix replayed the saved first and second
+batch-43 responses with their original focused Search requests and **zero model
+calls**. Each replay compared the Search content delivered to the model with the
+saved tool result, then published the exact batch routes in one provider response.
+The internal Search result digest differed across fresh runs despite identical
+model-visible Search content, so the proof is based on the latter and canonical
+admission, not digest equality. The original frozen databases and receipts were
+preserved. This proves both saved proposals are mechanically accepted by the
+corrected host under equivalent visible Search context. It cannot identify the
+second original rejection because its diagnostic was discarded, or establish
+answer quality, future first-call rates, or a live continuation result.
 
 Lifecycle: modified the native batch wrapper, Investigation lookup/store contract
 and runtime preview validation; added focused regressions and this report;
