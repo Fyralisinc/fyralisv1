@@ -1,5 +1,27 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-78 Search handle resolved before identity admission
+
+V14 completed batches 72–77 in one physical call each with exact routes, then
+stopped before a second call at batch 78. Search had issued a visible Evidence
+handle and its canonical ID, but the model used the handle in an identity
+support `evidence_id` field. Shared identity admission checked canonical IDs
+without resolving that issued handle, so its feedback selected a full proposal
+rewrite with no row target. The shared application boundary now converts an
+identity support handle only when it is derivable from Evidence actually issued
+through this batch's sources or Search replay. Unissued handles still fail.
+The saved proposal has exactly one such reference. Focused current tests,
+Ruff and diff checks pass; ten older tests in the legacy identity test module
+remain broken by its obsolete runner constructor and were not used as the
+gate. Local main commit `f9aa547d` is frozen into V15, which revalidated the
+saved proposal with zero model calls and exact 20/20 route publication, then
+advanced to batch 79. V04–V14 bundles, databases and receipts remain
+preserved. No answer quality was reviewed. No
+schema, migration, configuration, public API, persistence writer or temporary
+compatibility path changed. See the
+[plan](../plans/fyralis-v1-batch78-search-identity-support-20260929.md) and
+[report](../reports/alpen-batch78-search-identity-support-20260929.md).
+
 ## 2026-09-29 — Batch-71 late State review follows indirect Object links
 
 V13 completed batches 69 and 70 in one call each with exact publication. At

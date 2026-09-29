@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20260929-SEARCH-SUPPORT — Resolve issued handles at the identity boundary
+
+Search gives the model a visible Evidence handle and the canonical Evidence ID
+needed by identity support. A model may copy the handle into an `evidence_id`
+field. Before rejecting it or requesting a whole proposal rewrite, the host
+can resolve that exact handle from the frozen batch's actually issued Evidence
+set. Never derive authority from the handle's shape or accept an unissued
+reference; ordinary source authorization and quote checks still follow.
+
 ## LRN-20260929-INQUIRY-HANDLE — A reuse reference is not an activated inquiry
 
 An Investigation decision needs an activated inquiry handle. A schema frozen

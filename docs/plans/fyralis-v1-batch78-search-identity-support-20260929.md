@@ -34,3 +34,14 @@ Gate: focused tests and lint, merge to local main, then revalidate V14's saved
 first proposal on an isolated V15 clone with zero model calls for batch 78.
 Future batches keep a one-call stop rule. Exact route publication is mechanical
 proof only; model answers remain unreviewed.
+
+## Gate result
+
+The focused support regression and current atomic validator suite, scoped
+Ruff and diff checks passed. Ten unrelated legacy identity tests still fail
+because that file uses the old runner constructor. Local main commit
+`f9aa547d` supplied V15's frozen runtime. V15 revalidated the saved batch-78
+proposal with zero provider calls, completed in 54.808 seconds and published
+exactly 20/20 routes, then advanced to batch 79. V14 and earlier failed
+artifacts remain preserved. See the
+[report](../reports/alpen-batch78-search-identity-support-20260929.md).

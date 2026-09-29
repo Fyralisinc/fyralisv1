@@ -1,5 +1,21 @@
 # Current implementation context
 
+Updated 2026-09-29 (Alpen batch-78 Search support handle): V14 completed
+batches 72–77 in one call each with exact route publication, then stopped
+before repair at batch 78. Its first proposal used an Evidence handle issued
+by Search as an identity support `evidence_id`. The model had received the
+handle-to-ID map, but identity admission compared the raw handle to canonical
+Evidence IDs and selected a whole-proposal repair with no affected row. The
+shared identity boundary now resolves only Evidence handles actually issued
+to this frozen batch; unknown handles remain rejected. The saved proposal's
+single affected support reference normalizes to its issued ID. Focused current
+tests and Ruff pass; local main commit `f9aa547d` ran in V15 from an isolated
+V14 database clone. The saved proposal completed with zero new model calls and
+exact 20/20 route publication; V15 advanced to batch 79. V04–V14 evidence
+remains preserved. No answer quality was reviewed. See the
+[plan](../plans/fyralis-v1-batch78-search-identity-support-20260929.md) and
+[report](../reports/alpen-batch78-search-identity-support-20260929.md).
+
 Updated 2026-09-29 (Alpen batch-71 indirect late State): V13 completed
 batches 69 and 70 in one call each with exact route publication, then stopped
 before repair at batch 71. The first call omitted one existing State entry
