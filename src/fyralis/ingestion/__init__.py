@@ -55,6 +55,7 @@ from fyralis.ingestion.observation import (
     serialize_normalized_observation_v2,
 )
 from fyralis.ingestion.outcomes import (
+    AuthorityTransitionCompleteV1,
     ControlCompleteV1,
     EvidenceStoredPendingGroundingV1,
     IngestionDeliveryOutcomeV1,
@@ -123,6 +124,7 @@ __all__ = [
     "AdaptedEvidenceCommandV1",
     "AdapterRejectionReasonV1",
     "AuthorityAssertionV1",
+    "AuthorityTransitionCompleteV1",
     "CommandAssertionVerificationV1",
     "ControlCompleteV1",
     "CoordinatorFaultInjector",

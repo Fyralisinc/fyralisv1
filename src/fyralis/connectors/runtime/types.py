@@ -181,6 +181,7 @@ class DurableDeliveryReceiptV1(Contract):
         "EVIDENCE_STORED_PENDING_GROUNDING",
         "NO_ROUTE_COMPLETE",
         "CONTROL_COMPLETE",
+        "AUTHORITY_TRANSITION_COMPLETE",
         "QUARANTINED",
     ]
 

@@ -32,7 +32,8 @@
         "ingestion/002_primary_object_reference.sql",
         "ingestion/003_pipeline_delivery_receipts.sql",
         "ingestion/004_grounding_attempts.sql",
-        "ingestion/005_current_authorization.sql"
+        "ingestion/005_current_authorization.sql",
+        "ingestion/006_authority_transition_receipts.sql"
       ]
     },
     {

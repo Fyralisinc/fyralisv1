@@ -6322,6 +6322,7 @@
           "EVIDENCE_STORED_PENDING_GROUNDING",
           "NO_ROUTE_COMPLETE",
           "CONTROL_COMPLETE",
+          "AUTHORITY_TRANSITION_COMPLETE",
           "QUARANTINED"
         ],
         "title": "Outcome",
@@ -20277,6 +20278,46 @@
       "source_instance_id",
       "connector_installation_id",
       "installation_generation"
+    ]
+  },
+  "fyralis.ingestion.outcomes.AuthorityTransitionCompleteV1": {
+    "additionalProperties": false,
+    "properties": {
+      "committed_at": {
+        "format": "date-time",
+        "title": "Committed At",
+        "type": "string"
+      },
+      "normalized_wire_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Normalized Wire Digest",
+        "type": "string"
+      },
+      "outcome": {
+        "const": "AUTHORITY_TRANSITION_COMPLETE",
+        "title": "Outcome",
+        "type": "string"
+      },
+      "record_kind": {
+        "enum": [
+          "access_transition",
+          "item_lifecycle_transition",
+          "project_lifecycle_transition"
+        ],
+        "title": "Record Kind",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "outcome",
+      "tenant_id",
+      "normalized_wire_digest",
+      "record_kind",
+      "committed_at"
     ]
   },
   "fyralis.ingestion.outcomes.ControlCompleteV1": {

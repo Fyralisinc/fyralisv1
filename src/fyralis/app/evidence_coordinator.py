@@ -18,16 +18,21 @@ from fyralis.connectors import (
     ingestion_topic_v1,
 )
 from fyralis.evidence import SourceDescriptor
+from fyralis.foundation import TenantId
 from fyralis.ingestion import (
     AuthorityAssertionV1,
+    AuthorityTransitionCompleteV1,
     ControlCompleteV1,
     IngestionDeliveryOutcomeV1,
     NormalizedDeliveryV1,
+    NormalizedEnvelopeV1,
+    NormalizedRecordKindV1,
     PipelineDeliveryOutcomeV1,
     TrustedGitHubAuthorityV1,
     TrustedJiraAuthorityV1,
     UnboundQuarantinedDeliveryV1,
     deserialize_normalized_envelope,
+    normalized_wire_digest,
 )
 
 ConnectionFactory = Callable[[], Connection[Any]]
@@ -46,6 +51,7 @@ EvidenceCoordinatorCall = Callable[
     [NormalizedDeliveryV1, TrustedAuthorityV1, SourceDescriptor],
     IngestionDeliveryOutcomeV1,
 ]
+AuthorityObserver = Callable[[NormalizedEnvelopeV1, TrustedAuthorityV1], None]
 
 
 @dataclass(frozen=True)
@@ -55,6 +61,7 @@ class EvidenceCapabilityRegistrationV1:
     authority_loader: AuthorityLoader
     descriptor_loader: DescriptorLoader
     coordinator: EvidenceCoordinatorCall
+    authority_observer: AuthorityObserver | None = None
 
     def __post_init__(self) -> None:
         ingestion_topic_v1("normalized", self.source)
@@ -131,6 +138,30 @@ class PostgresPipelineDeliveryStore:
             outcome="QUARANTINED",
             payload_digest=_digest(delivery.message),
             reason=reason,
+            committed_at=row["committed_at"],
+        )
+
+    def complete_authority_transition(
+        self,
+        delivery: RawDeliveryV1,
+        *,
+        cluster_id: str,
+        tenant_id: str,
+        record_kind: str,
+    ) -> AuthorityTransitionCompleteV1:
+        row = self._store(
+            delivery,
+            cluster_id=cluster_id,
+            stage="normalized",
+            schema_version="normalized-envelope-v1",
+            outcome="AUTHORITY_TRANSITION_COMPLETE",
+            reason=None,
+        )
+        return AuthorityTransitionCompleteV1(
+            outcome="AUTHORITY_TRANSITION_COMPLETE",
+            tenant_id=TenantId(tenant_id),
+            normalized_wire_digest=normalized_wire_digest(delivery.message),
+            record_kind=cast(Any, record_kind),
             committed_at=row["committed_at"],
         )
 
@@ -267,6 +298,23 @@ class EvidenceCoordinatorWorker:
             self._commit(delivery, outcome.outcome)
             return outcome
         authority = registration.authority_loader(envelope.authority_assertion)
+        if envelope.record_kind is not NormalizedRecordKindV1.EVIDENCE_SNAPSHOT:
+            if registration.authority_observer is None:
+                outcome = self.non_evidence_store.quarantine(
+                    delivery,
+                    cluster_id=self.cluster_id,
+                    reason="unsupported_authority_transition",
+                )
+            else:
+                registration.authority_observer(envelope, authority)
+                outcome = self.non_evidence_store.complete_authority_transition(
+                    delivery,
+                    cluster_id=self.cluster_id,
+                    tenant_id=str(authority.installation.tenant_id),
+                    record_kind=envelope.record_kind.value,
+                )
+            self._commit(delivery, outcome.outcome)
+            return outcome
         descriptor = registration.descriptor_loader(authority)
         outcome = registration.coordinator(
             NormalizedDeliveryV1(
@@ -281,6 +329,11 @@ class EvidenceCoordinatorWorker:
         )
         if outcome.normalized_wire_digest != _digest(delivery.message):
             raise RuntimeError("durable coordinator outcome does not match delivery")
+        if (
+            outcome.outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
+            and registration.authority_observer is not None
+        ):
+            registration.authority_observer(envelope, authority)
         self._commit(delivery, outcome.outcome)
         return outcome
 

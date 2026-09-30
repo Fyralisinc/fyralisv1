@@ -6666,3 +6666,15 @@ authorized graph during work, and compare the frozen head under the same publica
 mismatch as terminal supersession rather than retrying or guessing commit chronology. Re-read
 installation and Repository authority throughout expensive work, and keep custody resolution,
 derived graph publication and provider lifecycle as separate contracts.
+
+## LRN-20260930-INGESTION-90 — Apply current authority before acknowledging transition delivery
+
+A lifecycle envelope can be valid normalized provider truth without creating canonical Evidence.
+Treating it like a control no-op would advance Kafka while leaving old Evidence visible; forcing it
+through an Evidence adapter would fabricate content. The safe seam is an idempotent source-specific
+projection into the shared authorization heads followed by a durable metadata-only receipt.
+
+Future guardrail: reload exact installation authority, require trusted scope for every operation
+that expands visibility, allow untrusted ambiguity only to narrow access, and commit source offset
+only after projection and receipt. Provider 403/404 responses remain ambiguous until a dedicated
+reconciliation rule confirms deletion or removal.

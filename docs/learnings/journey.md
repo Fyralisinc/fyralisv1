@@ -19065,3 +19065,33 @@ Lifecycle accounting:
   existing Think batching and every provider/deployment/model switch.
 - Deferred: governed GitHub custody and transition wiring to C13; deployed role/resources,
   observability, cache retention/purge and production recovery to C19/C20.
+
+## 2026-09-30 — C12A Jira current-authority adoption passed provider-free
+
+C12A connects verified Jira normalized truth to the shared C8 authorization state without adding a
+provider poller or a second coordinator. A Jira projector validates the exact tenant/source/
+installation generation, establishes deny-by-default installation, Project and item heads from a
+custodied snapshot, and applies explicit revocation, deletion, move and Project-removal transitions.
+Positive access, restoration and move destinations require current trusted allowlisted Project
+authority; an ambiguous 403/404 is not treated as deletion.
+
+The source-neutral Evidence worker now sends normalized authority transitions to an optional source
+observer and persists `AUTHORITY_TRANSITION_COMPLETE` before committing their Kafka position.
+Snapshots keep the existing Evidence-custody outcome and reach the observer only after that custody
+is durable. A forward migration expands the closed delivery-receipt shape; historical migration
+bytes remain unchanged. Focused PostgreSQL operation and worker tests, architecture/contracts,
+strict mypy, Ruff and migration/release gates pass. No Jira endpoint, credential, customer data,
+model, Think path or deployment switch was used or enabled.
+
+Lifecycle accounting:
+
+- Added: Jira current-authority projector, one metadata-only terminal outcome, one forward
+  migration and focused operation/replay tests.
+- Modified: the normalized Evidence worker supports one optional authority observer; public
+  contracts and migration/release locks advance to 68 migrations.
+- Superseded: treating normalized Jira lifecycle records as unsupported/quarantined input.
+- Retired or deleted: nothing; historical migrations, trial tools and receipts remain evidence.
+- Preserved: canonical Evidence semantics, exact grounding, sole C8 READY writer, existing Think
+  batching and all provider/deployment/model switches.
+- Deferred: governed Jira poll/custody, issue comments, reconciliation, representative load and live
+  shadow to C12B/C12C/C12-live; trial-path cleanup remains gated by end-to-end parity.

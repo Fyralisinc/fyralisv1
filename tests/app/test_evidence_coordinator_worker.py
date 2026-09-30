@@ -32,12 +32,19 @@ from fyralis.connectors.runtime import (
 from fyralis.evidence import EvidenceLedger, SourceDescriptor
 from fyralis.foundation import EvidenceId, FrozenClock
 from fyralis.ingestion import (
+    AccessScopeKindV1,
+    AccessStateV1,
+    AccessTransitionEnvelopeV1,
+    AccessTransitionPayloadV1,
+    AuthorityTransitionCompleteV1,
     EvidenceStoredPendingGroundingV1,
     IngestionCoordinator,
     IngestionDeliveryOutcomeV1,
     NormalizedDeliveryV1,
+    QuarantinedIngestionDeliveryV1,
     TrustedJiraAuthorityV1,
     deserialize_normalized_envelope,
+    serialize_normalized_envelope_v1,
 )
 from fyralis.ingestion.types import AuthorityAssertionV1
 from tests.connectors.test_jira_normalization_delivery import _authority
@@ -181,6 +188,103 @@ def test_worker_does_not_commit_when_authority_reload_fails() -> None:
         worker.process_one()
 
     assert consumer.commits == []
+
+
+def test_quarantined_snapshot_does_not_change_current_authority() -> None:
+    delivery = _delivery()
+    consumer = FakeConsumer([delivery])
+    observations: list[object] = []
+
+    def quarantine(*_args: object) -> IngestionDeliveryOutcomeV1:
+        return QuarantinedIngestionDeliveryV1(
+            outcome="QUARANTINED",
+            tenant_id=_authority().installation.tenant_id,
+            normalized_wire_digest=hashlib.sha256(delivery.message).hexdigest(),
+            reason="same_revision_different_content",
+            committed_at=NOW,
+        )
+
+    worker = EvidenceCoordinatorWorker(
+        consumer=consumer,
+        registry=StaticEvidenceCapabilityRegistry(
+            (
+                EvidenceCapabilityRegistrationV1(
+                    source="jira",
+                    accepted_normalizer_version="jira-normalizer-v1",
+                    authority_loader=lambda _assertion: _authority(),
+                    descriptor_loader=lambda _authority_value: _descriptor(),
+                    coordinator=quarantine,
+                    authority_observer=lambda envelope, authority: observations.append(
+                        (envelope, authority)
+                    ),
+                ),
+            )
+        ),
+        non_evidence_store=cast(PostgresPipelineDeliveryStore, object()),
+        cluster_id="cluster-a",
+    )
+
+    outcome = worker.process_one()
+
+    assert outcome is not None and outcome.outcome == "QUARANTINED"
+    assert observations == []
+    assert consumer.commits[0].outcome == "QUARANTINED"
+
+
+def test_authority_transition_uses_source_projector_and_durable_receipt(
+    connection_factory,
+) -> None:
+    snapshot = deserialize_normalized_envelope(NORMALIZED)
+    transition = serialize_normalized_envelope_v1(
+        type(snapshot)(
+            AccessTransitionEnvelopeV1(
+                **snapshot.root.model_dump(
+                    mode="python",
+                    exclude={"record_kind", "payload", "command_domain", "command_id_assertion"},
+                ),
+                record_kind="access_transition",
+                command_domain="fyralis.evidence.authorization.v1",
+                command_id_assertion="evauth_v1_" + "2" * 64,
+                payload=AccessTransitionPayloadV1(
+                    scope_kind=AccessScopeKindV1.PROJECT,
+                    scope_reference_namespace="jira.project.id",
+                    scope_reference_value="10001",
+                    authority_version=2,
+                    access_state=AccessStateV1.REVOKED,
+                    access_digest="b" * 64,
+                ),
+            )
+        )
+    )
+    consumer = FakeConsumer([_delivery(transition, offset=12)])
+    observations: list[object] = []
+    registry = StaticEvidenceCapabilityRegistry(
+        (
+            EvidenceCapabilityRegistrationV1(
+                source="jira",
+                accepted_normalizer_version="jira-normalizer-v1",
+                authority_loader=lambda _assertion: _authority(),
+                descriptor_loader=lambda _authority_value: _descriptor(),
+                coordinator=lambda *_args: pytest.fail("Evidence coordinator must not run"),
+                authority_observer=lambda envelope, authority: observations.append(
+                    (envelope, authority)
+                ),
+            ),
+        )
+    )
+    worker = EvidenceCoordinatorWorker(
+        consumer=consumer,
+        registry=registry,
+        non_evidence_store=PostgresPipelineDeliveryStore(connection_factory, clock=lambda: NOW),
+        cluster_id="cluster-a",
+    )
+
+    outcome = worker.process_one()
+
+    assert isinstance(outcome, AuthorityTransitionCompleteV1)
+    assert outcome.outcome == "AUTHORITY_TRANSITION_COMPLETE"
+    assert len(observations) == 1
+    assert consumer.commits[0].outcome == "AUTHORITY_TRANSITION_COMPLETE"
 
 
 def test_control_and_malformed_normalized_are_durable_without_evidence(

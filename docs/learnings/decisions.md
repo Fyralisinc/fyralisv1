@@ -10309,3 +10309,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   C19/C20 own the deployed worker role, isolation, cleanup and production recovery proof.
 - Evidence: `retrieval/008_code_index_jobs.sql`, C11 worker/recovery/race/RLS tests, complete existing
   code-index PostgreSQL regressions and migration/release gates.
+
+## DEC-20260930-362 — Project Jira provider truth through the shared authorization heads
+
+- Status: accepted for the local/provider-free C12A boundary; Jira polling, reconciliation, live
+  compatibility, deployment and activation remain unapproved.
+- Decision: after exact installation authority is reloaded, let one Jira-specific observer project
+  normalized snapshots and explicit access/item/Project lifecycle transitions into the shared C8
+  current heads. The source-neutral Evidence worker applies the observer before committing Kafka
+  position and records a metadata-only `AUTHORITY_TRANSITION_COMPLETE` receipt for transition-only
+  envelopes. Evidence snapshots retain their C6 durable custody outcome and are observed only after
+  canonical custody succeeds.
+- Consequences: replay converges through monotonic authority versions; move destinations and every
+  positive access/restoration require current trusted Project authority, while revocation/removal
+  may only narrow visibility. A normalized 403/404 must never be invented as deletion: C12C still
+  owns explicit provider reconciliation and confirmation. The observer and delivery receipt use
+  separate transactions, so a crash can repeat an already-applied idempotent transition but cannot
+  acknowledge it before both operations are durable.
+- Evidence: `JiraAuthorizationProjector`, forward migration
+  `ingestion/006_authority_transition_receipts.sql`, operation-matrix PostgreSQL tests and Evidence
+  worker replay/receipt tests.
