@@ -569,6 +569,23 @@ quality, accelerator-capacity or production-activation claim and does not affect
   ceilings;
 - previous authorized graph remains active until a complete replacement exists.
 
+Local/provider-free status: complete at C11 for the durable default/PR-head generation owner and
+atomic graph publication. Exact generation identity, opaque custody key/digest, queue state,
+attempts, audited cancel/retry controls, fixed inventory ceilings and the head observed at enqueue
+are persisted in PostgreSQL. Workers use bounded renewable leases, can reclaim an expired attempt,
+resolve custody only after claim, re-read installation/Repository authority throughout the build,
+and publish only from the still-owned attempt. Repository revocation reconciles the existing head
+to invisible. A late default build whose expected head changed terminalizes as `SUPERSEDED`; it
+cannot move the Repository pointer backward. PR-head generations retain the existing ready-only
+and overlay-registration semantics.
+
+The previous authorized graph stays visible across queued, failed and cancelled replacements.
+Existing CocoIndex blob analysis and optional embedding caches remain resumable derived data; the
+worker neither changes chunk/search semantics nor enables SCIP/LSP. The custody resolver is an
+injected boundary: C13 must bind it to governed canonical S3 custody and provider transition
+loaders. No deployed role, provider read, model/Think call, automatic scheduler, destructive cache
+retention or production resource claim is enabled here; those remain C13 and C19/C20 gates.
+
 ### Exit gate
 
 Both job classes survive kill/restart, expose content-free progress, enforce current access, and can
@@ -722,7 +739,7 @@ fetchers or manifests alone do not meet this gate.
 | C8 — locally complete | Current authorization, lifecycle heads, and sole READY writer | Shared operation/race/revocation matrix; provider-specific transition loaders remain C12–C16 |
 | C9 — locally complete | PostgreSQL RLS and process-role tenant-session contract | Every current tenant table is fail-closed locally; external identities/transport/object-store isolation remain C19/C20 |
 | C10 — locally complete | Signal-index worker lifecycle | Immutable cutoffs, resumable checkpoints, monotonic complete-only activation and lexical fallback; provider/deployment remain C19/C20 |
-| C11 | GitHub code-index worker lifecycle | Snapshot/overlay/vector/access/recovery gate |
+| C11 — locally complete | GitHub code-index worker lifecycle | Durable exact-snapshot jobs, access/recovery and monotonic publication pass; governed custody/provider wiring remains C13 and deployment remains C19/C20 |
 | C12 | Jira through governed path | Mock/load then approved live shadow, Think off |
 | C13 | GitHub through governed path | Multi-Repository work/code lifecycle and scale |
 | C14 | Slack public/edit/delete/file rows | Access/lifecycle/shadow gate |

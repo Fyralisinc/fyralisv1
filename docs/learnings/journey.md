@@ -19026,3 +19026,42 @@ Lifecycle accounting:
 - Deferred: provider/model and egress selection, quality/resource qualification and deployed worker
   composition to C19/C20; destructive derived-index retention to TODO-20260930-095; GitHub code-
   index lifecycle remains C11.
+
+## 2026-09-30 — C11 GitHub code-index lifecycle passed provider-free
+
+C11 replaces the disabled company-trial file/process scheduler as the intended local lifecycle
+owner with tenant-scoped PostgreSQL jobs, attempts and audited controls. Each job freezes the exact
+generation identity, opaque custody key/digest, fixed 1 MB/file, 100,000-file and 2 GB inventory
+ceilings, installation identity and current Repository head. A worker claims under a renewable
+one-hour-maximum lease, resolves custody only after claim, rechecks authority during analysis and
+publishes through the existing atomic code graph transaction.
+
+The regression gate proves deterministic replay, cancellation before custody access, expired-lease
+reclamation, access revocation hiding an existing head, and the critical out-of-order race: when a
+newer default build publishes while an older attempt is stalled, the older retry becomes
+`SUPERSEDED` and cannot move the head backward. Existing PR-head generations remain ready-only and
+the exact overlay registry/selector is unchanged. CocoIndex extraction, lexical/hybrid search and
+optional embedding checkpoint semantics are unchanged.
+
+Focused C11 plus the complete existing PostgreSQL code-index suite pass against disposable
+PostgreSQL. Migration, RLS, database-policy and release-contract tests pass after advancing to 67
+migrations. Ruff and scoped strict mypy pass. One wheel-install test remains explicitly non-green
+because the host filesystem has only hundreds of MB free and `ensurepip` cannot create its isolated
+environment; this is the already recorded environment-capacity limitation, not reported as green.
+No provider read, customer data, external model/Think call, deployed role, scheduler or production
+activation occurred.
+
+Lifecycle accounting:
+
+- Added: one forward Retrieval migration; durable code-index jobs, attempts and controls; an opaque
+  exact-snapshot resolver boundary; content-free health and recovery/race tests.
+- Modified: code builds accept lease interruption and fresh authority readers, while default-head
+  publication can require the exact enqueue-time predecessor; migration/release/RLS inventories and
+  hashes advance to 67 migrations.
+- Superseded: file/process state as the intended scheduler. The disabled trial wrapper remains only
+  as historical/local handoff tooling pending its C19/C20 cleanup gate.
+- Retired or deleted: nothing; historical migrations, trial receipts and failed artifacts remain.
+- Preserved: CocoIndex/chunk/search semantics, PR overlay selection, canonical Evidence/Object/State,
+  existing Think batching and every provider/deployment/model switch.
+- Deferred: governed GitHub custody and transition wiring to C13; deployed role/resources,
+  observability, cache retention/purge and production recovery to C19/C20.

@@ -78,6 +78,9 @@ from fyralis.foundation import Clock, SystemClock
 ConnectionFactory = Callable[[], Connection[Any]]
 FaultInjector = Callable[[Literal["after_stage", "before_promote"]], None]
 EmbeddingProgressReporter = Callable[[int, int, int], None]
+ContinueRequested = Callable[[], bool]
+AuthorityReader = Callable[[], "CodeIndexAuthorityV1"]
+_UNFENCED_HEAD = object()
 
 
 class CodeEmbeddingModelV1(Protocol):
@@ -116,6 +119,14 @@ _EMBEDDING_BATCH_SIZE_V1 = 8
 
 
 class CodeIndexIntegrityError(RuntimeError):
+    pass
+
+
+class CodeIndexBuildInterrupted(RuntimeError):
+    pass
+
+
+class CodeIndexGenerationSuperseded(RuntimeError):
     pass
 
 
@@ -329,12 +340,37 @@ class CodeIndexServiceV1:
         fault: FaultInjector | None = None,
         embedding_progress: EmbeddingProgressReporter | None = None,
         promote_default: bool = True,
+        authority_reader: AuthorityReader | None = None,
+        continue_requested: ContinueRequested | None = None,
+        expected_current_generation_id: str | object | None = _UNFENCED_HEAD,
     ) -> CodeIndexBuildReceiptV1:
         if type(promote_default) is not bool:
             raise TypeError("code-index default promotion flag must be exact bool")
+        if expected_current_generation_id is not _UNFENCED_HEAD and (
+            expected_current_generation_id is not None
+            and (
+                type(expected_current_generation_id) is not str
+                or not expected_current_generation_id.startswith("gix_v1_")
+                or len(expected_current_generation_id) != 71
+            )
+        ):
+            raise ValueError("expected code-index head must be an exact generation ID or null")
         identity = _validated_identity(identity)
         authority = _validated_authority(authority)
         _assert_build_authority(identity, authority)
+
+        def check_continue() -> CodeIndexAuthorityV1:
+            if continue_requested is not None and not continue_requested():
+                raise CodeIndexBuildInterrupted("code-index build no longer owns its lease")
+            current = (
+                authority if authority_reader is None else _validated_authority(authority_reader())
+            )
+            _assert_build_authority(identity, current)
+            if current.connector_installation_id != authority.connector_installation_id:
+                raise PermissionError("code-index connector installation changed during build")
+            return current
+
+        check_continue()
         python_profile = (
             identity.file_selection_policy_digest == CODE_FILE_SELECTION_POLICY_DIGEST_V1
             and identity.tree_sitter_grammar_bundle_digest == PYTHON_GRAMMAR_BUNDLE_DIGEST_V1
@@ -424,6 +460,7 @@ class CodeIndexServiceV1:
                 else None
             ),
         )
+        check_continue()
         dependency_analysis: ManifestDependencyAnalysisV1 | None = None
         if dependency_enabled:
             dependency_analysis = analyze_manifest_dependencies_v1(
@@ -453,6 +490,7 @@ class CodeIndexServiceV1:
         for entry in inventory:
             if entry.file.excluded:
                 continue
+            check_continue()
             assert entry.content is not None
             existing = cached.get((entry.file.blob_digest, entry.file.path))
             if existing is None:
@@ -595,6 +633,7 @@ class CodeIndexServiceV1:
         if missing_digests:
             assert embedding_model is not None
             for offset in range(0, len(missing_digests), _EMBEDDING_BATCH_SIZE_V1):
+                check_continue()
                 batch_digests = missing_digests[offset : offset + _EMBEDDING_BATCH_SIZE_V1]
                 vectors = _validated_embedding_vectors(
                     embedding_model, tuple(embedding_inputs[digest] for digest in batch_digests)
@@ -613,6 +652,7 @@ class CodeIndexServiceV1:
                     embedding_progress(
                         len(chunks), reused_embedding_chunks, completed_embedding_chunks
                     )
+                check_continue()
         all_embeddings = {**cached_embeddings, **new_embeddings}
         receipt = CodeIndexBuildReceiptV1(
             generation_id=generation_id,
@@ -707,6 +747,30 @@ class CodeIndexServiceV1:
                 return CodeIndexBuildReceiptV1.model_validate_json(
                     json.dumps(existing[1]), strict=True
                 )
+            current_authority = check_continue()
+            if identity.branch_role == "default" and promote_default:
+                current_head = connection.execute(
+                    """
+                    SELECT current_generation_id
+                    FROM retrieval.code_repository_heads
+                    WHERE tenant_id = %s AND source_instance_id = %s
+                      AND provider_repository_id = %s
+                    FOR UPDATE
+                    """,
+                    (
+                        str(identity.tenant_id),
+                        str(identity.source_instance_id),
+                        identity.provider_repository_id,
+                    ),
+                ).fetchone()
+                actual_head = None if current_head is None else str(current_head[0])
+                if (
+                    expected_current_generation_id is not _UNFENCED_HEAD
+                    and actual_head != expected_current_generation_id
+                ):
+                    raise CodeIndexGenerationSuperseded(
+                        "code-index Repository head changed before promotion"
+                    )
             now = self._clock.now()
             connection.execute(
                 """
@@ -754,7 +818,7 @@ class CodeIndexServiceV1:
                 )
             if fault is not None:
                 fault("after_stage")
-            _assert_build_authority(identity, _validated_authority(authority))
+            current_authority = check_continue()
             if fault is not None:
                 fault("before_promote")
             if identity.branch_role == "default" and promote_default:
@@ -797,7 +861,7 @@ class CodeIndexServiceV1:
                         str(identity.tenant_id),
                         str(identity.source_instance_id),
                         identity.provider_repository_id,
-                        authority.connector_installation_id,
+                        current_authority.connector_installation_id,
                         identity.installation_generation,
                         generation_id,
                         now,

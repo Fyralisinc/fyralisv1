@@ -6654,3 +6654,15 @@ Future guardrail: persist model identity and cutoffs before the first expensive 
 missing rows, and serialize promotion while comparing the completed cutoff with the active cutoff.
 Treat a dominated late completion as a terminal superseded result. Keep canonical lexical/exact
 Retrieval available whenever the optional generation is absent, failed, cancelled or behind.
+
+## LRN-20260930-INGESTION-89 — Exact code content does not make publication order safe
+
+Two valid workers can analyze different immutable commits correctly and still publish them in the
+wrong order. A per-Repository lock serializes the writes but does not tell which completion is
+newer; without a persisted expectation, the slow older build can replace the newer head.
+
+Future guardrail: freeze the current head when a default-generation job is admitted, retain the old
+authorized graph during work, and compare the frozen head under the same publication lock. Treat a
+mismatch as terminal supersession rather than retrying or guessing commit chronology. Re-read
+installation and Repository authority throughout expensive work, and keep custody resolution,
+derived graph publication and provider lifecycle as separate contracts.

@@ -10290,3 +10290,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   not yet fixed.
 - Evidence: `retrieval/007_signal_index_jobs.sql`, the source-neutral worker lifecycle tests,
   existing embedding/Retrieval regressions and migration/release gates.
+
+## DEC-20260930-361 — Fence code-index publication by durable job ownership and observed head
+
+- Status: accepted for the local/provider-free C11 boundary; governed custody wiring and deployed
+  activation remain open.
+- Decision: persist one deterministic job per exact code generation and immutable custody reference,
+  with bounded leases, attempts and audited cancel/retry controls. Resolve snapshot contents only
+  after a worker owns the job. Re-read exact installation/Repository authority during analysis and
+  immediately before publication. For a default-branch replacement, persist the Repository head
+  observed at enqueue and atomically require that same head at publication; a late completion is
+  `SUPERSEDED`. PR-head generations remain ready-only and use the existing separately authorized
+  overlay registry.
+- Consequences: failure, cancellation, revocation and worker death cannot expose a partial graph or
+  regress a newer default head. Existing authorized graphs remain available until replacement.
+  PostgreSQL stores only content-free lifecycle/custody metadata; code remains in external custody
+  and rebuildable derived graph tables. C13 owns the canonical-S3 resolver and provider lifecycle;
+  C19/C20 own the deployed worker role, isolation, cleanup and production recovery proof.
+- Evidence: `retrieval/008_code_index_jobs.sql`, C11 worker/recovery/race/RLS tests, complete existing
+  code-index PostgreSQL regressions and migration/release gates.

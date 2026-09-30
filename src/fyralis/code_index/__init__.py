@@ -72,7 +72,12 @@ from fyralis.code_index.selection import (
     inventory_repository_v1,
     select_code_path_v1,
 )
-from fyralis.code_index.service import CodeIndexIntegrityError, CodeIndexServiceV1
+from fyralis.code_index.service import (
+    CodeIndexBuildInterrupted,
+    CodeIndexGenerationSuperseded,
+    CodeIndexIntegrityError,
+    CodeIndexServiceV1,
+)
 from fyralis.code_index.tree_sitter import (
     GO_CHUNKING_POLICY_DIGEST_V1,
     GO_GRAMMAR_BUNDLE_DIGEST_V1,
@@ -166,9 +171,11 @@ __all__ = [
     "CodeFileV1",
     "CodeGraphCoverageV1",
     "CodeIndexAuthorityV1",
+    "CodeIndexBuildInterrupted",
     "CodeIndexBuildReceiptV1",
     "CodeIndexGenerationIdentityV1",
     "CodeIndexGenerationStatusV1",
+    "CodeIndexGenerationSuperseded",
     "CodeIndexGenerationV1",
     "CodeIndexIntegrityError",
     "CodeIndexServiceV1",

@@ -61,7 +61,8 @@
         "retrieval/004_code_embeddings.sql",
         "retrieval/005_code_references.sql",
         "retrieval/006_code_pull_overlays.sql",
-        "retrieval/007_signal_index_jobs.sql"
+        "retrieval/007_signal_index_jobs.sql",
+        "retrieval/008_code_index_jobs.sql"
       ]
     },
     {
