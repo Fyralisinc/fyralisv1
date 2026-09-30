@@ -486,6 +486,31 @@ unresolved primary claims remain parked and cannot enter Think.
   code graph, vector results, and answer release;
 - reconciliation scheduling for old derived State without making security wait for cleanup.
 
+Local/provider-free status: complete at C8 for the shared source-neutral boundary. Append-only
+installation, scope, item and primary lifecycle transitions maintain monotonic current heads under
+per-head transaction locks. New source-ingestion Evidence receives a deny-by-default authorization
+projection in the same transaction as its guarded outbox row; the migration also parks existing
+guarded rows. Only the authorization coordinator can promote governed grounded work to
+`READY_FOR_THINK`.
+Every authority change immediately parks matching work, clears route readiness, denies already-
+stored Evidence and invalidates the current route head. Both current Evidence reads and pinned
+Retrieval visibility consult the same mutable source authorization overlay; the grounding worker
+uses a separate arrival-only visibility function and gains no ordinary read authority. Final route
+claim requires both the readiness decision and an authorized route head.
+
+Provider-free PostgreSQL tests cover permission revocation and compartment narrowing, issue
+delete/retract/move, Project removal, installation-generation change, same-version/different-content
+conflict, concurrent authority versions, stored-Evidence denial and route-claim fencing. Jira,
+GitHub, Slack and Notion loaders must still derive these transitions from provider truth in
+C12–C16; C8 does not claim provider lifecycle compatibility. Global tenant RLS and production
+identities remain C9.
+
+The retained local GitHub trial grounder is the one explicit compatibility exception under
+TODO-20260930-094. It uses arrival-only Evidence while grounding and mirrors its already-existing
+trial readiness decision into the new denial projections so historical demos remain runnable. It is
+not a provider or production authority and must be deleted when GitHub adopts the governed path in
+C13.
+
 ### P5C: RLS and production identities
 
 - tenant RLS on every canonical/workflow/derived relation;
@@ -666,7 +691,7 @@ fetchers or manifests alone do not meet this gate.
 | C5 | Runnable raw normalizer, control/DLQ, and redrive | All outputs confirmed before offset; deterministic replay |
 | C6 — locally complete | Static capability registry and normalized Evidence consumer | Disposable Kafka/PostgreSQL prove durable pending/no-route/control/quarantine receipt before normalized offset; deployed/provider authority remains later |
 | C7 — locally complete | Test-sufficient exact grounding work/repair and throughput | Exact/ambiguous/missing/correction plus 128-item bounded local load target; no inferred identity and no READY writer |
-| C8 | Current authorization, lifecycle heads, and sole READY writer | Complete operation/race/revocation matrix |
+| C8 — locally complete | Current authorization, lifecycle heads, and sole READY writer | Shared operation/race/revocation matrix; provider-specific transition loaders remain C12–C16 |
 | C9 | RLS and production-shaped role/transport/object isolation | Cross-tenant denial across all exposure paths |
 | C10 | Signal-index worker lifecycle | Complete-only generation and lexical fallback |
 | C11 | GitHub code-index worker lifecycle | Snapshot/overlay/vector/access/recovery gate |

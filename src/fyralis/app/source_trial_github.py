@@ -1,4 +1,5 @@
 import hashlib
+import json
 from pathlib import Path
 from typing import Any
 
@@ -13,8 +14,15 @@ from fyralis.app.source_trial import (
     _validated_github_authority,
 )
 from fyralis.connectors import NormalizationOutputKindV1, NormalizationOutputV1
-from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
-from fyralis.foundation import Clock, EvidenceId, PrincipalContext, PrincipalId, SystemClock
+from fyralis.evidence import Evidence, EvidenceLedger, RevisionCapability, SourceDescriptor
+from fyralis.foundation import (
+    Clock,
+    EvidenceId,
+    PrincipalContext,
+    PrincipalId,
+    SystemClock,
+    TenantId,
+)
 from fyralis.ingestion import (
     EvidenceStoredPendingGroundingV1,
     IngestionCoordinator,
@@ -30,6 +38,23 @@ from fyralis.objects import (
     ResolutionKind,
     SourceReferenceInput,
 )
+
+
+class _TrialGroundingEvidenceReader:
+    """Compatibility reader until TODO-20260930-094 retires the trial grounder."""
+
+    def __init__(self, ledger: EvidenceLedger) -> None:
+        self._ledger = ledger
+
+    def get(
+        self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
+    ) -> Evidence | None:
+        return self._ledger.get_for_grounding(tenant_id, evidence_id, principal)
+
+    def through_sequence(
+        self, tenant_id: TenantId, maximum_sequence: int, principal: PrincipalContext
+    ) -> tuple[Evidence, ...]:
+        return self._ledger.through_sequence(tenant_id, maximum_sequence, principal)
 
 
 class GitHubTrialGrounderV1:
@@ -63,7 +88,9 @@ class GitHubTrialGrounderV1:
                 (str(installation.tenant_id), str(installation.source_instance_id)),
             ).fetchall()
         ledger = EvidenceLedger(self._connect, clock=self._clock)
-        objects = ObjectRegistry(self._connect, ledger, clock=self._clock)
+        objects = ObjectRegistry(
+            self._connect, _TrialGroundingEvidenceReader(ledger), clock=self._clock
+        )
         promoted = 0
         for row in rows:
             if (
@@ -191,34 +218,21 @@ class GitHubTrialGrounderV1:
 
     def _park_source(self, authority: TrustedGitHubAuthorityV1) -> int:
         installation = authority.installation
-        with self._connect() as connection, connection.transaction():
+        with self._connect() as connection:
             rows = connection.execute(
                 """
-                UPDATE ingestion.grounding_readiness_work AS work
-                SET current_state = 'ACCESS_PARKED'
-                FROM evidence.route_readiness AS readiness
+                SELECT work.grounding_work_id, work.route_event_id
+                FROM ingestion.grounding_readiness_work AS work
                 WHERE work.tenant_id = %s
                   AND work.source_instance_id = %s
                   AND work.source_grounding_policy_version = 'github-repository-v1'
-                  AND readiness.tenant_id = work.tenant_id
-                  AND readiness.route_event_id = work.route_event_id
-                RETURNING work.route_event_id
                 """,
                 (str(installation.tenant_id), str(installation.source_instance_id)),
             ).fetchall()
-            if rows:
-                connection.execute(
-                    """
-                    UPDATE evidence.route_readiness
-                    SET current_decision = NULL, updated_at = %s
-                    WHERE tenant_id = %s AND route_event_id = ANY(%s::text[])
-                    """,
-                    (
-                        self._clock.now(),
-                        str(installation.tenant_id),
-                        [str(row[0]) for row in rows],
-                    ),
-                )
+        for work_id, route_id in rows:
+            self._set_readiness(
+                str(installation.tenant_id), str(work_id), str(route_id), ready=False
+            )
         return 0
 
     def _set_readiness(self, tenant_id: str, work_id: str, route_id: str, *, ready: bool) -> None:
@@ -227,10 +241,13 @@ class GitHubTrialGrounderV1:
         with self._connect() as connection, connection.transaction():
             work = connection.execute(
                 """
-                SELECT route_event_id
-                FROM ingestion.grounding_readiness_work
-                WHERE tenant_id = %s AND grounding_work_id = %s
-                FOR UPDATE
+                SELECT work.route_event_id, work.evidence_id, item.access_compartments
+                FROM ingestion.grounding_readiness_work AS work
+                JOIN evidence.items AS item
+                  ON item.tenant_id = work.tenant_id
+                 AND item.evidence_id = work.evidence_id
+                WHERE work.tenant_id = %s AND work.grounding_work_id = %s
+                FOR UPDATE OF work
                 """,
                 (tenant_id, work_id),
             ).fetchone()
@@ -252,6 +269,111 @@ class GitHubTrialGrounderV1:
                   AND readiness_policy = 'source_ingestion_v1'
                 """,
                 (decision, self._clock.now(), tenant_id, route_id),
+            )
+            now = self._clock.now()
+            evidence_id = str(work[1])
+            compartments = sorted(str(value) for value in work[2])
+            principal_id = "source-trial-github-grounder" if ready else None
+            principal_digest = (
+                hashlib.sha256(
+                    json.dumps(
+                        {
+                            "tenant_id": tenant_id,
+                            "principal_id": principal_id,
+                            "compartments": compartments,
+                            "policy_version": 1,
+                        },
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    ).encode()
+                ).hexdigest()
+                if ready
+                else None
+            )
+            snapshot = {
+                "reason": "legacy_trial_grounder_compatibility",
+                "todo": "TODO-20260930-094",
+                "required_compartments": compartments if ready else [],
+            }
+            authorization_id = hashlib.sha256(
+                json.dumps(
+                    {
+                        "tenant_id": tenant_id,
+                        "work_id": work_id,
+                        "route_id": route_id,
+                        "ready": ready,
+                        "snapshot": snapshot,
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ).encode()
+            ).hexdigest()
+            connection.execute(
+                """
+                INSERT INTO evidence.route_authorization_decisions (
+                    tenant_id, authorization_decision_id, route_event_id,
+                    grounding_work_id, decision, principal_id,
+                    principal_policy_version, principal_digest, authority_snapshot, decided_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (tenant_id, authorization_decision_id) DO NOTHING
+                """,
+                (
+                    tenant_id,
+                    authorization_id,
+                    route_id,
+                    work_id,
+                    state,
+                    principal_id,
+                    1 if ready else None,
+                    principal_digest,
+                    json.dumps(snapshot, sort_keys=True),
+                    now,
+                ),
+            )
+            connection.execute(
+                """
+                INSERT INTO evidence.route_authorization_heads (
+                    tenant_id, route_event_id, authorization_decision_id, authorized,
+                    principal_id, principal_policy_version, principal_digest, updated_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (tenant_id, route_event_id) DO UPDATE
+                SET authorization_decision_id = EXCLUDED.authorization_decision_id,
+                    authorized = EXCLUDED.authorized,
+                    principal_id = EXCLUDED.principal_id,
+                    principal_policy_version = EXCLUDED.principal_policy_version,
+                    principal_digest = EXCLUDED.principal_digest,
+                    updated_at = EXCLUDED.updated_at
+                """,
+                (
+                    tenant_id,
+                    route_id,
+                    authorization_id,
+                    ready,
+                    principal_id,
+                    1 if ready else None,
+                    principal_digest,
+                    now,
+                ),
+            )
+            connection.execute(
+                """
+                UPDATE evidence.evidence_authorization_heads
+                SET authorized = %s, required_compartments = %s,
+                    principal_id = %s, principal_policy_version = %s,
+                    principal_digest = %s, authority_snapshot = %s, updated_at = %s
+                WHERE tenant_id = %s AND evidence_id = %s
+                """,
+                (
+                    ready,
+                    compartments if ready else [],
+                    principal_id,
+                    1 if ready else None,
+                    principal_digest,
+                    json.dumps(snapshot, sort_keys=True),
+                    now,
+                    tenant_id,
+                    evidence_id,
+                ),
             )
 
     @staticmethod

@@ -19,7 +19,7 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "02df858047b8f2506b274d1c549f68d8e20e0fdc79d4a3cbcd40cb7390c27f21"
+_EXPECTED_POLICY_DIGEST = "4ce8396b9d37beeabac5f7a85e763f5ba2bd86b578428dc042daaef1a394db77"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -243,6 +243,7 @@ def _specified_principal_policy() -> dict[str, object]:
             "tables": {},
             "table_overrides": {
                 "evidence.append_receipts": ["SELECT", "INSERT"],
+                "evidence.evidence_authorization_heads": ["SELECT", "INSERT"],
                 "evidence.items": ["SELECT", "INSERT"],
                 "evidence.revision_anomalies": ["INSERT"],
                 "evidence.route_outbox": ["SELECT", "INSERT"],
@@ -263,12 +264,26 @@ def _specified_principal_policy() -> dict[str, object]:
             "database": ["CONNECT"],
             "tables": {},
             "table_overrides": {
+                "evidence.evidence_authorization_heads": ["SELECT", "UPDATE"],
                 "evidence.items": ["SELECT"],
+                "evidence.route_authorization_decisions": ["SELECT", "INSERT"],
+                "evidence.route_authorization_heads": ["SELECT", "INSERT", "UPDATE"],
+                "evidence.route_outbox": ["SELECT"],
+                "evidence.route_readiness": ["SELECT", "UPDATE"],
+                "evidence.source_items": ["SELECT"],
                 "ingestion.grounding_attempts": ["SELECT", "INSERT", "UPDATE"],
                 "ingestion.grounding_literal_decisions": ["SELECT", "INSERT"],
                 "ingestion.grounding_readiness_work": ["SELECT", "UPDATE"],
                 "ingestion.grounding_redrives": ["SELECT", "INSERT"],
                 "ingestion.grounding_reference_decisions": ["SELECT", "INSERT"],
+                "ingestion.installation_authorization_heads": ["SELECT", "INSERT", "UPDATE"],
+                "ingestion.installation_authorization_transitions": ["SELECT", "INSERT"],
+                "ingestion.item_lifecycle_heads": ["SELECT", "INSERT", "UPDATE"],
+                "ingestion.item_lifecycle_transitions": ["SELECT", "INSERT"],
+                "ingestion.primary_lifecycle_heads": ["SELECT", "INSERT", "UPDATE"],
+                "ingestion.primary_lifecycle_transitions": ["SELECT", "INSERT"],
+                "ingestion.scope_authorization_heads": ["SELECT", "INSERT", "UPDATE"],
+                "ingestion.scope_authorization_transitions": ["SELECT", "INSERT"],
                 "objects.binding_sequences": ["SELECT", "INSERT", "UPDATE"],
                 "objects.current_evidence_bindings": ["SELECT", "INSERT", "UPDATE"],
                 "objects.evidence_binding_decisions": ["SELECT", "INSERT"],

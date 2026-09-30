@@ -25,6 +25,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     assert policy["principals"]["evidence-coordinator"]["tables"] == {}
     assert policy["principals"]["evidence-coordinator"]["table_overrides"] == {
         "evidence.append_receipts": ["SELECT", "INSERT"],
+        "evidence.evidence_authorization_heads": ["SELECT", "INSERT"],
         "evidence.items": ["SELECT", "INSERT"],
         "evidence.revision_anomalies": ["INSERT"],
         "evidence.route_outbox": ["SELECT", "INSERT"],
@@ -39,12 +40,26 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     }
     assert policy["principals"]["identity-repair-redrive"]["tables"] == {}
     assert policy["principals"]["identity-repair-redrive"]["table_overrides"] == {
+        "evidence.evidence_authorization_heads": ["SELECT", "UPDATE"],
         "evidence.items": ["SELECT"],
+        "evidence.route_authorization_decisions": ["SELECT", "INSERT"],
+        "evidence.route_authorization_heads": ["SELECT", "INSERT", "UPDATE"],
+        "evidence.route_outbox": ["SELECT"],
+        "evidence.route_readiness": ["SELECT", "UPDATE"],
+        "evidence.source_items": ["SELECT"],
         "ingestion.grounding_attempts": ["SELECT", "INSERT", "UPDATE"],
         "ingestion.grounding_literal_decisions": ["SELECT", "INSERT"],
         "ingestion.grounding_readiness_work": ["SELECT", "UPDATE"],
         "ingestion.grounding_redrives": ["SELECT", "INSERT"],
         "ingestion.grounding_reference_decisions": ["SELECT", "INSERT"],
+        "ingestion.installation_authorization_heads": ["SELECT", "INSERT", "UPDATE"],
+        "ingestion.installation_authorization_transitions": ["SELECT", "INSERT"],
+        "ingestion.item_lifecycle_heads": ["SELECT", "INSERT", "UPDATE"],
+        "ingestion.item_lifecycle_transitions": ["SELECT", "INSERT"],
+        "ingestion.primary_lifecycle_heads": ["SELECT", "INSERT", "UPDATE"],
+        "ingestion.primary_lifecycle_transitions": ["SELECT", "INSERT"],
+        "ingestion.scope_authorization_heads": ["SELECT", "INSERT", "UPDATE"],
+        "ingestion.scope_authorization_transitions": ["SELECT", "INSERT"],
         "objects.binding_sequences": ["SELECT", "INSERT", "UPDATE"],
         "objects.current_evidence_bindings": ["SELECT", "INSERT", "UPDATE"],
         "objects.evidence_binding_decisions": ["SELECT", "INSERT"],
@@ -102,6 +117,23 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
             "arguments": (
                 "requested_tenant text, requested_evidence text, requested_principal text, "
                 "requested_groups text[]"
+            ),
+        },
+        {
+            "schema": "evidence",
+            "name": "current_grounding_evidence_visible",
+            "arguments": (
+                "requested_tenant text, requested_evidence text, requested_principal text, "
+                "requested_groups text[]"
+            ),
+        },
+        {
+            "schema": "evidence",
+            "name": "document_evidence_arrival_visible_at",
+            "arguments": (
+                "requested_tenant text, requested_evidence text, requested_principal text, "
+                "requested_groups text[], requested_catalog_version bigint, "
+                "requested_entitlement_version bigint"
             ),
         },
         {

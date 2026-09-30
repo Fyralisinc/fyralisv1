@@ -154,7 +154,7 @@ def test_cli_exposes_the_exact_pr_1b_command_surface(capsys: pytest.CaptureFixtu
 
     assert main(["migrations", "inspect"]) == 0
     migrations = json.loads(capsys.readouterr().out)
-    assert migrations["migration_count"] == 63
+    assert migrations["migration_count"] == 64
     assert len(migrations["migration_set_digest"]) == 64
 
     assert (

@@ -6622,3 +6622,12 @@ Future guardrail: snapshot the catalog with its Object Registry version, process
 references/spans, and recheck the version before completing the attempt. Treat change as retryable;
 do not publish a successful receipt that combines identities from different catalog generations.
 Keep primary metadata claims, actor provenance and literal spans as distinct durable outcomes.
+
+## LRN-20260930-INGESTION-86 — Revocation must enter the shared visibility primitive atomically
+
+Adding a denial check only to `EvidenceLedger.get()` is insufficient because pinned Retrieval and
+prompt-building queries call the lower-level historical visibility function directly. Governed
+Evidence must receive its deny-by-default overlay in the same database transaction as route
+creation, and both current and version-pinned ordinary visibility must consult that overlay. Trusted
+pre-authorization work needs a separately named arrival-only reader; a broad bypass or delayed
+overlay creates a crash window in which unapproved Evidence can become visible.

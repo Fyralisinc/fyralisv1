@@ -174,6 +174,13 @@ dated journey entries are append-only and preserve what happened, including mist
   `GROUNDING_COMPLETE_PENDING_AUTHORIZATION`; route readiness remains null and Think claims zero.
   Current authorization, lifecycle overlays, RLS, deployed composition and production scale remain
   C8+ work and disabled.
+- C8 now supplies the shared current-authorization and sole-readiness-writer boundary. Monotonic
+  installation/scope/item/primary heads fence grounded work, already-stored Evidence, pinned
+  Retrieval and final route claims immediately on revocation, narrowing, move/removal or generation
+  change. Source-ingestion Evidence is denied atomically with outbox creation and only a complete
+  current-authority evaluation can write `READY_FOR_THINK`. Provider-specific transition loaders,
+  global RLS, deployed identities, production operation and Think activation remain C9/C12+ work
+  and disabled.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18879,3 +18886,51 @@ Lifecycle accounting:
   history, existing Think batching and every fail-closed route gate.
 - Deferred: current authorization and the sole READY writer to C8, RLS/production identities to C9,
   stronger cross-source resolution to C18, and deployed/production qualification to C19–C21.
+
+## 2026-09-30 — C8 current authorization and sole READY writer passed provider-free
+
+C8 adds append-only installation, access-scope, item-lifecycle and primary-lifecycle transitions
+with monotonic current heads. Per-head advisory transaction locks prevent a concurrent older
+authority version from replacing a newer head; equal-version/different-content input is a conflict.
+The source-neutral evaluator checks the exact installation generation, current Evidence head,
+resolved primary, active item/primary, all three allowed scopes and the supplied principal's current
+compartments before it can promote grounded work.
+
+Every guarded source-ingestion append now creates a deny-by-default Evidence authorization row in
+the same transaction as its route outbox row. The forward migration also backfills prior guarded
+rows as denied. Revocation, narrowing, move/delete/retract, primary removal and installation change
+immediately park matching work, clear route readiness, deny already-stored Evidence and replace the
+route authorization head. Final claiming requires both `READY_FOR_THINK` and the authorized head;
+reevaluation is explicit rather than silently restoring access.
+
+Self-review found that pinned Retrieval called `document_evidence_visible_at` directly and would
+have bypassed a check added only to the current Evidence reader. C8 therefore moves mutable source
+authorization into that shared ordinary visibility primitive. Exact grounding uses a separately
+named arrival-only function, preserving its ability to resolve denied-pending Evidence without
+granting ordinary read access.
+
+Provider-free PostgreSQL tests cover explicit revocation, compartment narrowing, item lifecycle,
+Project removal, installation generation, stored-Evidence and pinned-Retrieval denial, route claim,
+same-version conflict and concurrent authority ordering. Grounding, coordinator, Evidence,
+Retrieval, migration, release and least-privilege role regressions pass. This is not provider or
+production qualification: source-specific authority loaders remain C12–C17, global tenant RLS and
+production identities remain C9, and deployed activation/Think remain off.
+
+Lifecycle accounting:
+
+- Added: one forward migration, append-only/current authority stores, Evidence and route
+  authorization projections, the source-neutral evaluator, audited denial decisions and focused
+  operation/race tests.
+- Modified: source-ingestion append atomically starts denied; ordinary current and pinned visibility,
+  final route claim, grounding's internal reader, migration/release locks and least-privilege policy
+  now enforce the C8 contract.
+- Superseded: direct writes of `READY_FOR_THINK` as the governed architecture. Retained trial
+  grounders remain compatibility-only under TODO-20260930-094 until their C12/C13 replacement gate;
+  the GitHub trial grounder now mirrors its legacy decision into the denial projections rather than
+  bypassing them.
+- Retired or deleted: nothing; historical migrations, failed proofs and trial receipts remain.
+- Preserved: immutable Evidence and custody, C7 grounding outcomes, legacy non-ingestion visibility,
+  Object semantics, existing downstream Think batching and every disabled deployment/model switch.
+- Deferred: global RLS/production identities to C9, provider transition loaders and source-specific
+  lifecycle truth to C12–C17, stronger cross-source identity to C18, and deployment/production
+  qualification to C19–C21.

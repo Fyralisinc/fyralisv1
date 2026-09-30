@@ -2,7 +2,7 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Any, Protocol, cast
 
-from psycopg import Connection
+from psycopg import Connection, sql
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
@@ -430,8 +430,39 @@ class EvidenceLedger:
     def get(
         self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
     ) -> Evidence | None:
+        return self._get_with_visibility(
+            tenant_id,
+            evidence_id,
+            principal,
+            visibility_function="current_document_evidence_visible",
+        )
+
+    def get_for_grounding(
+        self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
+    ) -> Evidence | None:
+        """Read pending source Evidence for exact grounding without granting ordinary visibility."""
+        return self._get_with_visibility(
+            tenant_id,
+            evidence_id,
+            principal,
+            visibility_function="current_grounding_evidence_visible",
+        )
+
+    def _get_with_visibility(
+        self,
+        tenant_id: TenantId,
+        evidence_id: EvidenceId,
+        principal: PrincipalContext,
+        *,
+        visibility_function: str,
+    ) -> Evidence | None:
         if principal.tenant_id != tenant_id:
             return None
+        if visibility_function not in {
+            "current_document_evidence_visible",
+            "current_grounding_evidence_visible",
+        }:
+            raise ValueError("unsupported Evidence visibility function")
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 "SELECT * FROM evidence.items WHERE tenant_id = %s AND evidence_id = %s",
@@ -444,10 +475,9 @@ class EvidenceLedger:
             if not can_read(evidence.candidate.access, principal):
                 return None
             cursor.execute(
-                """
-                SELECT evidence.current_document_evidence_visible(%s, %s, %s, %s::text[])
-                    AS visible
-                """,
+                sql.SQL("SELECT evidence.{}(%s, %s, %s, %s::text[]) AS visible").format(
+                    sql.Identifier(visibility_function)
+                ),
                 (
                     str(tenant_id),
                     str(evidence_id),
@@ -702,6 +732,13 @@ class EvidenceLedger:
                                             route_outbox.route_readiness_policy
                                         AND readiness.current_decision = 'READY_FOR_THINK'
                                   )
+                                  AND EXISTS (
+                                      SELECT 1
+                                      FROM evidence.route_authorization_heads AS auth_head
+                                      WHERE auth_head.tenant_id = route_outbox.tenant_id
+                                        AND auth_head.route_event_id = route_outbox.event_id
+                                        AND auth_head.authorized
+                                  )
                               )
                           )
                           AND (
@@ -781,6 +818,13 @@ class EvidenceLedger:
                                         AND readiness.readiness_policy =
                                             route_outbox.route_readiness_policy
                                         AND readiness.current_decision = 'READY_FOR_THINK'
+                                  )
+                                  AND EXISTS (
+                                      SELECT 1
+                                      FROM evidence.route_authorization_heads AS auth_head
+                                      WHERE auth_head.tenant_id = route_outbox.tenant_id
+                                        AND auth_head.route_event_id = route_outbox.event_id
+                                        AND auth_head.authorized
                                   )
                               )
                           )
@@ -1014,6 +1058,22 @@ def _insert_outbox(
             now,
         ),
     )
+    if readiness_policy == RouteReadinessPolicy.SOURCE_INGESTION_V1:
+        cursor.execute(
+            """
+            INSERT INTO evidence.evidence_authorization_heads (
+                tenant_id, evidence_id, authorized, required_compartments,
+                authority_snapshot, updated_at
+            ) VALUES (%s, %s, false, ARRAY[]::text[], %s, %s)
+            ON CONFLICT (tenant_id, evidence_id) DO NOTHING
+            """,
+            (
+                str(result.evidence.candidate.tenant_id),
+                str(result.evidence.evidence_id),
+                Jsonb({"reason": "pending_current_authorization"}),
+                now,
+            ),
+        )
 
 
 def _insert_receipt(

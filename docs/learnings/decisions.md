@@ -10228,3 +10228,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   retained only until governed Jira/GitHub adoption and are explicitly owned by
   TODO-20260930-094. Fuzzy identity, automatic Object creation and cross-source person merging stay
   deferred to C18.
+
+## DEC-20260930-358 — Current source authority is a mutable denial overlay and the sole READY writer
+
+- Status: accepted for the local/provider-free C8 boundary.
+- Decision: preserve immutable Evidence and append-only authority transitions, but maintain
+  monotonic current heads for installation, scope, item and primary lifecycle truth. Every governed
+  source-ingestion append creates a deny-by-default Evidence authorization head atomically with its
+  guarded route. In the governed path, a source-neutral authorization coordinator may write
+  `READY_FOR_THINK` only after
+  exact grounding, current installation generation, active item/primary lifecycle, complete allowed
+  scopes, current Evidence head and the supplied principal compartments all agree. Any current-head
+  change immediately parks affected work and denies Evidence/routes; later explicit reevaluation is
+  required to promote again.
+- Consequences: permission revocation does not wait for Evidence deletion or derived-State cleanup.
+  Ordinary current and pinned Retrieval visibility share the mutable overlay, while the trusted
+  exact grounder uses a distinct arrival-only visibility function. A final source-ingestion claim
+  requires both route readiness and the authorized route head. Legacy non-ingestion Evidence keeps
+  its prior behavior when no overlay exists. C9 still owns database RLS and production identities;
+  C12–C17 own provider-specific producers of current authority truth.
+- Compatibility: the retained local GitHub trial grounder mirrors its pre-existing readiness into
+  the new authorization projections solely to keep historical trial workflows runnable. It is owned
+  by TODO-20260930-094 and must be removed at C13; it is not an alternate production authority.
+- Evidence: migration `ingestion/005_current_authorization.sql`, focused PostgreSQL operation/race
+  tests, route-claim regressions, Retrieval regressions and least-privilege database-role checks.

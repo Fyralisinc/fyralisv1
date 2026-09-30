@@ -10,7 +10,7 @@ from typing import Any
 from psycopg import Connection
 from psycopg.rows import dict_row
 
-from fyralis.evidence import EvidenceLedger
+from fyralis.evidence import Evidence, EvidenceLedger
 from fyralis.foundation import (
     Clock,
     EvidenceId,
@@ -44,6 +44,21 @@ class GroundingWorkerError(RuntimeError):
 
 class GroundingContractError(GroundingWorkerError):
     pass
+
+
+class _GroundingEvidenceReader:
+    def __init__(self, ledger: EvidenceLedger) -> None:
+        self._ledger = ledger
+
+    def get(
+        self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
+    ) -> Evidence | None:
+        return self._ledger.get_for_grounding(tenant_id, evidence_id, principal)
+
+    def through_sequence(
+        self, tenant_id: TenantId, maximum_sequence: int, principal: PrincipalContext
+    ) -> tuple[Evidence, ...]:
+        return self._ledger.through_sequence(tenant_id, maximum_sequence, principal)
 
 
 @dataclass(frozen=True)
@@ -97,7 +112,9 @@ class ExactGroundingWorker:
             raise ValueError("max_attempts and max_workers must be positive")
         self._connect = connect
         self._clock = clock or SystemClock()
-        self._objects = ObjectRegistry(connect, evidence_ledger, clock=self._clock)
+        self._objects = ObjectRegistry(
+            connect, _GroundingEvidenceReader(evidence_ledger), clock=self._clock
+        )
         self._max_attempts = max_attempts
         self._max_workers = max_workers
 

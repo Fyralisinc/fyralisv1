@@ -179,7 +179,10 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
                     )
                     assert connection.execute("SHOW search_path").fetchone()[0] == "pg_catalog"
                     connection.execute("SELECT count(*) FROM evidence.items").fetchone()
-                    _fails(connection, "SELECT * FROM evidence.route_readiness")
+                    connection.execute("SELECT count(*) FROM evidence.route_readiness").fetchone()
+                    connection.execute(
+                        "SELECT count(*) FROM ingestion.scope_authorization_heads"
+                    ).fetchone()
                     _fails(connection, "SELECT * FROM memory.propositions")
                     _fails(
                         connection,
