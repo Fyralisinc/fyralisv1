@@ -1635,3 +1635,14 @@ versions now produce material-change notifications with durable per-principal re
 browser subscribes to authenticated SSE invalidation; and visible localized State capability
 assessments are projected without granting action authority. No broader semantic notification
 classifier or independent capability store was introduced.
+
+
+## 2026-09-29 — Retire frozen Search compiler v7 after active recovery
+
+Owner: Retrieval maintenance. New snapshots use question-specific v8 anchors;
+existing runnable v7 snapshots must retain their exact original compiler behavior
+(including paused Alpen batch 119). Remove the v7 compiler branch and supported
+version only after a workflow/session inventory proves no runnable v7 snapshot
+remains, or those runs have completed on their frozen runtime. Preserve historical
+receipts and canonical replay. This is the only compatibility cleanup left by the
+[latency correction](../plans/fyralis-v1-retrieval-latency-20260929.md).

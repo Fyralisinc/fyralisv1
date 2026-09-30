@@ -4,7 +4,7 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 
 import pytest
-from psycopg import Connection
+from psycopg import Connection, Cursor
 from psycopg.rows import dict_row
 
 from fyralis.evidence import Evidence, EvidenceLedger, RevisionCapability
@@ -244,6 +244,19 @@ def test_referenced_active_state_returns_all_entries_above_mutation_bound(
         tuple(effects),
     )
 
+    queries = []
+
+    class CountingCursor(Cursor):
+        def execute(self, query, *args, **kwargs):
+            queries.append(str(query))
+            return super().execute(query, *args, **kwargs)
+
+    def counted_connection():
+        connection = connection_factory()
+        connection.cursor_factory = CountingCursor
+        return connection
+
+    store = PostgresObjectLocalStateStore(counted_connection, clock=FrozenClock(instant))
     selected = store.load_referenced_active(
         tenant,
         viewer,
@@ -257,6 +270,47 @@ def test_referenced_active_state_returns_all_entries_above_mutation_bound(
         if target.current is not None
     } == expected_entries
     assert all(target.write_scope == "affected_existing" for target in selected.targets)
+
+    # Nine owners must not multiply entry authorization/hydration SQL.
+    assert len(queries) < 20
+    queries.clear()
+    loaded = store.load(
+        tenant, viewer, context.snapshot, tuple(owner.object_id for owner in owners)
+    )
+    assert len(queries) < 20
+    assert [(target.object_id, target.current) for target in loaded.targets] == [
+        (target.object_id, target.current) for target in selected.targets
+    ]
+
+    # Repeated versions across historical groups hydrate once; group order and
+    # membership remain exact, and corrupt membership still rejects.
+    from fyralis.semantic_loop.object_states import _visible_entry_record_groups
+
+    group = tuple(reversed(sorted(expected_entries[owners[0].object_id])))
+    with counted_connection() as connection, connection.cursor(row_factory=dict_row) as cursor:
+        queries.clear()
+        groups = _visible_entry_record_groups(
+            cursor, tenant, viewer, context.snapshot, (group, (), group)
+        )
+        assert (
+            groups[0]
+            == groups[2]
+            == loaded.targets[
+                next(
+                    i
+                    for i, target in enumerate(loaded.targets)
+                    if target.object_id == owners[0].object_id
+                )
+            ].current.active_entries
+        )
+        assert groups[1] == ()
+        assert len(queries) < 10
+        with pytest.raises(ObjectLocalStateConflict, match="membership is incomplete"):
+            _visible_entry_record_groups(
+                cursor, tenant, viewer, context.snapshot, ((group[0], group[0]),)
+            )
+        with pytest.raises(ObjectLocalStateConflict, match="membership is incomplete"):
+            _visible_entry_record_groups(cursor, tenant, viewer, context.snapshot, (("absent",),))
 
     with pytest.raises(ObjectLocalStateConflict, match="access scope changed"):
         store.load_referenced_active(
@@ -1180,6 +1234,11 @@ def test_extend_and_replace_revisions_expose_the_exact_fused_support(
     version_three = store.load_version(tenant, viewer, atlas.object_id, 3)
     assert version_three is not None
     assert version_three.active_entries[0].full_support_evidence_ids == (third.evidence_id,)
+
+    history = store.load_history(tenant, viewer, third_context.snapshot, version_three)
+    assert [item.state_version for item in history] == [1, 2]
+    assert history[1].active_entries == version_two.active_entries
+    assert history[0].active_entries[0].full_support_evidence_ids == (first.evidence_id,)
 
 
 def test_entry_store_allows_distinct_dimensions_above_the_old_six_entry_limit(

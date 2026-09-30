@@ -1,5 +1,19 @@
 # Current implementation context
 
+## Alpen State and Search latency correction — 2026-09-29
+
+Alpen V30 and its monitor remain paused at completed batch 118; interrupted
+batch 119 remains unpublished. State reads now hydrate shared versions in groups,
+retention stabilizes from one freshly authorized view, and native Goal handle
+parsing uses the last issued view. New Search snapshots use question-specific
+Object anchors (v8); existing v7 work retains exact versioned behavior. Lexical
+ranking reuses its text vector and materializes a narrow projection.
+Saved State views match and preparation fell from 21.5/26.6 seconds to 5.7/6.9
+seconds, with about 95% fewer SQL statements. Focused SQL comparisons also return
+identical results faster. These are provider-free host measurements, not live
+model-quality or whole-batch latency claims. See the [report](../reports/alpen-retrieval-latency-20260929.md)
+and [plan](../plans/fyralis-v1-retrieval-latency-20260929.md).
+
 ## Alpen batch 107 unique source occurrence — 2026-09-29
 
 V24 stopped after one call at batch 107 because an identity decision selected

@@ -1373,3 +1373,60 @@ def test_path_repair_object_row_cannot_drop_sibling_belief() -> None:
             feedback=feedback,
             readable_evidence={"h_trigger"},
         )
+
+
+def test_atomic_goal_lookup_parses_issued_view_without_rebuilding_state(monkeypatch):
+    from contextlib import contextmanager
+
+    from tests.support.providers_native_belief_search import native_turn
+
+    first = native_turn()
+    old = first.context.resolved_objects[0]
+    new = old.model_copy(update={"handle": old.handle.model_copy(update={"token": "new-owner"})})
+    refreshed = first.model_copy(
+        update={
+            "context": first.context.model_copy(
+                update={"resolved_objects": (*first.context.resolved_objects, new)}
+            )
+        }
+    )
+    provider = CodexCliProvider(CodexCliConfig())
+    reads, lookups = [], []
+
+    def current_turn():
+        reads.append(True)
+        return refreshed
+
+    def host(payload):
+        lookups.append(payload)
+        if len(lookups) == 3:
+            raise ValueError("revoked by host")
+        return {"complete": True}
+
+    @contextmanager
+    def runner(*args, **kwargs):
+        lookup = kwargs["lookup_goals"]
+        lookup({"owner": old.handle.token})
+        assert reads == []
+        with pytest.raises(KeyError):
+            lookup({"owner": new.handle.token})
+        kwargs["refresh_context"]()
+        assert len(reads) == 1
+        lookup({"owner": new.handle.token})
+        with pytest.raises(ValueError, match="revoked by host"):
+            lookup({"owner": old.handle.token})
+        assert len(reads) == 1
+        raise RuntimeError("binding checked")
+        yield
+
+    monkeypatch.setattr(provider, "_search_runner", runner)
+    with pytest.raises(RuntimeError, match="binding checked"):
+        provider.propose_atomic_joint_batch(
+            first,
+            [],
+            lambda _: None,
+            lambda _: {},
+            current_turn,
+            lookup_goals=host,
+        )
+    assert len(lookups) == 3

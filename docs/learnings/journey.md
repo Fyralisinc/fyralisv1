@@ -1,5 +1,24 @@
 # Implementation journey
 
+## 2026-09-29 — Remove repeated State and Search work
+
+Following the paused-run latency investigation, grouped State loading replaces
+per-owner and per-history hydration. Retained-entry stabilization reprojects a
+single fresh view; Goal handle parsing no longer rebuilds State. Search compiler
+v8 uses question-named unambiguous Objects while retaining hard filters and broad
+recall. Lexical SQL builds one reusable text vector and avoids full-row
+materialization. Saved State and same-compiler Search results match mechanically;
+focused database/provider/recovery tests and static checks pass.
+
+State preparation measured approximately 74% faster in two frozen cases. Search
+anchor changes alone were not consistently faster; the separate lossless SQL
+optimization improved the measured Search cases. No provider calls or answer
+review took place, and V30/automation remain paused. No migration or configuration
+was added; the public schema default advances to v8. The small v7 compiler branch
+is intentionally retained for runnable frozen snapshots, with ownership and its
+removal gate in todo.md. All historical receipts are preserved. See the
+[report](../reports/alpen-retrieval-latency-20260929.md) for proof and limitations.
+
 ## 2026-09-29 — Batch-107 wrong passage, unique exact source mention
 
 V24 stopped before repair at batch 107. We initially read S3 as the third

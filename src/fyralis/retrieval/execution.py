@@ -483,17 +483,19 @@ def _lexical_evidence_rows(
 
     cursor.execute(
         f"""
-        WITH content_matches AS MATERIALIZED (
-            SELECT item.*,
-                   to_tsvector('simple', item.content) AS query_document,
-                   ts_rank_cd(
-                       to_tsvector('simple', item.content),
-                       websearch_to_tsquery('simple', %s)
-                   ) AS lexical_rank
+        WITH content_documents AS MATERIALIZED (
+            SELECT item.evidence_id, item.evidence_sequence, item.source_instance_id,
+                   item.source_item_key, item.revision_key,
+                   to_tsvector('simple', item.content) AS query_document
             FROM evidence.items AS item
             WHERE to_tsvector('simple', item.content)
                   @@ websearch_to_tsquery('simple', %s)
               AND {" AND ".join(where)}
+        ), content_matches AS MATERIALIZED (
+            SELECT document.*,
+                   ts_rank_cd(document.query_document, websearch_to_tsquery('simple', %s))
+                       AS lexical_rank
+            FROM content_documents AS document
         ), query_terms AS (
             SELECT plainto_tsquery('simple', term) AS term_query
             FROM unnest(%s::text[]) AS term
@@ -655,8 +657,8 @@ def _lexical_evidence_rows(
         """,
         (
             lexical_query,
-            lexical_query,
             *parameters,
+            lexical_query,
             re.findall(r'"([^"]+)"', focus_query or lexical_query),
             str(tenant_id),
             snapshot.document_catalog_version,

@@ -33,7 +33,7 @@ def test_compiler_preserves_full_text_and_is_byte_stable() -> None:
     assert first.frame_digest == second.frame_digest
 
 
-def test_named_and_context_objects_are_soft_without_explicit_scope() -> None:
+def test_only_named_objects_are_soft_without_explicit_scope() -> None:
     atlas = _handle(HandleKind.OBJECT, "atlas")
     nebula = _handle(HandleKind.OBJECT, "nebula")
     anchors = SearchAnchorSet(
@@ -53,7 +53,7 @@ def test_named_and_context_objects_are_soft_without_explicit_scope() -> None:
     )[0]
 
     assert frame.hard_object_ids == ()
-    assert frame.soft_object_ids == ("object-atlas", "object-nebula")
+    assert frame.soft_object_ids == ("object-atlas",)
     assert frame.constraint_state == ConstraintState.ABSENT
 
 
@@ -79,6 +79,7 @@ def test_ambiguous_object_never_guesses() -> None:
     assert frame.hard_object_ids == ()
     assert frame.constraint_state == ConstraintState.AMBIGUOUS
     assert frame.unresolved == ("ambiguous_object:apollo",)
+    assert frame.soft_object_ids == ()
 
 
 def test_object_matching_prefers_the_longest_non_overlapping_name() -> None:
@@ -101,7 +102,7 @@ def test_object_matching_prefers_the_longest_non_overlapping_name() -> None:
     )[0]
 
     assert frame.hard_object_ids == ()
-    assert frame.soft_object_ids == ("atlas", "atlas-program")
+    assert frame.soft_object_ids == ("atlas-program",)
 
 
 def test_only_issued_handle_literals_bind() -> None:
@@ -275,3 +276,61 @@ def test_explicit_scope_is_not_widened_by_natural_language_names() -> None:
     assert frame.hard_object_ids == ("alder", "cedar")
     assert frame.soft_object_ids == ("birch",)
     assert frame.constraint_state == ConstraintState.RESOLVED_NONEMPTY
+
+
+@pytest.mark.parametrize("catalog_size", [0, 1, 20, 100])
+@pytest.mark.parametrize("question", ["What changed for Atlas?", "What changed recently?"])
+def test_unrelated_visible_objects_do_not_change_query_programs(catalog_size, question):
+    from fyralis.retrieval.algebra import generate_programs
+
+    target = ObjectLexiconEntry("atlas", _handle(HandleKind.OBJECT, "atlas"), ("Atlas",))
+    unrelated = tuple(
+        ObjectLexiconEntry(
+            str(i), _handle(HandleKind.OBJECT, f"other-{i}"), (f"Other company {i}",)
+        )
+        for i in range(catalog_size)
+    )
+
+    def frame(objects):
+        handles = tuple(item.handle for item in objects)
+        return compile_questions(
+            (question,),
+            SearchAnchorSet(
+                mode=BootstrapMode.ANSWER,
+                object_handles=handles,
+                shown_handles=handles,
+            ),
+            frozen_at=FROZEN,
+            objects=objects,
+        )[0]
+
+    original, expanded = frame((target,)), frame((target, *unrelated))
+    assert original == expanded
+    assert generate_programs(original, vector_available=False) == generate_programs(
+        expanded, vector_available=False
+    )
+
+
+def test_frozen_v7_keeps_its_original_anchor_and_receipt_contract():
+    atlas = ObjectLexiconEntry("atlas", _handle(HandleKind.OBJECT, "atlas"), ("Atlas",))
+    other = ObjectLexiconEntry("other", _handle(HandleKind.OBJECT, "other"), ("Other",))
+    anchors = SearchAnchorSet(
+        mode=BootstrapMode.ANSWER,
+        object_handles=(atlas.handle, other.handle),
+        shown_handles=(atlas.handle, other.handle),
+    )
+    old = compile_questions(
+        ("Atlas status",),
+        anchors,
+        frozen_at=FROZEN,
+        objects=(atlas, other),
+        compiler_version="deterministic-query-v7",
+    )[0]
+    new = compile_questions(("Atlas status",), anchors, frozen_at=FROZEN, objects=(atlas, other))[0]
+    assert old.soft_object_ids == ("atlas", "other")
+    assert new.soft_object_ids == ("atlas",)
+    assert old.compiler_version == "deterministic-query-v7"
+    assert new.compiler_version == "deterministic-query-v8"
+    assert old.frame_digest != new.frame_digest
+    with pytest.raises(ValueError, match="compiler version is unavailable"):
+        compile_questions(("Atlas",), anchors, frozen_at=FROZEN, compiler_version="unknown")

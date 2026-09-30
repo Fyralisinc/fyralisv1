@@ -892,90 +892,85 @@ class PostgresObjectLocalStateStore:
                 raise ObjectLocalStateConflict(
                     "Object-local state target is absent, merged, or outside the frozen snapshot"
                 )
+            # Fetch each owner's head once, then hydrate shared entry versions together.
+            # All reads stay in this call's read transaction; no authorization is cached.
+            cursor.execute(
+                """
+                SELECT DISTINCT ON (object_id, access_scope_digest) *
+                FROM semantic_runs.object_local_state_effects
+                WHERE tenant_id = %s AND object_id = ANY(%s)
+                  AND created_at <= %s
+                  AND (access_scope_digest = %s OR state_contract_version = 2)
+                ORDER BY object_id, access_scope_digest, state_version DESC
+                """,
+                (
+                    str(tenant_id),
+                    list(object_ids),
+                    snapshot.frozen_at,
+                    snapshot.access_scope_digest,
+                ),
+            )
+            heads: dict[str, list[dict[str, Any]]] = {}
+            for row in cursor.fetchall():
+                heads.setdefault(row["object_id"], []).append(row)
+            candidates_by_object = {}
+            for object_row in object_rows:
+                candidates = heads.get(object_row["object_id"], [])
+                direct_rows = [
+                    row
+                    for row in candidates
+                    if row["access_scope_digest"] == snapshot.access_scope_digest
+                ]
+                candidates_by_object[object_row["object_id"]] = direct_rows or sorted(
+                    candidates, key=lambda row: row["created_at"], reverse=True
+                )
+            entry_rows = [
+                row
+                for candidates in candidates_by_object.values()
+                for row in candidates
+                if int(row.get("state_contract_version", 1)) != 1
+            ]
+            entry_groups = _visible_entry_record_groups(
+                cursor,
+                tenant_id,
+                principal,
+                snapshot,
+                tuple(tuple(row["active_entry_version_ids"]) for row in entry_rows),
+            )
+            entries_by_effect = {
+                id(row): entries for row, entries in zip(entry_rows, entry_groups, strict=True)
+            }
             targets: list[ObjectLocalStateTarget] = []
             for object_row in object_rows:
                 object_id = ObjectId(object_row["object_id"])
                 object_version = int(object_row["object_version"])
-                cursor.execute(
-                    """
-                    SELECT *
-                    FROM semantic_runs.object_local_state_effects
-                    WHERE tenant_id = %s
-                      AND object_id = %s
-                      AND access_scope_digest = %s
-                      AND created_at <= %s
-                    ORDER BY state_version DESC
-                    LIMIT 1
-                    """,
-                    (
-                        str(tenant_id),
-                        str(object_id),
-                        snapshot.access_scope_digest,
-                        snapshot.frozen_at,
-                    ),
-                )
-                state_row = cursor.fetchone()
+                state_row = None
                 current = None
                 write_scope: ObjectLocalStateWriteScope = "direct"
-                if state_row is not None:
-                    if int(state_row.get("state_contract_version", 1)) == 1:
-                        evidence_ids = tuple(
-                            EvidenceId(item) for item in state_row["supporting_evidence_ids"]
-                        )
+                for candidate in candidates_by_object[object_row["object_id"]]:
+                    direct = candidate["access_scope_digest"] == snapshot.access_scope_digest
+                    if direct:
+                        state_row = candidate
+                    if int(candidate.get("state_contract_version", 1)) == 1:
                         if _evidence_visible_at_snapshot(
                             cursor,
                             tenant_id,
                             principal,
                             snapshot,
-                            evidence_ids,
-                        ):
-                            current = _state_record(state_row)
-                    else:
-                        current = _state_record(
-                            state_row,
-                            active_entries=_visible_entry_records_at_snapshot(
-                                cursor,
-                                tenant_id,
-                                principal,
-                                snapshot,
-                                tuple(state_row["active_entry_version_ids"]),
+                            tuple(
+                                EvidenceId(item) for item in candidate["supporting_evidence_ids"]
                             ),
-                        )
-                else:
-                    cursor.execute(
-                        """
-                        SELECT DISTINCT ON (access_scope_digest) *
-                        FROM semantic_runs.object_local_state_effects
-                        WHERE tenant_id = %s
-                          AND object_id = %s
-                          AND state_contract_version = 2
-                          AND access_scope_digest <> %s
-                          AND created_at <= %s
-                        ORDER BY access_scope_digest, state_version DESC
-                        """,
-                        (
-                            str(tenant_id),
-                            str(object_id),
-                            snapshot.access_scope_digest,
-                            snapshot.frozen_at,
-                        ),
-                    )
-                    candidates = sorted(
-                        cursor.fetchall(), key=lambda row: row["created_at"], reverse=True
-                    )
-                    for candidate in candidates:
-                        visible_entries = _visible_entry_records_at_snapshot(
-                            cursor,
-                            tenant_id,
-                            principal,
-                            snapshot,
-                            tuple(candidate["active_entry_version_ids"]),
-                        )
-                        if visible_entries:
+                        ):
+                            current = _state_record(candidate)
+                    else:
+                        entries = entries_by_effect[id(candidate)]
+                        if direct or entries:
                             state_row = candidate
-                            current = _state_record(candidate, active_entries=visible_entries)
-                            write_scope = "visible_support_only"
-                            break
+                            current = _state_record(candidate, active_entries=entries)
+                            if not direct:
+                                write_scope = "visible_support_only"
+                    if direct or current is not None:
+                        break
                 targets.append(
                     ObjectLocalStateTarget(
                         object_id=object_id,
@@ -1094,38 +1089,46 @@ class PostgresObjectLocalStateStore:
                 if object_id not in grouped:
                     grouped[object_id] = (row, [])
                 grouped[object_id][1].append(row["entry_version_id"])
+            entry_groups = _visible_entry_record_groups(
+                cursor,
+                tenant_id,
+                principal,
+                snapshot,
+                tuple(tuple(entry_ids) for _, entry_ids in grouped.values()),
+            )
+            cursor.execute(
+                """
+                SELECT object_id, alias FROM objects.object_aliases
+                WHERE tenant_id = %s AND object_id = ANY(%s)
+                  AND created_registry_version <= %s
+                  AND objects.identity_alias_visible(
+                      tenant_id,object_id,normalized_alias,%s,%s::text[])
+                ORDER BY object_id, normalized_alias
+                """,
+                (
+                    str(tenant_id),
+                    list(grouped),
+                    snapshot.object_cutoff_version,
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                ),
+            )
+            aliases: dict[str, list[str]] = {}
+            for row in cursor.fetchall():
+                aliases.setdefault(row["object_id"], []).append(row["alias"])
             targets = []
-            for object_id, (effect, entry_ids) in grouped.items():
-                visible = _visible_entry_records_at_snapshot(
-                    cursor, tenant_id, principal, snapshot, tuple(entry_ids)
-                )
+            for (object_id, (effect, _)), visible in zip(
+                grouped.items(), entry_groups, strict=True
+            ):
                 if not visible:
                     continue
-                cursor.execute(
-                    """
-                    SELECT alias
-                    FROM objects.object_aliases
-                    WHERE tenant_id = %s AND object_id = %s
-                      AND created_registry_version <= %s
-                      AND objects.identity_alias_visible(
-                          tenant_id,object_id,normalized_alias,%s,%s::text[])
-                    ORDER BY normalized_alias
-                    """,
-                    (
-                        str(tenant_id),
-                        str(object_id),
-                        snapshot.object_cutoff_version,
-                        str(principal.principal_id),
-                        sorted(principal.compartments),
-                    ),
-                )
                 targets.append(
                     ObjectLocalStateTarget(
                         object_id=object_id,
                         object_version=int(effect["object_version"]),
                         object_kind=ObjectKind(effect["object_kind"]),
                         canonical_name=effect["canonical_name"],
-                        aliases=tuple(row["alias"] for row in cursor.fetchall()),
+                        aliases=tuple(aliases.get(object_id, ())),
                         write_scope="affected_existing",
                         state_access_scope_digest=effect["access_scope_digest"],
                         current=_state_record(effect, active_entries=visible),
@@ -1965,8 +1968,21 @@ class PostgresObjectLocalStateStore:
                     max_candidates,
                 ),
             )
+            rows = cursor.fetchall()
+            entry_groups = _visible_entry_record_groups(
+                cursor,
+                tenant_id,
+                principal,
+                snapshot,
+                tuple(
+                    tuple(row["active_entry_version_ids"])
+                    if int(row.get("state_contract_version", 1)) != 1
+                    else ()
+                    for row in rows
+                ),
+            )
             history: list[ObjectLocalStateRecord] = []
-            for row in cursor.fetchall():
+            for row, entries in zip(rows, entry_groups, strict=True):
                 contract_version = int(row.get("state_contract_version", 1))
                 if contract_version == 1:
                     record = _state_record(row)
@@ -1980,13 +1996,7 @@ class PostgresObjectLocalStateStore:
                 else:
                     record = _state_record(
                         row,
-                        active_entries=_visible_entry_records_at_snapshot(
-                            cursor,
-                            tenant_id,
-                            principal,
-                            snapshot,
-                            tuple(row["active_entry_version_ids"]),
-                        ),
+                        active_entries=entries,
                     )
                     visible = record.summary is not None
                 if visible:
@@ -3046,6 +3056,33 @@ def _mark_pending_learning_support(
             row["basis_quality_flags"] = sorted(
                 set(row.get("basis_quality_flags") or ()) | {"learning_support_review_pending"}
             )
+
+
+def _visible_entry_record_groups(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    snapshot: RetrievalSnapshot,
+    groups: tuple[tuple[str, ...], ...],
+) -> tuple[tuple[ObjectLocalStateEntryRecord, ...], ...]:
+    """Hydrate shared versions once within the caller's transaction, then restore membership."""
+    if any(len(group) != len(set(group)) for group in groups):
+        raise ObjectLocalStateConflict("active State-entry membership is incomplete")
+    entry_ids = tuple(dict.fromkeys(item for group in groups for item in group))
+    records = (
+        _visible_entry_records_at_snapshot(cursor, tenant_id, principal, snapshot, entry_ids)
+        if entry_ids
+        else ()
+    )
+    by_id = {entry.entry_version_id: entry for entry in records}
+    return tuple(
+        tuple(
+            sorted(
+                (by_id[item] for item in group if item in by_id), key=lambda entry: entry.entry_id
+            )
+        )
+        for group in groups
+    )
 
 
 def _visible_entry_records_at_snapshot(

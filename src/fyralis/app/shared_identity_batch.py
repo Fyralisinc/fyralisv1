@@ -2368,19 +2368,13 @@ class _BatchSession:
         )
 
     def turn(self) -> SemanticTurnRequest:
-        while True:
-            turn = self.app.semantic_loop.preview_identity_turn(self.request())
-            visible = tuple(
-                entry.entry.token for owner in turn.object_local_states for entry in owner.entries
-            )
-            retained = list(dict.fromkeys((*self.retained_state_entry_handles, *visible)))
-            if retained == self.retained_state_entry_handles:
-                return turn
-            # A request used for validation must contain every handle it just
-            # issued. Persist the monotone set and rebuild the view to that fixed
-            # point before returning it to staging or finalization.
+        request, turn = self.app.semantic_loop.prepare_identity_turn(self.request())
+        retained = [handle.token for handle in request.retained_state_entry_handles]
+        if retained != self.retained_state_entry_handles:
+            # Persist every newly issued handle before returning the stabilized view.
             self.retained_state_entry_handles = retained
             self.save_recovery()
+        return turn
 
     def lookup(self, lookup: IdentityBatchLookup) -> dict[str, Any]:
         self.fence()

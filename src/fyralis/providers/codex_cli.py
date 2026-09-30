@@ -683,9 +683,9 @@ class CodexCliProvider:
         ]
 
         def current_payload() -> dict[str, Any]:
-            return _native_joint_payload(
-                reconciliation_request(current_turn(), identity_pending=True)
-            )
+            nonlocal projected
+            projected = reconciliation_request(current_turn(), identity_pending=True)
+            return _native_joint_payload(projected)
 
         initial_payload = _native_joint_payload(projected)
         delivery = ReconciliationDelta(initial_payload)
@@ -699,11 +699,7 @@ class CodexCliProvider:
 
         def lookup_goal_wire(query: dict[str, Any]) -> dict[str, Any]:
             assert lookup_goals is not None
-            return lookup_goals(
-                goal_wire.parse_lookup(reconciliation_request(current_turn()), query).model_dump(
-                    mode="json"
-                )
-            )
+            return lookup_goals(goal_wire.parse_lookup(projected, query).model_dump(mode="json"))
 
         with self._search_runner(
             request,
@@ -2857,9 +2853,9 @@ def _atomic_joint_repair_payload(
         {
             **row,
             "object": previous_proposal["response"]["objects"][row["object_index"]]["object"],
-            "proposal": previous_proposal["response"]["objects"][row["object_index"]][
-                "beliefs"
-            ][row["belief_index"]],
+            "proposal": previous_proposal["response"]["objects"][row["object_index"]]["beliefs"][
+                row["belief_index"]
+            ],
         }
         for row in editable["state_rows"]
     ]

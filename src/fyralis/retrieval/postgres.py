@@ -65,7 +65,7 @@ from fyralis.retrieval.fusion import (
     relevant_by_need,
 )
 from fyralis.retrieval.query import (
-    COMPILER_VERSION,
+    SUPPORTED_COMPILER_VERSIONS,
     ActorLexiconEntry,
     CompiledQueryFrame,
     ConstraintState,
@@ -796,6 +796,7 @@ class PostgresRetrieval:
                 actors=actor_lexicon,
                 trusted_hard_object_ids=tuple(sorted(str(item) for item in hard_object_ids)),
                 exact_evidence_by_question=exact_sources,
+                compiler_version=request.snapshot.compiler_version,
             )
             program_sets = tuple(
                 (
@@ -2456,7 +2457,7 @@ def _validate_snapshot(
 
 def _validate_retrieval_versions(snapshot: RetrievalSnapshot) -> None:
     if (
-        snapshot.compiler_version != COMPILER_VERSION
+        snapshot.compiler_version not in SUPPORTED_COMPILER_VERSIONS
         or snapshot.program_version != PROGRAM_VERSION
         or snapshot.fusion_version != FUSION_VERSION
     ):

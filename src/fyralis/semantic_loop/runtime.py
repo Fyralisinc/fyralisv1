@@ -632,6 +632,34 @@ class SemanticLoop:
         """Read the same frozen State selection without opening an inference journal."""
         return self._turn_request(request, self._preview_identity_state(request))
 
+    def prepare_identity_turn(
+        self, request: SemanticRunRequest
+    ) -> tuple[SemanticRunRequest, SemanticTurnRequest]:
+        """Retain issued entries by reprojecting one freshly authorized State read.
+
+        Retention changes the detail selection, not its underlying frozen company
+        State. This view lives only for this preparation; the next tool call reads
+        and authorizes again.
+        """
+        state = self._preview_identity_state(request)
+        while True:
+            turn = self._turn_request(request, state)
+            retained = tuple(
+                dict.fromkeys(
+                    (
+                        *request.retained_state_entry_handles,
+                        *(
+                            entry.entry
+                            for owner in turn.object_local_states
+                            for entry in owner.entries
+                        ),
+                    )
+                )
+            )
+            if retained == request.retained_state_entry_handles:
+                return request, turn
+            request = request.model_copy(update={"retained_state_entry_handles": retained})
+
     def _preview_identity_state(self, request: SemanticRunRequest) -> _ExecutionState:
         exposure = self._exposure_resolver.expose(
             request.tenant_id,

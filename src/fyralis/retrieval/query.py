@@ -20,7 +20,8 @@ from pydantic import Field, model_validator
 from fyralis.foundation import Contract, HandleKind, RunHandle
 from fyralis.retrieval.types import ContextBundle, SearchAnchorSet
 
-COMPILER_VERSION = "deterministic-query-v7"
+COMPILER_VERSION = "deterministic-query-v8"
+SUPPORTED_COMPILER_VERSIONS = frozenset({"deterministic-query-v7", COMPILER_VERSION})
 _ISO_TIME = r"(\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)"
 _ISO_DATE = re.compile(rf"\b(\d{{4}}-\d{{2}}-\d{{2}})(?:[T ]{_ISO_TIME})?\b")
 _BETWEEN = re.compile(
@@ -180,11 +181,14 @@ def compile_questions(
     actors: tuple[ActorLexiconEntry, ...] = (),
     trusted_hard_object_ids: tuple[str, ...] = (),
     exact_evidence_by_question: dict[str, tuple[RunHandle, ...]] | None = None,
+    compiler_version: str = COMPILER_VERSION,
 ) -> tuple[CompiledQueryFrame, ...]:
     """Compile one-to-four questions without an interpretation-model call."""
 
     if frozen_at.tzinfo is None:
         raise ValueError("query compilation requires a timezone-aware frozen snapshot")
+    if compiler_version not in SUPPORTED_COMPILER_VERSIONS:
+        raise ValueError("query compiler version is unavailable")
     return tuple(
         _compile_one(
             question,
@@ -196,6 +200,7 @@ def compile_questions(
             actors=actors,
             trusted_hard_object_ids=trusted_hard_object_ids,
             exact_evidence=(exact_evidence_by_question or {}).get(question, ()),
+            compiler_version=compiler_version,
         )
         for ordinal, question in enumerate(questions, start=1)
     )
@@ -212,6 +217,7 @@ def _compile_one(
     actors: tuple[ActorLexiconEntry, ...],
     trusted_hard_object_ids: tuple[str, ...],
     exact_evidence: tuple[RunHandle, ...] = (),
+    compiler_version: str = COMPILER_VERSION,
 ) -> CompiledQueryFrame:
     issued = {str(handle): handle for handle in anchors.shown_handles}
     explicit_handles: list[RunHandle] = list(exact_evidence)
@@ -290,14 +296,17 @@ def _compile_one(
         if any(_contains_phrase(normalized_question, phrase) for phrase in phrases)
     )
 
-    soft_objects = {
-        object_by_handle[handle]
-        for handle in anchors.object_handles
-        if handle in object_by_handle and object_by_handle[handle] not in hard_objects
-    }
-    # Recognizing a name does not establish exhaustive scope. Keep recall pathways open;
-    # only explicit handles and caller-issued filters authorize Object exclusion.
-    soft_objects.update(named_objects - hard_objects)
+    # The visible catalog resolves names; visibility alone is not query relevance.
+    # Unambiguous names guide soft paths. Explicit handles/filters remain hard, and
+    # the hard-only path still searches broadly for unbound and differently named sources.
+    soft_objects = named_objects - hard_objects
+    if compiler_version == "deterministic-query-v7":
+        # Resume already frozen work exactly. New snapshots always select v8.
+        soft_objects.update(
+            object_by_handle[handle]
+            for handle in anchors.object_handles
+            if handle in object_by_handle and object_by_handle[handle] not in hard_objects
+        )
     soft_sources = {
         source_by_handle[handle]
         for handle in anchors.source_handles
@@ -337,7 +346,7 @@ def _compile_one(
         "hints": hints,
         "constraint_state": state,
         "unresolved": tuple(sorted(set(unresolved))),
-        "compiler_version": COMPILER_VERSION,
+        "compiler_version": compiler_version,
     }
     return CompiledQueryFrame.model_validate(
         {**payload, "frame_digest": _digest(_jsonable(payload))}

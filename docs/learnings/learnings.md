@@ -1,5 +1,19 @@
 # Engineering learnings
 
+## LRN-20260929-REPEATED-READS — Measure work behind a tool call
+
+A Goal lookup spent time rebuilding State just to translate an issued handle,
+again to execute, and again to refresh delivery. Retention stabilization doubled
+preparation reads; per-owner and historical-entry hydration amplified the work
+into thousands of SQL statements. Group immutable versions within one read and
+reuse a prepared view only during projection. Keep access checks fresh between
+tools, and compare complete rendered-view digests before claiming equivalence.
+
+Visible context is vocabulary, not query intent: treating every batch Object as
+a Search intersection made all sixty inspected all-anchor programs empty. Fewer
+queries alone do not prove faster or better retrieval. Measure wall time,
+projection equivalence for lossless changes, and semantic relevance separately.
+
 ## LRN-20260929-SOURCE-MAPPING — Follow the issued source ID before diagnosing text
 
 S3 is a model-facing source selector, not necessarily the third row of a

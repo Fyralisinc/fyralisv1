@@ -743,6 +743,25 @@ def test_frozen_bootstrap_is_reused_but_identity_refreshes_it(connection_factory
             "Project Lantern's delivery milestone is August 7.",
         ),
     )
+    prepare = app.semantic_loop.prepare_identity_turn
+    preview = app.semantic_loop._preview_identity_state
+    reads = []
+
+    def counted_preview(request):
+        reads.append(request.context.snapshot)
+        return preview(request)
+
+    def checked_prepare(request):
+        before = len(reads)
+        prepared, turn = prepare(request)
+        assert len(reads) == before + 1
+        assert {
+            entry.entry for owner in turn.object_local_states for entry in owner.entries
+        } <= set(prepared.retained_state_entry_handles)
+        return prepared, turn
+
+    app.semantic_loop._preview_identity_state = counted_preview
+    app.semantic_loop.prepare_identity_turn = checked_prepare
     bootstrap = app.retrieval.bootstrap
     selections = []
 

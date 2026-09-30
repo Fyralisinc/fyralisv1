@@ -1203,6 +1203,19 @@ def test_budget_truncation_is_deterministic_and_snapshot_handles_are_enforced(
             ),
         )
 
+    old_snapshot = first.snapshot.model_copy(update={"compiler_version": "deterministic-query-v7"})
+    replay = retrieval.search(
+        tenant,
+        viewer,
+        SearchRequest(
+            questions=("Atlas",),
+            snapshot=old_snapshot,
+            anchors=anchors_from_contexts(first),
+        ),
+    )
+    assert replay.request.snapshot.compiler_version == "deterministic-query-v7"
+    assert first.snapshot.compiler_version == "deterministic-query-v8"
+
 
 def test_multi_question_search_returns_one_merged_context_with_per_need_mapping(
     retrieval: PostgresRetrieval,

@@ -1,5 +1,25 @@
 # Decision record
 
+## DEC-20260929-RETRIEVAL-LATENCY — Reuse work within a read, not authorization across calls
+
+- Status: implemented and provider-free verified; live execution remains paused.
+- Decision: hydrate State entry groups within each read transaction and stabilize
+  retention by reprojecting that preparation's authorized State. Later tool calls
+  freshly authorize. Parse native Goal handles from the last issued view; the host
+  remains responsible for authorization and current Goal lookup.
+- Search decision: catalog membership only supplies identity vocabulary. New v8
+  queries use unambiguous names from the question as soft Object guidance, keeping
+  explicit hard filters and broad fallback. Existing frozen v7 requests keep their
+  original program contract; new snapshots select v8. Retrieval owns retirement
+  once no runnable v7 snapshot remains.
+- Lossless SQL change: materialize only candidate identifiers/ordering/vector and
+  reuse that vector for ranking. Preserve visibility-before-ranking, document
+  diversity, rarity ranking and candidate budgets.
+- Consequences: no cross-call cache, semantic shortcut, migration or new product
+  setting. Same-view digests and focused tests prove mechanical equivalence;
+  model quality and live batch latency remain separate evidence gates.
+- Evidence: [report](../reports/alpen-retrieval-latency-20260929.md).
+
 ## DEC-20260929-UNIQUE-SOURCE-LOCATOR — Normalize a wrong passage for one exact mention
 
 - Status: accepted for native shared-batch identity conversion.
