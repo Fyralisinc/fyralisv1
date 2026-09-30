@@ -10401,3 +10401,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: loopback GitHub HTTP plus disposable PostgreSQL tests for multi-Repository fairness,
   crash resume, authority/generation fencing, pull-review discovery and V2 normalization; legacy
   GitHub normalization regressions, architecture/contracts, Ruff and strict mypy.
+
+## DEC-20261001-366 — Bind code generations to receipt-proven immutable S3 snapshots
+
+- Status: accepted for local/provider-free C13B1; provider snapshot production, lifecycle
+  reconciliation, deployment and activation remain unapproved.
+- Decision: require a content-free upstream receipt to bind installation generation, Repository,
+  commit, canonical workspace-tree digest and upstream custody before creating a code snapshot.
+  Recheck current Repository authority and tree digest around deterministic bounded tar creation.
+  Store that archive conditionally under `code/v1/<generation>/<digest>.tar` in a dedicated S3
+  namespace with exact integrity/retention/encryption metadata. Additively bind governed snapshot
+  references to the C11 generation, and verify both remote archive and private materialized cache
+  bytes before analysis. Preserve legacy opaque snapshots only for existing local tests/tools.
+- Consequences: the code worker no longer indexes a mutable caller path in the governed lane, and
+  neither a claimed commit nor an S3 key can silently substitute different bytes. S3 custody is
+  rebuildable source input; graph generations remain derived. This boundary does not produce the
+  upstream provider receipt, infer deletion, reconcile PR overlays, select destructive cache
+  retention or enable a deployed worker.
+- Evidence: exact source/object/cache tamper tests, generation mismatch and C11 publication/
+  revocation tests, architecture/contracts, strict mypy/Ruff, and one disposable tmpfs MinIO
+  capture/read/materialization proof using synthetic data.

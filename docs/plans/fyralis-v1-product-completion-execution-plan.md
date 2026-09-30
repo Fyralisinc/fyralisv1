@@ -620,8 +620,9 @@ onto the shared PostgreSQL lease/cursor, raw-custody V2 and raw-normalizer path.
 deterministic per-Repository open/closed/comment inventory plus an all-state live refresh, discovers pull-review resources only
 from already-custodied work pages, yields between pages and newly discovered children for
 multi-Repository fairness, and preserves the historical trial codec. C13B binds immutable default
-and PR-head snapshots to canonical S3 custody, the C11 durable code-index owner, current Repository
-authority, refresh/removal/restore and overlay retirement. Neither sub-boundary enables a deployed
+and PR-head snapshots to canonical S3 custody and the C11 durable code-index owner. C13B2 then
+binds current Repository authority, refresh/removal/restore, complete open-PR inventory and overlay
+retirement. None of these sub-boundaries enables a deployed
 worker, provider credential, model call or Think route.
 
 ### P7C: Slack
@@ -754,7 +755,8 @@ fetchers or manifests alone do not meet this gate.
 | C12C — locally complete | Jira reconciliation and representative load | Strict custodied reconciliation manifests prove delete ambiguity/confirmation, access narrowing, move/removal, generation fencing and deterministic 11,301-record replay; live provider facts remain C12-live |
 | C12-live | Jira approved live shadow | Exact consenting site/Projects/auth/history scope, Think off |
 | C13A — locally complete | GitHub work through governed path | Durable multi-Repository page custody, restart/fairness, bounded history resources and deterministic normalization; no live provider or code snapshot |
-| C13B | GitHub code through governed path | Canonical-S3 exact snapshots, default/PR refresh, access removal/restore, overlay retirement and large-Repository recovery |
+| C13B1 — locally complete | GitHub exact code custody | Upstream receipt-bound deterministic archives cross immutable S3 custody into the C11 worker; source/cache tamper and generation mismatch fail closed |
+| C13B2 | GitHub code lifecycle through governed path | Default/PR refresh, complete open-PR inventory, access removal/restore, overlay retirement and multi-Repository recovery |
 | C13-live | GitHub approved live shadow | Exact consenting installation/Repositories/scopes/history, Think off |
 | C14 | Slack public/edit/delete/file rows | Access/lifecycle/shadow gate |
 | C15 | Slack private/DM rows | Separate restricted-scope security gate |

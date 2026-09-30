@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from typing import Any, Literal, Self
+from typing import Any, Literal, Protocol, Self
 from urllib.parse import urlencode, urlsplit
 
 from pydantic import Field, field_validator, model_validator
@@ -26,6 +26,43 @@ _UNAVAILABLE_CODES = {
     "SlowDown",
     "XMinioStorageFull",
 }
+
+
+class S3ClientConfiguration(Protocol):
+    @property
+    def endpoint_url(self) -> str | None: ...
+
+    @property
+    def region(self) -> str: ...
+
+    @property
+    def addressing_style(self) -> str: ...
+
+    @property
+    def connect_timeout_seconds(self) -> int: ...
+
+    @property
+    def read_timeout_seconds(self) -> int: ...
+
+    @property
+    def max_attempts(self) -> int: ...
+
+
+def create_s3_client(configuration: S3ClientConfiguration) -> Any:
+    import boto3  # type: ignore[import-untyped]
+    from botocore.config import Config  # type: ignore[import-untyped]
+
+    return boto3.client(
+        "s3",
+        endpoint_url=configuration.endpoint_url,
+        region_name=configuration.region,
+        config=Config(
+            connect_timeout=configuration.connect_timeout_seconds,
+            read_timeout=configuration.read_timeout_seconds,
+            retries={"mode": "standard", "total_max_attempts": configuration.max_attempts},
+            s3={"addressing_style": configuration.addressing_style},
+        ),
+    )
 
 
 class RawObjectIntegrityError(RawCustodyError):
@@ -291,9 +328,10 @@ class S3RawObjectStore:
             raise RawObjectIntegrityError("raw object required metadata does not match receipt")
         metadata_encryption = metadata.get("fyralis-encryption-class")
         metadata_retention = metadata.get("fyralis-retention-class")
-        if not isinstance(metadata_retention, str) or re.fullmatch(
-            r"[a-z0-9][a-z0-9._-]{0,63}", metadata_retention
-        ) is None:
+        if (
+            not isinstance(metadata_retention, str)
+            or re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", metadata_retention) is None
+        ):
             raise RawObjectIntegrityError("raw object retention metadata is invalid")
         actual_encryption = head.get("ServerSideEncryption") or "none"
         if metadata_encryption not in {"none", "AES256", "aws:kms"}:
@@ -367,20 +405,7 @@ class S3RawObjectStore:
 
     @staticmethod
     def _create_client(configuration: S3RawObjectStoreConfig) -> Any:
-        import boto3  # type: ignore[import-untyped]
-        from botocore.config import Config  # type: ignore[import-untyped]
-
-        return boto3.client(
-            "s3",
-            endpoint_url=configuration.endpoint_url,
-            region_name=configuration.region,
-            config=Config(
-                connect_timeout=configuration.connect_timeout_seconds,
-                read_timeout=configuration.read_timeout_seconds,
-                retries={"mode": "standard", "total_max_attempts": configuration.max_attempts},
-                s3={"addressing_style": configuration.addressing_style},
-            ),
-        )
+        return create_s3_client(configuration)
 
 
 __all__ = [
@@ -390,4 +415,5 @@ __all__ = [
     "RawObjectStoreUnavailable",
     "S3RawObjectStore",
     "S3RawObjectStoreConfig",
+    "create_s3_client",
 ]

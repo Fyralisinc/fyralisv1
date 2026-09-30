@@ -12,6 +12,11 @@ from fyralis.connectors.runtime.acquisition import (
     capture_and_advance_raw_page_v1,
     capture_and_advance_raw_page_v2,
 )
+from fyralis.connectors.runtime.code_snapshot_s3 import (
+    S3CodeObjectReceiptV1,
+    S3CodeObjectStore,
+    S3CodeObjectStoreConfig,
+)
 from fyralis.connectors.runtime.custody import (
     RawBroker,
     RawCustodyConflict,
@@ -170,6 +175,9 @@ __all__ = [
     "RawObjectStore",
     "RawObjectStoreUnavailable",
     "RawOffsetStore",
+    "S3CodeObjectReceiptV1",
+    "S3CodeObjectStore",
+    "S3CodeObjectStoreConfig",
     "S3RawObjectStore",
     "S3RawObjectStoreConfig",
     "TrialCaptureAuthorityV1",

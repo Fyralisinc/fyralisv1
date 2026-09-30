@@ -33,6 +33,7 @@ class CodeIndexSnapshotV1(Contract):
 
     custody_key: Annotated[str, Field(min_length=1, max_length=1024)]
     custody_digest: Sha256Hex
+    generation_id: Annotated[str, Field(pattern=r"^gix_v1_[a-f0-9]{64}$")] | None = None
 
 
 class CodeIndexSnapshotResolverV1(Protocol):
@@ -93,6 +94,8 @@ class CodeIndexWorker:
         authority = self._authority_reader(identity.tenant_id, str(identity.source_instance_id))
         self._assert_authority(identity, authority)
         generation_id = derive_code_index_generation_id_v1(identity)
+        if snapshot.generation_id is not None and snapshot.generation_id != generation_id:
+            raise ValueError("code-index snapshot generation does not match job generation")
         with self._connect() as connection, connection.transaction():
             head = connection.execute(
                 """
@@ -266,7 +269,11 @@ class CodeIndexWorker:
             row["generation_identity"], strict=True
         )
         snapshot = CodeIndexSnapshotV1(
-            custody_key=row["custody_key"], custody_digest=row["custody_digest"]
+            custody_key=row["custody_key"],
+            custody_digest=row["custody_digest"],
+            generation_id=row["generation_id"]
+            if row["custody_key"].startswith("code/v1/")
+            else None,
         )
         lease_duration = lease_until - self._clock.now()
 

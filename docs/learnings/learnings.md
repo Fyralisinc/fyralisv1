@@ -6715,3 +6715,15 @@ Future guardrail: custody the parent first, persist discovered children before a
 cursor, but assign new children just after the current scheduling instant. Likewise, yield between
 pages. Existing due resources then retain priority without losing crash-safe discovery or requiring
 a source-specific scheduler.
+
+## LRN-20261001-INGESTION-94 — A commit label is not code custody
+
+A local directory and a caller-supplied commit SHA can be internally consistent while containing
+bytes from another revision. Archiving that directory immutably only preserves the mismatch; it
+does not establish provider provenance.
+
+Future guardrail: require a separately produced content-free source receipt that binds Repository,
+commit and canonical tree digest to upstream custody. Verify the observed tree before and after
+archiving, bind the immutable object to the exact generation, and verify both remote bytes and any
+materialized cache before indexing. Keep provider capture, immutable custody and derived graph
+publication as distinct reviewable contracts.

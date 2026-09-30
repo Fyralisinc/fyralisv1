@@ -4960,8 +4960,13 @@ does not authorize another Codex CLI call.
 - C13A now moves GitHub work acquisition onto the governed PostgreSQL lease/cursor and raw-custody
   V2 path. Deterministic per-Repository work/comment resources, pull-review discovery from durable
   pages, multi-Repository yielding, crash resume and DB-free governed normalization pass locally.
-  C13B still owns canonical-S3 code snapshots, C11 worker binding, Repository lifecycle and overlay
+  C13B1/C13B2 own canonical-S3 code snapshots, C11 worker binding, Repository lifecycle and overlay
   retirement; the live provider, deployed runtime and Think remain disabled.
+- C13B1 now binds exact code snapshots to a content-free upstream source receipt, deterministic
+  archive, immutable S3 object and the C11 durable worker. Digest-verified private materialization,
+  replay, source/cache/object tamper rejection, generation binding and revocation pass locally,
+  including one disposable tmpfs MinIO proof. C13B2 still owns provider lifecycle/open-PR
+  inventory and overlay reconciliation; deployment and provider access remain disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19208,3 +19213,39 @@ Lifecycle accounting:
 - Deferred: canonical-S3 code snapshot and C11 binding, Repository removal/restore, default/PR
   refresh and overlay retirement to C13B; real installation qualification to C13-live; trial
   grounder removal remains under TODO-20260930-094.
+
+## 2026-10-01 — C13B1 GitHub exact code custody passed locally
+
+C13B1 replaces an unverified local path at the C11 worker boundary with one generation-bound code
+snapshot contract. A content-free upstream receipt binds installation generation, Repository ID,
+commit SHA, canonical workspace-tree digest and upstream custody digest. Custody rechecks current
+Repository authority and the workspace digest before and after deterministic archiving; it never
+claims that a local directory proves a provider commit on its own.
+
+The archive is conditionally created in a dedicated immutable S3 namespace with digest, length,
+retention and encryption metadata. The resolver verifies S3 metadata/bytes, rejects unsafe tar
+members, materializes atomically into a caller-owned 0700 cache, makes the snapshot read-only and
+recomputes the canonical archive digest on reuse. The additive C11 snapshot field binds governed
+custody to the exact generation; legacy opaque local snapshot fixtures remain supported.
+
+Focused tests prove deterministic duplicate capture, source/link/object/cache tamper rejection,
+authority narrowing, generation mismatch, C11 publication and subsequent head hiding. One
+synthetic archive also crossed a digest-pinned, tmpfs-backed disposable MinIO container and was
+read/materialized successfully; the container and data were deleted afterward.
+
+Lifecycle accounting:
+
+- Added: strict source receipt, deterministic bounded archive, immutable S3 code-object adapter,
+  private digest-verifying resolver and C11 integration tests.
+- Modified: `CodeIndexSnapshotV1` additively carries an optional generation ID; governed jobs
+  require it to match while historical/local snapshots preserve their existing behavior. The S3
+  client factory remains confined to the approved runtime adapter module.
+- Superseded: direct local directories as the intended code-index worker input. They remain test
+  fixtures and disabled trial compatibility paths pending the complete C13 audit.
+- Retired or deleted: the disposable C13B1 MinIO container/data only. No schema, migration,
+  historical receipt or source artifact was removed.
+- Preserved: CocoIndex selection/chunk/graph/search semantics, optional embeddings, code graph
+  tables, default/PR publication rules, Evidence, Object, authorization and Think behavior.
+- Deferred: provider snapshot production, complete open-PR inventory, Repository removal/restore,
+  default/PR refresh and overlay retirement to C13B2/C13-live; deployed resources/cache retention
+  and production recovery remain C19/C20.
