@@ -3141,7 +3141,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -5232,7 +5232,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -8791,7 +8791,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -10906,7 +10906,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -14664,7 +14664,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -16309,7 +16309,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -19788,7 +19788,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -21816,7 +21816,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -23579,7 +23579,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -24881,7 +24881,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -26323,7 +26323,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -27378,7 +27378,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -29732,7 +29732,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -31636,7 +31636,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -35476,7 +35476,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -38354,7 +38354,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -39645,7 +39645,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -41456,7 +41456,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -43346,7 +43346,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -44958,7 +44958,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -61215,7 +61215,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -61802,7 +61802,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -62843,7 +62843,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -65127,7 +65127,7 @@
         "type": "string"
       },
       "fusion_version": {
-        "default": "integer-rrf-v5",
+        "default": "integer-rrf-v6",
         "minLength": 1,
         "title": "Fusion Version",
         "type": "string"
@@ -65972,7 +65972,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -67358,7 +67358,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -84467,7 +84467,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -89236,7 +89236,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -90809,7 +90809,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -96100,7 +96100,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -98402,7 +98402,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -103063,7 +103063,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -109340,7 +109340,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -112569,7 +112569,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -116015,7 +116015,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -119158,7 +119158,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -122500,7 +122500,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -125566,7 +125566,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -128807,7 +128807,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -131989,7 +131989,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"
@@ -135430,7 +135430,7 @@
             "type": "string"
           },
           "fusion_version": {
-            "default": "integer-rrf-v5",
+            "default": "integer-rrf-v6",
             "minLength": 1,
             "title": "Fusion Version",
             "type": "string"

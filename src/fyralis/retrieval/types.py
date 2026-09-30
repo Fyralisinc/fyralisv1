@@ -78,7 +78,7 @@ class RetrievalSnapshot(Contract):
     access_scope_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     compiler_version: NonEmpty = "deterministic-query-v8"
     program_version: NonEmpty = "retrieval-algebra-v3"
-    fusion_version: NonEmpty = "integer-rrf-v5"
+    fusion_version: NonEmpty = "integer-rrf-v6"
     candidate_backend: CandidateBackendSnapshot | None = None
     candidate_backend_omission: NonEmpty | None = None
 

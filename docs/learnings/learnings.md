@@ -1,5 +1,19 @@
 # Engineering learnings
 
+## 2026-09-30 — Verify relevance at the actual composition boundary
+
+Having an embedding adapter does not mean a worker uses it. Verify the injected
+transport and saved model/version fingerprint, and preserve that fingerprint when
+another runner supplies budgets. A pooled semantic hit list is not per-source
+relevance. Positive similarity and distinct-path votes must remain source-specific;
+zero similarity and duplicate variants cannot manufacture agreement.
+
+Removing lexical overlap revealed that explicit Object lookups relied on incidental
+word matches for State delivery. Model that request as a structural need and retain
+the original integration test, rather than teaching the fixture to reproduce the
+new ranking. Separate controlled-vector mechanical proof, small real-embedding
+relevance checks and full-batch operational/quality proof.
+
 ## 2026-09-30 — Profile a tool operation including its delivery
 
 Removing one redundant read is insufficient when result projection or automatic

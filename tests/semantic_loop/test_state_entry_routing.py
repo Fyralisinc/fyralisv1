@@ -13,6 +13,7 @@ from fyralis.semantic_loop.state_entry_routing import (
     StateEntryRoutingObjectMetadata,
     StateEntryRoutingSignal,
     route_active_state_entries,
+    state_similarity_inputs,
 )
 
 
@@ -51,40 +52,50 @@ def test_agreement_outranks_object_only_without_a_loser_catalog() -> None:
     weak = _candidate("a-weak", dimension="office location", statement="Office is in Toronto.")
     strong = _candidate("z-strong")
     result = route_active_state_entries(
-        (weak, strong), signals=(_signal(),), max_entries=1, max_characters=12_000
+        (weak, strong),
+        signals=(_signal(),),
+        semantic_similarities={"one": {"z-strong-v1": 0.92}},
+        max_entries=1,
+        max_characters=12_000,
     )
     assert result.detailed_entry_version_ids == ("z-strong-v1",)
     assert result.omitted_entry_version_ids == ("a-weak-v1",)
     decision = result.decisions[1]
-    assert {item.pathway for item in decision.matches} == {"object", "lexical"}
+    assert {item.pathway for item in decision.matches} == {"object", "semantic"}
     assert decision.score == rank_fusion_score((1, 1))
 
 
-def test_identity_is_not_a_lexical_or_relationship_second_vote() -> None:
+def test_identity_alone_is_not_a_second_vote() -> None:
     entry = _candidate("one", dimension="Cedar", statement="Project Cedar.")
-    result = route_active_state_entries(
+    signals = (_signal(text="Project Cedar, Cedar."),)
+    assert state_similarity_inputs(
         (entry,),
-        signals=(_signal(text="Project Cedar, Cedar."),),
-        object_metadata=(
+        signals,
+        (
             StateEntryRoutingObjectMetadata(
                 object_id=ObjectId("project"), name="Project Cedar", aliases=("Cedar",)
             ),
         ),
+    ) == ({}, {})
+    result = route_active_state_entries(
+        (entry,),
+        signals=signals,
         max_entries=24,
         max_characters=12_000,
     )
     assert [match.pathway for match in result.decisions[0].matches] == ["object"]
 
 
-def test_dimension_and_answer_are_one_lexical_family() -> None:
+def test_dimension_and_answer_are_one_semantic_family() -> None:
     result = route_active_state_entries(
         (_candidate("one", owner="other"),),
         signals=(_signal(),),
+        semantic_similarities={"one": {"one-v1": 0.8}},
         max_entries=24,
         max_characters=12_000,
     )
     assert len(result.decisions[0].matches) == 1
-    assert result.decisions[0].matches[0].pathway == "lexical"
+    assert result.decisions[0].matches[0].pathway == "semantic"
     assert result.detailed_entry_version_ids == ("one-v1",)
 
 
@@ -96,12 +107,13 @@ def test_pathway_agreement_cannot_be_borrowed_from_another_signal() -> None:
             _signal("one", "Inventory updated."),
             _signal("two", "Approval granted.", "other"),
         ),
+        semantic_similarities={"two": {"one-v1": 0.9}},
         max_entries=24,
         max_characters=12_000,
     )
     assert [(item.signal_id, item.pathway) for item in result.decisions[0].matches] == [
         ("one", "object"),
-        ("two", "lexical"),
+        ("two", "semantic"),
     ]
     assert result.decisions[0].score == rank_fusion_score((1,))
 

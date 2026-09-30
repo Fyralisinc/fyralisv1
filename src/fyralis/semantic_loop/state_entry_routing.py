@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import math
 import re
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from itertools import zip_longest
 from typing import Annotated, Literal
 
@@ -17,36 +18,7 @@ from fyralis.semantic_loop.object_states import (
 )
 
 NonEmpty = Annotated[str, Field(min_length=1)]
-StatePathway = Literal["object", "relationship", "lexical", "correction", "semantic"]
-_LEXICAL_TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
-_STOP_WORDS = frozenset(
-    [
-        "a",
-        "an",
-        "and",
-        "are",
-        "as",
-        "at",
-        "be",
-        "by",
-        "for",
-        "from",
-        "has",
-        "in",
-        "is",
-        "it",
-        "of",
-        "on",
-        "or",
-        "that",
-        "the",
-        "this",
-        "to",
-        "was",
-        "were",
-        "with",
-    ]
-)
+StatePathway = Literal["object", "relationship", "correction", "semantic"]
 
 
 class AuthorizedStateEntryCandidate(Contract):
@@ -94,9 +66,8 @@ def route_active_state_entries(
     candidates: Sequence[AuthorizedStateEntryCandidate],
     *,
     signals: Sequence[StateEntryRoutingSignal],
-    object_metadata: Sequence[StateEntryRoutingObjectMetadata] = (),
     hard_required_entries: Collection[ObjectLocalStateEntryHandle] = (),
-    semantic_entry_version_ids: Sequence[str] = (),
+    semantic_similarities: Mapping[str, Mapping[str, float]] | None = None,
     max_entries: int,
     max_characters: int,
 ) -> StateEntryRoutingResult:
@@ -115,59 +86,39 @@ def route_active_state_entries(
         raise ValueError("authorized State-entry candidates must have unique handles and versions")
     if len({signal.signal_id for signal in signals}) != len(signals):
         raise ValueError("State routing signals must have unique identities")
-    if len({item.object_id for item in object_metadata}) != len(object_metadata):
-        raise ValueError("State routing Object metadata must have unique identities")
     if set(hard_required_entries) - handles.keys():
         raise ValueError("hard-required State entries are absent from candidates")
     required = {handles[handle] for handle in hard_required_entries}
-    names = sorted(
-        {name for item in object_metadata for name in (item.name, *item.aliases)},
-        key=lambda name: (-len(name), name),
-    )
-    name_pattern = (
-        re.compile(r"(?<!\w)(?:" + "|".join(re.escape(name) for name in names) + r")(?!\w)", re.I)
-        if names
-        else None
-    )
-    entry_tokens = {
-        version: (
-            _tokens(candidate.entry.dimension or "", name_pattern),
-            _tokens(candidate.entry.statement, name_pattern),
-        )
-        for version, candidate in versions.items()
-    }
+    semantic_similarities = semantic_similarities or {}
+    if set(semantic_similarities) - {signal.signal_id for signal in signals}:
+        raise ValueError("semantic scores contain an unknown signal")
+    for similarities in semantic_similarities.values():
+        if set(similarities) - versions.keys():
+            raise ValueError("semantic scores contain an unknown State entry")
+        if any(not math.isfinite(score) or not -1 <= score <= 1 for score in similarities.values()):
+            raise ValueError("semantic scores must be finite cosine similarities")
     matches: dict[str, list[StateEntryRoutingMatch]] = {version: [] for version in versions}
     best_scores = dict.fromkeys(versions, 0)
     per_signal: list[tuple[str, ...]] = []
     for signal in sorted(signals, key=lambda item: item.signal_id):
         objects = set(signal.object_ids)
         corrected = set(signal.corrected_evidence_ids)
-        terms = _tokens(signal.text, name_pattern)
-        paths: dict[StatePathway, dict[str, tuple[int, int]]] = {
+        paths: dict[StatePathway, dict[str, tuple[float, float]]] = {
             "object": {},
             "relationship": {},
-            "lexical": {},
             "correction": {},
             "semantic": {},
         }
         for version, candidate in versions.items():
-            if version in semantic_entry_version_ids:
-                paths["semantic"][version] = (-semantic_entry_version_ids.index(version), 0)
+            similarity = semantic_similarities.get(signal.signal_id, {}).get(version)
+            if similarity is not None and similarity > 0:
+                paths["semantic"][version] = (similarity, 0)
             if candidate.object_id in objects:
                 paths["object"][version] = (1, 0)
             # The owner's presence must not count a second time as a relationship.
             related = set(candidate.entry.full_support_grounded_object_ids) - {candidate.object_id}
             if related & objects:
                 paths["relationship"][version] = (len(related & objects), 0)
-            dimension, statement = entry_tokens[version]
-            dimension_overlap = len(dimension & terms)
-            statement_overlap = len(statement & terms)
-            if dimension_overlap or statement_overlap:
-                # Dimension and answer searches contribute only one lexical-family vote.
-                paths["lexical"][version] = (
-                    dimension_overlap + statement_overlap,
-                    dimension_overlap,
-                )
             if corrected & set(candidate.entry.full_support_evidence_ids):
                 paths["correction"][version] = (1, 0)
                 required.add(version)
@@ -237,11 +188,31 @@ def route_active_state_entries(
     )
 
 
-def _tokens(value: str, names: re.Pattern[str] | None) -> set[str]:
-    if names is not None:
-        value = names.sub(" ", value)
-    return {
-        token
-        for token in _LEXICAL_TOKEN.findall(value.casefold())
-        if len(token) > 1 and token not in _STOP_WORDS
+def state_similarity_inputs(
+    candidates: Sequence[AuthorizedStateEntryCandidate],
+    signals: Sequence[StateEntryRoutingSignal],
+    metadata: Sequence[StateEntryRoutingObjectMetadata],
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Remove exact identity labels so they do not manufacture a second relevance vote."""
+    names = sorted(
+        {name for item in metadata for name in (item.name, *item.aliases) if name.strip()},
+        key=lambda name: (-len(name), name),
+    )
+    pattern = (
+        re.compile(r"(?<!\w)(?:" + "|".join(re.escape(name) for name in names) + r")(?!\w)", re.I)
+        if names
+        else None
+    )
+
+    def text(value: str) -> str:
+        return " ".join((pattern.sub(" ", value) if pattern else value).split())
+
+    entries = {
+        item.entry.entry_version_id: text(f"{item.entry.dimension or ''}\n{item.entry.statement}")
+        for item in candidates
     }
+    queries = {signal.signal_id: text(signal.text) for signal in signals}
+    return (
+        {key: value for key, value in entries.items() if any(char.isalnum() for char in value)},
+        {key: value for key, value in queries.items() if any(char.isalnum() for char in value)},
+    )

@@ -29,6 +29,8 @@ def test_two_sources_reuse_new_identity_write_state_and_replay(connection_factor
     )
     model = TwoSources()
     runner = SharedIdentityBatchRunner(app, model, CONFIG)
+    assert runner.config.retrieval_version == app.config.retrieval_version
+    assert runner.config.retrieval_version.endswith(":state-ranking-structural-v1")
     result = runner.run(viewer, ids)
     assert result.acknowledged and result.batch.terminal_outcome.object_state_receipt
     before = counts(connection_factory)

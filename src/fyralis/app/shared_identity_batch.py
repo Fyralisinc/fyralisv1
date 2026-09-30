@@ -729,7 +729,10 @@ class SharedIdentityBatchRunner:
     ) -> None:
         if app.identities is None:
             raise ValueError("shared identity service is required")
-        self.app, self.model, self.config = app, model, config
+        self.app, self.model = app, model
+        # Retrieval composition (including vector model) belongs to the actual application.
+        # Caller budgets may differ, but cannot erase that dependency from saved fingerprints.
+        self.config = config.model_copy(update={"retrieval_version": app.config.retrieval_version})
         self.identity_selectors = bool(getattr(model, "supports_identity_selectors", False))
         self.atomic_joint = self.identity_selectors and bool(
             getattr(model, "supports_atomic_joint_submission", False)

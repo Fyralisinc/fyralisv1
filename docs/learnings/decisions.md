@@ -1,5 +1,30 @@
 # Decision record
 
+## DEC-20260930-EMBEDDING-RANKING — Semantic relevance with independent pathway agreement
+
+- Status: implemented; focused composition and bounded synthetic embedding proof.
+- Decision: replace current State word overlap and State-discovery lexical votes
+  with cosine similarity from the existing caller-supplied embedding transport.
+  Compute scores separately per source/inquiry; one source cannot lend a semantic
+  vote to another. Strip known identity labels before local semantic ranking, and
+  skip blank/punctuation-only content. Object, relationship and correction paths
+  remain independent. Explicit unassigned Object seeds get their own structural
+  need rather than being attached to every source.
+- Fusion: distinct pathway count precedes within-path rank; duplicate query
+  variants do not increase the count. Preserve hard requirements, correction
+  protection, fair source packing, canonical deduplication and context budgets.
+  Evidence fusion v6 adopts the same agreement-first precedence; exact references
+  still come first. Explicit v5 dispatch preserves runnable old snapshots.
+- Reuse: cache authorized State and query vectors by tenant/model/text hash in
+  the existing table. Batch misses, then reread the winning immutable cache rows.
+  No new index, persistence schema, migration or background work.
+- Composition owns the retrieval/model fingerprint; shared batch caller budgets
+  cannot erase it. No transport means explicitly structural-only ranking;
+  configured embedding failures reject without a lexical fallback.
+- Evidence: [report](../reports/embedding-context-ranking-20260930.md).
+  Full Alpen quality, long-source provider limits and whole-batch latency remain
+  unqualified. No worker or frozen database was changed.
+
 ## DEC-20260930-OPERATION-PREPARATION — Share work within one authorized tool operation
 
 - Status: implemented and provider-free verified.

@@ -355,7 +355,16 @@ def test_selected_view_preserves_hidden_state_and_enforces_issued_handles(
     retrieval = PostgresRetrieval(connection_factory)
     viewer = principal(tenant)
     project = register_object(object_registry, tenant, "Project Cedar", "selective-state-project")
-    store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
+    from tests.support.semantic_loop_state_discovery import MeaningVectors
+
+    class ApprovalVectors(MeaningVectors):
+        def vector(self, text):
+            key = 0 if "approval" in text.casefold() else 1
+            return tuple(1.0 if i == key else 0.0 for i in range(512))
+
+    store = PostgresObjectLocalStateStore(
+        connection_factory, clock=FrozenClock(instant), embedding_transport=ApprovalVectors()
+    )
     seed_answers = (
         ("approval", "Project Cedar approval is pending."),
         ("office location", "Project Cedar office is in Toronto."),

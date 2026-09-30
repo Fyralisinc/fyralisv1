@@ -2,15 +2,13 @@
 
 import hashlib
 import json
-import math
-import re
 from typing import Any
 
 from psycopg.rows import dict_row
 
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, TenantId
 from fyralis.objects import ObjectKind, normalize_alias
-from fyralis.retrieval import EmbeddingTransport, RetrievalSnapshot
+from fyralis.retrieval import EmbeddingTransport, RetrievalSnapshot, rank_fusion_score
 from fyralis.semantic_loop.object_states import (
     ConnectionFactory,
     DiscoveredStateEntry,
@@ -24,6 +22,7 @@ from fyralis.semantic_loop.object_states import (
     _state_record,
     _visible_entry_records_at_snapshot,
 )
+from fyralis.semantic_loop.state_embeddings import cached_state_vectors, cosine_similarity
 
 MAX_DISCOVERY_CANDIDATES = 4096
 DISCOVERY_PAGE_SIZE = 64
@@ -31,21 +30,6 @@ DISCOVERY_PAGE_SIZE = 64
 
 def _digest(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
-
-
-def _vectors(
-    transport: EmbeddingTransport, texts: tuple[str, ...]
-) -> tuple[tuple[float, ...], ...]:
-    try:
-        vectors = transport.embed(texts)
-    except Exception:
-        raise ObjectLocalStateConflict("State discovery embedding provider unavailable") from None
-    if len(vectors) != len(texts):
-        raise ObjectLocalStateConflict("State discovery vector count mismatch")
-    for vector in vectors:
-        if len(vector) != 512 or not all(math.isfinite(x) for x in vector) or not any(vector):
-            raise ObjectLocalStateConflict("State discovery invalid vector")
-    return vectors
 
 
 def discover_state(
@@ -66,7 +50,7 @@ def discover_state(
     request_digest = _digest(
         json.dumps(
             {
-                "version": "state-discovery-v3",
+                "version": "state-discovery-v4",
                 "model": transport.model_digest,
                 "principal": principal.model_dump(mode="json"),
                 "snapshot": snapshot.model_dump(mode="json"),
@@ -229,42 +213,16 @@ def discover_state(
             f"{entry.dimension}: {entry.statement}"
         )
     texts = tuple(dict.fromkeys(text_by_id.values()))
-    vectors_by_digest: dict[str, tuple[float, ...]] = {}
-    with connect() as connection, connection.cursor() as cursor:
-        cursor.execute(
-            "SELECT text_digest, embedding FROM retrieval.state_text_embeddings "
-            "WHERE tenant_id=%s AND model_digest=%s AND text_digest=ANY(%s)",
-            (str(tenant_id), transport.model_digest, [_digest(text) for text in texts]),
-        )
-        vectors_by_digest = {row[0]: tuple(row[1]) for row in cursor.fetchall()}
-    missing = tuple(text for text in texts if _digest(text) not in vectors_by_digest)
-    for offset in range(0, len(missing), 100):
-        batch = missing[offset : offset + 100]
-        vectors = _vectors(transport, batch)
-        with connect() as connection, connection.cursor() as cursor:
-            for text, vector in zip(batch, vectors, strict=True):
-                key = _digest(text)
-                cursor.execute(
-                    "INSERT INTO retrieval.state_text_embeddings VALUES (%s,%s,%s,%s) "
-                    "ON CONFLICT DO NOTHING",
-                    (str(tenant_id), transport.model_digest, key, list(vector)),
-                )
-                # Use the winning persisted vector if another request populated it concurrently.
-                cursor.execute(
-                    "SELECT embedding FROM retrieval.state_text_embeddings "
-                    "WHERE tenant_id=%s AND model_digest=%s AND text_digest=%s",
-                    (str(tenant_id), transport.model_digest, key),
-                )
-                stored = cursor.fetchone()
-                assert stored is not None
-                vectors_by_digest[key] = tuple(stored[0])
-    query = _vectors(transport, (question,))[0] if question.strip() and rows else None
-    query_norm = math.sqrt(sum(x * x for x in query)) if query else 1.0
-    tokens = set(re.findall(r"\w+", question.casefold()))
+    vectors = cached_state_vectors(connect, transport, tenant_id, texts)
+    vectors_by_digest = {_digest(text): vector for text, vector in zip(texts, vectors, strict=True)}
+    query = (
+        cached_state_vectors(connect, transport, tenant_id, (question,))[0]
+        if question.strip() and rows
+        else None
+    )
     seeds = set(seed_object_ids)
-    scores: dict[str, float] = {row["candidate_id"]: 0.0 for row in rows}
+    ranks: dict[str, list[int]] = {row["candidate_id"]: [] for row in rows}
     semantic: list[tuple[float, str]] = []
-    lexical: list[tuple[float, str]] = []
     structural: list[tuple[float, str]] = []
     for row in rows:
         key = row["candidate_id"]
@@ -272,16 +230,12 @@ def discover_state(
         text = text_by_id[key]
         vector = vectors_by_digest[_digest(text)]
         if query:
-            cosine = sum(a * b for a, b in zip(query, vector, strict=True)) / (
-                query_norm * math.sqrt(sum(x * x for x in vector))
-            )
-            semantic.append((cosine, key))
-        overlap = len(tokens & set(re.findall(r"\w+", text.casefold())))
-        if overlap:
-            lexical.append((float(overlap), key))
+            cosine = cosine_similarity(query, vector)
+            if cosine > 0:
+                semantic.append((cosine, key))
         if seeds & {ObjectId(row["object_id"]), *entry.full_support_grounded_object_ids}:
             structural.append((1.0, key))
-    for pathway in (semantic, lexical, structural):
+    for pathway in (semantic, structural):
         previous_score = None
         rank = 0
         for position, (score, key) in enumerate(
@@ -291,7 +245,8 @@ def discover_state(
             if score != previous_score:
                 rank = position
                 previous_score = score
-            scores[key] += 1 / (60 + rank)
+            ranks[key].append(rank)
+    scores = {key: rank_fusion_score(values) for key, values in ranks.items()}
     ranked = sorted(rows, key=lambda row: (-scores[row["candidate_id"]], row["candidate_id"]))
     selected: list[DiscoveredStateEntry] = []
     owners: set[ObjectId] = set()

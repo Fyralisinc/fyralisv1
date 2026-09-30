@@ -1,5 +1,14 @@
 # Explicitly deferred work
 
+## 2026-09-30 — Retire frozen Evidence fusion v5 when runnable snapshots expire
+
+Deferred compatibility cleanup; owner: Retrieval maintenance. The current default
+is integer-rrf-v6. Keep only explicit v5 ordering for preserved resumable snapshots.
+Removal gate: prove no activated or resumable batch/Search snapshot still requests
+v5 and verify historical receipt readers separately; then remove v5 runtime dispatch
+and its compatibility test. Preserve historical migrations, bundles and receipts.
+See [plan](../plans/fyralis-v1-embedding-context-ranking-20260930.md).
+
 2026-09-29 — Retire the v26 identity/State/Goal row patch shapes only after
 pending saved sessions are no longer resumable and the same cases pass the
 exact-path reviewer with saved-response parity. Owner: native atomic provider.

@@ -1,5 +1,33 @@
 # Implementation journey
 
+## 2026-09-30 — Reuse the embedding module for context ranking
+
+Implemented per-source cosine ranking and independent pathway agreement on
+`codex/embedding-context-ranking-20260930`. Reused the existing OpenAI adapter and
+State vector table, batching/deduplicating cache misses and retaining exact/access
+boundaries. Current State no longer uses word overlap or a pooled semantic vote.
+Evidence fusion now honors agreement before content rank and explicitly dispatches
+v5 for frozen snapshots. Shared batches preserve the composed model fingerprint.
+
+Integration testing exposed two hidden dependencies: zero-cosine discovery hits
+previously received a semantic vote, and pronoun-only Object lookups depended on
+lexical overlap to expose State. Nonpositive similarities now abstain; unassigned
+explicit Object seeds create independent structural needs. Identity-only punctuation
+is skipped, avoiding an artificial semantic vote. The original lookup tests pass
+without weakening their before-identity State-delivery requirement.
+
+Found the existing ignored credential setup and made one synthetic embedding
+request (six texts, two predefined controls); both meaningful paraphrases ranked
+above word-sharing distractors. No semantic model call, company-answer review,
+Alpen database edit or worker resumption. The bounded check does not establish
+production relevance or latency. [Report](../reports/embedding-context-ranking-20260930.md).
+
+Removed State lexical voting, pooled per-batch semantic votes and unused router
+metadata arguments. Preserved separate historical-window selection, lexical
+Evidence candidates, exact alias lookup, frozen runtime copies and receipts.
+Updated current, decisions, learnings and the v5 cleanup gate in todo; no migration,
+new configuration switch or provider was added.
+
 ## 2026-09-30 — Complete four ordered latency improvements
 
 Implemented independent parts in parallel, then checked tool preparation, graph

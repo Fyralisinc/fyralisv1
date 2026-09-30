@@ -88,7 +88,7 @@ def test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings(
         )
         assert (
             connection.execute("SELECT count(*) FROM retrieval.state_text_embeddings").fetchone()[0]
-            == 1
+            == 3  # One State text and two distinct query texts are cached.
         )
     assert (
         store.search(

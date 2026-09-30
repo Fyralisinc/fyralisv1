@@ -155,11 +155,17 @@ from fyralis.semantic_loop.prompts import (
     sanitize_object_local_state,
     trusted_instructions,
 )
+from fyralis.semantic_loop.state_embeddings import (
+    StateVectorReader,
+    cosine_similarity,
+    validate_vectors,
+)
 from fyralis.semantic_loop.state_entry_routing import (
     AuthorizedStateEntryCandidate,
     StateEntryRoutingObjectMetadata,
     StateEntryRoutingSignal,
     route_active_state_entries,
+    state_similarity_inputs,
 )
 from fyralis.semantic_loop.state_history import (
     StateHistoryCandidate,
@@ -257,6 +263,7 @@ class _ExecutionState:
     exposure: CanonicalExposure
     context: ContextBundle
     object_state_snapshot: ObjectLocalStateSnapshot | None = None
+    similarity_vectors: dict[str, tuple[float, ...]] = field(default_factory=dict)
     goal_snapshot: GoalSnapshot | None = None
     goal_lookups: tuple[GoalLookupReceipt, ...] = ()
     goal_disposition: GoalDisposition | None = None
@@ -1486,7 +1493,13 @@ class SemanticLoop:
                         )
                     }
                 )
-        object_local_states = _object_local_state_contexts(request, state)
+        embed = (
+            partial(self._object_state_store.embed_context_texts, request.tenant_id)
+            if self._object_state_store is not None
+            and self._object_state_store.semantic_search_enabled
+            else None
+        )
+        object_local_states = _object_local_state_contexts(request, state, embed=embed)
         state_recall_handles = tuple(
             handle
             for item in object_local_states
@@ -3743,6 +3756,8 @@ def _mentioned_state_seed_ids(
 def _object_local_state_contexts(
     request: SemanticRunRequest,
     state: _ExecutionState,
+    *,
+    embed: StateVectorReader | None = None,
 ) -> tuple[ObjectLocalStateContext, ...]:
     if state.object_state_snapshot is None:
         return ()
@@ -3842,17 +3857,51 @@ def _object_local_state_contexts(
             )
             for record in state.investigation_activation.records
         )
-        semantic_entry_version_ids = tuple(
-            hit.entry.entry_version_id
-            for hit in state.object_state_snapshot.discovered_entries
-            if hit.is_current
+        # Explicit Object lookups must offer their State even for a pronoun-only source.
+        # Give otherwise-unassigned direct seeds their own structural need; never attribute
+        # an Object to every source merely because another source/lookup introduced it.
+        signaled_objects = {object_id for signal in signals for object_id in signal.object_ids}
+        signals += tuple(
+            StateEntryRoutingSignal(
+                signal_id=f"object:{object_id}", text="", object_ids=(object_id,)
+            )
+            for object_id in sorted(set(request.direct_state_object_ids) - signaled_objects)
         )
+        similarities: dict[str, dict[str, float]] = {}
+        if embed is not None and candidates and signals:
+            entry_texts, query_texts = state_similarity_inputs(
+                candidates, signals, tuple(metadata.values())
+            )
+            needed = (
+                tuple(dict.fromkeys((*entry_texts.values(), *query_texts.values())))
+                if entry_texts and query_texts
+                else ()
+            )
+            missing = tuple(text for text in needed if text not in state.similarity_vectors)
+            if missing:
+                vectors = embed(missing)
+                validate_vectors(vectors, len(missing))
+                state.similarity_vectors.update(zip(missing, vectors, strict=True))
+            for signal_id, query in query_texts.items() if entry_texts else ():
+                scores = {
+                    version: cosine_similarity(
+                        state.similarity_vectors[query], state.similarity_vectors[text]
+                    )
+                    for version, text in entry_texts.items()
+                }
+                # One semantic vote per signal/entry, over the best positive hits.
+                # Its candidate cap is the existing detailed-entry allowance.
+                similarities[signal_id] = dict(
+                    sorted(
+                        ((version, score) for version, score in scores.items() if score > 0),
+                        key=lambda item: (-item[1], item[0]),
+                    )[:_OBJECT_STATE_DETAILED_ENTRY_BUDGET]
+                )
         baseline = route_active_state_entries(
             candidates,
             signals=signals,
-            object_metadata=tuple(metadata.values()),
             hard_required_entries=hard_required,
-            semantic_entry_version_ids=semantic_entry_version_ids,
+            semantic_similarities=similarities,
             max_entries=_OBJECT_STATE_DETAILED_ENTRY_BUDGET,
             max_characters=_OBJECT_STATE_TEXT_CHARACTER_BUDGET,
         )
@@ -3868,9 +3917,8 @@ def _object_local_state_contexts(
         routing = route_active_state_entries(
             candidates,
             signals=signals,
-            object_metadata=tuple(metadata.values()),
             hard_required_entries=(*hard_required, *retained_handles),
-            semantic_entry_version_ids=semantic_entry_version_ids,
+            semantic_similarities=similarities,
             max_entries=_OBJECT_STATE_DETAILED_ENTRY_BUDGET + len(displaced),
             max_characters=_OBJECT_STATE_TEXT_CHARACTER_BUDGET
             + sum(len(item.dimension or "") + len(item.statement) for item in displaced),

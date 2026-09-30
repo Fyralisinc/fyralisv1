@@ -29,7 +29,15 @@ class MeaningVectors:
 
     def vector(self, text):
         # Paraphrases deliberately have no shared lexical terms.
-        key = 0 if ("receiving reviewer" in text or "handoff bottleneck" in text) else 1
+        key = (
+            0
+            if (
+                "receiving reviewer" in text
+                or "handoff bottleneck" in text
+                or "who receives the transfer" in text
+            )
+            else 1
+        )
         return tuple(1.0 if i == key else 0.0 for i in range(512))
 
 

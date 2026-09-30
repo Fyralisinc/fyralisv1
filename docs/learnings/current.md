@@ -1,5 +1,18 @@
 # Current implementation context
 
+## Embedding relevance and pathway agreement — 2026-09-30
+
+State entry relevance now uses per-source embedding cosine similarity through the
+existing State transport/cache. Distinct pathways outrank a single pathway; repeated
+variants count once. Explicit Object lookups retain structural recall even when a
+source contains only a pronoun. Identity-only text cannot create a semantic vote.
+New Evidence fusion is v6; frozen v5 dispatch remains explicit. The shared runner
+preserves the composed retrieval/model fingerprint. Unconfigured composition is
+explicitly structural-only. The existing adapter passed a bounded six-text live
+embedding check; Alpen remains paused and has not qualified this ranking change.
+See the [plan](../plans/fyralis-v1-embedding-context-ranking-20260930.md) and
+[report](../reports/embedding-context-ranking-20260930.md).
+
 ## Alpen four-step latency follow-up — 2026-09-30
 
 Shared Goal operations now prepare State once and deliver their updated context

@@ -56,6 +56,7 @@ from fyralis.retrieval.execution import (
 )
 from fyralis.retrieval.fusion import (
     FUSION_VERSION,
+    LEGACY_FUSION_VERSION,
     CandidateKey,
     CandidateReceipt,
     FusedCandidate,
@@ -595,7 +596,10 @@ class PostgresRetrieval:
                         canonical_programs,
                     )
                 )
-        fused = fuse(tuple(receipt for item in executions for receipt in item.receipts))
+        fused = fuse(
+            tuple(receipt for item in executions for receipt in item.receipts),
+            version=snapshot.fusion_version,
+        )
         selected_candidates = fused[:candidate_limit]
         candidate_proposition_ids = frozenset(
             PropositionId(item.candidate.canonical_id)
@@ -925,7 +929,9 @@ class PostgresRetrieval:
             )
             fused_by_need = {
                 need_id: items[:per_need_candidate_limit]
-                for need_id, items in fuse_by_need(tuple(receipts)).items()
+                for need_id, items in fuse_by_need(
+                    tuple(receipts), version=request.snapshot.fusion_version
+                ).items()
             }
             fused = merge_round_robin(
                 fused_by_need,
@@ -2459,7 +2465,7 @@ def _validate_retrieval_versions(snapshot: RetrievalSnapshot) -> None:
     if (
         snapshot.compiler_version not in SUPPORTED_COMPILER_VERSIONS
         or snapshot.program_version != PROGRAM_VERSION
-        or snapshot.fusion_version != FUSION_VERSION
+        or snapshot.fusion_version not in {FUSION_VERSION, LEGACY_FUSION_VERSION}
     ):
         raise RetrievalStaleSnapshot(
             "requested deterministic Retrieval implementation is not available"

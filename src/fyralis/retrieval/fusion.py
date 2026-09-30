@@ -11,7 +11,8 @@ RRF_K = 60
 RRF_SCALE = 1_000_000
 PATHWAY_BREADTH_SCALE = 100_000_000
 EXACT_BONUS = 10_000_000_000
-FUSION_VERSION = "integer-rrf-v5"
+FUSION_VERSION = "integer-rrf-v6"
+LEGACY_FUSION_VERSION = "integer-rrf-v5"
 CandidateStableTieKey = tuple[int, tuple[str, ...]]
 
 
@@ -45,13 +46,17 @@ class FusedCandidate:
 
 def fuse_by_need(
     receipts: tuple[CandidateReceipt, ...],
+    *,
+    version: str = FUSION_VERSION,
 ) -> dict[str, tuple[FusedCandidate, ...]]:
     """Fuse independently per information need before sharing a hydration budget."""
 
+    if version not in {FUSION_VERSION, LEGACY_FUSION_VERSION}:
+        raise ValueError("unsupported fusion version")
     need_ids = sorted({receipt.need_id for receipt in receipts})
     return {
         need_id: _fuse_one_need(
-            tuple(receipt for receipt in receipts if receipt.need_id == need_id)
+            tuple(receipt for receipt in receipts if receipt.need_id == need_id), version=version
         )
         for need_id in need_ids
     }
@@ -103,13 +108,17 @@ def merge_round_robin(
     return tuple(ordered)
 
 
-def fuse(receipts: tuple[CandidateReceipt, ...]) -> tuple[FusedCandidate, ...]:
+def fuse(
+    receipts: tuple[CandidateReceipt, ...], *, version: str = FUSION_VERSION
+) -> tuple[FusedCandidate, ...]:
     """Fuse per need and deterministically merge without duplicate hydration."""
 
-    return merge_round_robin(fuse_by_need(receipts))
+    return merge_round_robin(fuse_by_need(receipts, version=version))
 
 
-def _fuse_one_need(receipts: tuple[CandidateReceipt, ...]) -> tuple[FusedCandidate, ...]:
+def _fuse_one_need(
+    receipts: tuple[CandidateReceipt, ...], *, version: str
+) -> tuple[FusedCandidate, ...]:
     """Fuse by stable within-path rank for exactly one information need."""
 
     grouped: dict[CandidateKey, dict[tuple[str, str], CandidateReceipt]] = {}
@@ -137,7 +146,7 @@ def _fuse_one_need(receipts: tuple[CandidateReceipt, ...]) -> tuple[FusedCandida
             exact=RetrievalPathway.EXACT in best_by_pathway,
         )
         fused.append(FusedCandidate(candidate=candidate, score=score, receipts=ordered))
-    return tuple(sorted(fused, key=_fused_sort_key))
+    return tuple(sorted(fused, key=lambda item: _fused_sort_key(item, version=version)))
 
 
 def rank_fusion_score(best_pathway_ranks: Collection[int], *, exact: bool = False) -> int:
@@ -151,7 +160,7 @@ def rank_fusion_score(best_pathway_ranks: Collection[int], *, exact: bool = Fals
 
 
 def _fused_sort_key(
-    item: FusedCandidate,
+    item: FusedCandidate, *, version: str
 ) -> tuple[bool, int, int, CandidateDomain, bool, CandidateStableTieKey, str]:
     stable_keys = {
         receipt.stable_tie_key for receipt in item.receipts if receipt.stable_tie_key is not None
@@ -166,8 +175,8 @@ def _fused_sort_key(
     content_rank = min((r.rank for r in (broad_content or content)), default=2**31)
     return (
         not any(r.pathway == RetrievalPathway.EXACT for r in item.receipts),
-        content_rank,
-        -item.score,
+        content_rank if version == LEGACY_FUSION_VERSION else -item.score,
+        -item.score if version == LEGACY_FUSION_VERSION else content_rank,
         item.candidate.domain,
         not stable_keys,
         stable_key,

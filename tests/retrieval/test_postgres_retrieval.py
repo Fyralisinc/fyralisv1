@@ -1203,7 +1203,9 @@ def test_budget_truncation_is_deterministic_and_snapshot_handles_are_enforced(
             ),
         )
 
-    old_snapshot = first.snapshot.model_copy(update={"compiler_version": "deterministic-query-v7"})
+    old_snapshot = first.snapshot.model_copy(
+        update={"compiler_version": "deterministic-query-v7", "fusion_version": "integer-rrf-v5"}
+    )
     replay = retrieval.search(
         tenant,
         viewer,
@@ -1214,6 +1216,8 @@ def test_budget_truncation_is_deterministic_and_snapshot_handles_are_enforced(
         ),
     )
     assert replay.request.snapshot.compiler_version == "deterministic-query-v7"
+    assert replay.request.snapshot.fusion_version == "integer-rrf-v5"
+    assert first.snapshot.fusion_version == "integer-rrf-v6"
     assert first.snapshot.compiler_version == "deterministic-query-v8"
 
 

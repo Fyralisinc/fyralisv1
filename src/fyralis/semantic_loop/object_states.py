@@ -726,6 +726,10 @@ class ObjectLocalStateStore(Protocol):
     @property
     def semantic_search_enabled(self) -> bool: ...
 
+    def embed_context_texts(
+        self, tenant_id: TenantId, texts: tuple[str, ...]
+    ) -> tuple[tuple[float, ...], ...]: ...
+
     def load(
         self,
         tenant_id: TenantId,
@@ -819,6 +823,16 @@ class PostgresObjectLocalStateStore:
     @property
     def semantic_search_enabled(self) -> bool:
         return self._embedding_transport is not None
+
+    def embed_context_texts(
+        self, tenant_id: TenantId, texts: tuple[str, ...]
+    ) -> tuple[tuple[float, ...], ...]:
+        """Embed already authorized text; retrieval must establish authority first."""
+        if self._embedding_transport is None:
+            raise ObjectLocalStateConflict("State context ranking requires an embedding transport")
+        from fyralis.semantic_loop.state_embeddings import cached_state_vectors
+
+        return cached_state_vectors(self._connect, self._embedding_transport, tenant_id, texts)
 
     def load(
         self,

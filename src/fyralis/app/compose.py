@@ -170,10 +170,14 @@ def compose_runtime(
         config = config.model_copy(
             update={
                 "retrieval_version": (
-                    f"{config.retrieval_version}:state-discovery-v3:"
+                    f"{config.retrieval_version}:state-discovery-v4:state-ranking-embedding-v1:"
                     f"{state_embedding_transport.model_digest}"
                 ),
             }
+        )
+    else:
+        config = config.model_copy(
+            update={"retrieval_version": f"{config.retrieval_version}:state-ranking-structural-v1"}
         )
     if state_only:
         inline_versions = (
