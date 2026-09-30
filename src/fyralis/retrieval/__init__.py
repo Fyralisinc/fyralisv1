@@ -17,6 +17,9 @@ from fyralis.retrieval.errors import (
 from fyralis.retrieval.fusion import rank_fusion_score
 from fyralis.retrieval.optional_vectors import (
     EMBEDDING_DIMENSIONS,
+    EmbeddingGenerationInterrupted,
+    EmbeddingGenerationSuperseded,
+    EmbeddingGenerationTarget,
     EmbeddingProjectionResult,
     PostgresEmbeddingIndex,
 )
@@ -76,6 +79,9 @@ __all__ = [
     "ContextSource",
     "ContextTrigger",
     "CoverageLimitations",
+    "EmbeddingGenerationInterrupted",
+    "EmbeddingGenerationSuperseded",
+    "EmbeddingGenerationTarget",
     "EmbeddingProjectionResult",
     "EmbeddingTransport",
     "EvidenceHydration",

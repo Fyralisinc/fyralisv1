@@ -545,6 +545,21 @@ claimable. No live company scope or Think is activated automatically.
   activation, retention, rebuild, health, and lag;
 - lexical/exact canonical Retrieval remains available throughout failure.
 
+Local/provider-free status: complete at C10 for lifecycle mechanics. A forward Retrieval migration
+freezes each generation's Evidence and semantic cutoffs, retires ambiguous pre-C10 in-progress
+generations on upgrade, and adds tenant-scoped jobs, attempts and audited cancel/retry controls. The
+worker claims under bounded renewable leases, persists each validated embedding batch through the
+existing projection, resumes missing rows after failure/cancellation, activates only complete
+generations and prevents a late older cutoff from replacing a newer active generation. Health
+reports content-free backlog and active-cutoff lag. Explicit rebuild pins the active generation it
+will replace; ordinary exact/lexical Retrieval remains the fallback whenever no active generation
+covers a snapshot.
+
+No embedding provider/model, egress policy, deployed worker, automatic schedule or destructive
+retention interval is selected. Old replayable derived generations are inspection-only retention
+candidates until the C19/C20 operational policy is approved. This boundary makes no semantic-
+quality, accelerator-capacity or production-activation claim and does not affect Think readiness.
+
 ### P6B: GitHub code indexing
 
 - durable queue/job identity for Repository/default/PR generations;
@@ -706,7 +721,7 @@ fetchers or manifests alone do not meet this gate.
 | C7 — locally complete | Test-sufficient exact grounding work/repair and throughput | Exact/ambiguous/missing/correction plus 128-item bounded local load target; no inferred identity and no READY writer |
 | C8 — locally complete | Current authorization, lifecycle heads, and sole READY writer | Shared operation/race/revocation matrix; provider-specific transition loaders remain C12–C16 |
 | C9 — locally complete | PostgreSQL RLS and process-role tenant-session contract | Every current tenant table is fail-closed locally; external identities/transport/object-store isolation remain C19/C20 |
-| C10 | Signal-index worker lifecycle | Complete-only generation and lexical fallback |
+| C10 — locally complete | Signal-index worker lifecycle | Immutable cutoffs, resumable checkpoints, monotonic complete-only activation and lexical fallback; provider/deployment remain C19/C20 |
 | C11 | GitHub code-index worker lifecycle | Snapshot/overlay/vector/access/recovery gate |
 | C12 | Jira through governed path | Mock/load then approved live shadow, Think off |
 | C13 | GitHub through governed path | Multi-Repository work/code lifecycle and scale |

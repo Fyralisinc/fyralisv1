@@ -6643,3 +6643,14 @@ Future guardrail: test every tenant-bearing table for both `USING` and `WITH CHE
 before runtime SQL on an idle connection, and keep process roles non-owner/non-bypass. Separately
 qualify production identity, pool reset and credential-containment controls; do not collapse the
 local query-bug gate into that external security claim.
+
+## LRN-20260930-INGESTION-88 — A resumable derived generation needs both a frozen target and monotonic promotion
+
+Checkpointing rows is not sufficient if retry recomputes the current cutoff: the same generation
+then changes meaning as new Evidence arrives. Complete-only activation is also insufficient when
+two valid jobs finish out of order, because an older complete build can still replace a newer one.
+
+Future guardrail: persist model identity and cutoffs before the first expensive call, resume only
+missing rows, and serialize promotion while comparing the completed cutoff with the active cutoff.
+Treat a dominated late completion as a terminal superseded result. Keep canonical lexical/exact
+Retrieval available whenever the optional generation is absent, failed, cancelled or behind.

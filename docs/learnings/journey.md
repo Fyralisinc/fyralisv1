@@ -187,6 +187,14 @@ dated journey entries are append-only and preserve what happened, including mist
   under non-owner process roles. This does not secure a compromised credential that can reset its
   own custom PostgreSQL setting and is not cloud/pool/Kafka/S3/network production qualification;
   those external controls remain C19/C20 and all roles stay disabled.
+- C10 now supplies the provider-free signal-index job lifecycle. Embedding generations freeze their
+  Evidence/semantic cutoff before work, then durable bounded leases, attempts and audited controls
+  drive resumable batch checkpoints. Failure/cancellation leaves the prior active generation
+  untouched; retry embeds only missing rows; complete promotion is tenant-serialized and a late
+  older cutoff becomes `SUPERSEDED`. Explicit same-cutoff rebuild is fenced to the active generation
+  selected at enqueue. Health exposes content-free backlog/lag and current Retrieval remains exact/
+  lexical when vectors do not cover its snapshot. No provider/model, deployed worker, automatic
+  retention, semantic-quality claim or Think activation is selected.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18976,3 +18984,45 @@ Lifecycle accounting:
   existing Think batching and every disabled runtime switch.
 - Deferred: hostile-credential isolation, connection-pool reset proof, backup identity, Kafka/S3/
   network controls and target-cluster qualification to C19/C20.
+
+## 2026-09-30 — C10 signal-index lifecycle passed provider-free
+
+C10 converts the existing manual Evidence/Proposition pgvector refresh into a durable, source-
+neutral job lifecycle without selecting a real embedding provider. Generation creation now freezes
+the exact model digest, dimensions and Evidence/semantic cutoffs. The worker claims one tenant job
+under a bounded renewable lease, records attempts, checkpoints each validated batch through the
+existing projection and audits cancellation/retry controls without recording content.
+
+Failure and cancellation leave the old active generation unchanged. Retry reuses copied and newly
+written rows and embeds only what remains. Promotion verifies completeness under a per-tenant lock;
+self-review added a missing monotonic fence after a regression demonstrated the risk of an older
+job finishing after a newer one. The late job now terminalizes as `SUPERSEDED`. A generation whose
+frozen cutoff is already behind current canonical data may still be complete, but Retrieval refuses
+to pin it for the newer snapshot and uses its existing exact/lexical pathways. Health reports the
+active generation, semantic/Evidence lag and content-free queue counts. A same-cutoff rebuild must
+name the currently active generation and cannot silently replace a pointer that changed meanwhile.
+
+Focused worker, complete Retrieval, embedding, document, migration and release-contract tests pass
+against disposable PostgreSQL. Ruff, strict mypy, architecture, contract snapshots and release-
+input validation pass. No external embedding call, provider data, model/Think call or deployment
+activation occurred. The broader repository baseline remains the previously recorded non-green
+evaluation/artifact environment; C10 did not claim otherwise.
+
+Lifecycle accounting:
+
+- Added: one forward Retrieval migration; immutable generation targets; tenant-scoped jobs,
+  attempts and controls; the worker; content-free health/lag and focused recovery/race tests.
+- Modified: optional projection preparation, interruption points and activation now obey frozen
+  targets and monotonic tenant promotion; migration/release locks advance to 66 migrations and the
+  fail-closed database inventory recognizes the new tables without granting them to a deployed role.
+- Superseded: synchronous caller-owned refresh/activation as the intended operational lifecycle.
+  The direct API remains a tested low-level projection primitive used by the worker and historical
+  provider-free tests; it is not a second scheduler.
+- Retired: pre-C10 `building` generations during upgrade, because their intended cutoff was never
+  persisted and cannot be reconstructed safely.
+- Deleted: nothing; canonical data, historical migrations and prior receipts remain preserved.
+- Preserved: Evidence/Object/State authority, current Retrieval algebra and access checks, exact/
+  lexical fallback, existing Think batching and every disabled provider/deployment/model switch.
+- Deferred: provider/model and egress selection, quality/resource qualification and deployed worker
+  composition to C19/C20; destructive derived-index retention to TODO-20260930-095; GitHub code-
+  index lifecycle remains C11.

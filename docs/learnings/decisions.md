@@ -10270,3 +10270,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   and target-cluster proof remain C19/C20 gates.
 - Evidence: `security/001_tenant_rls.sql`, exhaustive policy-expression inventory and disposable
   PostgreSQL non-owner tests for absent, matching and cross-tenant contexts.
+
+## DEC-20260930-360 — Freeze signal-index cutoffs and activate generations monotonically
+
+- Status: accepted for the local/provider-free C10 boundary; no embedding provider, deployed worker
+  or production activation is approved.
+- Decision: create the generation and its durable job from one immutable Evidence/semantic cutoff
+  plus exact model identity. Persist each validated batch in the existing derived projection. A
+  bounded renewable lease owns one attempt; cancellation and failure preserve checkpoints, and an
+  audited retry resumes only missing rows. Activation is complete-only and serialized per tenant;
+  a late generation whose cutoff is dominated by the active generation terminalizes as
+  `SUPERSEDED` instead of moving the active pointer backward. An explicit same-cutoff rebuild pins
+  the generation it intends to replace and fails closed if that active pointer changes.
+- Consequences: current ingestion can advance while a build runs. A complete but already-lagging
+  generation may become active, yet Retrieval will omit its vector lane for a newer snapshot and
+  continue through canonical exact/lexical pathways. Pre-C10 unfinished generations have no proven
+  immutable target and are retired during upgrade rather than guessed. Derived-generation deletion
+  remains disabled pending TODO-20260930-095 because pinned replay and retention requirements are
+  not yet fixed.
+- Evidence: `retrieval/007_signal_index_jobs.sql`, the source-neutral worker lifecycle tests,
+  existing embedding/Retrieval regressions and migration/release gates.
