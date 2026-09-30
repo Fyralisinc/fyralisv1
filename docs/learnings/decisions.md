@@ -10351,3 +10351,31 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   decision.
 - Evidence: strict V2 codec/custody tests, PostgreSQL restart and crash-injection tests, mock Jira
   issue/comment pagination, disposable MinIO/Kafka composition and V1 regression gates.
+
+## DEC-20261001-364 — Reconcile Jira only from complete inventories or explicit restrictive facts
+
+- Status: accepted for local/provider-free C12C; real Jira completeness and lifecycle signals remain
+  unqualified until C12-live.
+- Decision: carry one strict canonical reconciliation request through the same resource-bound raw
+  custody and normalized delivery path. A complete inventory must be built from digest-verified,
+  contiguous, terminal page chains for every declared Project. Inventory comparison may derive a move only when both the
+  previous and current generation-bound inventories are complete and the provider revision
+  advances. Lifecycle `authority_version` is an independently ordered provider/reconciliation
+  observation and must dominate the snapshot's revision-derived authority; it is not synthesized
+  from content order. Missing items remain reported ambiguity and receive an item-level `UNKNOWN`
+  access fence; they never become tombstones. Deletion, Project removal and access
+  narrowing require separately typed restrictive facts; a 403/404, incomplete scan or absent poll
+  row cannot satisfy those contracts. A move outside current authority emits an item-level unknown
+  access fence rather than importing out-of-scope content.
+- Consequences: exact replay is deterministic and provider ambiguity fails closed without
+  fabricating tombstones. A complete-inventory omission hides the item pending investigation;
+  incomplete enumeration derives no item claim. Same-revision Project drift is a conflict. Restrictive facts may still
+  apply when content enumeration is incomplete, but they must target an observed installation,
+  Project or item. The planner supplies controls to the existing C12A projector and introduces no
+  Jira-specific coordinator, Object rule, READY writer or Think behavior.
+- Transport: governed V2 snapshots and transition envelopes publish only to the manifest Jira
+  normalized/control topics. The old synthetic names remain confined to immutable V1 fixtures and
+  are not provisioned as governed runtime topics.
+- Evidence: strict manifest codec and raw-custody-to-normalized-delivery test; move/delete/removal/
+  narrowing/conflict/generation tests; deterministic 11,301-issue normalization replay; C12A
+  authority projection and shared C8 revocation gates.

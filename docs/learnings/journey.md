@@ -19134,3 +19134,37 @@ Lifecycle accounting:
   Think batching and every provider/deployment/model switch.
 - Deferred: provider reconciliation, confirmed lifecycle/access transitions, 11,301-record governed
   replay and trial-path removal to C12C; real Jira facts and Think-off shadow to C12-live.
+
+## 2026-10-01 — C12C Jira reconciliation and representative load passed locally
+
+C12C adds a strict canonical Jira reconciliation manifest to the same resource-bound raw-custody
+and normalized-delivery path used by issue/comment pages. A builder earns the `complete` inventory
+state only from digest-verified, contiguous, terminal page chains for every declared Project. The
+pure planner compares only complete previous/current inventories from one installation generation. A newer cross-Project revision
+emits a move; equal-revision Project drift is reported as conflict; a complete-inventory omission
+remains explicit ambiguity and receives an `UNKNOWN` access fence, never a tombstone. Incomplete
+enumeration derives no item claim. Deletion, Project removal and access narrowing require typed restrictive facts, and
+out-of-scope moves fence the item as unknown instead of importing destination content.
+
+Provider-free tests carry a confirmed-delete manifest from raw custody through normalized delivery,
+exercise move/removal/narrowing/generation and unobserved-scope denial, and deterministically replay
+an 11,301-issue normalization shape twice. The measured local component run completed in about
+7.4 seconds at roughly 86 MiB peak RSS. This is not evidence that a real Jira site supplies complete
+inventories or authoritative lifecycle events; that provider truth remains C12-live with Think off.
+
+Lifecycle accounting:
+
+- Added: strict reconciliation request/inventory/fact/plan contracts, governed-page inventory
+  builder, deterministic planner, resource-normalizer dispatch and provider-free operation/load tests.
+- Modified: Jira public contracts and the product-completion boundary table; no migration, route,
+  Object, model or deployed-role contract changed. Governed V2 issue/comment/reconciliation outputs
+  now use the exact manifest Kafka topics; synthetic names remain only on historical V1 fixtures.
+- Superseded: ad hoc or side-channel reconciliation planning. Reconciliation controls now use the
+  governed raw/normalized custody path.
+- Retired or deleted: nothing. The synthetic raw-topic fixture seam remains evidence-only because
+  its consumers are immutable historical regression expectations.
+- Preserved: immutable Evidence/history, C12A/C8 current-authority behavior, exact grounding,
+  downstream Think batching, all deployment/provider/model switches and every historical receipt.
+- Deferred: real Jira inventory/delete/move/access qualification to C12-live; trial-grounder
+  retirement to the complete governed C7/C8 source-path audit; synthetic-topic removal to its
+  versioned fixture-retirement gate.

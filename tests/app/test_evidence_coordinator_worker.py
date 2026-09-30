@@ -294,10 +294,16 @@ def test_control_and_malformed_normalized_are_durable_without_evidence(
         b'{"capture_id":"abc","reason":"empty_description","revision_key":"r1",'
         b'"schema_version":"jira-normalization-control-v1","source_item_key":"10001"}'
     )
+    no_change = (
+        b'{"capture_id":"abc","reason":"no_change","resource_id":"installation/a",'
+        b'"revision_key":"r2","schema_version":"jira-resource-normalization-control-v1",'
+        b'"source_item_key":"installation/a"}'
+    )
     consumer = FakeConsumer(
         [
             _delivery(control, stage="control", offset=8),
-            _delivery(b"not-json", offset=9),
+            _delivery(no_change, stage="control", offset=9),
+            _delivery(b"not-json", offset=10),
         ]
     )
     registry = StaticEvidenceCapabilityRegistry(
@@ -319,12 +325,15 @@ def test_control_and_malformed_normalized_are_durable_without_evidence(
     )
 
     control_outcome = worker.process_one()
+    no_change_outcome = worker.process_one()
     malformed_outcome = worker.process_one()
 
     assert control_outcome is not None and control_outcome.outcome == "CONTROL_COMPLETE"
+    assert no_change_outcome is not None and no_change_outcome.outcome == "CONTROL_COMPLETE"
     assert malformed_outcome is not None and malformed_outcome.outcome == "QUARANTINED"
     assert malformed_outcome.reason == "invalid_normalized_envelope"
     assert [receipt.outcome for receipt in consumer.commits] == [
+        "CONTROL_COMPLETE",
         "CONTROL_COMPLETE",
         "QUARANTINED",
     ]
@@ -337,6 +346,7 @@ def test_control_and_malformed_normalized_are_durable_without_evidence(
         ).fetchall()
         evidence_count = connection.execute("SELECT count(*) FROM evidence.items").fetchone()[0]
     assert rows == [
+        ("control", "CONTROL_COMPLETE", None),
         ("control", "CONTROL_COMPLETE", None),
         ("normalized", "QUARANTINED", "invalid_normalized_envelope"),
     ]

@@ -6690,3 +6690,17 @@ custody. Keep normalization DB-free and validate response contents against that 
 captured page discovers child resources, persist those children after custody and before advancing
 the parent cursor; on crash, resume discovery from verified custody rather than refetching mutable
 provider data.
+
+## LRN-20261001-INGESTION-92 — Inventory absence and restrictive authority are different evidence
+
+A complete-looking provider poll is not automatically an authoritative deletion feed, and a
+permission failure can make an existing item indistinguishable from a deleted one. Treating either
+as a tombstone can erase current visibility for the wrong reason and makes recovery unsafe.
+
+Future guardrail: compare only generation-bound complete inventories, use that comparison for
+newer moves and ambiguity reporting, fence complete-inventory omissions as unknown, and require a separately authenticated restrictive fact for
+delete, Project removal or access narrowing. Route the resulting canonical manifest through normal
+custody so replay and acknowledgement do not depend on an in-memory side channel. Restriction may
+win immediately; absence alone must never broaden its meaning into deletion. Keep lifecycle
+authority order separate from content revision order so a move can supersede the active snapshot
+without creating an equal-version conflict.

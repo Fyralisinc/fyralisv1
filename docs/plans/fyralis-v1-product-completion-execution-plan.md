@@ -742,7 +742,7 @@ fetchers or manifests alone do not meet this gate.
 | C11 — locally complete | GitHub code-index worker lifecycle | Durable exact-snapshot jobs, access/recovery and monotonic publication pass; governed custody/provider wiring remains C13 and deployment remains C19/C20 |
 | C12A — locally complete | Jira current-authority projection and durable transition custody | Mock snapshots plus revocation/move/delete/Project-removal matrix; no provider poller |
 | C12B — locally complete | Jira durable poll/custody and issue/comment normalization | Mock Jira plus disposable Kafka/MinIO/PostgreSQL restart, ambiguity, bounds and deterministic normalization |
-| C12C | Jira reconciliation and representative load | Delete ambiguity/confirmation, access narrowing, generation fencing and 11,301-record replay |
+| C12C — locally complete | Jira reconciliation and representative load | Strict custodied reconciliation manifests prove delete ambiguity/confirmation, access narrowing, move/removal, generation fencing and deterministic 11,301-record replay; live provider facts remain C12-live |
 | C12-live | Jira approved live shadow | Exact consenting site/Projects/auth/history scope, Think off |
 | C13 | GitHub through governed path | Multi-Repository work/code lifecycle and scale |
 | C14 | Slack public/edit/delete/file rows | Access/lifecycle/shadow gate |

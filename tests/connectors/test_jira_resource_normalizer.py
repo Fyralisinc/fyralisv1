@@ -104,6 +104,9 @@ def test_rich_issue_and_comment_pages_become_project_grounded_envelopes() -> Non
     )
 
     assert len(issue_outputs) == 1
+    assert issue_outputs[0].stream_name == "fyralis.v1.normalized.jira"
+    assert comment_outputs[0].stream_name == "fyralis.v1.normalized.jira"
+    assert comment_outputs[1].stream_name == "fyralis.v1.control.jira"
     assert [item.kind for item in comment_outputs] == [
         NormalizationOutputKindV1.NORMALIZED_ENVELOPE,
         NormalizationOutputKindV1.CONTROL,
@@ -158,3 +161,4 @@ def test_valid_empty_poll_page_is_a_control_not_a_dlq() -> None:
     assert len(outputs) == 1
     assert outputs[0].kind is NormalizationOutputKindV1.CONTROL
     assert b'"reason":"empty_page"' in outputs[0].payload
+    assert outputs[0].stream_name == "fyralis.v1.control.jira"

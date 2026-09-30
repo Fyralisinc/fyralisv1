@@ -407,7 +407,7 @@ def _validate_control(payload: bytes, *, source: str) -> str:
             source != "jira"
             or schema != "jira-resource-normalization-control-v1"
             or set(value) != resource_expected
-            or value.get("reason") not in {"empty", "empty_page", "restricted"}
+            or value.get("reason") not in {"empty", "empty_page", "no_change", "restricted"}
             or any(
                 type(value.get(field)) is not str or not str(value[field]).strip()
                 for field in (

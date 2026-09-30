@@ -29,6 +29,11 @@ from fyralis.ingestion import (
     serialize_normalized_envelope_v1,
 )
 
+from .reconciliation import (
+    deserialize_jira_reconciliation_request_v1,
+    plan_jira_reconciliation_v1,
+)
+
 _RICH_ISSUE_FIELDS = {
     "assignee",
     "comment",
@@ -199,6 +204,30 @@ def normalize_jira_resource_page_v1(
             normalized_at=normalized_at,
             project_id=project_id,
             issue_id=issue_id,
+        )
+    if message.resource_kind == "jira_reconciliation_inventory":
+        request = deserialize_jira_reconciliation_request_v1(raw_page)
+        plan = plan_jira_reconciliation_v1(
+            message,
+            delivery,
+            authority=authority,
+            producer_versions=producer_versions,
+            normalized_at=normalized_at,
+            previous=request.previous,
+            current=request.current,
+            confirmed_deletions=request.confirmed_deletions,
+            confirmed_project_removals=request.confirmed_project_removals,
+            restrictive_access=request.restrictive_access,
+        )
+        if plan.outputs:
+            return plan.outputs
+        return (
+            _resource_control(
+                message,
+                message.resource_id,
+                message.object_content_digest,
+                "no_change",
+            ),
         )
     raise ValueError("unsupported Jira resource kind")
 
@@ -408,7 +437,7 @@ def _snapshot_output(
     )
     payload = serialize_normalized_envelope_v1(envelope)
     return NormalizationOutputV1(
-        stream_name="normalized.jira.synthetic.v1",
+        stream_name="fyralis.v1.normalized.jira",
         kind=NormalizationOutputKindV1.NORMALIZED_ENVELOPE,
         message_key=command.command_basis_digest,
         payload=payload,
@@ -463,7 +492,7 @@ def _resource_control(
     }
     payload = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     return NormalizationOutputV1(
-        stream_name="control.jira.synthetic.v1",
+        stream_name="fyralis.v1.control.jira",
         kind=NormalizationOutputKindV1.CONTROL,
         message_key=hashlib.sha256(payload).hexdigest(),
         payload=payload,
