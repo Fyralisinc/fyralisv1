@@ -74,6 +74,7 @@ from fyralis.connectors.runtime.trial_spool import (
     TrialSpoolError,
 )
 from fyralis.connectors.runtime.types import (
+    DurableDeliveryReceiptV1,
     NormalizationDeliveryReceiptV1,
     NormalizationDlqReasonV1,
     NormalizationDlqV1,
@@ -107,6 +108,7 @@ __all__ = [
     "AcquisitionResourceV1",
     "AcquisitionStateConflict",
     "AcquisitionStateError",
+    "DurableDeliveryReceiptV1",
     "InMemoryNormalizationBroker",
     "InMemoryRawBroker",
     "InMemoryRawObjectStore",

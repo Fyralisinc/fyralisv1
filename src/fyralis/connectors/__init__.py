@@ -53,6 +53,7 @@ from fyralis.connectors.notion import (
     NotionTrialLimitsV1,
 )
 from fyralis.connectors.runtime import (
+    DurableDeliveryReceiptV1,
     JiraTrialObservationSpoolManifestV2,
     JiraTrialObservationSpoolV2,
     NormalizationBroker,
@@ -60,6 +61,7 @@ from fyralis.connectors.runtime import (
     NormalizationDlqReasonV1,
     NormalizationOutputKindV1,
     NormalizationOutputV1,
+    NormalizationRedriveAuditV1,
     NormalizationRejected,
     RawCaptureMessageV1,
     RawDeliveryV1,
@@ -90,6 +92,7 @@ __all__ = [
     "DocumentNormalizationPolicy",
     "DocumentPollPage",
     "DocumentSyncResult",
+    "DurableDeliveryReceiptV1",
     "EnvironmentSecretReferenceV1",
     "GitHubActorReferenceV1",
     "GitHubInstallationAuthorityV1",
@@ -115,6 +118,7 @@ __all__ = [
     "NormalizationDlqReasonV1",
     "NormalizationOutputKindV1",
     "NormalizationOutputV1",
+    "NormalizationRedriveAuditV1",
     "NormalizationRejected",
     "NotionDiscoveryClientV1",
     "NotionDiscoveryConfigV1",

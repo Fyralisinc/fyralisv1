@@ -6599,3 +6599,15 @@ deterministic output identities, never mutate the original raw offset, and confi
 metadata-only audit on the source control lane. If either the retried outcome or audit fails, retry
 the same generation idempotently; do not create a PostgreSQL offset ledger beside Kafka without a
 measured need.
+
+## LRN-20260930-INGESTION-84 — Poison custody must not invent missing authority
+
+A malformed normalized record or a source-neutral control can have a valid Kafka recovery
+coordinate without a trustworthy tenant identity. Forcing either into the tenant-scoped canonical
+receipt would require trusting unparsed bytes or manufacturing authority, while leaving it
+uncommitted forever creates a partition poison pill.
+
+Future guardrail: persist only the exact broker coordinate, payload digest, typed terminal outcome
+and content-free reason for authority-unbound records. Create no Evidence and carry no asserted
+tenant into that receipt. Advance the broker only after this metadata receipt commits; treat an
+authority-store outage differently by leaving the delivery uncommitted and retryable.

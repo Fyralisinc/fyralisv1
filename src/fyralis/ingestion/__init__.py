@@ -55,11 +55,14 @@ from fyralis.ingestion.observation import (
     serialize_normalized_observation_v2,
 )
 from fyralis.ingestion.outcomes import (
+    ControlCompleteV1,
     EvidenceStoredPendingGroundingV1,
     IngestionDeliveryOutcomeV1,
     NormalizedDeliveryV1,
     NoRouteCompleteV1,
+    PipelineDeliveryOutcomeV1,
     QuarantinedIngestionDeliveryV1,
+    UnboundQuarantinedDeliveryV1,
 )
 from fyralis.ingestion.trial_adapter import (
     adapt_trial_jira_evidence_v2,
@@ -121,6 +124,7 @@ __all__ = [
     "AdapterRejectionReasonV1",
     "AuthorityAssertionV1",
     "CommandAssertionVerificationV1",
+    "ControlCompleteV1",
     "CoordinatorFaultInjector",
     "DerivedEvidenceAppendCommandV1",
     "EvidenceAppendCommandBasisV1",
@@ -152,6 +156,7 @@ __all__ = [
     "NormalizedRecordKindV1",
     "NotionBlockObservationV1",
     "NotionDocumentObservationPayloadV1",
+    "PipelineDeliveryOutcomeV1",
     "ProducerVersionsV1",
     "ProjectLifecycleTransitionEnvelopeV1",
     "ProjectLifecycleTransitionKindV1",
@@ -169,6 +174,7 @@ __all__ = [
     "TrustedJiraAuthorityV1",
     "TrustedJiraProjectAccessV1",
     "TrustedSourceAuthorityV1",
+    "UnboundQuarantinedDeliveryV1",
     "adapt_github_snapshot_v1",
     "adapt_jira_snapshot_v1",
     "adapt_trial_jira_evidence_v2",

@@ -1,0 +1,371 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, Protocol, cast
+
+from psycopg import Connection
+from psycopg.rows import dict_row
+from pydantic import ValidationError
+
+from fyralis.connectors import (
+    DurableDeliveryReceiptV1,
+    NormalizationRedriveAuditV1,
+    RawDeliveryV1,
+    ingestion_topic_v1,
+)
+from fyralis.evidence import SourceDescriptor
+from fyralis.ingestion import (
+    AuthorityAssertionV1,
+    ControlCompleteV1,
+    IngestionDeliveryOutcomeV1,
+    NormalizedDeliveryV1,
+    PipelineDeliveryOutcomeV1,
+    TrustedGitHubAuthorityV1,
+    TrustedJiraAuthorityV1,
+    UnboundQuarantinedDeliveryV1,
+    deserialize_normalized_envelope,
+)
+
+ConnectionFactory = Callable[[], Connection[Any]]
+TrustedAuthorityV1 = TrustedJiraAuthorityV1 | TrustedGitHubAuthorityV1
+
+
+class DurableDeliveryConsumer(Protocol):
+    def poll(self) -> RawDeliveryV1 | None: ...
+
+    def commit_durable(self, receipt: DurableDeliveryReceiptV1) -> None: ...
+
+
+AuthorityLoader = Callable[[AuthorityAssertionV1], TrustedAuthorityV1]
+DescriptorLoader = Callable[[TrustedAuthorityV1], SourceDescriptor]
+EvidenceCoordinatorCall = Callable[
+    [NormalizedDeliveryV1, TrustedAuthorityV1, SourceDescriptor],
+    IngestionDeliveryOutcomeV1,
+]
+
+
+@dataclass(frozen=True)
+class EvidenceCapabilityRegistrationV1:
+    source: str
+    accepted_normalizer_version: str
+    authority_loader: AuthorityLoader
+    descriptor_loader: DescriptorLoader
+    coordinator: EvidenceCoordinatorCall
+
+    def __post_init__(self) -> None:
+        ingestion_topic_v1("normalized", self.source)
+        if not self.accepted_normalizer_version.strip():
+            raise ValueError("Evidence capability requires an explicit normalizer version")
+
+
+class StaticEvidenceCapabilityRegistry:
+    """Closed source dispatch assembled at the application composition boundary."""
+
+    def __init__(self, registrations: Iterable[EvidenceCapabilityRegistrationV1]) -> None:
+        values: dict[str, EvidenceCapabilityRegistrationV1] = {}
+        for registration in registrations:
+            if registration.source in values:
+                raise ValueError("duplicate Evidence capability registration")
+            values[registration.source] = registration
+        if not values:
+            raise ValueError("Evidence capability registry cannot be empty")
+        self._registrations = values
+
+    def resolve(self, source: str) -> EvidenceCapabilityRegistrationV1:
+        try:
+            return self._registrations[source]
+        except KeyError as error:
+            raise ValueError("source has no Evidence capability") from error
+
+
+class PostgresPipelineDeliveryStore:
+    """Durable metadata-only outcomes for controls and authority-unbound poison records."""
+
+    def __init__(self, connect: ConnectionFactory, *, clock: Callable[[], datetime]) -> None:
+        self._connect = connect
+        self._clock = clock
+
+    def complete_control(
+        self,
+        delivery: RawDeliveryV1,
+        *,
+        cluster_id: str,
+        schema_version: str,
+    ) -> ControlCompleteV1:
+        row = self._store(
+            delivery,
+            cluster_id=cluster_id,
+            stage="control",
+            schema_version=schema_version,
+            outcome="CONTROL_COMPLETE",
+            reason=None,
+        )
+        return ControlCompleteV1(
+            outcome="CONTROL_COMPLETE",
+            payload_digest=_digest(delivery.message),
+            schema_version=schema_version,
+            committed_at=row["committed_at"],
+        )
+
+    def quarantine(
+        self,
+        delivery: RawDeliveryV1,
+        *,
+        cluster_id: str,
+        reason: str,
+    ) -> UnboundQuarantinedDeliveryV1:
+        stage, _source = _delivery_route(delivery)
+        row = self._store(
+            delivery,
+            cluster_id=cluster_id,
+            stage=stage,
+            schema_version=None,
+            outcome="QUARANTINED",
+            reason=reason,
+        )
+        return UnboundQuarantinedDeliveryV1(
+            outcome="QUARANTINED",
+            payload_digest=_digest(delivery.message),
+            reason=reason,
+            committed_at=row["committed_at"],
+        )
+
+    def _store(
+        self,
+        delivery: RawDeliveryV1,
+        *,
+        cluster_id: str,
+        stage: str,
+        schema_version: str | None,
+        outcome: str,
+        reason: str | None,
+    ) -> dict[str, Any]:
+        values = (
+            cluster_id,
+            delivery.stream_name,
+            delivery.partition,
+            delivery.offset,
+            stage,
+            _digest(delivery.message),
+            schema_version,
+            outcome,
+            reason,
+        )
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            cursor.execute(
+                """
+                INSERT INTO ingestion.pipeline_delivery_receipts (
+                    cluster_id, stream_name, partition_id, offset_id, stage,
+                    payload_digest, schema_version, outcome, reason, committed_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (cluster_id, stream_name, partition_id, offset_id) DO NOTHING
+                """,
+                (*values, self._clock()),
+            )
+            cursor.execute(
+                """
+                SELECT * FROM ingestion.pipeline_delivery_receipts
+                WHERE cluster_id = %s AND stream_name = %s
+                  AND partition_id = %s AND offset_id = %s
+                """,
+                values[:4],
+            )
+            row: dict[str, Any] | None = cursor.fetchone()
+        if row is None:
+            raise RuntimeError("pipeline delivery receipt disappeared")
+        actual = tuple(
+            row[field]
+            for field in (
+                "cluster_id",
+                "stream_name",
+                "partition_id",
+                "offset_id",
+                "stage",
+                "payload_digest",
+                "schema_version",
+                "outcome",
+                "reason",
+            )
+        )
+        if actual != values:
+            raise ValueError("delivery position contains a different payload or outcome")
+        return row
+
+
+@dataclass
+class EvidenceCoordinatorWorker:
+    consumer: DurableDeliveryConsumer
+    registry: StaticEvidenceCapabilityRegistry
+    non_evidence_store: PostgresPipelineDeliveryStore
+    cluster_id: str
+
+    def __post_init__(self) -> None:
+        if not self.cluster_id.strip():
+            raise ValueError("Evidence coordinator cluster identity cannot be blank")
+
+    def process_one(self) -> IngestionDeliveryOutcomeV1 | PipelineDeliveryOutcomeV1 | None:
+        delivery = self.consumer.poll()
+        if delivery is None:
+            return None
+        stage, source = _delivery_route(delivery)
+        registration = self.registry.resolve(source)
+        if stage == "control":
+            try:
+                schema_version = _validate_control(delivery.message, source=source)
+            except ValueError:
+                outcome: IngestionDeliveryOutcomeV1 | PipelineDeliveryOutcomeV1 = (
+                    self.non_evidence_store.quarantine(
+                        delivery,
+                        cluster_id=self.cluster_id,
+                        reason="invalid_control_record",
+                    )
+                )
+            else:
+                outcome = self.non_evidence_store.complete_control(
+                    delivery,
+                    cluster_id=self.cluster_id,
+                    schema_version=schema_version,
+                )
+            self._commit(delivery, outcome.outcome)
+            return outcome
+
+        try:
+            envelope = deserialize_normalized_envelope(delivery.message)
+        except ValueError:
+            outcome = self.non_evidence_store.quarantine(
+                delivery,
+                cluster_id=self.cluster_id,
+                reason="invalid_normalized_envelope",
+            )
+            self._commit(delivery, outcome.outcome)
+            return outcome
+        if envelope.authority_assertion.source_type != source:
+            outcome = self.non_evidence_store.quarantine(
+                delivery,
+                cluster_id=self.cluster_id,
+                reason="source_topic_mismatch",
+            )
+            self._commit(delivery, outcome.outcome)
+            return outcome
+        if (
+            envelope.producer_versions.normalizer_version
+            != registration.accepted_normalizer_version
+        ):
+            outcome = self.non_evidence_store.quarantine(
+                delivery,
+                cluster_id=self.cluster_id,
+                reason="normalizer_version_mismatch",
+            )
+            self._commit(delivery, outcome.outcome)
+            return outcome
+        authority = registration.authority_loader(envelope.authority_assertion)
+        descriptor = registration.descriptor_loader(authority)
+        outcome = registration.coordinator(
+            NormalizedDeliveryV1(
+                cluster_id=self.cluster_id,
+                stream_name=delivery.stream_name,
+                partition=delivery.partition,
+                offset=delivery.offset,
+                envelope_bytes=delivery.message,
+            ),
+            authority,
+            descriptor,
+        )
+        if outcome.normalized_wire_digest != _digest(delivery.message):
+            raise RuntimeError("durable coordinator outcome does not match delivery")
+        self._commit(delivery, outcome.outcome)
+        return outcome
+
+    def run_bounded(
+        self, *, max_messages: int
+    ) -> tuple[IngestionDeliveryOutcomeV1 | PipelineDeliveryOutcomeV1, ...]:
+        if max_messages < 1:
+            raise ValueError("Evidence coordinator message bound must be positive")
+        outcomes: list[IngestionDeliveryOutcomeV1 | PipelineDeliveryOutcomeV1] = []
+        while len(outcomes) < max_messages:
+            outcome = self.process_one()
+            if outcome is None:
+                break
+            outcomes.append(outcome)
+        return tuple(outcomes)
+
+    def _commit(self, delivery: RawDeliveryV1, outcome: str) -> None:
+        self.consumer.commit_durable(
+            DurableDeliveryReceiptV1(
+                stream_name=delivery.stream_name,
+                partition=delivery.partition,
+                offset=delivery.offset,
+                message_digest=_digest(delivery.message),
+                outcome=cast(Any, outcome),
+            )
+        )
+
+
+def _delivery_route(delivery: RawDeliveryV1) -> tuple[str, str]:
+    parts = delivery.stream_name.split(".")
+    if (
+        len(parts) != 4
+        or parts[:2] != ["fyralis", "v1"]
+        or parts[2]
+        not in {
+            "normalized",
+            "control",
+        }
+    ):
+        raise ValueError("delivery stream is outside the Evidence coordinator manifest")
+    ingestion_topic_v1(parts[2], parts[3])
+    return parts[2], parts[3]
+
+
+def _validate_control(payload: bytes, *, source: str) -> str:
+    try:
+        value = json.loads(payload, object_pairs_hook=_reject_duplicates)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError("invalid control JSON") from error
+    if not isinstance(value, dict) or type(value.get("schema_version")) is not str:
+        raise ValueError("invalid control record")
+    schema = str(value["schema_version"])
+    if schema == "normalization-redrive-audit-v1":
+        try:
+            audit = NormalizationRedriveAuditV1.model_validate(value, strict=True)
+        except ValidationError as error:
+            raise ValueError("invalid redrive control") from error
+        if audit.raw_stream_name != ingestion_topic_v1("raw", source):
+            raise ValueError("redrive control source does not match its topic")
+        return schema
+    expected = {
+        "capture_id",
+        "reason",
+        "revision_key",
+        "schema_version",
+        "source_item_key",
+    }
+    if source != "jira" or schema != "jira-normalization-control-v1" or set(value) != expected:
+        raise ValueError("unsupported control record")
+    if value["reason"] != "empty_description" or any(
+        type(value[field]) is not str or not value[field].strip()
+        for field in ("capture_id", "revision_key", "source_item_key")
+    ):
+        raise ValueError("invalid Jira control record")
+    return schema
+
+
+def _reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate control field")
+        result[key] = value
+    return result
+
+
+def _digest(payload: bytes) -> str:
+    return hashlib.sha256(payload).hexdigest()

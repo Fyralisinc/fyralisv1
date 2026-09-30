@@ -6304,6 +6304,54 @@
       "truncations"
     ]
   },
+  "fyralis.connectors.runtime.types.DurableDeliveryReceiptV1": {
+    "additionalProperties": false,
+    "properties": {
+      "message_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Message Digest",
+        "type": "string"
+      },
+      "offset": {
+        "minimum": 0,
+        "title": "Offset",
+        "type": "integer"
+      },
+      "outcome": {
+        "enum": [
+          "EVIDENCE_STORED_PENDING_GROUNDING",
+          "NO_ROUTE_COMPLETE",
+          "CONTROL_COMPLETE",
+          "QUARANTINED"
+        ],
+        "title": "Outcome",
+        "type": "string"
+      },
+      "partition": {
+        "minimum": 0,
+        "title": "Partition",
+        "type": "integer"
+      },
+      "schema_version": {
+        "const": "durable-delivery-receipt-v1",
+        "default": "durable-delivery-receipt-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "stream_name": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+        "title": "Stream Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "stream_name",
+      "partition",
+      "offset",
+      "message_digest",
+      "outcome"
+    ]
+  },
   "fyralis.connectors.runtime.types.NormalizationDeliveryReceiptV1": {
     "$defs": {
       "NormalizationOutputKindV1": {
@@ -6451,6 +6499,84 @@
       "kind",
       "message_key",
       "payload"
+    ]
+  },
+  "fyralis.connectors.runtime.types.NormalizationRedriveAuditV1": {
+    "additionalProperties": false,
+    "properties": {
+      "attempt_generation": {
+        "minimum": 1,
+        "title": "Attempt Generation",
+        "type": "integer"
+      },
+      "delivery_receipt_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Delivery Receipt Digest",
+        "type": "string"
+      },
+      "operator_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Operator Id",
+        "type": "string"
+      },
+      "operator_reason": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Operator Reason",
+        "type": "string"
+      },
+      "outcome": {
+        "enum": [
+          "resolved",
+          "parked"
+        ],
+        "title": "Outcome",
+        "type": "string"
+      },
+      "prior_attempt_generation": {
+        "minimum": 1,
+        "title": "Prior Attempt Generation",
+        "type": "integer"
+      },
+      "raw_message_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Message Digest",
+        "type": "string"
+      },
+      "raw_offset": {
+        "minimum": 0,
+        "title": "Raw Offset",
+        "type": "integer"
+      },
+      "raw_partition": {
+        "minimum": 0,
+        "title": "Raw Partition",
+        "type": "integer"
+      },
+      "raw_stream_name": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+        "title": "Raw Stream Name",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "normalization-redrive-audit-v1",
+        "default": "normalization-redrive-audit-v1",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "raw_stream_name",
+      "raw_partition",
+      "raw_offset",
+      "raw_message_digest",
+      "prior_attempt_generation",
+      "attempt_generation",
+      "operator_id",
+      "operator_reason",
+      "outcome",
+      "delivery_receipt_digest"
     ]
   },
   "fyralis.connectors.runtime.types.RawCaptureMessageV1": {
@@ -20153,6 +20279,38 @@
       "installation_generation"
     ]
   },
+  "fyralis.ingestion.outcomes.ControlCompleteV1": {
+    "additionalProperties": false,
+    "properties": {
+      "committed_at": {
+        "format": "date-time",
+        "title": "Committed At",
+        "type": "string"
+      },
+      "outcome": {
+        "const": "CONTROL_COMPLETE",
+        "title": "Outcome",
+        "type": "string"
+      },
+      "payload_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Payload Digest",
+        "type": "string"
+      },
+      "schema_version": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "outcome",
+      "payload_digest",
+      "schema_version",
+      "committed_at"
+    ]
+  },
   "fyralis.ingestion.outcomes.EvidenceStoredPendingGroundingV1": {
     "additionalProperties": false,
     "properties": {
@@ -20375,6 +20533,38 @@
       "outcome",
       "tenant_id",
       "normalized_wire_digest",
+      "reason",
+      "committed_at"
+    ]
+  },
+  "fyralis.ingestion.outcomes.UnboundQuarantinedDeliveryV1": {
+    "additionalProperties": false,
+    "properties": {
+      "committed_at": {
+        "format": "date-time",
+        "title": "Committed At",
+        "type": "string"
+      },
+      "outcome": {
+        "const": "QUARANTINED",
+        "title": "Outcome",
+        "type": "string"
+      },
+      "payload_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Payload Digest",
+        "type": "string"
+      },
+      "reason": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Reason",
+        "type": "string"
+      }
+    },
+    "required": [
+      "outcome",
+      "payload_digest",
       "reason",
       "committed_at"
     ]

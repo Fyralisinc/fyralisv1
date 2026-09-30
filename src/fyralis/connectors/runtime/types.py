@@ -169,6 +169,22 @@ class NormalizationDeliveryReceiptV1(Contract):
         return self
 
 
+class DurableDeliveryReceiptV1(Contract):
+    """Proof that a later consumer durably completed one exact broker delivery."""
+
+    schema_version: Literal["durable-delivery-receipt-v1"] = "durable-delivery-receipt-v1"
+    stream_name: SafeName
+    partition: NonNegativeInteger
+    offset: NonNegativeInteger
+    message_digest: Sha256Hex
+    outcome: Literal[
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "NO_ROUTE_COMPLETE",
+        "CONTROL_COMPLETE",
+        "QUARANTINED",
+    ]
+
+
 def serialize_normalization_dlq_v1(value: NormalizationDlqV1) -> bytes:
     return json.dumps(
         value.model_dump(mode="json"),

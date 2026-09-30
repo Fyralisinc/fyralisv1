@@ -35,6 +35,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "ingestion.command_receipts": ["SELECT", "INSERT"],
         "ingestion.grounding_readiness_work": ["SELECT", "INSERT"],
         "ingestion.normalized_delivery_receipts": ["SELECT", "INSERT"],
+        "ingestion.pipeline_delivery_receipts": ["SELECT", "INSERT"],
     }
     assert policy["principals"]["identity-repair-redrive"]["tables"] == {}
     assert policy["principals"]["backup"]["tables"] == {"*": ["SELECT"]}

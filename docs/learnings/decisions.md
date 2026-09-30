@@ -10184,3 +10184,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   idempotent and collisions fail closed. Deployment configuration/activation and provider-specific
   registry entries remain later gates. The legacy synthetic Jira stream mapping is fixture-only and
   must be removed at the governed C12 adoption gate.
+
+## DEC-20260930-356 — Commit normalized offsets only from durable terminal custody
+
+- Status: accepted through the owner's standing authorization of the C6 boundary and implemented
+  provider-free; no provider registration, deployed activation, grounding, authorization or Think
+  approval is implied.
+- Context: canonical Evidence custody is already transactional in PostgreSQL, while malformed
+  normalized bytes and control records may not contain a trustworthy tenant identity. Kafka still
+  needs one terminal durable result before advancing their source-isolated partition.
+- Decision: use one closed application capability registry for source, accepted normalizer version,
+  trusted authority reload, descriptor reload and coordinator dispatch. Reuse the existing guarded
+  coordinator for authority-bound normalized records. Persist controls and authority-unbound poison
+  records in a separate immutable metadata-only receipt keyed by exact cluster/topic/partition/
+  offset and payload digest. Give the C3 manual consumer one generic durable-outcome receipt and
+  commit only the oldest digest-matching delivery after PostgreSQL success.
+- Reason: malformed input cannot safely invent a tenant merely to fit a tenant-scoped receipt, and
+  Kafka already owns delivery order. A small non-Evidence receipt closes the poison-record loop
+  without a parallel offset ledger or fabricated canonical data.
+- Consequences: `EVIDENCE_STORED_PENDING_GROUNDING`, `NO_ROUTE_COMPLETE`, `CONTROL_COMPLETE` and
+  `QUARANTINED` are acknowledgement-eligible only after durable custody. Store/authority outages
+  leave offsets uncommitted. Control records create no Evidence, routes remain fail closed, and
+  source authority implementations/deployment remain later governed boundaries.

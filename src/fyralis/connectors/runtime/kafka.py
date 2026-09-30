@@ -9,6 +9,7 @@ from typing import Any, Literal, cast
 from pydantic import Field, model_validator
 
 from fyralis.connectors.runtime.types import (
+    DurableDeliveryReceiptV1,
     NormalizationDeliveryReceiptV1,
     NormalizationOutputV1,
     NormalizationPublishReceiptV1,
@@ -323,12 +324,18 @@ class KafkaManualConsumer:
         *,
         topics: tuple[str, ...],
         group_id: str,
+        accepted_stages: tuple[Literal["raw", "normalized", "control"], ...] = ("raw",),
         sasl_password: str | None = None,
         consumer: Any | None = None,
     ) -> None:
-        raw_topics = {ingestion_topic_v1("raw", source) for source in _SOURCES}
-        if not topics or any(topic not in raw_topics for topic in topics):
-            raise KafkaAdapterError("Kafka raw consumer requires manifest raw topics")
+        if not accepted_stages or len(accepted_stages) != len(set(accepted_stages)):
+            raise KafkaAdapterError("Kafka consumer declared stages are invalid")
+        accepted_topics = {
+            ingestion_topic_v1(stage, source) for stage in accepted_stages for source in _SOURCES
+        }
+        if not topics or any(topic not in accepted_topics for topic in topics):
+            label = "raw topics" if accepted_stages == ("raw",) else "declared stages"
+            raise KafkaAdapterError(f"Kafka consumer requires manifest {label}")
         if not group_id.strip():
             raise KafkaAdapterError("Kafka consumer group is invalid")
         self._configuration = configuration
@@ -453,18 +460,47 @@ class KafkaManualConsumer:
             raise
         self._commits += 1
 
+    def commit_durable(self, receipt: DurableDeliveryReceiptV1) -> None:
+        self._commit_attempts += 1
+        try:
+            self._commit_position(
+                stream_name=receipt.stream_name,
+                partition=receipt.partition,
+                offset=receipt.offset,
+                message_digest=receipt.message_digest,
+            )
+        except KafkaAdapterError:
+            self._commit_failures += 1
+            raise
+        self._commits += 1
+
     def _commit_once(self, receipt: NormalizationDeliveryReceiptV1) -> None:
-        key = (receipt.raw_stream_name, receipt.raw_partition)
+        self._commit_position(
+            stream_name=receipt.raw_stream_name,
+            partition=receipt.raw_partition,
+            offset=receipt.raw_offset,
+            message_digest=receipt.raw_message_digest,
+        )
+
+    def _commit_position(
+        self,
+        *,
+        stream_name: str,
+        partition: int,
+        offset: int,
+        message_digest: str,
+    ) -> None:
+        key = (stream_name, partition)
         if key in self._revoked:
             raise KafkaAdapterError("Kafka partition was revoked")
         if key not in self._assigned:
             raise KafkaAdapterError("Kafka partition is not assigned")
         pending = self._pending.get(key)
-        if not pending or pending[0][0] != receipt.raw_offset:
+        if not pending or pending[0][0] != offset:
             raise KafkaAdapterError("Kafka commit is not contiguous")
-        if pending[0][1] != receipt.raw_message_digest:
+        if pending[0][1] != message_digest:
             raise KafkaAdapterError("Kafka commit receipt does not match delivery")
-        topic_partition = _topic_partition(*key, receipt.raw_offset + 1)
+        topic_partition = _topic_partition(*key, offset + 1)
         try:
             results = self._consumer.commit(offsets=[topic_partition], asynchronous=False)
         except Exception as error:

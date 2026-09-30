@@ -418,6 +418,10 @@ the compatibility branch is removed when Jira moves to its governed C12 path.
 
 ## 10. Phase P4 — Source-neutral normalized consumer and Evidence custody
 
+Local/provider-free status: complete at C6. The registry and worker remain injected application
+composition, not an activated deployment. Provider authority stores and registrations are adopted
+source by source in C12–C17; production isolation and transport qualification remain C9/C19.
+
 ### Deliverables
 
 - static capability registry binding source/resource row to trusted installation policy, descriptor,
@@ -650,7 +654,7 @@ fetchers or manifests alone do not meet this gate.
 | C3 | Real Kafka producer/consumer adapters and topic provisioner | Broker delivery receipts, manual offsets, outage/rebalance/shutdown |
 | C4 — locally complete | Persistent installations, leases, cursors, and raw-custody composition | PostgreSQL + real disposable S3/Kafka prove receipt-before-cursor, replay, authority isolation and fencing; provider workers remain later boundaries |
 | C5 | Runnable raw normalizer, control/DLQ, and redrive | All outputs confirmed before offset; deterministic replay |
-| C6 | Static capability registry and normalized Evidence consumer | Durable pending-grounding receipt before normalized offset |
+| C6 — locally complete | Static capability registry and normalized Evidence consumer | Disposable Kafka/PostgreSQL prove durable pending/no-route/control/quarantine receipt before normalized offset; deployed/provider authority remains later |
 | C7 | Test-sufficient exact grounding work/repair and throughput | Exact/ambiguous/missing/correction plus load target; no inferred identity |
 | C8 | Current authorization, lifecycle heads, and sole READY writer | Complete operation/race/revocation matrix |
 | C9 | RLS and production-shaped role/transport/object isolation | Cross-tenant denial across all exposure paths |

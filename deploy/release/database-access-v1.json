@@ -40,6 +40,7 @@
     {"schema": "ingestion", "name": "command_receipts", "kind": "table"},
     {"schema": "ingestion", "name": "grounding_readiness_work", "kind": "table"},
     {"schema": "ingestion", "name": "normalized_delivery_receipts", "kind": "table"},
+    {"schema": "ingestion", "name": "pipeline_delivery_receipts", "kind": "table"},
     {"schema": "memory", "name": "memory_commit_actions", "kind": "table"},
     {"schema": "memory", "name": "memory_commits", "kind": "table"},
     {"schema": "memory", "name": "memory_outbox", "kind": "table"},
@@ -143,7 +144,8 @@
         "evidence.tenant_sequences": ["SELECT", "INSERT", "UPDATE"],
         "ingestion.command_receipts": ["SELECT", "INSERT"],
         "ingestion.grounding_readiness_work": ["SELECT", "INSERT"],
-        "ingestion.normalized_delivery_receipts": ["SELECT", "INSERT"]
+        "ingestion.normalized_delivery_receipts": ["SELECT", "INSERT"],
+        "ingestion.pipeline_delivery_receipts": ["SELECT", "INSERT"]
       },
       "sequences": {},
       "functions": {},

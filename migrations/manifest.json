@@ -29,7 +29,8 @@
       "name": "ingestion",
       "migrations": [
         "ingestion/001_custody_readiness.sql",
-        "ingestion/002_primary_object_reference.sql"
+        "ingestion/002_primary_object_reference.sql",
+        "ingestion/003_pipeline_delivery_receipts.sql"
       ]
     },
     {

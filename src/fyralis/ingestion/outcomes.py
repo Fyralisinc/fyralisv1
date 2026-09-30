@@ -55,6 +55,22 @@ class QuarantinedIngestionDeliveryV1(Contract):
     committed_at: datetime
 
 
+class ControlCompleteV1(Contract):
+    outcome: Literal["CONTROL_COMPLETE"]
+    payload_digest: Sha256Hex
+    schema_version: NonBlank
+    committed_at: datetime
+
+
+class UnboundQuarantinedDeliveryV1(Contract):
+    outcome: Literal["QUARANTINED"]
+    payload_digest: Sha256Hex
+    reason: NonBlank
+    committed_at: datetime
+
+
 IngestionDeliveryOutcomeV1 = (
     EvidenceStoredPendingGroundingV1 | NoRouteCompleteV1 | QuarantinedIngestionDeliveryV1
 )
+
+PipelineDeliveryOutcomeV1 = ControlCompleteV1 | UnboundQuarantinedDeliveryV1

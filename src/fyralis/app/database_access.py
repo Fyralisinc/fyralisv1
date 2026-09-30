@@ -19,7 +19,7 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "47db9076a514435be0915228096cfba734be3c4333e1aab0322cb9ea7b1558e5"
+_EXPECTED_POLICY_DIGEST = "806d9157ba8b8a40c3c165734fd64223578294e4778bb211c804ddc82b75211a"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -253,6 +253,7 @@ def _specified_principal_policy() -> dict[str, object]:
                 "ingestion.command_receipts": ["SELECT", "INSERT"],
                 "ingestion.grounding_readiness_work": ["SELECT", "INSERT"],
                 "ingestion.normalized_delivery_receipts": ["SELECT", "INSERT"],
+                "ingestion.pipeline_delivery_receipts": ["SELECT", "INSERT"],
             },
             "sequences": {},
             "functions": {},

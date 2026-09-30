@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-27
+- Last updated: 2026-09-30
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -157,6 +157,14 @@ dated journey entries are append-only and preserve what happened, including mist
   control audit pass focused tests and real disposable MinIO/Kafka composition before and after
   restart. Canonical Evidence consumption begins at C6; provider rows, deployed process activation,
   production transport policy, Object, authorization and Think behavior remain unchanged/off.
+- C6 now supplies the source-neutral normalized/control consumer boundary. A closed capability
+  registry reloads injected trusted authority and descriptors for each canonical delivery, the
+  existing Jira/GitHub coordinator persists Evidence plus pending-grounding custody, and one
+  digest-bound manual Kafka commit follows only a durable pending/no-route/quarantine outcome.
+  Strict controls and authority-unbound poison records receive metadata-only terminal receipts and
+  never fabricate Evidence. Focused regressions and a real disposable Kafka/PostgreSQL run pass;
+  every guarded route remains unclaimable. Provider registrations, grounding, authorization,
+  deployed activation and Think remain C7+ work and disabled.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18784,3 +18792,45 @@ Lifecycle accounting:
 - Deferred: exact deployed process configuration and source rows to their later governed boundaries;
   production ACL/retention/security/recovery qualification to C19; one fixture-only synthetic Jira
   mapping to C12 with an explicit consumer-cleanup gate.
+
+## 2026-09-30 — C6 normalized Evidence custody passed provider-free
+
+C6 connected the existing strict normalized-envelope coordinator to the C3 manual Kafka consumer
+without changing canonical Evidence semantics. A closed application registry binds each consumed
+source to one accepted normalizer version, trusted authority reload, descriptor reload and
+coordinator dispatch. Authority and descriptor loaders run for every valid canonical delivery;
+their failures leave the Kafka offset uncommitted.
+
+The manual consumer now accepts an explicit closed set of stages and can commit a generic durable
+outcome receipt. The worker checks exact topic/source/version agreement, invokes the existing
+Jira/GitHub Evidence transaction, verifies its wire digest and only then commits the oldest matching
+partition delivery. Existing coordinator tests continue to prove deterministic command derivation,
+duplicate repair, recapture lineage, concurrent convergence, revision conflicts and the guarded
+unclaimable route.
+
+Malformed normalized bytes cannot supply trusted tenant authority, while strict control records do
+not represent Evidence. C6 therefore adds one immutable metadata-only receipt keyed by exact
+cluster/topic/partition/offset and payload digest. It records only `CONTROL_COMPLETE` or a typed
+content-free `QUARANTINED` result. Unknown/duplicate control fields and source-mismatched redrive
+audits fail closed; no control creates Evidence.
+
+Focused unit, migration, architecture, public-contract, database-policy and PostgreSQL coordinator
+regressions pass. A separately named disposable Kafka and pgvector/PostgreSQL composition published
+the immutable Jira fixture, consumed it through the real broker, persisted
+`EVIDENCE_STORED_PENDING_GROUNDING` and advanced exactly one normalized offset afterward. Every C6
+container and its data were removed after validation.
+
+Lifecycle accounting:
+
+- Added: durable delivery-commit contract, static Evidence capability registry, bounded worker,
+  metadata-only pipeline receipt migration, control validator and real Kafka/PostgreSQL proof.
+- Modified: the C3 consumer now accepts an explicit stage set and shares one contiguous
+  digest-matched commit primitive; release migration locks, database least privilege, public
+  snapshots and C6 records advance together.
+- Superseded: the provider-free coordinator's direct-call-only limitation. Direct trial importers
+  remain compatibility paths until their governed source boundaries adopt the backbone.
+- Retired or deleted: nothing; historical migrations, trial artifacts and failed proofs remain.
+- Preserved: Evidence candidate/digest/command semantics, raw/normalized bytes, C2/C3/C5 behavior,
+  downstream Think batching and every fail-closed route/activation gate.
+- Deferred: source authority stores/registrations to C12–C17, exact grounding to C7, current access
+  to C8, tenant/RLS isolation to C9 and deployed/production qualification to C19–C21.

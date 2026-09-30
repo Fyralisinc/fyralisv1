@@ -8,6 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from fyralis.connectors.runtime import (
+    DurableDeliveryReceiptV1,
     KafkaAdapterError,
     KafkaConfirmedPublisher,
     KafkaManualConsumer,
@@ -80,8 +81,15 @@ class FakeProducer:
 
 
 class FakeConsumedMessage(FakeProducedMessage):
-    def __init__(self, *, offset: int, value: bytes = MESSAGE, error: object | None = None) -> None:
-        super().__init__(RAW_TOPIC, KEY.encode(), partition=0, offset=offset)
+    def __init__(
+        self,
+        *,
+        offset: int,
+        value: bytes = MESSAGE,
+        error: object | None = None,
+        topic: str = RAW_TOPIC,
+    ) -> None:
+        super().__init__(topic, KEY.encode(), partition=0, offset=offset)
         self._value = value
         self._error = error
 
@@ -156,6 +164,16 @@ def _delivery_receipt(delivery: RawDeliveryV1) -> NormalizationDeliveryReceiptV1
         raw_message_digest=hashlib.sha256(delivery.message).hexdigest(),
         outcome="normalized",
         publish_receipts=(output,),
+    )
+
+
+def _durable_receipt(delivery: RawDeliveryV1) -> DurableDeliveryReceiptV1:
+    return DurableDeliveryReceiptV1(
+        stream_name=delivery.stream_name,
+        partition=delivery.partition,
+        offset=delivery.offset,
+        message_digest=hashlib.sha256(delivery.message).hexdigest(),
+        outcome="EVIDENCE_STORED_PENDING_GROUNDING",
     )
 
 
@@ -262,6 +280,52 @@ def test_normalization_broker_preserves_output_kind_and_confirmed_metadata() -> 
     assert receipt.partition == 2
     assert receipt.offset == 7
     assert receipt.message_digest == hashlib.sha256(MESSAGE).hexdigest()
+
+
+def test_manual_consumer_accepts_normalized_stage_and_commits_durable_outcome(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    client = FakeConsumer()
+    consumer = KafkaManualConsumer(
+        _config(),
+        topics=(NORMALIZED_TOPIC,),
+        group_id="evidence-coordinator",
+        accepted_stages=("normalized", "control"),
+        consumer=client,
+    )
+    partition = type("Partition", (), {"topic": NORMALIZED_TOPIC, "partition": 0})()
+    client.on_assign(client, [partition])
+    client.messages.append(FakeConsumedMessage(offset=4, topic=NORMALIZED_TOPIC))
+    monkeypatch.setattr(
+        "fyralis.connectors.runtime.kafka._topic_partition",
+        lambda topic, partition_id, offset: type(
+            "CommittedPartition",
+            (),
+            {
+                "topic": topic,
+                "partition": partition_id,
+                "offset": offset,
+                "error": None,
+            },
+        )(),
+    )
+
+    delivery = consumer.poll()
+    assert delivery is not None
+    consumer.commit_durable(_durable_receipt(delivery))
+
+    assert client.commits == [(NORMALIZED_TOPIC, 0, 5)]
+
+
+def test_manual_consumer_rejects_stage_outside_declared_boundary() -> None:
+    with pytest.raises(KafkaAdapterError, match="declared stages"):
+        KafkaManualConsumer(
+            _config(),
+            topics=(RAW_TOPIC,),
+            group_id="evidence-coordinator",
+            accepted_stages=("normalized", "control"),
+            consumer=FakeConsumer(),
+        )
 
 
 def test_broker_ports_reject_cross_stage_topic_use() -> None:
