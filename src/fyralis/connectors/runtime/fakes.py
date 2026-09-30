@@ -8,6 +8,7 @@ from fyralis.connectors.runtime.types import (
     NormalizationPublishReceiptV1,
     RawBrokerReceiptV1,
     RawObjectReceiptV1,
+    RawObjectReceiptV2,
 )
 
 
@@ -17,7 +18,9 @@ class InMemoryRawObjectStore:
         self.fail_writes = fail_writes
         self.write_count = 0
 
-    def put_if_absent(self, key: str, content: bytes, content_digest: str) -> RawObjectReceiptV1:
+    def put_if_absent(
+        self, key: str, content: bytes, content_digest: str
+    ) -> RawObjectReceiptV1 | RawObjectReceiptV2:
         if self.fail_writes:
             raise RawCustodyError("synthetic raw-object write failed")
         existing = self._objects.get(key)
@@ -26,7 +29,8 @@ class InMemoryRawObjectStore:
         if existing is None:
             self._objects[key] = content
             self.write_count += 1
-        return RawObjectReceiptV1(
+        receipt_type = RawObjectReceiptV2 if key.startswith("raw/v2/") else RawObjectReceiptV1
+        return receipt_type(
             object_key=key,
             content_digest=content_digest,
             content_length=len(content),

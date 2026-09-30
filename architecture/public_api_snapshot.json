@@ -6652,6 +6652,92 @@
       "object_content_length"
     ]
   },
+  "fyralis.connectors.runtime.types.RawCaptureMessageV2": {
+    "additionalProperties": false,
+    "properties": {
+      "capture_id": {
+        "pattern": "^[a-f0-9]{32}$",
+        "title": "Capture Id",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "ingress_kind": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+        "title": "Ingress Kind",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "object_content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Object Content Digest",
+        "type": "string"
+      },
+      "object_content_length": {
+        "minimum": 0,
+        "title": "Object Content Length",
+        "type": "integer"
+      },
+      "object_key": {
+        "pattern": "^raw/v2/[a-f0-9]{64}$",
+        "title": "Object Key",
+        "type": "string"
+      },
+      "resource_id": {
+        "maxLength": 512,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Resource Id",
+        "type": "string"
+      },
+      "resource_kind": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+        "title": "Resource Kind",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "raw-capture-message-v2",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "stream_name": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+        "title": "Stream Name",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "schema_version",
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "capture_id",
+      "ingress_kind",
+      "resource_kind",
+      "resource_id",
+      "stream_name",
+      "object_key",
+      "object_content_digest",
+      "object_content_length"
+    ]
+  },
   "fyralis.connectors.runtime.types.RawDeliveryV1": {
     "additionalProperties": false,
     "properties": {

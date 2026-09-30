@@ -19095,3 +19095,42 @@ Lifecycle accounting:
   batching and all provider/deployment/model switches.
 - Deferred: governed Jira poll/custody, issue comments, reconciliation, representative load and live
   shadow to C12B/C12C/C12-live; trial-path cleanup remains gated by end-to-end parity.
+
+## 2026-10-01 — C12B Jira governed acquisition and issue/comment normalization passed locally
+
+C12B moves sanitized Jira issue and comment pages onto the persistent acquisition and raw-custody
+backbone. A bounded loopback-only Jira reader polls allowlisted Project issue resources and paged
+comment resources using only a runtime-resolved synthetic credential. PostgreSQL owns installation
+generation, leases, live/backfill resources and cursors. Issue-page custody is durable before child
+comment resources are registered, and those resources are durable before the parent cursor moves.
+A crash at that boundary resumes from verified object custody without another provider request.
+
+Raw-capture V2 adds exact resource kind/identity to immutable S3 and Kafka identity while preserving
+V1 replay bytes. The source-neutral normalizer accepts both versions. Rich Jira issues and visible
+comments become deterministic `NormalizedEnvelopeV1` snapshots with trusted Project commitments;
+restricted/empty/no-change rows become content-free controls. Null comment authors remain valid.
+403/404 stays `access_or_existence_unknown` and never emits deletion. Live cycles use cursor-version
+capture identity, backfill completion is not re-leased, and configured pagination is enforced per
+cycle rather than across the installation lifetime.
+
+The final local proof passed mock Jira HTTP, PostgreSQL restart, crash injection, strict V2/V1
+codec/custody regressions, deterministic normalization, architecture/contracts, Ruff and strict
+mypy. One exact V2 page crossed a separately created tmpfs-backed MinIO/Kafka stack and PostgreSQL;
+the disposable containers and network were then deleted. No real provider, credential, customer
+data, model, Think path or deployed feature was used or enabled.
+
+Lifecycle accounting:
+
+- Added: additive raw-capture/custody V2; governed mock Jira resource client/worker; rich issue and
+  comment normalizer; deterministic controls; provider-free restart/bounds/ambiguity tests.
+- Modified: the shared acquisition repository accepts V1/V2 receipts and stops leasing completed
+  backfills; raw normalizer dispatch and S3 key validation accept the closed V1/V2 union.
+- Superseded: process-memory acquisition as the intended Jira path and issue-description-only
+  normalization as the intended Jira content row. Retained trial tooling remains a qualification
+  harness until C12C parity and cleanup.
+- Retired or deleted: the disposable C12B Kafka, MinIO and network resources only; no repository
+  history, migration or trial receipt was removed.
+- Preserved: V1 wire bytes, canonical Evidence semantics, current authority/grounding, existing
+  Think batching and every provider/deployment/model switch.
+- Deferred: provider reconciliation, confirmed lifecycle/access transitions, 11,301-record governed
+  replay and trial-path removal to C12C; real Jira facts and Think-off shadow to C12-live.

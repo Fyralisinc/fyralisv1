@@ -12,9 +12,9 @@ from fyralis.connectors.runtime.types import (
     NormalizationPublishReceiptV1,
     NormalizationRedriveAuditV1,
     NormalizationRedriveReceiptV1,
-    RawCaptureMessageV1,
+    RawCaptureMessage,
     RawDeliveryV1,
-    deserialize_raw_capture_message_v1,
+    deserialize_raw_capture_message,
     serialize_normalization_dlq_v1,
     serialize_normalization_redrive_audit_v1,
 )
@@ -45,7 +45,7 @@ class RawOffsetStore(Protocol):
 
 class RawNormalizer(Protocol):
     def __call__(
-        self, message: RawCaptureMessageV1, raw_page: bytes, delivery: RawDeliveryV1
+        self, message: RawCaptureMessage, raw_page: bytes, delivery: RawDeliveryV1
     ) -> tuple[NormalizationOutputV1, ...]: ...
 
 
@@ -82,7 +82,7 @@ def _deliver_raw_message_v1(
 ) -> NormalizationDeliveryReceiptV1:
 
     try:
-        message = deserialize_raw_capture_message_v1(delivery.message)
+        message = deserialize_raw_capture_message(delivery.message)
     except ValueError:
         return _publish_dlq(
             delivery,
@@ -310,7 +310,7 @@ def _publish_dlq(
     *,
     broker: NormalizationBroker,
     offsets: RawOffsetStore,
-    message: RawCaptureMessageV1 | None = None,
+    message: RawCaptureMessage | None = None,
     attempt_generation: int = 1,
     commit_offset: bool = True,
 ) -> NormalizationDeliveryReceiptV1:

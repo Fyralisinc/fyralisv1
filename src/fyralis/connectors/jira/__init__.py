@@ -7,7 +7,17 @@ from fyralis.connectors.jira.errors import (
     JiraCheckpointConflict,
     JiraMalformedResponse,
 )
-from fyralis.connectors.jira.normalizer import normalize_jira_raw_page_v1
+from fyralis.connectors.jira.governed import (
+    JiraGovernedAcquisitionWorker,
+    JiraResourceClientV1,
+    JiraResourcePageV1,
+    jira_acquisition_installation_v1,
+    jira_project_resource_v1,
+)
+from fyralis.connectors.jira.normalizer import (
+    normalize_jira_raw_page_v1,
+    normalize_jira_resource_page_v1,
+)
 from fyralis.connectors.jira.poller import poll_jira_pages_v1
 from fyralis.connectors.jira.state import InMemoryJiraAcquisitionState
 from fyralis.connectors.jira.trial_capture import (
@@ -56,17 +66,23 @@ __all__ = [
     "JiraCloudDiscoveryResultV1",
     "JiraCloudTrialInstallationConfigV1",
     "JiraDiagnosticV1",
+    "JiraGovernedAcquisitionWorker",
     "JiraInstallationConfigV1",
     "JiraIssueV1",
     "JiraLeaseV1",
     "JiraMalformedResponse",
     "JiraNormalizationSummaryV2",
+    "JiraResourceClientV1",
+    "JiraResourcePageV1",
     "JiraRuntimeCredentialV1",
     "JiraSearchPageV1",
     "JiraSecretReferenceV1",
     "JiraSyntheticCaptureAcknowledgementV1",
+    "jira_acquisition_installation_v1",
+    "jira_project_resource_v1",
     "jira_trial_configuration_digest_v1",
     "normalize_jira_raw_page_v1",
+    "normalize_jira_resource_page_v1",
     "normalize_jira_trial_capture_v2",
     "poll_jira_pages_v1",
     "validate_jira_cloud_site_url",

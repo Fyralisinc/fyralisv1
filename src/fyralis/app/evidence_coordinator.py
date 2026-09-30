@@ -402,7 +402,24 @@ def _validate_control(payload: bytes, *, source: str) -> str:
         "source_item_key",
     }
     if source != "jira" or schema != "jira-normalization-control-v1" or set(value) != expected:
-        raise ValueError("unsupported control record")
+        resource_expected = expected | {"resource_id"}
+        if (
+            source != "jira"
+            or schema != "jira-resource-normalization-control-v1"
+            or set(value) != resource_expected
+            or value.get("reason") not in {"empty", "empty_page", "restricted"}
+            or any(
+                type(value.get(field)) is not str or not str(value[field]).strip()
+                for field in (
+                    "capture_id",
+                    "resource_id",
+                    "revision_key",
+                    "source_item_key",
+                )
+            )
+        ):
+            raise ValueError("unsupported control record")
+        return schema
     if value["reason"] != "empty_description" or any(
         type(value[field]) is not str or not value[field].strip()
         for field in ("capture_id", "revision_key", "source_item_key")

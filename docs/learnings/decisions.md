@@ -10329,3 +10329,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: `JiraAuthorizationProjector`, forward migration
   `ingestion/006_authority_transition_receipts.sql`, operation-matrix PostgreSQL tests and Evidence
   worker replay/receipt tests.
+
+## DEC-20261001-363 — Bind provider resource identity into raw custody V2
+
+- Status: accepted for local/provider-free C12B; live Jira, provider compatibility, deployment and
+  activation remain unapproved.
+- Context: a Jira comment response carries comment data but does not reliably carry the parent
+  issue and Project needed for trusted primary grounding. Raw-capture V1 binds installation and
+  capture identity but not the exact requested provider resource. Encoding mutable IDs into an
+  ingress-kind string or consulting a database from the normalizer would make replay ambiguous.
+- Decision: preserve raw-capture V1 bytes and add strict V2 command, message, object-key and custody
+  receipts that bind bounded `resource_kind` and `resource_id` fields into object and broker
+  identity. The source-neutral decoder accepts exactly V1 or V2. Jira stores Project issue resources
+  as `project/<id>` and comment resources as `project/<id>/issue/<id>`, allowing the DB-free
+  normalizer to validate the typed primary Project commitment.
+- Consequences: the durable Jira worker registers discovered comment resources after issue-page
+  custody but before cursor advance. A crash resumes from verified raw custody without another
+  provider read. Capture identity includes cursor version so repeated live cycles do not collide;
+  completed backfills are not leased again. V2 is an additive compatibility path owned by active
+  governed sources; V1 remains required for historical replay and is not deprecated by this
+  decision.
+- Evidence: strict V2 codec/custody tests, PostgreSQL restart and crash-injection tests, mock Jira
+  issue/comment pagination, disposable MinIO/Kafka composition and V1 regression gates.

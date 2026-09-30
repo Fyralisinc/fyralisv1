@@ -10,13 +10,13 @@ from fyralis.connectors import (
     NormalizationDlqReasonV1,
     NormalizationOutputKindV1,
     NormalizationOutputV1,
-    RawCaptureMessageV1,
+    RawCaptureMessage,
     RawDeliveryV1,
     RawNormalizer,
     RawObjectReader,
     RawOffsetStore,
     deliver_raw_message_v1,
-    deserialize_raw_capture_message_v1,
+    deserialize_raw_capture_message,
     ingestion_topic_v1,
 )
 
@@ -54,8 +54,8 @@ class StaticRawNormalizerRegistry:
     def sources(self) -> tuple[str, ...]:
         return tuple(sorted(self._registrations))
 
-    def decode_for_dispatch(self, delivery: RawDeliveryV1) -> RawCaptureMessageV1:
-        return deserialize_raw_capture_message_v1(delivery.message)
+    def decode_for_dispatch(self, delivery: RawDeliveryV1) -> RawCaptureMessage:
+        return deserialize_raw_capture_message(delivery.message)
 
     def resolve(self, delivery: RawDeliveryV1) -> RawNormalizerRegistrationV1:
         source = _source_from_delivery(delivery)
@@ -68,7 +68,7 @@ class StaticRawNormalizerRegistry:
             )
 
         def normalize(
-            message: RawCaptureMessageV1, raw_page: bytes, delivery: RawDeliveryV1
+            message: RawCaptureMessage, raw_page: bytes, delivery: RawDeliveryV1
         ) -> tuple[NormalizationOutputV1, ...]:
             if message.ingress_kind not in registration.ingress_kinds:
                 from fyralis.connectors import NormalizationRejected
@@ -137,7 +137,7 @@ def _source_from_delivery(delivery: RawDeliveryV1) -> str:
 
 def _rejecting(reason: NormalizationDlqReasonV1) -> RawNormalizer:
     def reject(
-        message: RawCaptureMessageV1, raw_page: bytes, delivery: RawDeliveryV1
+        message: RawCaptureMessage, raw_page: bytes, delivery: RawDeliveryV1
     ) -> tuple[NormalizationOutputV1, ...]:
         del message, raw_page, delivery
         from fyralis.connectors import NormalizationRejected

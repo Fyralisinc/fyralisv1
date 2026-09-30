@@ -741,7 +741,7 @@ fetchers or manifests alone do not meet this gate.
 | C10 — locally complete | Signal-index worker lifecycle | Immutable cutoffs, resumable checkpoints, monotonic complete-only activation and lexical fallback; provider/deployment remain C19/C20 |
 | C11 — locally complete | GitHub code-index worker lifecycle | Durable exact-snapshot jobs, access/recovery and monotonic publication pass; governed custody/provider wiring remains C13 and deployment remains C19/C20 |
 | C12A — locally complete | Jira current-authority projection and durable transition custody | Mock snapshots plus revocation/move/delete/Project-removal matrix; no provider poller |
-| C12B | Jira durable poll/custody and issue/comment normalization | Mock Kafka/MinIO/PostgreSQL restart and malformed/rate-limit matrix |
+| C12B — locally complete | Jira durable poll/custody and issue/comment normalization | Mock Jira plus disposable Kafka/MinIO/PostgreSQL restart, ambiguity, bounds and deterministic normalization |
 | C12C | Jira reconciliation and representative load | Delete ambiguity/confirmation, access narrowing, generation fencing and 11,301-record replay |
 | C12-live | Jira approved live shadow | Exact consenting site/Projects/auth/history scope, Think off |
 | C13 | GitHub through governed path | Multi-Repository work/code lifecycle and scale |

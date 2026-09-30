@@ -6678,3 +6678,15 @@ Future guardrail: reload exact installation authority, require trusted scope for
 that expands visibility, allow untrusted ambiguity only to narrow access, and commit source offset
 only after projection and receipt. Provider 403/404 responses remain ambiguous until a dedicated
 reconciliation rule confirms deletion or removal.
+
+## LRN-20261001-INGESTION-91 — Raw response bytes are insufficient without requested-resource identity
+
+Provider responses do not always repeat the hierarchy needed to normalize them safely. Jira comment
+pages, for example, cannot independently prove their parent issue and Project. An immutable response
+digest therefore proves bytes but not the meaning of the request that produced them.
+
+Future guardrail: bind a bounded typed resource identity into raw object and broker identity before
+custody. Keep normalization DB-free and validate response contents against that resource. When one
+captured page discovers child resources, persist those children after custody and before advancing
+the parent cursor; on crash, resume discovery from verified custody rather than refetching mutable
+provider data.
