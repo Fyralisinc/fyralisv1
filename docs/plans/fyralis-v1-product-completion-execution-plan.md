@@ -639,9 +639,11 @@ retention/deletion, rate limits, workspace disconnect, actor mapping, and curren
 
 Local/provider-free delivery is split without weakening C14. C14A moves only bounded public-channel
 history and discovered threads onto the shared PostgreSQL lease/cursor and raw-custody V2 path,
-ending the approved historical window as a one-time backfill. C14B adds incremental poll/event
-overlap, explicit edit/delete/file rows, complete inventories, channel/workspace access lifecycle,
-the Slack adapter/grounding/authorization composition and representative load. C14-live then
+ending the approved historical window as a one-time backfill. C14B1 adds identity-bound incremental
+public-channel windows and exact-byte signed edit/delete callbacks through the same custody and
+normalization boundary. C14B2 retains poll/event overlap reconciliation, file rows, complete
+inventories, channel/workspace access lifecycle, the Slack adapter/grounding/authorization
+composition and representative load. C14-live then
 qualifies actual Slack scopes, retention, membership, rate limits and provider behavior with Think
 off. Private channels and direct/group messages remain the separate C15 security gate.
 
@@ -767,7 +769,8 @@ fetchers or manifests alone do not meet this gate.
 | C13B2 — locally complete | GitHub code lifecycle through governed path | Default/PR refresh, complete open-PR inventory, access removal/restore, overlay retirement and multi-Repository recovery |
 | C13-live | GitHub approved live shadow | Exact consenting installation/Repositories/scopes/history, Think off |
 | C14A — locally complete | Slack public history and thread snapshots | Bounded backfill, raw custody V2, restart, authority and normalized-envelope gate |
-| C14B | Slack public live/edit/delete/file rows | Poll/event overlap, access/lifecycle, downstream composition and load gate |
+| C14B1 — locally complete | Slack public incremental windows plus edit/delete callbacks | Window identity/range binding, signed exact-byte callback custody, explicit deletion and edit snapshots |
+| C14B2 | Slack public overlap/file/access/downstream | Poll/event overlap reconciliation, files, access/lifecycle, downstream composition and load gate |
 | C14-live | Slack approved public-channel shadow | Exact consenting workspace/scopes/channels/retention/rate limits, Think off |
 | C15 | Slack private/DM rows | Separate restricted-scope security gate |
 | C16 | Notion page/block rows | Large-document/access/reconciliation gate |

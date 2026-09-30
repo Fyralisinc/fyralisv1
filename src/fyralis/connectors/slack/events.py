@@ -1,0 +1,181 @@
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import re
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+from pydantic import SecretStr
+
+from fyralis.connectors.runtime import (
+    RawBroker,
+    RawCaptureCommandV2,
+    RawCustodyReceiptV2,
+    RawObjectStore,
+    capture_raw_page_v2,
+)
+
+from .client import SlackAcquisitionError
+from .types import SlackInstallationAuthorityV1
+
+_EVENT_ID = re.compile(r"^[A-Za-z0-9_-]{1,255}$")
+_EVENT_KINDS = frozenset({"message_changed", "message_deleted"})
+
+
+@dataclass(frozen=True)
+class SlackVerifiedEventV1:
+    event_id: str
+    event_kind: str
+    channel_id: str
+    event_time: int
+    payload_digest: str
+
+
+@dataclass
+class _SlackEventPage:
+    installation_generation: int
+    raw_response: bytes
+    raw_digest: str
+
+
+def verify_slack_event_v1(
+    authority: SlackInstallationAuthorityV1,
+    *,
+    headers: Mapping[str, str],
+    body: bytes,
+    signing_secret: SecretStr,
+    now: datetime,
+    tolerance: timedelta = timedelta(minutes=5),
+) -> SlackVerifiedEventV1:
+    if not authority.enabled:
+        raise SlackAcquisitionError("Slack connector is disabled")
+    if now.tzinfo is None or tolerance <= timedelta(0):
+        raise ValueError("Slack event verification requires aware time and positive tolerance")
+    normalized_headers: dict[str, str] = {}
+    for key, value in headers.items():
+        normalized = key.casefold()
+        if normalized in normalized_headers:
+            raise SlackAcquisitionError("Slack request headers are ambiguous")
+        normalized_headers[normalized] = value
+    raw_timestamp = normalized_headers.get("x-slack-request-timestamp", "")
+    if not raw_timestamp.isdigit() or str(int(raw_timestamp)) != raw_timestamp:
+        raise SlackAcquisitionError("Slack request timestamp is malformed")
+    requested_at = datetime.fromtimestamp(int(raw_timestamp), tz=now.tzinfo)
+    if abs(now - requested_at) > tolerance:
+        raise SlackAcquisitionError("Slack request timestamp is outside the replay window")
+    supplied = normalized_headers.get("x-slack-signature", "")
+    basis = b"v0:" + raw_timestamp.encode() + b":" + body
+    expected = (
+        "v0="
+        + hmac.new(signing_secret.get_secret_value().encode(), basis, hashlib.sha256).hexdigest()
+    )
+    if not hmac.compare_digest(supplied, expected):
+        raise SlackAcquisitionError("Slack request signature is invalid")
+    payload = _closed_object(body)
+    if payload.get("type") != "event_callback" or payload.get("team_id") != authority.workspace_id:
+        raise SlackAcquisitionError("Slack event workspace is not trusted")
+    event_id = payload.get("event_id")
+    event_time = payload.get("event_time")
+    event = payload.get("event")
+    if (
+        type(event_id) is not str
+        or _EVENT_ID.fullmatch(event_id) is None
+        or type(event_time) is not int
+        or event_time < 1
+        or type(event) is not dict
+        or event.get("type") != "message"
+    ):
+        raise SlackAcquisitionError("Slack event identity is malformed")
+    event_kind = event.get("subtype")
+    channel_id = event.get("channel")
+    if event_kind not in _EVENT_KINDS:
+        raise SlackAcquisitionError("Slack event kind is unsupported")
+    if event.get("channel_type") != "channel":
+        raise SlackAcquisitionError("Slack event is outside public-channel scope")
+    if type(channel_id) is not str or channel_id not in {
+        channel.channel_id for channel in authority.public_channels
+    }:
+        raise SlackAcquisitionError("Slack event channel is outside trusted scope")
+    return SlackVerifiedEventV1(
+        event_id=event_id,
+        event_kind=event_kind,
+        channel_id=channel_id,
+        event_time=event_time,
+        payload_digest=hashlib.sha256(body).hexdigest(),
+    )
+
+
+def capture_verified_slack_event_v1(
+    authority: SlackInstallationAuthorityV1,
+    *,
+    headers: Mapping[str, str],
+    body: bytes,
+    signing_secret: SecretStr,
+    now: datetime,
+    current_authority: Callable[[], SlackInstallationAuthorityV1],
+    objects: RawObjectStore,
+    broker: RawBroker,
+) -> RawCustodyReceiptV2:
+    if current_authority() != authority:
+        raise SlackAcquisitionError("Slack installation authority changed before event custody")
+    verified = verify_slack_event_v1(
+        authority,
+        headers=headers,
+        body=body,
+        signing_secret=signing_secret,
+        now=now,
+    )
+    if current_authority() != authority:
+        raise SlackAcquisitionError("Slack installation authority changed during event custody")
+    identity = json.dumps(
+        {
+            "event_id": verified.event_id,
+            "installation_generation": authority.installation_generation,
+            "source_instance_id": str(authority.source_instance_id),
+            "tenant_id": str(authority.tenant_id),
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    command = RawCaptureCommandV2(
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        capture_id=hashlib.sha256(identity).hexdigest()[:32],
+        ingress_kind="slack_event",
+        resource_kind="slack_message_event",
+        resource_id=f"event/{verified.event_id}",
+        stream_name="fyralis.v1.raw.slack",
+    )
+    return capture_raw_page_v2(
+        command,
+        _SlackEventPage(
+            installation_generation=authority.installation_generation,
+            raw_response=body,
+            raw_digest=verified.payload_digest,
+        ),
+        objects=objects,
+        broker=broker,
+    )
+
+
+def _closed_object(body: bytes) -> dict[str, object]:
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate field")
+            result[key] = value
+        return result
+
+    try:
+        value = json.loads(body, object_pairs_hook=reject_duplicates)
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+        raise SlackAcquisitionError("Slack event body is malformed") from error
+    if type(value) is not dict:
+        raise SlackAcquisitionError("Slack event body is malformed")
+    return value

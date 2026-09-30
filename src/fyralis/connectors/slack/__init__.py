@@ -4,6 +4,11 @@ from fyralis.connectors.slack.client import (
     slack_configuration_digest_v1,
 )
 from fyralis.connectors.slack.discovery import SlackDiscoveryClientV1
+from fyralis.connectors.slack.events import (
+    SlackVerifiedEventV1,
+    capture_verified_slack_event_v1,
+    verify_slack_event_v1,
+)
 from fyralis.connectors.slack.export import (
     SlackExportReaderV1,
     slack_export_selection_digest_v1,
@@ -14,9 +19,13 @@ from fyralis.connectors.slack.governed import (
     SlackResourceClientV1,
     SlackResourcePageV1,
     slack_acquisition_installation_v1,
+    slack_incremental_public_resources_v1,
     slack_initial_public_resources_v1,
 )
-from fyralis.connectors.slack.governed_normalizer import normalize_slack_resource_page_v1
+from fyralis.connectors.slack.governed_normalizer import (
+    normalize_slack_message_event_v1,
+    normalize_slack_resource_page_v1,
+)
 from fyralis.connectors.slack.normalizer import normalize_slack_capture_v1
 from fyralis.connectors.slack.types import (
     SlackCaptureSummaryV1,
@@ -54,10 +63,15 @@ __all__ = [
     "SlackRuntimeCredentialV1",
     "SlackTrialLimitsV1",
     "SlackTrustedChannelV1",
+    "SlackVerifiedEventV1",
+    "capture_verified_slack_event_v1",
     "normalize_slack_capture_v1",
+    "normalize_slack_message_event_v1",
     "normalize_slack_resource_page_v1",
     "slack_acquisition_installation_v1",
     "slack_configuration_digest_v1",
     "slack_export_selection_digest_v1",
+    "slack_incremental_public_resources_v1",
     "slack_initial_public_resources_v1",
+    "verify_slack_event_v1",
 ]

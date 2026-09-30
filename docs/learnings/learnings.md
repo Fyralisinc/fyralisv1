@@ -6750,3 +6750,14 @@ Future guardrail: make initial history an explicitly bounded, one-time backfill.
 only with a separately persisted provider time/event watermark, deliberate overlap and deterministic
 deduplication/reconciliation. Never infer message deletion from its absence in a poll, and verify the
 credential's workspace before trusting channel IDs.
+
+## LRN-20261001-INGESTION-97 — Incremental windows and provider events solve different gaps
+
+An overlapping history window can recover missed messages and edits, but it cannot prove that an
+absent message was deleted. A callback can state deletion explicitly, but delivery may be retried or
+missed and its event identifier is unsafe until the signature and workspace/channel authority pass.
+
+Future guardrail: use immutable, identity-bound polling windows for recovery and signed explicit
+events for destructive lifecycle facts. Give both paths the same stable source-item identity and
+raw-custody boundary, then reconcile overlap downstream. Never turn a completed window, empty page
+or access failure into an inferred deletion.

@@ -4972,11 +4972,12 @@ does not authorize another Codex CLI call.
   before overlays, proves default/code-only refresh plus removal/restore across two Repositories,
   and fails closed on partial, stale, cross-generation or tampered custody. Provider snapshot
   production and live GitHub behavior remain C13-live; deployment and Think remain disabled.
-- C14A now carries bounded public Slack history and discovered threads through shared PostgreSQL
-  acquisition, raw-custody V2 and deterministic normalized envelopes. The approved window is a
-  one-time backfill rather than an inefficient recurring full-history poll. C14B still owns live
-  overlap, edits/deletes/files, access lifecycle and governed downstream composition; C15 owns all
-  private/DM scope and no live Slack or Think path is enabled.
+- C14A carries bounded public Slack history and discovered threads through shared PostgreSQL
+  acquisition, raw-custody V2 and deterministic normalized envelopes. C14B1 now adds immutable,
+  range-bound incremental public-channel resources and exact-byte signed message edit/delete
+  callbacks through raw-custody V2. C14B2 still owns overlap reconciliation, files, access lifecycle
+  and governed downstream composition; C15 owns all private/DM scope and no live Slack or Think path
+  is enabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19333,3 +19334,33 @@ Lifecycle accounting:
 - Deferred: live overlap, edit/delete/file and access transitions, Slack adapter/grounding/
   authorization composition and load to C14B; real provider facts to C14-live; private and DM scope
   to C15.
+
+## 2026-10-01 — C14B1 separates incremental Slack recovery from explicit lifecycle events
+
+Tests first fixed two independent public-channel inputs. Incremental polling now creates immutable
+BACKFILL resources whose IDs carry their exact UTC microsecond range; child thread resources inherit
+that identity, and the client rejects any ID/range mismatch before provider access. This reuses the
+shared PostgreSQL cursor/custody worker without treating a pagination cursor as a cross-cycle
+watermark.
+
+The event path verifies Slack's exact-byte v0 HMAC and request-age window, then binds the callback to
+the current installation generation, trusted workspace, selected public channel and provider event
+ID before raw-custody V2. Duplicate bytes replay idempotently; one event ID with different bytes
+collides. Message edits emit the same full-snapshot source-item identity as polling with the edited
+revision timestamp. Message deletion emits an explicit item lifecycle transition. Poll absence,
+empty pages and provider access errors still cannot imply deletion.
+
+Lifecycle accounting:
+
+- Added: incremental public-window/resource identity, window-bound thread discovery, signed public
+  message event verification/custody, deterministic edit/delete normalization and sanitized fixtures.
+- Modified: the shared Slack message snapshot builder now serves both poll and signed-event paths;
+  connector exports expose the additive local contracts.
+- Superseded: no active runtime. The earlier C14A-only statement that all edits/deletes remained
+  deferred is narrowed to provider qualification and overlap/downstream composition.
+- Retired or deleted: no runtime, schema, migration, historical fixture or receipt.
+- Preserved: C14A backfill, temporary trial tooling, private/DM behavior, Evidence digest semantics,
+  readiness/Think behavior and every live/deployed switch.
+- Deferred: polling/event overlap reconciliation, files, complete access inventories, Slack
+  adapter/grounding/authorization composition and representative load to C14B2; provider facts to
+  C14-live; private/DM scope to C15.

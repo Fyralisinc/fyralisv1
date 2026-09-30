@@ -26,6 +26,7 @@ from fyralis.connectors.slack import (
     SlackTrustedChannelV1,
     normalize_slack_resource_page_v1,
     slack_acquisition_installation_v1,
+    slack_incremental_public_resources_v1,
     slack_initial_public_resources_v1,
 )
 from fyralis.foundation import AccessLabel
@@ -93,6 +94,58 @@ def test_public_resources_are_deterministic_and_authority_bound() -> None:
         "channel/C-TWO/history",
     )
     assert all(resource.lane.value == "backfill" for resource in resources)
+
+
+def test_incremental_windows_have_stable_distinct_resource_identity() -> None:
+    authority = _authority(channels=("C-TWO", "C-ONE"))
+    installation = slack_acquisition_installation_v1(
+        authority,
+        authority_digest="a" * 64,
+        credential_reference="secret://synthetic/slack/bot-token",
+    )
+    start = datetime(2026, 10, 1, 15, 50, tzinfo=UTC)
+    end = datetime(2026, 10, 1, 16, 5, tzinfo=UTC)
+
+    resources = slack_incremental_public_resources_v1(
+        installation,
+        authority=authority,
+        range_start=start,
+        range_end=end,
+    )
+
+    assert tuple(resource.resource_id for resource in resources) == (
+        "channel/C-ONE/window/1790869800000000/1790870700000000",
+        "channel/C-TWO/window/1790869800000000/1790870700000000",
+    )
+    assert all(
+        resource.range_start == start and resource.range_end == end for resource in resources
+    )
+
+
+def test_incremental_window_identity_must_match_bound_range() -> None:
+    with mock_source([]) as (base_url, requests):
+        configuration = _config(base_url)
+        installation = slack_acquisition_installation_v1(
+            configuration.authority,
+            authority_digest="a" * 64,
+            credential_reference="secret://synthetic/slack/bot-token",
+        )
+        resource = slack_incremental_public_resources_v1(
+            installation,
+            authority=configuration.authority,
+            range_start=NOW - timedelta(minutes=10),
+            range_end=NOW,
+        )[0]
+        mismatched = resource.model_copy(update={"range_end": NOW + timedelta(seconds=1)})
+
+        with pytest.raises(SlackAcquisitionError, match="window does not match"):
+            SlackResourceClientV1(
+                configuration,
+                _credential(),
+                current_authority=lambda: configuration.authority,
+            ).fetch(mismatched, cursor=None)
+
+    assert requests == []
 
 
 def test_current_authority_change_fails_before_provider_read() -> None:
@@ -197,6 +250,51 @@ def test_public_history_is_custodied_and_registers_thread_before_cursor(
             ("tenant-synthetic", "slack:synthetic"),
         ).fetchall()
     assert ("channel/C-ALLOWED/thread/1704067201.000000",) in resources
+
+
+def test_incremental_window_registers_window_bound_thread(connection_factory) -> None:
+    with mock_source(
+        [(200, {}, _fixture("auth.json")), (200, {}, _fixture("history_page_1.json"))]
+    ) as (base_url, _):
+        configuration = _config(base_url)
+        installation = slack_acquisition_installation_v1(
+            configuration.authority,
+            authority_digest="a" * 64,
+            credential_reference="secret://synthetic/slack/bot-token",
+        )
+        state = PostgresAcquisitionState(connection_factory)
+        state.register_installation(installation, now=NOW)
+        resource = slack_incremental_public_resources_v1(
+            installation,
+            authority=configuration.authority,
+            range_start=NOW - timedelta(minutes=10),
+            range_end=NOW,
+        )[0]
+        state.register_resource(resource, now=NOW)
+        worker = SlackGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=SlackResourceClientV1(
+                configuration,
+                _credential(),
+                current_authority=lambda: configuration.authority,
+            ),
+            objects=InMemoryRawObjectStore(),
+            broker=InMemoryRawBroker(),
+            owner_id="slack-incremental",
+        )
+
+        assert worker.process_one(now=NOW) is not None
+
+    with connection_factory() as connection:
+        children = connection.execute(
+            """SELECT resource_id FROM connector_runtime.ingestion_resources
+               WHERE tenant_id=%s AND source_instance_id=%s AND resource_id LIKE %s""",
+            ("tenant-synthetic", "slack:synthetic", "%/thread/%"),
+        ).fetchall()
+    assert children == [
+        ("channel/C-ALLOWED/thread/1704067201.000000/window/1790869800000000/1790870400000000",)
+    ]
 
 
 def test_history_page_normalizes_message_snapshots() -> None:

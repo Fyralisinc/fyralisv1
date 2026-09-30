@@ -136,7 +136,10 @@ class SlackResourceClientV1:
             or resource.range_end is None
         ):
             raise SlackAcquisitionError("Slack resource authority does not match configuration")
-        channel, parent = _parse_resource(resource.resource_id)
+        channel, parent, encoded_window = _parse_resource(resource.resource_id)
+        actual_window = (_micros(resource.range_start), _micros(resource.range_end))
+        if encoded_window is not None and encoded_window != actual_window:
+            raise SlackAcquisitionError("Slack resource window does not match its range")
         if channel not in {item.channel_id for item in authority.public_channels}:
             raise SlackAcquisitionError("Slack channel resource is outside trusted scope")
         self.assert_current_authority()
@@ -310,7 +313,7 @@ class SlackGovernedAcquisitionWorker:
         raw = self.objects.read(attempt.receipt.object_receipt.object_key)
         if hashlib.sha256(raw).hexdigest() != attempt.page_digest:
             raise SlackAcquisitionError("durable Slack raw custody failed integrity verification")
-        _, parent = _parse_resource(resource.resource_id)
+        _, parent, _ = _parse_resource(resource.resource_id)
         return (
             SlackResourcePageV1(
                 installation_generation=self.installation.installation_generation,
@@ -330,7 +333,7 @@ class SlackGovernedAcquisitionWorker:
     def _register_threads(
         self, parent_resource: AcquisitionResourceV1, raw_page: bytes, *, now: datetime
     ) -> None:
-        channel, parent = _parse_resource(parent_resource.resource_id)
+        channel, parent, encoded_window = _parse_resource(parent_resource.resource_id)
         if parent is not None:
             return
         payload = _closed_object(raw_page)
@@ -348,13 +351,18 @@ class SlackGovernedAcquisitionWorker:
             timestamp = value.get("ts")
             if type(timestamp) is not str or _TIMESTAMP.fullmatch(timestamp) is None:
                 raise SlackAcquisitionError("Slack returned malformed thread identity")
+            if encoded_window is None:
+                resource_id = f"channel/{channel}/thread/{timestamp}"
+            else:
+                start, end = encoded_window
+                resource_id = f"channel/{channel}/thread/{timestamp}/window/{start}/{end}"
             self.state.register_resource(
                 AcquisitionResourceV1(
                     tenant_id=parent_resource.tenant_id,
                     source_instance_id=parent_resource.source_instance_id,
                     connector_installation_id=parent_resource.connector_installation_id,
                     installation_generation=parent_resource.installation_generation,
-                    resource_id=f"channel/{channel}/thread/{timestamp}",
+                    resource_id=resource_id,
                     lane=AcquisitionLaneV1.BACKFILL,
                     range_start=parent_resource.range_start,
                     range_end=parent_resource.range_end,
@@ -412,17 +420,78 @@ def slack_initial_public_resources_v1(
     )
 
 
-def _parse_resource(value: str) -> tuple[str, str | None]:
+def slack_incremental_public_resources_v1(
+    installation: AcquisitionInstallationV1,
+    *,
+    authority: SlackInstallationAuthorityV1,
+    range_start: datetime,
+    range_end: datetime,
+) -> tuple[AcquisitionResourceV1, ...]:
+    if (
+        installation.source_type != "slack"
+        or installation.tenant_id != authority.tenant_id
+        or installation.source_instance_id != authority.source_instance_id
+        or installation.connector_installation_id != authority.connector_installation_id
+        or installation.installation_generation != authority.installation_generation
+    ):
+        raise ValueError("Slack installation authority does not match acquisition installation")
+    if (
+        range_start.tzinfo is None
+        or range_end.tzinfo is None
+        or range_start < authority.approved_history_start
+        or range_end <= range_start
+    ):
+        raise ValueError("Slack incremental range must be approved, timezone-aware, and increasing")
+    normalized_start = range_start.astimezone(UTC)
+    normalized_end = range_end.astimezone(UTC)
+    start_micros = _micros(normalized_start)
+    end_micros = _micros(normalized_end)
+    return tuple(
+        AcquisitionResourceV1(
+            tenant_id=installation.tenant_id,
+            source_instance_id=installation.source_instance_id,
+            connector_installation_id=installation.connector_installation_id,
+            installation_generation=installation.installation_generation,
+            resource_id=(f"channel/{channel.channel_id}/window/{start_micros}/{end_micros}"),
+            lane=AcquisitionLaneV1.BACKFILL,
+            range_start=normalized_start,
+            range_end=normalized_end,
+        )
+        for channel in authority.public_channels
+    )
+
+
+def _parse_resource(value: str) -> tuple[str, str | None, tuple[int, int] | None]:
     parts = value.split("/")
     if len(parts) == 3 and parts[0] == "channel" and parts[2] == "history":
-        return parts[1], None
+        return parts[1], None, None
+    if (
+        len(parts) == 5
+        and parts[0] == "channel"
+        and parts[2] == "window"
+        and parts[3].isdigit()
+        and parts[4].isdigit()
+        and int(parts[4]) > int(parts[3])
+    ):
+        return parts[1], None, (int(parts[3]), int(parts[4]))
     if (
         len(parts) == 4
         and parts[0] == "channel"
         and parts[2] == "thread"
         and _TIMESTAMP.fullmatch(parts[3]) is not None
     ):
-        return parts[1], parts[3]
+        return parts[1], parts[3], None
+    if (
+        len(parts) == 7
+        and parts[0] == "channel"
+        and parts[2] == "thread"
+        and _TIMESTAMP.fullmatch(parts[3]) is not None
+        and parts[4] == "window"
+        and parts[5].isdigit()
+        and parts[6].isdigit()
+        and int(parts[6]) > int(parts[5])
+    ):
+        return parts[1], parts[3], (int(parts[5]), int(parts[6]))
     raise SlackAcquisitionError("malformed Slack public resource")
 
 
@@ -447,6 +516,10 @@ def _capture_id(
 
 def _slack_timestamp(value: datetime) -> str:
     return f"{int(value.timestamp())}.{value.microsecond:06d}"
+
+
+def _micros(value: datetime) -> int:
+    return int(value.astimezone(UTC).timestamp() * 1_000_000)
 
 
 def _closed_object(raw: bytes) -> dict[str, object]:

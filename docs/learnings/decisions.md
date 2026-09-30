@@ -10455,3 +10455,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: sanitized mock workspace identity/history/thread pages, PostgreSQL crash resume and
   child-before-cursor tests, authority/workspace rejection, edited-thread normalization, trial
   regressions, architecture/contracts, Ruff and strict mypy.
+
+## DEC-20261001-369 — Model Slack live input as bounded windows plus explicit signed events
+
+- Status: accepted for local/provider-free C14B1; provider delivery, files, overlap reconciliation,
+  access/downstream composition, private scope, deployment and activation remain unapproved.
+- Decision: represent each incremental public-channel read as a new immutable BACKFILL resource
+  whose identity includes the exact UTC start/end microseconds, and give discovered thread children
+  the same window identity. Accept message edits and deletions only from exact-byte HMAC-verified
+  Slack callbacks bound to the current installation generation, trusted workspace, selected public
+  channel and provider event ID. Custody a verified callback through raw-custody V2 before emitting
+  an edit snapshot or explicit item-deletion transition.
+- Consequences: a completed window is never mistaken for a reusable pagination cursor, concurrent
+  windows cannot share cursor state, and the same event ID with different bytes collides instead of
+  silently replacing custody. Poll absence still cannot delete Evidence. This boundary supplies no
+  HTTP listener, scheduler, file capture, private/DM authority or READY/Think route.
+- Evidence: stable/mismatched-window and window-thread PostgreSQL tests; exact signature, replay
+  age, workspace/channel, generation, duplicate/collision custody and edit/delete normalization
+  fixtures; C14A regressions, architecture/contracts, Ruff and strict mypy.
