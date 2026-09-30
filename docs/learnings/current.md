@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Alpen embedding activation prepared, idle — 2026-09-30
+
+Ranking is merged to local main at `99ccc5af`. A separate frozen runtime and ready
+clone now inject the existing embedding adapter and hold 2,269 verified vectors.
+Initial context measured 58.89 seconds cold / 6.89 seconds warm with identical
+context and zero warm embedding calls; the native request rendered successfully.
+All 24,633 pending sources passed the token-size gate, and all 80 selected routes
+remain pending. No assimilation call or worker launch. The original batch-119
+configuration and receipts remain preserved; the ready clone starts a fresh
+unpublished attempt. The side task owns the citation repair and must be integrated
+before a later qualification. [Report](../reports/embedding-activation-preparation-20260930.md).
+
 ## Embedding relevance and pathway agreement — 2026-09-30
 
 State entry relevance now uses per-source embedding cosine similarity through the

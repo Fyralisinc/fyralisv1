@@ -55,3 +55,25 @@ The only new compatibility dispatch is Evidence fusion v5 for frozen snapshots;
 its owner and removal gate are recorded in todo.md. Historical embedding rows,
 discovery receipts and frozen runtime copies remain evidence. New discovery
 requests use v4 and do not reinterpret the older result cache.
+
+## Authorized activation preparation — 2026-09-30
+
+The user authorized merging this branch and preparing an isolated embedding-enabled
+Alpen continuation, while the side task owns batch 119 citation repair. Local main
+fast-forwarded to `99ccc5af`. No live assimilation run is authorized by this step.
+
+The first preparation clone correctly rejected the old batch's pinned retrieval
+configuration before any provider request. Preserve that failed probe. A second
+clone archives all 18 workflow rows for unpublished retryable batch 119, confirms
+there is no semantic run/commit for it, and retires only those cloned workflow rows.
+This creates a fresh checkpoint for the changed retrieval fingerprint. The original
+V31 database, original workflow receipts, saved proposal and all canonical rows are
+preserved. New source membership and route IDs remain exactly the frozen plan.
+
+The context probe uses the real shared-batch seed selection and preparation path,
+with a hard stop before provider generation. Run cold and warm preparations, record
+input-size ceilings, embedding counts/timing and context digests, then verify
+canonical data and pending routes. Copy only verified reusable vector cache rows to
+the idle ready clone. No prompt, product code, migration, schema or monitor change.
+See `embedding-preparation-20260930-02` under the Alpen trial directory and the
+activation report for measurements and the next-run integration boundary.

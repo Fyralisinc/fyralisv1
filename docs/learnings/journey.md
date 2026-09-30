@@ -1,5 +1,25 @@
 # Implementation journey
 
+## 2026-09-30 — Merge ranking and prepare real embedding activation
+
+Fast-forwarded local main to `99ccc5af` and froze its actual runtime for an idle
+Alpen continuation. Git fetch encountered unrelated malformed alternate refs;
+the transferred commit was verified and fast-forwarded with automatic maintenance
+disabled. No unrelated refs or source checkout were repaired.
+
+The first probe hit the correct old-config replay guard before any model/embedding
+call. Preserved it and created a second clone, archiving only unpublished batch-119
+workflow metadata before a fresh attempt. No original data/receipt was changed.
+The real preparation path and final native serialization both reached hard guards
+before generation. Cold and warm context digests match; 38 embedding requests filled
+2,269 vectors, and repeat preparation made zero requests. Exact verified vectors
+were copied to the idle clone; canonical data and all 80 pending routes match.
+
+Current and the activation plan/report were updated. No new product behavior or
+compatibility decision, so decisions/todo remain unchanged. Learnings records the
+frozen-configuration and probe-bookkeeping distinction. No qualification run was
+started, and citation repair remains owned by the side task.
+
 ## 2026-09-30 — Reuse the embedding module for context ranking
 
 Implemented per-source cosine ranking and independent pathway agreement on

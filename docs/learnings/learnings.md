@@ -1,5 +1,18 @@
 # Engineering learnings
 
+## 2026-09-30 — Activate changed retrieval without rewriting a frozen attempt
+
+A new embedding fingerprint must not be passed off as the configuration of an
+existing batch. The replay conflict is a correct boundary: preserve the old attempt
+and archive workflow metadata only in an isolated fresh checkpoint when no canonical
+commit exists. Verify frozen route identities and unchanged canonical row digests.
+
+A preparation-only shared-runner probe still emits route-claim and derived Goal Gap
+processing metadata. Compare those explicitly instead of calling every table under
+a semantic schema canonical or silently ignoring a false comparison. Retain the raw
+receipt and add a narrow explanation. Distinguish vector-cache reuse from frozen
+query-result reuse when interpreting warm preparation latency.
+
 ## 2026-09-30 — Verify relevance at the actual composition boundary
 
 Having an embedding adapter does not mean a worker uses it. Verify the injected
