@@ -756,7 +756,7 @@ fetchers or manifests alone do not meet this gate.
 | C12-live | Jira approved live shadow | Exact consenting site/Projects/auth/history scope, Think off |
 | C13A — locally complete | GitHub work through governed path | Durable multi-Repository page custody, restart/fairness, bounded history resources and deterministic normalization; no live provider or code snapshot |
 | C13B1 — locally complete | GitHub exact code custody | Upstream receipt-bound deterministic archives cross immutable S3 custody into the C11 worker; source/cache tamper and generation mismatch fail closed |
-| C13B2 | GitHub code lifecycle through governed path | Default/PR refresh, complete open-PR inventory, access removal/restore, overlay retirement and multi-Repository recovery |
+| C13B2 — locally complete | GitHub code lifecycle through governed path | Default/PR refresh, complete open-PR inventory, access removal/restore, overlay retirement and multi-Repository recovery |
 | C13-live | GitHub approved live shadow | Exact consenting installation/Repositories/scopes/history, Think off |
 | C14 | Slack public/edit/delete/file rows | Access/lifecycle/shadow gate |
 | C15 | Slack private/DM rows | Separate restricted-scope security gate |

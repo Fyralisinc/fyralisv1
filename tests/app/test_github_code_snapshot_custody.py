@@ -30,12 +30,14 @@ from fyralis.foundation import FrozenClock, TenantId
 from tests.connectors.test_s3_raw_object_store import FakeS3Client
 
 
-def _identity(commit: str = "a" * 40, *, role: str = "default") -> CodeIndexGenerationIdentityV1:
+def _identity(
+    commit: str = "a" * 40, *, role: str = "default", repository: int = 501
+) -> CodeIndexGenerationIdentityV1:
     return CodeIndexGenerationIdentityV1(
         tenant_id="tenant-code-custody",
         source_instance_id="github:custody",
         installation_generation=3,
-        provider_repository_id=501,
+        provider_repository_id=repository,
         repository_commit_sha=commit,
         branch_role=role,
         file_selection_policy_digest=COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
@@ -248,3 +250,86 @@ def test_archive_digest_is_not_a_workspace_file_digest(tmp_path: Path) -> None:
         (tmp_path / "repository" / "src" / "worker.py").read_bytes()
     ).hexdigest()
     assert snapshot.custody_digest != file_digest
+
+
+def test_multi_repository_refresh_narrowing_and_restore(
+    connection_factory, instant, tmp_path: Path
+) -> None:
+    client = FakeS3Client()
+    store = _store(client)
+    authority = [_authority(repositories=(501, 902))]
+    custody = GitHubCodeSnapshotCustodyV1(store, authority_reader=lambda: authority[0])
+    first_source = _repository(tmp_path / "first")
+    second_source = _repository(tmp_path / "second")
+    first_identity = _identity(repository=501)
+    second_identity = _identity("b" * 40, repository=902)
+    first = custody.capture(
+        first_source,
+        identity=first_identity,
+        source_receipt=_receipt(first_source, first_identity),
+    )
+    second = custody.capture(
+        second_source,
+        identity=second_identity,
+        source_receipt=_receipt(second_source, second_identity),
+    )
+    cache = tmp_path / "cache"
+    cache.mkdir(mode=0o700)
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    worker = CodeIndexWorker(
+        connection_factory,
+        service,
+        snapshot_resolver=S3CodeSnapshotResolverV1(store, cache_root=cache),
+        authority_reader=lambda _tenant, _source: authority[0],
+        clock=FrozenClock(instant),
+    )
+    worker.enqueue(first_identity, snapshot=first)
+    worker.enqueue(second_identity, snapshot=second)
+    tenant = TenantId("tenant-code-custody")
+    assert (
+        worker.run_one(
+            tenant, worker_id="multi-a", lease_until=instant + timedelta(minutes=5)
+        ).state
+        == "COMPLETE"
+    )
+    assert (
+        worker.run_one(
+            tenant, worker_id="multi-b", lease_until=instant + timedelta(minutes=5)
+        ).state
+        == "COMPLETE"
+    )
+
+    authority[0] = _authority(repositories=(902,))
+    service.reconcile_access(authority[0])
+    with connection_factory() as connection:
+        assert connection.execute(
+            """SELECT provider_repository_id, visible FROM retrieval.code_repository_heads
+               WHERE tenant_id=%s ORDER BY provider_repository_id""",
+            ("tenant-code-custody",),
+        ).fetchall() == [(501, False), (902, True)]
+
+    authority[0] = _authority(repositories=(501, 902))
+    service.reconcile_access(authority[0])
+    refreshed_source = _repository(tmp_path / "refreshed")
+    (refreshed_source / "src" / "worker.py").write_text(
+        "def durable_checkpoint():\n    return 'refreshed'\n", encoding="utf-8"
+    )
+    refreshed_identity = _identity("c" * 40, repository=902)
+    refreshed = custody.capture(
+        refreshed_source,
+        identity=refreshed_identity,
+        source_receipt=_receipt(refreshed_source, refreshed_identity),
+    )
+    job = worker.enqueue(refreshed_identity, snapshot=refreshed)
+    assert (
+        worker.run_one(
+            tenant, worker_id="refresh", lease_until=instant + timedelta(minutes=5)
+        ).state
+        == "COMPLETE"
+    )
+    with connection_factory() as connection:
+        assert connection.execute(
+            """SELECT current_generation_id, visible FROM retrieval.code_repository_heads
+               WHERE tenant_id=%s AND provider_repository_id=902""",
+            ("tenant-code-custody",),
+        ).fetchone() == (job.generation_id, True)

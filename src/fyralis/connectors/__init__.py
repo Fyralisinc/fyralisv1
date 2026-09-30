@@ -53,6 +53,9 @@ from fyralis.connectors.notion import (
     NotionTrialLimitsV1,
 )
 from fyralis.connectors.runtime import (
+    AcquisitionCaptureAttemptV1,
+    AcquisitionInstallationV1,
+    AcquisitionResourceV1,
     DurableDeliveryReceiptV1,
     JiraTrialObservationSpoolManifestV2,
     JiraTrialObservationSpoolV2,
@@ -66,6 +69,7 @@ from fyralis.connectors.runtime import (
     RawCaptureMessage,
     RawCaptureMessageV1,
     RawCaptureMessageV2,
+    RawCustodyReceiptV2,
     RawDeliveryV1,
     RawNormalizer,
     RawObjectReader,
@@ -79,6 +83,7 @@ from fyralis.connectors.runtime import (
     deserialize_raw_capture_message_v1,
     deserialize_raw_capture_message_v2,
     ingestion_topic_v1,
+    raw_broker_message_bytes_v2,
 )
 from fyralis.connectors.slack import (
     SlackDiscoveryClientV1,
@@ -89,6 +94,9 @@ from fyralis.connectors.slack import (
 )
 
 __all__ = [
+    "AcquisitionCaptureAttemptV1",
+    "AcquisitionInstallationV1",
+    "AcquisitionResourceV1",
     "DocumentCheckpoint",
     "DocumentConnector",
     "DocumentConnectorRunner",
@@ -134,6 +142,7 @@ __all__ = [
     "RawCaptureMessage",
     "RawCaptureMessageV1",
     "RawCaptureMessageV2",
+    "RawCustodyReceiptV2",
     "RawDeliveryV1",
     "RawNormalizer",
     "RawObjectReader",
@@ -161,6 +170,7 @@ __all__ = [
     "normalize_document",
     "normalize_jira_trial_capture_v2",
     "normalize_synthetic",
+    "raw_broker_message_bytes_v2",
     "replay_github_pull_code_context_v1",
     "validate_trial_base_url",
 ]

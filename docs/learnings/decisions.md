@@ -10421,3 +10421,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: exact source/object/cache tamper tests, generation mismatch and C11 publication/
   revocation tests, architecture/contracts, strict mypy/Ruff, and one disposable tmpfs MinIO
   capture/read/materialization proof using synthetic data.
+
+## DEC-20261001-367 — Retire GitHub overlays only from a complete current open-PR inventory
+
+- Status: accepted for local/provider-free C13B2; provider snapshot production, live GitHub,
+  deployment and activation remain unapproved.
+- Decision: identify the latest complete acquisition cycle by its contiguous durable attempts, then
+  derive each Repository's open-PR inventory only from exact raw-custody V2 messages and verified
+  object bytes. Require inventories for exactly every Repository in current authority before
+  reconciling. Reconcile default-code visibility first and the union of open PR overlays second;
+  inactive authority requires no inventories and retires all visibility.
+- Consequences: a partial scan, missing Repository, stale generation, wrong work state, mismatched
+  resource/stream/capture or altered raw object cannot retire an overlay. A crash between the two
+  idempotent projectors may delay retirement but cannot expose disallowed code because both query
+  surfaces enforce current authority. No GitHub-specific graph store or scheduler is introduced.
+- Evidence: complete/repeated/incomplete/tampered-cycle tests; missing-Repository and full-revocation
+  tests; two-Repository narrowing, restoration and code-only refresh; existing C11, overlay,
+  governed acquisition and normalization regressions; architecture/contracts, Ruff and strict mypy.

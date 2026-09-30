@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -8,6 +9,7 @@ import pytest
 
 from fyralis.connectors.github import (
     GitHubAccessOrExistenceUnknown,
+    GitHubAcquisitionConflict,
     GitHubCollectionV1,
     GitHubGovernedAcquisitionWorker,
     GitHubResourceClientV1,
@@ -17,6 +19,7 @@ from fyralis.connectors.github import (
     normalize_github_resource_page_v1,
 )
 from fyralis.connectors.runtime import (
+    AcquisitionLaneV1,
     InMemoryRawBroker,
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
@@ -29,7 +32,6 @@ from tests.connectors.test_github_acquisition_runtime import (
     authority,
     config,
     credential,
-    fixture,
     mock_github,
 )
 from tests.connectors.test_github_normalization_adapter import trusted, versions
@@ -99,7 +101,7 @@ def test_governed_normalizer_rejects_resource_context_mismatch() -> None:
 def test_two_repositories_are_custodied_fairly_and_resume_without_refetch(
     connection_factory,
 ) -> None:
-    raw = fixture("issues_page_1.json")
+    raw = (NORMALIZATION_FIXTURES / "work_items.json").read_bytes()
     with mock_github([(200, {}, raw), (200, {}, raw)]) as (base_url, server):
         configuration = config(base_url)
         installation = github_acquisition_installation_v1(
@@ -150,7 +152,7 @@ def test_two_repositories_are_custodied_fairly_and_resume_without_refetch(
 
 
 def test_restart_after_custody_advances_without_refetch(connection_factory) -> None:
-    raw = fixture("issues_page_1.json")
+    raw = (NORMALIZATION_FIXTURES / "work_items.json").read_bytes()
     with mock_github([(200, {}, raw)]) as (base_url, server):
         configuration = config(base_url)
         installation = github_acquisition_installation_v1(
@@ -275,7 +277,7 @@ def test_installation_generation_and_repository_scope_are_fenced() -> None:
 
 
 def test_governed_page_digest_is_exact() -> None:
-    raw = fixture("issues_page_1.json")
+    raw = (NORMALIZATION_FIXTURES / "work_items.json").read_bytes()
     with mock_github([(200, {}, raw)]) as (base_url, _):
         configuration = config(base_url)
         installation = github_acquisition_installation_v1(
@@ -298,6 +300,55 @@ def test_governed_page_digest_is_exact() -> None:
     assert page.resource_kind == "github_work_items"
     assert page.complete is False
     assert page.next_cursor == "2"
+
+
+def test_open_work_resource_rejects_closed_rows() -> None:
+    values = json.loads((NORMALIZATION_FIXTURES / "work_items.json").read_bytes())
+    raw = json.dumps([{**item, "state": "closed"} for item in values]).encode()
+    with mock_github([(200, {}, raw)]) as (base_url, _):
+        configuration = config(base_url)
+        installation = github_acquisition_installation_v1(
+            configuration.authority,
+            authority_digest="3" * 64,
+            credential_reference="secret://synthetic/github/installation-token",
+        )
+        resource = github_collection_resource_v1(
+            installation,
+            authority=configuration.authority,
+            repository_id=501,
+            collection=GitHubCollectionV1.OPEN_WORK_ITEMS,
+        )
+        with pytest.raises(GitHubAcquisitionConflict, match="unexpected state"):
+            GitHubResourceClientV1(
+                configuration, credential(), current_authority=lambda: configuration.authority
+            ).fetch(resource, cursor=None)
+
+
+def test_bounded_work_resource_rejects_rows_outside_approved_range() -> None:
+    values = json.loads((NORMALIZATION_FIXTURES / "work_items.json").read_bytes())
+    raw = json.dumps(
+        [{**item, "state": "closed", "updated_at": "2020-01-01T00:00:00Z"} for item in values]
+    ).encode()
+    with mock_github([(200, {}, raw)]) as (base_url, _):
+        configuration = config(base_url)
+        installation = github_acquisition_installation_v1(
+            configuration.authority,
+            authority_digest="4" * 64,
+            credential_reference="secret://synthetic/github/installation-token",
+        )
+        resource = github_collection_resource_v1(
+            installation,
+            authority=configuration.authority,
+            repository_id=501,
+            collection=GitHubCollectionV1.CLOSED_WORK_ITEMS,
+            lane=AcquisitionLaneV1.BACKFILL,
+            range_start=NOW - timedelta(days=365),
+            range_end=NOW,
+        )
+        with pytest.raises(GitHubAcquisitionConflict, match="predates its approved range"):
+            GitHubResourceClientV1(
+                configuration, credential(), current_authority=lambda: configuration.authority
+            ).fetch(resource, cursor=None)
 
 
 def test_initial_work_inventory_is_deterministic_and_bounded() -> None:
@@ -332,7 +383,7 @@ def test_initial_work_inventory_is_deterministic_and_bounded() -> None:
 def test_work_page_registers_pull_review_resource_before_cursor_advance(
     connection_factory,
 ) -> None:
-    raw = fixture("issues_page_1.json")
+    raw = (NORMALIZATION_FIXTURES / "work_items.json").read_bytes()
     with mock_github([(200, {}, raw)]) as (base_url, _):
         configuration = config(base_url)
         installation = github_acquisition_installation_v1(

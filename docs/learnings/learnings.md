@@ -6727,3 +6727,15 @@ commit and canonical tree digest to upstream custody. Verify the observed tree b
 archiving, bind the immutable object to the exact generation, and verify both remote bytes and any
 materialized cache before indexing. Keep provider capture, immutable custody and derived graph
 publication as distinct reviewable contracts.
+
+## LRN-20261001-INGESTION-95 — Absence is authoritative only at a complete inventory boundary
+
+An empty page or a partial scan can look like a closed pull request, especially across pagination,
+restart or access change. Treating that absence as truth would retire the exact code overlay while
+the provider inventory is still incomplete.
+
+Future guardrail: locate the latest terminal acquisition attempt, prove every preceding page is
+contiguous and durably custodied, verify each raw message/object against its attempt, and require
+one complete inventory for every currently allowed Repository before applying absence. Restrictive
+current authority may still hide content immediately; inventory completeness controls retirement,
+not access enforcement.

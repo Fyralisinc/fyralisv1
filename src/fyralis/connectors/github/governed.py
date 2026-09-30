@@ -37,6 +37,8 @@ from .acquisition import (
     _GitHubReadOnlyClientV1,
     _object,
     _positive_integer,
+    _text,
+    _timestamp,
 )
 from .errors import GitHubAcquisitionConflict, GitHubAcquisitionError
 from .types import GitHubInstallationAuthorityV1
@@ -133,6 +135,31 @@ class GitHubResourceClientV1:
             if resource_value in seen:
                 raise GitHubAcquisitionConflict("GitHub repeated a resource ID within one page")
             seen.add(resource_value)
+            if collection in {
+                GitHubCollectionV1.WORK_ITEMS,
+                GitHubCollectionV1.OPEN_WORK_ITEMS,
+                GitHubCollectionV1.CLOSED_WORK_ITEMS,
+            }:
+                state = _text(item.get("state"), "work item state").casefold()
+                expected_state = {
+                    GitHubCollectionV1.OPEN_WORK_ITEMS: "open",
+                    GitHubCollectionV1.CLOSED_WORK_ITEMS: "closed",
+                }.get(collection)
+                if state not in {"open", "closed"} or (
+                    expected_state is not None and state != expected_state
+                ):
+                    raise GitHubAcquisitionConflict(
+                        "GitHub work resource returned an unexpected state"
+                    )
+                updated = _timestamp(item.get("updated_at"), "work item updated time")
+                if resource.range_start is not None and updated < resource.range_start:
+                    raise GitHubAcquisitionConflict(
+                        "GitHub work resource predates its approved range"
+                    )
+                if resource.range_end is not None and updated >= resource.range_end:
+                    raise GitHubAcquisitionConflict(
+                        "GitHub work resource exceeds its approved range"
+                    )
         _assert_current_authority(authority, self._current_authority)
         complete = len(items) < self._configuration.page_size
         next_cursor = None if complete else str(page_number + 1)

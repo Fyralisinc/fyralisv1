@@ -623,6 +623,56 @@ class PostgresAcquisitionState:
         assert completed is not None
         return int(row["cursor_version"]) - int(completed["completed_version"])
 
+    def completed_cycle_attempts(
+        self,
+        installation: AcquisitionInstallationV1,
+        resource: AcquisitionResourceV1,
+    ) -> tuple[AcquisitionCaptureAttemptV1, ...]:
+        """Return the latest contiguous, durably complete resource cycle."""
+
+        _validate_authority(installation, resource)
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation)
+            current = self._resource_row(cursor, resource, for_update=False)
+            if not bool(current["cycle_complete"]) or int(current["cursor_version"]) < 1:
+                raise AcquisitionStateConflict("resource has no complete cycle")
+            terminal = int(current["cursor_version"]) - 1
+            cursor.execute(
+                """
+                SELECT COALESCE(MAX(cursor_version_before), -1) AS previous_terminal
+                FROM connector_runtime.raw_capture_attempts
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s AND status = 'complete'
+                  AND cycle_complete = true AND cursor_version_before < %s
+                """,
+                (*_resource_key(resource), terminal),
+            )
+            previous_row = cursor.fetchone()
+            assert previous_row is not None
+            previous_terminal = int(previous_row["previous_terminal"])
+            cursor.execute(
+                """
+                SELECT * FROM connector_runtime.raw_capture_attempts
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s AND status = 'complete'
+                  AND cursor_version_before > %s AND cursor_version_before <= %s
+                ORDER BY cursor_version_before
+                """,
+                (*_resource_key(resource), previous_terminal, terminal),
+            )
+            attempts = tuple(_attempt_from_row(row) for row in cursor.fetchall())
+        expected_versions = tuple(range(previous_terminal + 1, terminal + 1))
+        if (
+            tuple(item.cursor_version_before for item in attempts) != expected_versions
+            or not attempts
+            or not attempts[-1].cycle_complete
+            or any(item.receipt is None for item in attempts)
+        ):
+            raise AcquisitionStateConflict("resource complete cycle is not contiguous and durable")
+        return attempts
+
     def prepare_capture(
         self,
         installation: AcquisitionInstallationV1,

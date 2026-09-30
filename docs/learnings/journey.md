@@ -4967,6 +4967,11 @@ does not authorize another Codex CLI call.
   replay, source/cache/object tamper rejection, generation binding and revocation pass locally,
   including one disposable tmpfs MinIO proof. C13B2 still owns provider lifecycle/open-PR
   inventory and overlay reconciliation; deployment and provider access remain disabled.
+- C13B2 now derives overlay retirement only from the latest contiguous, terminal, digest-verified
+  open-PR inventory for every currently allowed Repository. It reconciles Repository visibility
+  before overlays, proves default/code-only refresh plus removal/restore across two Repositories,
+  and fails closed on partial, stale, cross-generation or tampered custody. Provider snapshot
+  production and live GitHub behavior remain C13-live; deployment and Think remain disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19249,3 +19254,41 @@ Lifecycle accounting:
 - Deferred: provider snapshot production, complete open-PR inventory, Repository removal/restore,
   default/PR refresh and overlay retirement to C13B2/C13-live; deployed resources/cache retention
   and production recovery remain C19/C20.
+
+## 2026-10-01 — C13B2 GitHub code lifecycle passed locally
+
+C13B2 closes the provider-free lifecycle gap between governed GitHub work custody and the existing
+default/PR code-index projections. The acquisition repository can now return only its latest
+contiguous, terminal, durably receipted cycle. An open-PR inventory accepts that cycle only after
+binding every raw message back to the exact tenant, installation generation, capture, resource,
+stream and page digest and rechecking the immutable object bytes. Repeated provider IDs must carry
+identical content; non-open work cannot authorize an open inventory.
+
+The lifecycle coordinator requires one inventory for every currently allowed Repository before it
+changes anything. It first reconciles default-code visibility, then retires overlays not present in
+the complete open-PR union. Full installation revocation uses an exact empty inventory and retires
+all visibility. Existing PostgreSQL code/overlay services remain the state owners; no second graph
+or source-specific scheduler was introduced.
+
+Provider-free PostgreSQL tests prove latest-cycle selection, incomplete-cycle rejection,
+raw-object tamper rejection, missing-Repository rejection, full revocation, two-Repository build,
+access narrowing/restoration and a later code-only default refresh. The complete relevant GitHub
+acquisition, normalization, C11 worker, overlay registry/composition and code-index regression set
+passed; six separately gated C4 environment tests were explicitly skipped in that combined run,
+and its PostgreSQL-only subset passed separately against the disposable database. Architecture,
+public contract snapshots, Ruff and strict mypy pass.
+
+Lifecycle accounting:
+
+- Added: strict complete-cycle lookup, canonical open-PR inventory/receipt and the small lifecycle
+  coordinator that composes existing access and overlay projectors.
+- Modified: governed work pages reject wrong state/range, and the connector public API exposes the
+  three acquisition contracts and raw-custody V2 decoding needed by the app boundary.
+- Superseded: incomplete or caller-assembled PR lists as authority for overlay retirement.
+- Retired or deleted: nothing. Historical trial commands, receipts and local fixtures remain
+  preserved pending the complete downstream compatibility audit.
+- Preserved: code graph/chunk/search semantics, optional embeddings, canonical Evidence, Object
+  grounding, authorization, Think batching and every live/deployed/model switch.
+- Deferred: real provider code-snapshot production, webhook/poll overlap, large-Repository recovery
+  and exact installation/Repository behavior to C13-live; worker isolation, cache policy and
+  production recovery remain C19/C20.
