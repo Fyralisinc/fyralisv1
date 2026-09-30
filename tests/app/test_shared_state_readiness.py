@@ -100,6 +100,7 @@ def test_existing_state_precedes_even_no_change_judgment(connection_factory, ten
                 contextual_objects=[],
             )
             response["response"]["objects"][0]["beliefs"][0].pop("stable_question")
+            response["response"]["objects"][0]["beliefs"][0].pop("decision")
         else:
             response["response"]["objects"] = []
         response["identity_batch"] = {
@@ -125,7 +126,6 @@ def test_existing_state_precedes_even_no_change_judgment(connection_factory, ten
                     },
                 }
             ],
-            "finish": True,
         }
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         jsonschema.validate({"result": response}, schema)

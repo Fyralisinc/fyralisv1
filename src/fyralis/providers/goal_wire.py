@@ -6,7 +6,13 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import ValidationError
 
-from fyralis.semantic_loop import GoalLookupCall, GoalRejection, GoalUpdateCall, goal_digest
+from fyralis.semantic_loop import (
+    MAX_GOAL_LOOKUPS,
+    GoalLookupCall,
+    GoalRejection,
+    GoalUpdateCall,
+    goal_digest,
+)
 
 if TYPE_CHECKING:
     from fyralis.semantic_loop import BeliefReconciliationRequest, SemanticTurnRequest
@@ -156,6 +162,19 @@ def parse_lookup(request: BeliefReconciliationRequest, raw: object) -> GoalLooku
         cursor=raw.get("cursor"),
         limit=raw.get("limit", 16),
     )
+
+
+def parse_lookup_payload(request: BeliefReconciliationRequest, raw: object) -> dict[str, Any]:
+    """Bind every independent lookup before invoking the host or recording any receipt."""
+    if isinstance(raw, dict) and "queries" in raw:
+        if set(raw) != {"queries"}:
+            raise ValueError("Goal lookup batch has unknown fields")
+        queries = raw["queries"]
+        if not isinstance(queries, list) or not 1 <= len(queries) <= MAX_GOAL_LOOKUPS:
+            raise ValueError(f"Goal lookup batch requires 1..{MAX_GOAL_LOOKUPS} queries")
+        calls = tuple(parse_lookup(request, item) for item in queries)
+        return {"queries": [call.model_dump(mode="json") for call in calls]}
+    return parse_lookup(request, raw).model_dump(mode="json")
 
 
 def context(request: BeliefReconciliationRequest | SemanticTurnRequest) -> dict[str, object]:

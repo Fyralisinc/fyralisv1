@@ -153,7 +153,7 @@ def test_legacy_entry_digest_omits_new_default_dimension_fields() -> None:
 
 
 @pytest.mark.parametrize("entry_counts", [(17,), (3,) * 8 + (1,)])
-def test_referenced_active_state_returns_all_entries_above_mutation_bound(
+def test_referenced_state_discovery_has_no_hydration_or_mutation_bound(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
@@ -257,30 +257,28 @@ def test_referenced_active_state_returns_all_entries_above_mutation_bound(
         return connection
 
     store = PostgresObjectLocalStateStore(counted_connection, clock=FrozenClock(instant))
-    selected = store.load_referenced_active(
+    discovered = store.discover_referenced_active(
         tenant,
         viewer,
         context.snapshot,
         (referenced.object_id,),
         exclude_object_ids=(referenced.object_id,),
     )
+    assert set(discovered) == {owner.object_id for owner in owners}
+    # Nine owners must not multiply authorization SQL, and discovery must never
+    # load State text, aliases, corroboration or rendered records.
+    assert len(queries) < 10
+    assert not any("object_aliases" in query or "support_edges" in query for query in queries)
+    assert not any("SELECT *" in query for query in queries)
+    assert any("statement IS NOT NULL AS has_statement" in query for query in queries)
+    queries.clear()
+    loaded = store.load(tenant, viewer, context.snapshot, discovered)
+    assert len(queries) < 20
     assert {
         target.object_id: {entry.entry_version_id for entry in target.current.active_entries}
-        for target in selected.targets
+        for target in loaded.targets
         if target.current is not None
     } == expected_entries
-    assert all(target.write_scope == "affected_existing" for target in selected.targets)
-
-    # Nine owners must not multiply entry authorization/hydration SQL.
-    assert len(queries) < 20
-    queries.clear()
-    loaded = store.load(
-        tenant, viewer, context.snapshot, tuple(owner.object_id for owner in owners)
-    )
-    assert len(queries) < 20
-    assert [(target.object_id, target.current) for target in loaded.targets] == [
-        (target.object_id, target.current) for target in selected.targets
-    ]
 
     # Repeated versions across historical groups hydrate once; group order and
     # membership remain exact, and corrupt membership still rejects.
@@ -313,27 +311,23 @@ def test_referenced_active_state_returns_all_entries_above_mutation_bound(
             _visible_entry_record_groups(cursor, tenant, viewer, context.snapshot, (("absent",),))
 
     with pytest.raises(ObjectLocalStateConflict, match="access scope changed"):
-        store.load_referenced_active(
+        store.discover_referenced_active(
             tenant,
             principal(tenant, "leadership"),
             context.snapshot,
             (referenced.object_id,),
         )
     earlier = context.snapshot.model_copy(update={"frozen_at": instant - timedelta(seconds=1)})
-    assert (
-        store.load_referenced_active(tenant, viewer, earlier, (referenced.object_id,)).targets == ()
-    )
+    assert store.discover_referenced_active(tenant, viewer, earlier, (referenced.object_id,)) == ()
 
-    excluded = store.load_referenced_active(
+    excluded = store.discover_referenced_active(
         tenant,
         viewer,
         context.snapshot,
         (referenced.object_id,),
         exclude_object_ids=(referenced.object_id, owners[0].object_id),
     )
-    assert {target.object_id for target in excluded.targets} == {
-        owner.object_id for owner in owners[1:]
-    }
+    assert set(excluded) == {owner.object_id for owner in owners[1:]}
 
 
 @pytest.mark.parametrize("with_unrelated_seed", [False, True])
@@ -1080,6 +1074,7 @@ def test_extend_and_replace_revisions_expose_the_exact_fused_support(
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
@@ -1189,6 +1184,34 @@ def test_extend_and_replace_revisions_expose_the_exact_fused_support(
         first.evidence_id,
         second.evidence_id,
     }
+
+    assert store.discover_referenced_active(
+        tenant, viewer, second_context.snapshot, (atlas.object_id,)
+    ) == (atlas.object_id,)
+    # The current revision's own Evidence is insufficient when explicit extend
+    # ancestry carries another establishing source. Discovery uses the same
+    # authorization closure as full State loading, including snapshot cutoffs.
+    assert (
+        store.discover_referenced_active(tenant, viewer, first_context.snapshot, (atlas.object_id,))
+        == ()
+    )
+    import fyralis.semantic_loop.object_states as state_module
+
+    authorize = state_module._visible_evidence_ids
+
+    def hide_ancestor(*args, **kwargs):
+        return authorize(*args, **kwargs) - {str(first.evidence_id)}
+
+    with monkeypatch.context() as patch:
+        patch.setattr(state_module, "_visible_evidence_ids", hide_ancestor)
+        assert (
+            store.discover_referenced_active(
+                tenant, viewer, second_context.snapshot, (atlas.object_id,)
+            )
+            == ()
+        )
+        hidden = store.load(tenant, viewer, second_context.snapshot, (atlas.object_id,))
+        assert hidden.targets[0].current.active_entries == ()
 
     third = evidence_at(
         "fused-support-third",

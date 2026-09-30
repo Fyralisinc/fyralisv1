@@ -1,0 +1,29 @@
+{
+  "saved_inputs": [
+    {
+      "input": "/Users/rachinkalakheti/fyralis-company-trial-alpen/main-continuation-20260929-29/batch-0109/call-1-request.json",
+      "payload_before_characters": 127104,
+      "payload_after_characters": 112857,
+      "saved_characters": 14247,
+      "restored_payload_sha256": "8aec0e0b463560a9515b95d943e5525a3e8a2ef51400091364e2033c4aad735a",
+      "objects": 200,
+      "catalog_objects": 312,
+      "evidence": 10
+    },
+    {
+      "input": "/Users/rachinkalakheti/fyralis-company-trial-alpen/main-continuation-20260929-30/batch-0116/call-1-request.json",
+      "payload_before_characters": 135474,
+      "payload_after_characters": 118838,
+      "saved_characters": 16636,
+      "restored_payload_sha256": "cc8e4a8509d2a5dd3f6ae09793d50de59ac51cfc6be46fc3a098bc97eb60ddb4",
+      "objects": 237,
+      "catalog_objects": 350,
+      "evidence": 15
+    }
+  ],
+  "synthetic_output": {
+    "before_characters": 1715,
+    "after_characters": 1281,
+    "expanded_equal": true
+  }
+}

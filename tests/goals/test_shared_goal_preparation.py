@@ -1,0 +1,160 @@
+"""One freshly authorized preparation serves a shared Goal tool operation."""
+
+from types import SimpleNamespace
+
+import pytest
+
+from fyralis.app.shared_identity_batch import _BatchSession
+from fyralis.retrieval import RetrievalStaleSnapshot
+from fyralis.semantic_loop.api import PreparedGoalLookupResult
+from fyralis.semantic_loop.goals import GoalLookupCall
+from tests.goals.test_goal_lookup_runtime import PagesThenWrite, revocable_support, seeded
+
+
+def _count_preparations(loop):
+    original = loop._preview_identity_state
+    calls = []
+
+    def prepare(request):
+        calls.append(request)
+        return original(request)
+
+    loop._preview_identity_state = prepare
+    return calls
+
+
+def _session(app, request):
+    session = object.__new__(_BatchSession)
+    session.app = app
+    session.goal_lookups = request.prior_goal_lookups
+    session.retained_state_entry_handles = []
+    session._issued_turn_evidence_handles = ()
+    session.fence = lambda: None
+    session.request = lambda: request.model_copy(
+        update={"prior_goal_lookups": session.goal_lookups}
+    )
+    return session
+
+
+def test_shared_goal_page_refreshes_from_one_preparation_and_replays_exactly(connection_factory):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    owner = next(o.handle for o in request.context.resolved_objects if o.canonical_name == "Rook")
+    reads = _count_preparations(app.semantic_loop)
+    session = _session(app, request)
+    saved = []
+    session.save_recovery = lambda: saved.append(session.goal_lookups)
+    result = session.lookup_goals(GoalLookupCall(owner=owner, limit=20).model_dump(mode="json"))
+    assert isinstance(result, PreparedGoalLookupResult)
+    assert len(reads) == 1
+    assert len(saved) == len(saved[0]) == 1
+    assert len(result.result["goals"]) == 20
+    assert session._issued_turn_evidence_handles == result.turn.model_evidence_handles
+    restored = session.request()
+    _, independently_refreshed = app.semantic_loop.prepare_identity_turn(restored)
+    assert independently_refreshed == result.turn
+    assert restored.prior_goal_lookups == saved[0]
+    assert len(reads) == 2  # A different tool operation always authorizes again.
+
+
+def test_shared_independent_goal_batch_matches_sequential_pages_in_one_preparation(
+    connection_factory,
+):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    initial = app.semantic_loop.preview_identity_turn(request)
+    handles = {o.canonical_name: o.handle for o in initial.context.resolved_objects}
+    calls = (
+        GoalLookupCall(owner=handles["Rook"], limit=20),
+        GoalLookupCall(objects=(handles["Atlas"],), limit=10),
+        GoalLookupCall(goal=initial.goals[0].handle, limit=2),
+    )
+    expected_results = []
+    sequential = request
+    for call in calls:
+        sequential, _, result = app.semantic_loop.lookup_goals(
+            sequential, call.model_dump(mode="json")
+        )
+        expected_results.append(result.result)
+    reads = _count_preparations(app.semantic_loop)
+    batched, receipts, result = app.semantic_loop.lookup_goals(
+        request, {"queries": [call.model_dump(mode="json") for call in calls]}
+    )
+    assert len(reads) == 1
+    assert result.result == {"results": expected_results}
+    assert receipts == sequential.prior_goal_lookups
+    assert batched == sequential
+    _, expected_turn = app.semantic_loop.prepare_identity_turn(sequential)
+    assert result.turn == expected_turn
+
+
+def test_shared_goal_batch_failure_delivers_and_records_no_partial_receipt(connection_factory):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    owner = next(o.handle for o in request.context.resolved_objects if o.canonical_name == "Rook")
+    session = _session(app, request)
+    session.save_recovery = lambda: pytest.fail("failed batch cannot record partial receipts")
+    first = GoalLookupCall(owner=owner, limit=20).model_dump(mode="json")
+    invalid = GoalLookupCall(owner=owner.model_copy(update={"token": "h_not_issued"}))
+    with pytest.raises(ValueError, match="scope_not_issued"):
+        session.lookup_goals({"queries": [first, invalid.model_dump(mode="json")]})
+    assert session.goal_lookups == ()
+    assert session._issued_turn_evidence_handles == ()
+    saved = []
+    session.save_recovery = lambda: saved.append(session.goal_lookups)
+    assert session.lookup_goals(first).result["remaining_lookups"] == 7
+    assert len(saved[0]) == 1
+
+
+def test_shared_goal_delivery_waits_for_durable_receipt_and_does_not_cache_failed_state(
+    connection_factory,
+):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    owner = next(o.handle for o in request.context.resolved_objects if o.canonical_name == "Rook")
+    session = _session(app, request)
+    reads = _count_preparations(app.semantic_loop)
+
+    def fail_save():
+        raise RuntimeError("receipt storage unavailable")
+
+    session.save_recovery = fail_save
+    query = GoalLookupCall(owner=owner, limit=20).model_dump(mode="json")
+    with pytest.raises(RuntimeError, match="receipt storage unavailable"):
+        session.lookup_goals(query)
+    assert session.goal_lookups == ()
+    assert session.retained_state_entry_handles == []
+    assert session._issued_turn_evidence_handles == ()
+    session.save_recovery = lambda: None
+    session.lookup_goals(query)
+    assert len(reads) == 2
+    assert len(session.goal_lookups) == 1
+
+
+def test_shared_goal_next_operation_reauthorizes_previously_read_support(connection_factory):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    request, revoke = revocable_support(app, request)
+    owner = next(o.handle for o in request.context.resolved_objects if o.canonical_name == "Rook")
+    query = GoalLookupCall(owner=owner, limit=20).model_dump(mode="json")
+    request, _, _ = app.semantic_loop.lookup_goals(request, query)
+    revoke()
+    with pytest.raises(RetrievalStaleSnapshot, match="entitlement version changed"):
+        app.semantic_loop.lookup_goals(request, query)
+
+
+@pytest.mark.parametrize(
+    "payload", [{"queries": []}, {"queries": [{}] * 9}, {"queries": [{}], "owner": None}]
+)
+def test_shared_goal_batch_rejects_invalid_envelope_before_preparation(payload):
+    from fyralis.semantic_loop.runtime import SemanticLoop
+
+    loop = SimpleNamespace(_preview_identity_state=lambda _: pytest.fail("invalid envelope"))
+    with pytest.raises(ValueError, match="requires_1_to_8"):
+        SemanticLoop.lookup_goals(loop, SimpleNamespace(), payload)
+
+
+def test_shared_goal_batch_budget_is_per_query_and_rejects_before_read():
+    from fyralis.foundation import HandleKind, RunHandle
+    from fyralis.semantic_loop.runtime import SemanticLoop
+
+    call = GoalLookupCall(owner=RunHandle(kind=HandleKind.OBJECT, token="h_owner"))
+    loop = SimpleNamespace(_preview_identity_state=lambda _: pytest.fail("budget exhausted"))
+    request = SimpleNamespace(prior_goal_lookups=(object(),) * 7)
+    with pytest.raises(ValueError, match="budget_exhausted"):
+        SemanticLoop.lookup_goals(loop, request, {"queries": [call.model_dump(mode="json")] * 2})

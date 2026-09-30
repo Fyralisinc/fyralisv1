@@ -1,5 +1,25 @@
 # Decision record
 
+## DEC-20260930-OPERATION-PREPARATION — Share work within one authorized tool operation
+
+- Status: implemented and provider-free verified.
+- Decision: shared Goal lookup returns its freshly prepared turn alongside ordered
+  page results. Persist receipts before delivery; project context and automatic
+  passages from that view. Never carry authorization into the next tool call.
+- Independent Goal queries may share this operation but cannot use newly returned
+  cursors/handles within the same request. A failed member publishes no partial
+  result or receipt; budgets remain per query. Single-query APIs remain active for
+  ordinary sessions and backwards-compatible shared clients.
+- Graph discovery carries owner IDs and support/access checks, then hydrates full
+  State once. Do not shrink graph coverage or semantic budgets to obtain speed.
+- Factor explicit metadata defaults only in full native packets; canonical repair
+  fragments remain explicit. Restore fixed output fields before existing admission.
+  Keep all source/semantic text and nondefault exceptions. The canonical persisted
+  contract stays atomic-joint-v1; native binding declares compact-wire-v2.
+- Consequences: no cross-call cache, persistence change, migration, live resumption,
+  model/effort change or new configuration. Old expanded proposals remain readable.
+- Evidence: [four-step report](../reports/alpen-latency-four-steps-20260930.md).
+
 ## DEC-20260929-RETRIEVAL-LATENCY — Reuse work within a read, not authorization across calls
 
 - Status: implemented and provider-free verified; live execution remains paused.

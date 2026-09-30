@@ -1,5 +1,19 @@
 # Current implementation context
 
+## Alpen four-step latency follow-up — 2026-09-30
+
+Shared Goal operations now prepare State once and deliver their updated context
+from that same authorized view; Search and automatic passage delivery also avoid
+bookkeeping-only preparations. Graph discovery returns authorized owner IDs before
+one full hydration. Shared Goal tools batch up to eight independent scoped reads.
+Native packets factor repeated defaults without removing semantic data; fixed
+output values are expanded by the host. Saved Goal operations measured 10.4→4.4
+and 14.0→5.1 seconds with identical results/turns. Input JSON shrank 11–12%; isolated
+graph timing did not improve consistently. Focused provider-free tests and static
+gates establish mechanics, not live quality or complete-batch speed. Alpen and its
+monitor remain paused. See [report](../reports/alpen-latency-four-steps-20260930.md)
+and [plan](../plans/fyralis-v1-latency-four-steps-20260930.md).
+
 ## Alpen State and Search latency correction — 2026-09-29
 
 Alpen V30 and its monitor remain paused at completed batch 118; interrupted

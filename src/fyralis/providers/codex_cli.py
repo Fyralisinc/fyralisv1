@@ -76,6 +76,7 @@ from fyralis.semantic_loop import (
     BeliefReconciliationOutput,
     BeliefReconciliationRequest,
     ContinueInvestigationCall,
+    GoalLookupExecutor,
     InlineSearchExecutor,
     InvestigateCall,
     InvestigationAssessment,
@@ -92,6 +93,7 @@ from fyralis.semantic_loop import (
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateEntryHandle,
     ObjectLocalStateRevisionSupportMode,
+    PreparedGoalLookupResult,
     ReconciledBelief,
     ReconciledObject,
     ReconciliationBeliefContext,
@@ -386,6 +388,7 @@ class CodexCliProvider:
         lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         continue_conversation: bool = False,
         search_enabled: bool = True,
+        goal_lookup_batch_enabled: bool = False,
     ) -> Iterator[ProcessRunner]:
         if not self.supports_inline_search(request):
             raise ValueError("inline Search requires the current native Search protocol")
@@ -407,6 +410,7 @@ class CodexCliProvider:
             state_review_tools=state_review_tools,
             lookup_investigations=lookup_investigations,
             lookup_goals=lookup_goals,
+            goal_lookup_batch_enabled=goal_lookup_batch_enabled,
         ) as server:
             environment = {server.token_environment_variable: server.token}
             conversation: str | None = None
@@ -646,7 +650,7 @@ class CodexCliProvider:
         *,
         lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         initial_investigation_catalog: dict[str, Any] | None = None,
-        lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        lookup_goals: GoalLookupExecutor | None = None,
         repair_feedback: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Collect one joint decision; canonical admission runs after the model exits."""
@@ -692,14 +696,32 @@ class CodexCliProvider:
         navigation = EvidenceNavigation(initial_payload, current_payload)
 
         def refresh_context() -> dict[str, Any]:
+            prepared = current_payload()
             return navigation.project(
-                delivery.update(current_payload()),
+                delivery.update(prepared),
+                prepared=prepared,
                 include_passages=bool(navigation.questions),
             )
 
         def lookup_goal_wire(query: dict[str, Any]) -> dict[str, Any]:
+            nonlocal projected
             assert lookup_goals is not None
-            return lookup_goals(goal_wire.parse_lookup(projected, query).model_dump(mode="json"))
+            result = lookup_goals(goal_wire.parse_lookup_payload(projected, query))
+            if isinstance(result, PreparedGoalLookupResult):
+                projected = reconciliation_request(result.turn, identity_pending=True)
+                prepared = _native_joint_payload(projected)
+                delta = navigation.project(
+                    delivery.update(prepared),
+                    prepared=prepared,
+                    include_passages=bool(navigation.questions),
+                )
+                return {
+                    **result.result,
+                    "context_delta": {
+                        key: value for key, value in delta.items() if key != "goal_lookup_results"
+                    },
+                }
+            return result
 
         with self._search_runner(
             request,
@@ -709,6 +731,7 @@ class CodexCliProvider:
             evidence_navigation=navigation,
             lookup_investigations=lookup_investigations,
             lookup_goals=lookup_goal_wire if lookup_goals is not None else None,
+            goal_lookup_batch_enabled=True,
             continue_conversation=True,
             search_enabled=request.remaining_search_rounds > 0,
         ) as runner:
@@ -829,7 +852,7 @@ class CodexCliProvider:
         lookup_batch: Callable[[IdentityBatchLookup], dict[str, Any]],
         current_turn: Callable[[], SemanticTurnRequest],
         lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
-        lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        lookup_goals: GoalLookupExecutor | None = None,
         validate_proposal: Callable[[SemanticTurnResponse], tuple[str, ...]] | None = None,
         state_checkpoint: Callable[[dict[str, Any]], None] | None = None,
         restored_state: dict[str, Any] | None = None,
@@ -1044,9 +1067,9 @@ treat an existing Object as new.
         from fyralis.providers.evidence_navigation import GUIDANCE as EVIDENCE_READ_GUIDANCE
 
         def current_payload() -> dict[str, Any]:
-            return _belief_reconciliation_payload(
-                reconciliation_request(current_turn(), identity_pending=not ready)
-            )
+            nonlocal projected
+            projected = reconciliation_request(current_turn(), identity_pending=not ready)
+            return _belief_reconciliation_payload(projected)
 
         navigation = EvidenceNavigation(_belief_reconciliation_payload(projected), current_payload)
         if validate_proposal is not None:
@@ -1078,9 +1101,12 @@ treat an existing Object as new.
                 )
 
         def context_delta() -> dict[str, Any]:
-            delta = delivery.update(current_payload())
+            prepared = current_payload()
+            delta = delivery.update(prepared)
             return (
-                navigation.project(delta, include_passages=bool(navigation.questions))
+                navigation.project(
+                    delta, prepared=prepared, include_passages=bool(navigation.questions)
+                )
                 if validate_proposal is not None
                 else delta
             )
@@ -1392,19 +1418,32 @@ treat an existing Object as new.
 
         stage_with_joint_creation._review_session = review_session  # type: ignore[attr-defined]
 
+        def lookup_goal_wire(query: dict[str, Any]) -> dict[str, Any]:
+            nonlocal projected
+            assert lookup_goals is not None
+            result = lookup_goals(goal_wire.parse_lookup_payload(projected, query))
+            if isinstance(result, PreparedGoalLookupResult):
+                projected = reconciliation_request(result.turn, identity_pending=not ready)
+                prepared = _belief_reconciliation_payload(projected)
+                delta = delivery.update(prepared)
+                if validate_proposal is not None:
+                    delta = navigation.project(
+                        delta, prepared=prepared, include_passages=bool(navigation.questions)
+                    )
+                return {
+                    **result.result,
+                    "context_delta": {
+                        key: value for key, value in delta.items() if key != "goal_lookup_results"
+                    },
+                }
+            return result
+
         with self._search_runner(
             request,
             execute_search,
             lookup_investigations=lookup_investigations,
-            lookup_goals=(
-                lambda query: lookup_goals(
-                    goal_wire.parse_lookup(
-                        reconciliation_request(current_turn()), query
-                    ).model_dump(mode="json")
-                )
-            )
-            if lookup_goals is not None
-            else None,
+            lookup_goals=lookup_goal_wire if lookup_goals is not None else None,
+            goal_lookup_batch_enabled=True,
             refresh_context=context_delta,
             continue_conversation=self.supports_identity_selectors,
             evidence_navigation=navigation if validate_proposal is not None else None,
@@ -2690,7 +2729,7 @@ def _atomic_joint_prompt(
     if investigation_tools & set(request.allowed_tools):
         policy += "\n" + INVESTIGATION_POLICY
     binding = (
-        "\nNATIVE RUNTIME BINDING (atomic-joint-v1)\n"
+        "\nNATIVE RUNTIME BINDING (atomic-joint-v1, compact-wire-v2)\n"
         "Callable tools: " + ", ".join(callable_tools) + ". "
         "The request's allowed_tools are semantic write permissions, not additional callable "
         "functions. Use only the callable tools listed here and the issued private context. "
@@ -2701,6 +2740,10 @@ def _atomic_joint_prompt(
         "Return exactly one structured result with identity_batch and response. The supplied "
         "response schema determines required fields for each operation. Omit operation-fixed "
         "fields when the schema omits them; the host fills only those defaults. "
+        "In the input, field_defaults defines omitted fields for each named record type; "
+        "current_beliefs defaults apply to rows inside objects. Empty current_beliefs means "
+        "no entries were issued for that owner, not proof that no other State exists. "
+        "In context_delta, a null field restores its declared default. "
         "Identity_batch may be null "
         "when no new occurrence decision is needed. Do not call an identity apply or State "
         "staging tool. The host validates and publishes the whole proposal after this response.\n"
@@ -2805,7 +2848,7 @@ def _atomic_joint_repair_payload(
             semantic_support.update(item["proposal"].get("seed_evidence_handles", []))
         for item in decisions:
             semantic_support.update(item["proposal"].get("evidence_handles", []))
-        semantic_issued = _native_joint_payload(request)
+        semantic_issued = _native_joint_payload(request, compact_defaults=False)
         owners = {item["proposal"].get("object") for item in objects}
         inquiries = {item["proposal"].get("investigation") for item in decisions}
         return {
@@ -2880,7 +2923,9 @@ def _atomic_joint_repair_payload(
             for handle in item.get("basis_evidence", [])
             if isinstance((token := _handle_token(handle)), str)
         )
-    issued_evidence = cast(list[dict[str, Any]], _native_joint_payload(request)["evidence"])
+    issued_evidence = cast(
+        list[dict[str, Any]], _native_joint_payload(request, compact_defaults=False)["evidence"]
+    )
     evidence = [item for item in issued_evidence if item["handle"] in support]
     return {
         "new_context": feedback,
@@ -2927,7 +2972,9 @@ def _atomic_joint_target_payload(
         )
         cited(context)
         targets.append({**target, "current": value, "row_context": context})
-    issued = cast(list[dict[str, Any]], _native_joint_payload(request)["evidence"])
+    issued = cast(
+        list[dict[str, Any]], _native_joint_payload(request, compact_defaults=False)["evidence"]
+    )
     return {
         "error": {key: value for key, value in feedback.items() if key != "targets"},
         "targets": targets,
@@ -3017,15 +3064,20 @@ def _atomic_joint_repair_prompt(
     )
 
 
-def _native_joint_payload(request: BeliefReconciliationRequest) -> dict[str, object]:
+def _native_joint_payload(
+    request: BeliefReconciliationRequest, *, compact_defaults: bool = True
+) -> dict[str, object]:
     """Show each issued Object and Evidence definition once in the native packet."""
+    from fyralis.providers.native_joint_wire import compact_payload
+
     payload = _belief_reconciliation_payload(request)
     for owner in cast(list[dict[str, Any]], payload["objects"]):
         for key in ("kind", "canonical_name", "aliases"):
             owner.pop(key, None)
         for belief in owner["current_beliefs"]:
             belief.pop("basis_preview", None)
-    return payload
+    # Local repair packets select fragments without the full input binding/default table.
+    return compact_payload(payload) if compact_defaults else payload
 
 
 def _mcp_command_config(

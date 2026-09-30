@@ -66,6 +66,7 @@ from fyralis.semantic_loop.api import (
     InlineSearchResult,
     InvestigationSearchModel,
     PreflightModel,
+    PreparedGoalLookupResult,
     SemanticModel,
 )
 from fyralis.semantic_loop.errors import (
@@ -81,7 +82,7 @@ from fyralis.semantic_loop.errors import (
     StateLanguageAdmissionErrors,
     TargetAdmissionError,
 )
-from fyralis.semantic_loop.goal_admission import admit_goal_group, goal_contexts
+from fyralis.semantic_loop.goal_admission import admit_goal_group, goal_contexts, goal_handle
 from fyralis.semantic_loop.goal_gap_admission import validate_goal_gap
 from fyralis.semantic_loop.goal_lookup import (
     MAX_GOAL_LOOKUPS,
@@ -422,34 +423,19 @@ class SemanticLoop:
             frontier = direct_state_ids
             visited = set(direct_state_ids)
             while frontier:
-                referenced = self._object_state_store.load_referenced_active(
+                referenced = self._object_state_store.discover_referenced_active(
                     request.tenant_id,
                     request.principal,
                     request.context.snapshot,
                     frontier,
-                    exclude_object_ids=direct_state_ids,
+                    # Each reached owner's complete State is loaded after discovery;
+                    # later matching entries cannot add another owner or edge frontier.
+                    exclude_object_ids=tuple(sorted(visited, key=str)),
                 )
-                # A later hop may expose another entry on an already reached owner.
-                # Merge those entries even though that owner's edges need traversing once.
-                context_objects = {
-                    item.object_id: item for item in object_state_snapshot.context_objects
-                }
-                for item in referenced.context_objects:
-                    existing = context_objects.get(item.object_id)
-                    if existing is not None and existing != item:
-                        raise ObjectLocalStateConflict(
-                            "Object-local State exposed conflicting identity context"
-                        )
-                object_state_snapshot = _merge_state_discovery(object_state_snapshot, referenced)
-                frontier = tuple(
-                    sorted(
-                        {target.object_id for target in referenced.targets} - visited,
-                        key=str,
-                    )
-                )
+                frontier = tuple(sorted(set(referenced) - visited, key=str))
                 visited.update(frontier)
-            # Relationship discovery may return only matching entries. Load complete visible
-            # State before permitting additions or unrelated-question revisions on those owners.
+            # Discovery carries only authorized owner IDs. Hydrate the complete visible State
+            # once after traversal, preserving every entry and its original access scope.
             related_ids = tuple(sorted(visited - set(direct_state_ids), key=str))
             if related_ids:
                 full_related = self._object_state_store.load(
@@ -464,12 +450,6 @@ class SemanticLoop:
                             for target in full_related.targets
                         )
                     }
-                )
-                retained = tuple(
-                    t for t in object_state_snapshot.targets if t.object_id not in related_ids
-                )
-                object_state_snapshot = object_state_snapshot.model_copy(
-                    update={"targets": retained}
                 )
                 object_state_snapshot = _merge_state_discovery(object_state_snapshot, full_related)
             object_state_snapshot = _select_object_state_history(
@@ -641,7 +621,12 @@ class SemanticLoop:
         State. This view lives only for this preparation; the next tool call reads
         and authorizes again.
         """
-        state = self._preview_identity_state(request)
+        return self._retain_identity_turn(request, self._preview_identity_state(request))
+
+    def _retain_identity_turn(
+        self, request: SemanticRunRequest, state: _ExecutionState
+    ) -> tuple[SemanticRunRequest, SemanticTurnRequest]:
+        """Stabilize issued detail using this operation's freshly authorized State."""
         while True:
             turn = self._turn_request(request, state)
             retained = tuple(
@@ -2799,8 +2784,23 @@ class SemanticLoop:
 
     def lookup_goals(
         self, request: SemanticRunRequest, payload: dict[str, Any]
-    ) -> tuple[GoalLookupReceipt, dict[str, Any]]:
-        """Shared identity calls retain this receipt in their existing durable session."""
+    ) -> tuple[SemanticRunRequest, tuple[GoalLookupReceipt, ...], PreparedGoalLookupResult]:
+        """Read independent pages and project their context from one fresh State view.
+
+        The caller durably records all receipts before delivering this result. No
+        prepared state survives this operation or authorizes a subsequent call.
+        """
+        batched = "queries" in payload
+        queries = payload["queries"] if batched else [payload]
+        if batched and (
+            set(payload) != {"queries"}
+            or not isinstance(queries, list)
+            or not 1 <= len(queries) <= MAX_GOAL_LOOKUPS
+        ):
+            raise ValueError("goal_lookup_batch_requires_1_to_8_queries")
+        calls = tuple(GoalLookupCall.model_validate_json(json.dumps(item)) for item in queries)
+        if len(request.prior_goal_lookups) + len(calls) > MAX_GOAL_LOOKUPS:
+            raise ValueError("goal_lookup_budget_exhausted")
         state = self._preview_identity_state(request)
         if (
             RunCapability.GOAL not in request.capabilities
@@ -2808,26 +2808,44 @@ class SemanticLoop:
             or self._goal_store is None
         ):
             raise ValueError("goal_lookup_not_allowed")
-        receipt = lookup_goal_page(
-            self._goal_store,
-            request,
-            state.exposure,
-            state.goal_snapshot,
-            state.goal_lookups,
-            GoalLookupCall.model_validate_json(json.dumps(payload)),
-            0,
-            issued_state_objects=_admission_context(
-                request, state, tuple(e.handle for e in state.exposure.evidence)
-            ).objects,
-        )
-        return receipt, goal_lookup_result(
-            receipt,
-            request,
-            state.exposure,
-            issued_state_objects=_admission_context(
-                request, state, tuple(e.handle for e in state.exposure.evidence)
-            ).objects,
-        )
+        issued_objects = _admission_context(
+            request, state, tuple(e.handle for e in state.exposure.evidence)
+        ).objects
+        # Independent calls may use only previously delivered cursors and Goals.
+        # Validate that boundary before collecting any new pages.
+        issued_goals = {goal_handle(version) for version in state.goal_snapshot.goals}
+        for call in calls:
+            if call.cursor is not None and not any(
+                item.next_cursor == call.cursor for item in state.goal_lookups
+            ):
+                raise ValueError("goal_lookup_cursor_not_issued_for_scope")
+            if call.goal is not None and call.goal not in issued_goals:
+                raise ValueError("goal_lookup_handle_not_issued")
+        receipts: list[GoalLookupReceipt] = []
+        results = []
+        for call in calls:
+            receipt = lookup_goal_page(
+                self._goal_store,
+                request,
+                state.exposure,
+                state.goal_snapshot,
+                (*state.goal_lookups, *receipts),
+                call,
+                0,
+                issued_state_objects=issued_objects,
+            )
+            receipts.append(receipt)
+            results.append(
+                goal_lookup_result(
+                    receipt, request, state.exposure, issued_state_objects=issued_objects
+                )
+            )
+            state.goal_snapshot = merge_goal_lookup(state.goal_snapshot, receipt)
+        state.goal_lookups = (*state.goal_lookups, *receipts)
+        request = request.model_copy(update={"prior_goal_lookups": state.goal_lookups})
+        request, turn = self._retain_identity_turn(request, state)
+        result = {"results": results} if batched else results[0]
+        return request, tuple(receipts), PreparedGoalLookupResult(result=result, turn=turn)
 
     def _lookup_goals(
         self,

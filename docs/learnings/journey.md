@@ -1,5 +1,32 @@
 # Implementation journey
 
+## 2026-09-30 — Complete four ordered latency improvements
+
+Implemented independent parts in parallel, then checked tool preparation, graph
+discovery, Goal batching and native packet compaction in order. Goal execution and
+refresh now use one authorized view, including automatic passage reads. Search
+retains only delivery metadata for deduplication. Graph traversal returns authorized
+IDs, excludes visited owners and hydrates complete State once. Independent Goal
+queries share preparation and persist their separate receipts atomically before
+delivery. Native packets factor empty/default metadata and output omits two fixed
+fields; all semantic text and explicit decisions remain. Canonical repair fragments
+stay explicit and saved expanded proposals remain valid.
+
+Exact saved turn/result digests match. Goal operation samples improved by 58–64%;
+graph-only timings were mixed. Saved native input JSON shrank 11–12%. No provider
+calls or answer reviews occurred; no whole-batch or model-quality claim is made.
+The old development environment stalled on filesystem-backed package reads, so a
+local environment was built from the frozen dependency lock. Early new contextual
+graph fixtures required corrected grounding; original runtime behavior was retained.
+Architecture checking caught private cross-component imports; new in-process result
+and existing lookup-bound exports now use the public package boundary.
+
+Removed duplicate preparations, partial graph hydration/API, repeated metadata and
+fixed output fields. No migration, persistence schema, setting, worker or new cache.
+All original receipts remain. Existing frozen v7 compatibility remains with its
+recorded cleanup gate; no new cleanup was postponed. Current, decisions and learnings
+updated; todo.md needs no new entry. [Report](../reports/alpen-latency-four-steps-20260930.md).
+
 ## 2026-09-29 — Remove repeated State and Search work
 
 Following the paused-run latency investigation, grouped State loading replaces

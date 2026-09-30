@@ -107,6 +107,14 @@ def test_actual_search_is_shared_with_identity_and_state_and_not_repeated(
         return result
 
     app.retrieval.search = search
+    preparations = []
+    prepare = app.semantic_loop._preview_identity_state
+
+    def counted_prepare(request):
+        preparations.append(request)
+        return prepare(request)
+
+    app.semantic_loop._preview_identity_state = counted_prepare
 
     class SearchModel:
         calls = 0
@@ -150,11 +158,13 @@ def test_actual_search_is_shared_with_identity_and_state_and_not_repeated(
 
             if not search_first:
                 apply()
+            before_search = len(preparations)
             result = execute_search(
                 InlineSearchQuestions(
                     questions=("Project Lantern delivery milestone",), breadth="focused"
                 )
             )
+            assert len(preparations) == before_search  # No State read for dedup bookkeeping.
             assert any("August 7" in e.content for e in result.search.results.visible_evidence), (
                 result.model_dump(mode="json")
             )

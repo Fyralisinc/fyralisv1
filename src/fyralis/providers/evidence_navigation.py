@@ -53,7 +53,13 @@ class EvidenceNavigation:
         self.receipts: list[dict[str, Any]] = []
         self.questions: tuple[str, ...] = ()
 
-    def project(self, delta: dict[str, Any], *, include_passages: bool = False) -> dict[str, Any]:
+    def project(
+        self,
+        delta: dict[str, Any],
+        *,
+        prepared: dict[str, Any],
+        include_passages: bool = False,
+    ) -> dict[str, Any]:
         result = copy.deepcopy(delta)
         requests = []
         for item in result.get("evidence", {}).get("upsert", []):
@@ -104,14 +110,23 @@ class EvidenceNavigation:
         if requests:
             result["source_reads"] = []
             for offset in range(0, len(requests), 8):
-                result["source_reads"].extend(self.read(requests[offset : offset + 8])["reads"])
+                result["source_reads"].extend(
+                    self._read_from_payload(requests[offset : offset + 8], prepared)["reads"]
+                )
         return result
 
     def read(self, reads: list[dict[str, Any]]) -> dict[str, Any]:
         if not 1 <= len(reads) <= 8:
             raise ValueError("read one to eight ranges at a time")
         # current_turn rechecks access; cached text is not authority.
-        records = {item["handle"]: item for item in self._current().get("evidence", [])}
+        return self._read_from_payload(reads, self._current())
+
+    def _read_from_payload(
+        self, reads: list[dict[str, Any]], prepared: dict[str, Any]
+    ) -> dict[str, Any]:
+        # Automatic passages belong to the operation that freshly prepared the
+        # delta. Reuse that operation's authorized text, never a prior-call cache.
+        records = {item["handle"]: item for item in prepared.get("evidence", [])}
         pending = []
         for query in reads:
             if set(query) != {"evidence", "start", "end"}:

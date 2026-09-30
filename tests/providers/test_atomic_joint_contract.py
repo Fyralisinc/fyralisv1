@@ -123,11 +123,13 @@ def test_native_payload_defines_each_object_and_evidence_once() -> None:
     native = _native_joint_payload(request)
     definitions = {item["handle"]: item for item in native["object_catalog"]}
     assert definitions
-    assert native["evidence"] == original["evidence"]
+    assert [row["content"] for row in native["evidence"]] == [
+        row["content"] for row in original["evidence"]
+    ]
     for owner in native["objects"]:
         assert owner["object"] in definitions
         assert not {"kind", "canonical_name", "aliases"} & owner.keys()
-        for belief in owner["current_beliefs"]:
+        for belief in owner.get("current_beliefs", []):
             assert "basis_preview" not in belief
             assert set(belief.get("basis_evidence_handles", ())) <= {
                 item["handle"] for item in native["evidence"]

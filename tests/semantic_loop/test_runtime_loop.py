@@ -663,8 +663,8 @@ def test_selected_state_history_is_journaled_projected_lineaged_and_replayed_wit
             self.history_reads += 1
             return self.delegate.load_history(*args, **kwargs)  # type: ignore[arg-type]
 
-        def load_referenced_active(self, *args: object, **kwargs: object) -> object:
-            return self.delegate.load_referenced_active(  # type: ignore[arg-type]
+        def discover_referenced_active(self, *args: object, **kwargs: object) -> object:
+            return self.delegate.discover_referenced_active(  # type: ignore[arg-type]
                 *args, **kwargs
             )
 

@@ -475,3 +475,79 @@ def test_dependency_load_failure_closes_listener(monkeypatch):
         server.start()
     assert server._socket is None
     assert server._thread is None
+
+
+@pytest.mark.parametrize("prepared", [False, True])
+def test_goal_batch_gateway_calls_host_once_and_refreshes_once(prepared):
+    calls, refreshes, receipts = [], [], []
+    queries = [{"owner": "owner-1", "limit": 1}, {"goal": "goal-2"}]
+    pages = [
+        {"goals": ["goal-1"], "complete": False, "next_cursor": "cursor-1"},
+        {"history": ["version-2", "version-1"], "complete": True},
+    ]
+
+    def lookup(query):
+        calls.append(query)
+        return {
+            "results": pages,
+            **({"context_delta": {"goals": ["goal-1", "goal-2"]}} if prepared else {}),
+        }
+
+    def refresh():
+        refreshes.append(True)
+        return {"goals": ["goal-1", "goal-2"], "goal_lookup_results": pages}
+
+    async def exercise(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            listed = await session.list_tools()
+            tool = next(item for item in listed.tools if item.name == "lookup_goals")
+            assert "Batch independent scopes" in tool.description
+            result = await session.call_tool("lookup_goals", {"query": {"queries": queries}})
+            assert not result.is_error
+            assert result.structured_content == {
+                "results": pages,
+                "context_delta": {"goals": ["goal-1", "goal-2"]},
+            }
+
+    with CodexSearchMcpServer(
+        _callback([]),
+        lookup_goals=lookup,
+        goal_lookup_batch_enabled=True,
+        refresh_context=refresh,
+        tool_result_sink=receipts.append,
+    ) as server:
+        asyncio.run(exercise(server))
+    assert calls == [{"queries": queries}]
+    assert len(refreshes) == (0 if prepared else 1)
+    assert len(receipts) == 1
+
+
+def test_legacy_goal_session_does_not_advertise_or_execute_batch():
+    calls = []
+
+    async def exercise(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            listed = await session.list_tools()
+            tool = next(item for item in listed.tools if item.name == "lookup_goals")
+            assert "Batch independent scopes" not in tool.description
+            result = await session.call_tool(
+                "lookup_goals", {"query": {"queries": [{"owner": "owner-1"}]}}
+            )
+            assert result.structured_content["status"] == "rejected"
+            assert "context_delta" not in result.structured_content
+
+    with CodexSearchMcpServer(
+        _callback([]), lookup_goals=lambda query: calls.append(query)
+    ) as server:
+        asyncio.run(exercise(server))
+    assert calls == []

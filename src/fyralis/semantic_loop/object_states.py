@@ -734,7 +734,7 @@ class ObjectLocalStateStore(Protocol):
         object_ids: tuple[ObjectId, ...],
     ) -> ObjectLocalStateSnapshot: ...
 
-    def load_referenced_active(
+    def discover_referenced_active(
         self,
         tenant_id: TenantId,
         principal: PrincipalContext,
@@ -742,7 +742,7 @@ class ObjectLocalStateStore(Protocol):
         referenced_object_ids: tuple[ObjectId, ...],
         *,
         exclude_object_ids: tuple[ObjectId, ...] = (),
-    ) -> ObjectLocalStateSnapshot: ...
+    ) -> tuple[ObjectId, ...]: ...
 
     def search(
         self,
@@ -994,7 +994,7 @@ class PostgresObjectLocalStateStore:
                 ),
             )
 
-    def load_referenced_active(
+    def discover_referenced_active(
         self,
         tenant_id: TenantId,
         principal: PrincipalContext,
@@ -1002,13 +1002,13 @@ class PostgresObjectLocalStateStore:
         referenced_object_ids: tuple[ObjectId, ...],
         *,
         exclude_object_ids: tuple[ObjectId, ...] = (),
-    ) -> ObjectLocalStateSnapshot:
-        """Load all visible active beliefs that explicitly reference directly touched Objects."""
+    ) -> tuple[ObjectId, ...]:
+        """Find authorized owners without hydrating their State during graph traversal."""
 
         if principal.tenant_id != tenant_id:
             raise ObjectLocalStateConflict("Object-local state Principal and tenant must match")
         if not referenced_object_ids:
-            return ObjectLocalStateSnapshot(access_scope_digest=snapshot.access_scope_digest)
+            return ()
         if _access_scope_digest(principal) != snapshot.access_scope_digest:
             raise ObjectLocalStateConflict("Object-local state access scope changed")
         with (
@@ -1035,11 +1035,12 @@ class PostgresObjectLocalStateStore:
             )
             referenced_object_ids = tuple(ObjectId(row["object_id"]) for row in cursor.fetchall())
             if not referenced_object_ids:
-                return ObjectLocalStateSnapshot(access_scope_digest=snapshot.access_scope_digest)
+                return ()
             cursor.execute(
                 """
                 WITH latest AS (
-                    SELECT DISTINCT ON (effect.object_id) effect.*
+                    SELECT DISTINCT ON (effect.object_id)
+                           effect.tenant_id, effect.object_id, effect.active_entry_version_ids
                     FROM semantic_runs.object_local_state_effects AS effect
                     WHERE effect.tenant_id = %s
                       AND effect.access_scope_digest = %s
@@ -1048,8 +1049,7 @@ class PostgresObjectLocalStateStore:
                       AND NOT (effect.object_id = ANY(%s))
                     ORDER BY effect.object_id, effect.state_version DESC
                 )
-                SELECT latest.*, object.object_kind, object.canonical_name,
-                       membership.entry_version_id
+                SELECT latest.object_id, membership.entry_version_id
                 FROM latest
                 JOIN objects.objects AS object
                   ON object.tenant_id = latest.tenant_id
@@ -1082,65 +1082,44 @@ class PostgresObjectLocalStateStore:
                     snapshot.object_cutoff_version,
                 ),
             )
-            rows = cursor.fetchall()
-            grouped: dict[ObjectId, tuple[dict[str, Any], list[str]]] = {}
-            for row in rows:
-                object_id = ObjectId(row["object_id"])
-                if object_id not in grouped:
-                    grouped[object_id] = (row, [])
-                grouped[object_id][1].append(row["entry_version_id"])
-            entry_groups = _visible_entry_record_groups(
+            memberships = cursor.fetchall()
+            if not memberships:
+                return ()
+            rows = _active_entry_rows(
                 cursor,
                 tenant_id,
-                principal,
-                snapshot,
-                tuple(tuple(entry_ids) for _, entry_ids in grouped.values()),
+                tuple(row["entry_version_id"] for row in memberships),
+                include_content=False,
             )
             cursor.execute(
-                """
-                SELECT object_id, alias FROM objects.object_aliases
-                WHERE tenant_id = %s AND object_id = ANY(%s)
-                  AND created_registry_version <= %s
-                  AND objects.identity_alias_visible(
-                      tenant_id,object_id,normalized_alias,%s,%s::text[])
-                ORDER BY object_id, normalized_alias
-                """,
+                "SELECT object_id FROM objects.objects WHERE tenant_id=%s "
+                "AND object_id=ANY(%s) "
+                "AND objects.identity_visible(tenant_id,object_id,%s,%s::text[])",
                 (
                     str(tenant_id),
-                    list(grouped),
-                    snapshot.object_cutoff_version,
+                    list({row["object_id"] for row in rows}),
                     str(principal.principal_id),
                     sorted(principal.compartments),
                 ),
             )
-            aliases: dict[str, list[str]] = {}
-            for row in cursor.fetchall():
-                aliases.setdefault(row["object_id"], []).append(row["alias"])
-            targets = []
-            for (object_id, (effect, _)), visible in zip(
-                grouped.items(), entry_groups, strict=True
-            ):
-                if not visible:
-                    continue
-                targets.append(
-                    ObjectLocalStateTarget(
-                        object_id=object_id,
-                        object_version=int(effect["object_version"]),
-                        object_kind=ObjectKind(effect["object_kind"]),
-                        canonical_name=effect["canonical_name"],
-                        aliases=tuple(aliases.get(object_id, ())),
-                        write_scope="affected_existing",
-                        state_access_scope_digest=effect["access_scope_digest"],
-                        current=_state_record(effect, active_entries=visible),
-                    )
+            visible_owners = {row["object_id"] for row in cursor.fetchall()}
+            rows = [row for row in rows if row["object_id"] in visible_owners]
+            visible_evidence = _visible_evidence_ids(
+                cursor,
+                tenant_id,
+                principal,
+                tuple({EvidenceId(item) for row in rows for item in row["support_evidence_ids"]}),
+                snapshot,
+            )
+            return tuple(
+                sorted(
+                    {
+                        ObjectId(row["object_id"])
+                        for row in rows
+                        if set(row["support_evidence_ids"]) <= visible_evidence
+                    },
+                    key=str,
                 )
-            frozen_targets = tuple(targets)
-            return ObjectLocalStateSnapshot(
-                access_scope_digest=snapshot.access_scope_digest,
-                targets=frozen_targets,
-                context_objects=_state_context_objects(
-                    cursor, tenant_id, snapshot, frozen_targets, principal
-                ),
             )
 
     def search(
@@ -3180,12 +3159,23 @@ def _active_entry_rows(
     cursor: Any,
     tenant_id: TenantId,
     entry_version_ids: tuple[str, ...],
+    *,
+    include_content: bool = True,
 ) -> list[dict[str, Any]]:
     if not entry_version_ids:
         return []
+    columns = (
+        "*"
+        if include_content
+        else (
+            "entry_id, entry_version_id, object_id, access_scope_digest, operation, dimension, "
+            "basis_state_entry_version_ids, basis_evidence_ids, grounded_object_ids, "
+            "predecessor_version_id, support_mode, statement IS NOT NULL AS has_statement"
+        )
+    )
     cursor.execute(
-        """
-        SELECT *
+        f"""
+        SELECT {columns}
         FROM semantic_runs.object_local_state_entry_versions
         WHERE tenant_id = %s
           AND entry_version_id = ANY(%s)
@@ -3196,7 +3186,11 @@ def _active_entry_rows(
     rows = cursor.fetchall()
     if len(rows) != len(entry_version_ids):
         raise ObjectLocalStateConflict("active State-entry membership is incomplete")
-    if any(row["operation"] == "close" or row["statement"] is None for row in rows):
+    if any(
+        row["operation"] == "close"
+        or (row["statement"] is None if include_content else not row["has_statement"])
+        for row in rows
+    ):
         raise ObjectLocalStateConflict("closed State-entry version was marked active")
     ancestors = _support_ancestors(cursor, tenant_id, rows)
     for row in rows:
@@ -3208,9 +3202,14 @@ def _active_entry_rows(
     evidence_ids = sorted(
         {evidence_id for row in rows for evidence_id in row["support_evidence_ids"]}
     )
+    evidence_columns = (
+        "evidence_id, source_created_at, source_updated_at, attributes"
+        if include_content
+        else "evidence_id"
+    )
     cursor.execute(
-        """
-        SELECT evidence_id, source_created_at, source_updated_at, attributes
+        f"""
+        SELECT {evidence_columns}
         FROM evidence.items
         WHERE tenant_id = %s AND evidence_id = ANY(%s)
         """,
@@ -3219,6 +3218,8 @@ def _active_entry_rows(
     evidence = {row["evidence_id"]: row for row in cursor.fetchall()}
     if set(evidence) != set(evidence_ids):
         raise ObjectLocalStateConflict("active State-entry Evidence metadata is incomplete")
+    if not include_content:
+        return cast(list[dict[str, Any]], rows)
     for row in rows:
         basis = [evidence[evidence_id] for evidence_id in row["support_evidence_ids"]]
         flags = tuple(sorted({flag for item in basis for flag in _quality_flags(item)}))
@@ -3313,10 +3314,18 @@ def _support_ancestors(
         return {}
     cursor.execute(
         """WITH RECURSIVE lineage AS (
-               SELECT * FROM semantic_runs.object_local_state_entry_versions
+               SELECT tenant_id,entry_id,entry_version_id,object_id,access_scope_digest,
+                      operation,dimension,basis_state_entry_version_ids,basis_evidence_ids,
+                      grounded_object_ids,predecessor_version_id,support_mode
+               FROM semantic_runs.object_local_state_entry_versions
                WHERE tenant_id=%s AND entry_version_id=ANY(%s)
                UNION
-               SELECT predecessor.* FROM semantic_runs.object_local_state_entry_versions predecessor
+               SELECT predecessor.tenant_id,predecessor.entry_id,predecessor.entry_version_id,
+                      predecessor.object_id,predecessor.access_scope_digest,predecessor.operation,
+                      predecessor.dimension,predecessor.basis_state_entry_version_ids,
+                      predecessor.basis_evidence_ids,predecessor.grounded_object_ids,
+                      predecessor.predecessor_version_id,predecessor.support_mode
+               FROM semantic_runs.object_local_state_entry_versions predecessor
                JOIN lineage child ON predecessor.tenant_id=child.tenant_id
                     AND predecessor.entry_version_id=child.predecessor_version_id
                WHERE child.support_mode='extend'

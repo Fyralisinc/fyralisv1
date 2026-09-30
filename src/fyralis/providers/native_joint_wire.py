@@ -9,6 +9,40 @@ from __future__ import annotations
 import copy
 from typing import Any
 
+INPUT_DEFAULTS: dict[str, dict[str, Any]] = {
+    "object_catalog": {"aliases": []},
+    "objects": {"write_scope": "direct", "current_beliefs": []},
+    "current_beliefs": {"basis_quality_flags": [], "effective_at": None},
+    "evidence": {"quality_flags": [], "references": [], "predecessor_revision_key": None},
+    "goals": {"close_reason": None, "contextual_objects": []},
+}
+
+
+def compact_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    """Factor repeated empty/default metadata; retain every record and semantic value.
+
+    Defaults are explicit in the packet and apply only to the named row type.
+    Delta delivery uses this same projection, including null removals when a field
+    returns to its default. Canonical requests and authorization are untouched.
+    """
+    result = copy.deepcopy(payload)
+    result["field_defaults"] = copy.deepcopy(INPUT_DEFAULTS)
+    for section, defaults in INPUT_DEFAULTS.items():
+        rows = (
+            [
+                belief
+                for owner in result.get("objects", [])
+                for belief in owner.get("current_beliefs", [])
+            ]
+            if section == "current_beliefs"
+            else result.get(section, [])
+        )
+        for row in rows:
+            for field, default in defaults.items():
+                if field in row and row[field] == default:
+                    del row[field]
+    return result
+
 
 def _object(fields: dict[str, Any]) -> dict[str, Any]:
     return {
@@ -38,6 +72,10 @@ def schema(base: dict[str, Any]) -> dict[str, Any]:
     mention = definitions["IdentityWireMention"]
     mention["properties"].pop("quote")  # Passage mode fixes this to null.
     mention["required"] = list(mention["properties"])
+    for batch in result["properties"]["identity_batch"].get("anyOf", []):
+        if batch.get("type") == "object":
+            batch["properties"].pop("finish")  # Atomic submission always finishes.
+            batch["required"] = list(batch["properties"])
     identity = definitions["IdentityWireProposal"]
     old_identity = identity["properties"]
     identity_variants = []
@@ -64,12 +102,10 @@ def schema(base: dict[str, Any]) -> dict[str, Any]:
             continue
         beliefs = fields["objects"]["items"]["properties"]["beliefs"]
         old = beliefs["items"]["properties"]
-        current = {"type": "string", "const": "current"}
         beliefs["items"] = {
             "anyOf": [
                 _object(
                     {
-                        "decision": current,
                         "stable_question": _nonnull(old["stable_question"]),
                         "current_answer": _nonnull(old["current_answer"]),
                         "admission_path": _nonnull(old["admission_path"]),
@@ -80,7 +116,6 @@ def schema(base: dict[str, Any]) -> dict[str, Any]:
                 ),
                 _object(
                     {
-                        "decision": current,
                         "belief": _nonnull(old["belief"]),
                         "current_answer": _nonnull(old["current_answer"]),
                         "inherit_prior_support": old["inherit_prior_support"],
@@ -92,7 +127,6 @@ def schema(base: dict[str, Any]) -> dict[str, Any]:
                 ),
                 _object(
                     {
-                        "decision": current,
                         "belief": _nonnull(old["belief"]),
                         "basis_evidence_handles": old["basis_evidence_handles"],
                     }
@@ -157,6 +191,7 @@ def expand(proposal: dict[str, Any]) -> dict[str, Any]:
     result = copy.deepcopy(proposal)
     identity = result.get("identity_batch")
     if isinstance(identity, dict):
+        identity.setdefault("finish", True)
         for source in identity.get("sources", []):
             for row in source.get("decisions", {}).get("proposals", []):
                 row.get("mention", {}).setdefault("quote", None)
@@ -173,6 +208,7 @@ def expand(proposal: dict[str, Any]) -> dict[str, Any]:
         return result
     for owner in response.get("objects", []):
         for row in owner.get("beliefs", []):
+            row.setdefault("decision", "current")
             if row.get("decision") == "unaffected":
                 state_defaults: dict[str, Any] = {
                     "stable_question": None,

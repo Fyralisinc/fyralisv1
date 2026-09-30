@@ -14,7 +14,7 @@ from pydantic import ValidationError
 from fyralis.app.compose import RuntimeApplication
 from fyralis.app.shared_identity import SharedIdentitySource
 from fyralis.evidence import EvidenceRouteEvent
-from fyralis.foundation import EvidenceId, HandleKind, ObjectId, PrincipalContext
+from fyralis.foundation import EvidenceId, HandleKind, ObjectId, PrincipalContext, RunHandle
 from fyralis.objects import (
     IdentityCandidate,
     IdentityContext,
@@ -52,12 +52,14 @@ from fyralis.retrieval import (
 )
 from fyralis.semantic_loop import (
     BeliefReconciliationOutput,
+    GoalLookupExecutor,
     GoalLookupReceipt,
     InlineSearchExecutor,
     InlineSearchQuestions,
     InlineSearchResult,
     InvestigationLookupModel,
     ObjectLocalStateEntryHandle,
+    PreparedGoalLookupResult,
     PriorSearch,
     RunCapability,
     RunMode,
@@ -101,7 +103,7 @@ class SharedBatchModel(Protocol):
         lookup_batch: Callable[[IdentityBatchLookup], dict[str, Any]],
         current_turn: Callable[[], SemanticTurnRequest],
         lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
-        lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        lookup_goals: GoalLookupExecutor | None = None,
         state_checkpoint: Callable[[dict[str, Any]], None] | None = None,
         restored_state: dict[str, Any] | None = None,
     ) -> BeliefReconciliationOutput: ...
@@ -1698,6 +1700,9 @@ class _BatchSession:
         self.tenant, self.batch_id, self.bootstrap = principal.tenant_id, batch_id, bootstrap
         self.snapshot = snapshot
         self._bootstrap_context = initial_context
+        # Delivery metadata only, never an authorization cache. A recovered model
+        # conversation issues a fresh turn before Search can use this bookkeeping.
+        self._issued_turn_evidence_handles: tuple[RunHandle, ...] = ()
         self.refs = {f"S{i}": s for i, s in enumerate(sources, 1)}
         self.accepted: dict[str, SharedIdentitySource] = {}
         self.mappings: dict[str, dict[str, str]] = {}
@@ -2372,8 +2377,14 @@ class _BatchSession:
         retained = [handle.token for handle in request.retained_state_entry_handles]
         if retained != self.retained_state_entry_handles:
             # Persist every newly issued handle before returning the stabilized view.
+            previous = self.retained_state_entry_handles
             self.retained_state_entry_handles = retained
-            self.save_recovery()
+            try:
+                self.save_recovery()
+            except BaseException:
+                self.retained_state_entry_handles = previous
+                raise
+        self._issued_turn_evidence_handles = turn.model_evidence_handles
         return turn
 
     def lookup(self, lookup: IdentityBatchLookup) -> dict[str, Any]:
@@ -2798,11 +2809,22 @@ class _BatchSession:
             }
         )
 
-    def lookup_goals(self, payload: dict[str, Any]) -> dict[str, Any]:
+    def lookup_goals(self, payload: dict[str, Any]) -> PreparedGoalLookupResult:
         self.fence()
-        receipt, result = self.app.semantic_loop.lookup_goals(self.request(), payload)
-        self.goal_lookups = (*self.goal_lookups, receipt)
-        self.save_recovery()
+        request, receipts, result = self.app.semantic_loop.lookup_goals(self.request(), payload)
+        previous_receipts = self.goal_lookups
+        previous_retained = self.retained_state_entry_handles
+        self.goal_lookups = (*self.goal_lookups, *receipts)
+        self.retained_state_entry_handles = [
+            handle.token for handle in request.retained_state_entry_handles
+        ]
+        try:
+            self.save_recovery()
+        except BaseException:
+            self.goal_lookups = previous_receipts
+            self.retained_state_entry_handles = previous_retained
+            raise
+        self._issued_turn_evidence_handles = result.turn.model_evidence_handles
         return result
 
     def lookup_investigations(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -2854,9 +2876,9 @@ class _BatchSession:
         projected = compact_search_results(
             request.context,
             (*prior, result),
-            initially_visible_evidence_handles=self.app.semantic_loop.preview_identity_turn(
-                request.model_copy(update={"prior_searches": ()})
-            ).model_evidence_handles,
+            # Exact already-issued handles suffice for delta bookkeeping. Search,
+            # replay hydration and exposure above/below still authorize each read.
+            initially_visible_evidence_handles=self._issued_turn_evidence_handles,
         )[-1]
         digest = _digest(result.model_dump(mode="json"))
         exposure = self.app.retrieval.expose(self.tenant, self.principal, result.results)

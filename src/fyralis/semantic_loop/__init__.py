@@ -8,12 +8,14 @@ from fyralis.semantic_loop.admission import (
 )
 from fyralis.semantic_loop.api import (
     DeadlineModel,
+    GoalLookupExecutor,
     InlineSearchCapableModel,
     InlineSearchExecutor,
     InlineSearchQuestions,
     InlineSearchResult,
     InvestigationLookupModel,
     PayloadRenderer,
+    PreparedGoalLookupResult,
     PromptRenderer,
     SemanticModel,
 )
@@ -274,6 +276,7 @@ __all__ = [
     "INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION",
     "INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION",
     "INQUIRY_BASIS_REPAIR_GUIDANCE",
+    "MAX_GOAL_LOOKUPS",
     "MAX_OBJECT_STATE_ENTRY_CHARACTERS",
     "MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE",
     "OBJECT_STATE_ENTRY_CONTRACT",
@@ -318,6 +321,7 @@ __all__ = [
     "GoalGraphSnapshot",
     "GoalHandle",
     "GoalLookupCall",
+    "GoalLookupExecutor",
     "GoalLookupReceipt",
     "GoalOperation",
     "GoalOutcomeAnswer",
@@ -402,6 +406,7 @@ __all__ = [
     "PostgresObjectLocalStateStore",
     "PostgresRunJournal",
     "PostgresScientificLearningLoop",
+    "PreparedGoalLookupResult",
     "PriorSearch",
     "PromptRenderer",
     "QuestionInputClosure",
@@ -510,7 +515,11 @@ from fyralis.semantic_loop.goal_adoption import (
     ReviewedGoalDuplicate,
     adopt_reviewed_goal_duplicates,
 )
-from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt, verify_goal_lookup_receipt
+from fyralis.semantic_loop.goal_lookup import (
+    MAX_GOAL_LOOKUPS,
+    GoalLookupReceipt,
+    verify_goal_lookup_receipt,
+)
 from fyralis.semantic_loop.goal_next import (
     GoalNextAction,
     GoalNextAnswer,

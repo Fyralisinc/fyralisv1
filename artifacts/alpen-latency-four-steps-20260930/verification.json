@@ -1,0 +1,22 @@
+{
+  "combined_run": {
+    "passed": 336,
+    "failed": 2,
+    "seconds": 150.22,
+    "failures": "Two shared State readiness fixtures still emitted operation-fixed fields omitted by new schema"
+  },
+  "corrected_fixture_rerun": {
+    "passed": 2,
+    "failed": 0,
+    "seconds": 7.3
+  },
+  "distinct_focused_tests_passed": 338,
+  "ruff": "pass",
+  "mypy_source_files": 10,
+  "mypy": "pass",
+  "architecture": "pass",
+  "public_contracts": "pass",
+  "provider_calls": 0,
+  "model_answer_reviews": 0,
+  "alpen": "paused"
+}

@@ -1,5 +1,6 @@
 from collections.abc import Callable
-from typing import Annotated, Literal, Protocol, runtime_checkable
+from dataclasses import dataclass
+from typing import Annotated, Any, Literal, Protocol, runtime_checkable
 
 from pydantic import Field, model_validator
 
@@ -69,6 +70,17 @@ class InlineSearchResult(Contract):
 
 
 InlineSearchExecutor = Callable[[InlineSearchQuestions], InlineSearchResult]
+
+
+@dataclass(frozen=True)
+class PreparedGoalLookupResult:
+    """Internal operation result; its turn is consumed with this tool response only."""
+
+    result: dict[str, Any]
+    turn: SemanticTurnRequest
+
+
+GoalLookupExecutor = Callable[[dict[str, Any]], dict[str, Any] | PreparedGoalLookupResult]
 
 
 @runtime_checkable

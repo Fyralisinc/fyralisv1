@@ -13,18 +13,19 @@ from fyralis.semantic_loop import (
     TrustedAdmission,
     UpdateObjectStateCall,
 )
+from fyralis.semantic_loop.investigations import InvestigationActivation
 from fyralis.semantic_loop.object_states import (
     ObjectLocalStateFormationContext,
     ObjectLocalStateRevisionSupportMode,
     make_object_local_state_entry_effect,
     make_object_local_state_entry_mutation,
 )
-from fyralis.semantic_loop.runtime import _merge_state_discovery
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
 from tests.support.semantic_loop_object_states import _start_run
 from tests.support.semantic_loop_runtime_loop import _run_request
 
 
+@pytest.mark.parametrize("contextual_links", [False, True])
 @pytest.mark.parametrize("cycle,missing_bridge", [(False, False), (True, False), (False, True)])
 def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
     connection_factory,
@@ -35,6 +36,7 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
     tenant,
     cycle,
     missing_bridge,
+    contextual_links,
 ):
     viewer = principal(tenant)
     retrieval = PostgresRetrieval(connection_factory)
@@ -70,7 +72,8 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
             entry_version_id=f"transitive-{i}-v1",
             statement=f"{owner.canonical_name} retains its approved condition.",
             basis_evidence_ids=(policy.evidence_id,),
-            grounded_object_ids=ids,
+            grounded_object_ids=(owner.object_id,) if contextual_links else ids,
+            contextual_object_ids=ids[1:] if contextual_links else (),
             predecessor_version_id=None,
             close_disposition=None,
             close_reason=None,
@@ -86,7 +89,12 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
                 entry_version_id="transitive-late-v1",
                 statement="First also depends on Third.",
                 basis_evidence_ids=(policy.evidence_id,),
-                grounded_object_ids=(owner.object_id, objects[3].object_id),
+                grounded_object_ids=(
+                    (owner.object_id,)
+                    if contextual_links
+                    else (owner.object_id, objects[3].object_id)
+                ),
+                contextual_object_ids=(objects[3].object_id,) if contextual_links else (),
                 predecessor_version_id=None,
                 close_disposition=None,
                 close_reason=None,
@@ -101,7 +109,7 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
                 expected_state_version=0,
                 expected_prior_effect_digest=None,
                 supporting_evidence_ids=(policy.evidence_id,),
-                grounded_object_ids=ids,
+                grounded_object_ids=(owner.object_id,) if contextual_links else ids,
                 entry_mutations=mutations,
                 active_entry_version_ids=tuple(m.entry_version_id for m in mutations),
                 access_scope_digest=context.snapshot.access_scope_digest,
@@ -184,7 +192,7 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
 
     model.deliberate = record_model
     loads = []
-    load_referenced = store.load_referenced_active
+    load_referenced = store.discover_referenced_active
 
     def record_load(*args, **kwargs):
         result = load_referenced(*args, **kwargs)
@@ -197,18 +205,20 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
                     (objects[2].object_id,),
                     exclude_object_ids=(objects[0].object_id,),
                 )
-                result = _merge_state_discovery(result, extra)
-            result = result.model_copy(
-                update={
-                    "targets": tuple(
-                        t for t in result.targets if t.object_id != objects[2].object_id
-                    )
-                }
-            )
-        loads.append((args[-1], [(t.canonical_name, t.write_scope) for t in result.targets]))
+                result = tuple(sorted(set(result) | set(extra), key=str))
+            result = tuple(item for item in result if item != objects[2].object_id)
+        loads.append((args[-1], result))
         return result
 
-    store.load_referenced_active = record_load
+    store.discover_referenced_active = record_load
+    hydrated = []
+    full_load = store.load
+
+    def record_hydration(*args, **kwargs):
+        hydrated.extend(args[-1])
+        return full_load(*args, **kwargs)
+
+    store.load = record_hydration
     loop = SemanticLoop(
         model,
         retrieval,
@@ -218,6 +228,31 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
         journal,
         object_state_store=store,
     )
+    if contextual_links:
+        # Contextual relationships select the same graph, while the later model-facing
+        # relevance router can omit them. Assert discovery independently of scripted edits.
+        request = _run_request(tenant, viewer, context)
+        snapshot = loop._read_initial_object_state(
+            request,
+            retrieval.expose(tenant, viewer, context),
+            InvestigationActivation(),
+        )
+        expected = {f"transitive-{i}-v1" for i in (1, 2, 3)}
+        if cycle:
+            expected.add("transitive-late-v1")
+        if missing_bridge:
+            expected.remove("transitive-2-v1")
+        assert snapshot is not None
+        assert {
+            entry.entry_version_id
+            for target in snapshot.targets
+            if target.write_scope == "affected_existing" and target.current is not None
+            for entry in target.current.active_entries
+        } == expected
+        assert len(hydrated) == len(set(hydrated))
+        assert len(loads) == (2 if missing_bridge else 4)
+        return
+
     outcome = loop.run(_run_request(tenant, viewer, context))
     assert str(outcome.disposition) == "completed_with_writes", (
         errors,
@@ -225,6 +260,7 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
         if model.request.repair_scope
         else outcome.error_code,
     )
+    assert len(hydrated) == len(set(hydrated)), "each owner is hydrated only once"
     request = model.first_request
     affected = {
         entry.entry_version_id

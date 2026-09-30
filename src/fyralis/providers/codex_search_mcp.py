@@ -329,6 +329,7 @@ class CodexSearchMcpServer:
         state_review_tools: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] | None = None,
         lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        goal_lookup_batch_enabled: bool = False,
     ) -> None:
         if identity_batch_tools is not None and any(
             x is not None
@@ -442,7 +443,7 @@ class CodexSearchMcpServer:
         self._register_state_review(state_review_tools, strict_arguments)
 
         self._register_investigations(lookup_investigations, strict_arguments)
-        self._register_goals(lookup_goals, strict_arguments)
+        self._register_goals(lookup_goals, strict_arguments, goal_lookup_batch_enabled)
 
         self._register_identity_lookup(lookup_identity)
 
@@ -689,6 +690,7 @@ class CodexSearchMcpServer:
         self,
         lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None,
         strict_arguments: _StrictSearchArguments,
+        batch_enabled: bool,
     ) -> None:
         if lookup_goals is None:
             return
@@ -702,13 +704,24 @@ class CodexSearchMcpServer:
             "(issued Object handle or null), objects (issued Object handles), goal (issued Goal "
             "handle or null), cursor (returned opaque cursor or null), limit (1..32). "
             "Supply owner, objects or goal for scope; omitted other fields use defaults. "
-            "History uses goal only. Catalog uses owner or objects. Preserve scope while paging.",
+            "History uses goal only. Catalog uses owner or objects. Preserve scope while paging."
+            + (
+                " Batch independent scopes as query={queries:[query,...]} (1..8). Results follow "
+                "query order, with one context refresh. Use only handles and cursors already "
+                "issued before this call; obtain a page before requesting its next cursor. "
+                "If any query rejects, no new lookup receipts are saved; fix it and retry "
+                "the batch."
+                if batch_enabled
+                else ""
+            ),
         )
         def lookup_goals_tool(query: dict[str, Any]) -> dict[str, object]:
             with self._execution_lock:
                 try:
+                    if "queries" in query and not batch_enabled:
+                        raise ValueError("Goal lookup batching is unavailable in this session")
                     result = lookup_goals(query)
-                    if self._refresh_context is not None:
+                    if self._refresh_context is not None and "context_delta" not in result:
                         # The page already contains its Goals and history. The
                         # cumulative lookup receipts in the refreshed packet
                         # repeat every previously delivered page on each call.

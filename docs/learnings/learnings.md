@@ -1,5 +1,16 @@
 # Engineering learnings
 
+## 2026-09-30 — Profile a tool operation including its delivery
+
+Removing one redundant read is insufficient when result projection or automatic
+source reads invoke preparation again. Carry a freshly authorized view explicitly
+through one tool operation, and test the delivery callbacks as well as the host.
+Keep subsequent user/model tool calls freshly authorized. Count preparations and
+compare complete emitted contexts/receipts before claiming equivalence. Graph query
+reduction did not consistently improve wall time in the saved samples; distinguish
+that result from the measured complete Goal-operation gain. Input character savings
+and synthetic wire savings do not establish live model latency or understanding.
+
 ## LRN-20260929-REPEATED-READS — Measure work behind a tool call
 
 A Goal lookup spent time rebuilding State just to translate an issued handle,

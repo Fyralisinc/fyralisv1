@@ -123,7 +123,6 @@ def test_new_state_compact_wire_expands_to_full_canonical_shape() -> None:
                     "object": owner,
                     "beliefs": [
                         {
-                            "decision": "current",
                             "stable_question": "What is the release condition?",
                             "current_answer": "Atlas needs release verification.",
                             "admission_path": "direct_durable",
@@ -244,7 +243,6 @@ def test_identity_match_omits_create_fields_but_retains_referent_choice() -> Non
                     "withdrawal_reason": None,
                 }
             ],
-            "finish": True,
         },
         "response": {
             "kind": "finalize",
@@ -290,7 +288,6 @@ def test_other_identity_actions_expand_only_their_fixed_fields() -> None:
                     "withdrawal_reason": None,
                 }
             ],
-            "finish": True,
         },
         "response": {
             "kind": "finalize",
@@ -373,7 +370,6 @@ def test_existing_state_support_and_required_review_expand_structurally() -> Non
                     "object": request.objects[0].object.token,
                     "beliefs": [
                         {
-                            "decision": "current",
                             "belief": "h_existing",
                             "basis_evidence_handles": [request.evidence[0].handle.token],
                         },
