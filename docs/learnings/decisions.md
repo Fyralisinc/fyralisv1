@@ -21,6 +21,10 @@
   receives its own already issued source Evidence text, since passage previews
   cannot supply an exact replacement. Other sources and sibling decisions stay
   outside the review input; final admission remains complete.
+- An identity mention's text may change in this local path only when the host
+  proves the old surface absent from the delivered source. The reviewer must
+  keep the referent or request full repair. All other mention text remains
+  frozen, and final identity validation checks the replacement occurrence.
 - Cleanup: retire the unused incomplete rebased batch mode and unsupported
   Learning explanation/source-read adapter interface; restore the existing
   typed Learning core rather than introduce new persistence. Include the

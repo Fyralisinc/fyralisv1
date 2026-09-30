@@ -1,5 +1,18 @@
 # Implementation journey
 
+## 2026-09-29 — Batch-107 absent-surface text can be corrected locally
+
+V26 replayed V24's saved first proposal with the complete affected source in
+its one-row review packet. The model again requested full repair because the
+local contract prohibited changing the original mention text. The provider
+now checks that the old surface is absent from the delivered source and marks
+only that target as eligible for a text correction. The reviewer may replace
+the surface for the same referent while preserving every sibling decision; the
+host still validates the entire amended proposal. Focused provider, repair and
+atomic validator tests pass. No schema, migration, configuration, persistence,
+public snapshot or compatibility path changed. No cleanup is deferred, so
+`todo.md` is unchanged. V24–V26 evidence remains preserved.
+
 ## 2026-09-29 — Batch-107 local identity review lacked source text
 
 V25's one-row review used 9 seconds of provider time but requested full repair

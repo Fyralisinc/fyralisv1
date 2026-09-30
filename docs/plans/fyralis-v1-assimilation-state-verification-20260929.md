@@ -1,5 +1,17 @@
 # Assimilation state and transition verification
 
+## Batch-107 local scope follow-up — 2026-09-29
+
+V26 confirmed that adding the affected source alone did not suffice: the
+selected mention text was frozen, though absent from that source. Check the
+issued source content with the existing exact locator. Mark the target only
+when the old surface is absent; permit a same-referent text replacement for
+that one target, then rerun full identity and atomic validation. Keep the text
+freeze for present or ambiguous surfaces. Test packet marking, provider
+propagation and patch application. Preserve V26, merge after focused tests and
+retry the saved first proposal from V24 in an isolated clone. No migration,
+schema, persistence, configuration or compatibility path is needed.
+
 ## Batch-107 local repair follow-up — 2026-09-29
 
 V25's localized identity review received the selected path but no full source

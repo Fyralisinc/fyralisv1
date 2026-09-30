@@ -1143,8 +1143,49 @@ def test_identity_target_review_receives_affected_source_text() -> None:
         "h_trigger"
     ]
     assert payload["affected_source_evidence"][0]["content"]
+    assert payload["targets"][0]["source_surface_absent"] is True
     assert "previous_proposal" not in payload
     assert "copy an exact surface" in _atomic_joint_target_prompt(payload)
+    repair = {
+        "full_repair_required": False,
+        "edits": [
+            {
+                "path": feedback["targets"][0]["path"],
+                "replacement": {
+                    "text": "corrected surface",
+                    "passage": "S1/P1",
+                    "quote": None,
+                    "occurrence": 1,
+                },
+            }
+        ],
+    }
+    with pytest.raises(ValueError, match="changed the mention subject"):
+        apply_targets(previous, repair, feedback=feedback, readable_evidence={"h_trigger"})
+    selected_feedback = {**feedback, "targets": payload["targets"]}
+    changed = apply_targets(
+        previous, repair, feedback=selected_feedback, readable_evidence={"h_trigger"}
+    )
+    assert changed is not None
+    assert (
+        changed["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["mention"][
+            "text"
+        ]
+        == "corrected surface"
+    )
+
+    def runner(command, prompt, workspace, timeout):
+        assert "source_surface_absent" in prompt
+        Path(command[command.index("--output-last-message") + 1]).write_text(
+            json.dumps(repair)
+        )
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    provider = CodexCliProvider(CodexCliConfig(), runner=runner)
+    assert (
+        provider.review_atomic_joint_proposal(SharedFixture().turn, previous, feedback)
+        == changed
+    )
 
 
 def test_atomic_provider_reviews_exact_path_without_resending_batch() -> None:

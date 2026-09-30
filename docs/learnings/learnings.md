@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20260929-REPAIR-SCOPE — Freeze valid text, allow proven absence to change
+
+Supplying complete source text to a local reviewer is insufficient if the patch
+contract forbids the one field that is wrong. When the original identity
+surface is absent from the delivered source, a one-row review may choose a new
+exact surface for the same referent. Keep the text frozen otherwise, preserve
+unselected decisions, and rerun full identity validation after the edit.
+
 ## LRN-20260929-REPAIR-SOURCE — A selected row still needs its source
 
 An identity repair can be correctly limited to one saved row yet fail if the

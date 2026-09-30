@@ -1,5 +1,16 @@
 # Current implementation context
 
+## Alpen batch 107 absent-surface repair scope — 2026-09-29
+
+V26's target review received the full affected source yet still requested full
+repair. The local patch contract froze the original mention text, so it could
+not correct a surface mechanically proven absent from that source. The target
+packet now marks this exact absence. Only then may the reviewer change the
+selected mention text for the same referent; unchanged surfaces retain the old
+guard. The full amended proposal still passes identity and atomic validation.
+V24–V26 and all earlier bundles and receipts are preserved; batch 107 remains
+unpublished.
+
 ## Alpen batch 107 identity repair source — 2026-09-29
 
 V25 retried V24's saved batch-107 proposal with one local identity review call.

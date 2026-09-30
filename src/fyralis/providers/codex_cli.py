@@ -782,12 +782,24 @@ class CodexCliProvider:
                 review_payload = _atomic_joint_target_payload(
                     projected, previous_proposal, feedback
                 )
-                review_schema = target_schema(joint, feedback)
+                review_feedback = {
+                    **feedback,
+                    "targets": [
+                        {
+                            key: item[key]
+                            for key in ("path", "kind", "source_surface_absent")
+                            if key in item
+                        }
+                        for item in review_payload["targets"]
+                    ],
+                }
+                review_schema = target_schema(joint, review_feedback)
             except (ValueError, TypeError, KeyError):
                 return None
         else:
             review_payload = _atomic_joint_repair_payload(projected, previous_proposal, feedback)
             review_schema = joint_repair_schema(joint, previous_proposal, feedback)
+            review_feedback = feedback
         raw = self._run_structured_stage(
             prompt=(
                 _atomic_joint_target_prompt(review_payload)
@@ -814,7 +826,7 @@ class CodexCliProvider:
             return apply(
                 previous_proposal,
                 repair,
-                feedback=feedback,
+                feedback=review_feedback,
                 readable_evidence={
                     item["handle"] for item in review_payload["affected_source_evidence"]
                 },
@@ -2938,10 +2950,42 @@ def _atomic_joint_target_payload(
             if isinstance((token := _handle_token(trigger.get("text_from_evidence"))), str):
                 support.add(token)
     issued = cast(list[dict[str, Any]], _native_joint_payload(request)["evidence"])
+    affected_evidence = [item for item in issued if item["handle"] in support]
+    if any(target.get("kind") == "identity_mention" for target in targets):
+        from fyralis.providers.source_passages import (
+            IssuedPassage,
+            PassageLocationError,
+            locate_surface,
+        )
+
+        evidence_by_handle = {item["handle"]: item for item in affected_evidence}
+        sources = previous_proposal.get("identity_batch", {}).get("sources", [])
+        cards = {card.get("source"): card for card in feedback.get("source_cards", [])}
+        for target in targets:
+            if target.get("kind") != "identity_mention":
+                continue
+            match = re.match(r"^/identity_batch/sources/(\d+)/", target["path"])
+            if match is None or int(match[1]) >= len(sources):
+                continue
+            card = cards.get(sources[int(match[1])].get("source"), {})
+            token = _handle_token(card.get("trigger", {}).get("text_from_evidence"))
+            item = evidence_by_handle.get(token) if isinstance(token, str) else None
+            content = item.get("content") if item is not None else None
+            surface = target["current"].get("text")
+            if not isinstance(content, str) or not isinstance(surface, str):
+                continue
+            delivered = IssuedPassage(
+                "delivered", hashlib.sha256(content.encode()).hexdigest(), 0, len(content)
+            )
+            try:
+                locate_surface(content, delivered, surface)
+            except PassageLocationError as error:
+                if str(error) == "surface absent from passage":
+                    target["source_surface_absent"] = True
     return {
         "error": {key: value for key, value in feedback.items() if key != "targets"},
         "targets": targets,
-        "affected_source_evidence": [item for item in issued if item["handle"] in support],
+        "affected_source_evidence": affected_evidence,
         "available_investigations": [
             item.handle.token for item in request.activated_investigations
         ],
@@ -2954,6 +2998,9 @@ def _atomic_joint_target_prompt(payload: dict[str, Any]) -> str:
         "supported sibling decision and all unchanged parts of a replacement row. Use the "
         "complete cited Evidence supplied here. For an identity mention, copy an exact surface "
         "from its affected source Evidence and select the issued passage and local occurrence. "
+        "If source_surface_absent is true, the old surface was not in that source: you may "
+        "replace its text only for the same referent. Request full repair if the identity "
+        "decision itself must change. "
         "For an unissued Investigation decision, "
         "use an available_investigations handle only if the same decision is supported; "
         "otherwise use null to delete that invalid row. If the selected paths cannot express the "

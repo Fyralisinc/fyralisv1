@@ -592,7 +592,14 @@ def apply_targets(
         original = target_value(previous, path)
         replacement = edit["replacement"]
         if kind == "identity_mention":
-            if not isinstance(replacement, dict) or replacement.get("text") != original.get("text"):
+            may_correct_absent_surface = any(
+                target["path"] == path and target.get("source_surface_absent") is True
+                for target in feedback.get("targets", [])
+            )
+            if not isinstance(replacement, dict) or (
+                replacement.get("text") != original.get("text")
+                and not may_correct_absent_surface
+            ):
                 raise ValueError("identity locator repair changed the mention subject")
         elif kind == "identity_proposal":
             old_mention = original.get("mention") if isinstance(original, dict) else None
