@@ -1092,8 +1092,14 @@ def test_unique_issued_identity_mention_ignores_wrong_occurrence_only_when_safe(
         session._locate_wire_mention("S2", repeated, mention)
 
     session.issued_passages = {"S2": {item.handle: item for item in passages}}
+    assert session._locate_wire_mention("S2", source, {**mention, "passage": "S2/P2"}) == (
+        0,
+        5,
+    )
     with pytest.raises(IdentityValidationError, match="selected occurrence absent"):
-        session._locate_wire_mention("S2", source, {**mention, "passage": "S2/P2"})
+        session._locate_wire_mention(
+            "S2", source, {**mention, "text": "Agoria", "passage": "S2/P2"}
+        )
 
 
 def test_invalid_identity_wire_keeps_its_exact_proposal_target() -> None:

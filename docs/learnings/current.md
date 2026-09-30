@@ -1,37 +1,18 @@
 # Current implementation context
 
-## Alpen batch 107 absent-surface repair scope — 2026-09-29
+## Alpen batch 107 unique source occurrence — 2026-09-29
 
-V26's target review received the full affected source yet still requested full
-repair. The local patch contract froze the original mention text, so it could
-not correct a surface mechanically proven absent from that source. The target
-packet now marks this exact absence. Only then may the reviewer change the
-selected mention text for the same referent; unchanged surfaces retain the old
-guard. The full amended proposal still passes identity and atomic validation.
-V24–V26 and all earlier bundles and receipts are preserved; batch 107 remains
-unpublished.
-
-## Alpen batch 107 identity repair source — 2026-09-29
-
-V25 retried V24's saved batch-107 proposal with one local identity review call.
-The reviewer received only the rejected locator and two 80-character passage
-previews, without the source text needed to choose an exact replacement. It
-correctly requested full repair, and V25 stopped before that call. The target
-review packet now includes the affected source's already issued Evidence text
-when the selected path is an identity mention. Other sources and saved sibling
-decisions stay out of the review packet. V24, V25 and all earlier evidence remain
-preserved; batch 107's 14 routes are pending.
-
-## Alpen batch 107 exact identity surface — 2026-09-29
-
-V24 completed batch 106 with one localized review call and exact 18/18 route
-publication, then stopped before repair at batch 107. One identity locator used
-a 13-character surface absent from both its selected passage and the entire
-delivered source. No deterministic location exists. The native first-call prompt
-now explicitly requires copying the exact short surface from the selected
-passage without paraphrasing. The saved proposal's one affected identity row
-remains eligible for localized model correction. V24 and all prior evidence
-remain preserved; no route from batch 107 was published.
+V24 stopped after one call at batch 107 because an identity decision selected
+the wrong issued passage. A first investigation incorrectly matched source S3
+to the third manifest Evidence row and concluded the surface was absent. The
+source card actually identifies another Evidence row: the exact surface occurs
+once in its delivered S3/P2 and nowhere in selected S3/P1. V25–V27's local
+reviews were therefore unnecessary and remain preserved as failed evidence.
+The locator now accepts a unique exact mention anywhere in the same delivered
+source when the chosen passage or occurrence is wrong. Repeated, absent,
+unissued and hidden-range mentions still reject. The exploratory prompt and
+repair-contract additions based on the incorrect diagnosis were retired.
+Batch 107's 14 routes remain pending until saved-proposal replay confirms it.
 
 ## Alpen batch 105 localized context review — 2026-09-29
 

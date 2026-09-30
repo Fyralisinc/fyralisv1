@@ -2005,7 +2005,10 @@ class _BatchSession:
                 support_quotes=support_quotes,
             )
         except PassageLocationError as error:
-            if str(error) == "selected occurrence absent from passage":
+            if str(error) in {
+                "selected occurrence absent from passage",
+                "surface absent from passage",
+            }:
                 issued = tuple(self.issued_passages[ref].values())
                 delivered = IssuedPassage(
                     "delivered",
@@ -2014,12 +2017,9 @@ class _BatchSession:
                     max(item.end for item in issued),
                 )
                 try:
-                    unique = locate_surface(content, delivered, mention["text"])
+                    return locate_surface(content, delivered, mention["text"])
                 except PassageLocationError:
                     pass
-                else:
-                    if passage.start <= unique[0] and unique[1] <= passage.end:
-                        return unique
             raise IdentityValidationError(str(error)) from error
 
     def _anchored_wire_output(

@@ -1,5 +1,19 @@
 # Decision record
 
+## DEC-20260929-UNIQUE-SOURCE-LOCATOR — Normalize a wrong passage for one exact mention
+
+- Status: accepted for native shared-batch identity conversion.
+- Context: batch 107 selected S3/P1, while the exact surface appears once in
+  the same delivered source at S3/P2. Initial analysis used the wrong manifest
+  item; V25–V27's reviews were unnecessary.
+- Decision: when the selected passage lacks the surface or occurrence, accept
+  the one exact whole-token occurrence across that source's issued delivered
+  range. Keep rejection for repeated, absent, hidden-range and unissued cases.
+- Consequences: the host corrects a reference locator without changing the
+  model's identity action or target. No schema, migration, configuration or
+  compatibility path is added. Retire the experimental prompt and repair
+  changes based on the false absent-surface diagnosis; preserve their history.
+
 ## DEC-20260929-STATE-GATE — Qualify mechanical transitions before live continuation
 
 - Status: accepted for the paused Alpen verification task.
@@ -17,14 +31,6 @@
   prompt. The full saved proposal stays in the host for application and final
   validation; it is no longer sent as review input. Newly visible State still
   requires a model comparison when it can change selected decisions.
-- Batch-107 identity repair correction: a selected identity mention also
-  receives its own already issued source Evidence text, since passage previews
-  cannot supply an exact replacement. Other sources and sibling decisions stay
-  outside the review input; final admission remains complete.
-- An identity mention's text may change in this local path only when the host
-  proves the old surface absent from the delivered source. The reviewer must
-  keep the referent or request full repair. All other mention text remains
-  frozen, and final identity validation checks the replacement occurrence.
 - Cleanup: retire the unused incomplete rebased batch mode and unsupported
   Learning explanation/source-read adapter interface; restore the existing
   typed Learning core rather than introduce new persistence. Include the

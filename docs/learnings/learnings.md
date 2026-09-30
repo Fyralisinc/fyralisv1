@@ -1,29 +1,13 @@
 # Engineering learnings
 
-## LRN-20260929-REPAIR-SCOPE — Freeze valid text, allow proven absence to change
+## LRN-20260929-SOURCE-MAPPING — Follow the issued source ID before diagnosing text
 
-Supplying complete source text to a local reviewer is insufficient if the patch
-contract forbids the one field that is wrong. When the original identity
-surface is absent from the delivered source, a one-row review may choose a new
-exact surface for the same referent. Keep the text frozen otherwise, preserve
-unselected decisions, and rerun full identity validation after the edit.
-
-## LRN-20260929-REPAIR-SOURCE — A selected row still needs its source
-
-An identity repair can be correctly limited to one saved row yet fail if the
-review packet contains only the bad locator and source previews. To replace an
-absent surface, the reviewer needs the already issued source text. Include that
-source and its passage ranges with the selected row; keep unrelated sources and
-all saved sibling decisions in the host. Test repair inputs as well as output
-schemas before treating a repair path as localized.
-
-## LRN-20260929-EXACT-SURFACE — Identity locators need copied source text
-
-“Surface text” can be interpreted as a short description or canonical name.
-When a generated identity surface is absent from the entire delivered source,
-the host has no deterministic occurrence to bind. Require an exact copied
-surface in the first-call instruction. Keep an absent surface as a one-row
-identity repair; do not infer a fuzzy mention or republish sibling decisions.
+S3 is a model-facing source selector, not necessarily the third row of a
+manifest's Evidence list. Use the source card's Evidence ID to inspect locator
+failures. A wrong passage pointer with one exact occurrence in the delivered
+source can be resolved by the host; repeated or absent occurrences still need
+model judgment. The batch-107 false source mapping led to unnecessary prompt
+and repair experiments, which were removed from the active runtime.
 
 ## LRN-20260929-REPAIR-INPUT — Bound both sides of a localized review
 

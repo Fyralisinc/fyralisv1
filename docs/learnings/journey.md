@@ -1,43 +1,20 @@
 # Implementation journey
 
-## 2026-09-29 — Batch-107 absent-surface text can be corrected locally
+## 2026-09-29 — Batch-107 wrong passage, unique exact source mention
 
-V26 replayed V24's saved first proposal with the complete affected source in
-its one-row review packet. The model again requested full repair because the
-local contract prohibited changing the original mention text. The provider
-now checks that the old surface is absent from the delivered source and marks
-only that target as eligible for a text correction. The reviewer may replace
-the surface for the same referent while preserving every sibling decision; the
-host still validates the entire amended proposal. Focused provider, repair and
-atomic validator tests pass. No schema, migration, configuration, persistence,
-public snapshot or compatibility path changed. No cleanup is deferred, so
-`todo.md` is unchanged. V24–V26 evidence remains preserved.
-
-## 2026-09-29 — Batch-107 local identity review lacked source text
-
-V25's one-row review used 9 seconds of provider time but requested full repair
-because its packet omitted the source text; it contained only locator fields
-and short previews. The target packet now includes the selected source's issued
-Evidence, and the review instruction asks for an exact surface, passage and
-occurrence. A focused regression proves the source is present and the complete
-prior proposal remains absent. Full host validation is unchanged. No schema,
-migration, configuration or public snapshot changed, and no compatibility path
-or deferred cleanup was introduced. `todo.md` needs no update. V25 and prior
-failed bundles and receipts remain preserved; no answer quality was reviewed.
-
-## 2026-09-29 — Batch-107 identity surface absent from source
-
-V24 batch 107 stopped after one call and before repair. Its selected identity
-surface was absent from every delivered passage; the host could not locate an
-exact occurrence or infer a safe replacement. The first-call prompt's “surface
-text” wording is now explicit: copy the exact short text from the selected
-passage without paraphrasing. A prompt-contract regression guards the wording.
-The one rejected identity row remains local to the saved proposal; the host
-will validate the full amended proposal. No schema, migration, persistence,
-configuration or public snapshot changes. No compatibility path was added or
-cleanup deferred; `decisions.md` and `todo.md` need no new entry. V24 and all
-earlier bundles and receipts remain intact. No model-answer quality was
-reviewed.
+V24 stopped before repair at batch 107. We initially read S3 as the third
+manifest item, falsely concluded its mention was absent, and tried localized
+reviews in preserved V25–V27. Checking the source card's actual Evidence ID
+showed one exact occurrence in S3/P2 while the proposal selected S3/P1. The
+host locator now resolves that unique delivered-source occurrence without a
+model repair, regardless of the mistaken passage pointer. Repeated, absent,
+unissued or hidden-range surfaces continue to reject. The prompt, target-source
+packet and absent-surface text-change experiments from the false diagnosis are
+removed from current runtime; their commits and failed bundles remain evidence.
+Focused identity and provider tests, Ruff and mypy pass. No schema, migration,
+configuration, persistence or public snapshot changed. No compatibility path
+or cleanup is deferred; `todo.md` needs no entry. The saved first response will
+be replayed in an isolated clone before continuing the frozen batch plan.
 
 ## 2026-09-29 — Batch-105 late State review input localized
 

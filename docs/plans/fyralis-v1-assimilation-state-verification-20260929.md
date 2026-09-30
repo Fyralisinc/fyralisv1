@@ -1,39 +1,19 @@
 # Assimilation state and transition verification
 
-## Batch-107 local scope follow-up — 2026-09-29
+## Batch-107 corrected finding — 2026-09-29
 
-V26 confirmed that adding the affected source alone did not suffice: the
-selected mention text was frozen, though absent from that source. Check the
-issued source content with the existing exact locator. Mark the target only
-when the old surface is absent; permit a same-referent text replacement for
-that one target, then rerun full identity and atomic validation. Keep the text
-freeze for present or ambiguous surfaces. Test packet marking, provider
-propagation and patch application. Preserve V26, merge after focused tests and
-retry the saved first proposal from V24 in an isolated clone. No migration,
-schema, persistence, configuration or compatibility path is needed.
-
-## Batch-107 local repair follow-up — 2026-09-29
-
-V25's localized identity review received the selected path but no full source
-text, so it correctly requested a full repair. Add the affected trigger's
-already issued Evidence to the target packet only for identity mention paths;
-keep unrelated source and sibling proposal rows absent. State the exact
-surface/passage/occurrence task in the review instruction and test the packet.
-Preserve V25. Merge after focused tests, clone V25, and retry only the saved
-identity row before batches 108–114. No migration, configuration, schema or
-compatibility path is added.
-
-## Batch-107 live finding — 2026-09-29
-
-The V24 first proposal selected one identity surface absent from its chosen
-passage and the complete delivered source. This is an invalid model locator,
-not an exact-reference shape the host can normalize. Clarify the native
-first-call instruction to copy the short surface exactly from the selected
-passage and add a prompt-contract test. Preserve the one-row localized repair
-path and full amended-proposal validation. Retire the ambiguous wording; add
-no schema, migration, persistence, configuration or compatibility behavior.
-Clone V24 after focused tests and local-main merge, then use one localized
-model call to correct only the saved identity row before batches 108–114.
+The first diagnosis used manifest position instead of the source card's
+Evidence ID. The actual S3 source has one exact occurrence in P2; the model
+selected P1. The minimal runtime correction is to let the locator use that
+unique occurrence across the same issued delivered source when the selected
+passage or ordinal fails. Add a positive wrong-passage case and retain negative
+tests for repeated, absent and hidden-range mentions. Remove the prompt,
+target-packet and absent-surface edit additions built from the mistaken
+diagnosis. Preserve their commits and V25–V27 failed bundles and databases.
+No persistence, migration, configuration, schema or compatibility path changes.
+Replay V24's saved first proposal provider-free in an isolated clone, require
+exact 14/14 publication, then continue frozen batches 108–114 with the usual
+one-call stop rule.
 
 ## Batch-105 live finding — 2026-09-29
 
