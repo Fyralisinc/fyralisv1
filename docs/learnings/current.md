@@ -1,5 +1,16 @@
 # Current implementation context
 
+## Combined live qualification paused after batch 122 — 2026-09-30
+
+The requested qualification passed four live batches (119–122), exact 61/61 routes,
+four provider invocations and zero repair calls. The user paused after 122; batch 123
+never started and its 19 routes remain pending. The worker and recurring monitor
+are stopped/paused. Provider-free checks: 421 passing, with a stale scripted Goal
+callback consumer corrected and merged. One in-session Search request on 119 was
+rejected after its two-round budget was exhausted; generic feedback hides that
+specific reason. This is recorded for analysis, not fixed or rerun. Ready03 and
+all historical receipts remain preserved. [Report](../reports/combined-e2e-qualification-20260930.md).
+
 ## Combined runtime qualification preflight — 2026-09-30
 
 The expanded provider-free gate found two stale shared Goal recovery-test adapter

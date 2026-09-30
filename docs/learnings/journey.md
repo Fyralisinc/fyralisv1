@@ -1,5 +1,16 @@
 # Implementation journey
 
+## 2026-09-30 — Four live combined-runtime batches pass; user pauses
+
+Ran the merged source-key identity and embedding runtime on an isolated ready03
+clone. Batches 119–122 published exact 61/61 routes with one provider invocation each
+and zero repair invocations. The user requested stopping after 122; an owned boundary
+watcher stopped the worker before any batch 123 preparation or provider call. Final
+checks confirm the source checkpoint unchanged, no unexpected publication and all
+19 remaining routes pending. A final tool-metadata audit found one third-Search
+budget rejection in 119 with generic feedback; preserve that caveat for analysis.
+No model answers were reviewed. [Report](../reports/combined-e2e-qualification-20260930.md).
+
 ## 2026-09-30 — Expand combined-runtime end-to-end preflight
 
 The requested end-to-end gate initially passed 356 checks and caught two stale

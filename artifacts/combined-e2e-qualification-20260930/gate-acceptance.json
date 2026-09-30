@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "unique_checks_passed": 421,
+  "runs": [
+    {
+      "file": "provider-free.xml",
+      "passed": 356,
+      "failed": 2,
+      "skipped": 0
+    },
+    {
+      "file": "goal-followup.xml",
+      "passed": 65,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "scope": "Initial integration suite with failed shared Goal adapters corrected and rerun; related native and provider Goal paths included. Product source bytes unchanged."
+}
