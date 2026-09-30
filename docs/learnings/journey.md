@@ -1,5 +1,17 @@
 # Implementation journey
 
+## 2026-09-30 — Expand combined-runtime end-to-end preflight
+
+The requested end-to-end gate initially passed 356 checks and caught two stale
+shared Goal callback consumers in the recovery test. Inspected the actual native
+provider adapters, corrected only the scripted test to consume the prepared result,
+and retained its persistence/recovery assertions plus same-turn equality. Added
+these integration boundaries to the standard preflight target. No product schema
+or runtime compatibility path was added; failed test logs remain preserved.
+The focused follow-up covers shared/native Goal recovery and provider delivery.
+Current/journey record the test correction; no new architectural decision or
+explicit deferral required decisions/TODO changes.
+
 ## 2026-09-30 — Refresh merged runtime and deepen the system explainer
 
 Prepared isolated version03 from merged `7ae28898`; applied the existing migration

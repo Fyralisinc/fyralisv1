@@ -49,7 +49,18 @@ test-assimilation-gate: typecheck architecture contracts
 	  tests/semantic_loop/test_investigations.py \
 	  tests/workflows/test_assimilation.py \
 	  tests/evidence/test_document_store.py \
-	  tests/goals/test_goal_safety.py
+	  tests/goals/test_goal_safety.py \
+	  tests/goals/test_shared_goal_preparation.py \
+	  tests/goals/test_goal_shared_lookup.py \
+	  tests/goals/test_goal_native_lookup_recovery.py \
+	  tests/providers/test_goal_lookup_batch.py \
+	  tests/objects/test_source_scoped_identity.py \
+	  tests/semantic_loop/test_state_embedding_ranking.py \
+	  tests/semantic_loop/test_runtime_state_entry_routing.py \
+	  tests/semantic_loop/test_state_entry_routing.py \
+	  tests/semantic_loop/test_state_discovery.py \
+	  tests/retrieval/test_fusion.py \
+	  tests/app/test_company_sources.py
 
 test-historical:
 	PYTHONPATH=src:. uv run pytest --historical tests/evaluation tests/scripts tests/historical

@@ -3,7 +3,11 @@
 import pytest
 
 from fyralis.app import compose_runtime
-from fyralis.semantic_loop import GoalLookupCall, reconciliation_request
+from fyralis.semantic_loop import (
+    GoalLookupCall,
+    PreparedGoalLookupResult,
+    reconciliation_request,
+)
 from scripts.qualify_goal_source_pilot import (
     PILOT_CAPABILITIES,
     pilot_config,
@@ -30,13 +34,16 @@ class LookupAfterIdentity(SourceIdentityGoalModel):
                 turn = reconciliation_request(current_turn())
                 owner = next(o.object for o in turn.objects if o.canonical_name == "Rook Systems")
                 lookup = kwargs["lookup_goals"]
-                result = lookup(GoalLookupCall(owner=owner).model_dump(mode="json"))
+                prepared = lookup(GoalLookupCall(owner=owner).model_dump(mode="json"))
+                assert isinstance(prepared, PreparedGoalLookupResult)
+                result = prepared.result
                 self.lookup_results.append(result)
                 assert result["complete"]
                 assert result["goals"] == []
                 assert result["publication_sequence"] == 0
                 assert result["remaining_lookups"] == 7
                 refreshed = current_turn()
+                assert prepared.turn == refreshed
                 assert refreshed.goal_lookup_results == (result,)
                 assert not refreshed.goals
             return applied

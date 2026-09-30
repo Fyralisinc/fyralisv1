@@ -1,5 +1,15 @@
 # Current implementation context
 
+## Combined runtime qualification preflight — 2026-09-30
+
+The expanded provider-free gate found two stale shared Goal recovery-test adapter
+failures: the callback now returns `PreparedGoalLookupResult`, while the test still
+indexed it as a dictionary. The live provider already consumes the typed result.
+The test now asserts that result and refreshed turn agree. Goal recovery, source-key
+identity, embedding ranking and intake/Search/replay controls are included in the
+standard assimilation gate. Product runtime bytes are unchanged. Live qualification
+is limited to a new isolated clone of batches 119–123, stopping before repair.
+
 ## Combined identity + embedding runtime prepared, idle — 2026-09-30
 
 Version03 now freezes merged product commit `7ae28898` and applies the existing
