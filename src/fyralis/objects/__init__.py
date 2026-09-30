@@ -21,6 +21,11 @@ from fyralis.objects.errors import (
 )
 from fyralis.objects.payload import normalize_alias
 from fyralis.objects.postgres import ObjectFaultInjector, ObjectRegistry
+from fyralis.objects.resolution import (
+    GroundingCandidate,
+    GroundingMatch,
+    exact_grounding_matches,
+)
 from fyralis.objects.types import (
     AddAliasRequest,
     AddSourceReferenceRequest,
@@ -60,6 +65,8 @@ __all__ = [
     "EvidenceNotAccessible",
     "EvidenceObjectBinder",
     "EvidenceObjectBinding",
+    "GroundingCandidate",
+    "GroundingMatch",
     "GroundingResult",
     "Mention",
     "MergeMutationResult",
@@ -94,5 +101,6 @@ __all__ = [
     "Resolution",
     "ResolutionKind",
     "SourceReferenceInput",
+    "exact_grounding_matches",
     "normalize_alias",
 ]

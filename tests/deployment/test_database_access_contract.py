@@ -38,6 +38,27 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "ingestion.pipeline_delivery_receipts": ["SELECT", "INSERT"],
     }
     assert policy["principals"]["identity-repair-redrive"]["tables"] == {}
+    assert policy["principals"]["identity-repair-redrive"]["table_overrides"] == {
+        "evidence.items": ["SELECT"],
+        "ingestion.grounding_attempts": ["SELECT", "INSERT", "UPDATE"],
+        "ingestion.grounding_literal_decisions": ["SELECT", "INSERT"],
+        "ingestion.grounding_readiness_work": ["SELECT", "UPDATE"],
+        "ingestion.grounding_redrives": ["SELECT", "INSERT"],
+        "ingestion.grounding_reference_decisions": ["SELECT", "INSERT"],
+        "objects.binding_sequences": ["SELECT", "INSERT", "UPDATE"],
+        "objects.current_evidence_bindings": ["SELECT", "INSERT", "UPDATE"],
+        "objects.evidence_binding_decisions": ["SELECT", "INSERT"],
+        "objects.evidence_binding_objects": ["SELECT", "INSERT"],
+        "objects.evidence_object_postings": ["SELECT", "INSERT", "UPDATE"],
+        "objects.object_aliases": ["SELECT"],
+        "objects.object_command_receipts": ["SELECT", "INSERT"],
+        "objects.object_merges": ["SELECT"],
+        "objects.object_outbox": ["INSERT"],
+        "objects.object_source_refs": ["SELECT"],
+        "objects.objects": ["SELECT"],
+        "objects.registry_versions": ["SELECT"],
+    }
+    assert policy["principals"]["identity-repair-redrive"]["functions"] == {"evidence": ["EXECUTE"]}
     assert policy["principals"]["backup"]["tables"] == {"*": ["SELECT"]}
     assert policy["principals"]["backup"]["sequences"] == {"*": ["SELECT"]}
     assert policy["principals"]["assimilation"] == policy["principals"]["reconciliation"]
@@ -69,6 +90,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "code_embedding_cache",
         "code_generation_files",
         "code_index_generations",
+        "code_pull_overlays",
         "code_references",
         "code_repository_heads",
         "code_symbols",

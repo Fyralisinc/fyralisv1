@@ -6611,3 +6611,14 @@ Future guardrail: persist only the exact broker coordinate, payload digest, type
 and content-free reason for authority-unbound records. Create no Evidence and carry no asserted
 tenant into that receipt. Advance the broker only after this metadata receipt commits; treat an
 authority-store outage differently by leaving the delivery uncommitted and retryable.
+
+## LRN-20260930-INGESTION-85 — A grounding receipt must pin the catalog it actually observed
+
+Loading exact names and source references in separate short transactions can still produce a
+mixed-generation result when an operator corrects the Object catalog during the pass. Exact
+matching alone does not make that composite observation deterministic.
+
+Future guardrail: snapshot the catalog with its Object Registry version, process only deterministic
+references/spans, and recheck the version before completing the attempt. Treat change as retryable;
+do not publish a successful receipt that combines identities from different catalog generations.
+Keep primary metadata claims, actor provenance and literal spans as distinct durable outcomes.

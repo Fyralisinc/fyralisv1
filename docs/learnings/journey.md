@@ -165,6 +165,15 @@ dated journey entries are append-only and preserve what happened, including mist
   never fabricate Evidence. Focused regressions and a real disposable Kafka/PostgreSQL run pass;
   every guarded route remains unclaimable. Provider registrations, grounding, authorization,
   deployed activation and Think remain C7+ work and disabled.
+- C7 now supplies the source-neutral, exact, durable grounding boundary. Bounded `SKIP LOCKED`
+  claims and an eight-worker local pool resolve pre-registered primary/actor source references and
+  versioned exact literal mentions against one pinned Object Registry generation. Durable attempts,
+  typed outcomes, lease recovery and audited operator redrive pass exact/missing/ambiguous/tampered
+  and correction cases. A disposable PostgreSQL gate drains 128 routed Evidence items in four
+  bounded batches inside the declared 30-second worker-time target. Successful work stops at
+  `GROUNDING_COMPLETE_PENDING_AUTHORIZATION`; route readiness remains null and Think claims zero.
+  Current authorization, lifecycle overlays, RLS, deployed composition and production scale remain
+  C8+ work and disabled.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18834,3 +18843,39 @@ Lifecycle accounting:
   downstream Think batching and every fail-closed route/activation gate.
 - Deferred: source authority stores/registrations to C12–C17, exact grounding to C7, current access
   to C8, tenant/RLS isolation to C9 and deployed/production qualification to C19–C21.
+
+## 2026-09-30 — C7 exact grounding, repair, and bounded throughput passed provider-free
+
+C7 adds a source-neutral grounding worker over the durable pending work created by C6. It claims a
+bounded batch with PostgreSQL row locking and expiring ownership, records a started attempt, loads
+one tenant catalog snapshot, then processes the batch with bounded local concurrency. Every pass
+pins and rechecks the Object Registry version; concurrent catalog change becomes retryable rather
+than mixing generations.
+
+The required typed primary claim resolves only through the tenant/source-scoped native reference
+already preloaded in the Object Registry. Its stored mirror and source policy must agree exactly.
+Missing primary identity parks; malformed or cross-policy claims quarantine. Optional source actor
+references are recorded as metadata provenance and never fabricate a literal span. Exact catalog
+names/aliases found in Evidence use the existing append-only binding API, preserving resolved,
+ambiguous and unresolved outcomes. Zero literal candidates is an explicit completed pass.
+
+Successful grounding reaches only `GROUNDING_COMPLETE_PENDING_AUTHORIZATION`. It neither writes
+`evidence.route_readiness` nor grants a claimable route. An audited redrive can resume parked,
+quarantined or retryable work after an authoritative catalog correction. Focused PostgreSQL tests
+cover exact primary/actor/literal resolution, missing required identity, duplicate-name ambiguity,
+tampered primary references, two-worker exclusion, correction/redrive, no-candidate completion and
+a 128-item backlog in four 32-item batches with eight workers under 30 seconds.
+
+Lifecycle accounting:
+
+- Added: one forward migration, durable attempt/reference/literal/redrive records, exact grounding
+  worker, bounded concurrency and focused PostgreSQL/load tests.
+- Modified: coordinator work timestamps, migration/release locks, the least-privilege identity role
+  and its complete schema inventory, plus current plan/engineering records.
+- Superseded: trial-only Jira/GitHub grounding as the production architecture. It remains an
+  explicit compatibility path owned by TODO-20260930-094 until C12/C13 adoption proves replacement.
+- Retired or deleted: nothing; historical migrations, trial proofs and receipts remain evidence.
+- Preserved: immutable Evidence/custody, primary claims, Object Registry semantics, literal binding
+  history, existing Think batching and every fail-closed route gate.
+- Deferred: current authorization and the sole READY writer to C8, RLS/production identities to C9,
+  stronger cross-source resolution to C18, and deployed/production qualification to C19–C21.

@@ -295,6 +295,7 @@ class IngestionCoordinator:
                     "source_authority_version": self._source_authority_version,
                     "current_state": "PENDING_GROUNDING",
                     "recovery_pointer": raw_lineage["raw_object_key"],
+                    "updated_at": now,
                 }
                 self._insert_or_compare_work(cursor, work_values, now)
                 outcome = "EVIDENCE_STORED_PENDING_GROUNDING"
@@ -429,7 +430,7 @@ class IngestionCoordinator:
             identity=("tenant_id", "grounding_work_id"),
             now=now,
             created_field="created_at",
-            mutable_fields=("current_state", "recovery_pointer"),
+            mutable_fields=("current_state", "recovery_pointer", "updated_at"),
         )
 
     def _insert_or_compare_route_readiness(

@@ -178,7 +178,9 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
                         connection.execute("SELECT current_user").fetchone()[0] == roles[principal]
                     )
                     assert connection.execute("SHOW search_path").fetchone()[0] == "pg_catalog"
-                    _fails(connection, "SELECT * FROM evidence.items")
+                    connection.execute("SELECT count(*) FROM evidence.items").fetchone()
+                    _fails(connection, "SELECT * FROM evidence.route_readiness")
+                    _fails(connection, "SELECT * FROM memory.propositions")
                     _fails(
                         connection,
                         sql.SQL("SET ROLE {}").format(sql.Identifier(roles["migrator"])),

@@ -19,7 +19,7 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "806d9157ba8b8a40c3c165734fd64223578294e4778bb211c804ddc82b75211a"
+_EXPECTED_POLICY_DIGEST = "02df858047b8f2506b274d1c549f68d8e20e0fdc79d4a3cbcd40cb7390c27f21"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -262,9 +262,28 @@ def _specified_principal_policy() -> dict[str, object]:
         "identity-repair-redrive": {
             "database": ["CONNECT"],
             "tables": {},
-            "table_overrides": {},
+            "table_overrides": {
+                "evidence.items": ["SELECT"],
+                "ingestion.grounding_attempts": ["SELECT", "INSERT", "UPDATE"],
+                "ingestion.grounding_literal_decisions": ["SELECT", "INSERT"],
+                "ingestion.grounding_readiness_work": ["SELECT", "UPDATE"],
+                "ingestion.grounding_redrives": ["SELECT", "INSERT"],
+                "ingestion.grounding_reference_decisions": ["SELECT", "INSERT"],
+                "objects.binding_sequences": ["SELECT", "INSERT", "UPDATE"],
+                "objects.current_evidence_bindings": ["SELECT", "INSERT", "UPDATE"],
+                "objects.evidence_binding_decisions": ["SELECT", "INSERT"],
+                "objects.evidence_binding_objects": ["SELECT", "INSERT"],
+                "objects.evidence_object_postings": ["SELECT", "INSERT", "UPDATE"],
+                "objects.object_aliases": ["SELECT"],
+                "objects.object_command_receipts": ["SELECT", "INSERT"],
+                "objects.object_merges": ["SELECT"],
+                "objects.object_outbox": ["INSERT"],
+                "objects.object_source_refs": ["SELECT"],
+                "objects.objects": ["SELECT"],
+                "objects.registry_versions": ["SELECT"],
+            },
             "sequences": {},
-            "functions": {},
+            "functions": {"evidence": ["EXECUTE"]},
             "search_path": ["pg_catalog"],
         },
         "assimilation": read_write,

@@ -10206,3 +10206,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   `QUARANTINED` are acknowledgement-eligible only after durable custody. Store/authority outages
   leave offsets uncommitted. Control records create no Evidence, routes remain fail closed, and
   source authority implementations/deployment remain later governed boundaries.
+
+## DEC-20260930-357 — Ground exact references against one pinned catalog generation before authorization
+
+- Status: accepted through the owner's standing authorization of the C7 boundary and implemented
+  provider-free; current authorization, route release, provider activation and production scale are
+  not approved.
+- Context: the retained trial grounders create Objects and combine grounding with readiness. The
+  governed path instead needs deterministic resume after Kafka custody, durable ambiguity/miss
+  outcomes and no accidental route release while catalog correction may happen concurrently.
+- Decision: bulk-claim pending work under expiring `SKIP LOCKED` leases, record every attempt, pin
+  and recheck one Object Registry version, and use only pre-registered exact source references for
+  typed primary and actor identity. Keep actor resolution as metadata provenance. Extract exact
+  catalog name/alias spans and persist them through the existing append-only binding API. A required
+  primary miss parks; malformed claim/policy authority quarantines; incidental misses do not block
+  a correctly grounded primary. Audited redrive starts a new attempt after correction.
+- Reason: this is the smallest useful, recoverable identity core. It gives Think a stable primary
+  Object later without guessing people or conflating source metadata with literal text.
+- Consequences: C7 may write only `GROUNDING_COMPLETE_PENDING_AUTHORIZATION`, never
+  `READY_FOR_THINK` or route readiness. Catalog mutation during a pass retries. Trial grounders are
+  retained only until governed Jira/GitHub adoption and are explicitly owned by
+  TODO-20260930-094. Fuzzy identity, automatic Object creation and cross-source person merging stay
+  deferred to C18.

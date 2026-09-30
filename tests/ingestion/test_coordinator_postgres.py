@@ -628,8 +628,15 @@ def test_duplicate_resume_is_independent_of_mutable_readiness(
     )
     with psycopg.connect(postgres_database_url) as connection:
         connection.execute(
-            "UPDATE ingestion.grounding_readiness_work SET current_state = %s",
-            (work_state,),
+            """
+            UPDATE ingestion.grounding_readiness_work
+            SET current_state = %s,
+                lease_owner = CASE WHEN %s = 'GROUNDING_IN_PROGRESS' THEN 'test-worker' END,
+                lease_expires_at = CASE
+                    WHEN %s = 'GROUNDING_IN_PROGRESS' THEN %s::timestamptz
+                END
+            """,
+            (work_state, work_state, work_state, NOW + timedelta(minutes=2)),
         )
         connection.execute(
             "UPDATE evidence.route_readiness SET current_decision = %s, updated_at = %s",
