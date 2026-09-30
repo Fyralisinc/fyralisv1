@@ -1,5 +1,15 @@
 # Implementation journey
 
+## 2026-09-30 — Refresh merged runtime and deepen the system explainer
+
+Prepared isolated version03 from merged `7ae28898`; applied the existing migration
+only to fresh clones and verified historical values were preserved. The combined
+embedding/source-key identity request rendered behind hard provider guards with
+zero model or embedding calls. Ready data remains at completed batch 118, all 80
+selected routes pending. Expanded the private Site with an end-to-end example,
+context/ranking lab, current identity contract and repair/proof boundaries. No live
+worker or monitor was resumed. [Report](../reports/merged-runtime-preparation-20260930.md).
+
 ## 2026-09-30 — Remove identity mention coordinates from current model submissions
 
 Moved native joint and standalone Codex identity output to source-local decision

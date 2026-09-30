@@ -1,5 +1,14 @@
 # Current implementation context
 
+## Combined identity + embedding runtime prepared, idle — 2026-09-30
+
+Version03 now freezes merged product commit `7ae28898` and applies the existing
+source-key identity migration to new ready/probe clones. The actual native request
+uses the new schema with zero assimilation or embedding calls; historical row values
+are preserved, all 80 selected routes remain pending, and no worker was launched.
+The existing interactive explainer now covers the full pipeline, retrieval/ranking,
+identity, repair and proof boundaries. [Report](../reports/merged-runtime-preparation-20260930.md).
+
 ## Source-scoped identity simplification — 2026-09-30
 
 The current Codex identity wire now uses one stable key and subject label per
