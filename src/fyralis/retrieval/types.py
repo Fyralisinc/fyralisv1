@@ -178,8 +178,9 @@ class ContextReference(Contract):
     """Source-local interpretation; alternatives and attribution are not resolved membership."""
 
     text: NonEmpty
-    start: Annotated[int, Field(ge=0)]
-    end: Annotated[int, Field(gt=0)]
+    start: Annotated[int, Field(ge=0)] | None = None
+    end: Annotated[int, Field(gt=0)] | None = None
+    decision_key: NonEmpty | None = None
     resolution_kind: ResolutionKind
     object_handles: tuple[RunHandle, ...] = ()
 
@@ -189,8 +190,16 @@ class ContextReference(Contract):
             _is(handle, HandleKind.OBJECT, "reference Object")
         _unique(self.object_handles, "reference Objects")
         count = len(self.object_handles)
-        if self.end <= self.start or self.end - self.start != len(self.text):
-            raise ValueError("reference span must match its text")
+        if self.decision_key is None:
+            if (
+                self.start is None
+                or self.end is None
+                or self.end <= self.start
+                or self.end - self.start != len(self.text)
+            ):
+                raise ValueError("reference span must match its text")
+        elif self.start is not None or self.end is not None:
+            raise ValueError("source decision cannot claim a text span")
         if (
             (self.resolution_kind == "resolved" and count < 1)
             # Canonical merges may collapse historical alternatives to one handle.
@@ -244,11 +253,15 @@ class ContextEvidence(Contract):
         _unique(self.bound_object_handles, "Evidence bound Object handles")
         spans = set()
         for reference in self.references:
-            if self.content[reference.start : reference.end] != reference.text:
+            if (
+                reference.decision_key is None
+                and self.content[reference.start : reference.end] != reference.text
+            ):
                 raise ValueError("reference is not an exact Evidence span")
-            if (reference.start, reference.end) in spans:
+            anchor = (reference.decision_key, reference.start, reference.end)
+            if anchor in spans:
                 raise ValueError("duplicate Evidence reference")
-            spans.add((reference.start, reference.end))
+            spans.add(anchor)
             if reference.resolution_kind == "resolved" and not set(reference.object_handles) <= set(
                 self.bound_object_handles
             ):

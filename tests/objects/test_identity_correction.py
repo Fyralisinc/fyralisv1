@@ -41,7 +41,7 @@ def test_correction_can_replace_a_wrong_kind_without_a_preexisting_target(
     args = dict(
         name="Cedar Instruments",
         kind=ObjectKind.ORGANIZATION,
-        support=IdentitySupport(evidence_id=proof.evidence_id, quote=proof.candidate.content),
+        support=IdentitySupport(evidence_id=proof.evidence_id),
         reason="Operator confirms the identity and correct classification.",
     )
     corrected = service.correct_identity(
@@ -145,7 +145,7 @@ def test_supported_cross_kind_correction_preserves_history_replay_and_new_contex
         **plain.model_dump(),
         principal=_principal(tenant),
         evidence_id=proof.evidence_id,
-        quote=proof.candidate.content,
+        quote=None,
         reason="Operator confirms the early system classification was mistaken.",
     )
     corrected = object_registry.merge(request, "supported-correction")
@@ -160,7 +160,7 @@ def test_supported_cross_kind_correction_preserves_history_replay_and_new_contex
     assert old_binding.object_ids == (old_id,)
     with connection_factory() as c:
         stored = c.execute("SELECT correction_support FROM objects.object_merges").fetchone()[0]
-        assert stored["quote"] == proof.candidate.content
+        assert stored["quote"] is None
         assert (
             c.execute(
                 "SELECT count(*) FROM objects.object_outbox WHERE event_kind='object_merged'"
@@ -187,7 +187,7 @@ def test_supported_cross_kind_correction_preserves_history_replay_and_new_contex
     ).object_ids == (target_id,)
 
 
-@pytest.mark.parametrize("failure", ["private", "invented_quote", "native", "stale"])
+@pytest.mark.parametrize("failure", ["private", "native", "stale"])
 def test_correction_preserves_authority_boundaries(
     connection_factory,
     evidence_ledger,
@@ -225,7 +225,7 @@ def test_correction_preserves_authority_boundaries(
         - int(failure == "stale"),
         principal=_principal(tenant, "private"),
         evidence_id=proof.evidence_id,
-        quote="invented source" if failure == "invented_quote" else proof.candidate.content,
+        quote=None,
         reason="Operator correction under explicit source support.",
     )
     with pytest.raises((EvidenceNotAccessible, ObjectMergeConflict)):

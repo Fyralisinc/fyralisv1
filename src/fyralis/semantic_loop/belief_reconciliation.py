@@ -128,7 +128,11 @@ class ReconciliationEvidence(Contract):
             raise ValueError("reconciliation Evidence bindings require Object handles")
         if len(self.bound_object_handles) != len(set(self.bound_object_handles)):
             raise ValueError("reconciliation Evidence Object bindings must be unique")
-        if any(self.content[r.start : r.end] != r.text for r in self.references):
+        if any(
+            self.content[r.start : r.end] != r.text
+            for r in self.references
+            if r.decision_key is None
+        ):
             raise ValueError("reconciliation reference is not an exact source span")
         if self.quality_flags != tuple(sorted(set(self.quality_flags))):
             raise ValueError("reconciliation Evidence quality flags must be unique and ordered")

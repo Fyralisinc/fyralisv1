@@ -30,7 +30,8 @@
         "objects/010_identity_invalidation_receipts.sql",
         "objects/011_identity_correction_support.sql",
         "objects/012_attributed_bindings.sql",
-        "objects/013_identity_label_search.sql"
+        "objects/013_identity_label_search.sql",
+        "objects/014_source_decision_bindings.sql"
       ]
     },
     {

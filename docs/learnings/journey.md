@@ -1,5 +1,24 @@
 # Implementation journey
 
+## 2026-09-30 — Remove identity mention coordinates from current model submissions
+
+Moved native joint and standalone Codex identity output to source-local decision
+keys and subject labels. The host supplies trigger Evidence support and accepts
+additional issued Evidence IDs without checking literal quote text. Versioned
+binding storage, correction, retrieval and contextual State projection now carry
+keyed decisions without fake spans. Operator correction requires visible Evidence
+without a verbatim quote. Localized repair replaces only a rejected
+decision while freezing its key and all sibling decisions. Removed the unused
+native passage locator, passage schema knob and locator-only tests. Historical
+mention-bound records and receipt readers are preserved.
+
+The work is isolated from the paused Alpen worker. The wider architecture,
+provider, PostgreSQL, repair and publication gate passed; no live model call
+or answer review occurred.
+No runtime setting, worker, or feature flag changed. See the
+[plan](../plans/fyralis-v1-source-scoped-identity-20260930.md). Current and
+decisions were updated; learnings records the reusable boundary lesson.
+
 ## 2026-09-30 — Complete four ordered latency improvements
 
 Implemented independent parts in parallel, then checked tool preparation, graph

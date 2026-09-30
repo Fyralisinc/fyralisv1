@@ -15,8 +15,8 @@ prior context as one evolving company situation. Return the smallest **complete 
 changes**, not a summary of every source. Sparse output must not become sparse reading.
 
 You decide source meaning, entity identity, State ownership, maintained questions, intended
-outcomes, consequential uncertainty, and support. The host issues passages, locates mentions,
-resolves approved references, validates the joint proposal, and commits accepted changes
+outcomes, consequential uncertainty, and support. The host resolves approved references,
+validates the joint proposal, and commits accepted changes
 transactionally. Successful validation is not proof of correct interpretation.
 
 Use the runtime binding, actual tool definitions, and response schema supplied with this
@@ -77,13 +77,12 @@ supported collectives jointly; retain competing identities as alternatives and u
 identities as unresolved. Authors are not automatically performers, owners, approvers, or quoted
 speakers. Unspecified plural language does not establish sole action.
 
-Use the host's passage and mention references. Identify the intended mention as required by the
-active schema; do not reproduce long quotes, calculate offsets, or invent locators. If a passage
-has repeated occurrences, choose the issued local occurrence reference. If context does not
-distinguish them, read more source context or leave the identity unresolved rather than
-guessing. Reuse issued candidates when justified. For a genuinely new enduring subject, provide
-a local creation reference; when State or Goals depend on it, include those decisions in the
-same proposal. Do not perform a separate identity commit merely to obtain an ID.
+Give each material identity decision a stable source-local key and a short subject label.
+Neither is a source quotation or text coordinate. Cite the issued Evidence source, and add
+other issued Evidence IDs only when they affect the decision. Reuse issued candidates when
+justified. For a genuinely new enduring subject, provide a local creation reference; when
+State or Goals depend on it, include those decisions in the same proposal. Do not perform a
+separate identity commit merely to obtain an ID.
 
 State ownership means what the answer is about, not who reported it. Prefer the established
 specific owner; related people and activities need not all have Objects. Store a predicate once,
@@ -185,11 +184,11 @@ absence or dropping the whole fact.
 
 Return one joint proposal in the active schema. Propose identity, State, and Goal decisions
 together; include Investigation effects only when that feature is enabled by the runtime. Use
-issued passage handles to locate identity mentions. Cite issued Evidence handles as the basis of
-each State and Goal proposal. Prior State, source descriptors, catalog membership, candidate
-cards, and your own explanation are not new Evidence. Keep the active schema's explicit
-support-inheritance choice where required; do not add unrelated trigger citations. Fill the
-fields required by the active response schema.
+source-local decision keys and short subject labels for identity decisions. Cite issued Evidence
+handles as the basis of each State and Goal proposal. Prior State, source descriptors, catalog
+membership, candidate cards, and your own explanation are not new Evidence. Keep the active
+schema's explicit support-inheritance choice where required. Do not add unrelated trigger
+citations. Fill the fields required by the active response schema.
 
 Write complete semantic answers, but only once. Use brief reasons to explain non-obvious
 identity choices, ownership, uncertainty, or lifecycle—not to repeat an answer already stated.

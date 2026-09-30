@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Source-scoped identity simplification (isolated branch) — 2026-09-30
+
+The current Codex identity wire now uses one stable key and subject label per
+material source decision, with issued Evidence IDs for support. New native and
+standalone decisions require no source mention, exact quote, passage or offset.
+Binding, correction and retrieval carry the source key without a fabricated
+span. The native passage locator and passage-specific repair route are retired.
+Historical mention-bound rows remain readable. The focused and wider mechanical
+gate passed. This change is in an isolated branch; it has not resumed Alpen or
+made a live model-quality claim. See the
+[plan](../plans/fyralis-v1-source-scoped-identity-20260930.md).
+
 ## Alpen four-step latency follow-up — 2026-09-30
 
 Shared Goal operations now prepare State once and deliver their updated context

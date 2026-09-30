@@ -28,19 +28,19 @@ def _schema(request):
                 request, dynamic_identity=True, contextual_participants=True
             ),
             selector_mode=True,
-            passage_mode=True,
         ),
         request,
     )
     return full, schema(full)
 
 
-def test_native_identity_requires_a_specific_passage_occurrence() -> None:
+def test_native_identity_uses_source_decision_key_without_mention_locator() -> None:
     request, _ = fixture()
     full, _ = _schema(request)
-    mention = full["$defs"]["IdentityWireMention"]
-    assert mention["properties"]["occurrence"] == {"type": "integer", "minimum": 1}
-    assert "occurrence" in mention["required"]
+    assert "IdentityWireMention" not in full["$defs"]
+    proposal = full["$defs"]["IdentityWireProposal"]
+    assert "mention" not in proposal["properties"]
+    assert {"decision_key", "subject"} <= set(proposal["required"])
 
 
 def test_native_investigation_opening_requires_one_semantic_choice() -> None:
@@ -228,11 +228,8 @@ def test_identity_match_omits_create_fields_but_retains_referent_choice() -> Non
                         "proposals": [
                             {
                                 "action": "match",
-                                "mention": {
-                                    "text": "Atlas",
-                                    "passage": "S1/P1",
-                                    "occurrence": 1,
-                                },
+                                "decision_key": "I1",
+                                "subject": "Atlas",
                                 "targets": ["S1/C1"],
                                 "support": [],
                                 "reason": "The source refers to the issued Atlas project.",
@@ -256,7 +253,7 @@ def test_identity_match_omits_create_fields_but_retains_referent_choice() -> Non
     jsonschema.validate(expanded, full)
     row = expanded["identity_batch"]["sources"][0]["decisions"]["proposals"][0]
     assert row["targets"] == ["S1/C1"]
-    assert row["mention"]["quote"] is None
+    assert row["decision_key"] == "I1"
     assert row["local_id"] is None
     bad = copy.deepcopy(proposal)
     del bad["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["targets"]
@@ -268,16 +265,17 @@ def test_other_identity_actions_expand_only_their_fixed_fields() -> None:
     request, _ = fixture()
     full, compact = _schema(request)
     common = {
-        "mention": {"text": "Atlas", "passage": "S1/P1", "occurrence": 1},
+        "decision_key": "I1",
+        "subject": "Atlas",
         "support": [],
         "reason": "The source context distinguishes the reference.",
         "author_fallback": False,
     }
     rows = [
         {"action": "create", **common, "local_id": "N1", "name": "Atlas", "kind": "project"},
-        {"action": "ambiguous", **common, "targets": ["S1/C1", "S1/C2"]},
-        {"action": "unresolved", **common},
-        {"action": "not_entity", **common},
+        {"action": "ambiguous", **common, "decision_key": "I2", "targets": ["S1/C1", "S1/C2"]},
+        {"action": "unresolved", **common, "decision_key": "I3"},
+        {"action": "not_entity", **common, "decision_key": "I4"},
     ]
     proposal = {
         "identity_batch": {
@@ -303,7 +301,7 @@ def test_other_identity_actions_expand_only_their_fixed_fields() -> None:
     assert completed[0]["targets"] == []
     assert completed[1]["targets"] == ["S1/C1", "S1/C2"]
     assert completed[2]["targets"] == completed[3]["targets"] == []
-    assert all(row["mention"]["quote"] is None for row in completed)
+    assert all("mention" not in row for row in completed)
 
 
 def test_goal_lifecycle_wire_expands_without_changing_meaning() -> None:

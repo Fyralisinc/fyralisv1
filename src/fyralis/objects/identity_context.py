@@ -519,9 +519,13 @@ class IdentityContextReader:
                 for correction in corrections:
                     proof = correction["correction_support"]
                     value = visible(EvidenceId(proof["evidence_id"]))
-                    if value is not None and proof["quote"] in value.candidate.content:
-                        start = value.candidate.content.index(proof["quote"])
-                        excerpts.append(source(value, start=start, end=start + len(proof["quote"])))
+                    if value is not None:
+                        quote = proof.get("quote")
+                        if quote and quote in value.candidate.content:
+                            start = value.candidate.content.index(quote)
+                            excerpts.append(source(value, start=start, end=start + len(quote)))
+                        else:
+                            excerpts.append(source(value))
                         seen.add(value.evidence_id)
                         break
                 for h in choices:
@@ -535,8 +539,13 @@ class IdentityContextReader:
                     # This is the outcome of the historical decision, not its current validity.
                     # Reporting today's supersession here could leak a later correction across
                     # cutoff.
+                    if b.mention is None:
+                        assert b.subject is not None
+                        label = b.subject
+                    else:
+                        label = b.mention.text
                     hint = IdentityPriorBinding(
-                        mention=b.mention.text,
+                        mention=label,
                         object_ids=tuple(
                             dict.fromkeys(
                                 selected_candidate.object_id if str(o) in family else o
@@ -546,8 +555,12 @@ class IdentityContextReader:
                         status="resolved",
                     )
                     left, right = (
-                        max(0, b.mention.start - 150),
-                        min(len(value.candidate.content), b.mention.end + 150),
+                        (0, len(value.candidate.content))
+                        if b.mention is None
+                        else (
+                            max(0, b.mention.start - 150),
+                            min(len(value.candidate.content), b.mention.end + 150),
+                        )
                     )
                     excerpts.append(source(value, start=left, end=right, hints=(hint,)))
                     seen.add(key)

@@ -126,12 +126,8 @@ class IdentityService:
         The model interpretation port cannot invoke this operation.
         """
         evidence = self._evidence.get(tenant, support.evidence_id, principal)
-        if (
-            principal.tenant_id != tenant
-            or evidence is None
-            or support.quote not in evidence.candidate.content
-        ):
-            raise IdentityValidationError("identity correction needs visible exact source support")
+        if principal.tenant_id != tenant or evidence is None:
+            raise IdentityValidationError("identity correction needs visible Evidence support")
         with (
             self._objects.atomic() as registry,
             registry._connect() as connection,
@@ -779,6 +775,8 @@ class IdentityService:
                     tenant_id=tenant,
                     evidence_id=trigger_id,
                     mention=p.mention,
+                    decision_key=p.decision_key,
+                    subject=p.subject,
                     resolver_version=self._model.model_version,
                     principal=principal,
                 )
@@ -787,13 +785,8 @@ class IdentityService:
                     continue
                 for support in p.support:
                     support_source = self._evidence.get(tenant, support.evidence_id, principal)
-                    if (
-                        support_source is None
-                        or support.quote not in support_source.candidate.content
-                    ):
-                        raise IdentityValidationError(
-                            "identity support is not exact source evidence"
-                        )
+                    if support_source is None:
+                        raise IdentityValidationError("identity support Evidence is unavailable")
                 support_ids = tuple(
                     dict.fromkeys((trigger_id, *(s.evidence_id for s in p.support)))
                 )
@@ -981,6 +974,8 @@ class IdentityService:
                     tenant_id=tenant,
                     evidence_id=binding.evidence_id,
                     mention=binding.mention,
+                    decision_key=binding.decision_key,
+                    subject=binding.subject,
                     resolver_version="identity-invalidated-v1",
                     principal=principal,
                     expected_current_binding_id=binding.binding_id,

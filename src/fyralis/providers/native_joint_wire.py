@@ -69,9 +69,6 @@ def schema(base: dict[str, Any]) -> dict[str, Any]:
     """Remove only fields whose value is fixed by the selected operation."""
     result = copy.deepcopy(base)
     definitions = result["$defs"]
-    mention = definitions["IdentityWireMention"]
-    mention["properties"].pop("quote")  # Passage mode fixes this to null.
-    mention["required"] = list(mention["properties"])
     for batch in result["properties"]["identity_batch"].get("anyOf", []):
         if batch.get("type") == "object":
             batch["properties"].pop("finish")  # Atomic submission always finishes.
@@ -82,7 +79,8 @@ def schema(base: dict[str, Any]) -> dict[str, Any]:
     for action in ("match", "create", "ambiguous", "unresolved", "not_entity"):
         fields = {
             "action": {"type": "string", "const": action},
-            "mention": old_identity["mention"],
+            "decision_key": old_identity["decision_key"],
+            "subject": old_identity["subject"],
         }
         if action in {"match", "ambiguous"}:
             targets = copy.deepcopy(old_identity["targets"])
@@ -194,7 +192,6 @@ def expand(proposal: dict[str, Any]) -> dict[str, Any]:
         identity.setdefault("finish", True)
         for source in identity.get("sources", []):
             for row in source.get("decisions", {}).get("proposals", []):
-                row.get("mention", {}).setdefault("quote", None)
                 if row.get("action") == "create":
                     row.setdefault("targets", [])
                 else:

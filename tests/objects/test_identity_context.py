@@ -79,7 +79,7 @@ def test_unknown_target_is_still_rejected():
         decide(notebook_context(), action="match", targets=("invented",))
 
 
-def test_candidate_excerpts_are_separate_exact_sources_not_synthetic_joined_text():
+def test_identity_support_uses_issued_evidence_id_without_quote_matching():
     source_id = EvidenceId("origin")
     ctx = notebook_context()
     ctx = ctx.model_copy(
@@ -124,8 +124,9 @@ def test_candidate_excerpts_are_separate_exact_sources_not_synthetic_joined_text
             )
         }
     )
-    with pytest.raises(IdentityValidationError):
-        anchor_identity_output(ctx, IdentityModelOutput(proposals=(p,)))
+    assert anchor_identity_output(ctx, IdentityModelOutput(proposals=(p,))).proposals[
+        0
+    ].targets == ("cedar",)
 
 
 def test_collective_referent_is_model_judgment_but_targets_remain_issued():

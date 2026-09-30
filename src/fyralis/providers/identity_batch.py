@@ -26,26 +26,10 @@ class IdentityBatchDecisions(Contract):
     finish: bool = True
 
 
-class IdentityWireMention(Contract):
-    """The host locates a mention in an issued passage or a legacy quote."""
-
-    text: str = Field(min_length=1)
-    passage: str | None = Field(default=None, min_length=1)
-    quote: str | None = Field(default=None, min_length=1)
-    occurrence: int | None = Field(default=None, ge=1)
-
-    @model_validator(mode="after")
-    def anchored(self) -> "IdentityWireMention":
-        if self.passage is not None and self.quote is not None:
-            raise ValueError("select a passage or provide a legacy quote, not both")
-        if self.passage is None and self.quote is None and self.occurrence is None:
-            raise ValueError("identity mention requires a source quote or occurrence, or passage")
-        return self
-
-
 class IdentityWireProposal(Contract):
     action: Literal["match", "create", "ambiguous", "unresolved", "not_entity"]
-    mention: IdentityWireMention
+    decision_key: str = Field(min_length=1)
+    subject: str = Field(min_length=1)
     targets: tuple[str, ...] = ()
     local_id: str | None = None
     name: str | None = None
@@ -66,7 +50,7 @@ class IdentityWireSourceDecisions(Contract):
 
 
 class IdentityWireBatchDecisions(Contract):
-    """Only this selector/occurrence shape is exposed by active shared-batch tools."""
+    """Source-scoped decisions exposed by active shared-batch tools."""
 
     sources: tuple[IdentityWireSourceDecisions, ...] = Field(max_length=100)
     finish: bool = True
@@ -94,7 +78,6 @@ def joint_identity_schema(
     *,
     allow_terminal_identity: bool = True,
     selector_mode: bool = False,
-    passage_mode: bool = False,
 ) -> dict[str, Any]:
     """Extend the batch envelope without exposing unreachable terminal identity shapes."""
     if not allow_terminal_identity:
@@ -125,16 +108,13 @@ def joint_identity_schema(
         if selector_mode
         else IdentityBatchDecisions.model_json_schema()
     )
-    if selector_mode and not passage_mode:
-        identity["$defs"]["IdentityWireMention"]["properties"].pop("passage")
-    if passage_mode:
-        mention = identity["$defs"]["IdentityWireMention"]["properties"]
-        mention["passage"] = {"type": "string", "minLength": 1}
-        mention["quote"] = {"type": "null"}
-        # The native result must select one occurrence even when the passage has
-        # only one. A nullable field lets ambiguous repeated names reach the host
-        # and consume a separate model repair call.
-        mention["occurrence"] = {"type": "integer", "minimum": 1}
+    if selector_mode:
+        identity["$defs"]["IdentitySupport"]["properties"].pop("quote", None)
+    else:
+        # Historical non-selector sessions retain their frozen mention wire.
+        legacy = identity["$defs"]["IdentityModelProposal"]["properties"]
+        legacy.pop("decision_key", None)
+        legacy.pop("subject", None)
 
     def strict(node: object) -> None:
         if isinstance(node, dict):

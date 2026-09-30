@@ -168,7 +168,7 @@ def test_wrong_target_feedback_identifies_exact_proposal_without_resolving_it():
     sara = decision("Sara", "Sara agrees.", action="match", targets=("obj_sara_complet",))
     with pytest.raises(IdentityValidationError) as error:
         anchor_identity_output(context, IdentityModelOutput(proposals=(ben, sara)))
-    assert "proposal 2, mention 'Sara'" in str(error.value)
+    assert "proposal 2, subject 'Sara'" in str(error.value)
     assert "obj_sara_complete" in str(error.value)
     assert "not automatic matches" in str(error.value)
     corrected = sara.model_copy(update={"targets": ("obj_sara_complete",)})

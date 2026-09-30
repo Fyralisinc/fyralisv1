@@ -1290,18 +1290,28 @@ def merge_context_evidence(
         and incoming.references == existing.references
     ):
         return existing
-    references = {(r.start, r.end): r for r in existing.references}
+    references = {(r.decision_key, r.start, r.end): r for r in existing.references}
     for reference in incoming.references:
-        key = (reference.start, reference.end)
+        key = (reference.decision_key, reference.start, reference.end)
         if key in references and references[key] != reference:
-            raise ValueError("one Evidence span exposes conflicting reference interpretations")
+            raise ValueError("one Evidence decision exposes conflicting reference interpretations")
         references[key] = reference
     return existing.model_copy(
         update={
             "bound_object_handles": tuple(
                 sorted({*existing.bound_object_handles, *incoming.bound_object_handles}, key=str)
             ),
-            "references": tuple(references[key] for key in sorted(references)),
+            "references": tuple(
+                references[key]
+                for key in sorted(
+                    references,
+                    key=lambda item: (
+                        -1 if item[1] is None else item[1],
+                        -1 if item[2] is None else item[2],
+                        item[0] or "",
+                    ),
+                )
+            ),
         }
     )
 

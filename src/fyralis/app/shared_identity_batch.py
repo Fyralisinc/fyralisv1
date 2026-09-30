@@ -23,21 +23,14 @@ from fyralis.objects import (
     IdentityProposal,
     IdentitySupport,
     IdentityValidationError,
-    Mention,
     ObjectKind,
     normalize_alias,
-    source_spans,
 )
 from fyralis.providers import (
     IdentityBatchDecisions,
     IdentityBatchLookup,
     IdentityWireBatchDecisions,
-    IssuedPassage,
-    PassageLocationError,
     compact_identity_context,
-    issue_passages,
-    locate_supported_surface,
-    locate_surface,
 )
 from fyralis.retrieval import (
     BootstrapMode,
@@ -135,12 +128,6 @@ def _link_initial_candidates(
             source_card["author_candidate"] = source_card["author_candidate"]["selector"]
         for prior in source_card.get("prior_bindings", ()):
             prior["candidates"] = [choice["selector"] for choice in prior["candidates"]]
-
-
-class _IdentityLocatorErrors(IdentityValidationError):
-    def __init__(self, issues: list[dict[str, Any]]) -> None:
-        super().__init__("identity locators require correction")
-        self.issues = issues
 
 
 class _IdentityTargetErrors(IdentityValidationError):
@@ -367,12 +354,9 @@ def _identity_issue_targets(
             or type(path[5]) is not int
         ):
             return []
-        kind = (
-            "identity_mention" if len(path) == 7 and path[6] == "mention" else "identity_proposal"
-        )
+        kind = "identity_proposal"
         selected = {
-            "path": f"/identity_batch/sources/{path[2]}/decisions/proposals/{path[5]}"
-            + ("/mention" if kind == "identity_mention" else ""),
+            "path": f"/identity_batch/sources/{path[2]}/decisions/proposals/{path[5]}",
             "kind": kind,
         }
         try:
@@ -390,7 +374,7 @@ def _has_local_joint_review(feedback: dict[str, Any]) -> bool:
     code = feedback.get("code")
     if code == "new_context_requires_review":
         return True
-    if code in {"identity_rejected", "identity_passage_required"}:
+    if code == "identity_rejected":
         return bool(feedback.get("issues"))
     return False
 
@@ -447,269 +431,6 @@ def _complete_investigation_review_ids(
         if not set(reviewed_ids) <= issued_ids:
             raise SemanticHostDefect("investigation_catalog_changed")
         opening["reviewed_investigation_ids"] = reviewed_ids
-
-
-def _visible_markdown_source(content: str) -> tuple[str, tuple[int, ...]]:
-    """Render inline link labels while retaining each visible character's raw offset."""
-    visible: list[str] = []
-    offsets: list[int] = []
-    previous = 0
-    for link in re.finditer(r"\[([^\[\]\n]+)\]\((?:https?://|/)[^)\n]+\)", content):
-        visible.extend(content[previous : link.start()])
-        offsets.extend(range(previous, link.start()))
-        visible.extend(link.group(1))
-        offsets.extend(range(link.start(1), link.end(1)))
-        previous = link.end()
-    visible.extend(content[previous:])
-    offsets.extend(range(previous, len(content)))
-    return "".join(visible), tuple(offsets)
-
-
-def _speaker_quote_region(content: str, text: str, quote: str) -> tuple[int, int, int] | None:
-    """Locate one transcript turn when a speaker quote omits its lead-in.
-
-    The model must still supply a substantial contiguous source passage under
-    that same speaker. The returned bounds are raw speaker start, speaker end,
-    and quoted-passage end; no semantic or fuzzy text matching is involved.
-    """
-    speaker, separator, body = quote.partition(":")
-    body = body.strip()
-    if (
-        not separator
-        or speaker.casefold() != text.casefold()
-        or len(body) < 24
-        or len(body.split()) < 5
-        or "\n" in body
-    ):
-        return None
-    found: list[tuple[int, int, int]] = []
-    for match in re.finditer(r"(?m)^([^\n:]+):[ \t]*", content):
-        if match.group(1).casefold() != speaker.casefold():
-            continue
-        line_end = content.find("\n", match.end())
-        if line_end < 0:
-            line_end = len(content)
-        line = content[match.end() : line_end]
-        start = line.casefold().find(body.casefold())
-        if start < 0 or (start > 0 and line[start - 1].isalnum()):
-            continue
-        if len(body) < 48 and start > 16:
-            continue
-        if start + len(body) < len(line) and line[start + len(body)].isalnum():
-            continue
-        if line.casefold().find(body.casefold(), start + 1) >= 0:
-            return None
-        found.append(
-            (match.start(), match.start(1) + len(speaker), match.end() + start + len(body))
-        )
-    return found[0] if len(found) == 1 else None
-
-
-def _punctuation_variant_spans(content: str, quote: str) -> tuple[tuple[int, int], ...]:
-    """Find raw spans with the same words when a quoted comma or stop differs."""
-    words = re.findall(r"\w+", quote)
-    if not words:
-        return ()
-    pattern = r"(?<!\w)" + r"\W+".join(map(re.escape, words)) + r"(?!\w)"
-    return tuple(match.span(1) for match in re.finditer(r"(?=(" + pattern + r"))", content))
-
-
-def _first_letter_quote_spans(content: str, quote: str) -> tuple[tuple[int, int], ...]:
-    """Locate an otherwise exact quote with only its first word's case changed."""
-    word = re.match(r"[A-Za-z]+", quote)
-    if word is None or len(word.group()) < 2 or word.group().isupper():
-        return ()
-    if "://" in quote or "@" in quote:
-        return ()
-    variant = quote[0].swapcase() + quote[1:]
-    return tuple(
-        (start, end)
-        for start, end in source_spans(content, variant)
-        if start == 0 or not (content[start - 1].isalnum() or content[start - 1] == "_")
-    )
-
-
-def _raw_support_quote(content: str, quote: str | None, start: int, end: int) -> str:
-    if quote is None:
-        return content[start:end]
-    regions = tuple(source_spans(content, quote))
-    if not regions:
-        regions = _punctuation_variant_spans(content, quote)
-    if not regions:
-        regions = _first_letter_quote_spans(content, quote)
-    if not regions:
-        visible, offsets = _visible_markdown_source(content)
-        regions = tuple(
-            (offsets[left], offsets[right - 1] + 1) for left, right in source_spans(visible, quote)
-        )
-    if not regions:
-        speaker = _speaker_quote_region(content, content[start:end], quote)
-        if speaker is not None and speaker[:2] == (start, end):
-            return content[speaker[0] : speaker[2]]
-    containing = {(left, right) for left, right in regions if left <= start and end <= right}
-    if len(containing) != 1:
-        raise IdentityValidationError("identity support quote has no unique raw source span")
-    left, right = containing.pop()
-    return content[left:right]
-
-
-def _titlecase_name_spans(source: str, text: str) -> tuple[tuple[int, int], ...]:
-    """Locate a title-cased name whose source words differ only in initial case."""
-    if not re.fullmatch(r"[A-Z][a-z]+(?: [A-Z][a-z]+)+", text):
-        return ()
-    spans = []
-    for match in re.finditer(re.escape(text), source, flags=re.IGNORECASE):
-        raw = match.group()
-        if any(
-            actual != expected
-            and ((index != 0 and text[index - 1] != " ") or actual.lower() != expected.lower())
-            for index, (actual, expected) in enumerate(zip(raw, text, strict=True))
-        ):
-            continue
-        start, end = match.span()
-        if start > 0 and (source[start - 1].isalnum() or source[start - 1] == "_"):
-            continue
-        if end < len(source) and (source[end].isalnum() or source[end] == "_"):
-            continue
-        spans.append((start, end))
-    return tuple(spans)
-
-
-def _wire_span(
-    content: str, text: str, quote: str | None, occurrence: int | None
-) -> tuple[int, int]:
-    spans = tuple(
-        (start, end)
-        for start, end in source_spans(content, text)
-        if not (
-            start > 0
-            and (content[start - 1].isalnum() or content[start - 1] == "_")
-            and (content[start].isalnum() or content[start] == "_")
-        )
-        and not (
-            end < len(content)
-            and (content[end].isalnum() or content[end] == "_")
-            and (content[end - 1].isalnum() or content[end - 1] == "_")
-        )
-    )
-    if quote is not None:
-        quotes = tuple(source_spans(content, quote))
-        if not quotes and occurrence is None:
-            quotes = _punctuation_variant_spans(content, quote)
-        if not quotes and occurrence is None:
-            quotes = _first_letter_quote_spans(content, quote)
-        rendered_quotes: tuple[tuple[int, int], ...] = ()
-        visible = ""
-        offsets: tuple[int, ...] = ()
-        if not quotes and occurrence is None:
-            visible, offsets = _visible_markdown_source(content)
-            rendered_quotes = tuple(source_spans(visible, quote))
-            if rendered_quotes:
-                # A reader can quote an inline Markdown link as visible text.
-                # Resolve only a unique rendering and keep support on raw bytes.
-                quotes = tuple(
-                    (offsets[start], offsets[end - 1] + 1) for start, end in rendered_quotes
-                )
-                visible_mentions = tuple(
-                    (start, end)
-                    for start, end in source_spans(visible, text)
-                    if not (
-                        start > 0
-                        and (visible[start - 1].isalnum() or visible[start - 1] == "_")
-                        and (visible[start].isalnum() or visible[start] == "_")
-                    )
-                    and not (
-                        end < len(visible)
-                        and (visible[end].isalnum() or visible[end] == "_")
-                        and (visible[end - 1].isalnum() or visible[end - 1] == "_")
-                    )
-                    and any(qs <= start and end <= qe for qs, qe in rendered_quotes)
-                )
-                spans = tuple(
-                    (offsets[start], offsets[end - 1] + 1) for start, end in visible_mentions
-                )
-            else:
-                speaker = _speaker_quote_region(content, text, quote)
-                if speaker is not None:
-                    spans = (speaker[:2],)
-                    quotes = ((speaker[0], speaker[2]),)
-        if occurrence is None and re.match(r"#{1,6} ", quote):
-            # A first-level Markdown heading is not a second occurrence merely
-            # because its bytes also start inside a deeper heading marker.
-            # Explicit occurrence remains indexed against the raw source.
-            quotes = tuple(
-                (start, end)
-                for start, end in quotes
-                if not re.fullmatch(r" {0,3}#+", content[content.rfind("\n", 0, start) + 1 : start])
-            )
-        same_link = occurrence is None and any(
-            quotes and all(link.start() <= start and end <= link.end() for start, end in quotes)
-            for link in re.finditer(r"\[(https?://[^\s|\]]+)\|\1\|smart-link\]", content)
-        )
-        if not quotes or (occurrence is None and len(quotes) != 1 and not same_link):
-            raise IdentityValidationError(
-                "identity quote must occur exactly once in the issued source"
-            )
-        spans = tuple(
-            (start, end)
-            for start, end in spans
-            if any(quote_start <= start and end <= quote_end for quote_start, quote_end in quotes)
-        )
-        if not spans:
-            # Match the ordinary anchor's first-letter policy inside the exact
-            # quote. Canonical proposals retain the actual source spelling.
-            variants = {text[:1].lower() + text[1:], text[:1].upper() + text[1:]}
-            anchored_source = visible if rendered_quotes else content
-            anchored_quotes = rendered_quotes if rendered_quotes else quotes
-            variant_spans = {
-                (start, end)
-                for variant in variants
-                for start, end in source_spans(anchored_source, variant)
-                if any(qs <= start and end <= qe for qs, qe in anchored_quotes)
-                and not (
-                    start > 0
-                    and (anchored_source[start - 1].isalnum() or anchored_source[start - 1] == "_")
-                    and (anchored_source[start].isalnum() or anchored_source[start] == "_")
-                )
-                and not (
-                    end < len(anchored_source)
-                    and (anchored_source[end].isalnum() or anchored_source[end] == "_")
-                    and (anchored_source[end - 1].isalnum() or anchored_source[end - 1] == "_")
-                )
-            }
-            spans = tuple(
-                sorted(
-                    (offsets[start], offsets[end - 1] + 1) if rendered_quotes else (start, end)
-                    for start, end in variant_spans
-                )
-            )
-        if not spans and occurrence is None:
-            # Transcript styling can lowercase every word of a proper name.
-            # Keep the raw spelling/offset, and only accept one mention inside
-            # the same unique quote. Acronyms, URLs and altered words stay strict.
-            name_spans = (
-                (start, end)
-                for start, end in _titlecase_name_spans(anchored_source, text)
-                if any(qs <= start and end <= qe for qs, qe in anchored_quotes)
-            )
-            spans = tuple(
-                (offsets[start], offsets[end - 1] + 1) if rendered_quotes else (start, end)
-                for start, end in name_spans
-            )
-    if occurrence is None and len(spans) > 1:
-        # Two renderings of one identical-target/label link are one logical mention.
-        for link in re.finditer(r"\[(https?://[^\s|\]]+)\|\1\|smart-link\]", content):
-            if all(link.start() <= start and end <= link.end() for start, end in spans):
-                spans = spans[:1]
-                break
-    if occurrence is None and len(spans) != 1:
-        raise IdentityValidationError("identity locator must distinguish one whole-token mention")
-    index = (occurrence or 1) - 1
-    if index >= len(spans):
-        raise IdentityValidationError(
-            "identity whole-token occurrence is absent from the issued source"
-        )
-    return spans[index]
 
 
 class SharedIdentityBatchRunner:
@@ -782,7 +503,7 @@ class SharedIdentityBatchRunner:
             "principal": principal.model_dump(mode="json"),
             "sources": list(sources),
             "config": self.config.model_dump(mode="json"),
-            "contract": "shared-identity-batch-v26-local-repair-goal-participants"
+            "contract": "shared-identity-batch-v27-source-decisions"
             if self.atomic_joint
             else "shared-identity-batch-v21-full-wire-host-fixes"
             if self.identity_selectors
@@ -1061,28 +782,6 @@ class SharedIdentityBatchRunner:
                             }
                         )
                         card = compact_identity_context(prompt_context, evidence)
-                        source_item = self.app.evidence.get(tenant, source, principal)
-                        if source_item is None:
-                            raise IdentityValidationError("identity source is no longer visible")
-                        delivered_start = context.trigger.source_start or 0
-                        delivered_end = delivered_start + len(context.trigger.text)
-                        if (
-                            source_item.candidate.content[delivered_start:delivered_end]
-                            != context.trigger.text
-                        ):
-                            raise IdentityValidationError(
-                                "delivered identity source differs from its raw revision"
-                            )
-                        passages = issue_passages(
-                            ref,
-                            source_item.candidate.content,
-                            start=delivered_start,
-                            end=delivered_end,
-                        )
-                        session.issued_passages[ref] = {item.handle: item for item in passages}
-                        card["passages"] = [
-                            item.card(source_item.candidate.content) for item in passages
-                        ]
                         if self.identity_selectors:
                             for field in (
                                 "candidates",
@@ -1357,7 +1056,9 @@ class SharedIdentityBatchRunner:
         propose = getattr(self.model, "propose_atomic_joint_batch", None)
         if propose is None:
             raise SemanticModelPreflightError("atomic_joint_provider_unavailable")
-        selector_digest = _digest({card["source"]: card.get("passages", ()) for card in cards})
+        selector_digest = _digest(
+            {card["source"]: card.get("candidate_links", ()) for card in cards}
+        )
         tenant = session.tenant
         initial_investigation_catalog = self.app.semantic_loop.initial_investigation_catalog(
             session.request()
@@ -1466,40 +1167,6 @@ class SharedIdentityBatchRunner:
                                 "source_cards": _identity_target_cards(targets, proposal, cards),
                             }
                         ) from error
-                    locator_issues = [
-                        {
-                            "code": "identity_passage_required",
-                            "source": source.source,
-                            "path": [
-                                "identity_batch",
-                                "sources",
-                                source_index,
-                                "decisions",
-                                "proposals",
-                                proposal_index,
-                                "mention",
-                            ],
-                        }
-                        for source_index, source in enumerate(identity.sources)
-                        for proposal_index, identity_proposal in enumerate(
-                            source.decisions.proposals
-                        )
-                        if (
-                            identity_proposal.mention.passage is None
-                            or identity_proposal.mention.quote is not None
-                        )
-                    ]
-                    if locator_issues:
-                        targets = _identity_issue_targets(locator_issues, proposal)
-                        raise _AtomicJointRejected(
-                            {
-                                "code": "identity_passage_required",
-                                "path": "identity_batch.sources[].decisions.proposals[].mention",
-                                "issues": locator_issues,
-                                "targets": targets,
-                                "source_cards": _identity_target_cards(targets, proposal, cards),
-                            }
-                        )
                     result = session.apply(identity)
                     if not result.get("state_ready"):
                         targets = _identity_issue_targets(result.get("issues", []), proposal)
@@ -1647,7 +1314,6 @@ class SharedIdentityBatchRunner:
                 saved = self.sessions.load(tenant, batch.batch_id)
                 assert saved is not None
                 snapshot = RetrievalSnapshot.model_validate_json(json.dumps(saved["snapshot"]))
-                passages = session.issued_passages
                 session = _BatchSession(
                     self,
                     session.principal,
@@ -1657,7 +1323,6 @@ class SharedIdentityBatchRunner:
                     snapshot,
                     saved,
                 )
-                session.issued_passages = passages
                 session.restore_prefix()
                 if error.feedback.get("code") == "new_context_requires_review":
                     reviewed_state_ids.update(
@@ -1739,7 +1404,6 @@ class _BatchSession:
         self.lookup_seen: dict[str, list[str]] = recovery.get("lookup_seen", {})
         self.issues: dict[str, str] = recovery.get("issues", {})
         self.issued_evidence: set[str] = set(recovery.get("issued_evidence", ()))
-        self.issued_passages: dict[str, dict[str, IssuedPassage]] = {}
         self.retained_state_entry_handles: list[str] = list(
             recovery.get("retained_state_entry_handles", ())
         )
@@ -1806,66 +1470,16 @@ class _BatchSession:
         self.save_recovery()
         return cards
 
-    def _convert_wire(
-        self, batch: IdentityWireBatchDecisions
-    ) -> tuple[IdentityBatchDecisions, dict[str, tuple[tuple[int, int], ...]]]:
-        # Report every malformed locator in one cheap pass, before applying any
-        # identity decisions; no semantic interpretation or inferred replacement.
-        issues = []
-        source_contents: dict[str, str] = {}
-        for source_index, item in enumerate(batch.sources):
-            source_id = self.refs.get(item.source)
-            if source_id is None:
-                continue
-            evidence = self.app.evidence.get(self.tenant, source_id, self.principal)
-            if evidence is None:
-                continue
-            source_contents[item.source] = evidence.candidate.content
-            for proposal_index, proposal in enumerate(item.decisions.proposals):
-                try:
-                    self._locate_wire_mention(
-                        item.source,
-                        evidence.candidate.content,
-                        proposal.mention.model_dump(),
-                        tuple(
-                            support.quote
-                            for support in proposal.support
-                            if support.evidence_id == source_id
-                        ),
-                    )
-                except IdentityValidationError as error:
-                    issues.append(
-                        {
-                            "source": item.source,
-                            "path": [
-                                "identity_batch",
-                                "sources",
-                                source_index,
-                                "decisions",
-                                "proposals",
-                                proposal_index,
-                                "mention",
-                            ],
-                            "text": proposal.mention.text,
-                            "error": str(error),
-                            "instruction": "Select an issued passage containing the whole "
-                            "mention; choose a local occurrence if it repeats.",
-                        }
-                    )
-        if issues:
-            raise _IdentityLocatorErrors(issues)
+    def _convert_wire(self, batch: IdentityWireBatchDecisions) -> IdentityBatchDecisions:
         rows = []
-        locations = {}
         catalog_handles: set[str] | None = None
         for source_index, item in enumerate(batch.sources):
             source_id = self.refs.get(item.source)
             if source_id is None:
                 raise IdentityValidationError("identity source selector was not issued")
-            content = source_contents.get(item.source)
-            if content is None:
+            if self.app.evidence.get(self.tenant, source_id, self.principal) is None:
                 raise IdentityValidationError("identity source is no longer visible")
             proposals = []
-            spans_for_source = []
             issued = self.candidate_selectors.get(item.source, {})
             created_here = {
                 proposal.local_id
@@ -1882,16 +1496,6 @@ class _BatchSession:
                     raise IdentityValidationError(
                         "creation local reference must belong to its source"
                     )
-                start, end = self._locate_wire_mention(
-                    item.source,
-                    content,
-                    proposal.mention.model_dump(),
-                    tuple(
-                        support.quote
-                        for support in proposal.support
-                        if support.evidence_id == source_id
-                    ),
-                )
                 targets = []
                 for target_index, target in enumerate(proposal.targets):
                     if target in issued:
@@ -1952,7 +1556,7 @@ class _BatchSession:
                         )
                 proposals.append(
                     {
-                        **proposal.model_dump(mode="json", exclude={"mention"}),
+                        **proposal.model_dump(mode="json"),
                         "local_id": (
                             proposal.local_id[len(item.source) + 1 :]
                             if proposal.action == "create"
@@ -1960,11 +1564,9 @@ class _BatchSession:
                             and proposal.local_id.startswith(f"{item.source}/")
                             else proposal.local_id
                         ),
-                        "mention": {"text": content[start:end], "quote": content[start:end]},
                         "targets": targets,
                     }
                 )
-                spans_for_source.append((start, end))
             rows.append(
                 {
                     "source": item.source,
@@ -1972,96 +1574,32 @@ class _BatchSession:
                     "withdrawal_reason": item.withdrawal_reason,
                 }
             )
-            locations[item.source] = tuple(spans_for_source)
         converted = IdentityBatchDecisions.model_validate_json(
             json.dumps({"sources": rows, "finish": batch.finish})
         )
-        return converted, locations
-
-    def _locate_wire_mention(
-        self,
-        ref: str,
-        content: str,
-        mention: dict[str, Any],
-        support_quotes: tuple[str, ...] = (),
-    ) -> tuple[int, int]:
-        selected = mention.get("passage")
-        if selected is None:
-            return _wire_span(
-                content, mention["text"], mention.get("quote"), mention.get("occurrence")
-            )
-        passage = self.issued_passages.get(ref, {}).get(selected)
-        if passage is None:
-            raise IdentityValidationError("identity passage was not issued for this source")
-        try:
-            supported = locate_supported_surface(
-                content,
-                tuple(self.issued_passages[ref].values()),
-                mention["text"],
-                support_quotes,
-            )
-            if supported is not None:
-                return supported
-            return locate_surface(
-                content,
-                passage,
-                mention["text"],
-                occurrence=mention.get("occurrence"),
-                support_quotes=support_quotes,
-            )
-        except PassageLocationError as error:
-            if str(error) in {
-                "selected occurrence absent from passage",
-                "surface absent from passage",
-            }:
-                issued = tuple(self.issued_passages[ref].values())
-                delivered = IssuedPassage(
-                    "delivered",
-                    passage.source_sha256,
-                    min(item.start for item in issued),
-                    max(item.end for item in issued),
-                )
-                try:
-                    return locate_surface(content, delivered, mention["text"])
-                except PassageLocationError:
-                    pass
-            raise IdentityValidationError(str(error)) from error
+        return converted
 
     def _anchored_wire_output(
         self,
         ref: str,
         decisions: IdentityModelOutput,
-        locations: tuple[tuple[int, int], ...],
         raw: dict[str, Any],
     ) -> IdentityOutput:
         evidence = self.app.evidence.get(self.tenant, self.refs[ref], self.principal)
         if evidence is None:
             raise IdentityValidationError("identity source is no longer visible")
-        content = evidence.candidate.content
         proposals = []
-        for proposal, (start, end), wire in zip(
-            decisions.proposals, locations, raw["proposals"], strict=True
-        ):
+        for proposal in decisions.proposals:
             fields = proposal.model_dump(exclude={"mention"})
             fields["support"] = tuple(
                 dict.fromkeys(
                     (
-                        IdentitySupport(
-                            evidence_id=self.refs[ref],
-                            quote=_raw_support_quote(
-                                content, wire["mention"].get("quote"), start, end
-                            ),
-                        ),
+                        IdentitySupport(evidence_id=self.refs[ref]),
                         *proposal.support,
                     )
                 )
             )
-            proposals.append(
-                IdentityProposal(
-                    **fields,
-                    mention=Mention(text=content[start:end], start=start, end=end),
-                )
-            )
+            proposals.append(IdentityProposal(**fields))
         return IdentityOutput(
             proposals=tuple(proposals),
             model_response_json=json.dumps(raw, sort_keys=True),
@@ -2222,7 +1760,6 @@ class _BatchSession:
         self,
         ref: str,
         decisions: IdentityModelOutput,
-        locations: tuple[tuple[int, int], ...],
         raw: dict[str, Any],
     ) -> dict[str, Any] | None:
         """Append source discovery/correction; accepted receipts remain immutable."""
@@ -2231,7 +1768,7 @@ class _BatchSession:
             raise IdentityValidationError("finish initial identity before correcting bindings")
         decisions = self._resolve_issued_identity_support(decisions)
         decisions = self.translate(decisions)
-        output = self._anchored_wire_output(ref, decisions, locations, raw)
+        output = self._anchored_wire_output(ref, decisions, raw)
         accepted_output = self.accepted[ref].accepted_output
         if accepted_output is not None and output.proposals == accepted_output.proposals:
             return None
@@ -2456,21 +1993,7 @@ class _BatchSession:
         return {"sources": result}
 
     def _wire_keys(self, ref: str, proposals: list[dict[str, Any]]) -> set[tuple[Any, ...]]:
-        evidence = self.app.evidence.get(self.tenant, self.refs[ref], self.principal)
-        if evidence is None:
-            raise IdentityValidationError("identity source is no longer visible")
-        keys = set()
-        for proposal in proposals:
-            mention = proposal["mention"]
-            span: tuple[int | None, int | None]
-            try:
-                span = self._locate_wire_mention(ref, evidence.candidate.content, mention)
-            except IdentityValidationError:
-                # A rejected location established no referent. Retain its diagnostic
-                # record, but permit correcting or dropping that invalid proposal.
-                continue
-            keys.add((normalize_alias(mention["text"]), *span))
-        return keys
+        return {(proposal["decision_key"],) for proposal in proposals}
 
     def _resolve_issued_identity_support(
         self, value: _IdentitySupportEnvelope
@@ -2511,10 +2034,9 @@ class _BatchSession:
             if isinstance(batch, IdentityWireBatchDecisions)
             else {}
         )
-        wire_locations: dict[str, tuple[tuple[int, int], ...]] = {}
         if isinstance(batch, IdentityWireBatchDecisions):
             try:
-                batch, wire_locations = self._convert_wire(batch)
+                batch = self._convert_wire(batch)
             except IdentityValidationError as error:
                 for ref, incoming in wire_rows.items():
                     if ref in self.accepted or ref not in self.refs:
@@ -2523,22 +2045,9 @@ class _BatchSession:
                     proposals = list(previous["proposals"])
                     if not proposals and not incoming["proposals"]:
                         continue
-                    known = {
-                        (
-                            normalize_alias(p["mention"]["text"]),
-                            p["mention"].get("passage"),
-                            p["mention"].get("quote"),
-                            p["mention"].get("occurrence"),
-                        )
-                        for p in proposals
-                    }
+                    known = {p["decision_key"] for p in proposals}
                     for proposal in incoming["proposals"]:
-                        key = (
-                            normalize_alias(proposal["mention"]["text"]),
-                            proposal["mention"].get("passage"),
-                            proposal["mention"].get("quote"),
-                            proposal["mention"].get("occurrence"),
-                        )
+                        key = proposal["decision_key"]
                         if key not in known:
                             proposals.append(proposal)
                             known.add(key)
@@ -2549,9 +2058,7 @@ class _BatchSession:
                     "status": "rejected",
                     "error": str(error),
                     **(
-                        {"issues": error.issues}
-                        if isinstance(error, (_IdentityLocatorErrors, _IdentityTargetErrors))
-                        else {}
+                        {"issues": error.issues} if isinstance(error, _IdentityTargetErrors) else {}
                     ),
                     "pending_sources": list(self.pending),
                     "pending_decisions": self.pending,
@@ -2581,22 +2088,9 @@ class _BatchSession:
                 if item.source in wire_rows:
                     if previous.get("proposals") and not previous.get("wire"):
                         raise IdentityValidationError("identity repair protocol changed")
-                    retained_keys = {
-                        (
-                            normalize_alias(p["mention"]["text"]),
-                            p["mention"].get("passage"),
-                            p["mention"].get("quote"),
-                            p["mention"].get("occurrence"),
-                        )
-                        for p in proposals
-                    }
+                    retained_keys = {p["decision_key"] for p in proposals}
                     for proposal in incoming["proposals"]:
-                        key = (
-                            normalize_alias(proposal["mention"]["text"]),
-                            proposal["mention"].get("passage"),
-                            proposal["mention"].get("quote"),
-                            proposal["mention"].get("occurrence"),
-                        )
+                        key = proposal["decision_key"]
                         if key not in retained_keys:
                             proposals.append(proposal)
                             retained_keys.add(key)
@@ -2618,9 +2112,7 @@ class _BatchSession:
             try:
                 if ref in self.accepted:
                     if ref in wire_rows and decisions.proposals:
-                        correction_issue = self.correct_wire(
-                            ref, decisions, wire_locations[ref], wire_rows[ref]
-                        )
+                        correction_issue = self.correct_wire(ref, decisions, wire_rows[ref])
                         if correction_issue is not None:
                             return correction_issue
                     elif ref in supplied and ref not in wire_rows:
@@ -2644,15 +2136,7 @@ class _BatchSession:
                         ref, self.pending.get(ref, {}).get("proposals", [])
                     )
                     retained_wire = self._wire_keys(ref, wire_rows[ref]["proposals"])
-                    labels = {key[0] for key in retained_wire}
-                    omitted_wire = sorted(
-                        (
-                            key
-                            for key in declared_wire - retained_wire
-                            if key[1] is not None or key[0] not in labels
-                        ),
-                        key=repr,
-                    )
+                    omitted_wire = sorted(declared_wire - retained_wire, key=repr)
                     omitted: Any = omitted_wire
                     omitted_display: Any = omitted_wire
                 else:
@@ -2661,7 +2145,9 @@ class _BatchSession:
                         for p in self.pending.get(ref, {}).get("proposals", [])
                     )
                     retained_legacy = Counter(
-                        normalize_alias(p.mention.text) for p in decisions.proposals
+                        normalize_alias(p.mention.text)
+                        for p in decisions.proposals
+                        if p.mention is not None
                     )
                     omitted = declared_legacy - retained_legacy
                     omitted_display = dict(omitted)
@@ -2724,9 +2210,7 @@ class _BatchSession:
                     self.save_recovery()
                 outcome = (
                     source.apply_anchored(
-                        self._anchored_wire_output(
-                            ref, decisions, wire_locations[ref], wire_rows[ref]
-                        )
+                        self._anchored_wire_output(ref, decisions, wire_rows[ref])
                     )
                     if ref in wire_rows
                     else source.apply(decisions)

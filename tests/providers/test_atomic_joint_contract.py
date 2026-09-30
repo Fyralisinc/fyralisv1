@@ -85,7 +85,7 @@ def test_native_prompt_has_one_tool_inventory_and_correct_basis_contract() -> No
         "Callable tools: search_memory, read_evidence, lookup_objects, lookup_goals, "
         "lookup_investigations." in prompt
     )
-    assert "State and Goal basis fields cite issued Evidence handles, not passage handles" in prompt
+    assert "State and Goal basis fields cite issued Evidence handles." in prompt
     assert "identity_sources=" in prompt
     assert "## Investigations" in prompt
 
@@ -136,7 +136,7 @@ def test_native_payload_defines_each_object_and_evidence_once() -> None:
             }
 
 
-def test_atomic_wire_requires_passage_and_contextual_fields() -> None:
+def test_atomic_wire_uses_source_decisions_and_contextual_fields() -> None:
     request = reconciliation_request(SharedFixture().turn, identity_pending=True)
     schema = direct_schema(
         joint_identity_schema(
@@ -144,14 +144,14 @@ def test_atomic_wire_requires_passage_and_contextual_fields() -> None:
                 request, dynamic_identity=True, contextual_participants=True
             ),
             selector_mode=True,
-            passage_mode=True,
         ),
         request,
     )
-    mention = schema["$defs"]["IdentityWireMention"]
-    assert "passage" in mention["properties"]
-    assert mention["properties"]["passage"] == {"type": "string", "minLength": 1}
-    assert mention["properties"]["quote"] == {"type": "null"}
+    proposal = schema["$defs"]["IdentityWireProposal"]
+    assert proposal["properties"]["decision_key"]["minLength"] == 1
+    assert proposal["properties"]["subject"]["minLength"] == 1
+    assert "mention" not in proposal["properties"]
+    assert "IdentityWireMention" not in schema["$defs"]
     response = next(
         item
         for item in schema["properties"]["response"]["anyOf"]
@@ -506,7 +506,6 @@ def test_context_review_goal_edits_are_scoped_and_keep_siblings() -> None:
                 request, dynamic_identity=True, contextual_participants=True
             ),
             selector_mode=True,
-            passage_mode=True,
         ),
         request,
     )
@@ -712,7 +711,6 @@ def test_canonical_investigation_repair_edits_one_opening_and_preserves_siblings
                 request, dynamic_identity=True, contextual_participants=True
             ),
             selector_mode=True,
-            passage_mode=True,
         ),
         request,
     )
@@ -818,7 +816,6 @@ def test_context_review_schema_reuses_active_native_row_contract() -> None:
                 request, dynamic_identity=True, contextual_participants=True
             ),
             selector_mode=True,
-            passage_mode=True,
         ),
         request,
     )
@@ -938,7 +935,7 @@ def test_context_review_sources_include_contextual_participants_and_predecessors
     assert [item["handle"] for item in payload["affected_source_evidence"]] == ["h_trigger"]
 
 
-def test_identity_locator_repair_changes_only_one_issued_mention() -> None:
+def test_identity_repair_changes_only_selected_source_decision() -> None:
     previous = {
         "identity_batch": {
             "sources": [
@@ -948,12 +945,8 @@ def test_identity_locator_repair_changes_only_one_issued_mention() -> None:
                         "proposals": [
                             {
                                 "action": "match",
-                                "mention": {
-                                    "text": "Alpen",
-                                    "passage": "S3/P1",
-                                    "quote": None,
-                                    "occurrence": None,
-                                },
+                                "decision_key": "I1",
+                                "subject": "Alpen",
                                 "targets": ["S3/C1"],
                                 "support": [],
                                 "reason": "The chain.",
@@ -961,12 +954,8 @@ def test_identity_locator_repair_changes_only_one_issued_mention() -> None:
                             },
                             {
                                 "action": "match",
-                                "mention": {
-                                    "text": "Other",
-                                    "passage": "S3/P1",
-                                    "quote": None,
-                                    "occurrence": 1,
-                                },
+                                "decision_key": "I2",
+                                "subject": "Other",
                                 "targets": ["S3/C2"],
                                 "support": [],
                                 "reason": "Another subject.",
@@ -985,9 +974,9 @@ def test_identity_locator_repair_changes_only_one_issued_mention() -> None:
         "issues": [
             {
                 "source": "S3",
-                "path": ["identity_batch", "sources", 0, "decisions", "proposals", 0, "mention"],
-                "text": "Alpen",
-                "error": "surface ambiguous; choose occurrence 1..2",
+                "path": ["identity_batch", "sources", 0, "decisions", "proposals", 0, "targets", 0],
+                "target": "S3/C1",
+                "error": "target is not an issued candidate for this source",
             }
         ],
     }
@@ -1002,7 +991,10 @@ def test_identity_locator_repair_changes_only_one_issued_mention() -> None:
             {
                 "source_index": 0,
                 "proposal_index": 0,
-                "mention": {"text": "Alpen", "passage": "S3/P1", "quote": None, "occurrence": 2},
+                "replacement": {
+                    **previous["identity_batch"]["sources"][0]["decisions"]["proposals"][0],
+                    "targets": ["S3/C2"],
+                },
             }
         ],
         "state_edits": [],
@@ -1010,18 +1002,15 @@ def test_identity_locator_repair_changes_only_one_issued_mention() -> None:
     }
     changed = apply_context_repair(previous, repair, feedback=feedback, readable_evidence=set())
     assert changed is not None
-    assert (
-        changed["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["mention"][
-            "occurrence"
-        ]
-        == 2
-    )
+    assert changed["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
+        "targets"
+    ] == ["S3/C2"]
     assert (
         changed["identity_batch"]["sources"][0]["decisions"]["proposals"][1]
         == (previous["identity_batch"]["sources"][0]["decisions"]["proposals"][1])
     )
     assert changed["response"] == previous["response"]
-    with pytest.raises(ValueError, match="subject"):
+    with pytest.raises(ValueError, match="source decision key"):
         apply_context_repair(
             previous,
             {
@@ -1029,7 +1018,10 @@ def test_identity_locator_repair_changes_only_one_issued_mention() -> None:
                 "identity_edits": [
                     {
                         **repair["identity_edits"][0],
-                        "mention": {**repair["identity_edits"][0]["mention"], "text": "Other"},
+                        "replacement": {
+                            **repair["identity_edits"][0]["replacement"],
+                            "decision_key": "I2",
+                        },
                     }
                 ],
             },
@@ -1170,7 +1162,6 @@ def test_unissued_inquiry_decision_can_be_deleted_locally() -> None:
                 request, dynamic_identity=True, contextual_participants=True
             ),
             selector_mode=True,
-            passage_mode=True,
         ),
         request,
     )
@@ -1211,7 +1202,6 @@ def test_path_repair_changes_only_selected_state_owner() -> None:
                 request, dynamic_identity=True, contextual_participants=True
             ),
             selector_mode=True,
-            passage_mode=True,
         ),
         request,
     )

@@ -4,20 +4,25 @@ from pathlib import Path
 
 import pytest
 
-from fyralis.objects import IdentityMention, IdentityModelOutput, IdentityModelProposal
 from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliProvider
+from fyralis.providers.identity_batch import IdentityWireOutput
 from tests.support.objects_identity_core import context, proposal
 
 
 def model_output(**updates):
     updates.setdefault("support", ())
     old = proposal(**updates)
-    return IdentityModelOutput(
-        proposals=(
-            IdentityModelProposal(
-                **old.model_dump(exclude={"mention"}),
-                mention=IdentityMention(text=old.mention.text, quote="Launch Lantern."),
-            ),
+    return IdentityWireOutput.model_validate_json(
+        json.dumps(
+            {
+                "proposals": [
+                    {
+                        **old.model_dump(exclude={"mention"}),
+                        "decision_key": "I1",
+                        "subject": "Lantern",
+                    }
+                ]
+            }
         )
     )
 
@@ -63,10 +68,9 @@ def test_candidate_source_excerpts_and_prior_bindings_use_issued_handles():
                     "name": None,
                     "kind": None,
                     "reason": "The definition identifies the customer notebook.",
-                    "mention": {"text": "notebook", "quote": "Keep the notebook."},
-                    "support": [
-                        {"evidence_id": "S2", "quote": "Cedar owns the customer notebook."}
-                    ],
+                    "decision_key": "I1",
+                    "subject": "customer notebook",
+                    "support": [{"evidence_id": "S2"}],
                 }
             ]
         }
@@ -103,10 +107,11 @@ def test_identity_transport_uses_strict_schema_and_preserves_sources():
 
     provider = CodexCliProvider(CodexCliConfig(), runner=runner)
     result = provider.identify(context())
-    assert result.proposals == (proposal(),)
+    assert result.proposals[0].decision_key == "I1"
+    assert result.proposals[0].mention is None
     assert result.model_response_json == expected.model_dump_json()
     assert len(calls) == 1
-    assert "identity-v4" in provider.model_version
+    assert "identity-v5" in provider.model_version
 
 
 @pytest.mark.parametrize(
@@ -132,7 +137,7 @@ def test_identity_transport_retains_rejected_output_without_retry(raw):
     assert len(calls) == 1
 
 
-def test_identity_transport_reanchors_support_and_issues_author_fallback_policy():
+def test_identity_transport_issues_source_support_without_quote():
     raw = model_output().model_dump_json()
 
     def runner(command, prompt, workspace, timeout):
@@ -142,7 +147,7 @@ def test_identity_transport_reanchors_support_and_issues_author_fallback_policy(
         return subprocess.CompletedProcess(command, 0, "", "")
 
     result = CodexCliProvider(CodexCliConfig(), runner=runner).identify(context("Launch\nLantern."))
-    assert result.proposals[0].support[0].quote == "Launch\nLantern."
+    assert result.proposals[0].support[0].quote is None
 
 
 def test_short_handles_decode_context_support_and_candidate_and_author():
@@ -174,7 +179,7 @@ def test_short_handles_decode_context_support_and_candidate_and_author():
             action="match", targets=("C1",), local_id=None, name=None, kind=None
         ).model_dump_json()
     )
-    raw["proposals"][0]["support"] = [{"evidence_id": "S2", "quote": "Lantern is the compiler."}]
+    raw["proposals"][0]["support"] = [{"evidence_id": "S2"}]
 
     def runner(command, prompt, workspace, timeout):
         assert "ev_long" not in prompt and "obj_long" not in prompt
@@ -230,7 +235,8 @@ def test_author_fallback_flag_survives_physical_schema_handles_and_anchoring():
                             "action": "match",
                             "targets": ["C1"],
                             "author_fallback": True,
-                            "mention": {"text": "We", "quote": "We deployed."},
+                            "decision_key": "I1",
+                            "subject": "author's unspecified group",
                             "reason": "author fallback; group unspecified",
                             "support": [],
                         }
