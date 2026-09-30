@@ -800,10 +800,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -817,9 +838,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -829,8 +858,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -4186,10 +4213,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -4203,9 +4251,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -4215,8 +4271,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -6341,10 +6395,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -6358,9 +6433,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -6370,8 +6453,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -9806,10 +9887,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -9823,9 +9925,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -9835,8 +9945,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -12185,10 +12293,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -12202,9 +12331,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -12214,8 +12351,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -17275,10 +17410,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -17292,9 +17448,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -17304,8 +17468,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -20741,10 +20903,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -20758,9 +20941,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -20770,8 +20961,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -25701,10 +25890,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -25718,9 +25928,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -25730,8 +25948,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -28426,10 +28642,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -28443,9 +28680,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -28455,8 +28700,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -30726,10 +30969,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -30743,9 +31007,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -30755,8 +31027,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -33152,10 +33422,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -33169,9 +33460,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -33181,8 +33480,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -57795,6 +58092,18 @@
             "title": "Author Fallback",
             "type": "boolean"
           },
+          "decision_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "kind": {
             "anyOf": [
               {
@@ -57819,7 +58128,15 @@
             "title": "Local Id"
           },
           "mention": {
-            "$ref": "#/$defs/IdentityMention"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/IdentityMention"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "name": {
             "anyOf": [
@@ -57837,6 +58154,18 @@
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subject"
           },
           "support": {
             "default": [],
@@ -57857,8 +58186,7 @@
         },
         "required": [
           "action",
-          "reason",
-          "mention"
+          "reason"
         ],
         "title": "IdentityModelProposal",
         "type": "object"
@@ -57871,14 +58199,20 @@
             "type": "string"
           },
           "quote": {
-            "minLength": 1,
-            "title": "Quote",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Quote"
           }
         },
         "required": [
-          "evidence_id",
-          "quote"
+          "evidence_id"
         ],
         "title": "IdentitySupport",
         "type": "object"
@@ -57942,14 +58276,20 @@
             "type": "string"
           },
           "quote": {
-            "minLength": 1,
-            "title": "Quote",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Quote"
           }
         },
         "required": [
-          "evidence_id",
-          "quote"
+          "evidence_id"
         ],
         "title": "IdentitySupport",
         "type": "object"
@@ -57985,6 +58325,18 @@
         "title": "Author Fallback",
         "type": "boolean"
       },
+      "decision_key": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Decision Key"
+      },
       "kind": {
         "anyOf": [
           {
@@ -58009,7 +58361,15 @@
         "title": "Local Id"
       },
       "mention": {
-        "$ref": "#/$defs/IdentityMention"
+        "anyOf": [
+          {
+            "$ref": "#/$defs/IdentityMention"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "name": {
         "anyOf": [
@@ -58027,6 +58387,18 @@
         "minLength": 1,
         "title": "Reason",
         "type": "string"
+      },
+      "subject": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Subject"
       },
       "support": {
         "default": [],
@@ -58047,8 +58419,7 @@
     },
     "required": [
       "action",
-      "reason",
-      "mention"
+      "reason"
     ]
   },
   "fyralis.objects.discovery.IdentityOutput": {
@@ -58101,7 +58472,7 @@
       },
       "IdentityProposal": {
         "additionalProperties": false,
-        "description": "Trusted canonical decision; offsets are calculated by code.",
+        "description": "A source-local decision, or a historical mention-bound decision.",
         "properties": {
           "action": {
             "enum": [
@@ -58118,6 +58489,18 @@
             "default": false,
             "title": "Author Fallback",
             "type": "boolean"
+          },
+          "decision_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
           },
           "kind": {
             "anyOf": [
@@ -58143,7 +58526,15 @@
             "title": "Local Id"
           },
           "mention": {
-            "$ref": "#/$defs/Mention"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Mention"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "name": {
             "anyOf": [
@@ -58161,6 +58552,18 @@
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subject"
           },
           "support": {
             "default": [],
@@ -58181,8 +58584,7 @@
         },
         "required": [
           "action",
-          "reason",
-          "mention"
+          "reason"
         ],
         "title": "IdentityProposal",
         "type": "object"
@@ -58195,14 +58597,20 @@
             "type": "string"
           },
           "quote": {
-            "minLength": 1,
-            "title": "Quote",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Quote"
           }
         },
         "required": [
-          "evidence_id",
-          "quote"
+          "evidence_id"
         ],
         "title": "IdentitySupport",
         "type": "object"
@@ -58323,14 +58731,20 @@
             "type": "string"
           },
           "quote": {
-            "minLength": 1,
-            "title": "Quote",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Quote"
           }
         },
         "required": [
-          "evidence_id",
-          "quote"
+          "evidence_id"
         ],
         "title": "IdentitySupport",
         "type": "object"
@@ -58393,6 +58807,18 @@
         "title": "Author Fallback",
         "type": "boolean"
       },
+      "decision_key": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Decision Key"
+      },
       "kind": {
         "anyOf": [
           {
@@ -58417,7 +58843,15 @@
         "title": "Local Id"
       },
       "mention": {
-        "$ref": "#/$defs/Mention"
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Mention"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "name": {
         "anyOf": [
@@ -58435,6 +58869,18 @@
         "minLength": 1,
         "title": "Reason",
         "type": "string"
+      },
+      "subject": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Subject"
       },
       "support": {
         "default": [],
@@ -58455,8 +58901,7 @@
     },
     "required": [
       "action",
-      "reason",
-      "mention"
+      "reason"
     ]
   },
   "fyralis.objects.discovery.IdentitySource": {
@@ -58637,14 +59082,20 @@
         "type": "string"
       },
       "quote": {
-        "minLength": 1,
-        "title": "Quote",
-        "type": "string"
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Quote"
       }
     },
     "required": [
-      "evidence_id",
-      "quote"
+      "evidence_id"
     ]
   },
   "fyralis.objects.identity_service.DirectoryIdentity": {
@@ -58959,7 +59410,7 @@
       },
       "IdentityProposal": {
         "additionalProperties": false,
-        "description": "Trusted canonical decision; offsets are calculated by code.",
+        "description": "A source-local decision, or a historical mention-bound decision.",
         "properties": {
           "action": {
             "enum": [
@@ -58976,6 +59427,18 @@
             "default": false,
             "title": "Author Fallback",
             "type": "boolean"
+          },
+          "decision_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
           },
           "kind": {
             "anyOf": [
@@ -59001,7 +59464,15 @@
             "title": "Local Id"
           },
           "mention": {
-            "$ref": "#/$defs/Mention"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Mention"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "name": {
             "anyOf": [
@@ -59019,6 +59490,18 @@
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subject"
           },
           "support": {
             "default": [],
@@ -59039,8 +59522,7 @@
         },
         "required": [
           "action",
-          "reason",
-          "mention"
+          "reason"
         ],
         "title": "IdentityProposal",
         "type": "object"
@@ -59217,14 +59699,20 @@
             "type": "string"
           },
           "quote": {
-            "minLength": 1,
-            "title": "Quote",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Quote"
           }
         },
         "required": [
-          "evidence_id",
-          "quote"
+          "evidence_id"
         ],
         "title": "IdentitySupport",
         "type": "object"
@@ -59465,6 +59953,19 @@
     },
     "additionalProperties": false,
     "properties": {
+      "decision_key": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Decision Key"
+      },
       "evidence_id": {
         "title": "Evidence Id",
         "type": "string"
@@ -59482,7 +59983,15 @@
         "title": "Expected Current Binding Id"
       },
       "mention": {
-        "$ref": "#/$defs/Mention"
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Mention"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "principal": {
         "$ref": "#/$defs/PrincipalContext"
@@ -59503,6 +60012,19 @@
         ],
         "default": null
       },
+      "subject": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Subject"
+      },
       "tenant_id": {
         "title": "Tenant Id",
         "type": "string"
@@ -59511,7 +60033,6 @@
     "required": [
       "tenant_id",
       "evidence_id",
-      "mention",
       "resolver_version",
       "principal"
     ]
@@ -59545,12 +60066,33 @@
             "title": "Created At",
             "type": "string"
           },
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "evidence_id": {
             "title": "Evidence Id",
             "type": "string"
           },
           "mention": {
-            "$ref": "#/$defs/Mention"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Mention"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "object_ids": {
             "default": [],
@@ -59572,6 +60114,19 @@
             "minLength": 1,
             "title": "Resolver Version",
             "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subject"
           },
           "superseded_by_binding_id": {
             "anyOf": [
@@ -59606,7 +60161,6 @@
           "binding_id",
           "tenant_id",
           "evidence_id",
-          "mention",
           "resolution_kind",
           "resolver_version",
           "binding_sequence",
@@ -59794,6 +60348,19 @@
         "title": "Collective",
         "type": "boolean"
       },
+      "decision_key": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Decision Key"
+      },
       "evidence_id": {
         "title": "Evidence Id",
         "type": "string"
@@ -59816,7 +60383,15 @@
         "type": "integer"
       },
       "mention": {
-        "$ref": "#/$defs/Mention"
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Mention"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "principal": {
         "$ref": "#/$defs/PrincipalContext"
@@ -59844,6 +60419,19 @@
         ],
         "default": null
       },
+      "subject": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Subject"
+      },
       "support_evidence_ids": {
         "items": {
           "type": "string"
@@ -59860,7 +60448,6 @@
     "required": [
       "tenant_id",
       "evidence_id",
-      "mention",
       "resolver_version",
       "principal",
       "selected_object_ids",
@@ -59920,9 +60507,17 @@
         "$ref": "#/$defs/PrincipalContext"
       },
       "quote": {
-        "minLength": 1,
-        "title": "Quote",
-        "type": "string"
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Quote"
       },
       "reason": {
         "minLength": 1,
@@ -59949,7 +60544,6 @@
       "expected_object_registry_version",
       "principal",
       "evidence_id",
-      "quote",
       "reason"
     ]
   },
@@ -60010,12 +60604,33 @@
         "title": "Created At",
         "type": "string"
       },
+      "decision_key": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Decision Key"
+      },
       "evidence_id": {
         "title": "Evidence Id",
         "type": "string"
       },
       "mention": {
-        "$ref": "#/$defs/Mention"
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Mention"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "object_ids": {
         "default": [],
@@ -60037,6 +60652,19 @@
         "minLength": 1,
         "title": "Resolver Version",
         "type": "string"
+      },
+      "subject": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Subject"
       },
       "superseded_by_binding_id": {
         "anyOf": [
@@ -60071,7 +60699,6 @@
       "binding_id",
       "tenant_id",
       "evidence_id",
-      "mention",
       "resolution_kind",
       "resolver_version",
       "binding_sequence",
@@ -62432,10 +63059,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -62449,9 +63097,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -62461,8 +63117,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -63045,10 +63699,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -63062,9 +63737,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -63074,8 +63757,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -63636,10 +64317,31 @@
     },
     "additionalProperties": false,
     "properties": {
+      "decision_key": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Decision Key"
+      },
       "end": {
-        "exclusiveMinimum": 0,
-        "title": "End",
-        "type": "integer"
+        "anyOf": [
+          {
+            "exclusiveMinimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "End"
       },
       "object_handles": {
         "default": [],
@@ -63653,9 +64355,17 @@
         "$ref": "#/$defs/ResolutionKind"
       },
       "start": {
-        "minimum": 0,
-        "title": "Start",
-        "type": "integer"
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Start"
       },
       "text": {
         "minLength": 1,
@@ -63665,8 +64375,6 @@
     },
     "required": [
       "text",
-      "start",
-      "end",
       "resolution_kind"
     ]
   },
@@ -64278,10 +64986,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -64295,9 +65024,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -64307,8 +65044,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -66806,10 +67541,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -66823,9 +67579,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -66835,8 +67599,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -67743,10 +68505,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -67760,9 +68543,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -67772,8 +68563,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -68397,10 +69186,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -68414,9 +69224,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -68426,8 +69244,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -69127,10 +69943,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -69144,9 +69981,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -69156,8 +70001,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -70757,10 +71600,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -70774,9 +71638,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -70786,8 +71658,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -72289,10 +73159,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -72306,9 +73197,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -72318,8 +73217,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -90281,10 +91178,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -90298,9 +91216,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -90310,8 +91236,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -94292,10 +95216,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -94309,9 +95254,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -94321,8 +95274,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -97104,10 +98055,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -97121,9 +98093,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -97133,8 +98113,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -99482,10 +100460,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -99499,9 +100498,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -99511,8 +100518,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -100646,10 +101651,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -100663,9 +101689,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -100675,8 +101709,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -107532,10 +108564,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -107549,9 +108602,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -107561,8 +108622,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -110761,10 +111820,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -110778,9 +111858,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -110790,8 +111878,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -114207,10 +115293,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -114224,9 +115331,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -114236,8 +115351,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -117350,10 +118463,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -117367,9 +118501,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -117379,8 +118521,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -120692,10 +121832,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -120709,9 +121870,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -120721,8 +121890,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -123748,10 +124915,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -123765,9 +124953,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -123777,8 +124973,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -126874,10 +128068,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -126891,9 +128106,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -126903,8 +128126,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -130171,10 +131392,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -130188,9 +131430,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -130200,8 +131450,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",
@@ -133358,10 +134606,31 @@
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
         "properties": {
+          "decision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision Key"
+          },
           "end": {
-            "exclusiveMinimum": 0,
-            "title": "End",
-            "type": "integer"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
           },
           "object_handles": {
             "default": [],
@@ -133375,9 +134644,17 @@
             "$ref": "#/$defs/ResolutionKind"
           },
           "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
           },
           "text": {
             "minLength": 1,
@@ -133387,8 +134664,6 @@
         },
         "required": [
           "text",
-          "start",
-          "end",
           "resolution_kind"
         ],
         "title": "ContextReference",

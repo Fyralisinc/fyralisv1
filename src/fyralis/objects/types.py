@@ -109,7 +109,9 @@ class EvidenceObjectBinding(Contract):
     binding_id: NonEmpty
     tenant_id: TenantId
     evidence_id: EvidenceId
-    mention: Mention
+    mention: Mention | None = None
+    decision_key: NonEmpty | None = None
+    subject: NonEmpty | None = None
     resolution_kind: ResolutionKind
     object_ids: tuple[ObjectId, ...] = ()
     resolver_version: NonEmpty
@@ -183,7 +185,9 @@ class AddSourceReferenceRequest(Contract):
 class BindEvidenceRequest(Contract):
     tenant_id: TenantId
     evidence_id: EvidenceId
-    mention: Mention
+    mention: Mention | None = None
+    decision_key: NonEmpty | None = None
+    subject: NonEmpty | None = None
     resolver_version: NonEmpty
     principal: PrincipalContext
     source_reference: SourceReferenceInput | None = None
@@ -193,6 +197,10 @@ class BindEvidenceRequest(Contract):
     def principal_matches_tenant(self) -> "BindEvidenceRequest":
         if self.principal.tenant_id != self.tenant_id:
             raise ValueError("binding Principal and request tenant must match")
+        if (self.mention is None) == (self.decision_key is None):
+            raise ValueError("binding needs one source decision key or historical mention")
+        if self.decision_key is not None and self.subject is None:
+            raise ValueError("source decision needs a subject label")
         return self
 
 
@@ -236,17 +244,16 @@ class CorrectIdentityRequest(MergeObjectsRequest):
 
     principal: PrincipalContext
     evidence_id: EvidenceId
-    quote: NonEmpty
+    quote: NonEmpty | None = None
     reason: NonEmpty
 
     @model_validator(mode="after")
     def correction_scope(self) -> "CorrectIdentityRequest":
         if (
             self.principal.tenant_id != self.tenant_id
-            or not self.quote.strip()
             or not self.reason.strip()
         ):
-            raise ValueError("identity correction requires matching principal and nonblank support")
+            raise ValueError("identity correction requires matching principal and reason")
         return self
 
 

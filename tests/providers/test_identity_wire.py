@@ -66,7 +66,7 @@ def test_binding_delta_omits_unchanged_raw_source_and_repeated_acceptance_is_emp
     assert removed["evidence"]["remove"] == ["E1"]
 
 
-def test_prompt_proposal_example_passes_both_wire_contracts_and_source_anchoring():
+def test_legacy_prompt_example_is_readable_for_historical_sessions():
     proposal = json.loads(COMPACT_IDENTITY_GUIDANCE.split("```json\n", 1)[1].split("```", 1)[0])
     decisions = {"proposals": [proposal]}
     single = IdentityModelOutput.model_validate_json(json.dumps(decisions))
@@ -79,7 +79,6 @@ def test_prompt_proposal_example_passes_both_wire_contracts_and_source_anchoring
         candidate_coverage_complete=False,
         checked_candidate_names=("project cedar",),
     )
-    # SharedIdentitySource attaches the trigger quote before the generic anchor validator.
     enriched = single.model_copy(
         update={
             "proposals": tuple(
@@ -114,11 +113,7 @@ def test_observed_uppercase_plural_wire_failure_remains_rejected(action):
         IdentityBatchDecisions.model_validate_json(
             json.dumps({"sources": [{"source": "S1", "decisions": {"proposals": [proposal]}}]})
         )
-    assert {item["type"] for item in error.value.errors()} == {
-        "literal_error",
-        "missing",
-        "extra_forbidden",
-    }
+    assert {item["type"] for item in error.value.errors()} == {"literal_error", "extra_forbidden"}
 
 
 def test_delta_orders_state_before_evidence_without_repeating_unchanged_values():

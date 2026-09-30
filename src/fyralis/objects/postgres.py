@@ -418,7 +418,10 @@ class ObjectRegistry:
             raise EvidenceNotAccessible(
                 "Evidence is absent or not visible to the binding Principal"
             )
-        _validate_mention(evidence.candidate.content, request.mention)
+        if request.mention is not None:
+            _validate_mention(evidence.candidate.content, request.mention)
+        elif not isinstance(request, ContextualBindEvidenceRequest):
+            raise BindingConflict("source-key bindings require an explicit contextual decision")
         if isinstance(request, ContextualBindEvidenceRequest):
             for support_id in request.support_evidence_ids:
                 support = self._evidence_reader.get(
@@ -544,21 +547,25 @@ class ObjectRegistry:
                     mention_text,
                     mention_start,
                     mention_end,
+                    decision_key,
+                    subject,
                     resolution_kind,
                     resolver_version,
                     binding_sequence,
                     object_registry_version,
                     supersedes_binding_id,
                     created_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     str(request.tenant_id),
                     binding_id,
                     str(request.evidence_id),
-                    request.mention.text,
-                    request.mention.start,
-                    request.mention.end,
+                    None if request.mention is None else request.mention.text,
+                    None if request.mention is None else request.mention.start,
+                    None if request.mention is None else request.mention.end,
+                    request.decision_key,
+                    request.subject,
                     resolution_kind.value,
                     request.resolver_version,
                     sequence,
@@ -618,8 +625,8 @@ class ObjectRegistry:
                         str(request.tenant_id),
                         str(object_id),
                         str(request.evidence_id),
-                        request.mention.start,
-                        request.mention.end,
+                        None if request.mention is None else request.mention.start,
+                        None if request.mention is None else request.mention.end,
                         binding_id,
                         sequence,
                         str(request.tenant_id),
@@ -637,15 +644,17 @@ class ObjectRegistry:
                         evidence_id,
                         mention_start,
                         mention_end,
+                        decision_key,
                         binding_id,
                         updated_at
-                    ) VALUES (%s, %s, %s, %s, %s, %s)
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s)
                     """,
                     (
                         str(request.tenant_id),
                         str(request.evidence_id),
-                        request.mention.start,
-                        request.mention.end,
+                        None if request.mention is None else request.mention.start,
+                        None if request.mention is None else request.mention.end,
+                        request.decision_key,
                         binding_id,
                         now,
                     ),
@@ -657,8 +666,9 @@ class ObjectRegistry:
                     SET binding_id = %s, updated_at = %s
                     WHERE tenant_id = %s
                       AND evidence_id = %s
-                      AND mention_start = %s
-                      AND mention_end = %s
+                      AND mention_start IS NOT DISTINCT FROM %s
+                      AND mention_end IS NOT DISTINCT FROM %s
+                      AND decision_key IS NOT DISTINCT FROM %s
                       AND binding_id = %s
                     """,
                     (
@@ -666,8 +676,9 @@ class ObjectRegistry:
                         now,
                         str(request.tenant_id),
                         str(request.evidence_id),
-                        request.mention.start,
-                        request.mention.end,
+                        None if request.mention is None else request.mention.start,
+                        None if request.mention is None else request.mention.end,
+                        request.decision_key,
                         current.binding_id,
                     ),
                 )
@@ -803,8 +814,8 @@ class ObjectRegistry:
         source = self._evidence_reader.get(
             request.tenant_id, request.evidence_id, request.principal
         )
-        if source is None or request.quote not in source.candidate.content:
-            raise EvidenceNotAccessible("identity correction requires visible exact source support")
+        if source is None:
+            raise EvidenceNotAccessible("identity correction requires visible Evidence support")
         for key in (request.source_object_id, request.target_object_id):
             if not _identity_visible(cursor, request.tenant_id, key, request.principal):
                 raise EvidenceNotAccessible("identity correction Objects are not visible")
@@ -1045,7 +1056,8 @@ class ObjectRegistry:
             raise EvidenceNotAccessible(
                 "Evidence is absent or not visible to the binding Principal"
             )
-        _validate_mention(evidence.candidate.content, request.mention)
+        if request.mention is not None:
+            _validate_mention(evidence.candidate.content, request.mention)
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             binding = _current_binding(cursor, request)
             if binding is None:
@@ -1165,10 +1177,12 @@ def _registry_lock(cursor: Any, tenant_id: TenantId, *, shared: bool = False) ->
 
 
 def _binding_lock(cursor: Any, request: BindEvidenceRequest) -> None:
-    key = (
-        f"binding:{request.tenant_id}:{request.evidence_id}:"
-        f"{request.mention.start}:{request.mention.end}"
-    )
+    if request.decision_key is not None:
+        anchor = request.decision_key
+    else:
+        assert request.mention is not None
+        anchor = f"{request.mention.start}:{request.mention.end}"
+    key = f"binding:{request.tenant_id}:{request.evidence_id}:{anchor}"
     _advisory_lock(cursor, key)
 
 
@@ -1462,6 +1476,7 @@ def _binding_resolution_ids(cursor: Any, request: BindEvidenceRequest) -> tuple[
         return (
             () if object_id is None else (_representative_id(cursor, request.tenant_id, object_id),)
         )
+    assert request.mention is not None
     return _visible_exact_ids(cursor, request.tenant_id, request.mention.text, request.principal)
 
 
@@ -1474,14 +1489,16 @@ def _current_binding(
         SELECT binding_id FROM objects.current_evidence_bindings
         WHERE tenant_id = %s
           AND evidence_id = %s
-          AND mention_start = %s
-          AND mention_end = %s{suffix}
+          AND mention_start IS NOT DISTINCT FROM %s
+          AND mention_end IS NOT DISTINCT FROM %s
+          AND decision_key IS NOT DISTINCT FROM %s{suffix}
         """,
         (
             str(request.tenant_id),
             str(request.evidence_id),
-            request.mention.start,
-            request.mention.end,
+            None if request.mention is None else request.mention.start,
+            None if request.mention is None else request.mention.end,
+            request.decision_key,
         ),
     )
     row = cursor.fetchone()
@@ -1521,11 +1538,13 @@ def _load_binding(cursor: Any, tenant_id: TenantId, binding_id: str) -> Evidence
         binding_id=row["binding_id"],
         tenant_id=TenantId(row["tenant_id"]),
         evidence_id=EvidenceId(row["evidence_id"]),
-        mention=Mention(
-            text=row["mention_text"],
-            start=row["mention_start"],
-            end=row["mention_end"],
+        mention=(
+            Mention(text=row["mention_text"], start=row["mention_start"], end=row["mention_end"])
+            if row["mention_text"] is not None
+            else None
         ),
+        decision_key=row["decision_key"],
+        subject=row["subject"],
         resolution_kind=ResolutionKind(row["resolution_kind"]),
         object_ids=object_ids,
         resolver_version=row["resolver_version"],

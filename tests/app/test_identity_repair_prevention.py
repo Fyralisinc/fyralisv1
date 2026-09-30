@@ -58,13 +58,10 @@ def test_identity_support_resolves_only_issued_search_evidence_handles() -> None
                         "decisions": {
                             "proposals": [
                                 {
-                                    **proposal(issued),
-                                    "mention": {
-                                        "text": "Project Lantern",
-                                        "passage": "S1/P1",
-                                        "quote": None,
-                                        "occurrence": None,
-                                    },
+                                    **{k: v for k, v in proposal(issued).items() if k != "mention"},
+                                    "decision_key": "I1",
+                                    "subject": "Project Lantern",
+                                    "support": [{"evidence_id": issued}],
                                 }
                             ]
                         },
@@ -351,11 +348,13 @@ def test_actual_mcp_batch_rejection_and_correction_preserve_prefix(connection_fa
                             await session.initialize()
                             rows = value.model_dump(mode="json")["sources"]
                             for row in rows:
-                                for proposal in row["decisions"]["proposals"]:
-                                    proposal["mention"] = {
-                                        "text": proposal["mention"]["text"],
-                                        "occurrence": 1,
-                                    }
+                                for index, proposal in enumerate(row["decisions"]["proposals"], 1):
+                                    proposal["subject"] = proposal.pop("mention")["text"]
+                                    proposal["decision_key"] = f"I{index}"
+                                    proposal["support"] = [
+                                        {"evidence_id": item["evidence_id"]}
+                                        for item in proposal["support"]
+                                    ]
                             bad = json.loads(json.dumps(rows))
                             bad[1]["decisions"]["proposals"][0]["targets"] = ["S9/N1"]
                             rejected = await session.call_tool(

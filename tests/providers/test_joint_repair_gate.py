@@ -27,7 +27,6 @@ def test_selected_rows_can_all_be_repaired_without_rewriting_siblings(count, kin
                 contextual_participants=True,
             ),
             selector_mode=True,
-            passage_mode=True,
         ),
         request,
     )
@@ -198,21 +197,35 @@ def test_local_repairs_preserve_siblings_and_are_independent_of_edit_order(selec
 
 
 @pytest.mark.parametrize("count", [0, 1, 8, 9, 100])
-def test_identity_locator_repairs_cover_all_selected_mentions_only(count):
+def test_identity_repairs_cover_only_selected_source_decisions(count):
     request = goal_request()
     joint = joint_identity_schema(
         _belief_reconciliation_output_schema(request, dynamic_identity=True),
         selector_mode=True,
-        passage_mode=True,
     )
-    mention = {"text": "Lantern", "passage": "S1:P1", "quote": None, "occurrence": 2}
-    row = {"action": "match", "targets": ["S1/C1"], "mention": mention}
+    row = {
+        "action": "match",
+        "decision_key": "I1",
+        "subject": "Lantern",
+        "targets": ["S1/C1"],
+        "local_id": None,
+        "name": None,
+        "kind": None,
+        "support": [],
+        "reason": "Existing candidate.",
+        "author_fallback": False,
+    }
     previous = {
         "identity_batch": {
             "sources": [
                 {
                     "source": "S1",
-                    "decisions": {"proposals": [copy.deepcopy(row) for _ in range(count)]},
+                    "decisions": {
+                        "proposals": [
+                            {**copy.deepcopy(row), "decision_key": f"I{i + 1}"}
+                            for i in range(count)
+                        ]
+                    },
                 }
             ]
         },
@@ -233,7 +246,7 @@ def test_identity_locator_repairs_cover_all_selected_mentions_only(count):
                     "decisions",
                     "proposals",
                     index,
-                    "mention",
+                    "targets",
                 ],
             }
             for index in range(count)
@@ -242,7 +255,11 @@ def test_identity_locator_repairs_cover_all_selected_mentions_only(count):
     repair = {
         "full_repair_required": False,
         "identity_edits": [
-            {"source_index": 0, "proposal_index": index, "mention": {**mention, "occurrence": 1}}
+            {
+                "source_index": 0,
+                "proposal_index": index,
+                "replacement": {**row, "decision_key": f"I{index + 1}", "targets": ["S1/C2"]},
+            }
             for index in range(count)
         ],
         "state_edits": [],
@@ -253,11 +270,11 @@ def test_identity_locator_repairs_cover_all_selected_mentions_only(count):
     updated = apply(previous, repair, feedback=feedback, readable_evidence=set())
     assert updated["response"] == before["response"]
     rows = updated["identity_batch"]["sources"][0]["decisions"]["proposals"]
-    assert all(row["mention"]["occurrence"] == 1 for row in rows[:count])
+    assert all(row["targets"] == ["S1/C2"] for row in rows[:count])
     assert updated["identity_batch"]["sources"][1] == before["identity_batch"]["sources"][1]
     assert previous == before
     repair["identity_edits"].append(
-        {"source_index": 1, "proposal_index": 0, "mention": {**mention, "occurrence": 1}}
+        {"source_index": 1, "proposal_index": 0, "replacement": {**row, "targets": ["S2/C2"]}}
     )
     with pytest.raises(ValueError, match="unrelated"):
         apply(previous, repair, feedback=feedback, readable_evidence=set())

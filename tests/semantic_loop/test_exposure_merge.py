@@ -3,9 +3,11 @@ from datetime import UTC, datetime
 import pytest
 
 from fyralis.foundation import EvidenceId, HandleKind, ObjectId, RunHandle, RunId
+from fyralis.objects import ResolutionKind
 from fyralis.retrieval import (
     CanonicalExposure,
     ContextEvidence,
+    ContextReference,
     ExposedEvidence,
     ExposedObject,
     RetrievalSnapshot,
@@ -212,3 +214,38 @@ def test_context_evidence_merge_rejects_different_handles() -> None:
 
     with pytest.raises(ValueError, match="different Evidence handles"):
         merge_context_evidence(evidence, other)
+
+
+def test_source_key_reference_merges_without_reordering_legacy_spans() -> None:
+    evidence = ContextEvidence(
+        handle=RunHandle(kind=HandleKind.EVIDENCE, token="evidence-handle"),
+        content="a" * 20,
+        source_handle=RunHandle(kind=HandleKind.SOURCE_INSTANCE, token="source-handle"),
+        source_locator="record-one",
+        recorded_at=datetime(2026, 8, 16, tzinfo=UTC),
+        references=(
+            ContextReference(
+                text="a", start=10, end=11, resolution_kind=ResolutionKind.UNRESOLVED
+            ),
+        ),
+    )
+    incoming = evidence.model_copy(
+        update={
+            "references": (
+                ContextReference(
+                    text="Bridge",
+                    decision_key="I1",
+                    resolution_kind=ResolutionKind.UNRESOLVED,
+                ),
+                ContextReference(
+                    text="a", start=2, end=3, resolution_kind=ResolutionKind.UNRESOLVED
+                ),
+            )
+        }
+    )
+    merged = merge_context_evidence(evidence, incoming)
+    assert [(r.decision_key, r.start) for r in merged.references] == [
+        ("I1", None),
+        (None, 2),
+        (None, 10),
+    ]

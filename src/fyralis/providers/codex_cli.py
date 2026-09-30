@@ -19,10 +19,10 @@ from fyralis.objects import (
     IdentityContext,
     IdentityModelOutput,
     IdentityOutput,
+    IdentityProposal,
     IdentitySource,
     IdentitySupport,
     IdentityValidationError,
-    anchor_identity_output,
     validate_identity_output,
 )
 from fyralis.providers import goal_gap_wire, goal_next_wire, goal_outcome_wire, goal_wire
@@ -45,6 +45,7 @@ from fyralis.providers.identity_batch import (
     IdentityBatchDecisions,
     IdentityBatchLookup,
     IdentityWireBatchDecisions,
+    IdentityWireOutput,
     joint_identity_schema,
 )
 from fyralis.providers.identity_wire import (
@@ -231,11 +232,11 @@ class CodexCliProvider:
     def model_version(self) -> str:
         contract = (
             IDENTITY_PROMPT
-            + json.dumps(IdentityModelOutput.model_json_schema(), sort_keys=True)
+            + json.dumps(IdentityWireOutput.model_json_schema(), sort_keys=True)
             + json.dumps(IdentityContext.model_json_schema(), sort_keys=True)
         )
         digest = hashlib.sha256(contract.encode()).hexdigest()[:16]
-        return f"identity-v4:{self.config.model}:{self.config.reasoning_effort}:{digest}"
+        return f"identity-v5:{self.config.model}:{self.config.reasoning_effort}:{digest}"
 
     def identify(self, context: IdentityContext) -> IdentityOutput:
         # Request-local handles remove opaque database identifiers from model arithmetic.
@@ -285,7 +286,7 @@ class CodexCliProvider:
                 ),
             }
         )
-        schema = IdentityModelOutput.model_json_schema()
+        schema = IdentityWireOutput.model_json_schema()
 
         def strict(node: object) -> None:
             if isinstance(node, dict):
@@ -301,6 +302,8 @@ class CodexCliProvider:
 
         strict(schema)
         schema["$defs"]["IdentitySupport"]["properties"]["evidence_id"]["enum"] = list(source_ids)
+        schema["$defs"]["IdentitySupport"]["properties"].pop("quote", None)
+        schema["$defs"]["IdentitySupport"]["required"].remove("quote")
         raw = self._run_structured_stage(
             prompt=IDENTITY_PROMPT + "\n" + issued.model_dump_json(),
             schema=schema,
@@ -308,44 +311,39 @@ class CodexCliProvider:
             response_label="identity",
         )
         try:
-            parsed = IdentityModelOutput.model_validate_json(raw)
-            parsed = parsed.model_copy(
-                update={
-                    "proposals": tuple(
-                        p.model_copy(
-                            update={
-                                "support": (
-                                    IdentitySupport(
-                                        evidence_id=EvidenceId("S1"), quote=p.mention.quote
-                                    ),
-                                    *p.support,
-                                )
-                            }
-                        )
-                        for p in parsed.proposals
-                    )
-                }
-            )
-            anchored = anchor_identity_output(issued, parsed, raw_response=raw.decode("utf-8"))
-            decoded = anchored.model_copy(
-                update={
-                    "proposals": tuple(
-                        p.model_copy(
-                            update={
-                                "targets": tuple(
-                                    str(object_ids[t]) if t in object_ids else t for t in p.targets
-                                ),
-                                "support": tuple(
-                                    s.model_copy(
-                                        update={"evidence_id": source_ids[str(s.evidence_id)]}
+            parsed = IdentityWireOutput.model_validate_json(raw)
+            if any(
+                str(s.evidence_id) not in source_ids
+                for proposal in parsed.proposals
+                for s in proposal.support
+            ):
+                raise IdentityValidationError("support Evidence handle was not issued")
+            decoded = IdentityOutput(
+                proposals=tuple(
+                    IdentityProposal(
+                        **{
+                            **p.model_dump(exclude={"targets", "support"}),
+                            "targets": tuple(
+                                str(object_ids[t]) if t in object_ids else t for t in p.targets
+                            ),
+                            "support": tuple(
+                                dict.fromkeys(
+                                    (
+                                        IdentitySupport(evidence_id=context.trigger.evidence_id),
+                                        *(
+                                            IdentitySupport(
+                                                evidence_id=source_ids[str(s.evidence_id)]
+                                            )
+                                            for s in p.support
+                                        ),
                                     )
-                                    for s in p.support
-                                ),
-                            }
-                        )
-                        for p in anchored.proposals
+                                )
+                            ),
+                        }
                     )
-                }
+                    for p in parsed.proposals
+                ),
+                model_response_json=raw.decode("utf-8"),
             )
             return validate_identity_output(context, decoded)
         except (ValidationError, IdentityValidationError) as error:
@@ -676,7 +674,6 @@ class CodexCliProvider:
                         projected, dynamic_identity=True, contextual_participants=True
                     ),
                     selector_mode=True,
-                    passage_mode=True,
                 ),
                 projected,
             )
@@ -776,7 +773,6 @@ class CodexCliProvider:
         if not targeted and feedback.get("code") not in {
             "new_context_requires_review",
             "identity_rejected",
-            "identity_passage_required",
             "canonical_admission_rejected",
             "canonical_semantic_repair",
         }:
@@ -792,7 +788,6 @@ class CodexCliProvider:
                     projected, dynamic_identity=True, contextual_participants=True
                 ),
                 selector_mode=True,
-                passage_mode=True,
             ),
             projected,
         )
@@ -921,14 +916,14 @@ Apply accepts batch:{sources:[{source,decisions:{proposals:[...]}}],finish:true/
 One apply may cover every source in the frozen batch; use finish:false for a deliberate prefix.
 Interpret all supplied sources together before committing identity decisions. Source order is
 commit order, not a restriction on supporting context. A later batch record may establish the
-full identity of an earlier short reference: cite its exact quote and identity evidence_id from
-identity_sources; no Search is needed to reissue that record. Create at the earlier mention when
-joint evidence establishes identity, then match later mentions to its source-qualified local ID.
+full identity of an earlier short reference: cite its identity evidence_id from
+identity_sources; no Search is needed to reissue that record. Create for the earlier source when
+joint evidence establishes identity, then match later source decisions to its local ID.
 Do not equate similar names alone; retain ambiguity if the combined context does not distinguish.
 Sources are committed in source order. Use finish:false to accept only a prefix and keep working;
 finish:true records untouched omitted sources as no-ops and returns authoritative State context.
 Previously rejected material must be corrected, explicitly unresolved, or deliberately withdrawn
-with withdrawal_reason (including partial withdrawals). Preserve the other submitted mentions.
+with withdrawal_reason (including partial withdrawals). Preserve other submitted decisions.
 Omission/null cannot clear pending work; use null reason when nothing is withdrawn.
 A source omitted from a finished batch must have no material identity decision. Read every source.
 New local references across sources use S1/N1; within the same source use N1. Prefix effects
@@ -2745,10 +2740,10 @@ def _atomic_joint_prompt(
         "no entries were issued for that owner, not proof that no other State exists. "
         "In context_delta, a null field restores its declared default. "
         "Identity_batch may be null "
-        "when no new occurrence decision is needed. Do not call an identity apply or State "
+        "when no new identity decision is needed. Do not call an identity apply or State "
         "staging tool. The host validates and publishes the whole proposal after this response.\n"
-        "Identity decisions bind explicit source occurrences. Select an issued S#/P# passage, "
-        "its short surface text and a 1-based local occurrence (use 1 when unique). "
+        "Identity decisions use a stable source-local decision_key and a short subject label. "
+        "Neither is a source quotation or text position. "
         "Match an issued S#/C# "
         "candidate, create an S#/N# local Object, or preserve ambiguity/unresolved status. "
         "Each source's candidate_links maps its local selectors to Object handles in the "
@@ -2759,11 +2754,11 @@ def _atomic_joint_prompt(
         "new introduction does not require a preliminary lookup. Match needs at least one "
         "source-local target, ambiguous needs competing targets, and unresolved/not_entity "
         "need none. Creation defines name, kind and local_id once. Use support:[] when the "
-        "trigger suffices; extra identity support quotes must come from issued Evidence. "
+        "trigger suffices; extra identity support lists only issued Evidence IDs. "
         "author_fallback is only for an unspecified plural first-person attribution to the "
         "issued author, never proof of group identity or sole action. A known native author or "
         "accepted binding need not be restated; it does not determine the performer or owner.\n"
-        "State and Goal basis fields cite issued Evidence handles, not passage handles. A new "
+        "State and Goal basis fields cite issued Evidence handles. A new "
         "State question supplies stable_question and a complete current_answer; an existing "
         "change supplies its issued belief ID and complete current_answer. Independent support "
         "for an unchanged answer supplies only belief ID and basis; the host retains its text. "
@@ -2777,7 +2772,7 @@ def _atomic_joint_prompt(
         "names that Object or permission to write under it. For a Goal revision, return the "
         "complete current contextual set, including retained links. Keep source-bound "
         "grounded_objects for Objects whose participation is part of the desired outcome; "
-        "an extra Goal participant does not require its own cited occurrence binding. "
+        "an extra Goal participant does not require its own identity decision. "
         "Preserve uncertainty in the answer or desired_state.\n"
         "BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n"
         + json.dumps(_native_joint_payload(request), ensure_ascii=False, separators=(",", ":"))
@@ -2875,7 +2870,7 @@ def _atomic_joint_repair_payload(
                 if item["handle"] in semantic_support
             ],
         }
-    if feedback.get("code") in {"identity_rejected", "identity_passage_required"}:
+    if feedback.get("code") == "identity_rejected":
         sources = previous_proposal.get("identity_batch", {}).get("sources", [])
         return {
             "issues": feedback.get("issues", []),
@@ -3012,12 +3007,10 @@ def _atomic_joint_repair_prompt(
     """Ask for bounded edits, or an explicit full-repair fallback."""
     payload = payload or _atomic_joint_repair_payload(request, previous_proposal, feedback)
     code = feedback.get("code")
-    if code in {"identity_rejected", "identity_passage_required"}:
+    if code == "identity_rejected":
         instruction = (
-            "Correct only the listed identity mention locators. Each issue supplies the exact "
-            "source, previous proposal and available occurrence snippets. Return a complete "
-            "mention for each changed row, keeping its text, action, target and all sibling "
-            "decisions. If the right referent cannot be determined from these snippets, "
+            "Correct only the listed identity decisions. Keep each source-local decision_key "
+            "stable and preserve sibling decisions. If the right referent cannot be determined, "
             "request full repair."
         )
     elif feedback.get("semantic_rows"):

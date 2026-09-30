@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## 2026-09-30 — A validator rule can become a persistence identity
+
+The identity quote/mention check was also the key for current bindings,
+corrections and retrieval postings. Relaxing validation alone left the system
+inconsistent. Replacing the key end to end with a source-local decision key
+removed that dependency while preserving historical records. A current model
+contract should require only fields needed for a durable semantic decision.
+
 ## 2026-09-30 — Activate changed retrieval without rewriting a frozen attempt
 
 A new embedding fingerprint must not be passed off as the configuration of an

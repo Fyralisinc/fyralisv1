@@ -2505,16 +2505,18 @@ class ReconciliationWorker:
                 f"{','.join(map(str, binding.object_ids)) or 'unresolved'}. Review only the "
                 "directly affected Proposition and preserve the immutable binding history."
             )
+            if binding.decision_key is not None:
+                binding_anchor = binding.decision_key
+            else:
+                assert binding.mention is not None
+                binding_anchor = f"{binding.mention.start}:{binding.mention.end}"
             return _Transition(
                 tenant_id=event.tenant_id,
                 trigger_source="object",
                 event_id=event.event_id,
                 event_digest=_object_event_digest(event),
                 trigger_kind=ReconciliationTriggerKind.BINDING_CORRECTION,
-                subject_key=(
-                    f"{event.tenant_id}|{binding.evidence_id}|"
-                    f"{binding.mention.start}:{binding.mention.end}"
-                ),
+                subject_key=f"{event.tenant_id}|{binding.evidence_id}|{binding_anchor}",
                 old_head_evidence_id=None,
                 new_head_evidence_id=None,
                 binding_id=binding.binding_id,

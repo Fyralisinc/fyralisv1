@@ -1,5 +1,24 @@
 # Decision record
 
+## DEC-20260930-SOURCE-IDENTITY — Identify source decisions without text coordinates
+
+- Status: implemented and provider-free verified on local main.
+- Decision: the current model returns a source-local `decision_key`, short `subject`,
+  action and issued target/Evidence references. The host attaches trigger Evidence.
+  No source quotation, passage, occurrence or offset is required for identity.
+- The key is durable for binding correction and localized repair. The repair may
+  replace one decision but may not change its key or siblings. Evidence and Object
+  authorization, creation shape and atomic publication remain checked.
+- Operator identity correction also accepts visible Evidence by ID without a
+  verbatim excerpt; old correction receipts with quotes remain readable.
+- Historical coordinate-bound rows and versioned receipts remain readable. New
+  Codex outputs use source keys; old locator conversion is compatibility only.
+  Remove that compatibility after historical readers are isolated and no current
+  model producer emits mention proposals.
+- Consequences: one forward migration and updated provider/binding/retrieval
+  contracts; no new configuration or live-run resumption. See the
+  [plan](../plans/fyralis-v1-source-scoped-identity-20260930.md).
+
 ## DEC-20260930-EMBEDDING-RANKING — Semantic relevance with independent pathway agreement
 
 - Status: implemented; focused composition and bounded synthetic embedding proof.

@@ -28,7 +28,8 @@ def wire(proposals):
 def proposal(action, text, *, target=None, number=1, occurrence=1):
     return {
         "action": action,
-        "mention": {"text": text, "occurrence": occurrence},
+        "decision_key": f"{action}:{number}:{occurrence}:{text}",
+        "subject": text,
         "targets": [target] if target else [],
         "local_id": f"N{number}" if action == "create" else None,
         "name": text if action == "create" else None,
@@ -179,7 +180,7 @@ def test_native_source_correction_is_immutable_idempotent_and_restart_safe(
             "SELECT o.canonical_name FROM objects.current_evidence_bindings c "
             "JOIN objects.evidence_binding_decisions b USING (tenant_id,binding_id) "
             "JOIN objects.evidence_binding_objects bo USING (tenant_id,binding_id) "
-            "JOIN objects.objects o USING (tenant_id,object_id) WHERE b.mention_text='our'"
+            "JOIN objects.objects o USING (tenant_id,object_id) WHERE b.subject='our'"
         ).fetchall()
         assert rows == [("Project Beacon",)]
         assert connection.execute("SELECT count(*) FROM objects.objects").fetchone()[0] == 2

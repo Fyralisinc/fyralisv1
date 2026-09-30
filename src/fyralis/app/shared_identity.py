@@ -10,8 +10,10 @@ from fyralis.foundation import EvidenceId, PrincipalContext
 from fyralis.objects import (
     IdentityModelOutput,
     IdentityOutput,
+    IdentityProposal,
     IdentityService,
     IdentitySupport,
+    IdentityValidationError,
     anchor_identity_output,
     source_spans,
     validate_identity_output,
@@ -93,6 +95,33 @@ class SharedIdentitySource:
         )
 
     def apply(self, decisions: IdentityModelOutput) -> dict[str, object]:
+        if any(p.decision_key is not None for p in decisions.proposals) and any(
+            p.decision_key is None for p in decisions.proposals
+        ):
+            raise IdentityValidationError("cannot mix source-key and historical mention decisions")
+        if all(p.decision_key is not None for p in decisions.proposals):
+            output = validate_identity_output(
+                self.context,
+                IdentityOutput(
+                    proposals=tuple(
+                        IdentityProposal(
+                            **{
+                                **p.model_dump(exclude={"mention", "support"}),
+                                "support": tuple(
+                                    dict.fromkeys(
+                                        (
+                                            IdentitySupport(evidence_id=self.source),
+                                            *p.support,
+                                        )
+                                    )
+                                ),
+                            }
+                        )
+                        for p in decisions.proposals
+                    )
+                ),
+            )
+            return self.apply_anchored(output)
         enriched = decisions.model_copy(
             update={
                 "proposals": tuple(
@@ -102,7 +131,12 @@ class SharedIdentitySource:
                                 dict.fromkeys(
                                     (
                                         IdentitySupport(
-                                            evidence_id=self.source, quote=p.mention.quote
+                                            evidence_id=self.source,
+                                            quote=(
+                                                p.mention.quote
+                                                if p.mention is not None
+                                                else None
+                                            ),
                                         ),
                                         *p.support,
                                     )

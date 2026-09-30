@@ -1,5 +1,12 @@
 # Explicitly deferred work
 
+2026-09-30 — Retire historical mention-to-span conversion after every resumable
+pre-source-key identity receipt has a versioned reader and no current model
+producer emits a mention proposal. Owner: Object identity. Status: deferred.
+The current Codex native and standalone model paths emit source-key decisions;
+historical records and fixtures remain readable until that cleanup gate. Preserve
+all migrations, failed bundles and receipts.
+
 ## 2026-09-30 — Retire frozen Evidence fusion v5 when runnable snapshots expire
 
 Deferred compatibility cleanup; owner: Retrieval maintenance. The current default

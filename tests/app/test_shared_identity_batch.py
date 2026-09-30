@@ -606,7 +606,7 @@ def test_later_batch_source_can_ground_earlier_short_name_without_search(
                     )
                 )
             )
-            if failure:
+            if failure == "unissued":
                 assert result["status"] == "rejected", result
                 assert result["accepted"] == [] and not result["state_ready"]
                 raise RuntimeError("expected rejection")
@@ -622,7 +622,7 @@ def test_later_batch_source_can_ground_earlier_short_name_without_search(
             )
 
     runner = SharedIdentityBatchRunner(app, BatchSupport(), CONFIG)
-    if failure:
+    if failure == "unissued":
         with pytest.raises(RuntimeError, match="expected rejection"):
             runner.run(viewer, ids)
         assert counts(connection_factory)[:2] == (0, 0)

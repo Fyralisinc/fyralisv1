@@ -38,8 +38,6 @@ def test_existing_state_precedes_even_no_change_judgment(connection_factory, ten
         )[0]
         assert initial["objects"] == []  # Pronoun-only source requires demand lookup.
         trigger = initial["trigger_evidence_handles"][0]
-        sources = json.JSONDecoder().raw_decode(prompt.split("\nidentity_sources=", 1)[1])[0]
-        passage = sources[0]["passages"][0]["handle"]
         prefix = "mcp_servers.fyralis_search.url="
         url = json.loads(next(v[len(prefix) :] for v in command if v.startswith(prefix)))
 
@@ -112,11 +110,8 @@ def test_existing_state_precedes_even_no_change_judgment(connection_factory, ten
                         "proposals": [
                             {
                                 "action": "match",
-                                "mention": {
-                                    "text": "Our",
-                                    "passage": passage,
-                                    "occurrence": 1,
-                                },
+                                "decision_key": "I1",
+                                "subject": "the existing project",
                                 "targets": [found["sources"][0]["candidates"][0]["selector"]],
                                 "support": [],
                                 "author_fallback": False,

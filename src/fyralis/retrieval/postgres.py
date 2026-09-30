@@ -149,8 +149,9 @@ _STOP_WORDS = frozenset(
 @dataclass(frozen=True)
 class _ReferenceRecord:
     text: str
-    start: int
-    end: int
+    start: int | None
+    end: int | None
+    decision_key: str | None
     resolution_kind: ResolutionKind
     object_ids: tuple[ObjectId, ...]
 
@@ -3207,6 +3208,7 @@ def _load_candidate_state(
                 SELECT decision.*,
                        row_number() OVER (
                            PARTITION BY decision.evidence_id,
+                                        decision.decision_key,
                                         decision.mention_start,
                                         decision.mention_end
                            ORDER BY decision.binding_sequence DESC, decision.binding_id
@@ -3217,7 +3219,8 @@ def _load_candidate_state(
                   AND decision.binding_sequence <= %s
             )
             SELECT ranked.evidence_id, ranked.binding_id, ranked.resolution_kind,
-                   ranked.mention_text, ranked.mention_start, ranked.mention_end,
+                   COALESCE(ranked.subject, ranked.mention_text) AS mention_text,
+                   ranked.mention_start, ranked.mention_end, ranked.decision_key,
                    binding.object_id
             FROM ranked
             LEFT JOIN objects.evidence_binding_objects AS binding
@@ -3473,6 +3476,7 @@ def _load_state(
             SELECT decision.*,
                    row_number() OVER (
                        PARTITION BY decision.evidence_id,
+                                    decision.decision_key,
                                     decision.mention_start,
                                     decision.mention_end
                        ORDER BY decision.binding_sequence DESC, decision.binding_id
@@ -3482,7 +3486,9 @@ def _load_state(
               AND decision.binding_sequence <= %s
         )
         SELECT ranked.evidence_id, ranked.binding_id, ranked.resolution_kind,
-                   ranked.mention_text, ranked.mention_start, ranked.mention_end, binding.object_id
+                   COALESCE(ranked.subject, ranked.mention_text) AS mention_text,
+                   ranked.mention_start, ranked.mention_end, ranked.decision_key,
+                   binding.object_id
         FROM ranked
         LEFT JOIN objects.evidence_binding_objects AS binding
           ON binding.tenant_id = ranked.tenant_id
@@ -4334,11 +4340,26 @@ def _reference_records(
         kind = ResolutionKind(row["resolution_kind"])
         result.setdefault(EvidenceId(row["evidence_id"]), []).append(
             _ReferenceRecord(
-                row["mention_text"], row["mention_start"], row["mention_end"], kind, ids
+                row["mention_text"],
+                row["mention_start"],
+                row["mention_end"],
+                row.get("decision_key"),
+                kind,
+                ids,
             )
         )
     return {
-        key: tuple(sorted(value, key=lambda r: (r.start, r.end, r.text)))
+        key: tuple(
+            sorted(
+                value,
+                key=lambda r: (
+                    -1 if r.start is None else r.start,
+                    -1 if r.end is None else r.end,
+                    r.decision_key or "",
+                    r.text,
+                ),
+            )
+        )
         for key, value in result.items()
     }
 
@@ -4388,12 +4409,21 @@ def _context_evidence(
                 text=r.text,
                 start=r.start,
                 end=r.end,
+                decision_key=r.decision_key,
                 resolution_kind=r.resolution_kind,
                 object_handles=tuple(
                     _handle(tenant_id, snapshot, HandleKind.OBJECT, str(o)) for o in r.object_ids
                 ),
             )
-            for r in sorted(evidence.references, key=lambda r: (r.start, r.end, r.text))
+            for r in sorted(
+                evidence.references,
+                key=lambda r: (
+                    -1 if r.start is None else r.start,
+                    -1 if r.end is None else r.end,
+                    r.decision_key or "",
+                    r.text,
+                ),
+            )
             if set(r.object_ids) <= visible_object_ids
         ),
         bound_object_handles=tuple(

@@ -59,26 +59,14 @@ from fyralis.providers.model_budget import (
     RenderedPromptLimitExceeded,
 )
 from fyralis.providers.native_joint_repair import target_value as joint_repair_target_value
-from fyralis.providers.source_passages import (
-    IssuedPassage,
-    PassageLocationError,
-    issue_passages,
-    locate_supported_surface,
-    locate_surface,
-)
 from fyralis.providers.state_review_session import StateReviewSession
 
 __all__ += [
     "EvidenceNavigation",
-    "IssuedPassage",
-    "PassageLocationError",
     "StateReviewSession",
     "belief_reconciliation_output_schema",
     "belief_reconciliation_payload",
-    "issue_passages",
     "joint_identity_schema",
     "joint_repair_target_value",
-    "locate_supported_surface",
-    "locate_surface",
     "parse_belief_reconciliation_response",
 ]

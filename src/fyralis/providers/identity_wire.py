@@ -120,27 +120,16 @@ but its specific owner is not established, retain that fact
 under the issued company State fallback. Keep the source label and
 uncertainty explicit. Company ownership is not an identity binding. A later reassessment can
 resolve it.
-Each proposal has one mention {text,passage,quote,occurrence}. Prefer an issued passage handle
-from that source and the short name as text, with quote:null and occurrence:null. The host
-finds the exact raw span and attaches support. Passage previews only orient you; select a
-passage whose full source text was delivered. If the name repeats inside it, set occurrence
-to its one-based local position. An ambiguous locator returns the available count.
-Legacy quote or source-wide occurrence remains available for saved proposals.
-The passage index points into the already delivered source text; it is not a second copy.
-Do not claim a passage explicitly mentions a contextual State or Goal participant when it does not.
-For legacy proposals, prefer a short unique exact source quote
-containing the mention once, with occurrence:null; the host finds its span and attaches support.
-Do not count earlier repeated words when a quote distinguishes the intended mention. If a unique
-Jira smart link repeats an identical URL as target and label, those copies locate one link;
-either its URL or the whole link may be quoted without counting the duplicate rendering.
-Explicit occurrence numbers still count raw whole-token mentions. If another unique
-quote contains the mention more than once, occurrence counts whole-token mentions within that
-quote. With quote:null, occurrence counts from the source beginning. Substrings inside longer
-names do not count. Supply no character offsets. Omit ordinary pronoun bindings unless needed
-to resolve material identity; a supported company State or Goal need not bind every "we" or "our".
-Omit incidental mentions and routine not_entity proposals; explicitly correct an old wrong binding.
-Use support: [] when the trigger is sufficient. Additional support must quote issued Evidence.
-Creation uses nonempty local_id, name and kind with targets: []; later mentions may use that
+Each proposal has a short source-local decision_key such as I1 and a subject label such as
+"Alpen Bridge". The key identifies the same decision on replay or correction; keep it stable
+when changing the decision. The subject describes who or what you mean. Neither needs to be
+an exact substring of the source. Do not supply a quote, passage, occurrence or offset.
+The issued source Evidence is automatically included as support. Additional support, when
+needed, lists only Evidence IDs that were actually issued and read. Omit ordinary pronoun
+decisions unless needed for material identity; a supported company State or Goal need not
+bind every "we" or "our". Omit incidental entities and routine not_entity proposals;
+explicitly correct an old wrong decision.
+Creation uses nonempty local_id, name and kind with targets: []; later decisions may use that
 local_id in the same source. Other actions use local_id/name/kind: null. Match uses at least one
 target, ambiguous at least two, unresolved/not_entity none. Keep reasons brief, especially for
 creation, namesake distinction, collective reference or unresolved material identity.

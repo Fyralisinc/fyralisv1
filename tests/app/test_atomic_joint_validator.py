@@ -19,9 +19,7 @@ from fyralis.app.shared_identity_batch import (
     _validation_targets,
 )
 from fyralis.foundation import EvidenceId, HandleKind, TenantId
-from fyralis.objects import IdentityValidationError
 from fyralis.providers import IdentityBatchLookup, IdentityWireBatchDecisions
-from fyralis.providers.source_passages import issue_passages
 from fyralis.retrieval import make_run_handle
 from fyralis.semantic_loop import (
     RunCapability,
@@ -300,7 +298,7 @@ class AtomicProposalModel:
 
     def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
         self.calls += 1
-        assert sources[0]["passages"]
+        assert "passages" not in sources[0]
         assert kwargs["repair_feedback"] is None
         source = reconciliation_request(request, identity_pending=True)
         basis = source.evidence[0].handle.token
@@ -336,10 +334,8 @@ class AtomicProposalModel:
                         "proposals": [
                             {
                                 "action": "create",
-                                "mention": {
-                                    "text": "Project Lantern",
-                                    "passage": sources[0]["passages"][0]["handle"],
-                                },
+                                "decision_key": "I1",
+                                "subject": "Project Lantern",
                                 "targets": [],
                                 "local_id": "N1",
                                 "name": "Project Lantern",
@@ -416,7 +412,6 @@ def test_identity_wire_accepts_issued_global_handle_for_same_source_candidate(
         "S1": {"S1/C1": object_id},
         "S2": {"S2/C1": other_id},
     }
-    session._locate_wire_mention = lambda *_: (0, len("Existing partner"))
     session.turn = lambda: object()
     visible = {handle, other_handle}
     monkeypatch.setattr(
@@ -439,11 +434,8 @@ def test_identity_wire_accepts_issued_global_handle_for_same_source_candidate(
                                 "proposals": [
                                     {
                                         "action": "match",
-                                        "mention": {
-                                            "text": "Existing partner",
-                                            "passage": "S1/P1",
-                                            "occurrence": 1,
-                                        },
+                                            "decision_key": "I1",
+                                            "subject": "Existing partner",
                                         "targets": [target],
                                         "reason": "Issued candidate.",
                                     }
@@ -456,7 +448,7 @@ def test_identity_wire_accepts_issued_global_handle_for_same_source_candidate(
             )
         )
 
-    converted, _ = session._convert_wire(wire(handle))
+    converted = session._convert_wire(wire(handle))
     assert converted.sources[0].decisions.proposals[0].targets == (object_id,)
 
     for invalid in (other_handle, "h_" + "f" * 24):
@@ -522,46 +514,6 @@ def test_atomic_initial_candidate_link_uses_issued_catalog_handle(
 
     with pytest.raises(Captured):
         SharedIdentityBatchRunner(app, Model(), CONFIG).run(viewer, ids)
-
-
-class QuoteFirstAtomicModel(AtomicProposalModel):
-    def __init__(self, connect) -> None:
-        super().__init__()
-        self.connect = connect
-        self.initial_objects = counts(connect)[0]
-
-    def propose_atomic_joint_batch(self, *args, **kwargs):
-        feedback = kwargs.get("repair_feedback")
-        if self.calls:
-            assert feedback["code"] == "identity_passage_required"
-            assert counts(self.connect)[0] == self.initial_objects
-        kwargs["repair_feedback"] = None
-        proposal = super().propose_atomic_joint_batch(*args, **kwargs)
-        if self.calls == 1:
-            mention = proposal["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
-                "mention"
-            ]
-            mention.pop("passage")
-            mention["quote"] = SOURCE
-        return proposal
-
-
-class TwoRepairAtomicModel(AtomicProposalModel):
-    def propose_atomic_joint_batch(self, *args, **kwargs):
-        feedback = kwargs.get("repair_feedback")
-        if self.calls == 1:
-            assert feedback["code"] == "identity_passage_required"
-        if self.calls == 2:
-            assert feedback["code"] == "identity_rejected"
-        kwargs["repair_feedback"] = None
-        proposal = super().propose_atomic_joint_batch(*args, **kwargs)
-        mention = proposal["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["mention"]
-        if self.calls == 1:
-            mention.pop("passage")
-            mention["quote"] = SOURCE
-        elif self.calls == 2:
-            mention["text"] = "Project LanternX"
-        return proposal
 
 
 class ContextualAtomicModel(AtomicProposalModel):
@@ -693,42 +645,7 @@ def test_atomic_joint_replays_saved_candidate_after_publication_fault(
     assert model.calls == 1
 
 
-def test_atomic_joint_rejects_legacy_quote_then_repairs_without_partial_identity(
-    connection_factory, tenant
-):
-    app, ids, viewer = staged(
-        connection_factory,
-        tenant,
-        (SOURCE,),
-        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
-    )
-    model = QuoteFirstAtomicModel(connection_factory)
-    result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
-    assert result.acknowledged
-    assert model.calls == 2
-
-
-def test_atomic_joint_can_repair_two_distinct_errors_within_three_call_allowance(
-    connection_factory, tenant
-):
-    app, ids, viewer = staged(
-        connection_factory,
-        tenant,
-        (SOURCE,),
-        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
-    )
-    before = counts(connection_factory)
-    model = TwoRepairAtomicModel()
-    result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
-    assert result.acknowledged
-    assert model.calls == 3
-    assert counts(connection_factory)[0] == before[0] + 1
-    assert counts(connection_factory)[2] == [("published",)]
-
-
-def test_atomic_joint_repairs_repeated_identity_mention_without_rewriting_goals(
-    connection_factory, tenant
-):
+def test_repeated_subject_needs_no_locator_repair(connection_factory, tenant):
     repeated = SOURCE + " Project Lantern remains the delivery project."
     app, ids, viewer = staged(
         connection_factory,
@@ -737,86 +654,14 @@ def test_atomic_joint_repairs_repeated_identity_mention_without_rewriting_goals(
         write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
     )
 
-    class LocalIdentityRepair(AtomicProposalModel):
-        def __init__(self):
-            super().__init__()
-            self.repairs = 0
-
-        def review_atomic_joint_proposal(self, request, previous, feedback):
-            self.repairs += 1
-            assert feedback["code"] == "identity_rejected"
-            assert feedback["issues"][0]["path"][-1] == "mention"
-            amended = copy.deepcopy(previous)
-            amended["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["mention"][
-                "occurrence"
-            ] = 1
-            return amended
-
-    model = LocalIdentityRepair()
+    model = AtomicProposalModel()
     result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
     assert result.acknowledged
-    assert (model.calls, model.repairs) == (1, 1)
+    assert model.calls == 1
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT count(*) FROM semantic_runs.goal_versions"
         ).fetchone() == (1,)
-
-
-def test_missing_identity_passage_uses_one_locator_review(connection_factory, tenant):
-    app, ids, viewer = staged(
-        connection_factory,
-        tenant,
-        (SOURCE,),
-        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
-    )
-
-    class MissingPassage(AtomicProposalModel):
-        def __init__(self):
-            super().__init__()
-            self.repairs = 0
-            self.passage = None
-
-        def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
-            proposal = super().propose_atomic_joint_batch(
-                request, sources, search, lookup, current, **kwargs
-            )
-            mention = proposal["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
-                "mention"
-            ]
-            self.passage = mention["passage"]
-            mention["passage"] = None
-            mention["occurrence"] = 1
-            return proposal
-
-        def review_atomic_joint_proposal(self, request, previous, feedback):
-            self.repairs += 1
-            assert feedback["code"] == "identity_passage_required"
-            assert feedback["issues"][0]["path"] == [
-                "identity_batch",
-                "sources",
-                0,
-                "decisions",
-                "proposals",
-                0,
-                "mention",
-            ]
-            assert feedback["targets"] == [
-                {
-                    "path": "/identity_batch/sources/0/decisions/proposals/0/mention",
-                    "kind": "identity_mention",
-                }
-            ]
-            assert feedback["source_cards"][0]["source"] == "S1"
-            amended = copy.deepcopy(previous)
-            amended["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["mention"][
-                "passage"
-            ] = self.passage
-            return amended
-
-    model = MissingPassage()
-    result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
-    assert result.acknowledged
-    assert (model.calls, model.repairs) == (1, 1)
 
 
 def test_atomic_joint_accepts_goal_owner_with_evidence_without_exact_binding(
@@ -965,10 +810,8 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
                             "proposals": [
                                 {
                                     "action": "match",
-                                    "mention": {
-                                        "text": "Project Lantern",
-                                        "passage": card["passages"][0]["handle"],
-                                    },
+                                        "decision_key": "I1",
+                                        "subject": "Project Lantern",
                                     "targets": [owner["selector"]],
                                     "local_id": None,
                                     "name": None,
@@ -1076,32 +919,6 @@ def test_atomic_joint_goal_writer_failure_rolls_back_earlier_identity_and_state(
         ).fetchone() == (0,)
 
 
-def test_unique_issued_identity_mention_ignores_wrong_occurrence_only_when_safe() -> None:
-    session = object.__new__(_BatchSession)
-    source = "Agora signed. " + "x" * 128 + "\n\nOther work."
-    passages = issue_passages("S2", source, target_size=128)
-    session.issued_passages = {"S2": {item.handle: item for item in passages}}
-    mention = {"text": "Agora", "passage": "S2/P1", "occurrence": 2}
-    assert session._locate_wire_mention("S2", source, mention) == (0, 5)
-
-    repeated = source.replace("Other work.", "Agora worked.")
-    session.issued_passages = {
-        "S2": {item.handle: item for item in issue_passages("S2", repeated, target_size=128)}
-    }
-    with pytest.raises(IdentityValidationError, match="selected occurrence absent"):
-        session._locate_wire_mention("S2", repeated, mention)
-
-    session.issued_passages = {"S2": {item.handle: item for item in passages}}
-    assert session._locate_wire_mention("S2", source, {**mention, "passage": "S2/P2"}) == (
-        0,
-        5,
-    )
-    with pytest.raises(IdentityValidationError, match="selected occurrence absent"):
-        session._locate_wire_mention(
-            "S2", source, {**mention, "text": "Agoria", "passage": "S2/P2"}
-        )
-
-
 def test_invalid_identity_wire_keeps_its_exact_proposal_target() -> None:
     previous = {
         "identity_batch": {
@@ -1112,12 +929,8 @@ def test_invalid_identity_wire_keeps_its_exact_proposal_target() -> None:
                         "proposals": [
                             {
                                 "action": "invented",
-                                "mention": {
-                                    "text": "Lantern",
-                                    "passage": "S1/P1",
-                                    "quote": None,
-                                    "occurrence": 1,
-                                },
+                                "decision_key": "I1",
+                                "subject": "Lantern",
                                 "targets": [],
                                 "local_id": None,
                                 "name": None,
@@ -1205,7 +1018,7 @@ def test_atomic_joint_repairs_invalid_state_owner_without_rewriting_siblings(
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT policy_id FROM workflow_assimilation.batches"
-        ).fetchone() == ("shared-identity-batch-v26-local-repair-goal-participants",)
+        ).fetchone() == ("shared-identity-batch-v27-source-decisions",)
         assert connection.execute(
             "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
         ).fetchone() == (1,)

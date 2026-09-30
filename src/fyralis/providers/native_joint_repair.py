@@ -65,7 +65,7 @@ def editable_rows(
                 for key in ("object_sections", "goal_rows", "opening_rows", "decision_rows")
             },
         }
-    if code in {"identity_rejected", "identity_passage_required"}:
+    if code == "identity_rejected":
         identity = previous.get("identity_batch")
         sources = identity.get("sources", []) if isinstance(identity, dict) else []
         rows = []
@@ -73,10 +73,9 @@ def editable_rows(
             path = issue.get("path")
             if (
                 not isinstance(path, list)
-                or len(path) != 7
+                or len(path) < 6
                 or path[:2] != ["identity_batch", "sources"]
                 or path[3:5] != ["decisions", "proposals"]
-                or path[6] != "mention"
             ):
                 continue
             source_index, proposal_index = path[2], path[5]
@@ -150,7 +149,7 @@ def editable_rows(
 def schema(
     joint_schema: dict[str, Any], previous: dict[str, Any], feedback: dict[str, Any]
 ) -> dict[str, Any]:
-    """Use active mention and canonical State/Goal row types."""
+    """Use source decisions and canonical State/Goal row types."""
     final = next(
         item
         for item in joint_schema["properties"]["response"]["anyOf"]
@@ -169,7 +168,7 @@ def schema(
                     {
                         "source_index": {"type": "integer", "minimum": 0},
                         "proposal_index": {"type": "integer", "minimum": 0},
-                        "mention": joint_schema["$defs"]["IdentityWireMention"],
+                        "replacement": joint_schema["$defs"]["IdentityWireProposal"],
                     }
                 ),
                 "maxItems": len(editable["identity_rows"]),
@@ -296,38 +295,31 @@ def apply(
     updated = copy.deepcopy(previous)
     seen_identity: set[tuple[int, int]] = set()
     for edit in identity_edits:
-        if not isinstance(edit, dict) or set(edit) != {"source_index", "proposal_index", "mention"}:
-            raise ValueError("invalid identity mention edit")
+        if not isinstance(edit, dict) or set(edit) != {
+            "source_index",
+            "proposal_index",
+            "replacement",
+        }:
+            raise ValueError("invalid identity decision edit")
         source_index, proposal_index = edit["source_index"], edit["proposal_index"]
         key = (source_index, proposal_index)
-        mention = edit["mention"]
+        replacement = edit["replacement"]
         if (
             type(source_index) is not int
             or type(proposal_index) is not int
             or key not in identity_allowed
             or key in seen_identity
-            or not isinstance(mention, dict)
-            or set(mention) != {"text", "passage", "quote", "occurrence"}
-            or not isinstance(mention["text"], str)
-            or not mention["text"].strip()
-            or not isinstance(mention["passage"], str)
-            or mention["quote"] is not None
-            or (
-                mention["occurrence"] is not None
-                and (type(mention["occurrence"]) is not int or mention["occurrence"] < 1)
-            )
+            or not isinstance(replacement, dict)
         ):
-            raise ValueError("unrelated or malformed identity mention edit")
+            raise ValueError("unrelated or malformed identity decision edit")
         original = updated["identity_batch"]["sources"][source_index]["decisions"]["proposals"][
             proposal_index
-        ]["mention"]
-        # This path fixes a locator. Changing the subject, target or action needs
-        # the explicit full repair path.
-        if mention["text"] != original.get("text"):
-            raise ValueError("identity locator repair changed the mention subject")
+        ]
+        if replacement.get("decision_key") != original.get("decision_key"):
+            raise ValueError("identity repair changed its source decision key")
         updated["identity_batch"]["sources"][source_index]["decisions"]["proposals"][
             proposal_index
-        ]["mention"] = mention
+        ] = replacement
         seen_identity.add(key)
     response = updated.get("response")
     if not isinstance(response, dict):
@@ -484,7 +476,6 @@ def _target_schema(joint_schema: dict[str, Any], kind: str) -> dict[str, Any]:
     )["properties"]
     objects = final["objects"]["items"]
     rows = {
-        "identity_mention": joint_schema["$defs"]["IdentityWireMention"],
         "identity_proposal": joint_schema["$defs"]["IdentityWireProposal"],
         "object_owner": objects["properties"]["object"],
         "object_row": objects,
@@ -591,21 +582,13 @@ def apply_targets(
         kind = allowed[path]
         original = target_value(previous, path)
         replacement = edit["replacement"]
-        if kind == "identity_mention":
-            if not isinstance(replacement, dict) or replacement.get("text") != original.get("text"):
-                raise ValueError("identity locator repair changed the mention subject")
-        elif kind == "identity_proposal":
-            old_mention = original.get("mention") if isinstance(original, dict) else None
-            new_mention = replacement.get("mention") if isinstance(replacement, dict) else None
+        if kind == "identity_proposal":
             if (
-                isinstance(old_mention, dict)
-                and isinstance(old_mention.get("text"), str)
-                and (
-                    not isinstance(new_mention, dict)
-                    or new_mention.get("text") != old_mention["text"]
-                )
+                not isinstance(original, dict)
+                or not isinstance(replacement, dict)
+                or replacement.get("decision_key") != original.get("decision_key")
             ):
-                raise ValueError("identity proposal repair changed the mention subject")
+                raise ValueError("identity proposal repair changed its source key")
         elif kind in {"state_belief", "state_remove"}:
             _check_basis(replacement, "basis_evidence_handles", readable_evidence)
         elif kind == "goal_row":
