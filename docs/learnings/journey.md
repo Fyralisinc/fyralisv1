@@ -4972,6 +4972,11 @@ does not authorize another Codex CLI call.
   before overlays, proves default/code-only refresh plus removal/restore across two Repositories,
   and fails closed on partial, stale, cross-generation or tampered custody. Provider snapshot
   production and live GitHub behavior remain C13-live; deployment and Think remain disabled.
+- C14A now carries bounded public Slack history and discovered threads through shared PostgreSQL
+  acquisition, raw-custody V2 and deterministic normalized envelopes. The approved window is a
+  one-time backfill rather than an inefficient recurring full-history poll. C14B still owns live
+  overlap, edits/deletes/files, access lifecycle and governed downstream composition; C15 owns all
+  private/DM scope and no live Slack or Think path is enabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19292,3 +19297,39 @@ Lifecycle accounting:
 - Deferred: real provider code-snapshot production, webhook/poll overlap, large-Repository recovery
   and exact installation/Repository behavior to C13-live; worker isolation, cache policy and
   production recovery remain C19/C20.
+
+## 2026-10-01 — C14A governed public Slack backfill passed locally
+
+C14A replaces the temporary file-spool path only for the smallest governed Slack slice: an exact
+approved public-channel history window and its discovered reply threads. Trusted authority binds
+workspace, installation generation, sorted channel IDs/names, per-channel access and the historical
+start. The provider-free client verifies the token's workspace once per client, reloads authority
+around reads and rejects channels outside that scope. Every history/reply page uses the shared
+PostgreSQL lease/cursor and raw-custody V2 path; reply resources are persisted after parent custody
+and before its cursor advances.
+
+The first design used a recurring live resource, which would have replayed a multi-year workspace on
+every poll. Review replaced it before commit with bounded BACKFILL resources carrying exact UTC
+start/end ranges. Completed backfills are not leased again. C14B will add a separate incremental
+live strategy and poll/event overlap rather than hiding a high-water mark inside an opaque cursor.
+
+The DB-free normalizer binds raw tenant/install/generation/resource/topic/digest context, skips the
+duplicate parent in a reply page, preserves edited revision timestamps, and emits full-snapshot
+Slack message envelopes on the manifest topic. Each envelope uses the trusted public channel as a
+typed primary Object claim (`slack.channel.id`) and carries its exact access assertion. Empty or
+unsupported rows become deterministic controls; no deletion is inferred from absence.
+
+Lifecycle accounting:
+
+- Added: governed public Slack authority/config/credential contracts, bounded history/thread
+  resources, resource client/worker, V2 normalizer and sanitized PostgreSQL/mock tests.
+- Modified: the typed primary-Object union now includes Slack channel membership; public connector
+  exports and contract snapshots record the additive surface.
+- Superseded: trial-file custody as the intended public-history transport and recurring full-history
+  polling as the initial design. Trial tooling remains active for preserved demos and private scope.
+- Retired or deleted: no runtime, schema, migration, fixture or historical receipt.
+- Preserved: all trial Slack/Notion bytes, private/DM behavior, Evidence canonicalization, current
+  grounding/authorization/Think behavior and every live/deployed switch.
+- Deferred: live overlap, edit/delete/file and access transitions, Slack adapter/grounding/
+  authorization composition and load to C14B; real provider facts to C14-live; private and DM scope
+  to C15.

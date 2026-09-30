@@ -1,22 +1,71 @@
 import unicodedata
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import Field, field_validator
+from pydantic import AwareDatetime, Field, SecretStr, field_validator, model_validator
 
 from fyralis.connectors.http import (
     EnvironmentSecretReferenceV1,
     SourceHttpLimitsV1,
     validate_trial_base_url,
 )
-from fyralis.foundation import Contract, SourceInstanceId, TenantId
+from fyralis.foundation import AccessLabel, Contract, SourceInstanceId, TenantId
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=1024, pattern=r"\S")]
 PositiveInteger = Annotated[int, Field(ge=1)]
+SlackChannelId = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")]
 SlackConversationKind = Literal[
     "public_channel", "private_channel", "direct_message", "group_direct_message"
 ]
 PUBLIC_SLACK_CONVERSATION_KINDS: frozenset[SlackConversationKind] = frozenset({"public_channel"})
+
+
+class SlackTrustedChannelV1(Contract):
+    channel_id: SlackChannelId
+    display_name: NonBlank
+    access: AccessLabel
+
+
+class SlackInstallationAuthorityV1(Contract):
+    enabled: bool = False
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    workspace_id: NonBlank
+    approved_history_start: AwareDatetime
+    public_channels: Annotated[tuple[SlackTrustedChannelV1, ...], Field(min_length=1)]
+
+    @field_validator("tenant_id", "source_instance_id", "connector_installation_id", "workspace_id")
+    @classmethod
+    def normalize_authority_identity(cls, value: str) -> str:
+        normalized = unicodedata.normalize("NFC", value)
+        if not normalized.strip():
+            raise ValueError("Slack authority identity cannot be blank")
+        return normalized
+
+    @field_validator("public_channels")
+    @classmethod
+    def channels_are_unique_and_sorted(
+        cls, values: tuple[SlackTrustedChannelV1, ...]
+    ) -> tuple[SlackTrustedChannelV1, ...]:
+        identifiers = [value.channel_id for value in values]
+        if len(identifiers) != len(set(identifiers)):
+            raise ValueError("Slack public channels must be unique")
+        return tuple(sorted(values, key=lambda value: value.channel_id))
+
+    @model_validator(mode="after")
+    def channel_access_matches_tenant(self) -> "SlackInstallationAuthorityV1":
+        if self.approved_history_start <= datetime(1970, 1, 1, tzinfo=UTC):
+            raise ValueError("Slack approved history start must be after the Unix epoch")
+        if any(channel.access.tenant_id != self.tenant_id for channel in self.public_channels):
+            raise ValueError("Slack channel access must match the installation tenant")
+        return self
+
+
+class SlackRuntimeCredentialV1(Contract):
+    secret: SecretStr
 
 
 class SlackTrialLimitsV1(Contract):

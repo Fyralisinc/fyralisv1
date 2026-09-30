@@ -637,6 +637,14 @@ Promote capability rows in order:
 Test history/live overlap, thread ordering, membership changes, bot/user visibility, file access,
 retention/deletion, rate limits, workspace disconnect, actor mapping, and current revocation.
 
+Local/provider-free delivery is split without weakening C14. C14A moves only bounded public-channel
+history and discovered threads onto the shared PostgreSQL lease/cursor and raw-custody V2 path,
+ending the approved historical window as a one-time backfill. C14B adds incremental poll/event
+overlap, explicit edit/delete/file rows, complete inventories, channel/workspace access lifecycle,
+the Slack adapter/grounding/authorization composition and representative load. C14-live then
+qualifies actual Slack scopes, retention, membership, rate limits and provider behavior with Think
+off. Private channels and direct/group messages remain the separate C15 security gate.
+
 ### P7D: Notion
 
 - pages/databases and complete block pagination;
@@ -758,7 +766,9 @@ fetchers or manifests alone do not meet this gate.
 | C13B1 — locally complete | GitHub exact code custody | Upstream receipt-bound deterministic archives cross immutable S3 custody into the C11 worker; source/cache tamper and generation mismatch fail closed |
 | C13B2 — locally complete | GitHub code lifecycle through governed path | Default/PR refresh, complete open-PR inventory, access removal/restore, overlay retirement and multi-Repository recovery |
 | C13-live | GitHub approved live shadow | Exact consenting installation/Repositories/scopes/history, Think off |
-| C14 | Slack public/edit/delete/file rows | Access/lifecycle/shadow gate |
+| C14A — locally complete | Slack public history and thread snapshots | Bounded backfill, raw custody V2, restart, authority and normalized-envelope gate |
+| C14B | Slack public live/edit/delete/file rows | Poll/event overlap, access/lifecycle, downstream composition and load gate |
+| C14-live | Slack approved public-channel shadow | Exact consenting workspace/scopes/channels/retention/rate limits, Think off |
 | C15 | Slack private/DM rows | Separate restricted-scope security gate |
 | C16 | Notion page/block rows | Large-document/access/reconciliation gate |
 | C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |

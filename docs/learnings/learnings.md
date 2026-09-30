@@ -6739,3 +6739,14 @@ contiguous and durably custodied, verify each raw message/object against its att
 one complete inventory for every currently allowed Repository before applying absence. Restrictive
 current authority may still hide content immediately; inventory completeness controls retirement,
 not access enforcement.
+
+## LRN-20261001-INGESTION-96 — A pagination cursor is not a Slack live high-water mark
+
+Slack pagination cursors advance within one enumeration. Resetting that cursor after a terminal page
+does not describe what changed since the previous cycle; using it as if it did either misses updates
+or repeats the entire retained history.
+
+Future guardrail: make initial history an explicitly bounded, one-time backfill. Add live operation
+only with a separately persisted provider time/event watermark, deliberate overlap and deterministic
+deduplication/reconciliation. Never infer message deletion from its absence in a poll, and verify the
+credential's workspace before trusting channel IDs.

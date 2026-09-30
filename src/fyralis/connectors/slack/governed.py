@@ -1,0 +1,467 @@
+from __future__ import annotations
+
+import hashlib
+import ipaddress
+import json
+import re
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Annotated, Protocol
+from urllib.parse import urlsplit
+
+from pydantic import Field
+
+from fyralis.connectors.http import (
+    SourceAccessOrExistenceUnknown,
+    SourceAuthenticationError,
+    SourceHttpClient,
+    SourceHttpError,
+    SourceHttpLimitsV1,
+    SourceMalformedResponse,
+    SourceRuntimeCredentialV1,
+)
+from fyralis.connectors.runtime import (
+    AcquisitionCaptureResultV1,
+    AcquisitionInstallationV1,
+    AcquisitionLaneV1,
+    AcquisitionResourceV1,
+    AcquisitionStateConflict,
+    PostgresAcquisitionState,
+    RawBroker,
+    RawCaptureCommandV2,
+    RawObjectStore,
+    capture_raw_page_v2,
+)
+from fyralis.foundation import Contract
+
+from .client import SlackAcquisitionError
+from .types import SlackInstallationAuthorityV1, SlackRuntimeCredentialV1
+
+NonBlank = Annotated[str, Field(min_length=1, max_length=512, pattern=r"\S")]
+_TIMESTAMP = re.compile(r"^[0-9]{1,20}\.[0-9]{1,10}$")
+
+
+class SlackRawCustody(RawObjectStore, Protocol):
+    def read(self, key: str) -> bytes: ...
+
+
+@dataclass(frozen=True)
+class SlackProviderFreeAcquisitionConfigV1:
+    authority: SlackInstallationAuthorityV1
+    base_url: str
+    http_limits: SourceHttpLimitsV1
+    page_size: int = 100
+    max_pages: int = 10_000
+    max_messages_per_page: int = 200
+
+    def __post_init__(self) -> None:
+        parsed = urlsplit(self.base_url)
+        if (
+            parsed.scheme != "http"
+            or parsed.hostname is None
+            or parsed.port is None
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.path not in {"", "/"}
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise ValueError("provider-free Slack base URL must be a literal loopback HTTP origin")
+        try:
+            address = ipaddress.ip_address(parsed.hostname)
+        except ValueError as error:
+            raise ValueError(
+                "provider-free Slack base URL must use a literal loopback IP"
+            ) from error
+        if not address.is_loopback:
+            raise ValueError("provider-free Slack base URL must use a literal loopback IP")
+        if not 1 <= self.page_size <= 200 or not 1 <= self.max_messages_per_page <= 200:
+            raise ValueError("Slack page bounds must be between 1 and 200")
+        if not 1 <= self.max_pages <= 100_000:
+            raise ValueError("Slack page count bound is invalid")
+        object.__setattr__(self, "base_url", self.base_url.rstrip("/"))
+
+
+class SlackResourcePageV1(Contract):
+    installation_generation: int = Field(ge=1)
+    resource_kind: NonBlank
+    resource_id: NonBlank
+    request_cursor: str | None
+    next_cursor: str | None
+    complete: bool
+    raw_response: bytes
+    raw_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
+class SlackResourceClientV1:
+    def __init__(
+        self,
+        configuration: SlackProviderFreeAcquisitionConfigV1,
+        credential: SlackRuntimeCredentialV1,
+        *,
+        current_authority: Callable[[], SlackInstallationAuthorityV1],
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self._configuration = configuration
+        self._current_authority = current_authority
+        self._workspace_verified = False
+        self._http = SourceHttpClient(
+            base_url=configuration.base_url,
+            credential=SourceRuntimeCredentialV1(secret=credential.secret),
+            limits=configuration.http_limits,
+            sleep=sleep,
+        )
+
+    @property
+    def max_pages(self) -> int:
+        return self._configuration.max_pages
+
+    def assert_current_authority(self) -> None:
+        if self._current_authority() != self._configuration.authority:
+            raise SlackAcquisitionError("Slack installation authority changed during acquisition")
+
+    def fetch(self, resource: AcquisitionResourceV1, *, cursor: str | None) -> SlackResourcePageV1:
+        authority = self._configuration.authority
+        if not authority.enabled:
+            raise SlackAcquisitionError("Slack connector is disabled")
+        if (
+            resource.tenant_id != authority.tenant_id
+            or resource.source_instance_id != authority.source_instance_id
+            or resource.connector_installation_id != authority.connector_installation_id
+            or resource.installation_generation != authority.installation_generation
+            or resource.lane is not AcquisitionLaneV1.BACKFILL
+            or resource.range_start is None
+            or resource.range_end is None
+        ):
+            raise SlackAcquisitionError("Slack resource authority does not match configuration")
+        channel, parent = _parse_resource(resource.resource_id)
+        if channel not in {item.channel_id for item in authority.public_channels}:
+            raise SlackAcquisitionError("Slack channel resource is outside trusted scope")
+        self.assert_current_authority()
+        self._assert_workspace()
+        query: dict[str, str | int] = {
+            "channel": channel,
+            "inclusive": "true",
+            "limit": self._configuration.page_size,
+            "oldest": _slack_timestamp(resource.range_start),
+            "latest": _slack_timestamp(resource.range_end),
+        }
+        path = "/api/conversations.history"
+        resource_kind = "slack_channel_history"
+        if parent is not None:
+            path = "/api/conversations.replies"
+            resource_kind = "slack_thread_replies"
+            query["ts"] = parent
+        if cursor is not None:
+            query["cursor"] = cursor
+        try:
+            response = self._http.get(path, query=query)
+        except SourceAccessOrExistenceUnknown as error:
+            raise SlackAcquisitionError("Slack channel access or existence is unknown") from error
+        except SourceAuthenticationError as error:
+            raise SlackAcquisitionError("Slack authentication failed") from error
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise SlackAcquisitionError(str(error)) from error
+        payload = response.payload
+        if payload.get("ok") is not True:
+            raise SlackAcquisitionError("Slack rejected the read request")
+        messages = payload.get("messages")
+        if type(messages) is not list or len(messages) > self._configuration.max_messages_per_page:
+            raise SlackAcquisitionError("Slack returned malformed or oversized message page")
+        for value in messages:
+            if type(value) is not dict:
+                raise SlackAcquisitionError("Slack returned malformed message identity")
+            timestamp = value.get("ts")
+            if type(timestamp) is not str or _TIMESTAMP.fullmatch(timestamp) is None:
+                raise SlackAcquisitionError("Slack returned malformed message identity")
+        metadata = payload.get("response_metadata", {})
+        if type(metadata) is not dict:
+            raise SlackAcquisitionError("Slack returned malformed pagination metadata")
+        raw_cursor = metadata.get("next_cursor")
+        if raw_cursor in {None, ""}:
+            next_cursor = None
+        elif type(raw_cursor) is str and raw_cursor:
+            next_cursor = raw_cursor
+        else:
+            raise SlackAcquisitionError("Slack returned malformed pagination cursor")
+        has_more = payload.get("has_more")
+        if has_more is not None and (
+            type(has_more) is not bool or has_more != (next_cursor is not None)
+        ):
+            raise SlackAcquisitionError("Slack returned inconsistent pagination")
+        self.assert_current_authority()
+        return SlackResourcePageV1(
+            installation_generation=authority.installation_generation,
+            resource_kind=resource_kind,
+            resource_id=resource.resource_id,
+            request_cursor=cursor,
+            next_cursor=next_cursor,
+            complete=next_cursor is None,
+            raw_response=response.raw,
+            raw_digest=hashlib.sha256(response.raw).hexdigest(),
+        )
+
+    def _assert_workspace(self) -> None:
+        if self._workspace_verified:
+            return
+        try:
+            response = self._http.get("/api/auth.test")
+        except SourceAuthenticationError as error:
+            raise SlackAcquisitionError("Slack authentication failed") from error
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise SlackAcquisitionError(str(error)) from error
+        if (
+            response.payload.get("ok") is not True
+            or response.payload.get("team_id") != self._configuration.authority.workspace_id
+        ):
+            raise SlackAcquisitionError("Slack workspace identity does not match authority")
+        self.assert_current_authority()
+        self._workspace_verified = True
+
+
+@dataclass
+class SlackGovernedAcquisitionWorker:
+    state: PostgresAcquisitionState
+    installation: AcquisitionInstallationV1
+    client: SlackResourceClientV1
+    objects: SlackRawCustody
+    broker: RawBroker
+    owner_id: str
+    lease_ttl: timedelta = timedelta(minutes=5)
+    live_poll_interval: timedelta = timedelta(minutes=5)
+    after_stage: Callable[[str], None] | None = None
+
+    def process_one(self, *, now: datetime) -> AcquisitionCaptureResultV1 | None:
+        try:
+            lease = self.state.acquire_next_lease(
+                self.installation, owner_id=self.owner_id, now=now, ttl=self.lease_ttl
+            )
+        except AcquisitionStateConflict as error:
+            if str(error) == "no acquisition resource is currently eligible":
+                return None
+            raise
+        try:
+            self.client.assert_current_authority()
+            resource = self.state.resource_for_lease(self.installation, lease, now=now)
+            cursor = self.state.cursor(self.installation, resource)
+            if self.state.cycle_page_count(self.installation, resource) >= self.client.max_pages:
+                raise SlackAcquisitionError("Slack resource page bound exceeded")
+            capture_id = _capture_id(
+                self.installation, resource, cursor.cursor_value, cursor.cursor_version
+            )
+            resumed = self._resume_page(resource, capture_id)
+            if resumed is None:
+                page = self.client.fetch(resource, cursor=cursor.cursor_value)
+                next_eligible = (
+                    now + timedelta(microseconds=1)
+                    if not page.complete
+                    else now + self.live_poll_interval
+                )
+            else:
+                page, next_eligible = resumed
+            command = RawCaptureCommandV2(
+                tenant_id=self.installation.tenant_id,
+                source_instance_id=self.installation.source_instance_id,
+                connector_installation_id=self.installation.connector_installation_id,
+                installation_generation=self.installation.installation_generation,
+                capture_id=capture_id,
+                ingress_kind="slack_poll",
+                resource_kind=page.resource_kind,
+                resource_id=page.resource_id,
+                stream_name="fyralis.v1.raw.slack",
+            )
+            attempt = self.state.prepare_capture(
+                self.installation,
+                lease,
+                resource,
+                command,
+                page_digest=page.raw_digest,
+                cursor_after=page.next_cursor,
+                cycle_complete=page.complete,
+                next_eligible_at=next_eligible,
+                now=now,
+            )
+            if attempt.receipt is None:
+                receipt = capture_raw_page_v2(
+                    command, page, objects=self.objects, broker=self.broker
+                )
+                self.state.record_custody(self.installation, lease, command, receipt, now=now)
+            if self.after_stage is not None:
+                self.after_stage("custody_recorded")
+            self._register_threads(resource, page.raw_response, now=now)
+            self.client.assert_current_authority()
+            return self.state.advance_cursor(self.installation, lease, command.capture_id, now=now)
+        finally:
+            self.state.release_lease(self.installation, lease, now=now)
+
+    def _resume_page(
+        self, resource: AcquisitionResourceV1, capture_id: str
+    ) -> tuple[SlackResourcePageV1, datetime] | None:
+        try:
+            attempt = self.state.capture_attempt(self.installation, capture_id)
+        except AcquisitionStateConflict as error:
+            if str(error) == "capture attempt is not prepared":
+                return None
+            raise
+        if attempt.receipt is None:
+            return None
+        raw = self.objects.read(attempt.receipt.object_receipt.object_key)
+        if hashlib.sha256(raw).hexdigest() != attempt.page_digest:
+            raise SlackAcquisitionError("durable Slack raw custody failed integrity verification")
+        _, parent = _parse_resource(resource.resource_id)
+        return (
+            SlackResourcePageV1(
+                installation_generation=self.installation.installation_generation,
+                resource_kind=(
+                    "slack_channel_history" if parent is None else "slack_thread_replies"
+                ),
+                resource_id=resource.resource_id,
+                request_cursor=attempt.cursor_before,
+                next_cursor=attempt.cursor_after,
+                complete=attempt.cycle_complete,
+                raw_response=raw,
+                raw_digest=attempt.page_digest,
+            ),
+            attempt.next_eligible_at,
+        )
+
+    def _register_threads(
+        self, parent_resource: AcquisitionResourceV1, raw_page: bytes, *, now: datetime
+    ) -> None:
+        channel, parent = _parse_resource(parent_resource.resource_id)
+        if parent is not None:
+            return
+        payload = _closed_object(raw_page)
+        messages = payload.get("messages")
+        if type(messages) is not list:
+            raise SlackAcquisitionError("Slack history page changed after validation")
+        for value in messages:
+            if type(value) is not dict:
+                raise SlackAcquisitionError("Slack history page changed after validation")
+            reply_count = value.get("reply_count", 0)
+            if type(reply_count) is not int or reply_count < 0:
+                raise SlackAcquisitionError("Slack returned malformed reply count")
+            if reply_count == 0:
+                continue
+            timestamp = value.get("ts")
+            if type(timestamp) is not str or _TIMESTAMP.fullmatch(timestamp) is None:
+                raise SlackAcquisitionError("Slack returned malformed thread identity")
+            self.state.register_resource(
+                AcquisitionResourceV1(
+                    tenant_id=parent_resource.tenant_id,
+                    source_instance_id=parent_resource.source_instance_id,
+                    connector_installation_id=parent_resource.connector_installation_id,
+                    installation_generation=parent_resource.installation_generation,
+                    resource_id=f"channel/{channel}/thread/{timestamp}",
+                    lane=AcquisitionLaneV1.BACKFILL,
+                    range_start=parent_resource.range_start,
+                    range_end=parent_resource.range_end,
+                ),
+                now=now + timedelta(microseconds=1),
+            )
+
+
+def slack_acquisition_installation_v1(
+    authority: SlackInstallationAuthorityV1,
+    *,
+    authority_digest: str,
+    credential_reference: str,
+) -> AcquisitionInstallationV1:
+    return AcquisitionInstallationV1(
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        source_type="slack",
+        authority_digest=authority_digest,
+        credential_reference=credential_reference,
+        enabled=authority.enabled,
+    )
+
+
+def slack_initial_public_resources_v1(
+    installation: AcquisitionInstallationV1,
+    *,
+    authority: SlackInstallationAuthorityV1,
+    as_of: datetime,
+) -> tuple[AcquisitionResourceV1, ...]:
+    if (
+        installation.source_type != "slack"
+        or installation.tenant_id != authority.tenant_id
+        or installation.source_instance_id != authority.source_instance_id
+        or installation.connector_installation_id != authority.connector_installation_id
+        or installation.installation_generation != authority.installation_generation
+    ):
+        raise ValueError("Slack installation authority does not match acquisition installation")
+    if as_of.tzinfo is None or as_of <= authority.approved_history_start:
+        raise ValueError("Slack history range must be timezone-aware and increasing")
+    return tuple(
+        AcquisitionResourceV1(
+            tenant_id=installation.tenant_id,
+            source_instance_id=installation.source_instance_id,
+            connector_installation_id=installation.connector_installation_id,
+            installation_generation=installation.installation_generation,
+            resource_id=f"channel/{channel.channel_id}/history",
+            lane=AcquisitionLaneV1.BACKFILL,
+            range_start=authority.approved_history_start.astimezone(UTC),
+            range_end=as_of.astimezone(UTC),
+        )
+        for channel in authority.public_channels
+    )
+
+
+def _parse_resource(value: str) -> tuple[str, str | None]:
+    parts = value.split("/")
+    if len(parts) == 3 and parts[0] == "channel" and parts[2] == "history":
+        return parts[1], None
+    if (
+        len(parts) == 4
+        and parts[0] == "channel"
+        and parts[2] == "thread"
+        and _TIMESTAMP.fullmatch(parts[3]) is not None
+    ):
+        return parts[1], parts[3]
+    raise SlackAcquisitionError("malformed Slack public resource")
+
+
+def _capture_id(
+    installation: AcquisitionInstallationV1,
+    resource: AcquisitionResourceV1,
+    cursor: str | None,
+    version: int,
+) -> str:
+    basis = {
+        "cursor": cursor,
+        "cursor_version": version,
+        "installation_generation": installation.installation_generation,
+        "resource_id": resource.resource_id,
+        "source_instance_id": str(installation.source_instance_id),
+        "tenant_id": str(installation.tenant_id),
+    }
+    return hashlib.sha256(
+        json.dumps(basis, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()[:32]
+
+
+def _slack_timestamp(value: datetime) -> str:
+    return f"{int(value.timestamp())}.{value.microsecond:06d}"
+
+
+def _closed_object(raw: bytes) -> dict[str, object]:
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate Slack field")
+            result[key] = value
+        return result
+
+    try:
+        value = json.loads(raw, object_pairs_hook=reject_duplicates)
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+        raise SlackAcquisitionError("Slack page changed after validation") from error
+    if type(value) is not dict:
+        raise SlackAcquisitionError("Slack page changed after validation")
+    return value

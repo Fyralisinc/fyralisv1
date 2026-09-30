@@ -7472,6 +7472,76 @@
       "message"
     ]
   },
+  "fyralis.connectors.slack.governed.SlackResourcePageV1": {
+    "additionalProperties": false,
+    "properties": {
+      "complete": {
+        "title": "Complete",
+        "type": "boolean"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "next_cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Next Cursor"
+      },
+      "raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Digest",
+        "type": "string"
+      },
+      "raw_response": {
+        "format": "binary",
+        "title": "Raw Response",
+        "type": "string"
+      },
+      "request_cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Request Cursor"
+      },
+      "resource_id": {
+        "maxLength": 512,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Resource Id",
+        "type": "string"
+      },
+      "resource_kind": {
+        "maxLength": 512,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Resource Kind",
+        "type": "string"
+      }
+    },
+    "required": [
+      "installation_generation",
+      "resource_kind",
+      "resource_id",
+      "request_cursor",
+      "next_cursor",
+      "complete",
+      "raw_response",
+      "raw_digest"
+    ]
+  },
   "fyralis.connectors.slack.types.SlackDiscoveryConfigV1": {
     "$defs": {
       "SourceHttpLimitsV1": {
@@ -7646,6 +7716,119 @@
       "workspace_name",
       "authorizing_user_id",
       "conversations"
+    ]
+  },
+  "fyralis.connectors.slack.types.SlackInstallationAuthorityV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "SlackTrustedChannelV1": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "channel_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Channel Id",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel_id",
+          "display_name",
+          "access"
+        ],
+        "title": "SlackTrustedChannelV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "approved_history_start": {
+        "format": "date-time",
+        "title": "Approved History Start",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "public_channels": {
+        "items": {
+          "$ref": "#/$defs/SlackTrustedChannelV1"
+        },
+        "minItems": 1,
+        "title": "Public Channels",
+        "type": "array"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "workspace_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Workspace Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "workspace_id",
+      "approved_history_start",
+      "public_channels"
     ]
   },
   "fyralis.connectors.slack.types.SlackInstallationConfigV1": {
@@ -7872,6 +8055,20 @@
       "limits"
     ]
   },
+  "fyralis.connectors.slack.types.SlackRuntimeCredentialV1": {
+    "additionalProperties": false,
+    "properties": {
+      "secret": {
+        "format": "password",
+        "title": "Secret",
+        "type": "string",
+        "writeOnly": true
+      }
+    },
+    "required": [
+      "secret"
+    ]
+  },
   "fyralis.connectors.slack.types.SlackTrialLimitsV1": {
     "additionalProperties": false,
     "properties": {
@@ -7933,6 +8130,58 @@
       }
     },
     "required": []
+  },
+  "fyralis.connectors.slack.types.SlackTrustedChannelV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access": {
+        "$ref": "#/$defs/AccessLabel"
+      },
+      "channel_id": {
+        "maxLength": 64,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "title": "Channel Id",
+        "type": "string"
+      },
+      "display_name": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Display Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "channel_id",
+      "display_name",
+      "access"
+    ]
   },
   "fyralis.evaluation.answerability.AnswerabilityBudget": {
     "additionalProperties": false,
@@ -21922,7 +22171,8 @@
           "object_kind": {
             "enum": [
               "project",
-              "repository"
+              "repository",
+              "other"
             ],
             "title": "Object Kind",
             "type": "string"
@@ -21930,7 +22180,8 @@
           "reference_namespace": {
             "enum": [
               "jira.project.id",
-              "github.repository.id"
+              "github.repository.id",
+              "slack.channel.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -21949,7 +22200,8 @@
               "comment_belongs_to_repository",
               "pr_targets_repository",
               "review_belongs_to_repository",
-              "review_comment_belongs_to_repository"
+              "review_comment_belongs_to_repository",
+              "message_belongs_to_channel"
             ],
             "title": "Relationship",
             "type": "string"
@@ -22368,7 +22620,8 @@
           "object_kind": {
             "enum": [
               "project",
-              "repository"
+              "repository",
+              "other"
             ],
             "title": "Object Kind",
             "type": "string"
@@ -22376,7 +22629,8 @@
           "reference_namespace": {
             "enum": [
               "jira.project.id",
-              "github.repository.id"
+              "github.repository.id",
+              "slack.channel.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -22395,7 +22649,8 @@
               "comment_belongs_to_repository",
               "pr_targets_repository",
               "review_belongs_to_repository",
-              "review_comment_belongs_to_repository"
+              "review_comment_belongs_to_repository",
+              "message_belongs_to_channel"
             ],
             "title": "Relationship",
             "type": "string"
@@ -22506,7 +22761,8 @@
           "object_kind": {
             "enum": [
               "project",
-              "repository"
+              "repository",
+              "other"
             ],
             "title": "Object Kind",
             "type": "string"
@@ -22514,7 +22770,8 @@
           "reference_namespace": {
             "enum": [
               "jira.project.id",
-              "github.repository.id"
+              "github.repository.id",
+              "slack.channel.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -22533,7 +22790,8 @@
               "comment_belongs_to_repository",
               "pr_targets_repository",
               "review_belongs_to_repository",
-              "review_comment_belongs_to_repository"
+              "review_comment_belongs_to_repository",
+              "message_belongs_to_channel"
             ],
             "title": "Relationship",
             "type": "string"
@@ -22900,7 +23158,8 @@
           "object_kind": {
             "enum": [
               "project",
-              "repository"
+              "repository",
+              "other"
             ],
             "title": "Object Kind",
             "type": "string"
@@ -22908,7 +23167,8 @@
           "reference_namespace": {
             "enum": [
               "jira.project.id",
-              "github.repository.id"
+              "github.repository.id",
+              "slack.channel.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -22927,7 +23187,8 @@
               "comment_belongs_to_repository",
               "pr_targets_repository",
               "review_belongs_to_repository",
-              "review_comment_belongs_to_repository"
+              "review_comment_belongs_to_repository",
+              "message_belongs_to_channel"
             ],
             "title": "Relationship",
             "type": "string"
@@ -23021,7 +23282,8 @@
           "object_kind": {
             "enum": [
               "project",
-              "repository"
+              "repository",
+              "other"
             ],
             "title": "Object Kind",
             "type": "string"
@@ -23029,7 +23291,8 @@
           "reference_namespace": {
             "enum": [
               "jira.project.id",
-              "github.repository.id"
+              "github.repository.id",
+              "slack.channel.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -23048,7 +23311,8 @@
               "comment_belongs_to_repository",
               "pr_targets_repository",
               "review_belongs_to_repository",
-              "review_comment_belongs_to_repository"
+              "review_comment_belongs_to_repository",
+              "message_belongs_to_channel"
             ],
             "title": "Relationship",
             "type": "string"
@@ -23810,7 +24074,8 @@
           "object_kind": {
             "enum": [
               "project",
-              "repository"
+              "repository",
+              "other"
             ],
             "title": "Object Kind",
             "type": "string"
@@ -23818,7 +24083,8 @@
           "reference_namespace": {
             "enum": [
               "jira.project.id",
-              "github.repository.id"
+              "github.repository.id",
+              "slack.channel.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -23837,7 +24103,8 @@
               "comment_belongs_to_repository",
               "pr_targets_repository",
               "review_belongs_to_repository",
-              "review_comment_belongs_to_repository"
+              "review_comment_belongs_to_repository",
+              "message_belongs_to_channel"
             ],
             "title": "Relationship",
             "type": "string"
@@ -24263,7 +24530,8 @@
       "object_kind": {
         "enum": [
           "project",
-          "repository"
+          "repository",
+          "other"
         ],
         "title": "Object Kind",
         "type": "string"
@@ -24271,7 +24539,8 @@
       "reference_namespace": {
         "enum": [
           "jira.project.id",
-          "github.repository.id"
+          "github.repository.id",
+          "slack.channel.id"
         ],
         "title": "Reference Namespace",
         "type": "string"
@@ -24290,7 +24559,8 @@
           "comment_belongs_to_repository",
           "pr_targets_repository",
           "review_belongs_to_repository",
-          "review_comment_belongs_to_repository"
+          "review_comment_belongs_to_repository",
+          "message_belongs_to_channel"
         ],
         "title": "Relationship",
         "type": "string"

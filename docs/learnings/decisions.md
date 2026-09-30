@@ -10438,3 +10438,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: complete/repeated/incomplete/tampered-cycle tests; missing-Repository and full-revocation
   tests; two-Repository narrowing, restoration and code-only refresh; existing C11, overlay,
   governed acquisition and normalization regressions; architecture/contracts, Ruff and strict mypy.
+
+## DEC-20261001-368 — Backfill public Slack history as bounded resources before adding live overlap
+
+- Status: accepted for local/provider-free C14A; live/edit/delete/file/access behavior, private
+  scope, deployment and activation remain unapproved.
+- Decision: bind one approved UTC history window to each trusted public channel and acquire it as a
+  completed BACKFILL resource. Discover reply threads only from already-custodied parent pages and
+  persist them before parent cursor advance with the same range. Verify workspace identity once per
+  credential-bound client and current authority around provider reads. Normalize messages into
+  full-snapshot envelopes whose typed primary Object is the trusted Slack channel.
+- Consequences: restart and pagination cannot silently refetch after custody, completed history is
+  not replayed every poll, and a token for another workspace fails before channel history. Absence
+  never means deletion. Incremental polling/events require a separately reviewed C14B strategy;
+  C14A creates no fake high-water cursor, private/DM authority or downstream readiness bypass.
+- Evidence: sanitized mock workspace identity/history/thread pages, PostgreSQL crash resume and
+  child-before-cursor tests, authority/workspace rejection, edited-thread normalization, trial
+  regressions, architecture/contracts, Ruff and strict mypy.

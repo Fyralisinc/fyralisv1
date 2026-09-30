@@ -134,9 +134,10 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "pr_targets_repository",
         "review_belongs_to_repository",
         "review_comment_belongs_to_repository",
+        "message_belongs_to_channel",
     ]
-    object_kind: Literal["project", "repository"]
-    reference_namespace: Literal["jira.project.id", "github.repository.id"]
+    object_kind: Literal["project", "repository", "other"]
+    reference_namespace: Literal["jira.project.id", "github.repository.id", "slack.channel.id"]
     reference_value: NonBlank
 
     @model_validator(mode="after")
@@ -144,6 +145,10 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         if self.reference_namespace == "jira.project.id":
             if self.object_kind != "project" or self.relationship != "issue_belongs_to_project":
                 raise ValueError("Jira primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "slack.channel.id":
+            if self.object_kind != "other" or self.relationship != "message_belongs_to_channel":
+                raise ValueError("Slack primary Object claim fields do not match")
             return self
         if self.object_kind != "repository" or self.relationship not in {
             "repository_is_primary_subject",
