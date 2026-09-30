@@ -30,9 +30,18 @@ from fyralis.connectors.github.errors import (
     GitHubAcquisitionConflict,
     GitHubAcquisitionError,
 )
+from fyralis.connectors.github.governed import (
+    GitHubGovernedAcquisitionWorker,
+    GitHubResourceClientV1,
+    GitHubResourcePageV1,
+    github_acquisition_installation_v1,
+    github_collection_resource_v1,
+    github_initial_work_resources_v1,
+)
 from fyralis.connectors.github.normalizer import (
     github_capture_configuration_digest_v1,
     normalize_github_capture_v1,
+    normalize_github_resource_page_v1,
     seal_github_poll_outcomes_v1,
 )
 from fyralis.connectors.github.pull_context import (
@@ -82,6 +91,7 @@ __all__ = [
     "GitHubDefaultBranchSnapshotV1",
     "GitHubDiscoveredRepositoryV1",
     "GitHubDiscoveryResultV1",
+    "GitHubGovernedAcquisitionWorker",
     "GitHubInstallationAuthorityV1",
     "GitHubInstallationTokenV1",
     "GitHubPollOutcomeV1",
@@ -97,7 +107,9 @@ __all__ = [
     "GitHubRateLimitSnapshotV1",
     "GitHubRawPageV1",
     "GitHubRepositoryRelationshipV1",
+    "GitHubResourceClientV1",
     "GitHubResourceKindV1",
+    "GitHubResourcePageV1",
     "GitHubRuntimeCredentialV1",
     "GitHubSecretReferenceV1",
     "GitHubVerifiedWebhookV1",
@@ -106,7 +118,10 @@ __all__ = [
     "GitHubWorkRecordV1",
     "derive_github_pull_code_context_digest_v1",
     "discover_github_repositories_v1",
+    "github_acquisition_installation_v1",
     "github_capture_configuration_digest_v1",
+    "github_collection_resource_v1",
+    "github_initial_work_resources_v1",
     "github_pull_code_context_canonical_bytes_v1",
     "inspect_github_default_branch_v1",
     "inspect_github_pull_code_context_v1",
@@ -114,6 +129,7 @@ __all__ = [
     "mint_github_installation_token_v1",
     "normalize_github_capture_v1",
     "normalize_github_pull_code_context_responses_v1",
+    "normalize_github_resource_page_v1",
     "poll_github_collection_v1",
     "poll_github_initial_history_v1",
     "replay_github_pull_code_context_v1",

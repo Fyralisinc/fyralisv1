@@ -1,0 +1,370 @@
+from __future__ import annotations
+
+import hashlib
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+from fyralis.connectors.github import (
+    GitHubAccessOrExistenceUnknown,
+    GitHubCollectionV1,
+    GitHubGovernedAcquisitionWorker,
+    GitHubResourceClientV1,
+    github_acquisition_installation_v1,
+    github_collection_resource_v1,
+    github_initial_work_resources_v1,
+    normalize_github_resource_page_v1,
+)
+from fyralis.connectors.runtime import (
+    InMemoryRawBroker,
+    InMemoryRawObjectStore,
+    PostgresAcquisitionState,
+    RawCaptureMessageV2,
+    RawDeliveryV1,
+    deserialize_raw_capture_message,
+)
+from fyralis.ingestion import deserialize_normalized_envelope
+from tests.connectors.test_github_acquisition_runtime import (
+    authority,
+    config,
+    credential,
+    fixture,
+    mock_github,
+)
+from tests.connectors.test_github_normalization_adapter import trusted, versions
+
+NOW = datetime(2026, 10, 1, 12, 0, tzinfo=UTC)
+NORMALIZATION_FIXTURES = Path(__file__).parent / "fixtures" / "github" / "normalization_v1"
+
+
+def _message(raw: bytes, *, resource_id: str = "repository/501/work_items/none"):
+    return RawCaptureMessageV2(
+        schema_version="raw-capture-message-v2",
+        tenant_id="tenant-synthetic",
+        source_instance_id="github:synthetic",
+        connector_installation_id="installation-synthetic",
+        installation_generation=7,
+        capture_id="1" * 32,
+        ingress_kind="github_poll",
+        resource_kind="github_work_items",
+        resource_id=resource_id,
+        stream_name="fyralis.v1.raw.github",
+        object_key=f"raw/v2/{'2' * 64}",
+        object_content_digest=hashlib.sha256(raw).hexdigest(),
+        object_content_length=len(raw),
+    )
+
+
+def _delivery() -> RawDeliveryV1:
+    return RawDeliveryV1(
+        stream_name="fyralis.v1.raw.github", partition=3, offset=41, message=b"message"
+    )
+
+
+def test_governed_raw_page_normalizes_with_durable_lineage_and_manifest_topic() -> None:
+    raw = (NORMALIZATION_FIXTURES / "work_items.json").read_bytes()
+
+    outputs = normalize_github_resource_page_v1(
+        _message(raw),
+        raw,
+        _delivery(),
+        authority=trusted(),
+        producer_versions=versions(),
+        normalized_at=NOW,
+    )
+
+    assert len(outputs) == 4
+    assert {output.stream_name for output in outputs} == {"fyralis.v1.normalized.github"}
+    envelope = deserialize_normalized_envelope(outputs[0].payload).root
+    assert envelope.raw_lineage.raw_topic == "fyralis.v1.raw.github"
+    assert envelope.raw_lineage.partition == 3
+    assert envelope.raw_lineage.offset == 41
+    assert envelope.raw_lineage.delivery_id == "fyralis.v1.raw.github:3:41"
+
+
+def test_governed_normalizer_rejects_resource_context_mismatch() -> None:
+    raw = (NORMALIZATION_FIXTURES / "work_items.json").read_bytes()
+    with pytest.raises(ValueError, match="resource context"):
+        normalize_github_resource_page_v1(
+            _message(raw, resource_id="repository/999/work_items/none"),
+            raw,
+            _delivery(),
+            authority=trusted(),
+            producer_versions=versions(),
+            normalized_at=NOW,
+        )
+
+
+def test_two_repositories_are_custodied_fairly_and_resume_without_refetch(
+    connection_factory,
+) -> None:
+    raw = fixture("issues_page_1.json")
+    with mock_github([(200, {}, raw), (200, {}, raw)]) as (base_url, server):
+        configuration = config(base_url)
+        installation = github_acquisition_installation_v1(
+            configuration.authority,
+            authority_digest="a" * 64,
+            credential_reference="secret://synthetic/github/installation-token",
+        )
+        state = PostgresAcquisitionState(connection_factory)
+        state.register_installation(installation, now=NOW)
+        for repository_id in (501, 902):
+            state.register_resource(
+                github_collection_resource_v1(
+                    installation,
+                    authority=configuration.authority,
+                    repository_id=repository_id,
+                    collection=GitHubCollectionV1.WORK_ITEMS,
+                ),
+                now=NOW,
+            )
+        objects = InMemoryRawObjectStore()
+        broker = InMemoryRawBroker()
+        worker = GitHubGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=GitHubResourceClientV1(
+                configuration, credential(), current_authority=lambda: configuration.authority
+            ),
+            objects=objects,
+            broker=broker,
+            owner_id="github-governed",
+            lease_ttl=timedelta(minutes=1),
+        )
+
+        first = worker.process_one(now=NOW)
+        second = worker.process_one(now=NOW + timedelta(seconds=1))
+
+    assert first is not None and second is not None
+    assert {first.attempt.resource_id, second.attempt.resource_id} == {
+        "repository/501/work_items/none",
+        "repository/902/work_items/none",
+    }
+    assert objects.write_count == broker.publish_count == 2
+    assert len(server.requests) == 2
+    assert all(
+        deserialize_raw_capture_message(message).stream_name == "fyralis.v1.raw.github"
+        for message in broker.messages
+    )
+
+
+def test_restart_after_custody_advances_without_refetch(connection_factory) -> None:
+    raw = fixture("issues_page_1.json")
+    with mock_github([(200, {}, raw)]) as (base_url, server):
+        configuration = config(base_url)
+        installation = github_acquisition_installation_v1(
+            configuration.authority,
+            authority_digest="b" * 64,
+            credential_reference="secret://synthetic/github/installation-token",
+        )
+        state = PostgresAcquisitionState(connection_factory)
+        resource = github_collection_resource_v1(
+            installation,
+            authority=configuration.authority,
+            repository_id=501,
+            collection=GitHubCollectionV1.WORK_ITEMS,
+        )
+        state.register_installation(installation, now=NOW)
+        state.register_resource(resource, now=NOW)
+        objects = InMemoryRawObjectStore()
+        broker = InMemoryRawBroker()
+
+        def stop(stage: str) -> None:
+            if stage == "custody_recorded":
+                raise RuntimeError("injected after custody")
+
+        first = GitHubGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=GitHubResourceClientV1(
+                configuration, credential(), current_authority=lambda: configuration.authority
+            ),
+            objects=objects,
+            broker=broker,
+            owner_id="github-crash-a",
+            after_stage=stop,
+        )
+        with pytest.raises(RuntimeError, match="after custody"):
+            first.process_one(now=NOW)
+
+        restarted = GitHubGovernedAcquisitionWorker(
+            state=PostgresAcquisitionState(connection_factory),
+            installation=installation,
+            client=GitHubResourceClientV1(
+                configuration, credential(), current_authority=lambda: configuration.authority
+            ),
+            objects=objects,
+            broker=broker,
+            owner_id="github-crash-b",
+        )
+        result = restarted.process_one(now=NOW + timedelta(seconds=1))
+
+    assert result is not None and result.cursor.cursor_version == 1
+    assert len(server.requests) == 1
+    assert objects.write_count == broker.publish_count == 1
+
+
+def test_ambiguous_provider_absence_never_advances_or_emits_deletion(
+    connection_factory,
+) -> None:
+    with mock_github([(404, {}, b'{"message":"Not Found"}')]) as (base_url, _):
+        configuration = config(base_url)
+        installation = github_acquisition_installation_v1(
+            configuration.authority,
+            authority_digest="c" * 64,
+            credential_reference="secret://synthetic/github/installation-token",
+        )
+        state = PostgresAcquisitionState(connection_factory)
+        resource = github_collection_resource_v1(
+            installation,
+            authority=configuration.authority,
+            repository_id=501,
+            collection=GitHubCollectionV1.WORK_ITEMS,
+        )
+        state.register_installation(installation, now=NOW)
+        state.register_resource(resource, now=NOW)
+        broker = InMemoryRawBroker()
+        worker = GitHubGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=GitHubResourceClientV1(
+                configuration, credential(), current_authority=lambda: configuration.authority
+            ),
+            objects=InMemoryRawObjectStore(),
+            broker=broker,
+            owner_id="github-404",
+        )
+
+        with pytest.raises(GitHubAccessOrExistenceUnknown):
+            worker.process_one(now=NOW)
+
+    assert state.cursor(installation, resource).cursor_version == 0
+    assert broker.messages == ()
+
+
+def test_installation_generation_and_repository_scope_are_fenced() -> None:
+    configuration = config("http://127.0.0.1:43123")
+    installation = github_acquisition_installation_v1(
+        configuration.authority,
+        authority_digest="d" * 64,
+        credential_reference="secret://synthetic/github/installation-token",
+    )
+    with pytest.raises(ValueError, match="allowlisted"):
+        github_collection_resource_v1(
+            installation,
+            authority=configuration.authority,
+            repository_id=777,
+            collection=GitHubCollectionV1.WORK_ITEMS,
+        )
+
+    changed = config(
+        "http://127.0.0.1:43123",
+        authority=authority(installation_generation=8),
+    )
+    resource = github_collection_resource_v1(
+        installation,
+        authority=configuration.authority,
+        repository_id=501,
+        collection=GitHubCollectionV1.WORK_ITEMS,
+    )
+    with pytest.raises(Exception, match="authority"):
+        GitHubResourceClientV1(
+            changed, credential(), current_authority=lambda: changed.authority
+        ).fetch(resource, cursor=None)
+
+
+def test_governed_page_digest_is_exact() -> None:
+    raw = fixture("issues_page_1.json")
+    with mock_github([(200, {}, raw)]) as (base_url, _):
+        configuration = config(base_url)
+        installation = github_acquisition_installation_v1(
+            configuration.authority,
+            authority_digest="e" * 64,
+            credential_reference="secret://synthetic/github/installation-token",
+        )
+        resource = github_collection_resource_v1(
+            installation,
+            authority=configuration.authority,
+            repository_id=501,
+            collection=GitHubCollectionV1.WORK_ITEMS,
+        )
+        page = GitHubResourceClientV1(
+            configuration, credential(), current_authority=lambda: configuration.authority
+        ).fetch(resource, cursor=None)
+
+    assert page.raw_response == raw
+    assert page.raw_digest == hashlib.sha256(raw).hexdigest()
+    assert page.resource_kind == "github_work_items"
+    assert page.complete is False
+    assert page.next_cursor == "2"
+
+
+def test_initial_work_inventory_is_deterministic_and_bounded() -> None:
+    configuration = config("http://127.0.0.1:43123")
+    installation = github_acquisition_installation_v1(
+        configuration.authority,
+        authority_digest="f" * 64,
+        credential_reference="secret://synthetic/github/installation-token",
+    )
+
+    resources = github_initial_work_resources_v1(
+        installation, authority=configuration.authority, as_of=NOW
+    )
+
+    assert tuple(resource.resource_id for resource in resources) == (
+        "repository/501/closed_work_items/none",
+        "repository/501/issue_comments/none",
+        "repository/501/open_work_items/none",
+        "repository/501/review_comments/none",
+        "repository/501/work_items/none",
+        "repository/902/closed_work_items/none",
+        "repository/902/issue_comments/none",
+        "repository/902/open_work_items/none",
+        "repository/902/review_comments/none",
+        "repository/902/work_items/none",
+    )
+    closed = resources[0]
+    assert closed.range_end == NOW
+    assert closed.range_start == NOW - timedelta(days=365)
+
+
+def test_work_page_registers_pull_review_resource_before_cursor_advance(
+    connection_factory,
+) -> None:
+    raw = fixture("issues_page_1.json")
+    with mock_github([(200, {}, raw)]) as (base_url, _):
+        configuration = config(base_url)
+        installation = github_acquisition_installation_v1(
+            configuration.authority,
+            authority_digest="1" * 64,
+            credential_reference="secret://synthetic/github/installation-token",
+        )
+        state = PostgresAcquisitionState(connection_factory)
+        resource = github_collection_resource_v1(
+            installation,
+            authority=configuration.authority,
+            repository_id=501,
+            collection=GitHubCollectionV1.WORK_ITEMS,
+        )
+        state.register_installation(installation, now=NOW)
+        state.register_resource(resource, now=NOW)
+        worker = GitHubGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=GitHubResourceClientV1(
+                configuration, credential(), current_authority=lambda: configuration.authority
+            ),
+            objects=InMemoryRawObjectStore(),
+            broker=InMemoryRawBroker(),
+            owner_id="github-child",
+        )
+        worker.process_one(now=NOW)
+
+    with connection_factory() as connection:
+        rows = connection.execute(
+            """SELECT resource_id FROM connector_runtime.ingestion_resources
+               WHERE tenant_id=%s AND source_instance_id=%s ORDER BY resource_id""",
+            ("tenant-synthetic", "github:synthetic"),
+        ).fetchall()
+    assert ("repository/501/pull_reviews/94",) in rows

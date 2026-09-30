@@ -615,6 +615,15 @@ coordinator.
   webhook/poll overlap, default commit advance, overlay retirement, and large-Repository recovery;
 - qualify lexical baseline first; vectors remain optional until the selected runtime meets its gate.
 
+Local/provider-free delivery is split without weakening the C13 gate. C13A moves GitHub work pages
+onto the shared PostgreSQL lease/cursor, raw-custody V2 and raw-normalizer path. It bootstraps a
+deterministic per-Repository open/closed/comment inventory plus an all-state live refresh, discovers pull-review resources only
+from already-custodied work pages, yields between pages and newly discovered children for
+multi-Repository fairness, and preserves the historical trial codec. C13B binds immutable default
+and PR-head snapshots to canonical S3 custody, the C11 durable code-index owner, current Repository
+authority, refresh/removal/restore and overlay retirement. Neither sub-boundary enables a deployed
+worker, provider credential, model call or Think route.
+
 ### P7C: Slack
 
 Promote capability rows in order:
@@ -744,7 +753,9 @@ fetchers or manifests alone do not meet this gate.
 | C12B — locally complete | Jira durable poll/custody and issue/comment normalization | Mock Jira plus disposable Kafka/MinIO/PostgreSQL restart, ambiguity, bounds and deterministic normalization |
 | C12C — locally complete | Jira reconciliation and representative load | Strict custodied reconciliation manifests prove delete ambiguity/confirmation, access narrowing, move/removal, generation fencing and deterministic 11,301-record replay; live provider facts remain C12-live |
 | C12-live | Jira approved live shadow | Exact consenting site/Projects/auth/history scope, Think off |
-| C13 | GitHub through governed path | Multi-Repository work/code lifecycle and scale |
+| C13A — locally complete | GitHub work through governed path | Durable multi-Repository page custody, restart/fairness, bounded history resources and deterministic normalization; no live provider or code snapshot |
+| C13B | GitHub code through governed path | Canonical-S3 exact snapshots, default/PR refresh, access removal/restore, overlay retirement and large-Repository recovery |
+| C13-live | GitHub approved live shadow | Exact consenting installation/Repositories/scopes/history, Think off |
 | C14 | Slack public/edit/delete/file rows | Access/lifecycle/shadow gate |
 | C15 | Slack private/DM rows | Separate restricted-scope security gate |
 | C16 | Notion page/block rows | Large-document/access/reconciliation gate |

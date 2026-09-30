@@ -6704,3 +6704,14 @@ custody so replay and acknowledgement do not depend on an in-memory side channel
 win immediately; absence alone must never broaden its meaning into deletion. Keep lifecycle
 authority order separate from content revision order so a move can supersede the active snapshot
 without creating an equal-version conflict.
+
+## LRN-20261001-INGESTION-93 — Child discovery must not defeat source fairness
+
+A durable parent page can discover more work, such as one pull-review resource per PR. Registering
+every child as immediately oldest work lets a busy Repository continually outrank another
+Repository that was already due, even though leases themselves are correctly fenced.
+
+Future guardrail: custody the parent first, persist discovered children before advancing its
+cursor, but assign new children just after the current scheduling instant. Likewise, yield between
+pages. Existing due resources then retain priority without losing crash-safe discovery or requiring
+a source-specific scheduler.

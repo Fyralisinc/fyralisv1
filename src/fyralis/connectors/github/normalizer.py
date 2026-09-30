@@ -2,12 +2,16 @@ import hashlib
 import json
 import re
 import unicodedata
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, cast
 
 from fyralis.connectors.runtime import (
     NormalizationOutputKindV1,
     NormalizationOutputV1,
+    RawCaptureMessage,
+    RawCaptureMessageV2,
+    RawDeliveryV1,
     TrialCaptureAuthorityV1,
     TrialCaptureManifestV1,
     TrialFileCustody,
@@ -185,7 +189,7 @@ def normalize_github_capture_v1(
         raise ValueError("GitHub installation is inactive")
     if normalized_at.tzinfo is None:
         raise ValueError("normalized_at must be timezone-aware")
-    records_by_revision: dict[tuple[str, str], tuple[GitHubWorkRecordV1, TrialRawReceiptV1]] = {}
+    records_by_revision: dict[tuple[str, str], tuple[GitHubWorkRecordV1, _RawLineageInput]] = {}
     for receipt, raw in custody.iter_all_pages("github"):
         repository_id, collection, parent = _parse_resource_id(receipt.resource_id)
         if repository_id not in authority.allowed_repository_ids:
@@ -198,21 +202,89 @@ def normalize_github_capture_v1(
                 if previous[0] != record:
                     raise ValueError("same GitHub resource revision has different semantic content")
                 continue
-            records_by_revision[key] = (record, receipt)
+            records_by_revision[key] = (record, _trial_lineage(receipt))
     records = list(records_by_revision.values())
     records.sort(
         key=lambda pair: (_ORDER[pair[0].resource_kind], int(pair[0].provider_resource_id))
     )
     return tuple(
         output
-        for record, receipt in records
-        for output in _outputs(record, receipt, authority, producer_versions, normalized_at)
+        for record, lineage in records
+        for output in _outputs(record, lineage, authority, producer_versions, normalized_at)
+    )
+
+
+def normalize_github_resource_page_v1(
+    message: RawCaptureMessage,
+    raw_page: bytes,
+    delivery: RawDeliveryV1,
+    *,
+    authority: TrustedGitHubAuthorityV1,
+    producer_versions: ProducerVersionsV1,
+    normalized_at: datetime,
+) -> tuple[NormalizationOutputV1, ...]:
+    """Normalize one resource-bound GitHub V2 page without provider or database access."""
+
+    if not isinstance(message, RawCaptureMessageV2):
+        raise ValueError("GitHub resource normalization requires raw capture V2")
+    _validate_governed_inputs(message, raw_page, delivery, authority, normalized_at)
+    repository_id, collection, parent = _parse_governed_resource(message)
+    if repository_id not in authority.allowed_repository_ids:
+        raise ValueError("GitHub resource context is outside trusted authority")
+    lineage = _RawLineageInput(
+        raw_object_key=message.object_key,
+        raw_digest=message.object_content_digest,
+        raw_topic=delivery.stream_name,
+        partition=delivery.partition,
+        offset=delivery.offset,
+        ingress_kind=message.ingress_kind,
+        delivery_id=f"{delivery.stream_name}:{delivery.partition}:{delivery.offset}",
+    )
+    records: dict[tuple[str, str], GitHubWorkRecordV1] = {}
+    for item in _array_json(raw_page):
+        record = _work_record(item, repository_id, collection, parent)
+        key = (record.source_item_key, record.revision_key)
+        previous = records.get(key)
+        if previous is not None and previous != record:
+            raise ValueError("same GitHub resource revision has different semantic content")
+        records[key] = record
+    ordered = sorted(
+        records.values(),
+        key=lambda record: (_ORDER[record.resource_kind], int(record.provider_resource_id)),
+    )
+    return tuple(
+        output
+        for record in ordered
+        for output in _outputs(record, lineage, authority, producer_versions, normalized_at)
+    )
+
+
+@dataclass(frozen=True)
+class _RawLineageInput:
+    raw_object_key: str
+    raw_digest: str
+    raw_topic: str
+    partition: int
+    offset: int
+    ingress_kind: str
+    delivery_id: str
+
+
+def _trial_lineage(receipt: TrialRawReceiptV1) -> _RawLineageInput:
+    return _RawLineageInput(
+        raw_object_key=receipt.raw_object_key,
+        raw_digest=receipt.raw_digest,
+        raw_topic="direct.github.local.v1",
+        partition=0,
+        offset=receipt.sequence - 1,
+        ingress_kind="github_poll",
+        delivery_id=f"{receipt.resource_id}:{receipt.sequence}:{receipt.raw_digest}",
     )
 
 
 def _outputs(
     record: GitHubWorkRecordV1,
-    receipt: TrialRawReceiptV1,
+    lineage: _RawLineageInput,
     authority: TrustedGitHubAuthorityV1,
     versions: ProducerVersionsV1,
     normalized_at: datetime,
@@ -220,7 +292,7 @@ def _outputs(
     outputs = [
         _output(
             record,
-            receipt,
+            lineage,
             authority,
             versions,
             normalized_at,
@@ -238,7 +310,7 @@ def _outputs(
         outputs.append(
             _output(
                 record,
-                receipt,
+                lineage,
                 authority,
                 versions,
                 normalized_at,
@@ -253,7 +325,7 @@ def _outputs(
 
 def _output(
     record: GitHubWorkRecordV1,
-    receipt: TrialRawReceiptV1,
+    lineage: _RawLineageInput,
     authority: TrustedGitHubAuthorityV1,
     versions: ProducerVersionsV1,
     normalized_at: datetime,
@@ -290,14 +362,14 @@ def _output(
                 source_type="github",
             ),
             raw_lineage=RawLineageV1(
-                raw_object_key=receipt.raw_object_key,
+                raw_object_key=lineage.raw_object_key,
                 raw_content_digest_algorithm="sha256",
-                raw_content_digest=receipt.raw_digest,
-                raw_topic="direct.github.local.v1",
-                partition=0,
-                offset=receipt.sequence - 1,
-                ingress_kind="github_poll",
-                delivery_id=f"{receipt.resource_id}:{receipt.sequence}:{receipt.raw_digest}",
+                raw_content_digest=lineage.raw_digest,
+                raw_topic=lineage.raw_topic,
+                partition=lineage.partition,
+                offset=lineage.offset,
+                ingress_kind=lineage.ingress_kind,
+                delivery_id=lineage.delivery_id,
             ),
             producer_versions=versions,
             command_domain=APPEND_COMMAND_DOMAIN_V1,
@@ -333,7 +405,11 @@ def _output(
         )
     )
     return NormalizationOutputV1(
-        stream_name="normalized.github.local.v1",
+        stream_name=(
+            "normalized.github.local.v1"
+            if lineage.raw_topic == "direct.github.local.v1"
+            else "fyralis.v1.normalized.github"
+        ),
         kind=NormalizationOutputKindV1.NORMALIZED_ENVELOPE,
         message_key=command.command_basis_digest,
         payload=serialize_normalized_envelope_v1(envelope),
@@ -567,6 +643,54 @@ def _parse_resource_id(value: str) -> tuple[int, GitHubCollectionV1, int | None]
         raise ValueError("unsupported GitHub capture collection") from error
     parent = match.group("parent")
     return int(match.group("repository")), collection, None if parent == "none" else int(parent)
+
+
+def _parse_governed_resource(
+    message: RawCaptureMessageV2,
+) -> tuple[int, GitHubCollectionV1, int | None]:
+    parts = message.resource_id.split("/")
+    if len(parts) != 4 or parts[0] != "repository":
+        raise ValueError("malformed GitHub resource context")
+    try:
+        repository = int(parts[1])
+        collection = GitHubCollectionV1(parts[2])
+        parent = None if parts[3] == "none" else int(parts[3])
+    except ValueError as error:
+        raise ValueError("malformed GitHub resource context") from error
+    if repository < 1 or (parent is not None and parent < 1):
+        raise ValueError("malformed GitHub resource context")
+    if message.resource_kind != f"github_{collection.value}":
+        raise ValueError("GitHub resource kind does not match resource context")
+    return repository, collection, parent
+
+
+def _validate_governed_inputs(
+    message: RawCaptureMessageV2,
+    raw_page: bytes,
+    delivery: RawDeliveryV1,
+    authority: TrustedGitHubAuthorityV1,
+    normalized_at: datetime,
+) -> None:
+    installation = authority.installation
+    if not installation.active:
+        raise ValueError("GitHub installation is inactive")
+    if message.installation_generation != installation.installation_generation:
+        raise ValueError("raw capture installation generation is stale")
+    if (
+        message.tenant_id != installation.tenant_id
+        or message.source_instance_id != installation.source_instance_id
+        or message.connector_installation_id != installation.connector_installation_id
+        or installation.source_type != "github"
+    ):
+        raise ValueError("raw capture authority does not match trusted GitHub authority")
+    if message.stream_name != delivery.stream_name:
+        raise ValueError("raw capture stream does not match delivery")
+    if hashlib.sha256(raw_page).hexdigest() != message.object_content_digest:
+        raise ValueError("raw page digest does not match custody message")
+    if len(raw_page) != message.object_content_length:
+        raise ValueError("raw page length does not match custody message")
+    if normalized_at.tzinfo is None:
+        raise ValueError("normalized_at must be timezone-aware")
 
 
 def _positive(value: object, label: str) -> int:

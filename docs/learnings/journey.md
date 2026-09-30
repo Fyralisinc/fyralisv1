@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-30
+- Last updated: 2026-10-01
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -4957,6 +4957,11 @@ does not authorize another Codex CLI call.
   and runtime-manifest digest `08a7e7ff2cdcc5571561db39fb11e4b0529fe7b2a67edc4abb4edb7f3977016f`.
   The zero-call analysis receipt has file SHA-256
   `2c35db701e84343e00cedab40a60af35c3ed5ae523e26de3587ca20c362136fd`.
+- C13A now moves GitHub work acquisition onto the governed PostgreSQL lease/cursor and raw-custody
+  V2 path. Deterministic per-Repository work/comment resources, pull-review discovery from durable
+  pages, multi-Repository yielding, crash resume and DB-free governed normalization pass locally.
+  C13B still owns canonical-S3 code snapshots, C11 worker binding, Repository lifecycle and overlay
+  retirement; the live provider, deployed runtime and Think remain disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19095,7 +19100,6 @@ Lifecycle accounting:
   batching and all provider/deployment/model switches.
 - Deferred: governed Jira poll/custody, issue comments, reconciliation, representative load and live
   shadow to C12B/C12C/C12-live; trial-path cleanup remains gated by end-to-end parity.
-
 ## 2026-10-01 — C12B Jira governed acquisition and issue/comment normalization passed locally
 
 C12B moves sanitized Jira issue and comment pages onto the persistent acquisition and raw-custody
@@ -19168,3 +19172,39 @@ Lifecycle accounting:
 - Deferred: real Jira inventory/delete/move/access qualification to C12-live; trial-grounder
   retirement to the complete governed C7/C8 source-path audit; synthetic-topic removal to its
   versioned fixture-retirement gate.
+
+## 2026-10-01 — C13A GitHub governed work acquisition passed locally
+
+C13A reuses the shared persistent acquisition repository for GitHub work instead of introducing a
+source-specific scheduler. An explicit runtime installation-token reference is stored separately
+from the GitHub App private-key reference. Exact Repository/collection/parent identities are bound
+into raw-custody V2, and the reader reloads the current installation authority before and after
+each bounded provider-free request.
+
+The bootstrap inventory deterministically registers open and bounded closed work, an all-state live
+refresh, plus Repository-wide issue/review comments for every allowlisted Repository. Pull-review resources are
+created only after a custodied work page proves the PR number and before its parent cursor moves.
+Pagination and discovered children yield behind other already-due Repositories. A crash after raw
+custody resumes from verified object bytes without a second provider read. Ambiguous 404 remains an
+error and emits neither cursor movement nor deletion.
+
+The governed normalizer validates V2 authority, resource kind/identity, object digest/length and
+delivery stream, then reuses the existing GitHub semantic record projection. Outputs use the exact
+manifest normalized topic and durable Kafka lineage. The retained trial path keeps its historical
+topic and bytes unchanged.
+
+Lifecycle accounting:
+
+- Added: governed GitHub resource client/worker, deterministic initial work-resource builder,
+  all-state incremental refresh, pull-review child discovery, V2 page normalizer and provider-free PostgreSQL/mock tests.
+- Modified: GitHub public exports, normalizer lineage injection, P7B boundary split and current
+  implementation records.
+- Superseded: trial-file custody as the intended GitHub work path; it remains a disabled
+  compatibility/qualification harness until C13B and the C7/C8 parity audit complete.
+- Retired or deleted: nothing; no migration, schema, credential, provider artifact or historical
+  receipt changed.
+- Preserved: existing GitHub semantic/canonical Evidence bytes, trial replay, Object/authorization
+  behavior, code graph/search, Think batching and every live/deployed/model switch.
+- Deferred: canonical-S3 code snapshot and C11 binding, Repository removal/restore, default/PR
+  refresh and overlay retirement to C13B; real installation qualification to C13-live; trial
+  grounder removal remains under TODO-20260930-094.

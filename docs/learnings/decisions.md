@@ -10379,3 +10379,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: strict manifest codec and raw-custody-to-normalized-delivery test; move/delete/removal/
   narrowing/conflict/generation tests; deterministic 11,301-issue normalization replay; C12A
   authority projection and shared C8 revocation gates.
+
+## DEC-20261001-365 — Reuse the governed acquisition repository for GitHub work
+
+- Status: accepted for local/provider-free C13A; C13B code custody, live GitHub, deployment and
+  activation remain unapproved.
+- Decision: represent each GitHub Repository/collection/optional parent as a shared acquisition
+  resource and bind that identity into raw-custody V2. Store an explicit installation-token secret
+  reference rather than repurposing the GitHub App private-key reference. Reload exact authority
+  before and after each request. Bootstrap bounded open/closed/comment resources deterministically;
+  derive pull-review children only from already-custodied PR pages and persist them before cursor
+  advance. Keep an all-state live work resource for revisions and closures after the bounded
+  initial open/closed inventory. Yield a paginated resource and newly discovered children behind already-due
+  Repositories. Reuse the existing semantic projection with injected raw lineage so historical
+  trial bytes remain stable while governed output uses manifest topics.
+- Consequences: GitHub work now has restart-safe custody and source-neutral scheduling without a
+  second coordinator. Provider absence remains ambiguous. This does not yet prove Repository
+  removal/restore, webhook overlap, exact code snapshot custody, default refresh or PR overlay
+  retirement; those remain C13B/C13-live gates. Trial-file paths are compatibility-only and remain
+  tracked by TODO-20260930-094 until full governed downstream parity is demonstrated.
+- Evidence: loopback GitHub HTTP plus disposable PostgreSQL tests for multi-Repository fairness,
+  crash resume, authority/generation fencing, pull-review discovery and V2 normalization; legacy
+  GitHub normalization regressions, architecture/contracts, Ruff and strict mypy.
