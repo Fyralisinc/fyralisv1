@@ -108,6 +108,12 @@
         "workflow_reconciliation/001_schema.sql",
         "workflow_reconciliation/002_admissions.sql"
       ]
+    },
+    {
+      "name": "security",
+      "migrations": [
+        "security/001_tenant_rls.sql"
+      ]
     }
   ]
 }

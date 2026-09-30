@@ -6631,3 +6631,15 @@ Evidence must receive its deny-by-default overlay in the same database transacti
 creation, and both current and version-pinned ordinary visibility must consult that overlay. Trusted
 pre-authorization work needs a separately named arrival-only reader; a broad bypass or delayed
 overlay creates a crash window in which unapproved Evidence can become visible.
+
+## LRN-20260930-INGESTION-87 — RLS context is useful only when its threat boundary is explicit
+
+A fail-closed PostgreSQL policy catches missing tenant predicates and denies sessions with no tenant
+context, but a process role that can set a custom session parameter can also select another tenant
+if its credential is fully compromised. Calling that complete hostile-credential isolation would be
+false assurance.
+
+Future guardrail: test every tenant-bearing table for both `USING` and `WITH CHECK`, bind context
+before runtime SQL on an idle connection, and keep process roles non-owner/non-bypass. Separately
+qualify production identity, pool reset and credential-containment controls; do not collapse the
+local query-bug gate into that external security claim.

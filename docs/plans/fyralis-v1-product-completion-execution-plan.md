@@ -518,6 +518,19 @@ C13.
 - production-shaped cross-tenant denial at singular, batch, recovery, Search, code Retrieval, Think,
   and answer paths.
 
+Local/provider-free status: complete at C9 for PostgreSQL query-bug containment. The final migration
+component enables one fail-closed `USING`/`WITH CHECK` tenant policy on every current runtime table
+that owns a `tenant_id`; missing session context sees no rows and cannot insert, while a mismatched
+tenant cannot read, update or create another tenant's rows. A small session binder accepts only a
+normalized tenant on an idle connection. The release gate enumerates every tenant table so a future
+schema cannot silently omit RLS.
+
+This is deliberately not a hostile-credential or production-identity claim. PostgreSQL process
+roles can set their own custom session parameter, the migrator/table owner and administrator retain
+their documented bypass, and backup/restore still uses an environment-owned path. BYOC pool reset,
+cloud identity, Kafka ACL, S3 prefix, network, target-cluster and compromised-role isolation remain
+C19/C20 external qualification. Runnable roles remain disabled.
+
 ### Exit gate
 
 The complete operation/race/access matrix passes. Only current grounded and authorized routes are
@@ -692,7 +705,7 @@ fetchers or manifests alone do not meet this gate.
 | C6 — locally complete | Static capability registry and normalized Evidence consumer | Disposable Kafka/PostgreSQL prove durable pending/no-route/control/quarantine receipt before normalized offset; deployed/provider authority remains later |
 | C7 — locally complete | Test-sufficient exact grounding work/repair and throughput | Exact/ambiguous/missing/correction plus 128-item bounded local load target; no inferred identity and no READY writer |
 | C8 — locally complete | Current authorization, lifecycle heads, and sole READY writer | Shared operation/race/revocation matrix; provider-specific transition loaders remain C12–C16 |
-| C9 | RLS and production-shaped role/transport/object isolation | Cross-tenant denial across all exposure paths |
+| C9 — locally complete | PostgreSQL RLS and process-role tenant-session contract | Every current tenant table is fail-closed locally; external identities/transport/object-store isolation remain C19/C20 |
 | C10 | Signal-index worker lifecycle | Complete-only generation and lexical fallback |
 | C11 | GitHub code-index worker lifecycle | Snapshot/overlay/vector/access/recovery gate |
 | C12 | Jira through governed path | Mock/load then approved live shadow, Think off |

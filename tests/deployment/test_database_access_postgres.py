@@ -140,13 +140,23 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
                 password=passwords["evidence-coordinator"],
                 autocommit=True,
             ) as coordinator:
-                coordinator_ledger = EvidenceLedger(
-                    lambda: psycopg.connect(
+                coordinator.execute(
+                    "SELECT set_config('fyralis.tenant_id', 'tenant-policy', false)"
+                )
+
+                def coordinator_connect() -> psycopg.Connection[tuple[object, ...]]:
+                    connection = psycopg.connect(
                         database_url,
                         user=roles["evidence-coordinator"],
                         password=passwords["evidence-coordinator"],
                     )
-                )
+                    connection.execute(
+                        "SELECT set_config('fyralis.tenant_id', 'tenant-policy', false)"
+                    )
+                    connection.commit()
+                    return connection
+
+                coordinator_ledger = EvidenceLedger(coordinator_connect)
                 coordinator_ledger.append(
                     candidate(
                         TenantId("tenant-policy"),

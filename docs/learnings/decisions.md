@@ -10252,3 +10252,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   by TODO-20260930-094 and must be removed at C13; it is not an alternate production authority.
 - Evidence: migration `ingestion/005_current_authorization.sql`, focused PostgreSQL operation/race
   tests, route-claim regressions, Retrieval regressions and least-privilege database-role checks.
+
+## DEC-20260930-359 — Use fail-closed session-tenant RLS as local query-bug containment
+
+- Status: accepted for the local/provider-free C9 boundary; production identity authority remains
+  open.
+- Decision: make the final migration component enumerate every current runtime table containing a
+  `tenant_id`, enable one `fyralis_tenant_isolation` policy, and use the same session tenant for
+  `USING` and `WITH CHECK`. Absence is denial. Bind only normalized tenant identifiers to idle
+  process-role connections. Keep migrations owned by the non-runtime migrator and do not force RLS
+  on the table owner, so forward migrations and recovery remain operable.
+- Consequences: ordinary process-role SQL is protected from missing tenant predicates across
+  singular and batch reads/writes. Future tenant tables must enable the same policy in their own
+  migration or advance the final security component and pass the exhaustive inventory test. This
+  is not a defense against a stolen process credential that can reset its own custom PostgreSQL
+  setting. BYOC pool reset, external database identity, backup custody, Kafka/S3/network isolation
+  and target-cluster proof remain C19/C20 gates.
+- Evidence: `security/001_tenant_rls.sql`, exhaustive policy-expression inventory and disposable
+  PostgreSQL non-owner tests for absent, matching and cross-tenant contexts.

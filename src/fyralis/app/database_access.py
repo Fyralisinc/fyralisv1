@@ -45,6 +45,17 @@ _ALL_TABLE_PRIVILEGES = (
 _ALL_SEQUENCE_PRIVILEGES = ("SELECT", "USAGE", "UPDATE")
 
 
+def bind_tenant_session(connection: Connection[tuple[object, ...]], tenant_id: str) -> None:
+    """Bind one idle process-role session to a tenant before runtime SQL is issued."""
+
+    if not tenant_id or tenant_id != tenant_id.strip():
+        raise ValueError("tenant session identity must be non-blank and normalized")
+    if connection.info.transaction_status.name != "IDLE":
+        raise RuntimeError("tenant session binding requires an idle database connection")
+    with connection.transaction():
+        connection.execute("SELECT set_config('fyralis.tenant_id', %s, false)", (tenant_id,))
+
+
 def _policy_bytes(path: Path | None) -> bytes:
     if path is not None:
         return path.read_bytes()

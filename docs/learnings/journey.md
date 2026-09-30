@@ -181,6 +181,12 @@ dated journey entries are append-only and preserve what happened, including mist
   current-authority evaluation can write `READY_FOR_THINK`. Provider-specific transition loaders,
   global RLS, deployed identities, production operation and Think activation remain C9/C12+ work
   and disabled.
+- C9 now supplies local PostgreSQL tenant query-bug containment. Every current runtime table with a
+  `tenant_id` has one fail-closed RLS policy, and missing or mismatched session context cannot expose
+  or create another tenant's rows. The explicit idle-session binder and full schema inventory pass
+  under non-owner process roles. This does not secure a compromised credential that can reset its
+  own custom PostgreSQL setting and is not cloud/pool/Kafka/S3/network production qualification;
+  those external controls remain C19/C20 and all roles stay disabled.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -18934,3 +18940,39 @@ Lifecycle accounting:
 - Deferred: global RLS/production identities to C9, provider transition loaders and source-specific
   lifecycle truth to C12–C17, stronger cross-source identity to C18, and deployment/production
   qualification to C19–C21.
+
+## 2026-09-30 — C9 PostgreSQL tenant RLS passed provider-free
+
+C9 adds a final security migration that discovers every current runtime table carrying `tenant_id`
+after all schema components have applied. Each receives one fail-closed RLS policy with identical
+read and write checks against the session tenant. A missing setting returns no rows and rejects
+inserts; matching context sees only its tenant; cross-tenant updates affect nothing. An explicit
+session binder rejects blank/non-normalized tenants and already-active connections.
+
+The disposable PostgreSQL gate applies migrations as the non-runtime migrator and exercises the
+policy through the non-owner Evidence coordinator. It also inventories every tenant table and the
+actual policy expressions, so merely enabling RLS with a permissive policy cannot pass. Existing
+least-privilege, migration replay, release-bundle and C8 tests remain separate required gates.
+
+The proof boundary is narrow: this catches application query bugs but does not stop a fully
+compromised process credential from resetting its custom session tenant. It does not qualify BYOC
+pool reset, cloud identities, backup custody, Kafka ACLs, S3 prefixes, network policy or a target
+cluster. Those remain external C19/C20 work, and no deployed role or Think path is enabled.
+
+The focused C9, database-role, migration, deployment, ingestion, Evidence, Retrieval and Object
+gates pass. A later combined run was explicitly non-green because the host filesystem reached zero
+free bytes: PostgreSQL setup then errored and pytest could not write its cache. Disposable C9 and
+same-session anonymous test resources were removed; the active company/Fyraliscore stack and its
+volumes were left untouched. This environment failure is not reported as a passing broad suite.
+
+Lifecycle accounting:
+
+- Added: one final RLS migration, normalized idle-session binder, exhaustive policy inventory and
+  cross-tenant process-role tests.
+- Modified: migration/release locks, count fixtures, database-role tests and current plan records.
+- Superseded: application predicates as the only local tenant-query defense.
+- Retired or deleted: nothing; historical migrations and security evidence remain immutable.
+- Preserved: table ownership, C8 authorization, provider/trial flows, Object/State semantics,
+  existing Think batching and every disabled runtime switch.
+- Deferred: hostile-credential isolation, connection-pool reset proof, backup identity, Kafka/S3/
+  network controls and target-cluster qualification to C19/C20.
