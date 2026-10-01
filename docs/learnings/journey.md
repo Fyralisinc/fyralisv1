@@ -4984,6 +4984,10 @@ does not authorize another Codex CLI call.
   C15-local now binds selected private/DM/group-DM polling to an exact human user and nonempty
   compartments through governed readiness. C14-live/C15-live own actual Slack scopes, file-host,
   membership, events and inventory facts; no live Slack or Think path is enabled.
+- C16A-local now carries explicitly selected Notion page metadata and recursively discovered block
+  pages through shared PostgreSQL leases/cursors and raw-custody V2. It proves exact workspace and
+  current-authority fencing plus custody-before-cursor restart, but intentionally creates no
+  Evidence or lifecycle/access inference until a revision-consistent inventory exists.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19570,3 +19574,27 @@ Lifecycle accounting:
   shared authorization/readiness ownership, existing downstream Think batching and disabled Think.
 - Deferred: real OAuth scopes, membership changes, restricted Events API behavior, restricted-file
   provider behavior, missed-event recovery, multi-user aggregation and live rate limits to C15-live.
+
+## 2026-10-01 — C16A-local gives Notion descendants governed raw custody
+
+Tests first described one selected synthetic page whose root blocks span two provider pages and
+discover one nested child. The implementation verifies the exact integration workspace and current
+selected-page authority, then carries page metadata and each block-child page through the shared
+PostgreSQL lease/cursor and raw-custody V2 path. A crash after custody resumes without a second
+provider read and replays child discovery before cursor advancement. Wrong workspace/generation,
+over-depth identities, stalled pagination and ambiguous 403/404 all fail closed.
+
+Lifecycle accounting:
+
+- Added: governed Notion authority/credential/resource contracts, loopback-only reader, selected
+  root resource builder, nested resource worker, public exports/snapshots and provider-free tests.
+- Modified: the completion plan now separates raw descendant custody from document inventory and
+  Evidence semantics. No schema, migration, deployed configuration or production composition changed.
+- Superseded: the trial file-custody client as the intended local acquisition path for selected
+  pages. It remains active only as a compatibility/demo lane until TODO-20260906-076 closes.
+- Retired or deleted: nothing; no dual runtime was activated.
+- Preserved: historical trial fixtures/digests, tenant/generation fencing, raw receipt-before-cursor
+  semantics, existing document normalization/Think batching, and disabled live/Think roles.
+- Deferred: revision-consistent inventory and stale-child reconciliation to C16B; stable sections,
+  Evidence/grounding/access to C16C; databases, attachments, lifecycle, inherited sharing, load and
+  live-provider qualification to later C16 boundaries.

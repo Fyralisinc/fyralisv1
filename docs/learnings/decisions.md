@@ -10608,3 +10608,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: provider-free human/bot/wrong-user and provider-kind tests; separate private/DM/group-DM
   resources; DM raw custody, normalization, trusted adaptation, exact grounding, deny/READY and
   narrowing fence; public Slack/trial/authority, architecture and reviewed contract snapshots.
+
+## DEC-20261001-377 — Build governed Notion completeness from separately leased descendants
+
+- Status: accepted for local/provider-free C16A; normalization, lifecycle/access projection, live
+  Notion behavior, deployment and activation remain unapproved.
+- Decision: select page roots in trusted workspace-bound authority, acquire page metadata as the
+  first live resource, and register the root block plus every provider-declared nested child as a
+  separate PostgreSQL-leased raw-custody V2 resource. Register children after durable parent custody
+  but before cursor advancement. Bind every resource to tenant, installation generation, selected
+  page, exact current authority, bounded depth, page size and cursor progress.
+- Consequences: a crash after custody resumes without refetching and deterministically rediscovers
+  descendants. A changed authority, wrong workspace, malformed child, excessive depth, stalled
+  cursor, or resource outside selected pages fails closed. HTTP 403/404 remains ambiguous and emits
+  no delete, removal or access transition.
+- Boundary: C16A proves raw page/block acquisition only. Independently polled metadata and children
+  are not yet one revision-consistent document. C16B must issue a complete inventory and reconcile
+  source revision before C16C may normalize sections or create Evidence. Databases, attachments,
+  inherited sharing and live-provider behavior remain later C16 gates.
+- Evidence: deterministic selected-root resources; provider-free nested two-page root plus child;
+  exact workspace/generation/selection checks; custody-before-cursor crash replay; depth, pagination
+  and access-or-existence rejection; trial Notion, architecture and public-contract regressions.

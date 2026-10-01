@@ -6855,3 +6855,14 @@ Future guardrail: keep capability kinds explicit, bind restricted acquisition to
 revalidate provider kind/membership before history, and require nonempty current compartments. Carry
 the trusted kind through normalization and adaptation so source attributes cannot relabel it. Use
 the shared authorization writer for narrowing and revocation rather than a restricted-source bypass.
+
+## LRN-20261001-INGESTION-106 — A selected Notion page is a root, not a captured document
+
+Reading page metadata does not preserve its blocks, and completing one block page does not preserve
+paginated or nested descendants. Conversely, independently preserving all currently discovered raw
+pages does not prove they describe one coherent source revision.
+
+Future guardrail: custody each descendant under a bounded page-root identity, discover children
+before advancing the parent cursor, and make restart replay derive the same resources. Then require
+a separate complete revision-consistent inventory before normalization. Never translate a missing
+or inaccessible page into deletion or revocation without authoritative provider truth.

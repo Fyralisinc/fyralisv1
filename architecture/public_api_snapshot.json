@@ -5627,6 +5627,76 @@
       "locator"
     ]
   },
+  "fyralis.connectors.notion.governed.NotionResourcePageV1": {
+    "additionalProperties": false,
+    "properties": {
+      "complete": {
+        "title": "Complete",
+        "type": "boolean"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "next_cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Next Cursor"
+      },
+      "raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Digest",
+        "type": "string"
+      },
+      "raw_response": {
+        "format": "binary",
+        "title": "Raw Response",
+        "type": "string"
+      },
+      "request_cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Request Cursor"
+      },
+      "resource_id": {
+        "maxLength": 512,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Resource Id",
+        "type": "string"
+      },
+      "resource_kind": {
+        "maxLength": 512,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Resource Kind",
+        "type": "string"
+      }
+    },
+    "required": [
+      "installation_generation",
+      "resource_kind",
+      "resource_id",
+      "request_cursor",
+      "next_cursor",
+      "complete",
+      "raw_response",
+      "raw_digest"
+    ]
+  },
   "fyralis.connectors.notion.types.NotionDiscoveryConfigV1": {
     "$defs": {
       "SourceHttpLimitsV1": {
@@ -5779,6 +5849,112 @@
       "workspace_identity",
       "workspace_name",
       "pages"
+    ]
+  },
+  "fyralis.connectors.notion.types.NotionInstallationAuthorityV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "NotionTrustedPageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "display_name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          },
+          "page_id": {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Page Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_id",
+          "display_name",
+          "access"
+        ],
+        "title": "NotionTrustedPageV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "selected_pages": {
+        "items": {
+          "$ref": "#/$defs/NotionTrustedPageV1"
+        },
+        "maxItems": 100000,
+        "minItems": 1,
+        "title": "Selected Pages",
+        "type": "array"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "workspace_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Workspace Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "workspace_id",
+      "selected_pages"
     ]
   },
   "fyralis.connectors.notion.types.NotionInstallationConfigV1": {
@@ -5985,6 +6161,20 @@
       "limits"
     ]
   },
+  "fyralis.connectors.notion.types.NotionRuntimeCredentialV1": {
+    "additionalProperties": false,
+    "properties": {
+      "secret": {
+        "format": "password",
+        "title": "Secret",
+        "type": "string",
+        "writeOnly": true
+      }
+    },
+    "required": [
+      "secret"
+    ]
+  },
   "fyralis.connectors.notion.types.NotionTrialLimitsV1": {
     "additionalProperties": false,
     "properties": {
@@ -6046,6 +6236,56 @@
       }
     },
     "required": []
+  },
+  "fyralis.connectors.notion.types.NotionTrustedPageV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access": {
+        "$ref": "#/$defs/AccessLabel"
+      },
+      "display_name": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Display Name",
+        "type": "string"
+      },
+      "page_id": {
+        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+        "title": "Page Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "page_id",
+      "display_name",
+      "access"
+    ]
   },
   "fyralis.connectors.runtime.acquisition.AcquisitionCaptureAttemptV1": {
     "$defs": {

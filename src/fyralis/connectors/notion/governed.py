@@ -1,0 +1,547 @@
+from __future__ import annotations
+
+import hashlib
+import ipaddress
+import json
+import re
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Annotated, Protocol
+from urllib.parse import urlsplit
+
+from pydantic import Field
+
+from fyralis.connectors.http import (
+    SourceAccessOrExistenceUnknown,
+    SourceAuthenticationError,
+    SourceHttpClient,
+    SourceHttpError,
+    SourceHttpLimitsV1,
+    SourceMalformedResponse,
+    SourceRuntimeCredentialV1,
+)
+from fyralis.connectors.runtime import (
+    AcquisitionCaptureResultV1,
+    AcquisitionInstallationV1,
+    AcquisitionLaneV1,
+    AcquisitionResourceV1,
+    AcquisitionStateConflict,
+    PostgresAcquisitionState,
+    RawBroker,
+    RawCaptureCommandV2,
+    RawObjectStore,
+    capture_raw_page_v2,
+)
+from fyralis.foundation import Contract
+
+from .client import NotionAcquisitionError
+from .types import (
+    NotionInstallationAuthorityV1,
+    NotionRuntimeCredentialV1,
+    canonical_notion_object_id,
+)
+
+NonBlank = Annotated[str, Field(min_length=1, max_length=512, pattern=r"\S")]
+_NOTION_VERSION = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+
+
+class NotionRawCustody(RawObjectStore, Protocol):
+    def read(self, key: str) -> bytes: ...
+
+
+@dataclass(frozen=True)
+class NotionProviderFreeAcquisitionConfigV1:
+    authority: NotionInstallationAuthorityV1
+    base_url: str
+    notion_version: str
+    http_limits: SourceHttpLimitsV1
+    page_size: int = 100
+    max_pages_per_resource: int = 10_000
+    max_blocks_per_page: int = 100
+    max_depth: int = 32
+
+    def __post_init__(self) -> None:
+        parsed = urlsplit(self.base_url)
+        if (
+            parsed.scheme != "http"
+            or parsed.hostname is None
+            or parsed.port is None
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.path not in {"", "/"}
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise ValueError("provider-free Notion base URL must be a literal loopback HTTP origin")
+        try:
+            address = ipaddress.ip_address(parsed.hostname)
+        except ValueError as error:
+            raise ValueError(
+                "provider-free Notion base URL must use a literal loopback IP"
+            ) from error
+        if not address.is_loopback:
+            raise ValueError("provider-free Notion base URL must use a literal loopback IP")
+        if not 1 <= self.page_size <= 100 or not 1 <= self.max_blocks_per_page <= 100:
+            raise ValueError("Notion page bounds must be between 1 and 100")
+        if not 1 <= self.max_pages_per_resource <= 100_000:
+            raise ValueError("Notion page count bound is invalid")
+        if not 1 <= self.max_depth <= 100:
+            raise ValueError("Notion block depth bound is invalid")
+        if _NOTION_VERSION.fullmatch(self.notion_version) is None:
+            raise ValueError("Notion version must be an ISO date")
+        object.__setattr__(self, "base_url", self.base_url.rstrip("/"))
+
+
+class NotionResourcePageV1(Contract):
+    installation_generation: int = Field(ge=1)
+    resource_kind: NonBlank
+    resource_id: NonBlank
+    request_cursor: str | None
+    next_cursor: str | None
+    complete: bool
+    raw_response: bytes
+    raw_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
+class NotionResourceClientV1:
+    def __init__(
+        self,
+        configuration: NotionProviderFreeAcquisitionConfigV1,
+        credential: NotionRuntimeCredentialV1,
+        *,
+        current_authority: Callable[[], NotionInstallationAuthorityV1],
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self._configuration = configuration
+        self._current_authority = current_authority
+        self._workspace_verified = False
+        self._http = SourceHttpClient(
+            base_url=configuration.base_url,
+            credential=SourceRuntimeCredentialV1(secret=credential.secret),
+            limits=configuration.http_limits,
+            default_headers={"Notion-Version": configuration.notion_version},
+            sleep=sleep,
+        )
+
+    @property
+    def max_pages(self) -> int:
+        return self._configuration.max_pages_per_resource
+
+    @property
+    def max_depth(self) -> int:
+        return self._configuration.max_depth
+
+    def assert_current_authority(self) -> None:
+        if self._current_authority() != self._configuration.authority:
+            raise NotionAcquisitionError("Notion installation authority changed during acquisition")
+
+    def fetch(self, resource: AcquisitionResourceV1, *, cursor: str | None) -> NotionResourcePageV1:
+        authority = self._configuration.authority
+        if not authority.enabled:
+            raise NotionAcquisitionError("Notion connector is disabled")
+        if (
+            resource.tenant_id != authority.tenant_id
+            or resource.source_instance_id != authority.source_instance_id
+            or resource.connector_installation_id != authority.connector_installation_id
+            or resource.installation_generation != authority.installation_generation
+            or resource.lane is not AcquisitionLaneV1.LIVE
+            or resource.range_start is not None
+            or resource.range_end is not None
+        ):
+            raise NotionAcquisitionError("Notion resource authority does not match configuration")
+        page_id, depth, block_id = _parse_resource(resource.resource_id)
+        if page_id not in {item.page_id for item in authority.selected_pages}:
+            raise NotionAcquisitionError("Notion resource is outside selected page authority")
+        if depth is not None and depth > self._configuration.max_depth:
+            raise NotionAcquisitionError("Notion block depth bound exceeded")
+        self.assert_current_authority()
+        self._assert_workspace()
+        try:
+            if depth is None:
+                if cursor is not None:
+                    raise NotionAcquisitionError("Notion page metadata cannot be paginated")
+                response = self._http.get(f"/v1/pages/{page_id}")
+                returned = _object_id(response.payload.get("id"), "page ID")
+                if response.payload.get("object") != "page" or returned != page_id:
+                    raise NotionAcquisitionError("Notion returned a different page than requested")
+                result = _page(
+                    authority.installation_generation,
+                    "notion_page_metadata",
+                    resource.resource_id,
+                    None,
+                    None,
+                    True,
+                    response.raw,
+                )
+            else:
+                assert block_id is not None
+                query: dict[str, str | int] = {"page_size": self._configuration.page_size}
+                if cursor is not None:
+                    query["start_cursor"] = cursor
+                response = self._http.get(f"/v1/blocks/{block_id}/children", query=query)
+                results = _list(response.payload.get("results"), "block results")
+                if len(results) > self._configuration.max_blocks_per_page:
+                    raise NotionAcquisitionError("Notion returned an oversized block page")
+                for raw in results:
+                    block = _object(raw, "block")
+                    _object_id(block.get("id"), "block ID")
+                    if type(block.get("has_children")) is not bool:
+                        raise NotionAcquisitionError("Notion returned malformed child marker")
+                next_cursor, complete = _pagination(response.payload)
+                if next_cursor is not None and next_cursor == cursor:
+                    raise NotionAcquisitionError("Notion pagination made no progress")
+                result = _page(
+                    authority.installation_generation,
+                    "notion_block_children",
+                    resource.resource_id,
+                    cursor,
+                    next_cursor,
+                    complete,
+                    response.raw,
+                )
+        except SourceAccessOrExistenceUnknown as error:
+            raise NotionAcquisitionError("Notion access or existence is unknown") from error
+        except SourceAuthenticationError as error:
+            raise NotionAcquisitionError("Notion authentication failed") from error
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise NotionAcquisitionError(str(error)) from error
+        self.assert_current_authority()
+        return result
+
+    def _assert_workspace(self) -> None:
+        if self._workspace_verified:
+            return
+        try:
+            response = self._http.get("/v1/users/me")
+        except SourceAuthenticationError as error:
+            raise NotionAcquisitionError("Notion authentication failed") from error
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise NotionAcquisitionError(str(error)) from error
+        if response.payload.get("object") != "user" or response.payload.get("type") != "bot":
+            raise NotionAcquisitionError("Notion returned malformed bot identity")
+        bot = _object(response.payload.get("bot"), "bot identity")
+        identity = bot.get("workspace_id", bot.get("workspace_name"))
+        if _string(identity, "workspace identity") != self._configuration.authority.workspace_id:
+            raise NotionAcquisitionError("Notion workspace identity does not match authority")
+        self.assert_current_authority()
+        self._workspace_verified = True
+
+
+@dataclass
+class NotionGovernedAcquisitionWorker:
+    state: PostgresAcquisitionState
+    installation: AcquisitionInstallationV1
+    client: NotionResourceClientV1
+    objects: NotionRawCustody
+    broker: RawBroker
+    owner_id: str
+    lease_ttl: timedelta = timedelta(minutes=5)
+    live_poll_interval: timedelta = timedelta(minutes=5)
+    after_stage: Callable[[str], None] | None = None
+
+    def process_one(self, *, now: datetime) -> AcquisitionCaptureResultV1 | None:
+        try:
+            lease = self.state.acquire_next_lease(
+                self.installation, owner_id=self.owner_id, now=now, ttl=self.lease_ttl
+            )
+        except AcquisitionStateConflict as error:
+            if str(error) == "no acquisition resource is currently eligible":
+                return None
+            raise
+        try:
+            self.client.assert_current_authority()
+            resource = self.state.resource_for_lease(self.installation, lease, now=now)
+            cursor = self.state.cursor(self.installation, resource)
+            if self.state.cycle_page_count(self.installation, resource) >= self.client.max_pages:
+                raise NotionAcquisitionError("Notion resource page bound exceeded")
+            capture_id = _capture_id(
+                self.installation, resource, cursor.cursor_value, cursor.cursor_version
+            )
+            resumed = self._resume_page(resource, capture_id)
+            if resumed is None:
+                page = self.client.fetch(resource, cursor=cursor.cursor_value)
+                next_eligible = (
+                    now + timedelta(microseconds=1)
+                    if not page.complete
+                    else now + self.live_poll_interval
+                )
+            else:
+                page, next_eligible = resumed
+            command = RawCaptureCommandV2(
+                tenant_id=self.installation.tenant_id,
+                source_instance_id=self.installation.source_instance_id,
+                connector_installation_id=self.installation.connector_installation_id,
+                installation_generation=self.installation.installation_generation,
+                capture_id=capture_id,
+                ingress_kind="notion_poll",
+                resource_kind=page.resource_kind,
+                resource_id=page.resource_id,
+                stream_name="fyralis.v1.raw.notion",
+            )
+            attempt = self.state.prepare_capture(
+                self.installation,
+                lease,
+                resource,
+                command,
+                page_digest=page.raw_digest,
+                cursor_after=page.next_cursor,
+                cycle_complete=page.complete,
+                next_eligible_at=next_eligible,
+                now=now,
+            )
+            if attempt.receipt is None:
+                receipt = capture_raw_page_v2(
+                    command, page, objects=self.objects, broker=self.broker
+                )
+                self.state.record_custody(self.installation, lease, command, receipt, now=now)
+            if self.after_stage is not None:
+                self.after_stage("custody_recorded")
+            self._register_children(resource, page.raw_response, now=now)
+            self.client.assert_current_authority()
+            return self.state.advance_cursor(self.installation, lease, command.capture_id, now=now)
+        finally:
+            self.state.release_lease(self.installation, lease, now=now)
+
+    def _resume_page(
+        self, resource: AcquisitionResourceV1, capture_id: str
+    ) -> tuple[NotionResourcePageV1, datetime] | None:
+        try:
+            attempt = self.state.capture_attempt(self.installation, capture_id)
+        except AcquisitionStateConflict as error:
+            if str(error) == "capture attempt is not prepared":
+                return None
+            raise
+        if attempt.receipt is None:
+            return None
+        raw = self.objects.read(attempt.receipt.object_receipt.object_key)
+        if (
+            hashlib.sha256(raw).hexdigest() != attempt.page_digest
+            or len(raw) != attempt.receipt.object_receipt.content_length
+        ):
+            raise NotionAcquisitionError("durable Notion raw custody failed integrity verification")
+        _page_id, depth, _block_id = _parse_resource(resource.resource_id)
+        return (
+            _page(
+                self.installation.installation_generation,
+                "notion_page_metadata" if depth is None else "notion_block_children",
+                resource.resource_id,
+                attempt.cursor_before,
+                attempt.cursor_after,
+                attempt.cycle_complete,
+                raw,
+            ),
+            attempt.next_eligible_at,
+        )
+
+    def _register_children(
+        self, parent: AcquisitionResourceV1, raw_page: bytes, *, now: datetime
+    ) -> None:
+        page_id, depth, _block_id = _parse_resource(parent.resource_id)
+        if depth is None:
+            self._register_block(parent, page_id=page_id, block_id=page_id, depth=1, now=now)
+            return
+        payload = _closed_object(raw_page)
+        for raw in _list(payload.get("results"), "block results"):
+            block = _object(raw, "block")
+            if block.get("has_children") is not True:
+                continue
+            if depth >= self.client.max_depth:
+                raise NotionAcquisitionError("Notion block depth bound exceeded")
+            self._register_block(
+                parent,
+                page_id=page_id,
+                block_id=_object_id(block.get("id"), "block ID"),
+                depth=depth + 1,
+                now=now,
+            )
+
+    def _register_block(
+        self,
+        parent: AcquisitionResourceV1,
+        *,
+        page_id: str,
+        block_id: str,
+        depth: int,
+        now: datetime,
+    ) -> None:
+        self.state.register_resource(
+            AcquisitionResourceV1(
+                tenant_id=parent.tenant_id,
+                source_instance_id=parent.source_instance_id,
+                connector_installation_id=parent.connector_installation_id,
+                installation_generation=parent.installation_generation,
+                resource_id=f"page/{page_id}/depth/{depth}/block/{block_id}",
+                lane=AcquisitionLaneV1.LIVE,
+            ),
+            now=now + timedelta(microseconds=1),
+        )
+
+
+def notion_acquisition_installation_v1(
+    authority: NotionInstallationAuthorityV1,
+    *,
+    authority_digest: str,
+    credential_reference: str,
+) -> AcquisitionInstallationV1:
+    return AcquisitionInstallationV1(
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        source_type="notion",
+        authority_digest=authority_digest,
+        credential_reference=credential_reference,
+        enabled=authority.enabled,
+    )
+
+
+def notion_selected_page_resources_v1(
+    installation: AcquisitionInstallationV1,
+    *,
+    authority: NotionInstallationAuthorityV1,
+) -> tuple[AcquisitionResourceV1, ...]:
+    if (
+        installation.source_type != "notion"
+        or installation.tenant_id != authority.tenant_id
+        or installation.source_instance_id != authority.source_instance_id
+        or installation.connector_installation_id != authority.connector_installation_id
+        or installation.installation_generation != authority.installation_generation
+    ):
+        raise ValueError("Notion installation authority does not match acquisition installation")
+    return tuple(
+        AcquisitionResourceV1(
+            tenant_id=installation.tenant_id,
+            source_instance_id=installation.source_instance_id,
+            connector_installation_id=installation.connector_installation_id,
+            installation_generation=installation.installation_generation,
+            resource_id=f"page/{page.page_id}/metadata",
+            lane=AcquisitionLaneV1.LIVE,
+        )
+        for page in authority.selected_pages
+    )
+
+
+def _page(
+    generation: int,
+    kind: str,
+    resource_id: str,
+    request_cursor: str | None,
+    next_cursor: str | None,
+    complete: bool,
+    raw: bytes,
+) -> NotionResourcePageV1:
+    return NotionResourcePageV1(
+        installation_generation=generation,
+        resource_kind=kind,
+        resource_id=resource_id,
+        request_cursor=request_cursor,
+        next_cursor=next_cursor,
+        complete=complete,
+        raw_response=raw,
+        raw_digest=hashlib.sha256(raw).hexdigest(),
+    )
+
+
+def _capture_id(
+    installation: AcquisitionInstallationV1,
+    resource: AcquisitionResourceV1,
+    cursor: str | None,
+    cursor_version: int,
+) -> str:
+    basis = json.dumps(
+        {
+            "connector_installation_id": installation.connector_installation_id,
+            "cursor": cursor,
+            "cursor_version": cursor_version,
+            "generation": installation.installation_generation,
+            "lane": resource.lane.value,
+            "resource_id": resource.resource_id,
+            "source_instance_id": installation.source_instance_id,
+            "tenant_id": installation.tenant_id,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    return hashlib.sha256(basis).hexdigest()[:32]
+
+
+def _parse_resource(value: str) -> tuple[str, int | None, str | None]:
+    parts = value.split("/")
+    if len(parts) == 3 and parts[0] == "page" and parts[2] == "metadata":
+        return _object_id(parts[1], "page ID"), None, None
+    if (
+        len(parts) == 6
+        and parts[0] == "page"
+        and parts[2] == "depth"
+        and parts[4] == "block"
+        and parts[3].isascii()
+        and parts[3].isdigit()
+        and not parts[3].startswith("0")
+    ):
+        return (
+            _object_id(parts[1], "page ID"),
+            int(parts[3]),
+            _object_id(parts[5], "block ID"),
+        )
+    raise NotionAcquisitionError("malformed Notion resource identity")
+
+
+def _closed_object(raw: bytes) -> dict[str, object]:
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate field")
+            result[key] = value
+        return result
+
+    try:
+        value = json.loads(raw, object_pairs_hook=reject_duplicates)
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+        raise NotionAcquisitionError("Notion returned malformed JSON") from error
+    if type(value) is not dict:
+        raise NotionAcquisitionError("Notion returned malformed JSON object")
+    return value
+
+
+def _pagination(payload: dict[str, object]) -> tuple[str | None, bool]:
+    has_more = payload.get("has_more")
+    if type(has_more) is not bool:
+        raise NotionAcquisitionError("Notion returned malformed pagination")
+    cursor = payload.get("next_cursor")
+    if cursor is not None:
+        cursor = _string(cursor, "pagination cursor")
+    if has_more != (cursor is not None):
+        raise NotionAcquisitionError("Notion returned inconsistent pagination")
+    return cursor, not has_more
+
+
+def _list(value: object, label: str) -> list[object]:
+    if type(value) is not list:
+        raise NotionAcquisitionError(f"Notion returned malformed {label}")
+    return value
+
+
+def _object(value: object, label: str) -> dict[str, object]:
+    if type(value) is not dict:
+        raise NotionAcquisitionError(f"Notion returned malformed {label}")
+    return value
+
+
+def _string(value: object, label: str) -> str:
+    if type(value) is not str or not value or len(value) > 4096:
+        raise NotionAcquisitionError(f"Notion returned malformed {label}")
+    return value
+
+
+def _object_id(value: object, label: str) -> str:
+    rendered = _string(value, label)
+    if (
+        len(rendered) > 128
+        or not rendered.isascii()
+        or not all(character.isalnum() or character in "_-" for character in rendered)
+    ):
+        raise NotionAcquisitionError(f"Notion returned malformed {label}")
+    return canonical_notion_object_id(rendered)
