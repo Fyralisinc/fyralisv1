@@ -1517,6 +1517,11 @@ class _BatchSession:
         # Delivery metadata only, never an authorization cache. A recovered model
         # conversation issues a fresh turn before Search can use this bookkeeping.
         self._issued_turn_evidence_handles: tuple[RunHandle, ...] = ()
+        # Delivery coverage only. Lookup still freshly reads candidates and reauthorizes
+        # frozen members; recovery starts without an issued model view.
+        self._issued_lookup_context: tuple[RetrievalSnapshot, tuple[ObjectId, ...], int] | None = (
+            None
+        )
         self.refs = {f"S{i}": s for i, s in enumerate(sources, 1)}
         self.accepted: dict[str, SharedIdentitySource] = {}
         self.mappings: dict[str, dict[str, str]] = {}
@@ -2077,6 +2082,11 @@ class _BatchSession:
                     self.retained_state_entry_handles = previous
                     raise
             self._issued_turn_evidence_handles = turn.model_evidence_handles
+            self._issued_lookup_context = (
+                self.snapshot,
+                self.bootstrap.object_ids,
+                len(self.searches),
+            )
             return turn
 
     def read_evidence_contents(self, handles: tuple[str, ...]) -> dict[str, str]:
@@ -2180,6 +2190,16 @@ class _BatchSession:
                     }
                 )
             self.fence()
+            if self.runner.identity_selectors and self._issued_lookup_context == (
+                self.snapshot,
+                self.bootstrap.object_ids,
+                len(self.searches),
+            ):
+                # No exact-name root was added since the issued turn. Candidate cards
+                # above are fresh; recheck frozen access without rebuilding State/Goals.
+                # An explicit empty delta tells both provider paths not to refresh again.
+                self.request()
+                return {"sources": result, "context_delta": {}}
             return {"sources": result}
 
     def _wire_keys(self, ref: str, proposals: list[dict[str, Any]]) -> set[tuple[Any, ...]]:
@@ -2500,6 +2520,11 @@ class _BatchSession:
                 self.retained_state_entry_handles = previous_retained
                 raise
             self._issued_turn_evidence_handles = result.turn.model_evidence_handles
+            self._issued_lookup_context = (
+                self.snapshot,
+                self.bootstrap.object_ids,
+                len(self.searches),
+            )
             return result
 
     def lookup_investigations(self, payload: dict[str, Any]) -> dict[str, Any]:

@@ -1,5 +1,22 @@
 # Current implementation context
 
+## Context computation latency — 2026-09-30
+
+Implementation is on `codex/context-compute-latency-20260930`. Native joint context
+preparation shares one candidate/vector corpus across its source and Search questions,
+with fresh selected-result authorization per question. Neighbor revisions and identity
+checks use batched SQL. Identical Object lookup coverage returns an empty delta after
+fresh authorization; changed roots/snapshot/Search coverage still refreshes context.
+Initial prompt metadata is compacted losslessly; tool deltas and durable contracts stay
+unchanged. No migration or configuration change.
+
+A read-only frozen Alpen replay reduced cold preparation from 65.15 to 15.37 seconds
+and SQL statements from 7,058 to 1,669, with 26 questions sharing one corpus and an
+identical full context hash. Vectors were warm and no providers were called; this is
+component performance evidence, not a live batch speedup claim. Integration and one
+isolated batch-124 live qualification are pending. All older runs remain preserved.
+See [plan](../plans/fyralis-v1-context-compute-latency-20260930.md).
+
 ## Precise context and repairs — 2026-09-30
 
 Implementation is on `codex/precise-context-and-repair-20260930`. Search now

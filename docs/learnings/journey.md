@@ -1,5 +1,18 @@
 # Implementation journey
 
+## 2026-09-30 — Context computation fast gates
+
+Implemented operation-scoped candidate/vector reuse, batched selected revision and
+identity authorization reads, unchanged-coverage Object lookup deltas, and lossless
+initial prompt metadata. Fifteen discovery controls pass including revoked aliases
+and Evidence; lookup and native/staged packet controls pass. Same frozen final context
+has an identical SHA256 before/after; cold preparation fell 65.15 to 15.37 seconds.
+The fail-fast composed gate caught a partial Goal session fixture missing its snapshot
+before any live call. Qualification remains limited to one isolated batch after gates.
+Retired repeated candidate scans, per-selected-entry revision SQL and redundant lookup
+reconstruction. Preserved authority checks, semantic review on new identity context,
+historical receipts, result cache, canonical schemas and ordinary runtime boundaries.
+
 ## 2026-09-30 — Precise-context live qualification passes
 
 After the 502-test provider-free gate, final 11-test cache authorization gate and

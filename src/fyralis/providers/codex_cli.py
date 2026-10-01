@@ -1204,7 +1204,7 @@ treat an existing Object as new.
 
         def model_lookup(value: IdentityBatchLookup) -> dict[str, Any]:
             result = lookup_batch(value)
-            if self.supports_identity_selectors:
+            if self.supports_identity_selectors and "context_delta" not in result:
                 result = {**result, "context_delta": context_delta()}
             return result
 
@@ -2729,6 +2729,11 @@ def _atomic_joint_prompt(
 ) -> str:
     """One semantic policy and one binding for the active native joint wire."""
     from fyralis.providers.native_joint_policy import INVESTIGATION_POLICY, SEMANTIC_POLICY
+    from fyralis.providers.native_joint_wire import INITIAL_PACKET_GUIDANCE, compact_initial_packet
+
+    initial_payload, initial_sources = compact_initial_packet(
+        _native_joint_payload(request), sources
+    )
 
     callable_tools = ["read_evidence", "lookup_objects"]
     if search_enabled:
@@ -2758,7 +2763,8 @@ def _atomic_joint_prompt(
         "Return exactly one structured result with identity_batch and response. The supplied "
         "response schema determines required fields for each operation. Omit operation-fixed "
         "fields when the schema omits them; the host fills only those defaults. "
-        "In the input, field_defaults defines omitted fields for each named record type; "
+        + INITIAL_PACKET_GUIDANCE
+        + "In the input, field_defaults defines omitted fields for each named record type; "
         "current_beliefs defaults apply to rows inside objects. Empty current_beliefs means "
         "no entries were issued for that owner, not proof that no other State exists. "
         "In context_delta, a null field restores its declared default. Existing owners use "
@@ -2804,9 +2810,11 @@ def _atomic_joint_prompt(
         "an extra Goal participant does not require its own identity decision. "
         "Preserve uncertainty in the answer or desired_state.\n"
         "BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n"
-        + json.dumps(_native_joint_payload(request), ensure_ascii=False, separators=(",", ":"))
+        + json.dumps(initial_payload, ensure_ascii=False, separators=(",", ":"))
         + "\nBELIEF_RECONCILIATION_REQUEST_JSON_END\n"
-        "identity_sources=" + json.dumps(sources, ensure_ascii=False, separators=(",", ":")) + "\n"
+        "identity_sources="
+        + json.dumps(initial_sources, ensure_ascii=False, separators=(",", ":"))
+        + "\n"
     )
     if (
         initial_investigation_catalog is not None

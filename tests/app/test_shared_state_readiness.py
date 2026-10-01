@@ -30,6 +30,14 @@ def test_existing_state_precedes_even_no_change_judgment(connection_factory, ten
     )
     later = app.evidence.append_for_identity(source, "held:later").evidence.evidence_id
     calls = []
+    preparations = []
+    prepare = app.semantic_loop.prepare_identity_turn
+
+    def prepare_counted(request):
+        preparations.append(True)
+        return prepare(request)
+
+    app.semantic_loop.prepare_identity_turn = prepare_counted
 
     def scripted(command, prompt, workspace, timeout, environment, abort=None):
         calls.append(prompt)
@@ -50,16 +58,19 @@ def test_existing_state_precedes_even_no_change_judgment(connection_factory, ten
                 ClientSession(*streams) as session,
             ):
                 await session.initialize()
+                before_lookup = len(preparations)
                 result = await session.call_tool(
                     "lookup_objects",
                     {"lookup": {"sources": [{"source": "S1", "names": ["Project Lantern"]}]}},
                 )
                 assert not result.is_error
+                assert len(preparations) == before_lookup + 1
                 repeated = await session.call_tool(
                     "lookup_objects",
                     {"lookup": {"sources": [{"source": "S1", "names": ["Project Lantern"]}]}},
                 )
                 assert not repeated.is_error
+                assert len(preparations) == before_lookup + 1
                 assert "objects" not in repeated.structured_content["context_delta"]
                 return result.structured_content
 

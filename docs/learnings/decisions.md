@@ -1,5 +1,21 @@
 # Decision record
 
+## DEC-20260930-CONTEXT-COMPUTE — Reuse computation within one preparation
+
+- Decision: one native context preparation owns a transient discovery corpus keyed by
+  database, tenant, principal, snapshot and embedding model. Each question retains its
+  ranking/budgets and rechecks selected Object, alias and supporting Evidence access.
+  An exception or operation end discards the corpus. Identity admission starts a fresh
+  operation. Existing durable result caches and snapshot rules remain unchanged.
+- Exact unchanged lookup coverage may skip reconstruction only after fresh bootstrap
+  authorization. A changed snapshot, roots, Search count or missing issued context
+  requires full preparation. Staged and native provider consumers accept empty deltas.
+- Initial model-only metadata uses explicit defaults and bare empty-owner handles;
+  independent reconstruction verifies losslessness. Tool/repair delta shapes, canonical
+  receipts and persistence remain unchanged. No compatibility flag or migration.
+- Ordinary non-joint execution retains its existing operation boundaries; shared
+  discovery internals and batched authorization/neighbor reads apply to all consumers.
+
 ## DEC-20260930-SOURCE-IDENTITY — Identify source decisions without text coordinates
 
 - Status: implemented and provider-free verified on local main.

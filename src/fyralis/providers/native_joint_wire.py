@@ -44,6 +44,57 @@ def compact_payload(payload: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+INITIAL_PACKET_GUIDANCE = (
+    'Only in the initial packet, a string in objects abbreviates {"object":that handle}; '
+    "apply field_defaults normally. identity_source_defaults supplies omitted fields of initial "
+    "identity_sources cards only. Later tool results and context_delta keep their declared "
+    "formats.\n"
+)
+
+_INITIAL_SOURCE_DEFAULTS: dict[str, Any] = {
+    "protocol": "compact-v1",
+    "context": [],
+    "accepted": False,
+    "pending_decisions": None,
+    "pending_issue": None,
+    "withdrawal_reason": None,
+    "accepted_local_references": [],
+    "initial_exact_lookup_complete": False,
+    "initial_affiliation_candidates": [],
+}
+
+
+def compact_initial_packet(
+    payload: dict[str, Any], sources: list[dict[str, Any]]
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Pack initial serialization only; host delivery state keeps ordinary complete rows.
+
+    A bare handle replaces only an exact one-field Object row, preserving its order.
+    Source defaults apply only where every source originally supplied that field, so
+    independently restoring defaults also preserves intentionally absent metadata.
+    """
+    result = copy.deepcopy(payload)
+    if "objects" in result:
+        result["objects"] = [
+            owner["object"] if set(owner) == {"object"} else owner for owner in result["objects"]
+        ]
+    defaults = {
+        key: copy.deepcopy(value)
+        for key, value in _INITIAL_SOURCE_DEFAULTS.items()
+        if sources
+        and all(key in source for source in sources)
+        and any(source[key] == value for source in sources)
+    }
+    packed_sources = copy.deepcopy(sources)
+    for source in packed_sources:
+        for key, value in defaults.items():
+            if source[key] == value:
+                del source[key]
+    if defaults:
+        result["identity_source_defaults"] = defaults
+    return result, packed_sources
+
+
 def _object(fields: dict[str, Any]) -> dict[str, Any]:
     return {
         "type": "object",

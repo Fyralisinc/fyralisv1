@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from fyralis.app.shared_identity_batch import _BatchSession
-from fyralis.retrieval import RetrievalStaleSnapshot
+from fyralis.retrieval import BootstrapMode, BootstrapRequest, RetrievalStaleSnapshot
 from fyralis.semantic_loop.api import PreparedGoalLookupResult
 from fyralis.semantic_loop.goals import GoalLookupCall
 from tests.goals.test_goal_lookup_runtime import PagesThenWrite, revocable_support, seeded
@@ -25,13 +25,35 @@ def _count_preparations(loop):
 
 
 def _session(app, request):
-    session = object.__new__(_BatchSession)
-    session.app = app
-    session.runner = SimpleNamespace(measure=lambda _: nullcontext())
-    session.goal_lookups = request.prior_goal_lookups
-    session.retained_state_entry_handles = []
-    session._issued_turn_evidence_handles = ()
-    session.fence = lambda: None
+    exposure = app.retrieval.expose(request.tenant_id, request.principal, request.context)
+    sources = tuple(
+        item.evidence_id
+        for item in exposure.evidence
+        if item.handle in request.context.trigger.evidence_handles
+    )
+    session = _BatchSession(
+        SimpleNamespace(app=app, measure=lambda _: nullcontext()),
+        request.principal,
+        sources,
+        "shared-goal-test",
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=request.context.snapshot.scope_id,
+            trigger_evidence_ids=sources,
+            object_ids=request.direct_state_object_ids,
+        ),
+        request.context.snapshot,
+        {
+            "lookups": {},
+            "searches": [item.model_dump(mode="json") for item in request.prior_searches],
+            "recovery": {
+                "goal_lookups": [
+                    item.model_dump(mode="json") for item in request.prior_goal_lookups
+                ]
+            },
+        },
+        initial_context=request.context,
+    )
     session.request = lambda: request.model_copy(
         update={"prior_goal_lookups": session.goal_lookups}
     )
@@ -51,6 +73,11 @@ def test_shared_goal_page_refreshes_from_one_preparation_and_replays_exactly(con
     assert len(saved) == len(saved[0]) == 1
     assert len(result.result["goals"]) == 20
     assert session._issued_turn_evidence_handles == result.turn.model_evidence_handles
+    assert session._issued_lookup_context == (
+        request.context.snapshot,
+        request.direct_state_object_ids,
+        len(request.prior_searches),
+    )
     restored = session.request()
     _, independently_refreshed = app.semantic_loop.prepare_identity_turn(restored)
     assert independently_refreshed == result.turn
@@ -99,6 +126,7 @@ def test_shared_goal_batch_failure_delivers_and_records_no_partial_receipt(conne
         session.lookup_goals({"queries": [first, invalid.model_dump(mode="json")]})
     assert session.goal_lookups == ()
     assert session._issued_turn_evidence_handles == ()
+    assert session._issued_lookup_context is None
     saved = []
     session.save_recovery = lambda: saved.append(session.goal_lookups)
     assert session.lookup_goals(first).result["remaining_lookups"] == 7
@@ -123,6 +151,7 @@ def test_shared_goal_delivery_waits_for_durable_receipt_and_does_not_cache_faile
     assert session.goal_lookups == ()
     assert session.retained_state_entry_handles == []
     assert session._issued_turn_evidence_handles == ()
+    assert session._issued_lookup_context is None
     session.save_recovery = lambda: None
     session.lookup_goals(query)
     assert len(reads) == 2

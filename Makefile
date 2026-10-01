@@ -39,6 +39,7 @@ test-assimilation-gate: typecheck architecture contracts
 	  tests/app/test_shared_identity_batch.py \
 	  tests/app/test_identity_repair_prevention.py \
 	  tests/app/test_shared_state_readiness.py \
+	  tests/app/test_shared_lookup_refresh.py \
 	  tests/app/test_system_soundness.py \
 	  tests/providers/test_atomic_joint_contract.py \
 	  tests/providers/test_precise_repair_feedback.py \
@@ -49,6 +50,8 @@ test-assimilation-gate: typecheck architecture contracts
 	  tests/providers/test_joint_repair_gate.py \
 	  tests/providers/test_codex_search_mcp.py \
 	  tests/providers/test_native_joint_wire.py \
+	  tests/providers/test_native_initial_packet.py \
+	  tests/providers/test_object_lookup_refresh.py \
 	  tests/semantic_loop/test_catalog_composition_gate.py \
 	  tests/semantic_loop/test_inquiry_lookup.py \
 	  tests/semantic_loop/test_investigations.py \
@@ -65,6 +68,7 @@ test-assimilation-gate: typecheck architecture contracts
 	  tests/semantic_loop/test_runtime_state_entry_routing.py \
 	  tests/semantic_loop/test_state_entry_routing.py \
 	  tests/semantic_loop/test_state_discovery.py \
+	  tests/semantic_loop/test_state_discovery_operation.py \
 	  tests/retrieval/test_fusion.py \
 	  tests/app/test_company_sources.py
 

@@ -642,7 +642,7 @@ class CodexSearchMcpServer:
             ) -> dict[str, object]:
                 with self._execution_lock:
                     result = identity_batch_tools["lookup"](lookup)
-                    if self._refresh_context is not None:
+                    if self._refresh_context is not None and "context_delta" not in result:
                         result = {**result, "context_delta": self._refresh_context()}
                     self._emit_tool_result(
                         {

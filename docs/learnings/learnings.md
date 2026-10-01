@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## 2026-09-30 — Measure repeated computation separately from payload size
+
+A small final context can hide thousands of repeated candidate/authorization reads.
+Force result-cache misses while reusing already cached vectors, forbid provider calls
+and suppress writes to profile that cost safely on saved context. Verify the full turn
+hash, candidate-load count and access revocation before measuring a live batch.
+Initial wire compaction here saves about 1.9% of local tokens; the measured database
+improvement is substantially larger. Neither establishes whole-batch latency alone.
+
 ## 2026-09-30 — A validator rule can become a persistence identity
 
 The identity quote/mention check was also the key for current bindings,

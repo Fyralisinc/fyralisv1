@@ -157,6 +157,7 @@ from fyralis.semantic_loop.prompts import (
     sanitize_object_local_state,
     trusted_instructions,
 )
+from fyralis.semantic_loop.state_discovery import discovery_operation
 from fyralis.semantic_loop.state_embeddings import (
     StateVectorReader,
     cosine_similarity,
@@ -730,6 +731,7 @@ class SemanticLoop:
                 return request, turn
             request = request.model_copy(update={"retained_state_entry_handles": retained})
 
+    @discovery_operation()
     def _preview_identity_state(self, request: SemanticRunRequest) -> _ExecutionState:
         exposure = self._exposure_resolver.expose(
             request.tenant_id,
