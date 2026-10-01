@@ -13,8 +13,11 @@ unchanged. No migration or configuration change.
 A read-only frozen Alpen replay reduced cold preparation from 65.15 to 15.37 seconds
 and SQL statements from 7,058 to 1,669, with 26 questions sharing one corpus and an
 identical full context hash. Vectors were warm and no providers were called; this is
-component performance evidence, not a live batch speedup claim. Integration and one
-isolated batch-124 live qualification are pending. All older runs remain preserved.
+component performance evidence, not a live batch speedup claim. All 521 final integration/provider tests and static gates passed. Isolated live
+batch 124 passed at frozen `b163c4b6`: exact 12/12 routes, one model call, zero
+rejections/repairs, 290.56 seconds runner time (223.96 provider including tools;
+66.60 host outside it). Startup was 1.36 seconds. The worker stopped after 124;
+all older runs remain preserved. See [report](../reports/context-compute-latency-20260930.md).
 See [plan](../plans/fyralis-v1-context-compute-latency-20260930.md).
 
 ## Precise context and repairs — 2026-09-30

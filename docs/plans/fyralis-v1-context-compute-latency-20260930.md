@@ -32,3 +32,12 @@ workers or durable compatibility paths are planned. Keep old receipts and snapsh
 Performance gate: cold preparation must eliminate per-question candidate scans and
 show a material measured reduction on the same saved context before live spending.
 Reprofile remaining costs after the first core improvement before adding complexity.
+
+## Closeout
+
+Implemented at `b163c4b6`; 521 final provider-free tests and static checks pass.
+Same-context cold replay: 65.15 to 15.37 seconds, identical turn hash, one candidate
+load for 26 questions. Isolated live batch 124: exact 12/12, one invocation, no
+rejections/repairs, 290.56 seconds runner. Worker stopped. See
+[report](../reports/context-compute-latency-20260930.md) for timings, limits,
+remaining bottlenecks and lifecycle accounting. No broad continuation resumed.

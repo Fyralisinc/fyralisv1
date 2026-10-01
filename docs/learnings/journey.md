@@ -1,5 +1,17 @@
 # Implementation journey
 
+## 2026-09-30 — Context computation live gate passes
+
+After fixing the partial test fixture, 521 integration/provider tests and all static
+checks passed. Froze `b163c4b6`, cloned completed V33 without canonical edits and ran
+only batch 124 with the same model/high reasoning. Exact 12/12 routes published in one
+model call, zero rejections/repairs, 290.56 seconds runner time. Startup was 1.36 s;
+provider including tools 223.96 s, host outside it 66.60 s. Worker exited. Original
+source counts/routes and all frozen code hashes were verified unchanged. The remaining
+largest bucket is provider time outside measured tools (163.75 s); repeated context
+refresh is the remaining significant host cost. No semantic answer review or controlled
+whole-batch speedup claim. See the context-compute report and preserved V34 receipts.
+
 ## 2026-09-30 — Context computation fast gates
 
 Implemented operation-scoped candidate/vector reuse, batched selected revision and
