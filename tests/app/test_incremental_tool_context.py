@@ -6,7 +6,7 @@ import pytest
 
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner, _BatchSession
 from fyralis.providers import IdentityWireBatchDecisions
-from fyralis.semantic_loop import InlineSearchQuestions, RunCapability
+from fyralis.semantic_loop import InlineSearchQuestions, RunCapability, reconciliation_request
 from tests.app.test_atomic_joint_validator import SOURCE, AtomicProposalModel
 from tests.support.app_shared_identity_batch import CONFIG, staged
 
@@ -111,3 +111,45 @@ def test_search_and_goal_interleavings_equal_fresh_preparation(
 
     with pytest.raises(RuntimeError, match="offline sequence complete"):
         SharedIdentityBatchRunner(app, Check(), CONFIG).run(viewer, ids[1:])
+
+
+def test_replacing_tentative_identity_discards_its_goal_lookup_scope(connection_factory, tenant):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset(
+            {RunCapability.SEARCH, RunCapability.OBJECT_STATE, RunCapability.GOAL}
+        ),
+    )
+
+    class Check(AtomicProposalModel):
+        supports_goal_lookup = True
+        supports_batched_identity_context = True
+
+        def propose_atomic_joint_batch(
+            self, request, sources, search, lookup, current, **callbacks
+        ):
+            proposal = super().propose_atomic_joint_batch(
+                request, sources, search, lookup, current, **callbacks
+            )
+            identity = IdentityWireBatchDecisions.model_validate_json(
+                json.dumps(proposal["identity_batch"])
+            )
+            _, turn = callbacks["resolve_and_read"](identity)
+            created = next(
+                item.object
+                for item in reconciliation_request(turn, identity_pending=True).objects
+                if item.canonical_name == "Project Lantern"
+            )
+            callbacks["lookup_goals"]({"objects": [created.model_dump(mode="json")], "limit": 10})
+            _, unchanged = callbacks["resolve_and_read"](identity)
+            assert unchanged is not None
+            _, replacement = callbacks["resolve_and_read"](
+                IdentityWireBatchDecisions(sources=(), finish=True)
+            )
+            assert replacement is not None
+            raise RuntimeError("replacement prepared")
+
+    with pytest.raises(RuntimeError, match="replacement prepared"):
+        SharedIdentityBatchRunner(app, Check(), CONFIG).run(viewer, ids)

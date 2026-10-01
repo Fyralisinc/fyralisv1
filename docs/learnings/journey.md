@@ -1,5 +1,17 @@
 # Implementation journey
 
+## 2026-10-01 — Retire Goal receipts from replaced identity previews
+
+V50's one batch-137 call reached `resolve_and_read` after a Goal lookup against
+a tentative Object. The replacement identity plan rolled back that Object but
+retained its Goal receipt, causing `goal_lookup_page_access_changed` and 0/18
+publication. A full batch regression reproduced the stop before the fix and
+passes after it. On plan replacement, the session now removes receipts whose
+Object scopes were never committed at the frozen snapshot; canonical receipts
+remain and are freshly authorized. Focused database and static gates pass.
+V50 and earlier failed bundles/databases are preserved. See the
+[batch-137 report](../reports/alpen-batch137-preview-goal-scope-20261001.md).
+
 ## 2026-10-01 — Keep exhausted Search inside the first model call
 
 V49 completed batches 132–136, then stopped at batch 137 when a third Search

@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from fyralis.app.shared_identity_batch import _BatchSession
+from fyralis.foundation import ObjectId
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, RetrievalStaleSnapshot
 from fyralis.semantic_loop.api import PreparedGoalLookupResult
 from fyralis.semantic_loop.goals import GoalLookupCall
@@ -84,6 +85,24 @@ def test_shared_goal_page_refreshes_from_one_preparation_and_replays_exactly(con
     assert independently_refreshed == result.turn
     assert restored.prior_goal_lookups == saved[0]
     assert len(reads) == 2  # A different tool operation always authorizes again.
+
+
+def test_replaced_preview_retains_committed_goal_reads(connection_factory):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    owner = next(o.handle for o in request.context.resolved_objects if o.canonical_name == "Rook")
+    session = _session(app, request)
+    session.save_recovery = lambda: None
+    session.lookup_goals(GoalLookupCall(owner=owner, limit=20).model_dump(mode="json"))
+    committed = session.goal_lookups[0]
+    preview = committed.model_copy(
+        update={
+            "snapshot": committed.snapshot.model_copy(
+                update={"object_ids": (ObjectId("rolled-back-preview"),), "owner_object_ids": ()}
+            )
+        }
+    )
+    session.goal_lookups = (committed, preview)
+    assert session._committed_goal_lookups() == (committed,)
 
 
 def test_shared_independent_goal_batch_matches_sequential_pages_in_one_preparation(

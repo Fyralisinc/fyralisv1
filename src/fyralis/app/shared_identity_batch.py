@@ -1691,6 +1691,40 @@ class _BatchSession:
         shadow._context_preparation = None
         return shadow
 
+    def _committed_goal_lookups(self) -> tuple[GoalLookupReceipt, ...]:
+        """Drop reads scoped to Objects from a replaced, rolled-back identity preview."""
+        scoped = {
+            str(object_id)
+            for receipt in self.goal_lookups
+            for object_id in (
+                *receipt.snapshot.object_ids,
+                *receipt.snapshot.owner_object_ids,
+            )
+        }
+        if not scoped:
+            return self.goal_lookups
+        with self.app.connect() as connection:
+            committed = {
+                row[0]
+                for row in connection.execute(
+                    "SELECT object_id FROM objects.objects "
+                    "WHERE tenant_id=%s AND object_id=ANY(%s::text[]) "
+                    "AND created_registry_version<=%s",
+                    (str(self.tenant), sorted(scoped), self.snapshot.object_cutoff_version),
+                ).fetchall()
+            }
+        return tuple(
+            receipt
+            for receipt in self.goal_lookups
+            if all(
+                str(object_id) in committed
+                for object_id in (
+                    *receipt.snapshot.object_ids,
+                    *receipt.snapshot.owner_object_ids,
+                )
+            )
+        )
+
     def resolve_and_read(
         self, batch: IdentityWireBatchDecisions
     ) -> tuple[dict[str, Any], SemanticTurnRequest | None]:
@@ -1698,10 +1732,16 @@ class _BatchSession:
         if not batch.finish:
             raise ValueError("resolve_and_read requires finish:true and the complete identity plan")
         self.fence()
+        identity_replaced = (
+            self.provisional_identity is not None
+            and self.provisional_identity != batch.model_dump(mode="json")
+        )
         cached = self._resolved_preparation
         self._resolved_preparation = None
         self.provisional_identity = None
         shadow = self._preview_copy()
+        if identity_replaced:
+            shadow.goal_lookups = self._committed_goal_lookups()
         result: dict[str, Any] = {}
         prepared = None
         stamp = ""
@@ -1731,6 +1771,7 @@ class _BatchSession:
                 pass
         if prepared is None:
             # Only candidate orientation survives a rejection, never tentative identity effects.
+            self.goal_lookups = shadow.goal_lookups
             self.candidate_selectors = shadow.candidate_selectors
             self.lookups = shadow.lookups
             self.save_recovery()
@@ -1738,6 +1779,7 @@ class _BatchSession:
         self.retained_state_entry_handles = [
             h.token for h in prepared.request.retained_state_entry_handles
         ]
+        self.goal_lookups = shadow.goal_lookups
         self._resolved_preparation = _ResolvedPreparation(
             self._resolution_inputs(), stamp, batch, result, prepared
         )

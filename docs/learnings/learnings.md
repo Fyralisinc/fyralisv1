@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## 2026-10-01 — Test plan replacement after speculative reads
+
+An identity preview can create an Object inside a rollback-only transaction.
+A Goal lookup against that Object is valid only while the tentative plan stays
+in force. Test the sequence preview, dependent lookup, same-plan reuse, and
+plan replacement through the real shared batch boundary. Keep canonical reads
+subject to fresh authorization when dropping speculative receipts.
+
 ## 2026-10-01 — Budget unique delivered material, not repeated page appearances
 
 An output can contain mostly references while the host charges full canonical
