@@ -6107,6 +6107,112 @@
       "restriction_digest"
     ]
   },
+  "fyralis.connectors.notion.types.NotionDataSourceAuthorityV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "NotionTrustedDataSourceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "data_source_id": {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data_source_id",
+          "display_name",
+          "access"
+        ],
+        "title": "NotionTrustedDataSourceV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "selected_data_sources": {
+        "items": {
+          "$ref": "#/$defs/NotionTrustedDataSourceV1"
+        },
+        "maxItems": 100000,
+        "minItems": 1,
+        "title": "Selected Data Sources",
+        "type": "array"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "workspace_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Workspace Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "workspace_id",
+      "selected_data_sources"
+    ]
+  },
   "fyralis.connectors.notion.types.NotionDiscoveryConfigV1": {
     "$defs": {
       "SourceHttpLimitsV1": {
@@ -6646,6 +6752,56 @@
       }
     },
     "required": []
+  },
+  "fyralis.connectors.notion.types.NotionTrustedDataSourceV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access": {
+        "$ref": "#/$defs/AccessLabel"
+      },
+      "data_source_id": {
+        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+        "title": "Data Source Id",
+        "type": "string"
+      },
+      "display_name": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Display Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "data_source_id",
+      "display_name",
+      "access"
+    ]
   },
   "fyralis.connectors.notion.types.NotionTrustedPageV1": {
     "$defs": {

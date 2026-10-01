@@ -5,11 +5,15 @@ from fyralis.connectors.notion.client import (
 )
 from fyralis.connectors.notion.discovery import NotionDiscoveryClientV1
 from fyralis.connectors.notion.governed import (
+    NotionDataSourceResourceClientV1,
     NotionGovernedAcquisitionWorker,
     NotionProviderFreeAcquisitionConfigV1,
+    NotionProviderFreeDataSourceConfigV1,
     NotionResourceClientV1,
     NotionResourcePageV1,
     notion_acquisition_installation_v1,
+    notion_data_source_acquisition_installation_v1,
+    notion_selected_data_source_resources_v1,
     notion_selected_page_resources_v1,
 )
 from fyralis.connectors.notion.inventory import (
@@ -28,6 +32,7 @@ from fyralis.connectors.notion.reconciliation import (
 )
 from fyralis.connectors.notion.types import (
     NotionCaptureSummaryV1,
+    NotionDataSourceAuthorityV1,
     NotionDiscoveredPageV1,
     NotionDiscoveryConfigV1,
     NotionDiscoveryResultV1,
@@ -36,6 +41,7 @@ from fyralis.connectors.notion.types import (
     NotionNormalizationSummaryV1,
     NotionRuntimeCredentialV1,
     NotionTrialLimitsV1,
+    NotionTrustedDataSourceV1,
     NotionTrustedPageV1,
 )
 
@@ -47,6 +53,8 @@ __all__ = [
     "NotionAuthorityRestrictionV1",
     "NotionCaptureSummaryV1",
     "NotionClientV1",
+    "NotionDataSourceAuthorityV1",
+    "NotionDataSourceResourceClientV1",
     "NotionDiscoveredPageV1",
     "NotionDiscoveryClientV1",
     "NotionDiscoveryConfigV1",
@@ -57,10 +65,12 @@ __all__ = [
     "NotionInstallationConfigV1",
     "NotionNormalizationSummaryV1",
     "NotionProviderFreeAcquisitionConfigV1",
+    "NotionProviderFreeDataSourceConfigV1",
     "NotionResourceClientV1",
     "NotionResourcePageV1",
     "NotionRuntimeCredentialV1",
     "NotionTrialLimitsV1",
+    "NotionTrustedDataSourceV1",
     "NotionTrustedPageV1",
     "bind_notion_resource_delivery_v1",
     "build_notion_attachment_inventory_v1",
@@ -68,6 +78,8 @@ __all__ = [
     "normalize_notion_capture_v1",
     "notion_acquisition_installation_v1",
     "notion_configuration_digest_v1",
+    "notion_data_source_acquisition_installation_v1",
+    "notion_selected_data_source_resources_v1",
     "notion_selected_page_resources_v1",
     "restrictive_notion_authority_delta_v1",
 ]

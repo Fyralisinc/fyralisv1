@@ -6937,3 +6937,15 @@ Future guardrail: project trusted scope removal into the mutable authorization/e
 leave immutable content plus source lifecycle intact. Re-enable only from a fresh complete authorized
 snapshot. Treat broader policy as non-authoritative for old immutable access and park incomparable
 changes rather than guessing set semantics.
+
+## LRN-20261001-INGESTION-113 — Provider version splits belong beside stable old contracts
+
+Notion's database/data-source split is not an additive response field: it changes identifiers,
+query paths and multi-source behavior. Extending the existing selected-page V1 authority would also
+change canonical configuration bytes even for installations that never select a database.
+
+Future guardrail: preserve a proven public contract and add a separately versioned authority when a
+provider introduces a non-backward-compatible resource model. Pin the exact qualified API version,
+validate parent identity on every discovered child and defer semantic projection until raw custody
+has independently proved complete pagination and traversal. Do not accept “or newer” API versions
+without qualifying their response contract.

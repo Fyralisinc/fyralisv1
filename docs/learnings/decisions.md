@@ -10765,3 +10765,29 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable PostgreSQL selected-page removal/replay and stored-Evidence hiding with an
   still-active document head; generation-change revocation; broader-policy no-op and narrower-policy
   parking; tenant/source/authority contract, architecture and public snapshot checks.
+
+## DEC-20261001-384 — Add modern Notion data sources without mutating page V1 authority
+
+- Status: accepted for local/provider-free C16D2c1; row projection, live provider behavior,
+  deployment and activation remain unapproved.
+- Context: the existing page connector and authority are pinned to Notion API `2022-06-28`.
+  Notion's `2025-09-03` API split databases from data sources, changed database query paths and made
+  multi-source databases incompatible with the old query contract. Adding selected data sources to
+  `NotionInstallationAuthorityV1` would silently change its canonical bytes and every existing
+  authority digest.
+- Decision: keep page V1 byte-compatible and introduce an additive trusted data-source authority.
+  Pin its provider-free acquisition contract exactly to `2025-09-03`, query only explicitly
+  selected data-source IDs, verify every returned row's parent, and discover each row's recursive
+  block resources before cursor advancement. Reuse the existing governed worker, durable custody
+  and installation-generation fencing through a narrow client protocol.
+- Consequences: databases with multiple data sources have an explicit selection boundary, while
+  historical page configurations and digests remain unchanged. Raw query pages preserve row
+  properties and exact pagination; recursive row blocks are separately restartable. A future API
+  version needs a deliberate new qualification rather than being accepted as shape-compatible.
+- Boundary: no query result becomes canonical Evidence in C16D2c1. Complete row inventory,
+  deterministic property rendering, relations/rollups/formulas, row lifecycle and live rate-limit/
+  permission behavior remain separate gates. No deployed configuration, route or Think path is
+  enabled.
+- Evidence: deterministic selected-resource tests, two-page query and recursive-block PostgreSQL
+  custody, exact-version rejection, authority-change rejection, cross-data-source row rejection,
+  existing page acquisition regressions, architecture and reviewed public-contract checks.

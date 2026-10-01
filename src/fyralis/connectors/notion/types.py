@@ -41,6 +41,58 @@ class NotionTrustedPageV1(Contract):
         return canonical_notion_object_id(value)
 
 
+class NotionTrustedDataSourceV1(Contract):
+    data_source_id: NotionObjectId
+    display_name: NonBlank
+    access: AccessLabel
+
+    @field_validator("data_source_id")
+    @classmethod
+    def normalize_data_source_id(cls, value: str) -> str:
+        return canonical_notion_object_id(value)
+
+
+class NotionDataSourceAuthorityV1(Contract):
+    enabled: bool = False
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    workspace_id: NonBlank
+    selected_data_sources: Annotated[
+        tuple[NotionTrustedDataSourceV1, ...], Field(min_length=1, max_length=100_000)
+    ]
+
+    @field_validator(
+        "tenant_id",
+        "source_instance_id",
+        "connector_installation_id",
+        "workspace_id",
+    )
+    @classmethod
+    def normalize_authority_identity(cls, value: str) -> str:
+        normalized = unicodedata.normalize("NFC", value)
+        if not normalized.strip():
+            raise ValueError("Notion data-source authority identity cannot be blank")
+        return normalized
+
+    @field_validator("selected_data_sources")
+    @classmethod
+    def data_sources_are_unique_and_sorted(
+        cls, values: tuple[NotionTrustedDataSourceV1, ...]
+    ) -> tuple[NotionTrustedDataSourceV1, ...]:
+        identifiers = [value.data_source_id for value in values]
+        if len(identifiers) != len(set(identifiers)):
+            raise ValueError("selected Notion data sources must be unique")
+        return tuple(sorted(values, key=lambda value: value.data_source_id))
+
+    @model_validator(mode="after")
+    def data_source_access_matches_tenant(self) -> "NotionDataSourceAuthorityV1":
+        if any(item.access.tenant_id != self.tenant_id for item in self.selected_data_sources):
+            raise ValueError("Notion data-source access must match the installation tenant")
+        return self
+
+
 class NotionInstallationAuthorityV1(Contract):
     enabled: bool = False
     tenant_id: TenantId

@@ -5000,7 +5000,10 @@ does not authorize another Codex CLI call.
   and unavailable entitlement. C16D2b2-local reconciles trusted installation/generation/page and
   compartment restrictions into unavailable entitlements without claiming source deletion.
   C16D2b3-local proves exact-predecessor restoration through the ordinary complete document path.
-  Routes remain pending; provider move/inherited-ACL facts and Think stay disabled.
+  C16D2c1-local now adds a separate selected-data-source authority pinned to Notion `2025-09-03`,
+  with bounded query pagination and recursively discovered row-block raw custody. Page V1 canonical
+  authority bytes remain unchanged. Routes remain pending; database row projection, provider
+  move/inherited-ACL facts and Think stay disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19810,3 +19813,32 @@ Lifecycle accounting:
   pending route behavior, downstream batching and disabled Think/live roles.
 - Deferred: live restore/provider revision guarantees, moves, inherited ACLs, retained-child
   reconciliation, databases, remaining attachment families and representative load.
+
+## 2026-10-01 — C16D2c1-local gives selected Notion data sources raw custody
+
+Tests first selected two synthetic data sources in reverse order and required deterministic query
+resources under exact installation authority. The new provider-free client is pinned to Notion API
+`2025-09-03`, validates workspace and current authority around every request, queries only selected
+data-source IDs, rejects rows whose declared parent differs and registers each discovered row's
+recursive block tree before cursor advancement. The existing governed worker now accepts a narrow
+resource-client protocol, so query pages and row blocks retain the same PostgreSQL leases, restart
+behavior and raw-custody V2 receipts as selected pages.
+
+Self-review rejected an initial “2025-09-03 or newer” rule. Notion API versions are response
+contracts, so an unqualified future version cannot be assumed compatible. The existing page V1
+authority was deliberately not extended: doing so would change canonical authority bytes and
+digests for every existing page-only installation.
+
+Lifecycle accounting:
+
+- Added: trusted selected-data-source contracts, exact-version provider-free configuration/client,
+  deterministic query resources, row/nested-block discovery, public snapshots and PostgreSQL tests.
+- Modified: the governed worker depends on the smallest client protocol and dispatches child
+  discovery for the additive data-source resource namespace. No schema or migration changed.
+- Superseded: no existing runtime. Multi-source database acquisition now has a specified local path;
+  the historical `2022-06-28` selected-page path remains active and byte-compatible.
+- Retired or deleted: nothing. No fixture, receipt, migration or compatibility reader changed.
+- Preserved: selected-page and attachment behavior/digests, canonical Evidence, Objects,
+  entitlements, pending routes, downstream batching and disabled Think/live roles.
+- Deferred: complete row inventory, property rendering, canonical document/Evidence projection,
+  relations/rollups/formulas, row lifecycle, live provider behavior and deployment.

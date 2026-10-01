@@ -706,6 +706,13 @@ C16D2b3-local proves restoration without a permissive lifecycle shortcut: after 
 tombstone, only a later complete active document adaptation with the exact tombstone predecessor and
 newer entitlement can reactivate the manifest. It reuses the stable page Object and publishes only
 the newly active sections.
+C16D2c1-local adds the current multi-source database read boundary without changing the historical
+selected-page contract. A separate trusted data-source authority is pinned exactly to Notion API
+`2025-09-03`; bounded `data_sources/{id}/query` pages and every discovered row's recursive block
+children use the shared lease/cursor and raw-custody V2 worker. Query rows must identify the selected
+data source, and workspace plus authority are rechecked around every read. This is raw acquisition
+only: row inventory, canonical document projection, relation/property expansion and lifecycle
+reconciliation remain later C16D2c boundaries.
 
 ### Exit gate per capability row
 
@@ -841,7 +848,8 @@ fetchers or manifests alone do not meet this gate.
 | C16D2b1-local — locally complete | Notion explicit archive/trash lifecycle | Delivery-bound selected-page tombstone, exact predecessor removal, unavailable entitlement and immediate stored-section hiding; no absence inference |
 | C16D2b2-local — locally complete | Notion trusted-authority restriction reconciliation | Installation/generation/page removal and restrictive compartment changes hide stored Evidence through entitlements without claiming source deletion |
 | C16D2b3-local — locally complete | Notion complete-revision restoration | Exact tombstone predecessor plus newer active entitlement reactivates through the ordinary complete document path and reuses the page Object |
-| C16D2b4…live | Remaining Notion lifecycle and provider qualification | Moves, inherited provider ACLs, retained-child reconciliation, representative company scale, external/file-upload/media attachments, databases, load and approved live shadow |
+| C16D2c1-local — locally complete | Notion selected-data-source raw acquisition | Additive authority, exact `2025-09-03` API pin, bounded query pagination, row discovery and recursive block custody; no row Evidence |
+| C16D2c2…live | Remaining Notion database/lifecycle and provider qualification | Row inventory/projection, properties/relations, moves, inherited provider ACLs, retained-child reconciliation, representative company scale, external/file-upload/media attachments, load and approved live shadow |
 | C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |
