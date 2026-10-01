@@ -7,12 +7,15 @@ from typing import Annotated
 from pydantic import Field
 
 from fyralis.connectors import (
+    NotionAuthorityRestrictionV1,
     NotionDocumentAdaptationV1,
     NotionPageTombstoneV1,
     normalize_notion_document_v1,
 )
 from fyralis.evidence import (
     DocumentEntitlement,
+    DocumentEntitlementReceipt,
+    DocumentHeadConflict,
     DocumentIngestReceipt,
     EntitlementCapability,
     EvidenceLedger,
@@ -72,6 +75,54 @@ class NotionDocumentLifecycleService:
         return NotionDocumentLifecycleReceiptV1(
             document=document,
             capture_inventory_digest=value.capture_inventory_digest,
+        )
+
+
+class NotionAuthorityRestrictionReceiptV1(Contract):
+    restriction_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    entitlement_receipts: tuple[DocumentEntitlementReceipt, ...]
+    unknown_page_ids: tuple[str, ...]
+
+
+class NotionAuthorityRestrictionService:
+    """Apply only restrictive trusted configuration deltas; never infer provider deletion."""
+
+    def __init__(self, evidence: EvidenceLedger) -> None:
+        self._evidence = evidence
+
+    def apply(
+        self, restriction: NotionAuthorityRestrictionV1
+    ) -> NotionAuthorityRestrictionReceiptV1:
+        if type(restriction) is not NotionAuthorityRestrictionV1:
+            raise TypeError("Notion authority restriction requires an exact contract")
+        value = NotionAuthorityRestrictionV1.model_validate(
+            restriction.model_dump(mode="python"), strict=True
+        )
+        page_ids = tuple(sorted((*value.revoked_page_ids, *value.policy_changed_page_ids)))
+        receipts: list[DocumentEntitlementReceipt] = []
+        unknown: list[str] = []
+        for page_id in page_ids:
+            entitlement = DocumentEntitlement(
+                capability=EntitlementCapability.UNAVAILABLE,
+                source_acl_version=f"notion-authority:{value.restriction_digest}",
+                observed_at=value.observed_at,
+            )
+            try:
+                receipt = self._evidence.append_document_entitlement(
+                    value.tenant_id,
+                    value.source_instance_id,
+                    f"notion:page:{page_id}",
+                    entitlement,
+                    _command("notion-restrict-page", value.restriction_digest, page_id),
+                )
+            except DocumentHeadConflict:
+                unknown.append(page_id)
+            else:
+                receipts.append(receipt)
+        return NotionAuthorityRestrictionReceiptV1(
+            restriction_digest=value.restriction_digest,
+            entitlement_receipts=tuple(receipts),
+            unknown_page_ids=tuple(unknown),
         )
 
 

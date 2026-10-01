@@ -49,6 +49,7 @@ from fyralis.connectors.notion import (
     NotionAttachmentDispositionV1,
     NotionAttachmentInventoryEntryV1,
     NotionAttachmentInventoryV1,
+    NotionAuthorityRestrictionV1,
     NotionDiscoveryClientV1,
     NotionDiscoveryConfigV1,
     NotionDiscoveryResultV1,
@@ -67,6 +68,7 @@ from fyralis.connectors.notion import (
     build_notion_document_capture_inventory_v1,
     notion_acquisition_installation_v1,
     notion_selected_page_resources_v1,
+    restrictive_notion_authority_delta_v1,
 )
 from fyralis.connectors.notion_documents import (
     NotionDocumentAdaptationV1,
@@ -174,6 +176,7 @@ __all__ = [
     "NotionAttachmentDispositionV1",
     "NotionAttachmentInventoryEntryV1",
     "NotionAttachmentInventoryV1",
+    "NotionAuthorityRestrictionV1",
     "NotionDiscoveryClientV1",
     "NotionDiscoveryConfigV1",
     "NotionDiscoveryResultV1",
@@ -242,6 +245,7 @@ __all__ = [
     "notion_selected_page_resources_v1",
     "raw_broker_message_bytes_v2",
     "replay_github_pull_code_context_v1",
+    "restrictive_notion_authority_delta_v1",
     "slack_acquisition_installation_v1",
     "slack_incremental_public_resources_v1",
     "slack_initial_public_resources_v1",

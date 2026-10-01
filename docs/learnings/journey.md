@@ -4997,8 +4997,9 @@ does not authorize another Codex CLI call.
   C16D2a-local adds provider-hosted file child resources, exact byte/inventory custody, deterministic
   UTF-8 text promotion, binary preservation and temporary-URL isolation. C16D2b1-local now turns
   only explicit selected-page archive/trash metadata into an exact-predecessor document tombstone
-  and unavailable entitlement. Routes remain pending; provider move/inherited-ACL facts and Think
-  stay disabled.
+  and unavailable entitlement. C16D2b2-local reconciles trusted installation/generation/page and
+  compartment restrictions into unavailable entitlements without claiming source deletion. Routes
+  remain pending; provider move/inherited-ACL facts and Think stay disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19761,3 +19762,32 @@ Lifecycle accounting:
   custody, pending route behavior, downstream batching and disabled Think/live roles.
 - Deferred: restore from a later complete inventory, page moves, inherited-access derivation,
   selected-page removal, retained-child reconciliation, representative load and live qualification.
+
+## 2026-10-01 — C16D2b2-local separates Notion scope removal from deletion
+
+Tests first projected an active selected-page document, removed that page from a later trusted
+authority contract and required its stored sections to become unreadable without changing the
+document's source lifecycle head. The new pure reconciliation contract binds both authority digests,
+installation generations, observation time and sorted affected pages. Installation disable or
+generation change revokes all prior pages; selected-page removal revokes that page; a newly stricter
+or incomparable compartment set parks old Evidence. A broader policy does not rewrite immutable old
+Evidence because its arrival compartments are already stricter.
+
+The application service writes only unavailable document entitlements with deterministic commands.
+Unknown/unmaterialized selected pages are reported rather than fabricated. PostgreSQL replay returns
+the same receipt, stored Evidence is hidden, and the document head remains active—preserving the
+distinction between configuration scope and provider deletion.
+
+Lifecycle accounting:
+
+- Added: public digest-bound authority-restriction contract/delta function, restrictive entitlement
+  service/receipt and removal/generation/policy provider-free tests.
+- Modified: the Notion completion matrix now records configuration restriction separately from
+  explicit archive/trash lifecycle. No schema, migration, poller or deployment setting changed.
+- Superseded: no runtime. Manual ad hoc entitlement revocation remains a lower-level primitive; this
+  boundary supplies its trusted Notion configuration producer.
+- Retired or deleted: nothing. Active document and Object history are deliberately preserved.
+- Preserved: source deletion semantics, immutable arrival access, canonical Evidence bytes, route
+  state, downstream batching, attachments and disabled Think/live roles.
+- Deferred: live inherited ACL derivation, move/restore, different-installation replacement,
+  retained-child reconciliation, representative load and approved provider qualification.

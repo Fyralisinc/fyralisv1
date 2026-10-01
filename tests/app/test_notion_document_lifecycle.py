@@ -9,6 +9,7 @@ import pytest
 from psycopg import Connection
 
 from fyralis.app.notion_documents import (
+    NotionAuthorityRestrictionService,
     NotionDocumentLifecycleService,
     NotionDocumentProjectionService,
 )
@@ -18,6 +19,7 @@ from fyralis.connectors.notion import (
     NotionResourcePageV1,
     NotionTrustedPageV1,
     bind_notion_resource_delivery_v1,
+    restrictive_notion_authority_delta_v1,
 )
 from fyralis.connectors.runtime import RawCaptureMessageV2, RawDeliveryV1
 from fyralis.evidence import (
@@ -201,3 +203,143 @@ def test_tombstone_rejects_generation_drift(tenant: str) -> None:
             entitlement=_entitlement(),
             predecessor_revision_key="2026-09-01T00:00:00.000000+00:00",
         )
+
+
+def test_selected_page_removal_revokes_visibility_without_claiming_deletion(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tenant: str,
+) -> None:
+    clock = FrozenClock(instant)
+    evidence = EvidenceLedger(connection_factory, clock=clock)
+    objects = ObjectRegistry(connection_factory, evidence, clock=clock)
+    evidence.register_source(
+        SourceDescriptor(
+            tenant_id=tenant,
+            source_instance_id="notion:synthetic",
+            descriptor_version=1,
+            source_type="notion",
+            semantic_role="company knowledge document",
+            authority_notes="provider-free governed Notion capture",
+            freshness_notes="complete revision-consistent page inventory",
+            revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+        )
+    )
+    principal = PrincipalContext(
+        tenant_id=tenant,
+        principal_id=PrincipalId("notion-reader"),
+        compartments=frozenset({"notion-page-root"}),
+        policy_version=1,
+    )
+    projected = NotionDocumentProjectionService(evidence, objects).project(
+        _adaptation(tenant), principal=principal, command_id="notion-page-root-r1"
+    )
+    prior = _authority(tenant).model_copy(
+        update={
+            "selected_pages": (
+                *_authority(tenant).selected_pages,
+                NotionTrustedPageV1(
+                    page_id="page-other",
+                    display_name="Other",
+                    access=AccessLabel(tenant_id=tenant),
+                ),
+            )
+        }
+    )
+    current = prior.model_copy(update={"selected_pages": (prior.selected_pages[1],)})
+    restriction = restrictive_notion_authority_delta_v1(
+        prior, current, observed_at=datetime(2026, 9, 3, tzinfo=UTC)
+    )
+
+    first = NotionAuthorityRestrictionService(evidence).apply(restriction)
+    replay = NotionAuthorityRestrictionService(evidence).apply(restriction)
+
+    assert replay == first
+    assert restriction.revoked_page_ids == ("page-root",)
+    assert first.unknown_page_ids == ()
+    assert len(first.entitlement_receipts) == 1
+    assert (
+        evidence.visible_evidence_ids(
+            tenant,
+            frozenset(item.evidence_id for item in projected.document.inserted_evidence),
+            principal,
+        )
+        == frozenset()
+    )
+    with connection_factory() as connection:
+        head = connection.execute(
+            """SELECT is_active FROM evidence.document_heads
+               WHERE tenant_id=%s AND source_instance_id='notion:synthetic'
+                 AND document_key='notion:page:page-root'""",
+            (tenant,),
+        ).fetchone()
+    assert head == (True,)
+
+
+def test_authority_generation_change_revokes_every_prior_page(tenant: str) -> None:
+    prior = _authority(tenant)
+    current = prior.model_copy(update={"installation_generation": 3})
+
+    restriction = restrictive_notion_authority_delta_v1(
+        prior, current, observed_at=datetime(2026, 9, 3, tzinfo=UTC)
+    )
+
+    assert restriction.revoked_page_ids == ("page-root",)
+    assert restriction.policy_changed_page_ids == ()
+
+
+def test_broader_compartment_policy_does_not_rewrite_old_stricter_evidence(tenant: str) -> None:
+    prior = _authority(tenant)
+    current_page = prior.selected_pages[0].model_copy(
+        update={"access": AccessLabel(tenant_id=tenant)}
+    )
+    current = prior.model_copy(update={"selected_pages": (current_page,)})
+
+    restriction = restrictive_notion_authority_delta_v1(
+        prior, current, observed_at=datetime(2026, 9, 3, tzinfo=UTC)
+    )
+
+    assert restriction.revoked_page_ids == ()
+    assert restriction.policy_changed_page_ids == ()
+
+
+def test_narrower_compartment_policy_parks_old_broader_evidence(tenant: str) -> None:
+    prior = _authority(tenant)
+    current_page = prior.selected_pages[0].model_copy(
+        update={
+            "access": AccessLabel(
+                tenant_id=tenant,
+                required_compartments=frozenset({"notion-page-root", "restricted"}),
+            )
+        }
+    )
+    current = prior.model_copy(update={"selected_pages": (current_page,)})
+
+    restriction = restrictive_notion_authority_delta_v1(
+        prior, current, observed_at=datetime(2026, 9, 3, tzinfo=UTC)
+    )
+
+    assert restriction.revoked_page_ids == ()
+    assert restriction.policy_changed_page_ids == ("page-root",)
+
+
+def test_authority_restriction_rejects_identity_drift_and_tampering(
+    tenant: str,
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+) -> None:
+    prior = _authority(tenant)
+    wrong = prior.model_copy(update={"source_instance_id": "notion:other"})
+    with pytest.raises(ValueError, match="identities do not match"):
+        restrictive_notion_authority_delta_v1(
+            prior, wrong, observed_at=datetime(2026, 9, 3, tzinfo=UTC)
+        )
+    restriction = restrictive_notion_authority_delta_v1(
+        prior,
+        prior.model_copy(update={"installation_generation": 3}),
+        observed_at=datetime(2026, 9, 3, tzinfo=UTC),
+    ).model_copy(update={"restriction_digest": "0" * 64})
+    with pytest.raises(ValueError, match="digest does not match"):
+        NotionAuthorityRestrictionService(
+            EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+        ).apply(restriction)

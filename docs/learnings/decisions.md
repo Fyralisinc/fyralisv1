@@ -10742,3 +10742,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: explicit archived success/replay through disposable PostgreSQL, prior-section removal,
   current manifest and Evidence invisibility, active-metadata rejection, installation-generation
   rejection, existing 403/404 ambiguity regression, architecture and reviewed public contracts.
+
+## DEC-20261001-383 — Reconcile Notion scope restrictions as access, not deletion
+
+- Status: accepted for local/provider-free C16D2b2; provider ACL inheritance, live identity and
+  deployment remain unapproved.
+- Decision: compare exact prior/current trusted authority for one tenant/source/installation and
+  emit a digest-bound restrictive delta. Revoke every previously selected page when the installation
+  is disabled or its generation changes; revoke removed selected pages; and park retained-page
+  Evidence when the new compartment set is not a broadening under which old Evidence remains
+  stricter. Apply each restriction as an unavailable document entitlement. Report pages with no
+  canonical document head without inventing one.
+- Consequences: already-stored sections disappear from ordinary and pinned document visibility as
+  soon as the monotonic entitlement observation commits, while the document head remains active and
+  historical. Reselecting/restoring a page requires a fresh complete authorized projection. Replaying
+  the same delta returns the same entitlement receipts. A less restrictive current compartment set
+  does not rewrite immutable arrival access or broaden old content.
+- Boundary: this contract trusts configuration authority, not polling absence. It does not infer
+  provider deletion, derive Notion sharing inheritance, handle a different connector-installation
+  identity, or reactivate content. Incomparable/restrictive policy changes fail closed by parking the
+  old document. Think and deployed composition remain disabled.
+- Evidence: disposable PostgreSQL selected-page removal/replay and stored-Evidence hiding with an
+  still-active document head; generation-change revocation; broader-policy no-op and narrower-policy
+  parking; tenant/source/authority contract, architecture and public snapshot checks.

@@ -6926,3 +6926,14 @@ Future guardrail: give an explicit, integrity-bound restrictive provider fact a 
 writer that can only deactivate an existing exact predecessor. Keep it unable to create active
 content or broaden access. Require a complete authorized snapshot for restoration, and continue to
 treat absence and access-or-existence failures as unknown.
+
+## LRN-20261001-INGESTION-112 — Configuration removal is revocation, not source deletion
+
+Removing a page from an installation allowlist says that Fyralis must stop exposing it; it does not
+say that the page was archived or deleted at the provider. Reusing a document tombstone for both
+would corrupt lifecycle history and make later restoration depend on a false destructive fact.
+
+Future guardrail: project trusted scope removal into the mutable authorization/entitlement head and
+leave immutable content plus source lifecycle intact. Re-enable only from a fresh complete authorized
+snapshot. Treat broader policy as non-authoritative for old immutable access and park incomparable
+changes rather than guessing set semantics.

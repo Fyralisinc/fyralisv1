@@ -22,6 +22,10 @@ from fyralis.connectors.notion.inventory import (
     build_notion_document_capture_inventory_v1,
 )
 from fyralis.connectors.notion.normalizer import normalize_notion_capture_v1
+from fyralis.connectors.notion.reconciliation import (
+    NotionAuthorityRestrictionV1,
+    restrictive_notion_authority_delta_v1,
+)
 from fyralis.connectors.notion.types import (
     NotionCaptureSummaryV1,
     NotionDiscoveredPageV1,
@@ -40,6 +44,7 @@ __all__ = [
     "NotionAttachmentDispositionV1",
     "NotionAttachmentInventoryEntryV1",
     "NotionAttachmentInventoryV1",
+    "NotionAuthorityRestrictionV1",
     "NotionCaptureSummaryV1",
     "NotionClientV1",
     "NotionDiscoveredPageV1",
@@ -64,4 +69,5 @@ __all__ = [
     "notion_acquisition_installation_v1",
     "notion_configuration_digest_v1",
     "notion_selected_page_resources_v1",
+    "restrictive_notion_authority_delta_v1",
 ]

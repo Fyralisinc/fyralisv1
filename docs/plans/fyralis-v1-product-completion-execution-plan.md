@@ -697,6 +697,11 @@ document tombstone plus unavailable entitlement, and thereby deactivates the cur
 stored section visibility without requiring a content-reading principal. Access errors, inventory
 absence and active metadata cannot enter this path. Move/restore/removal and inherited access remain
 later provider-specific gates.
+C16D2b2-local compares two trusted authority generations without consulting content or provider
+absence. Installation disable/generation replacement and selected-page removal revoke every affected
+known document; a compartment change parks old Evidence whenever the new policy is not a broadening
+under which the old Evidence is already stricter. This writes unavailable entitlement heads rather
+than document tombstones, so scope/configuration removal never masquerades as source deletion.
 
 ### Exit gate per capability row
 
@@ -830,7 +835,8 @@ fetchers or manifests alone do not meet this gate.
 | C16D1-local — locally complete | Notion large-document revision stability | 5,000 blocks/50 raw pages, 463k characters, bounded stable sections, full durable projection/replay and one-paragraph revision changing exactly one section |
 | C16D2a-local — locally complete | Notion provider-hosted file custody | Stable block child resources, fresh metadata, bounded same-origin authenticated bytes, exact attachment inventory, safe UTF-8 promotion, binary preservation and signed-URL volatility isolation |
 | C16D2b1-local — locally complete | Notion explicit archive/trash lifecycle | Delivery-bound selected-page tombstone, exact predecessor removal, unavailable entitlement and immediate stored-section hiding; no absence inference |
-| C16D2b2…live | Remaining Notion lifecycle and provider qualification | Moves/restores, selected-page removal, inherited access, reconciliation, representative company scale, external/file-upload/media attachments, databases, load and approved live shadow |
+| C16D2b2-local — locally complete | Notion trusted-authority restriction reconciliation | Installation/generation/page removal and restrictive compartment changes hide stored Evidence through entitlements without claiming source deletion |
+| C16D2b3…live | Remaining Notion lifecycle and provider qualification | Moves/restores, inherited provider ACLs, retained-child reconciliation, representative company scale, external/file-upload/media attachments, databases, load and approved live shadow |
 | C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |
