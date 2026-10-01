@@ -10924,3 +10924,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: nine formula rejection variants plus existing row inventory, scale, projection and
   lifecycle regressions; official property reference remains
   `https://developers.notion.com/reference/page-property-values`.
+
+## DEC-20261001-392 — Persist stable document lineage with each immutable revision
+
+- Status: accepted for local/provider-free C16D2f1; provider restriction remains unimplemented.
+- Context: the latest Notion data-source query cannot enumerate every row previously stored by
+  Fyralis, and absence from a later query is not authoritative deletion. Row occurrences already
+  carry a trusted stable parent attribute, but document persistence discarded occurrence
+  attributes after producing Evidence.
+- Decision: persist nonblank, unique-key document occurrence attributes in an immutable child table
+  inside the existing revision transaction. Expose an exact tenant/source/key/value lookup joined
+  to `document_heads.current_revision_key`, retaining historical revision values without treating
+  them as current lineage.
+- Consequences: a later restrictive authority transition can find every stored row whose current
+  revision belongs to the affected data source, including rows absent from the newest query. A row
+  that moves by receiving a newer revision no longer matches its old parent. The generic contract
+  does not itself interpret attributes or mutate access. Pre-migration attributes were discarded
+  and cannot be recovered from a digest; activation therefore requires authoritative recapture or a
+  conservative installation fence rather than a fabricated backfill.
+- Boundary: canonical Evidence/document request bytes and digest semantics are unchanged. No
+  restriction, deletion inference, provider call, route release or Think behavior is added.
+  Fresh installations receive the existing dynamic tenant policy; upgrades create the same RLS
+  policy in this migration when the security migration is already recorded.
+- Evidence: atomic fault injection, immutable history/current-head movement, fresh/replayed and
+  simulated-upgrade migrations, exact release locks, database inventory and RLS checks.

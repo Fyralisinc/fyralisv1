@@ -61,7 +61,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 68
+        assert count is not None and count[0] == 69
         pull_overlay_table = connection.execute(
             "SELECT to_regclass('retrieval.code_pull_overlays')"
         ).fetchone()
@@ -347,6 +347,38 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         ).fetchone()
         assert postings is not None
         assert postings[0] == "objects.evidence_object_postings"
+
+
+@pytest.mark.postgres
+def test_document_revision_attribute_upgrade_adds_tenant_policy(
+    postgres_database_url: str,
+) -> None:
+    with psycopg.connect(postgres_database_url) as connection:
+        connection.execute("DROP TABLE evidence.document_revision_attributes")
+        connection.execute(
+            """
+            DELETE FROM fyralis_migrations.applied_migrations
+            WHERE migration_id = 'evidence/009_document_revision_attributes.sql'
+            """
+        )
+        connection.commit()
+
+        apply_migrations(connection)
+
+        assert connection.execute(
+            """
+            SELECT relation.relrowsecurity, count(policy.policyname)
+            FROM pg_class AS relation
+            JOIN pg_namespace AS namespace ON namespace.oid = relation.relnamespace
+            LEFT JOIN pg_policies AS policy
+              ON policy.schemaname = namespace.nspname
+             AND policy.tablename = relation.relname
+             AND policy.policyname = 'fyralis_tenant_isolation'
+            WHERE namespace.nspname = 'evidence'
+              AND relation.relname = 'document_revision_attributes'
+            GROUP BY relation.relrowsecurity
+            """
+        ).fetchone() == (True, 1)
 
 
 def test_object_posting_migration_rebuilds_populated_binding_history(

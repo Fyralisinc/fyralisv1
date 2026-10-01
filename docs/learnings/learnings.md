@@ -7005,3 +7005,14 @@ Future guardrail: classify each provider property by its completeness contract. 
 variant only after strict shape validation; require separate terminal custody and access proof for
 paginated or relationship-backed variants. Preserve explicit unsupported/incomplete outcomes rather
 than flattening them into empty or partial canonical Evidence.
+
+## LRN-20261001-INGESTION-119 — Current provider lineage must survive beyond the latest inventory
+
+A complete provider query proves what it returned, not that every previously stored child still
+belongs to the returned set or ceased to exist. Restricting only the newest inventory can therefore
+leave older canonical Evidence visible, while treating absence as deletion can destroy valid state.
+
+Future guardrail: persist stable provider-parent lineage atomically with each immutable canonical
+revision, retain old lineage for audit and resolve enforcement targets through the current head.
+Keep lineage lookup separate from the later authority transition so persistence alone cannot infer
+deletion, revoke access or release work.

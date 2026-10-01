@@ -30,6 +30,7 @@
     {"schema": "evidence", "name": "document_head_transitions", "kind": "table"},
     {"schema": "evidence", "name": "document_heads", "kind": "table"},
     {"schema": "evidence", "name": "document_ingest_receipts", "kind": "table"},
+    {"schema": "evidence", "name": "document_revision_attributes", "kind": "table"},
     {"schema": "evidence", "name": "document_revision_sections", "kind": "table"},
     {"schema": "evidence", "name": "document_revisions", "kind": "table"},
     {"schema": "evidence", "name": "document_route_members", "kind": "table"},

@@ -79,6 +79,22 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
         with psycopg.connect(database_url, autocommit=True) as admin:
             assert inspect_database_access_policy(admin, roles) == ()
 
+            revision_attribute_security = admin.execute(
+                """
+                SELECT relation.relrowsecurity, count(policy.policyname)
+                FROM pg_class AS relation
+                JOIN pg_namespace AS namespace ON namespace.oid = relation.relnamespace
+                LEFT JOIN pg_policies AS policy
+                  ON policy.schemaname = namespace.nspname
+                 AND policy.tablename = relation.relname
+                 AND policy.policyname = 'fyralis_tenant_isolation'
+                WHERE namespace.nspname = 'evidence'
+                  AND relation.relname = 'document_revision_attributes'
+                GROUP BY relation.relrowsecurity
+                """
+            ).fetchone()
+            assert revision_attribute_security == (True, 1)
+
             owners = {
                 row[0]
                 for row in admin.execute(

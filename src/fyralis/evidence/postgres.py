@@ -574,6 +574,23 @@ class EvidenceLedger:
             revision_key,
         )
 
+    def current_document_keys_by_attribute(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        attribute_key: str,
+        attribute_value: str,
+    ) -> tuple[str, ...]:
+        from fyralis.evidence.document_store import current_document_keys_by_attribute
+
+        return current_document_keys_by_attribute(
+            self._connect,
+            tenant_id,
+            source_instance_id,
+            attribute_key,
+            attribute_value,
+        )
+
     def document_manifest(
         self,
         tenant_id: TenantId,

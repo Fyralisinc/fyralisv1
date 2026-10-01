@@ -165,6 +165,27 @@ def append_document_revision(
             ),
         )
         _hit(fault_injector, "after_document_revision_insert")
+        if occurrence.attributes:
+            cursor.executemany(
+                """
+                INSERT INTO evidence.document_revision_attributes (
+                    tenant_id, source_instance_id, document_key, revision_key,
+                    attribute_key, attribute_value
+                ) VALUES (%s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    (
+                        str(occurrence.tenant_id),
+                        str(occurrence.source_instance_id),
+                        occurrence.document_key,
+                        occurrence.revision_key,
+                        key,
+                        value,
+                    )
+                    for key, value in occurrence.attributes
+                ),
+            )
+        _hit(fault_injector, "after_document_revision_attributes")
 
         inserted: list[Evidence] = []
         active_rows: list[tuple[Any, ...]] = []
@@ -684,6 +705,45 @@ def prior_document_sections(
             )
             for row in cursor.fetchall()
         )
+
+
+def current_document_keys_by_attribute(
+    connect: ConnectionFactory,
+    tenant_id: TenantId,
+    source_instance_id: SourceInstanceId,
+    attribute_key: str,
+    attribute_value: str,
+) -> tuple[str, ...]:
+    """Return documents whose current immutable revision carries an exact attribute."""
+
+    if not attribute_key.strip():
+        raise ValueError("attribute_key cannot be blank")
+    if not attribute_value.strip():
+        raise ValueError("attribute_value cannot be blank")
+    with connect() as connection, connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT head.document_key
+            FROM evidence.document_heads AS head
+            JOIN evidence.document_revision_attributes AS attribute
+              ON attribute.tenant_id = head.tenant_id
+             AND attribute.source_instance_id = head.source_instance_id
+             AND attribute.document_key = head.document_key
+             AND attribute.revision_key = head.current_revision_key
+            WHERE head.tenant_id = %s
+              AND head.source_instance_id = %s
+              AND attribute.attribute_key = %s
+              AND attribute.attribute_value = %s
+            ORDER BY head.document_key
+            """,
+            (
+                str(tenant_id),
+                str(source_instance_id),
+                attribute_key,
+                attribute_value,
+            ),
+        )
+        return tuple(str(row[0]) for row in cursor.fetchall())
 
 
 def claim_document_outbox(

@@ -5011,11 +5011,15 @@ does not authorize another Codex CLI call.
   context verifies a terminal query once, after which 1,000 rows retain independent revision,
   block and closing-metadata checks and adapt in 2.73 seconds on the local reference host.
   C16D2d2-local removes a second quadratic inventory-copy/membership path and streams 11,301 rows
-  through inventory plus canonical adaptation in 11.66 seconds with about 145 MiB peak RSS. Routes
+  through inventory plus canonical adaptation in 11.66 seconds with about 145 MiB peak RSS.
   C16D2e1-local's row-only formula path was removed after review found that strict result shape does
   not prove complete related-resource access. All formulas, paginated relation/rollup/file
-  properties, durable parent membership/restriction, remaining row lifecycle, provider move/
-  inherited-ACL facts, routes and Think stay disabled.
+  properties, remaining row lifecycle, provider move/inherited-ACL facts, routes and Think stay
+  disabled. C16D2f1-local now atomically retains stable source attributes with each immutable
+  document revision and resolves exact matches through the current document head. Historical values
+  remain auditable but cannot keep a moved row in its former parent. The migration is RLS-covered on
+  both fresh install and upgrade. Actual Notion data-source restriction remains the next separate
+  boundary and is not activated by this storage change.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20040,3 +20044,31 @@ Lifecycle accounting:
   scale behavior, pending routes, downstream batching and disabled live/Think roles.
 - Deferred: formulas with verified schema/dependency access, relation/rollup property-item custody,
   files, provider qualification and deployment.
+
+## 2026-10-01 — C16D2f1 retains current document lineage durably
+
+Tests first exposed the missing contract: document occurrences carried stable provider attributes,
+but the canonical document transaction did not retain them and no current-head lookup existed. A
+new immutable revision child table now stores each nonblank unique-key attribute inside that same
+transaction. Exact lookup is tenant- and source-scoped and joins only the current revision, so a
+new revision can move a row without its historical parent continuing to match.
+
+The first migration draft exposed a fresh-install/upgrade policy collision. The corrected migration
+always enables RLS, lets the existing terminal security migration create the policy on fresh
+install, and creates it itself only when that security migration is already recorded on upgrade.
+Both paths now pass. No Notion restriction has been implemented yet.
+
+Lifecycle accounting:
+
+- Added: one revision-attribute table/index, exact current-head lookup, atomic fault point, fresh and
+  simulated-upgrade RLS proof, release-lock updates and immutable-history/move tests.
+- Modified: `DocumentOccurrence` now rejects blank attribute keys/values; the database-access
+  inventory and migration count/digest include the new table and migration.
+- Superseded: transient-only handling of stable document occurrence attributes.
+- Retired or deleted: nothing. Existing revisions, migrations, receipts and canonical bytes remain
+  unchanged; no compatibility path or dual write was introduced.
+- Preserved: Evidence digest semantics, document sectioning, entitlements, routes, grounding,
+  downstream batching, provider access and disabled Think behavior.
+- Deferred: interpreting `notion_data_source_id` during restrictive authority transitions, plus the
+  mandatory recapture or conservative fencing of pre-migration rows and the formula/relation/
+  rollup/file/provider work already recorded under TODO-20261001-088/089.

@@ -68,6 +68,14 @@ class DocumentEvidenceWriter(Protocol):
 
 
 class DocumentCatalog(Protocol):
+    def current_document_keys_by_attribute(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        attribute_key: str,
+        attribute_value: str,
+    ) -> tuple[str, ...]: ...
+
     def document_manifest(
         self,
         tenant_id: TenantId,
