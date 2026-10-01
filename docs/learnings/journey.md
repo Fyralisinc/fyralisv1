@@ -18,6 +18,12 @@ replacements. We amended the local patcher to remove a selected row and omit
 its section when empty, preserving all siblings and rechecking the complete
 proposal. The saved review response passes a provider-free exact replay. V59
 and its 0/16 publication are preserved for the next isolated continuation.
+V60 replayed that review response with zero provider calls; batch 151 completed
+in 22.7 seconds with exact 16/16 route publication and advanced to batch 152.
+The previous stopped bundles and databases remain preserved.
+The first V60 clone attempt hit a full disk before launch. PostgreSQL
+recovered after clearing only rebuildable caches; route membership was
+reverified before the successful clone. Future clones need a free-space check.
 
 ## 2026-10-01 — Review the next five Alpen stops before resuming
 

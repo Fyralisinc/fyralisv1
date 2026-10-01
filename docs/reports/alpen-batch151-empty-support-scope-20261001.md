@@ -59,4 +59,16 @@ saved review response now removes only its rejected Object section while
 preserving the other four Object sections and all Goals and Investigations.
 The wider assimilation gate passed 513 provider-free tests, typing,
 architecture, and contracts; scoped lint and format pass. Live publication
-remains a separate gate.
+was a separate gate. V60 cloned V59 without canonical edits, verified all
+24,149 frozen routes pending, and replayed the exact saved V59 review response
+with a hard zero-provider-call guard for batch 151. The batch completed in
+22.7 seconds, with zero new model calls, zero repairs, and exact 16/16 route
+publication. V60 then advanced to batch 152 under the one-call stop rule.
+This is mechanical completion, not a semantic answer-quality assessment.
+
+The first V60 database clone attempt failed because the local disk filled and
+PostgreSQL entered crash recovery. No worker was launched from that attempt.
+We cleared only a stale VS Code updater cache and the rebuildable `uv` cache;
+PostgreSQL recovered, V59's 24,149 pending routes were reverified, and the
+second clone succeeded. No Alpen bundle, database, or receipt was removed.
+Future clones must check free space first.
