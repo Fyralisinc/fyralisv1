@@ -1,5 +1,10 @@
 # Batch 126 Evidence-read rejection: investigation
 
+> **Follow-up correction:** the full 3,621-character Evidence record was delivered, but
+> it is only section 1 of a three-section page. The request may have sought missing
+> document continuation. The earlier simple redundant-read explanation and shortcut
+> are insufficient. See [document-boundary investigation](evidence-read-document-boundary-20261001.md).
+
 ## Confirmed finding
 
 The model requested `read_evidence` for issued handle `h_c18cc47b8567d172c6787ee5`

@@ -1,5 +1,18 @@
 # Implementation journey
 
+## 2026-10-01 — Trace the parent document behind the rejected range
+
+The earlier row-level proof was insufficient: canonical Evidence equality does not
+prove complete document delivery. Checked the actual provider user message, section
+manifest, batch plan, source boundaries, prompt policy and native projection. Only
+section 1 (3,621 chars) was delivered; sections 2 (7,993) and 3 (3,313) belong to batch
+127. The first section ends inside a code fence that section 2 closes. Native
+ReconciliationEvidence drops document/section fields available in Retrieval. Prompt
+policy encourages expansion, but the direct reader cannot cross section boundaries.
+Saved structural evidence in V36/investigation-document-boundary. Corrected the earlier
+redundant-read diagnosis and the proposed already-delivered shortcut; exact mental
+selection of offset 6,500 is still not evidenced. Product code and paused run unchanged.
+
 ## 2026-10-01 — Recover batch 126 Evidence-read request and audit missed coverage
 
 Recovered only the failed tool invocation from the matching local provider session:

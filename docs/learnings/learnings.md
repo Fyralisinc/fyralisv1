@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## 2026-10-01 — Full Evidence delivery is not full document coverage
+
+When a model asks for more text, compare both the delivered record and its parent
+section manifest. A byte-perfect Evidence row may end inside a code block while later
+sections contain the needed substance. Preserve document scope across model projections
+and provide bounded continuation consistent with that scope. Do not make already-read
+handling imply that no further parent context exists. Distinguish confirmed interface
+mismatches from an inferred model intention or an unexplained numeric choice.
+
 ## 2026-10-01 — Failure capture must precede a stop-on-rejection gate
 
 A stop gate can prevent the completion event that an interaction recorder relies on.

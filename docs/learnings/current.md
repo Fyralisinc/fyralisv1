@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Batch 126 document-boundary correction — 2026-10-01
+
+Deeper investigation corrects the earlier “redundant full-document read” explanation:
+the model had only section 1 of a three-section Notion page. It ends inside a code fence;
+sections 2–3 (with the Test material) are in frozen batch 127. Native reconciliation
+omits explicit document/section metadata, while read_evidence accepts section-local
+offsets only. A document-continuation attempt is the best-supported explanation; the
+exact reason for choosing 6,500 remains unestablished. A fix must distinguish full
+record delivery from parent-document coverage and support bounded authorized section
+continuation. No code change or live call; V36 paused. See
+[corrected investigation](../reports/evidence-read-document-boundary-20261001.md).
+
 ## Batch 126 range incident recovered — 2026-10-01
 
 The local provider transcript recovered the missing read request: start 6,500/end 16,000
