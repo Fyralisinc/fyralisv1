@@ -19408,3 +19408,28 @@ Lifecycle accounting:
   private/DM behavior, deployed switches and Think behavior.
 - Deferred: poll/event overlap reconciliation, files, complete provider inventory and load to
   C14B2b2; actual Slack behavior to C14-live; private/DM scope to C15.
+
+## 2026-10-01 — C14B2b2a makes Slack poll/event overlap one canonical effect
+
+A new governed Slack raw-normalizer entry point dispatches polling pages and signed events with
+their distinct parser provenance but one accepted `slack-governed-v1` normalizer version. A
+sanitized edit delivered through both paths produces equal normalized payloads, distinct raw
+lineage, one command, one Evidence and one semantic route while retaining two durable delivery
+receipts.
+
+The first delete-then-poll test exposed that the shared monotonic store correctly rejected an older
+item activation but would leave that delivery retrying. The projector now recognizes a snapshot
+already superseded by the item lifecycle head and completes it as a no-op. The newer explicit delete
+remains current; equal-version conflict behavior is unchanged.
+
+Lifecycle accounting:
+
+- Added: one Slack normalization dispatch contract and focused overlap/PostgreSQL proofs.
+- Modified: the public connector export, stale snapshot projection and the C14 split.
+- Superseded: separate poll/event normalizer identities as the intended composed Slack path;
+  lower-level normalizers remain testable implementation functions.
+- Retired or deleted: no code, schema, migration, fixture or historical receipt.
+- Preserved: raw lineage, Evidence digest/identity, shared authorization ordering, private/DM and
+  trial paths, deployed switches and Think behavior.
+- Deferred: files, complete provider inventory and representative load to C14B2b2b; live provider
+  facts to C14-live; private/DM scope to C15.

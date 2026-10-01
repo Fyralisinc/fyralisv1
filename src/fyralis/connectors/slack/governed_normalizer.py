@@ -41,6 +41,50 @@ from .types import SlackInstallationAuthorityV1, SlackTrustedChannelV1
 _TIMESTAMP = re.compile(r"^[0-9]{1,20}\.[0-9]{1,10}$")
 
 
+def normalize_slack_raw_v1(
+    message: RawCaptureMessage,
+    raw: bytes,
+    delivery: RawDeliveryV1,
+    *,
+    authority: SlackInstallationAuthorityV1,
+    normalized_at: datetime,
+) -> tuple[NormalizationOutputV1, ...]:
+    """Dispatch governed Slack inputs under one accepted normalizer version."""
+
+    if not isinstance(message, RawCaptureMessageV2):
+        raise ValueError("governed Slack normalization requires raw capture V2")
+    parser_version = {
+        "slack_poll": "slack-json-v1",
+        "slack_event": "slack-event-v1",
+    }.get(message.ingress_kind)
+    if parser_version is None:
+        raise ValueError("unsupported governed Slack ingress kind")
+    versions = ProducerVersionsV1(
+        connector_version="slack-governed-v1",
+        parser_version=parser_version,
+        normalizer_version="slack-governed-v1",
+    )
+    if message.ingress_kind == "slack_poll":
+        return normalize_slack_resource_page_v1(
+            message,
+            raw,
+            delivery,
+            authority=authority,
+            producer_versions=versions,
+            normalized_at=normalized_at,
+        )
+    return (
+        normalize_slack_message_event_v1(
+            message,
+            raw,
+            delivery,
+            authority=authority,
+            producer_versions=versions,
+            normalized_at=normalized_at,
+        ),
+    )
+
+
 def normalize_slack_resource_page_v1(
     message: RawCaptureMessage,
     raw_page: bytes,

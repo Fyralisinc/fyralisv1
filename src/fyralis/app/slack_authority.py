@@ -158,6 +158,13 @@ class SlackAuthorizationProjector:
             raise PermissionError("Slack snapshot access assertion is invalid")
         version = payload.revision_order + 1
         installation = authority.installation
+        if self._item_snapshot_is_stale(
+            tenant_id=str(installation.tenant_id),
+            source_instance_id=str(installation.source_instance_id),
+            source_item_key=payload.source_item_key,
+            authority_version=version,
+        ):
+            return
         self._authorization.record_installation(
             InstallationAuthorizationV1(
                 tenant_id=installation.tenant_id,
@@ -254,3 +261,19 @@ class SlackAuthorizationProjector:
         if matched is None:
             raise PermissionError("Slack source-item identity is malformed")
         return matched.group(1)
+
+    def _item_snapshot_is_stale(
+        self,
+        *,
+        tenant_id: str,
+        source_instance_id: str,
+        source_item_key: str,
+        authority_version: int,
+    ) -> bool:
+        with self._connect() as connection:
+            row = connection.execute(
+                """SELECT authority_version FROM ingestion.item_lifecycle_heads
+                   WHERE tenant_id=%s AND source_instance_id=%s AND source_item_key=%s""",
+                (tenant_id, source_instance_id, source_item_key),
+            ).fetchone()
+        return row is not None and int(row[0]) > authority_version

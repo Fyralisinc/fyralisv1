@@ -6783,3 +6783,15 @@ Future guardrail: preserve arrival access on Evidence, project newer provider re
 monotonic current-authority heads, and require every read and route preflight to satisfy both. Only
 an explicit signed lifecycle event deletes an item; complete authority reconciliation may remove a
 channel or installation, but ordinary poll absence remains non-authoritative.
+
+## LRN-20261001-INGESTION-100 — Overlap must converge before transport provenance diverges
+
+The same Slack edit can arrive through a signed event and a recovery poll with different raw object
+keys, offsets and parser paths. If those delivery facts enter canonical candidate identity, the two
+paths conflict or trigger duplicate reasoning. If each path advertises a different accepted
+normalizer, one cannot even pass the source capability gate.
+
+Future guardrail: preserve ingress provenance in the normalized envelope, but give one source
+composition a shared normalizer identity and derive canonical Evidence only from stable source
+facts. Prove one canonical effect across paths. When a newer explicit lifecycle fact already exists,
+complete an older snapshot as a no-op rather than retrying it or weakening the restrictive head.

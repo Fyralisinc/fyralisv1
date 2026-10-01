@@ -10506,3 +10506,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable PostgreSQL tests for snapshot promotion, explicit deletion, malformed item
   rejection, compartment narrowing, channel removal, workspace disconnect and generation change;
   shared Jira projection, grounding, authorization and architecture regressions.
+
+## DEC-20261001-372 — Reconcile Slack polling and events at canonical revision identity
+
+- Status: accepted for local/provider-free C14B2b2a; files, complete provider inventory, live Slack,
+  deployment and activation remain unapproved.
+- Decision: dispatch governed Slack poll pages and signed message events through one source
+  normalizer identity while retaining ingress-specific parser provenance. Let the trusted adapter
+  derive the same Evidence candidate and command for an identical message revision regardless of
+  raw lineage. Treat an item snapshot older than an already-projected lifecycle head as a completed
+  no-op; equal-version disagreement and changed immutable content still fail closed.
+- Consequences: event/poll overlap produces two durable delivery receipts but one Evidence, one
+  command and one semantic route. A late poll cannot resurrect a message after an explicit newer
+  deletion. Raw custody and normalized wire bytes remain independently attributable, and ordinary
+  poll absence still has no deletion meaning.
+- Evidence: sanitized event/poll parity proof; disposable PostgreSQL one-effect/two-receipt proof;
+  delete-then-stale-poll proof; Slack acquisition/event/authority, generic coordinator,
+  architecture and contract regressions.

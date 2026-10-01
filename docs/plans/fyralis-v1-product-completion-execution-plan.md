@@ -645,8 +645,9 @@ normalization boundary. C14B2a adds the trusted public-channel adapter, pending-
 and exact channel/actor grounding without route release. C14B2b1 projects verified snapshots and
 explicit lifecycle/current-authority changes into the shared sole READY writer, including
 fail-closed deletion, access narrowing, channel removal, workspace disconnect and installation
-generation changes. C14B2b2 retains poll/event overlap reconciliation, file rows, complete
-inventories and representative load. C14-live then
+generation changes. C14B2b2a gives poll and signed-event inputs one accepted normalizer identity,
+deduplicates their canonical overlap and makes a newer explicit lifecycle fact dominate a stale
+snapshot. C14B2b2b retains file rows, complete inventories and representative load. C14-live then
 qualifies actual Slack scopes, retention, membership, rate limits and provider behavior with Think
 off. Private channels and direct/group messages remain the separate C15 security gate.
 
@@ -775,7 +776,8 @@ fetchers or manifests alone do not meet this gate.
 | C14B1 — locally complete | Slack public incremental windows plus edit/delete callbacks | Window identity/range binding, signed exact-byte callback custody, explicit deletion and edit snapshots |
 | C14B2a — locally complete | Slack public Evidence and exact grounding | Trusted adapter, pending custody and exact channel/actor resolution; no READY writer |
 | C14B2b1 — locally complete | Slack public current authority and readiness | Snapshot access plus explicit delete/narrow/remove/disconnect/generation transitions fence routes and stored Evidence through the sole READY writer |
-| C14B2b2 | Slack public overlap/files/load | Poll/event overlap reconciliation, files, complete inventories and representative load gate |
+| C14B2b2a — locally complete | Slack public poll/event overlap | One governed normalizer version, one canonical effect for the same revision, and explicit deletion dominates stale polling |
+| C14B2b2b | Slack public files/inventory/load | Files, complete inventories and representative load gate |
 | C14-live | Slack approved public-channel shadow | Exact consenting workspace/scopes/channels/retention/rate limits, Think off |
 | C15 | Slack private/DM rows | Separate restricted-scope security gate |
 | C16 | Notion page/block rows | Large-document/access/reconciliation gate |
