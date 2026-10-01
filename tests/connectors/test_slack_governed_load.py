@@ -130,6 +130,7 @@ def test_bounded_512_message_sample_reaches_current_authorization(connection_fac
         accepted_normalizer_version="slack-governed-v1",
     )
     projector = SlackAuthorizationProjector(connection_factory)
+    projector.reconcile_authority(trusted, authority_version=1790870500000000)
     work_ids = []
     offset = 0
     for page_number, start in enumerate(range(0, 512, 128)):

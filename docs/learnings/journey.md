@@ -4976,9 +4976,11 @@ does not authorize another Codex CLI call.
   signed edit/delete events and bounded message-file bytes through raw-custody V2. Public messages
   and safe UTF-8 file text pass trusted adaptation, exact channel/actor grounding and current
   authorization; restrictive authority fences stored Evidence and stale polling cannot undo a
-  newer delete. C14B2b2c1 proves fast deterministic 11,301-message normalization but records the
-  512-message durable-to-READY path as non-green at ~2.7 messages/second. Complete provider
-  inventories and corrected durable throughput remain C14B2b2c2. C15 owns all private/DM scope,
+  newer delete. C14B2b2c1 proves fast deterministic 11,301-message normalization and records the
+  initial 512-message durable-to-READY path as non-green at ~2.7 messages/second. C14B2b2c2a now
+  separates shared authority from item clocks, reduces that sample to about 102 seconds and passes
+  the fixed local 120-second/128-MiB gate. Complete provider inventories remain C14B2b2c2b. C15
+  owns all private/DM scope,
   C14-live owns actual Slack/file-host facts, and no live Slack or Think path is enabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
@@ -19483,3 +19485,32 @@ silently weakened and no Think/model call was made.
 Lifecycle accounting: added deterministic normalization and opt-in durable Slack load proofs plus
 one deferred throughput item. No runtime, schema, migration, public contract or provider behavior
 changed. The proof is preserved; batching/concurrency and complete inventory remain C14B2b2c2.
+
+## 2026-10-01 — C14B2b2c2a separates Slack authority clocks and passes the local durable gate
+
+The first out-of-order test failed because a message snapshot used its revision time to rewrite an
+already newer installation/channel authority head. The correction gives shared installation and
+channel heads exclusively to explicit trusted-authority reconciliation. Message and file snapshots
+now advance only their own item access and lifecycle heads, atomically in one database transaction,
+and cannot run until the projector has reconciled the exact reloaded authority view.
+
+The same 512-message sample improved from about 188.9 seconds to about 102 seconds. After fixing a
+local-only confirmation target of 120 seconds and 128 MiB, the combined 11,301-message deterministic
+normalization replay plus the complete 512-message Evidence, grounding, authorization and READY
+path passed in 109.1 seconds at about 89 MiB RSS. This establishes a local engineering gate, not a
+production SLO or live-provider claim.
+
+Lifecycle accounting:
+
+- Added: one shared atomic item snapshot projection operation, explicit reconciliation-order tests,
+  an out-of-order message regression and a fixed local throughput gate.
+- Modified: Slack snapshot/delete projection now requires an exact prior authority reconciliation;
+  plan and learning records split throughput completion from inventory completion.
+- Superseded: per-message installation/channel/primary-access projection from DEC-371; DEC-371's
+  restrictive reconciliation, sole READY writer and stored-Evidence fencing remain active.
+- Retired or deleted: repeated shared authority writes from the item path. No compatibility path,
+  schema, migration, configuration or proof artifact was deleted.
+- Preserved: Evidence identity/digests, explicit deletion semantics, raw/normalized receipts,
+  tenant/generation fencing, Jira/GitHub behavior, downstream Think batching and disabled runtime.
+- Deferred: complete channel/file inventories to C14B2b2c2b; live-provider behavior and production
+  latency targets to C14-live; private/DM authority to C15.

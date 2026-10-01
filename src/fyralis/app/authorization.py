@@ -197,6 +197,59 @@ class AuthorizationCoordinator:
                     reason=f"item_{item.lifecycle_state}:v{item.authority_version}",
                 )
 
+    def record_item_snapshot(
+        self,
+        access: ScopeAuthorizationV1,
+        lifecycle: ItemLifecycleAuthorizationV1,
+    ) -> None:
+        """Atomically project one snapshot's item access and lifecycle heads."""
+        if (
+            access.scope_kind != "item"
+            or access.access_state != "allowed"
+            or lifecycle.lifecycle_state != "active"
+            or access.tenant_id != lifecycle.tenant_id
+            or access.source_instance_id != lifecycle.source_instance_id
+            or access.reference_value != lifecycle.source_item_key
+            or access.authority_version != lifecycle.authority_version
+        ):
+            raise ValueError("item snapshot access and lifecycle identities must match")
+        access_payload = access.model_dump(mode="json")
+        access_payload["required_compartments"] = sorted(access.required_compartments)
+        lifecycle_payload = lifecycle.model_dump(mode="json")
+        with self._connect() as connection, connection.transaction():
+            access_changed = self._record_head(
+                connection,
+                transition_table="ingestion.scope_authorization_transitions",
+                head_table="ingestion.scope_authorization_heads",
+                identity=(
+                    "tenant_id",
+                    "source_instance_id",
+                    "scope_kind",
+                    "reference_namespace",
+                    "reference_value",
+                ),
+                values=access_payload,
+            )
+            lifecycle_changed = self._record_head(
+                connection,
+                transition_table="ingestion.item_lifecycle_transitions",
+                head_table="ingestion.item_lifecycle_heads",
+                identity=("tenant_id", "source_instance_id", "source_item_key"),
+                values=lifecycle_payload,
+            )
+            if access_changed or lifecycle_changed:
+                self._invalidate(
+                    connection,
+                    "work.tenant_id = %s AND work.source_instance_id = %s "
+                    "AND evidence.source_item_key = %s",
+                    (
+                        str(lifecycle.tenant_id),
+                        str(lifecycle.source_instance_id),
+                        lifecycle.source_item_key,
+                    ),
+                    reason=f"item_snapshot_changed:v{lifecycle.authority_version}",
+                )
+
     def record_primary_lifecycle(self, item: PrimaryLifecycleAuthorizationV1) -> None:
         payload = item.model_dump(mode="json")
         with self._connect() as connection, connection.transaction():

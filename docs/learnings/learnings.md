@@ -6821,3 +6821,14 @@ separately. Batch only after preserving command idempotency, monotonic authority
 and receipt-before-ack semantics. In particular, stop rewriting installation/channel heads for each
 item and prove concurrent partition processing cannot turn out-of-order message times into stale
 authority failures.
+
+## LRN-20261001-INGESTION-103 — Source revision time is not a shared authority clock
+
+A Slack message revision orders facts about one message. It does not order installation activity,
+channel membership or channel access. Using message time for shared heads makes valid out-of-order
+messages look stale and repeats high-contention writes for every item.
+
+Future guardrail: assign each monotonic head to the fact stream that owns it. Reconcile shared
+workspace/channel heads from one complete trusted authority view, then project each item's access
+and lifecycle together under its own revision. A worker restart must replay authority reconciliation
+before items rather than deriving authority from item timestamps.

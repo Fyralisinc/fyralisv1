@@ -10542,3 +10542,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: bounded authenticated binary HTTP test; PostgreSQL parent-before-file resource proof;
   exact raw-byte custody, text normalization, adapter, Evidence, grounding and READY proof;
   untrusted-origin rejection; all Slack/coordinator/authorization/architecture regressions.
+
+## DEC-20261001-374 — Separate shared Slack authority clocks from item revision clocks
+
+- Status: accepted for local/provider-free C14B2b2c2a; complete provider inventories, live Slack,
+  deployment and production throughput remain unapproved.
+- Decision: reconcile installation and channel lifecycle/access heads exactly once per reloaded
+  trusted authority view at its caller-supplied authority version. Require that reconciliation
+  before projecting items. A message or file snapshot owns only its item access and lifecycle
+  heads at the source revision order, and those two heads advance atomically in one transaction.
+- Consequences: an older message cannot attempt to rewrite a newer shared channel authority clock,
+  and ordinary item throughput no longer repeats installation, channel and primary-scope writes.
+  A restarted worker must idempotently reconcile its reloaded authority before consuming items.
+  Explicit deletes retain their independent monotonic item lifecycle fact. This is a local
+  correctness and throughput boundary, not permission to parallelize one Kafka partition or relax
+  contiguous durable commits.
+- Evidence: an out-of-order two-message PostgreSQL proof preserves the reconciled channel head and
+  activates both independent items; Slack overlap/file/current-authority regressions pass. On the
+  same local host, the fixed 512-message Evidence-to-READY sample improved from about 188.9 seconds
+  to about 102 seconds. A confirmation run including the 11,301-message deterministic normalization
+  replay completed in 109.1 seconds at about 89 MiB RSS, inside the predeclared local-only 120-second
+  and 128-MiB gate.

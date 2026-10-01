@@ -1,6 +1,6 @@
 import re
 from collections.abc import Callable
-from typing import Any, Literal
+from typing import Any
 
 from psycopg import Connection
 
@@ -29,6 +29,7 @@ class SlackAuthorizationProjector:
     def __init__(self, connect: ConnectionFactory) -> None:
         self._connect = connect
         self._authorization = AuthorizationCoordinator(connect)
+        self._reconciled_authority: TrustedSlackAuthorityV1 | None = None
 
     def reconcile_authority(
         self, authority: TrustedSlackAuthorityV1, *, authority_version: int
@@ -102,6 +103,7 @@ class SlackAuthorizationProjector:
                     ),
                 )
             )
+        self._reconciled_authority = trusted
 
     def observe(self, envelope: NormalizedEnvelopeV1, authority: TrustedSlackAuthorityV1) -> None:
         normalized = NormalizedEnvelopeV1.model_validate(
@@ -161,6 +163,7 @@ class SlackAuthorizationProjector:
             or payload.access_assertion.required_compartments != required
         ):
             raise PermissionError("Slack snapshot access assertion is invalid")
+        self._assert_reconciled(authority)
         version = payload.revision_order + 1
         installation = authority.installation
         if self._item_snapshot_is_stale(
@@ -170,66 +173,24 @@ class SlackAuthorizationProjector:
             authority_version=version,
         ):
             return
-        self._authorization.record_installation(
-            InstallationAuthorizationV1(
-                tenant_id=installation.tenant_id,
-                source_instance_id=installation.source_instance_id,
-                connector_installation_id=installation.connector_installation_id,
-                installation_generation=installation.installation_generation,
-                authority_version=installation.installation_generation,
-                active=True,
-            )
-        )
-        self._authorization.record_scope_access(
+        self._authorization.record_item_snapshot(
             ScopeAuthorizationV1(
                 tenant_id=installation.tenant_id,
                 source_instance_id=installation.source_instance_id,
-                scope_kind="installation",
-                reference_namespace="connector.installation.id",
-                reference_value=installation.connector_installation_id,
-                authority_version=installation.installation_generation,
-                access_state="allowed",
-                required_compartments=frozenset(),
-            )
-        )
-        self._authorization.record_primary_lifecycle(
-            PrimaryLifecycleAuthorizationV1(
-                tenant_id=installation.tenant_id,
-                source_instance_id=installation.source_instance_id,
-                reference_namespace="slack.channel.id",
-                reference_value=claim.reference_value,
+                scope_kind="item",
+                reference_namespace="source.item.key",
+                reference_value=payload.source_item_key,
                 authority_version=version,
-                lifecycle_state="active",
-            )
-        )
-        scopes: tuple[
-            tuple[Literal["primary", "item"], str, str],
-            tuple[Literal["primary", "item"], str, str],
-        ] = (
-            ("primary", "slack.channel.id", claim.reference_value),
-            ("item", "source.item.key", payload.source_item_key),
-        )
-        for scope_kind, namespace, value in scopes:
-            self._authorization.record_scope_access(
-                ScopeAuthorizationV1(
-                    tenant_id=installation.tenant_id,
-                    source_instance_id=installation.source_instance_id,
-                    scope_kind=scope_kind,
-                    reference_namespace=namespace,
-                    reference_value=value,
-                    authority_version=version,
-                    access_state="allowed",
-                    required_compartments=required,
-                )
-            )
-        self._authorization.record_item_lifecycle(
+                access_state="allowed",
+                required_compartments=required,
+            ),
             ItemLifecycleAuthorizationV1(
                 tenant_id=installation.tenant_id,
                 source_instance_id=installation.source_instance_id,
                 source_item_key=payload.source_item_key,
                 authority_version=version,
                 lifecycle_state="active",
-            )
+            ),
         )
 
     def _observe_item_lifecycle(
@@ -242,6 +203,7 @@ class SlackAuthorizationProjector:
             or channel_id not in authority.allowed_channel_ids
         ):
             raise PermissionError("Slack item lifecycle is outside current authority")
+        self._assert_reconciled(authority)
         installation = authority.installation
         self._authorization.record_item_lifecycle(
             ItemLifecycleAuthorizationV1(
@@ -259,6 +221,10 @@ class SlackAuthorizationProjector:
             if item.channel_id == channel_id:
                 return item.access.required_compartments
         raise PermissionError("Slack channel access is not trusted")
+
+    def _assert_reconciled(self, authority: TrustedSlackAuthorityV1) -> None:
+        if self._reconciled_authority != authority:
+            raise PermissionError("Slack authority must be reconciled before item projection")
 
     @staticmethod
     def _channel_from_item(source_item_key: str) -> str:

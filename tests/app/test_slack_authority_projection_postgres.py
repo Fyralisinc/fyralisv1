@@ -104,6 +104,7 @@ def test_slack_snapshot_promotes_only_after_authorization_and_delete_fences_it(
 ) -> None:
     work_id, evidence_id = _ready_for_authorization(connection_factory)
     projector = SlackAuthorizationProjector(connection_factory)
+    projector.reconcile_authority(_authority(), authority_version=1790870400000000)
     projector.observe(_envelope(), _authority())
     authorization = AuthorizationCoordinator(connection_factory, clock=FrozenClock(NOW))
     principal = PrincipalContext(
@@ -146,11 +147,17 @@ def test_slack_rejects_malformed_lifecycle_identity(connection_factory) -> None:
         SlackAuthorizationProjector(connection_factory).observe(malformed, _authority())
 
 
+def test_slack_snapshot_requires_exact_authority_reconciliation(connection_factory) -> None:
+    with pytest.raises(PermissionError, match="must be reconciled before item projection"):
+        SlackAuthorizationProjector(connection_factory).observe(_envelope(), _authority())
+
+
 def test_installation_generation_change_fences_stored_slack_evidence(
     connection_factory,
 ) -> None:
     work_id, evidence_id = _ready_for_authorization(connection_factory)
     projector = SlackAuthorizationProjector(connection_factory)
+    projector.reconcile_authority(_authority(), authority_version=1790870400000000)
     projector.observe(_envelope(), _authority())
     authorization = AuthorizationCoordinator(connection_factory, clock=FrozenClock(NOW))
     principal = PrincipalContext(
@@ -189,6 +196,7 @@ def test_channel_narrowing_removal_and_workspace_disconnect_fence_stored_evidenc
 ) -> None:
     work_id, evidence_id = _ready_for_authorization(connection_factory)
     projector = SlackAuthorizationProjector(connection_factory)
+    projector.reconcile_authority(_authority(), authority_version=1790870400000000)
     projector.observe(_envelope(), _authority())
     authorization = AuthorizationCoordinator(connection_factory, clock=FrozenClock(NOW))
     principal = PrincipalContext(
@@ -251,3 +259,57 @@ def test_channel_narrowing_removal_and_workspace_disconnect_fence_stored_evidenc
         ).fetchone()
     assert channel == ("removed",)
     assert installation == (False,)
+
+
+def test_out_of_order_messages_do_not_rewrite_shared_channel_authority(
+    connection_factory,
+) -> None:
+    projector = SlackAuthorizationProjector(connection_factory)
+    projector.reconcile_authority(_authority(), authority_version=1790870500000000)
+    newer = _envelope()
+    root = newer.root
+    older = newer.model_copy(
+        update={
+            "root": root.model_copy(
+                update={
+                    "payload": root.payload.model_copy(
+                        update={
+                            "source_item_key": "C-ALLOWED:1790870300.000000",
+                            "revision_key": "1790870300.000000",
+                            "revision_order": 1790870300000000,
+                            "source_created_at": NOW - timedelta(seconds=100),
+                            "source_updated_at": NOW - timedelta(seconds=100),
+                            "source_locator": ("slack://T-SYNTHETIC/C-ALLOWED/1790870300.000000"),
+                            "attributes": (
+                                ("slack_channel_id", "C-ALLOWED"),
+                                ("slack_thread_timestamp", "1790870300.000000"),
+                            ),
+                        }
+                    )
+                }
+            )
+        }
+    )
+
+    projector.observe(newer, _authority())
+    projector.observe(older, _authority())
+
+    with connection_factory() as connection:
+        channel = connection.execute(
+            """SELECT authority_version, lifecycle_state
+               FROM ingestion.primary_lifecycle_heads
+               WHERE tenant_id=%s AND source_instance_id=%s
+                 AND reference_namespace='slack.channel.id' AND reference_value='C-ALLOWED'""",
+            ("tenant-synthetic", "slack:synthetic"),
+        ).fetchone()
+        items = connection.execute(
+            """SELECT source_item_key, lifecycle_state
+               FROM ingestion.item_lifecycle_heads
+               WHERE tenant_id=%s AND source_instance_id=%s ORDER BY source_item_key""",
+            ("tenant-synthetic", "slack:synthetic"),
+        ).fetchall()
+    assert channel == (1790870500000000, "active")
+    assert items == [
+        ("C-ALLOWED:1790870300.000000", "active"),
+        ("C-ALLOWED:1790870400.000000", "active"),
+    ]

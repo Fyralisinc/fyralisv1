@@ -184,6 +184,7 @@ def test_newer_delete_cannot_be_undone_by_stale_poll(connection_factory) -> None
         normalized_at=NOW,
     )[0]
     projector = SlackAuthorizationProjector(connection_factory)
+    projector.reconcile_authority(_authority(), authority_version=1790870500000000)
 
     projector.observe(deserialize_normalized_envelope(event.payload), _authority())
     projector.observe(deserialize_normalized_envelope(deletion.payload), _authority())

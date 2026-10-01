@@ -514,7 +514,9 @@ def test_public_message_file_is_a_durable_resource_and_normalizes_text(
     )
     assert grounded.completed_pending_authorization == 1
     current_authority = trusted.model_copy(update={"accepted_channel_access": (accepted,)})
-    SlackAuthorizationProjector(connection_factory).observe(normalized, current_authority)
+    file_projector = SlackAuthorizationProjector(connection_factory)
+    file_projector.reconcile_authority(current_authority, authority_version=1790870500000000)
+    file_projector.observe(normalized, current_authority)
     decision = AuthorizationCoordinator(connection_factory, clock=FrozenClock(NOW)).evaluate(
         tenant_id="tenant-synthetic",
         grounding_work_id=outcome.grounding_work_id,
