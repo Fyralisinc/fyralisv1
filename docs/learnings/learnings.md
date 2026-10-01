@@ -7398,3 +7398,7 @@ A catalog can change without concurrent writes when preview filters projected ex
 and a later read checks persisted status alone. Test a physically open but logically expired
 row across initial catalog, tool lookup and canonical admission. Reuse the transaction-checked
 preparation at final publication rather than paying for a second expiration projection.
+
+A read-only preparation optimization must move every former side effect to final publication,
+not merely copy its receipt field. Catalog/admission tests must reach the canonical writer:
+read agreement alone missed an expiration that was reported but never persisted.

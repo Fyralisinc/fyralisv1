@@ -1009,6 +1009,23 @@ class PostgresInvestigationStore:
             connection.cursor(row_factory=dict_row) as cursor,
         ):
             _tenant_lock(cursor, tenant_id)
+            # Prepared native contexts project expiry without writes. Apply that
+            # same projection before duplicate, novelty and backlog checks, within
+            # the publication transaction so a later rejection rolls it back too.
+            if expired_investigation_ids:
+                cursor.execute(
+                    """UPDATE semantic_runs.investigations
+                       SET status='expired', closed_by_run=%s, closed_at=%s,
+                           close_reason='inactivity_window_elapsed'
+                       WHERE tenant_id=%s AND investigation_id=ANY(%s)
+                         AND status='open' AND frontier_contract_version=2""",
+                    (
+                        str(semantic_run_id),
+                        self._clock.now(),
+                        str(tenant_id),
+                        list(expired_investigation_ids),
+                    ),
+                )
             for opening in openings:
                 seed_rows = _seed_rows(cursor, tenant_id, opening.seed_evidence_ids)
                 if not _writer_support_visible(

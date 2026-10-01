@@ -1,5 +1,20 @@
 # Current implementation context
 
+## 2026-10-01 — Complete projected expiration at the write boundary
+
+V39 replay passed admission in 0.229s but failed at the writer, which returned projected
+expiry in its receipt without applying it before novelty/backlog checks. The writer now
+persists prepared expirations first in the same publication transaction. The real catalog
+composition regression extends through writes, injected rollback and idempotent replay
+for 0–51 active candidates plus one logically expired row. 55 writer/atomic/database tests
+and seven lookup/diagnostic tests pass; typing and lint pass. Novelty feedback now states
+missing review IDs and whether the novelty explanation is absent. No semantic outcomes or
+source databases changed in V37–V39. V38 merely acknowledged a terminal failure and is
+explicitly not success; V39 reconstructed the outcome-free checkpoint and preserved its
+original attempt in the interruption archive. The next private replay uses the same guard.
+No public retry policy, schema or config change; broad continuation stays paused.
+
+
 ## Batch126 live follow-up and expiration consistency — 2026-10-01
 
 V37 used one live model call and nine successful tools with zero repair/rejection. Section

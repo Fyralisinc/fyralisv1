@@ -160,3 +160,42 @@ def test_real_catalog_paging_and_admission_agree(connection_factory, tenant, ins
                 snapshot=context.snapshot,
                 exclude_investigation_ids=expired,
             )
+
+    _run(app.retrieval, app.journal, tenant, viewer, trigger, "catalog-review")
+
+    def apply():
+        return app.investigations.apply_effects(
+            tenant,
+            RunId("catalog-review"),
+            (effect,),
+            (),
+            max_open=100,
+            inactivity_window=5000,
+            expired_investigation_ids=expired,
+            principal=viewer,
+            snapshot=context.snapshot,
+        )
+
+    # Expiration and new openings share the publication transaction.
+    with pytest.raises(RuntimeError, match="rollback"), app.database_scope.publication():
+        apply()
+        raise RuntimeError("rollback")
+    with connection_factory() as connection:
+        assert (
+            connection.execute(
+                "SELECT status FROM semantic_runs.investigations WHERE tenant_id=%s "
+                "AND investigation_id=%s",
+                (str(tenant), expired[0]),
+            ).fetchone()[0]
+            == "open"
+        )
+    receipt = apply()
+    assert receipt.expired_investigation_ids == expired
+    assert receipt.open_investigation_backlog == count + 1
+    assert apply() == receipt
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT status,closed_by_run FROM semantic_runs.investigations WHERE tenant_id=%s "
+            "AND investigation_id=%s",
+            (str(tenant), expired[0]),
+        ).fetchone() == ("expired", "catalog-review")

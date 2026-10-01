@@ -118,7 +118,9 @@ def review_inquiry_opening(
     ):
         raise ValueError(
             "Inquiry novelty lookup requires reviewing all matching same-scope candidates "
-            "and explaining the distinct resolution need"
+            "and explaining the distinct resolution need; "
+            f"missing_review_ids={sorted(set(compatible) - reviewed)}; "
+            f"novelty_reason_missing={not bool(novelty_reason and novelty_reason.strip())}"
         )
     return None
 

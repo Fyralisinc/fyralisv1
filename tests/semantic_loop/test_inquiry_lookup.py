@@ -54,7 +54,9 @@ def test_distinct_unknowns_require_judgment_not_automatic_similarity_merge():
         "Verified backup purge policy.",
         (ObjectId("harbor"),),
     )
-    with pytest.raises(ValueError, match="reviewing"):
+    with pytest.raises(
+        ValueError, match=r"missing_review_ids=\['cache'\]; novelty_reason_missing=True"
+    ):
         review_inquiry_opening(
             candidates, reviewed_ids=(), novelty_reason=None, reuse_id=None, access_compartments=()
         )

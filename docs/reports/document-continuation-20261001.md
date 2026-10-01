@@ -79,3 +79,18 @@ and static gates pass. V38 will replay the saved V37 proposal with provider call
 No migration/configuration change; all failed receipts preserved; broad run stays paused.
 
 Artifacts: `/Users/rachinkalakheti/fyralis-company-trial-alpen/document-continuation-qualification-20261001-37` and `catalog-expiration-replay-20261001-38`.
+
+## 2026-10-01 — Complete projected expiration at the write boundary
+
+V39 replay passed admission in 0.229s but failed at the writer, which returned projected
+expiry in its receipt without applying it before novelty/backlog checks. The writer now
+persists prepared expirations first in the same publication transaction. The real catalog
+composition regression extends through writes, injected rollback and idempotent replay
+for 0–51 active candidates plus one logically expired row. 55 writer/atomic/database tests
+and seven lookup/diagnostic tests pass; typing and lint pass. Novelty feedback now states
+missing review IDs and whether the novelty explanation is absent. No semantic outcomes or
+source databases changed in V37–V39. V38 merely acknowledged a terminal failure and is
+explicitly not success; V39 reconstructed the outcome-free checkpoint and preserved its
+original attempt in the interruption archive. The next private replay uses the same guard.
+No public retry policy, schema or config change; broad continuation stays paused.
+

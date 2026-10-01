@@ -47,3 +47,11 @@ configuration or provider contract changes. Preserve canonical expiration writes
 catalog-change rejection, V37 and all earlier receipts. After focused tests, replay the saved
 proposal on a new isolated clone with provider calls forbidden; this is publication recovery
 proof and does not substitute for the measured V37 live latency.
+
+V39 replay passed admission but exposed the corresponding writer omission: apply_effects
+included projected expiry in its receipt without persisting it before novelty checks.
+Modify the existing writer to apply those prepared expirations first in the same transaction;
+prove actual writes, rollback and idempotent replay in the catalog composition gate. Preserve
+V38 terminal-failure acknowledgement and V39 failed publication. No new persistence schema or
+retry policy. Qualification must explicitly reconstruct an outcome-free prepublication
+checkpoint in a private clone; ordinary terminal failure acknowledgement is not success.
