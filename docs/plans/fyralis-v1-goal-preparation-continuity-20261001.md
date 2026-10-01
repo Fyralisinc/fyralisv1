@@ -26,3 +26,9 @@ still rejects. Compare ordinary/prepared page results. Run focused integration a
 before one fresh isolated batch126 from the same V35 checkpoint, gpt-6-sol/high, one invocation,
 stop before repair, no batch127. Keep V42 baseline immutable. No answer-quality review or broad
 continuation. Report final refresh separately from provider/tool/whole-batch time.
+
+## Closeout
+
+136 focused tests and static gates passed. Runtime c703d50d frozen in V43. One live batch126
+stopped before the changed path on an unissued document Evidence handle: no repair, no publication,
+no final-refresh timing. See ../reports/goal-preparation-continuity-20261001.md. No broad continuation.

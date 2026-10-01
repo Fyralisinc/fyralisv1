@@ -1,5 +1,15 @@
 # Implementation journey
 
+## 2026-10-01 — Goal preparation continuity verified; live probe stopped early
+
+Runtime c703d50d preserves prepared identity/State across Goal reads;136 focused tests and static
+checks pass. V43 batch126 made one physical call, zero repairs, and stopped on an unissued Evidence
+handle in a document-navigation request before identity resolution/Goal reads/final publication.
+115.047s total,87.289s provider including tools;0/17 routes published. No live latency improvement
+claim is supported. Source V35 and all prior receipts preserved; broad run/heartbeat stay paused.
+See [report](../reports/goal-preparation-continuity-20261001.md).
+
+
 ## 2026-10-01 — Preserve prepared context across Goal reads
 
 Goal reads now carry the resolved identity/State preparation forward after merging fresh pages
