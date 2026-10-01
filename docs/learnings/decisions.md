@@ -9950,3 +9950,13 @@ session cache. Reuse requires unchanged inputs and canonical versions plus ident
 identity results and snapshot inside the publication transaction. A miss refreshes under tentative
 identity; a restart reconstructs that plan before verifying scoped receipts. All previews roll back.
 Ordinary/staged lookup API and final admission remain unchanged. No persistent cache or new flags.
+
+## 2026-10-01 — Short references belong to the whole atomic assimilation conversation
+
+Use one provider-local append-only reference map, including shared MCP argument/result translation,
+initial packets/schema enums, Search support IDs, document reads, Goals/cursors, State and
+Investigation writes and localized repair. Retain source-local identity selectors. Structured
+reference fields alone are translated; source prose is untouched. Rejections cannot mint references.
+Unknown references are precise errors, never fuzzy matches. Decode before canonical validation and
+persistence. Repair/restart uses newly authorized material and a fresh conversation map; historical
+canonical proposals remain replayable. No global ID migration or persistent alias table.

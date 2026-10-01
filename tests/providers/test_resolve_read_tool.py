@@ -11,6 +11,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from tests.providers.shared_identity_fixture import SharedFixture
+from tests.support.providers_assimilation_handles import model_reply
 from tests.support.providers_shared_identity_core import final
 
 
@@ -54,7 +55,9 @@ def test_native_resolve_read_is_callable_and_returns_context_delta():
 
         asyncio.run(exercise())
         Path(command[command.index("--output-last-message") + 1]).write_text(
-            json.dumps({"result": {"identity_batch": None, **final()}})
+            json.dumps(
+                model_reply(fixture.turn, {"result": {"identity_batch": None, **final("S1/N1")}})
+            )
         )
         return subprocess.CompletedProcess(command, 0, "", "")
 
@@ -123,6 +126,12 @@ def test_native_document_tool_preserves_metadata_and_delivers_full_adjacent_sect
         prefix = "mcp_servers.fyralis_search.url="
         url = json.loads(next(v[len(prefix) :] for v in command if v.startswith(prefix)))
 
+        packet = json.loads(
+            prompt.split("BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n")[1].split(
+                "\nBELIEF_RECONCILIATION_REQUEST_JSON_END"
+            )[0]
+        )
+
         async def exercise():
             async with (
                 httpx2.AsyncClient(
@@ -133,22 +142,25 @@ def test_native_document_tool_preserves_metadata_and_delivers_full_adjacent_sect
             ):
                 await session.initialize()
                 result = await session.call_tool(
-                    "read_document_sections", {"evidence": [seed.handle.token]}
+                    "read_document_sections", {"evidence": [packet["evidence"][0]["handle"]]}
                 )
                 assert not result.is_error
                 rows = result.structured_content["context_delta"]["evidence"]["upsert"]
-                delivered = next(row for row in rows if row["handle"] == second.handle.token)
+                delivered = next(row for row in rows if row["section_ordinal"] == 2)
+                assert delivered["handle"].startswith("R")
                 assert delivered["content"] == second.content
                 assert delivered["section_count"] == 3 and delivered["offset_scope"] == "section"
                 again = await session.call_tool(
                     "read_evidence",
-                    {"reads": [{"evidence": second.handle.token, "start": 0, "end": 999999}]},
+                    {"reads": [{"evidence": delivered["handle"], "start": 0, "end": 999999}]},
                 )
                 assert again.structured_content["reads"][0]["already_read"] is True
 
         asyncio.run(exercise())
         Path(command[command.index("--output-last-message") + 1]).write_text(
-            json.dumps({"result": {"identity_batch": None, **final()}})
+            json.dumps(
+                model_reply(fixture.turn, {"result": {"identity_batch": None, **final("S1/N1")}})
+            )
         )
         return subprocess.CompletedProcess(command, 0, "", "")
 

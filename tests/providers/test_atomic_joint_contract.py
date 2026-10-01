@@ -29,6 +29,7 @@ from fyralis.semantic_loop.errors import LocalProposalRepairError
 from fyralis.semantic_loop.question_review import direct_schema
 from tests.providers.shared_identity_fixture import SharedFixture
 from tests.providers.test_goal_reconciliation import request as goal_request
+from tests.support.providers_assimilation_handles import model_reply
 from tests.support.providers_question_review import fixture
 from tests.support.providers_shared_identity_core import final
 
@@ -169,7 +170,9 @@ def test_atomic_provider_renders_one_lookup_only_turn() -> None:
     def runner(command, prompt, workspace, timeout, environment, abort=None):
         calls.append((command, prompt))
         Path(command[command.index("--output-last-message") + 1]).write_text(
-            json.dumps({"result": {"identity_batch": None, **final()}})
+            json.dumps(
+                model_reply(fixture.turn, {"result": {"identity_batch": None, **final("S1/N1")}})
+            )
         )
         return subprocess.CompletedProcess(command, 0, "", "")
 
@@ -653,7 +656,7 @@ def test_canonical_investigation_repair_edits_one_opening_and_preserves_siblings
     opening = {
         "question": "What blocks launch?",
         "resolution_need": "Find the remaining blocker.",
-        "focus_objects": ["h_created_1"],
+        "focus_objects": ["S1/N1"],
         "seed_evidence_handles": ["h_trigger"],
         "reviewed_investigation_ids": [],
         "novelty_reason": "Distinct unresolved launch risk.",
@@ -727,7 +730,9 @@ def test_canonical_investigation_repair_edits_one_opening_and_preserves_siblings
 
     def runner(command, prompt, workspace, timeout):
         prompts.append(prompt)
-        Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(repair))
+        Path(command[command.index("--output-last-message") + 1]).write_text(
+            json.dumps(model_reply(SharedFixture().turn, repair, feedback))
+        )
         return subprocess.CompletedProcess(command, 0, "", "")
 
     provider = CodexCliProvider(CodexCliConfig(), runner=runner)
@@ -875,7 +880,9 @@ def test_atomic_provider_context_review_applies_valid_row_and_falls_back_on_unre
     result = proposed_edit
 
     def runner(command, prompt, workspace, timeout):
-        Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(result))
+        Path(command[command.index("--output-last-message") + 1]).write_text(
+            json.dumps(model_reply(fixture.turn, result, feedback))
+        )
         return subprocess.CompletedProcess(command, 0, "", "")
 
     provider = CodexCliProvider(CodexCliConfig(), runner=runner)

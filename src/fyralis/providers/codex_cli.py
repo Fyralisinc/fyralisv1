@@ -26,6 +26,8 @@ from fyralis.objects import (
     validate_identity_output,
 )
 from fyralis.providers import goal_gap_wire, goal_next_wire, goal_outcome_wire, goal_wire
+from fyralis.providers.assimilation_handles import GUIDANCE as HANDLE_GUIDANCE
+from fyralis.providers.assimilation_handles import AssimilationHandles, AssimilationReferenceError
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.providers.codex_transport import (
     CodexCliConfig,
@@ -389,6 +391,7 @@ class CodexCliProvider:
         continue_conversation: bool = False,
         search_enabled: bool = True,
         goal_lookup_batch_enabled: bool = False,
+        references: AssimilationHandles | None = None,
     ) -> Iterator[ProcessRunner]:
         if not self.supports_inline_search(request):
             raise ValueError("inline Search requires the current native Search protocol")
@@ -413,6 +416,7 @@ class CodexCliProvider:
             lookup_goals=lookup_goals,
             goal_lookup_batch_enabled=goal_lookup_batch_enabled,
             stop_on_rejection=self.config.stop_on_tool_rejection,
+            references=references,
         ) as server:
             environment = {server.token_environment_variable: server.token}
             conversation: str | None = None
@@ -679,6 +683,7 @@ class CodexCliProvider:
         from fyralis.providers.state_review_session import terminal_schema
         from fyralis.semantic_loop import question_review
 
+        references = AssimilationHandles()
         projected = reconciliation_request(request, identity_pending=True)
         prompt = _atomic_joint_prompt(
             projected,
@@ -690,6 +695,7 @@ class CodexCliProvider:
             search_enabled=request.remaining_search_rounds > 0,
             resolve_read_enabled=resolve_and_read is not None,
             document_read_enabled=read_document_sections is not None,
+            references=references,
         )
         submission_schema = native_joint_schema(
             question_review.direct_schema(
@@ -793,10 +799,11 @@ class CodexCliProvider:
             goal_lookup_batch_enabled=True,
             continue_conversation=True,
             search_enabled=request.remaining_search_rounds > 0,
+            references=references,
         ) as runner:
             raw = self._run_structured_stage(
                 prompt=prompt,
-                schema=terminal_output_schema,
+                schema=references.schema(terminal_output_schema),
                 stage_slug="atomic-joint-batch",
                 response_label="atomic joint batch",
                 runner=runner,
@@ -806,7 +813,13 @@ class CodexCliProvider:
             raise CodexCliProtocolError(
                 "atomic joint response has no result", diagnostic_response_bytes=raw
             )
-        result = expand_native_joint(envelope["result"])
+        try:
+            result = expand_native_joint(references.decode(envelope["result"]))
+        except AssimilationReferenceError as error:
+            raise CodexCliProtocolError(
+                f"{error.feedback['code']} at {error.feedback['path']}: {error}",
+                diagnostic_response_bytes=raw,
+            ) from error
         if set(result) != {"identity_batch", "response"}:
             raise CodexCliProtocolError(
                 "atomic joint result has an invalid envelope", diagnostic_response_bytes=raw
@@ -870,22 +883,33 @@ class CodexCliProvider:
             review_schema = joint_repair_schema(joint, previous_proposal, feedback)
         if feedback.get("repair_validation"):
             review_payload["previous_repair_error"] = feedback["repair_validation"]
+        references = AssimilationHandles()
+        references.issue(_native_joint_payload(projected))
+        references.issue(review_payload.get("affected_source_evidence", []))
+        for field in ("new_state", "new_goals", "investigation_candidates"):
+            references.issue(feedback.get(field, []))
+        shown_payload = references.display(review_payload)
         raw = self._run_structured_stage(
             prompt=(
-                _atomic_joint_target_prompt(review_payload)
+                HANDLE_GUIDANCE + _atomic_joint_target_prompt(shown_payload)
                 if targeted
-                else _atomic_joint_repair_prompt(
-                    projected, previous_proposal, feedback, payload=review_payload
+                else HANDLE_GUIDANCE
+                + _atomic_joint_repair_prompt(
+                    projected, previous_proposal, feedback, payload=shown_payload
                 )
             ),
-            schema=review_schema,
+            schema=references.schema(review_schema),
             stage_slug="atomic-joint-proposal-review",
             response_label="atomic joint proposal review",
         )
         try:
-            repair = json.loads(raw)
+            repair = references.decode(json.loads(raw))
             if not isinstance(repair, dict):
                 raise ValueError("joint review must be an object")
+        except AssimilationReferenceError as error:
+            raise LocalProposalRepairError(
+                f"{error.feedback['code']} at {error.feedback['path']}: {error}"
+            ) from error
         except (ValueError, TypeError) as error:
             raise LocalProposalRepairError(
                 "Return a JSON object matching the local repair schema."
@@ -2778,6 +2802,7 @@ def _atomic_joint_prompt(
     search_enabled: bool = True,
     resolve_read_enabled: bool = False,
     document_read_enabled: bool = False,
+    references: AssimilationHandles | None = None,
 ) -> str:
     """One semantic policy and one binding for the active native joint wire."""
     from fyralis.providers.native_joint_policy import INVESTIGATION_POLICY, SEMANTIC_POLICY
@@ -2786,6 +2811,12 @@ def _atomic_joint_prompt(
     initial_payload, initial_sources = compact_initial_packet(
         _native_joint_payload(request), sources
     )
+
+    if references is not None:
+        initial_payload = references.issue(initial_payload)
+        initial_sources = references.issue(initial_sources)
+        initial_investigation_catalog = references.issue(initial_investigation_catalog)
+        repair_feedback = references.display(repair_feedback)
 
     callable_tools = ["read_evidence", "lookup_objects"]
     if document_read_enabled:
@@ -2922,7 +2953,7 @@ def _atomic_joint_prompt(
             "If you change a choice, prepare the replacement before finishing. "
             "Never infer that a prepared Object has already been permanently created.\n"
         )
-    return policy + binding
+    return policy + (HANDLE_GUIDANCE if references is not None else "") + binding
 
 
 def _atomic_joint_repair_payload(

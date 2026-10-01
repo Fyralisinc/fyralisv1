@@ -1,5 +1,21 @@
 # Current implementation context
 
+## 2026-10-01 — Consistent short references at the assimilation boundary
+
+Native atomic assimilation now uses one append-only R1/R2 map for structured Object, Evidence,
+State, Goal, Investigation and cursor references across the initial prompt, source cards, Search,
+all native tools, final submission and local repair. S#/C#/N# source selectors remain stable.
+Decode before existing host authorization/admission; canonical persistence and frozen recovery
+proposals retain internal IDs. Unknown references report exact field/value; no guessed recovery.
+Source prose and semantic answers are never string-replaced. Learning and older staged adapters
+keep their explicitly separate contracts. No schema/migration/model/config changes.
+Real MCP/database tests cover resolve/read/Goal lookup/publication and interrupted recovery with
+one model invocation. V42's14saved payloads roundtrip exactly with zero scanned long-reference
+leaks; JSON size272305→233476characters, a serialization observation, not measured latency savings.
+V43 remains preserved; one isolated live batch126 from V35 follows focused/static gates. Broad
+run and heartbeat remain paused. See [plan](../plans/fyralis-v1-assimilation-short-references-20261001.md).
+
+
 ## 2026-10-01 — Goal preparation continuity verified; live probe stopped early
 
 Runtime c703d50d preserves prepared identity/State across Goal reads;136 focused tests and static

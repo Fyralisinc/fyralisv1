@@ -7416,3 +7416,13 @@ A successful normal publication does not prove restart safety. A Goal receipt ca
 created only inside a rolled-back identity preview; restoring that receipt before reconstructing the
 same tentative plan falsely reports changed access. The injected post-State-write failure caught
 this before the live qualification. Keep receipt verification strict and fix the reconstruction order.
+
+## 2026-10-01 — ID simplification needs producer-and-consumer coverage
+
+Learning short references did not simplify assimilation's separate native interface. A document
+navigation tool reused opaque Evidence handles and V43 stopped on an invented one. Cover the full
+conversation at the provider boundary, including Search identity support maps, reference-bearing
+dictionary keys, pagination and scalar local repair edits. Check exact roundtrip of saved successful
+payloads and real MCP/database recovery; a prompt-only substitution is insufficient. The broad
+provider run also found two stale tests still expecting an older generic parser error; update those
+assertions to the existing field-specific diagnostic without changing the parser.

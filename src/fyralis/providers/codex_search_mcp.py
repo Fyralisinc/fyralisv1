@@ -24,6 +24,7 @@ from uvicorn import Config, Server
 
 from fyralis.foundation import FyralisError
 from fyralis.objects import IdentityModelOutput, IdentityValidationError
+from fyralis.providers.assimilation_handles import AssimilationHandles, AssimilationReferenceError
 from fyralis.providers.evidence_navigation import EvidenceNavigation, EvidenceReadError
 from fyralis.providers.identity_batch import IdentityBatchLookup, IdentityWireBatchDecisions
 from fyralis.providers.learning_material import MaterialContext, MaterialRead
@@ -131,6 +132,7 @@ class _StrictSearchArguments(Extension):
         self._rejected = rejected
         self._observe = observe
         self._started = started
+        self.references: AssimilationHandles | None = None
         self.invalid_learning_submit: Callable[[object], dict[str, object]] | None = None
         self.pass_arguments: dict[str, set[str]] | None = None
         self.pass_calls = 0
@@ -229,7 +231,38 @@ class _StrictSearchArguments(Extension):
                 is_error=True,
             )
         started = time.monotonic()
-        response = await call_next(ctx)
+        original = params.arguments
+        try:
+            if self.references is not None:
+                params.arguments = self.references.decode(original or {})
+            response = await call_next(ctx)
+        except AssimilationReferenceError as error:
+            self._rejected(error.feedback["code"], error.feedback)
+            response = CallToolResult(
+                content=[TextContent(type="text", text=json.dumps(error.feedback))],
+                structured_content=error.feedback,
+                is_error=True,
+            )
+        finally:
+            params.arguments = original
+        if self.references is not None and isinstance(response, CallToolResult):
+            payload = response.structured_content
+            if payload is not None:
+                # Rejections may describe bad references but cannot issue them.
+                encode = (
+                    self.references.display
+                    if response.is_error or payload.get("error") or payload.get("code")
+                    else self.references.issue
+                )
+                payload = encode(payload)
+                response = response.model_copy(
+                    update={
+                        "structured_content": payload,
+                        "content": [
+                            TextContent(type="text", text="Result is in structuredContent.")
+                        ],
+                    }
+                )
         if (
             params.name == "read_evidence"
             and isinstance(response, CallToolResult)
@@ -389,6 +422,7 @@ class CodexSearchMcpServer:
         lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         goal_lookup_batch_enabled: bool = False,
         stop_on_rejection: bool = False,
+        references: AssimilationHandles | None = None,
     ) -> None:
         if identity_batch_tools is not None and any(
             x is not None
@@ -434,6 +468,7 @@ class CodexSearchMcpServer:
         strict_arguments = _StrictSearchArguments(
             self._reject, self._observe_tool_result, self._record_tool_request
         )
+        strict_arguments.references = references
         self._mcp = MCPServer(
             "fyralis-private-search",
             instructions=(

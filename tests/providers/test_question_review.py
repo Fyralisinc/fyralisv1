@@ -130,7 +130,10 @@ def test_invented_owner_still_fails_ordinary_parser():
     req, payload = fixture()
     payload["source_reviews"][0]["candidates"][0]["object"] = "h_invented"
     normalized = question_review.normalize(payload, req)
-    with pytest.raises(ValueError, match="unissued opaque handle"):
+    with pytest.raises(
+        ValueError,
+        match=r"/response/objects/0/object: unissued reference; use an issued Object handle",
+    ):
         _parse_belief_reconciliation_response(
             req, json.dumps({"response": normalized["response"]}).encode()
         )
@@ -611,7 +614,10 @@ def test_unissued_owner_recovers_only_from_exact_existing_entry():
     candidate["question"] = "New question"
     normalized = question_review.normalize(payload, req)
     assert normalized["response"]["objects"][0]["object"] == "unissued-typo"
-    with pytest.raises(ValueError, match="unissued opaque handle"):
+    with pytest.raises(
+        ValueError,
+        match=r"/response/objects/0/object: unissued reference; use an issued Object handle",
+    ):
         _parse_belief_reconciliation_response(
             req, json.dumps({"response": normalized["response"]}).encode()
         )
