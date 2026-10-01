@@ -1,5 +1,17 @@
 # Decision record
 
+## DEC-20261001-RESOLVE-READ — Provisional identity context with guarded reuse
+
+Allow one complete tentative identity plan to prepare State/Goals during the native
+model session. Use the real identity path inside a rollback-only transaction; persist
+only intent and delivered review handles in existing recovery JSON. Never persist a
+prepared authorization cache. Final publication rechecks exact inputs and a conservative
+canonical row-version stamp before actual identity admission; only equal results and
+snapshot permit rebinding preparation to the new publication transaction. This extends
+the earlier transaction-only rule with an explicitly checked boundary; canonical write
+checks remain. Changed intent/data and process recovery use existing fresh preparation.
+No schema, migration, feature flag, background work or separate identity authority.
+
 ## DEC-20261001-PREPARED-PUBLICATION — One prepared context per publication
 
 Reuse execution state, rendered turn and the successful admission plan only inside

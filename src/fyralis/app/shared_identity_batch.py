@@ -1,11 +1,13 @@
 """Explicit fresh-source shared conversation; ordinary ingestion defaults are unchanged."""
 
+import copy
 import hashlib
 import json
 import re
 from collections import Counter
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from functools import partial
 from time import monotonic
@@ -1213,6 +1215,11 @@ class SharedIdentityBatchRunner:
                         lookup_goals=guarded(session.lookup_goals),
                         repair_feedback=feedback,
                         **(
+                            {"resolve_and_read": guarded(session.resolve_and_read)}
+                            if getattr(self.model, "supports_batched_identity_context", False)
+                            else {}
+                        ),
+                        **(
                             {
                                 "read_evidence_contents": guarded(session.read_evidence_contents),
                                 "passage_vectors": (
@@ -1228,6 +1235,11 @@ class SharedIdentityBatchRunner:
                 renew_ownership()
                 if not isinstance(proposal, dict):
                     raise ValueError("atomic joint provider returned no proposal")
+                if (
+                    proposal.get("identity_batch") is None
+                    and session.provisional_identity is not None
+                ):
+                    proposal = {**proposal, "identity_batch": session.provisional_identity}
                 session.state_draft = {
                     "atomic_joint_status": "candidate",
                     "attempt": attempt + 1,
@@ -1245,8 +1257,10 @@ class SharedIdentityBatchRunner:
                 belief.belief.token for item in initial_context.objects for belief in item.beliefs
             }
             seen_state.update(reviewed_state_ids)
+            seen_state.update(session.resolved_review_handles["state"])
             seen_goals = {item.handle.token for item in initial_context.goals}
             seen_goals.update(reviewed_goal_ids)
+            seen_goals.update(session.resolved_review_handles["goals"])
             if draft.get("selector_digest", selector_digest) != selector_digest:
                 raise ValueError("issued atomic selector view changed across replay")
             try:
@@ -1274,6 +1288,8 @@ class SharedIdentityBatchRunner:
                                 "source_cards": _identity_target_cards(targets, proposal, cards),
                             }
                         ) from error
+                    with self.measure("resolution_reuse_check"):
+                        cached_resolution = session.reusable_resolution(identity)
                     with self.measure("identity_admission"):
                         result = session.apply(identity)
                     if not result.get("state_ready"):
@@ -1287,7 +1303,13 @@ class SharedIdentityBatchRunner:
                                 "source_cards": _identity_target_cards(targets, proposal, cards),
                             }
                         )
-                    turn = session.turn()
+                    turn = (
+                        session.adopt_resolution(cached_resolution, result)
+                        if cached_resolution is not None
+                        else None
+                    )
+                    if turn is None:
+                        turn = session.turn()
                     assert session._prepared_context is not None
                     after_identity = reconciliation_request(turn)
                     new_state = [
@@ -1513,6 +1535,19 @@ class SharedIdentityBatchRunner:
         raise AssertionError("unreachable atomic joint attempt")
 
 
+@dataclass(frozen=True)
+class _ResolvedPreparation:
+    inputs: str
+    canonical_stamp: str
+    identity: IdentityWireBatchDecisions
+    result: dict[str, Any]
+    prepared: PreparedIdentityContext
+
+
+class _PreviewComplete(Exception):
+    """Roll back temporary identity effects after their context was prepared."""
+
+
 class _BatchSession:
     def __init__(
         self,
@@ -1566,6 +1601,11 @@ class _BatchSession:
             for item in recovery.get("goal_lookups", ())
         )
         self.state_draft: dict[str, Any] | None = recovery.get("state_draft")
+        self.provisional_identity: dict[str, Any] | None = recovery.get("provisional_identity")
+        self._resolved_preparation: _ResolvedPreparation | None = None
+        self.resolved_review_handles: dict[str, list[str]] = recovery.get(
+            "resolved_review_handles", {"state": [], "goals": []}
+        )
         self.pending: dict[str, dict[str, Any]] = recovery.get("pending", {})
         self.corrections: list[dict[str, str]] = recovery.get("corrections", [])
         self.withdrawals: dict[str, str] = recovery.get("withdrawals", {})
@@ -1587,6 +1627,8 @@ class _BatchSession:
             {
                 "goal_lookups": [item.model_dump(mode="json") for item in self.goal_lookups],
                 "state_draft": self.state_draft,
+                "provisional_identity": self.provisional_identity,
+                "resolved_review_handles": self.resolved_review_handles,
                 "pending": self.pending,
                 "corrections": self.corrections,
                 "issues": self.issues,
@@ -1599,6 +1641,111 @@ class _BatchSession:
                 "state_context_object_ids": list(map(str, self.bootstrap.object_ids)),
             },
         )
+
+    def _resolution_inputs(self) -> str:
+        return _digest(
+            {
+                "principal": self.principal.model_dump(mode="json"),
+                "config": self.runner.config.model_dump(mode="json"),
+                "sources": self.refs,
+                "snapshot": self.snapshot.model_dump(mode="json"),
+                "bootstrap": self.bootstrap.model_dump(mode="json"),
+                "searches": [s.model_dump(mode="json") for s in self.searches],
+                "goals": [g.model_dump(mode="json") for g in self.goal_lookups],
+                "retained": self.retained_state_entry_handles,
+                "selectors": self.candidate_selectors,
+                "lookups": self.lookups,
+                "issued": sorted(self.issued),
+                "evidence": sorted(self.issued_evidence),
+            }
+        )
+
+    def resolve_and_read(
+        self, batch: IdentityWireBatchDecisions
+    ) -> tuple[dict[str, Any], SemanticTurnRequest | None]:
+        """Prepare all tentative identities together; publish none of their effects."""
+        if not batch.finish:
+            raise ValueError("resolve_and_read requires finish:true and the complete identity plan")
+        self.fence()
+        self._resolved_preparation = None
+        self.provisional_identity = None
+        # A shallow session copy shares runtime services, not mutable proposal state.
+        shadow = copy.copy(self)
+        for key, value in self.__dict__.items():
+            if isinstance(value, (dict, list, set)) and key != "accepted":
+                setattr(shadow, key, copy.deepcopy(value))
+        shadow.accepted = dict(self.accepted)
+        shadow.provisional_identity = None
+        shadow._resolved_preparation = None
+        shadow._prepared_context = None
+        result: dict[str, Any] = {}
+        prepared = None
+        stamp = ""
+        with self.runner.measure("resolve_and_read"):
+            try:
+                with self.app.database_scope.publication(repeatable_read=True):
+                    stamp = self.app.database_scope.canonical_read_stamp(str(self.tenant))
+                    result = shadow.apply(batch)
+                    if result.get("state_ready"):
+                        shadow.turn()
+                        prepared = shadow._prepared_context
+                    raise _PreviewComplete()
+            except _PreviewComplete:
+                pass
+        if prepared is None:
+            # Only candidate orientation survives a rejection, never tentative identity effects.
+            self.candidate_selectors = shadow.candidate_selectors
+            self.lookups = shadow.lookups
+            self.save_recovery()
+            return result, None
+        self.retained_state_entry_handles = [
+            h.token for h in prepared.request.retained_state_entry_handles
+        ]
+        self._resolved_preparation = _ResolvedPreparation(
+            self._resolution_inputs(), stamp, batch, result, prepared
+        )
+        self.provisional_identity = batch.model_dump(mode="json")
+        projected = reconciliation_request(prepared.turn, identity_pending=True)
+        self.resolved_review_handles = {
+            "state": [b.belief.token for o in projected.objects for b in o.beliefs],
+            "goals": [g.handle.token for g in projected.goals],
+        }
+        self._delivered_turn = prepared.turn
+        self._issued_turn_evidence_handles = prepared.turn.model_evidence_handles
+        self.save_recovery()
+        return {"status": "prepared", "published": False}, prepared.turn
+
+    def reusable_resolution(
+        self, identity: IdentityWireBatchDecisions
+    ) -> _ResolvedPreparation | None:
+        cached = self._resolved_preparation
+        if (
+            cached is None
+            or cached.identity != identity
+            or cached.inputs != self._resolution_inputs()
+        ):
+            return None
+        if cached.canonical_stamp != self.app.database_scope.canonical_read_stamp(str(self.tenant)):
+            return None
+        return cached
+
+    def adopt_resolution(
+        self, cached: _ResolvedPreparation, result: dict[str, Any]
+    ) -> SemanticTurnRequest | None:
+        if result != cached.result or self.snapshot != cached.prepared.request.context.snapshot:
+            return None
+        with self.runner.measure("prepared_context_reuse"):
+            prepared = replace(
+                cached.prepared, transaction=self.app.database_scope.publication_token
+            )
+            self._prepared_context = prepared
+            self._bootstrap_context = prepared.request.context
+            self.retained_state_entry_handles = [
+                h.token for h in prepared.request.retained_state_entry_handles
+            ]
+            self._delivered_turn = prepared.turn
+            self.save_recovery()
+            return prepared.turn
 
     def checkpoint_state(self, value: dict[str, Any]) -> None:
         self.fence()
@@ -2144,6 +2291,28 @@ class _BatchSession:
             self.fence()
             assert self.app.identities is not None
             result = []
+            if any(item.source not in self.refs for item in lookup.sources):
+                raise ValueError("lookup source was not issued")
+            operations = [
+                partial(
+                    self.app.identities.preview_compact,
+                    self.tenant,
+                    self.principal,
+                    self.refs[item.source],
+                    names=(name,),
+                    exclude_candidate_ids=tuple(
+                        ObjectId(i) for i in self.lookup_seen.get(item.source, [])
+                    ),
+                    as_of_sequence=self.snapshot.evidence_cutoff_sequence,
+                )
+                for item in lookup.sources
+                for name in item.names
+            ]
+            previews = iter(
+                self.app.database_scope.parallel_reads(operations)
+                if len(operations) > 1
+                else [operation() for operation in operations]
+            )
             for item in lookup.sources:
                 if item.source not in self.refs:
                     raise ValueError("lookup source was not issued")
@@ -2156,17 +2325,8 @@ class _BatchSession:
                 # Novelty is name-scoped. A broad name must not erase a narrow name's check.
                 candidates: dict[ObjectId, IdentityCandidate] = {}
                 checked_names: list[str] = []
-                for name in item.names:
-                    context = self.app.identities.preview_compact(
-                        self.tenant,
-                        self.principal,
-                        self.refs[item.source],
-                        names=(name,),
-                        exclude_candidate_ids=tuple(
-                            ObjectId(i) for i in self.lookup_seen.get(item.source, [])
-                        ),
-                        as_of_sequence=self.snapshot.evidence_cutoff_sequence,
-                    )
+                for _name in item.names:
+                    context = next(previews)
                     candidates.update((c.object_id, c) for c in context.candidates)
                     checked_names.extend(context.checked_candidate_names)
                 self.lookup_seen[item.source] = list(

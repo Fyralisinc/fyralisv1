@@ -5,13 +5,15 @@ publication those contexts borrow one connection and use savepoints; none can co
 or close the outer transaction. Outside publication they remain independent.
 """
 
-from collections.abc import Callable, Iterator
+import hashlib
+from collections.abc import Callable, Iterator, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from contextvars import ContextVar
+from contextvars import ContextVar, copy_context
 from datetime import timedelta
 from typing import Any, cast
 
-from psycopg import Connection
+from psycopg import Connection, sql
 
 from fyralis.foundation import Clock, SystemClock
 from fyralis.semantic_loop import SemanticRunLeaseLost
@@ -41,6 +43,73 @@ class RuntimeDatabaseScope:
     def publication_token(self) -> object | None:
         """Identity of the current transaction; never persisted or sent to a model."""
         return self._connection.get()
+
+    def canonical_read_stamp(self, tenant: str) -> str:
+        """Conservative row-version guard for one provisional preparation.
+
+        Count/max counters miss same-count edits and late commits. Include every
+        visible row version and its physical identity, plus the relation inventory.
+        A different stamp only costs a refresh; it never grants authority.
+        """
+        if not self.in_publication:
+            raise RuntimeError("canonical read stamp requires a publication snapshot")
+        with self.connect() as connection:
+            tables = connection.execute(
+                "SELECT n.nspname,c.relname,EXISTS(SELECT 1 FROM pg_attribute a "
+                "WHERE a.attrelid=c.oid AND a.attname='tenant_id' AND NOT a.attisdropped) "
+                "FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+                "WHERE n.nspname=ANY(%s) AND c.relkind='r' ORDER BY 1,2",
+                (["evidence", "objects", "memory", "semantic_runs"],),
+            ).fetchall()
+            parts = []
+            for schema, table, scoped in tables:
+                parts.append(
+                    sql.SQL(
+                        "SELECT {} AS relation,md5(COALESCE(string_agg("
+                        "ctid::text||':'||xmin::text,',' ORDER BY ctid),'')) AS version "
+                        "FROM {} {}"
+                    ).format(
+                        sql.Literal(schema + "." + table),
+                        sql.Identifier(schema, table),
+                        sql.SQL("WHERE tenant_id={}").format(sql.Literal(tenant))
+                        if scoped
+                        else sql.SQL(""),
+                    )
+                )
+            rows = connection.execute(sql.SQL(" UNION ALL ").join(parts)).fetchall()
+
+        # UNION ALL may use Parallel Append and return tables in a different order.
+        return hashlib.sha256(repr(sorted(rows)).encode()).hexdigest()
+
+    def parallel_reads(self, operations: Sequence[Callable[[], Any]]) -> list[Any]:
+        """Run independent reads on separate connections at one exported snapshot."""
+        if len(operations) < 2:
+            return [operation() for operation in operations]
+        if self.in_publication:
+            # An exported snapshot cannot expose this transaction's private writes.
+            return [operation() for operation in operations]
+        with self.publication(repeatable_read=True):
+            connection = self._connection.get()
+            assert connection is not None
+            row = connection.execute("SELECT pg_export_snapshot()").fetchone()
+            assert row is not None
+            snapshot = row[0]
+
+            def read(operation: Callable[[], Any]) -> Any:
+                with self._connect() as connection:
+                    connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+                    connection.execute(
+                        sql.SQL("SET TRANSACTION SNAPSHOT {}").format(sql.Literal(snapshot))
+                    )
+                    token = self._connection.set(connection)
+                    try:
+                        return operation()
+                    finally:
+                        self._connection.reset(token)
+
+            with ThreadPoolExecutor(max_workers=min(4, len(operations))) as executor:
+                futures = [executor.submit(copy_context().run, read, op) for op in operations]
+                return [future.result() for future in futures]
 
     @contextmanager
     def _borrow(self) -> Iterator[Connection[Any]]:

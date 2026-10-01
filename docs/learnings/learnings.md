@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## 2026-10-01 — Provisional preparation must prove both rollback and reuse
+
+A complete early identity lookup can expose State/Goals before final drafting without
+committing those choices. Prove rollback, changed choices/data, revoked access and
+crash recovery independently. Export snapshots only from the outer transaction; a
+savepoint cannot export one. Canonical fingerprints must sort relation results because
+UNION ALL can use Parallel Append. Measure early tool work and final reuse together;
+a smaller final tail alone does not prove a faster complete model batch.
+
 ## 2026-10-01 — Carry execution state through admission and publication
 
 An external-model path can accidentally enter the ordinary conversation setup after

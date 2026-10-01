@@ -1,5 +1,18 @@
 # Current implementation context
 
+## Batched provisional identity context — 2026-10-01
+
+Implementation on `codex/batched-resolve-read-20261001` adds native `resolve_and_read`:
+check all tentative choices, return State/Goal deltas before final drafting, and roll
+back tentative writes. Final publication reuses the preparation only after matching
+inputs, tenant canonical row versions, identity results and snapshot; changed data or
+recovery reconstructs normally. Independent candidate reads run concurrently on one
+exported snapshot. Dependent reads remain together with tentative writes.
+535 distinct tests and standard static gates pass. Three read-only Alpen stamp checks
+were stable (0.83/0.15/0.14 s). One isolated live batch 126 is pending; broad continuation
+remains paused. See [plan](../plans/fyralis-v1-batched-resolve-read-20261001.md) and
+[report](../reports/batched-resolve-read-20261001.md).
+
 ## Prepared native publication — 2026-10-01
 
 Implementation on `codex/prepared-publication-20261001` carries one transaction-scoped

@@ -628,6 +628,48 @@ class CodexSearchMcpServer:
             }
             if "apply" in identity_batch_tools:
                 strict_arguments.pass_arguments["apply_identity_decisions"] = {"batch"}
+            if "resolve" in identity_batch_tools:
+                strict_arguments.pass_arguments["resolve_and_read"] = {"batch"}
+
+                @self._mcp.tool(
+                    name="resolve_and_read",
+                    structured_output=True,
+                    description=(
+                        "Check all tentative identity decisions together and read their relevant "
+                        "State/Goals before finalizing. Nothing is published. Use finish:true; "
+                        "each call replaces the whole tentative plan. Merge context_delta."
+                    ),
+                )
+                def resolve_and_read_batch(
+                    batch: Annotated[IdentityWireBatchDecisions, BeforeValidator(_batch_input)],
+                ) -> dict[str, object]:
+                    with self._execution_lock:
+                        try:
+                            result = identity_batch_tools["resolve"](batch)
+                        except SemanticHostDefect as error:
+                            self._abort_host_defect(error)
+                        except (ValueError, TypeError) as error:
+                            result = {"status": "rejected", "message": str(error)}
+                        if result.get("status") == "rejected":
+                            result = {
+                                "code": "identity_resolution_invalid",
+                                "path": "/batch",
+                                "next_action": "Correct the indicated source decisions and submit "
+                                "the complete tentative plan with finish:true; "
+                                "no choices were published.",
+                                **result,
+                            }
+                        self._emit_tool_result(
+                            {
+                                "event": "identity_batch_resolved",
+                                "arguments": {"batch": batch.model_dump(mode="json")},
+                                "result": result,
+                                **self._event_context,
+                            }
+                        )
+                        if result.get("status") == "rejected":
+                            self._stop_for_rejection("identity_resolution_rejected")
+                        return result
 
             @self._mcp.tool(
                 name="lookup_objects",

@@ -421,6 +421,8 @@ class CodexCliProvider:
                 self.config.timeout_seconds,
                 identity_enabled=apply_identity is not None
                 or (identity_batch_tools is not None and "apply" in identity_batch_tools),
+                identity_resolve_enabled=identity_batch_tools is not None
+                and "resolve" in identity_batch_tools,
                 identity_lookup_enabled=lookup_identity is not None
                 or identity_batch_tools is not None,
                 state_review_enabled=state_review_tools is not None,
@@ -641,6 +643,7 @@ class CodexCliProvider:
             ) from error
 
     supports_atomic_joint_submission = True
+    supports_batched_identity_context = True
     supports_narrow_evidence_reads = True
 
     def propose_atomic_joint_batch(
@@ -655,6 +658,10 @@ class CodexCliProvider:
         initial_investigation_catalog: dict[str, Any] | None = None,
         lookup_goals: GoalLookupExecutor | None = None,
         repair_feedback: dict[str, Any] | None = None,
+        resolve_and_read: Callable[
+            [IdentityWireBatchDecisions], tuple[dict[str, Any], SemanticTurnRequest | None]
+        ]
+        | None = None,
         read_evidence_contents: Callable[[tuple[str, ...]], dict[str, str]] | None = None,
         passage_vectors: Callable[[tuple[str, ...]], tuple[tuple[float, ...], ...]] | None = None,
     ) -> dict[str, Any]:
@@ -673,6 +680,7 @@ class CodexCliProvider:
             initial_investigation_catalog=initial_investigation_catalog,
             repair_feedback=repair_feedback,
             search_enabled=request.remaining_search_rounds > 0,
+            resolve_read_enabled=resolve_and_read is not None,
         )
         submission_schema = native_joint_schema(
             question_review.direct_schema(
@@ -732,10 +740,28 @@ class CodexCliProvider:
                 }
             return goal_wire.lookup_result(result)
 
+        def resolve_wire(batch: IdentityWireBatchDecisions) -> dict[str, Any]:
+            nonlocal projected
+            assert resolve_and_read is not None
+            result, turn = resolve_and_read(batch)
+            if turn is None:
+                return result
+            projected = reconciliation_request(turn, identity_pending=True)
+            prepared = _native_joint_payload(projected)
+            delta = navigation.project(
+                delivery.update(prepared),
+                prepared=prepared,
+                include_passages=bool(navigation.questions),
+            )
+            return {**result, "context_delta": delta}
+
         with self._search_runner(
             request,
             execute_search,
-            identity_batch_tools={"lookup": lookup_batch},
+            identity_batch_tools={
+                "lookup": lookup_batch,
+                **({"resolve": resolve_wire} if resolve_and_read is not None else {}),
+            },
             refresh_context=refresh_context,
             evidence_navigation=navigation,
             lookup_investigations=lookup_investigations,
@@ -2726,6 +2752,7 @@ def _atomic_joint_prompt(
     initial_investigation_catalog: dict[str, Any] | None = None,
     repair_feedback: dict[str, Any] | None,
     search_enabled: bool = True,
+    resolve_read_enabled: bool = False,
 ) -> str:
     """One semantic policy and one binding for the active native joint wire."""
     from fyralis.providers.native_joint_policy import INVESTIGATION_POLICY, SEMANTIC_POLICY
@@ -2736,6 +2763,8 @@ def _atomic_joint_prompt(
     )
 
     callable_tools = ["read_evidence", "lookup_objects"]
+    if resolve_read_enabled:
+        callable_tools.append("resolve_and_read")
     if search_enabled:
         callable_tools.insert(0, "search_memory")
     if goal_lookup_enabled:
@@ -2839,6 +2868,19 @@ def _atomic_joint_prompt(
             "Goals before returning a complete revised proposal.\n"
             + json.dumps(repair_feedback, ensure_ascii=False, separators=(",", ":"))
             + "\n"
+        )
+    if resolve_read_enabled:
+        binding += (
+            "\nBefore finalizing, batch your identity choices into resolve_and_read(batch). "
+            "Use the identity_batch source/decision schema, finish:true; include all current "
+            "tentative choices together (sources:[] is valid when no new choice is needed). "
+            "This checks the choices and returns their State/Goals in context_delta without "
+            "publishing. Read that delta before drafting final State/Goal changes. Prefer one "
+            "batched call after needed source/candidate reads; follow up only if new context "
+            "requires changing identity. Each call replaces the complete tentative plan. "
+            "After a successful prepare, return identity_batch:null to use that exact plan. "
+            "If you change a choice, prepare the replacement before finishing. "
+            "Never infer that a prepared Object has already been permanently created.\n"
         )
     return policy + binding
 
@@ -3117,6 +3159,7 @@ def _mcp_command_config(
     *,
     identity_enabled: bool = False,
     identity_lookup_enabled: bool = False,
+    identity_resolve_enabled: bool = False,
     learning_enabled: bool = False,
     learning_pass: bool = False,
     state_review_enabled: bool = False,
@@ -3144,6 +3187,7 @@ def _mcp_command_config(
             *(("search_memory",) if search_enabled else ()),
             *(("apply_identity_decisions",) if identity_enabled else ()),
             *(("lookup_objects",) if identity_lookup_enabled else ()),
+            *(("resolve_and_read",) if identity_resolve_enabled else ()),
         )
     )
     if state_review_enabled:

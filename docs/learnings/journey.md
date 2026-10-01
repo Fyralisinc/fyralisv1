@@ -1,5 +1,17 @@
 # Implementation journey
 
+## 2026-10-01 — Batched identity context before final drafting
+
+Added a rollback-only batched native tool and guarded in-memory prepared-context reuse.
+Independent candidate reads use up to four connections at one exported snapshot. The
+focused tests caught snapshot export inside a savepoint and empty-target projection;
+the read-only Alpen timing caught nondeterministic Parallel Append ordering in the
+canonical stamp. Export now uses the outer transaction and fingerprints sort tables.
+535 distinct integration/provider tests and configured static checks pass. An extra
+mypy invocation beyond the configured scope exposed existing evaluation typing errors;
+that output is preserved separately. Live qualification is bounded to isolated batch
+126, one physical call, stop on rejection/repair; no semantic answer review.
+
 ## 2026-10-01 — Prepared publication fast path
 
 Removed repeated preparation and admission from native finalization. The internal
