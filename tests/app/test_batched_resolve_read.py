@@ -188,7 +188,10 @@ def test_multiple_objects_share_one_preparation(connection_factory, tenant, monk
     assert counts(connection_factory)[0] == 2
 
 
-def test_prepared_batch_can_recover_without_cached_authorization(connection_factory, tenant):
+@pytest.mark.parametrize("goal_read", [False, True])
+def test_prepared_batch_can_recover_without_cached_authorization(
+    connection_factory, tenant, goal_read
+):
     app, ids, viewer = staged(
         connection_factory,
         tenant,
@@ -198,14 +201,24 @@ def test_prepared_batch_can_recover_without_cached_authorization(connection_fact
 
     class Model(AtomicProposalModel):
         supports_batched_identity_context = True
+        supports_goal_lookup = True
 
         def propose_atomic_joint_batch(self, *args, **kwargs):
             proposal = super().propose_atomic_joint_batch(*args, **kwargs)
-            kwargs["resolve_and_read"](
+            _, turn = kwargs["resolve_and_read"](
                 IdentityWireBatchDecisions.model_validate_json(
                     json.dumps(proposal["identity_batch"])
                 )
             )
+            if goal_read:
+                from fyralis.semantic_loop.goals import GoalLookupCall
+
+                owner = next(
+                    o.handle
+                    for o in turn.context.resolved_objects
+                    if o.canonical_name == "Project Lantern"
+                )
+                kwargs["lookup_goals"](GoalLookupCall(owner=owner, limit=1).model_dump(mode="json"))
             proposal["identity_batch"] = None
             return proposal
 
@@ -274,7 +287,8 @@ def test_existing_object_resolution_prepares_its_state_before_final_answer(
     assert counts(connection_factory)[0] == 1
 
 
-def test_revocation_after_preview_blocks_publication(connection_factory, tenant):
+@pytest.mark.parametrize("goal_read", [False, True])
+def test_revocation_after_preview_blocks_publication(connection_factory, tenant, goal_read):
     from datetime import UTC, datetime
 
     from fyralis.connectors import normalize_document
@@ -282,7 +296,12 @@ def test_revocation_after_preview_blocks_publication(connection_factory, tenant)
     from fyralis.retrieval import RetrievalStaleSnapshot
     from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
 
-    app, ids, viewer = staged(connection_factory, tenant, (SOURCE,))
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
     ledger = _ledger(connection_factory, tenant)
     ledger.append_document_revision(
         normalize_document(_occurrence(tenant, _entitlement(str(viewer.principal_id)))),
@@ -291,6 +310,7 @@ def test_revocation_after_preview_blocks_publication(connection_factory, tenant)
 
     class Model(AtomicProposalModel):
         supports_batched_identity_context = True
+        supports_goal_lookup = True
 
         def propose_atomic_joint_batch(self, *args, **kwargs):
             proposal = super().propose_atomic_joint_batch(*args, **kwargs)
@@ -307,6 +327,15 @@ def test_revocation_after_preview_blocks_publication(connection_factory, tenant)
                 _entitlement("other-reader", observed_at=datetime(2026, 8, 13, tzinfo=UTC)),
                 "revoke-after-preview",
             )
+            if goal_read:
+                from fyralis.semantic_loop.goals import GoalLookupCall
+
+                owner = next(
+                    o.handle
+                    for o in _turn.context.resolved_objects
+                    if o.canonical_name == "Project Lantern"
+                )
+                kwargs["lookup_goals"](GoalLookupCall(owner=owner, limit=1).model_dump(mode="json"))
             proposal["identity_batch"] = None
             return proposal
 
@@ -404,3 +433,88 @@ def test_early_resolution_exposes_missing_state_before_final_proposal(
     model = Model()
     assert SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids[1:]).acknowledged
     assert model.calls == 1
+
+
+@pytest.mark.parametrize(
+    "change", ["none", "canonical_before", "canonical_after", "invalid_query", "save_failure"]
+)
+def test_goal_reads_preserve_resolution_until_a_real_change(
+    connection_factory, tenant, monkeypatch, change
+):
+    from fyralis.app.shared_identity_batch import _BatchSession
+    from fyralis.semantic_loop.goals import GoalLookupCall
+
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+    reads = []
+    prepare = app.semantic_loop._preview_identity_state
+
+    def counted(request):
+        reads.append(True)
+        return prepare(request)
+
+    monkeypatch.setattr(app.semantic_loop, "_preview_identity_state", counted)
+    real_save = _BatchSession.save_recovery
+    fail_save = [False]
+
+    def saving(session):
+        if fail_save[0] and not app.database_scope.in_publication:
+            raise RuntimeError("receipt unavailable")
+        return real_save(session)
+
+    monkeypatch.setattr(_BatchSession, "save_recovery", saving)
+
+    def change_canonical():
+        with connection_factory() as c:
+            c.execute(
+                "UPDATE evidence.items SET content=content WHERE tenant_id=%s", (str(tenant),)
+            )
+
+    class Model(AtomicProposalModel):
+        supports_batched_identity_context = True
+        supports_goal_lookup = True
+
+        def propose_atomic_joint_batch(self, *args, **kwargs):
+            proposal = super().propose_atomic_joint_batch(*args, **kwargs)
+            _, turn = kwargs["resolve_and_read"](
+                IdentityWireBatchDecisions.model_validate_json(
+                    json.dumps(proposal["identity_batch"])
+                )
+            )
+            owner = next(
+                o.handle
+                for o in turn.context.resolved_objects
+                if o.canonical_name == "Project Lantern"
+            )
+            query = GoalLookupCall(owner=owner, limit=1).model_dump(mode="json")
+            before = len(reads)
+            if change == "canonical_before":
+                change_canonical()
+            if change == "invalid_query":
+                with pytest.raises(ValueError):
+                    kwargs["lookup_goals"]({"queries": []})
+            if change == "save_failure":
+                fail_save[0] = True
+                with pytest.raises(RuntimeError, match="receipt unavailable"):
+                    kwargs["lookup_goals"](query)
+                fail_save[0] = False
+            for n in range(3):
+                kwargs["lookup_goals"]({"queries": [query, query]} if n == 1 else query)
+                assert counts(connection_factory)[0] == 0
+            assert len(reads) == before + (1 if change == "canonical_before" else 0)
+            self.reads_before_publication = len(reads)
+            if change == "canonical_after":
+                change_canonical()
+            proposal["identity_batch"] = None
+            return proposal
+
+    model = Model()
+    result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
+    assert result.batch.status.value == "complete"
+    assert len(reads) == model.reads_before_publication + (change == "canonical_after")
+    assert result.batch.terminal_outcome.object_state_receipt is not None
+    assert result.batch.terminal_outcome.goal_receipt is not None

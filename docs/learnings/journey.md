@@ -1,5 +1,19 @@
 # Implementation journey
 
+## 2026-10-01 — Preserve prepared context across Goal reads
+
+Goal reads now carry the resolved identity/State preparation forward after merging fresh pages
+into a copied execution state. Each short repeatable-read preview rechecks canonical row versions,
+reapplies the same identity plan and rolls back all tentative writes. Receipt persistence precedes
+cache advancement. Final publication retains the same input, identity, snapshot and authority guards;
+a real change rebuilds context under the tentative identities. No model/schema/config change.
+The new crash-recovery test caught receipt verification before provisional Objects were reconstructed;
+recovery now reconstructs the identity plan before reading its Goal scopes. Invalid query, failed save,
+canonical change, access revocation, batched pages and crash recovery are regression gates.
+One isolated live batch126 will compare final-refresh timings with immutable V42; broad run paused.
+See [plan](../plans/fyralis-v1-goal-preparation-continuity-20261001.md).
+
+
 ## Batch126 fresh live qualification complete — 2026-10-01
 
 V42, frozen runtime fe0757df, completed batch126 with exact17/17 publication, one live

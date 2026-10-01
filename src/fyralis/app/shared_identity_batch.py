@@ -1677,15 +1677,7 @@ class _BatchSession:
             }
         )
 
-    def resolve_and_read(
-        self, batch: IdentityWireBatchDecisions
-    ) -> tuple[dict[str, Any], SemanticTurnRequest | None]:
-        """Prepare all tentative identities together; publish none of their effects."""
-        if not batch.finish:
-            raise ValueError("resolve_and_read requires finish:true and the complete identity plan")
-        self.fence()
-        self._resolved_preparation = None
-        self.provisional_identity = None
+    def _preview_copy(self) -> "_BatchSession":
         # A shallow session copy shares runtime services, not mutable proposal state.
         shadow = copy.copy(self)
         for key, value in self.__dict__.items():
@@ -1695,6 +1687,18 @@ class _BatchSession:
         shadow.provisional_identity = None
         shadow._resolved_preparation = None
         shadow._prepared_context = None
+        return shadow
+
+    def resolve_and_read(
+        self, batch: IdentityWireBatchDecisions
+    ) -> tuple[dict[str, Any], SemanticTurnRequest | None]:
+        """Prepare all tentative identities together; publish none of their effects."""
+        if not batch.finish:
+            raise ValueError("resolve_and_read requires finish:true and the complete identity plan")
+        self.fence()
+        self._resolved_preparation = None
+        self.provisional_identity = None
+        shadow = self._preview_copy()
         result: dict[str, Any] = {}
         prepared = None
         stamp = ""
@@ -2274,6 +2278,17 @@ class _BatchSession:
         )
 
     def turn(self) -> SemanticTurnRequest:
+        if self.provisional_identity is not None and not self.ready:
+            # Saved Goal scopes can name tentative Objects. Reconstruct those identities
+            # before reauthorizing their receipts, including after process recovery.
+            _, turn = self.resolve_and_read(
+                IdentityWireBatchDecisions.model_validate_json(
+                    json.dumps(self.provisional_identity)
+                )
+            )
+            if turn is None:
+                raise IdentityValidationError("provisional identity could not restore read context")
+            return turn
         with self.runner.measure("context_preparation"):
             prepared = self.app.semantic_loop.prepare_identity_context(self.request())
             request, turn = prepared.request, prepared.turn
@@ -2769,12 +2784,63 @@ class _BatchSession:
     def lookup_goals(self, payload: dict[str, Any]) -> PreparedGoalLookupResult:
         with self.runner.measure("goal_lookup"):
             self.fence()
-            request, receipts, result = self.app.semantic_loop.lookup_goals(self.request(), payload)
+            updated_resolution = None
+            prepared = None
+            receipts = ()
+            result = None
+            # Re-create tentative identities only for this short read transaction.
+            # Nothing, including shadow recovery bookkeeping, survives its rollback.
+            cached = self._resolved_preparation
+            if cached is not None:
+                try:
+                    with self.app.database_scope.publication(repeatable_read=True):
+                        reusable = self.reusable_resolution(cached.identity)
+                        stamp = (
+                            reusable.canonical_stamp
+                            if reusable is not None
+                            else self.app.database_scope.canonical_read_stamp(str(self.tenant))
+                        )
+                        shadow = self._preview_copy()
+                        identity_result = shadow.apply(cached.identity)
+                        if identity_result.get("state_ready"):
+                            turn = (
+                                shadow.adopt_resolution(reusable, identity_result)
+                                if reusable is not None
+                                else None
+                            )
+                            phase = (
+                                "goal_prepared_reuse"
+                                if turn is not None
+                                else "goal_preparation_refresh"
+                            )
+                            with self.runner.measure(phase):
+                                if turn is None:
+                                    shadow.turn()
+                                assert shadow._prepared_context is not None
+                                prepared, receipts, result = (
+                                    self.app.semantic_loop.prepare_goal_lookup(
+                                        shadow._prepared_context.request,
+                                        payload,
+                                        prepared=shadow._prepared_context,
+                                    )
+                                )
+                            updated_resolution = _ResolvedPreparation(
+                                "", stamp, cached.identity, identity_result, prepared
+                            )
+                        raise _PreviewComplete()
+                except _PreviewComplete:
+                    pass
+            if prepared is None:
+                with self.runner.measure("goal_preparation_fallback"):
+                    prepared, receipts, result = self.app.semantic_loop.prepare_goal_lookup(
+                        self.request(), payload
+                    )
+            assert result is not None
             previous_receipts = self.goal_lookups
             previous_retained = self.retained_state_entry_handles
             self.goal_lookups = (*self.goal_lookups, *receipts)
             self.retained_state_entry_handles = [
-                handle.token for handle in request.retained_state_entry_handles
+                handle.token for handle in prepared.request.retained_state_entry_handles
             ]
             try:
                 self.save_recovery()
@@ -2782,6 +2848,11 @@ class _BatchSession:
                 self.goal_lookups = previous_receipts
                 self.retained_state_entry_handles = previous_retained
                 raise
+            self._resolved_preparation = (
+                replace(updated_resolution, inputs=self._resolution_inputs())
+                if updated_resolution is not None
+                else None
+            )
             self._delivered_turn = result.turn
             self._prepared_context = None
             self._issued_turn_evidence_handles = result.turn.model_evidence_handles

@@ -177,7 +177,7 @@ def test_shared_goal_batch_rejects_invalid_envelope_before_preparation(payload):
 
     loop = SimpleNamespace(_preview_identity_state=lambda _: pytest.fail("invalid envelope"))
     with pytest.raises(ValueError, match="requires_1_to_8"):
-        SemanticLoop.lookup_goals(loop, SimpleNamespace(), payload)
+        SemanticLoop.prepare_goal_lookup(loop, SimpleNamespace(), payload)
 
 
 def test_shared_goal_batch_budget_is_per_query_and_rejects_before_read():
@@ -188,4 +188,38 @@ def test_shared_goal_batch_budget_is_per_query_and_rejects_before_read():
     loop = SimpleNamespace(_preview_identity_state=lambda _: pytest.fail("budget exhausted"))
     request = SimpleNamespace(prior_goal_lookups=(object(),) * 7)
     with pytest.raises(ValueError, match="budget_exhausted"):
-        SemanticLoop.lookup_goals(loop, request, {"queries": [call.model_dump(mode="json")] * 2})
+        SemanticLoop.prepare_goal_lookup(
+            loop, request, {"queries": [call.model_dump(mode="json")] * 2}
+        )
+
+
+def test_prepared_goal_pages_match_fresh_pages_without_rebuilding_state(connection_factory):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    owner = next(o.handle for o in request.context.resolved_objects if o.canonical_name == "Rook")
+    query = GoalLookupCall(owner=owner, limit=20).model_dump(mode="json")
+    with app.database_scope.publication(repeatable_read=True):
+        prepared = app.semantic_loop.prepare_identity_context(request)
+        reads = _count_preparations(app.semantic_loop)
+        original_receipts = prepared.state.goal_lookups
+        updated, receipts, result = app.semantic_loop.prepare_goal_lookup(
+            prepared.request, query, prepared=prepared
+        )
+        assert reads == []
+        assert prepared.state.goal_lookups == original_receipts
+        assert len(receipts) == 1 and len(result.result["goals"]) == 20
+        fresh_request, fresh_receipts, fresh = app.semantic_loop.lookup_goals(
+            prepared.request, query
+        )
+        assert updated.request == fresh_request
+        assert receipts == fresh_receipts and result == fresh
+        cursor = result.result["next_cursor"]
+        next_query = GoalLookupCall(owner=owner, cursor=cursor, limit=20).model_dump(mode="json")
+        before = len(reads)
+        updated2, _, page2 = app.semantic_loop.prepare_goal_lookup(
+            updated.request, next_query, prepared=updated
+        )
+        assert len(reads) == before
+        assert updated2.request.prior_goal_lookups[:1] == receipts
+        assert page2.result["goals"]
+    with pytest.raises(ValueError, match="prepared_context_scope_changed"):
+        app.semantic_loop.prepare_goal_lookup(updated2.request, query, prepared=updated2)

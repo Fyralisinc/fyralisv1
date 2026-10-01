@@ -9941,3 +9941,12 @@ section navigation guidance. No empty passage earns read/citation credit or a co
 Do not translate document offsets into guessed section identities. Invalid range shapes and
 fresh authorization/revision failures remain rejections. This retires fatal positive past-EOF
 handling without changing semantic admission or qualification's stop-on-actual-rejection rule.
+
+## 2026-10-01 — Goal receipts advance an authorized preparation
+
+A Goal read does not inherently invalidate State already prepared for the same identity plan.
+Copy the prepared execution state, fetch/merge fresh pages, save recovery receipts, then replace the
+session cache. Reuse requires unchanged inputs and canonical versions plus identical reapplied
+identity results and snapshot inside the publication transaction. A miss refreshes under tentative
+identity; a restart reconstructs that plan before verifying scoped receipts. All previews roll back.
+Ordinary/staged lookup API and final admission remain unchanged. No persistent cache or new flags.

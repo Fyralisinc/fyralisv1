@@ -7409,3 +7409,10 @@ Correct section metadata and an explicit continuation tool did not prevent anoth
 past-EOF request. Treat harmless exhaustion as data, with no read credit, rather than a batch
 failure. Test the real MCP stop policy as well as helper behavior; preserve exact requests so
 future failures do not require reconstructing missing diagnostics from provider internals.
+
+## 2026-10-01 — Test recovery with reads scoped to tentative identities
+
+A successful normal publication does not prove restart safety. A Goal receipt can name an Object
+created only inside a rolled-back identity preview; restoring that receipt before reconstructing the
+same tentative plan falsely reports changed access. The injected post-State-write failure caught
+this before the live qualification. Keep receipt verification strict and fix the reconstruction order.

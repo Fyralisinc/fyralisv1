@@ -1,3 +1,4 @@
+import copy
 import json
 import re
 from collections.abc import Callable, Generator, Iterator
@@ -2971,11 +2972,18 @@ class SemanticLoop:
     def lookup_goals(
         self, request: SemanticRunRequest, payload: dict[str, Any]
     ) -> tuple[SemanticRunRequest, tuple[GoalLookupReceipt, ...], PreparedGoalLookupResult]:
-        """Read independent pages and project their context from one fresh State view.
+        """Ordinary Goal reads prepare a fresh State view."""
+        prepared, receipts, result = self.prepare_goal_lookup(request, payload)
+        return prepared.request, receipts, result
 
-        The caller durably records all receipts before delivering this result. No
-        prepared state survives this operation or authorizes a subsequent call.
-        """
+    def prepare_goal_lookup(
+        self,
+        request: SemanticRunRequest,
+        payload: dict[str, Any],
+        *,
+        prepared: PreparedIdentityContext | None = None,
+    ) -> tuple[PreparedIdentityContext, tuple[GoalLookupReceipt, ...], PreparedGoalLookupResult]:
+        """Merge fresh Goal pages into an authorized view without mutating its source."""
         batched = "queries" in payload
         queries = payload["queries"] if batched else [payload]
         if batched and (
@@ -2987,7 +2995,11 @@ class SemanticLoop:
         calls = tuple(GoalLookupCall.model_validate_json(json.dumps(item)) for item in queries)
         if len(request.prior_goal_lookups) + len(calls) > MAX_GOAL_LOOKUPS:
             raise ValueError("goal_lookup_budget_exhausted")
-        state = self._preview_identity_state(request)
+        if prepared is None:
+            state = self._preview_identity_state(request)
+        else:
+            self._check_prepared(request, prepared)
+            state = copy.deepcopy(prepared.state)
         if (
             RunCapability.GOAL not in request.capabilities
             or state.goal_snapshot is None
@@ -3031,7 +3043,8 @@ class SemanticLoop:
         request = request.model_copy(update={"prior_goal_lookups": state.goal_lookups})
         request, turn = self._retain_identity_turn(request, state)
         result = {"results": results} if batched else results[0]
-        return request, tuple(receipts), PreparedGoalLookupResult(result=result, turn=turn)
+        updated = PreparedIdentityContext(request, turn, state, self._publication_token())
+        return updated, tuple(receipts), PreparedGoalLookupResult(result=result, turn=turn)
 
     def _lookup_goals(
         self,
