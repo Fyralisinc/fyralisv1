@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## 2026-10-01 — Failure capture must precede a stop-on-rejection gate
+
+A stop gate can prevent the completion event that an interaction recorder relies on.
+Prove that the rejected request, field-specific reason and exactly-one failure count
+survive before allowing abort. Keep private authorized payload receipts separate from
+safe progress metadata; privacy is not a reason to erase authorized range diagnostics.
+Test tool input boundaries and already-delivered content, not just successful reads and
+ACL failures. A large green integration count does not imply these states were exercised.
+
 ## 2026-10-01 — Provisional preparation must prove both rollback and reuse
 
 A complete early identity lookup can expose State/Goals before final drafting without

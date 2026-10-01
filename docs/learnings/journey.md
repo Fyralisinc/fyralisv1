@@ -1,5 +1,21 @@
 # Implementation journey
 
+## 2026-10-01 — Recover batch 126 Evidence-read request and audit missed coverage
+
+Recovered only the failed tool invocation from the matching local provider session:
+6500:16000 on a 3,621-character source already delivered in full. Saved extracted input,
+receipt hashes, exact-source range controls, runtime comparison and executable local
+MCP/process diagnostics under V36/investigation-range-rejection. No model call or
+semantic answer review. The source length matches canonical storage and the initial
+prompt. A start at zero with the same end succeeds as already_read:true; the exact
+failed start rejects. The read handler loses field-level detail and arguments; the
+transport records completed calls only, so qualification abort loses the request there.
+The generic tool_call_rejected counter also misses this result-shaped failure.
+Forty-four current related tests pass without asserting these behaviors. The audit
+identifies the missing boundary and abort-receipt matrix and recommends the smallest
+fixes; product code and paused run remain unchanged. Earlier uncertainty is resolved
+by the recovered invocation, not by a guessed diagnosis. See incident report.
+
 ## 2026-10-01 — Batched identity context before final drafting
 
 Added a rollback-only batched native tool and guarded in-memory prepared-context reuse.

@@ -1,5 +1,16 @@
 # Current implementation context
 
+## Batch 126 range incident recovered — 2026-10-01
+
+The local provider transcript recovered the missing read request: start 6,500/end 16,000
+against an authorized 3,621-character source already fully present in the initial prompt.
+Exact source/database matching and zero-provider replay confirm the out-of-bounds start.
+A real local MCP/process probe confirms generic feedback, missing rejected-call arguments
+under qualification abort, and a generic rejection counter that misses this event.
+All 44 existing relevant tests still pass; they lack these boundary/receipt assertions.
+Product code unchanged, V36 remains stopped with 17 pending routes. See
+[incident investigation](../reports/evidence-read-range-incident-20261001.md).
+
 ## Batched provisional identity context — 2026-10-01
 
 Implementation on `codex/batched-resolve-read-20261001` adds native `resolve_and_read`:

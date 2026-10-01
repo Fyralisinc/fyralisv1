@@ -79,3 +79,12 @@ The new flow is implemented and integration-tested, but **live fast-path reuse a
 whole-batch latency improvement remain unverified**.
 
 Receipts: `/Users/rachinkalakheti/fyralis-company-trial-alpen/batched-resolve-read-qualification-20261001-36`.
+
+## Follow-up investigation — 2026-10-01
+
+The earlier missing-range limitation is now resolved from the local provider transcript:
+requested start 6,500/end 16,000; canonical source length 3,621, already delivered in full.
+The exact request fails without an LLM call. Feedback, abort-receipt and rejection-counter
+gaps were reproduced through local MCP/transport; 44 existing related tests still pass.
+See [the incident report](evidence-read-range-incident-20261001.md). The original run
+bundle remains preserved; no runtime fix or additional live call was made in this audit.
