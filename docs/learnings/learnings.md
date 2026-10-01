@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## 2026-10-01 — Local review must express removal as well as replacement
+
+A repair can be truly localized yet impossible if the patcher permits only
+same-size replacements. When admission says a proposed State write cannot be
+made, the model may need to withdraw exactly that row. Allow deletion inside
+the selected scope, prove all sibling rows stay unchanged, and run the complete
+validator on the amended proposal. Saved review responses are useful cheap
+regressions for this boundary.
+
 ## 2026-10-01 — Selection of detail must not select authority
 
 An empty model-facing State context can mean the entry budget omitted every

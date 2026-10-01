@@ -15,6 +15,74 @@ from tests.providers.test_goal_reconciliation import request as goal_request
 from tests.support.providers_shared_identity_core import final
 
 
+def test_local_object_review_can_remove_one_selected_state_row_and_preserve_siblings():
+    previous = {"identity_batch": None, **final()}
+    section = previous["response"]["objects"][0]
+    first = copy.deepcopy(section["beliefs"][0])
+    section["beliefs"] = [first, {**first, "topic": "Other question?"}]
+    sibling = {**copy.deepcopy(section), "object": "h_sibling"}
+    previous["response"]["objects"].append(sibling)
+    feedback = {
+        "code": "canonical_admission_rejected",
+        "semantic_rows": {
+            "object_sections": [{"index": 0}],
+            "goal_rows": [],
+            "opening_rows": [],
+            "decision_rows": [],
+        },
+    }
+    repair = {
+        "full_repair_required": False,
+        "identity_edits": [],
+        "state_edits": [],
+        "goal_edits": [],
+        "object_edits": [{"index": 0, "replacement": {**section, "beliefs": [first]}}],
+        "opening_edits": [],
+        "decision_edits": [],
+    }
+    updated = apply(previous, repair, feedback=feedback, readable_evidence={"e2", "h_trigger"})
+    assert updated["response"]["objects"][0]["beliefs"] == [first]
+    assert updated["response"]["objects"][1] == sibling
+    assert len(previous["response"]["objects"][0]["beliefs"]) == 2
+
+
+def test_support_only_review_can_remove_the_selected_object_section():
+    previous = {"identity_batch": None, **final()}
+    section = previous["response"]["objects"][0]
+    section["beliefs"].append({**section["beliefs"][0], "topic": "Another question?"})
+    sibling = {**copy.deepcopy(section), "object": "h_sibling"}
+    previous["response"]["objects"].append(sibling)
+    feedback = {
+        "code": "canonical_admission_rejected",
+        "errors": ["semantic_repair[5]|call_5:object_state_visible_target_support_only"],
+        "semantic_rows": {
+            "object_sections": [{"index": 0}],
+            "goal_rows": [],
+            "opening_rows": [],
+            "decision_rows": [],
+        },
+    }
+    repair = {
+        "full_repair_required": False,
+        "identity_edits": [],
+        "state_edits": [],
+        "goal_edits": [],
+        "object_edits": [{"index": 0, "replacement": {**section, "beliefs": []}}],
+        "opening_edits": [],
+        "decision_edits": [],
+    }
+    updated = apply(previous, repair, feedback=feedback, readable_evidence={"e2", "h_trigger"})
+    assert updated["response"]["objects"] == [sibling]
+    assert previous["response"]["objects"][0]["beliefs"]
+    with pytest.raises(ValueError, match="sibling rows"):
+        apply(
+            previous,
+            repair,
+            feedback={**feedback, "errors": ["unrelated_rejection"]},
+            readable_evidence={"e2", "h_trigger"},
+        )
+
+
 @pytest.mark.parametrize("count", [1, 7, 8, 9, 20])
 @pytest.mark.parametrize("kind", ["state", "goal", "object", "opening", "decision"])
 def test_selected_rows_can_all_be_repaired_without_rewriting_siblings(count, kind):

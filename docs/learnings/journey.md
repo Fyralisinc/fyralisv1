@@ -12,6 +12,13 @@ proposal remains reusable except for one localized Object section. V58 and
 all earlier run artifacts are preserved. See the
 [batch-151 report](../reports/alpen-batch151-empty-support-scope-20261001.md).
 
+V59's one localized review then exposed the next contract gap: the selected
+invalid row needed deletion, while the patcher accepted only same-size section
+replacements. We amended the local patcher to remove a selected row and omit
+its section when empty, preserving all siblings and rechecking the complete
+proposal. The saved review response passes a provider-free exact replay. V59
+and its 0/16 publication are preserved for the next isolated continuation.
+
 ## 2026-10-01 — Review the next five Alpen stops before resuming
 
 V57 passed batch 150 exactly, then timed out at batch 151 after one 1800-second

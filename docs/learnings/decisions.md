@@ -1,5 +1,16 @@
 # Decision record
 
+## DEC-20261001-LOCAL-STATE-DELETION — A selected invalid row may be removed
+
+An atomic joint local review may remove one selected State row while retaining
+every other row in order. When the selected Object is explicitly rejected as
+support-only, all State rows in that section may be removed. An empty Object
+section is omitted; the full validator checks the amended proposal. This
+keeps the saved batch and unaffected semantic decisions while allowing the
+reviewer to express the smallest valid correction. No schema, migration,
+configuration, flag, or dual path is added. See the
+[batch-151 report](../reports/alpen-batch151-empty-support-scope-20261001.md).
+
 ## DEC-20261001-EMPTY-STATE-SCOPE — Carry non-direct authority without State detail
 
 An Object State target's trusted write scope must reach the first model packet

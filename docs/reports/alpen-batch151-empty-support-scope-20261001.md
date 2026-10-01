@@ -36,7 +36,27 @@ assimilation gate passed 511 provider-free tests, typing, architecture, and
 contracts. Scoped lint and format pass. The global format target is currently
 blocked by preexisting formatting in unrelated files.
 
-V58's saved proposal was created with the incorrect scope. Its one affected
-Object section therefore needs the existing localized model review; the other
-saved sections can be reused. Live completion and exact route publication
-remain a separate gate.
+V58's saved proposal was created with the incorrect scope. V59 used one
+localized model review of the affected Object section, preserving the rest of
+the proposal. The reviewer removed its one invalid State row, but the local
+patcher rejected any change in row count and stopped before another call.
+Again, all 16 routes remained pending. This was a second host defect: the
+reviewer had made the correction that the trusted scope required, but the
+local edit contract could not express deletion.
+
+The local patcher now accepts removal of one selected State row when every
+remaining row is byte-for-byte unchanged. It omits the Object section if its
+last row is removed. For a specifically reported support-only target, the
+reviewer can remove all rows in that selected section. No sibling Object,
+Goal, Investigation, or identity row can be edited by this path. The complete
+validator still checks the amended proposal. The review prompt states this
+local deletion option. No schema, migration, persistence, configuration,
+model setting, or second architecture was added.
+
+Focused tests exercise single-row deletion, sibling preservation, and
+support-only whole-section deletion. A provider-free replay of V59's exact
+saved review response now removes only its rejected Object section while
+preserving the other four Object sections and all Goals and Investigations.
+The wider assimilation gate passed 513 provider-free tests, typing,
+architecture, and contracts; scoped lint and format pass. Live publication
+remains a separate gate.

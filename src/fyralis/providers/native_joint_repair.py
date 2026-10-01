@@ -292,6 +292,9 @@ def apply(
     object_allowed = {item["index"] for item in editable.get("object_sections", [])}
     opening_allowed = {item["index"] for item in editable.get("opening_rows", [])}
     decision_allowed = {item["index"] for item in editable.get("decision_rows", [])}
+    support_only_rejection = any(
+        "object_state_visible_target_support_only" in error for error in feedback.get("errors", [])
+    )
     updated = copy.deepcopy(previous)
     seen_identity: set[tuple[int, int]] = set()
     for edit in identity_edits:
@@ -397,6 +400,7 @@ def apply(
             raise ValueError("Goal repair changed the target pursuit")
         response["goal_updates"][index] = replacement
         seen_goals.add(index)
+    removed_object_sections: list[int] = []
     for edits, allowed, field_name in (
         (object_edits, object_allowed, "objects"),
         (opening_edits, opening_allowed, "open_investigations"),
@@ -418,18 +422,36 @@ def apply(
                 if set(replacement) != set(old):
                     raise ValueError("State repair changed its section shape")
                 changed_rows = 0
+                removed_rows = 0
                 for field in ("beliefs", "remove", "keep"):
                     before = old.get(field, [])
                     after = replacement.get(field, [])
                     if not isinstance(before, list) or not isinstance(after, list):
                         raise ValueError("State repair has invalid rows")
-                    if len(before) != len(after):
+                    if len(before) == len(after):
+                        changed_rows += sum(a != b for a, b in zip(before, after, strict=True))
+                    elif len(before) == len(after) + 1 and any(
+                        before[:position] + before[position + 1 :] == after
+                        for position in range(len(before))
+                    ):
+                        removed_rows += 1
+                    elif support_only_rejection and not after:
+                        removed_rows += len(before)
+                    else:
                         raise ValueError("State repair changed sibling rows")
-                    changed_rows += sum(a != b for a, b in zip(before, after, strict=True))
-                if changed_rows != 1:
+                if (changed_rows, removed_rows) not in {(1, 0), (0, 1)} and not (
+                    changed_rows == 0
+                    and removed_rows > 0
+                    and support_only_rejection
+                    and all(
+                        not replacement.get(field, []) for field in ("beliefs", "remove", "keep")
+                    )
+                ):
                     raise ValueError("State repair must change exactly one row")
                 for row in (*replacement.get("beliefs", []), *replacement.get("remove", [])):
                     _check_basis(row, "basis_evidence_handles", readable_evidence)
+                if all(not replacement.get(field, []) for field in ("beliefs", "remove", "keep")):
+                    removed_object_sections.append(index)
             elif field_name == "open_investigations":
                 if any(
                     replacement.get(field) != old.get(field)
@@ -453,6 +475,8 @@ def apply(
                     raise ValueError("Investigation decision cites unread Evidence")
             response[field_name][index] = replacement
             seen.add(index)
+    for index in sorted(removed_object_sections, reverse=True):
+        del response["objects"][index]
     return updated
 
 

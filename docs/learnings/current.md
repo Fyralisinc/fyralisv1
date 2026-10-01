@@ -13,6 +13,14 @@ V58 and earlier bundles/databases are preserved. An isolated continuation must
 reuse the saved proposal and review only the affected section. See the
 [investigation](../reports/alpen-batch151-empty-support-scope-20261001.md).
 
+V59 performed that localized review in one call, but stopped before a second
+because the reviewer removed the invalid State row and the patcher forbade
+row-count changes. The patcher now allows deletion of selected invalid rows
+while keeping siblings fixed, and omits an emptied Object section. V59's saved
+review response replays provider-free with exactly that change. The 513-test
+assimilation gate, typing, architecture, contracts, and scoped lint/format pass.
+Live publication is pending. V59 remains preserved with 0/16 routes published.
+
 ## 2026-10-01 — V57 batch 151 timeout and five-incident review
 
 V57 completed batch 150 in one call, zero repairs and exact 14/14 publication.
