@@ -20,7 +20,12 @@ shared tool-call limits remain. The native prompt's stale eight-query
 instruction is removed. This report records mechanical behavior only; no
 model answer was reviewed.
 
-Focused provider-free Goal/MCP/shared-batch suites, three-source mypy, changed
+131 focused provider-free Goal/MCP/shared-batch tests, three-source mypy, changed
 file Ruff lint and format, architecture and contract checks pass. The failed
-V53 database remains retryable; the isolated live continuation is a separate
-gate.
+V53 database remains preserved and retryable. V54 cloned its completed
+batch-140 checkpoint without canonical edits; 24,301 frozen routes were
+verified pending. V54 completed batch 141 in one physical model call, zero
+repairs and exact 21/21 route publication, then advanced to batch 142. Its
+successful model call made two Goal lookups and therefore did not itself
+cross the old cap. The greater-than-64,000-character path is proven by the
+provider-free paginated catalog regression, not this live sample.

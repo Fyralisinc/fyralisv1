@@ -30,3 +30,13 @@ integration, typing, lint, architecture and contract gates. Then clone V53's
 completed batch-140 database without canonical edits, verify the frozen
 remaining routes, and retry batch 141 with one physical model call and no
 repair call. Do not inspect answer quality.
+
+## Closeout
+
+Runtime `7077e0c7` passed 131 focused provider-free tests, three-source
+mypy, changed-file lint/format, architecture and contract checks. V54 cloned
+V53 without canonical edits, verified 24,301 pending routes and completed
+batch 141 in one model call with zero repairs and exact 21/21 publication.
+That live call used two Goal lookups, so the over-cap case remains proven by
+the provider-free pagination regression. V53 and all prior evidence remain
+preserved. No postponed cleanup.

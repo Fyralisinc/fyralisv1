@@ -10,8 +10,11 @@ character session cap on distinct Goal text. The earlier batch-132 duplicate
 charging fix was working, but this genuine lifetime cap interrupted normal
 pagination. The cumulative cap is retired; page, access, snapshot, cursor and
 shared tool-call limits remain. The native prompt also no longer states the
-retired eight-query limit. Focused regression and continuation evidence are in
-the [plan](../plans/fyralis-v1-goal-text-cap-20261001.md) and
+retired eight-query limit. The isolated V54 clone completed batch 141 in one
+call, zero repairs and exact 21/21 route publication, then advanced to batch
+142. Its model made two Goal lookups, so the live call did not cross the old
+cap; the over-cap path has provider-free proof. See the
+[plan](../plans/fyralis-v1-goal-text-cap-20261001.md) and
 [investigation](../reports/alpen-batch141-goal-text-limit-20261001.md).
 
 

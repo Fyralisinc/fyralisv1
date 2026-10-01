@@ -7,8 +7,11 @@ batch 141 before repair when the seventh Goal lookup crossed the fixed 64,000-
 character session allowance. Unlike batch 132, pages contained new Goal text;
 duplicate charging was not the cause. We removed the lifetime cap and its dead
 feedback branch, kept page/access/cursor/tool-call boundaries, and corrected
-the prompt's stale eight-query instruction. The failed V53 bundle and database
-remain preserved. See the [plan](../plans/fyralis-v1-goal-text-cap-20261001.md)
+the prompt's stale eight-query instruction. V54 cloned V53 without canonical
+edits, verified 24,301 remaining frozen routes, and completed batch 141 in
+one call with exact 21/21 publication and zero repairs. The successful live
+call used only two Goal lookups; the over-cap path is provider-free proof.
+The failed V53 bundle and database remain preserved. See the [plan](../plans/fyralis-v1-goal-text-cap-20261001.md)
 and [investigation](../reports/alpen-batch141-goal-text-limit-20261001.md).
 
 
