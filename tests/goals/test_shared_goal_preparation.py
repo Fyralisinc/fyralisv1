@@ -176,9 +176,12 @@ def test_shared_goal_next_operation_reauthorizes_previously_read_support(connect
 def test_shared_goal_batch_rejects_invalid_envelope_before_preparation(payload):
     from fyralis.semantic_loop.runtime import SemanticLoop
 
-    loop = SimpleNamespace(_preview_identity_state=lambda _: pytest.fail("invalid envelope"))
+    loop = SimpleNamespace(
+        _preview_identity_state=lambda _: pytest.fail("invalid envelope"),
+        check_goal_lookup=SemanticLoop.check_goal_lookup,
+    )
     with pytest.raises(ValueError, match="requires_1_to_8"):
-        SemanticLoop.prepare_goal_lookup(loop, SimpleNamespace(), payload)
+        SemanticLoop.prepare_goal_lookup(loop, SimpleNamespace(prior_goal_lookups=()), payload)
 
 
 def test_shared_goal_queries_can_exceed_eight_and_recover(connection_factory):
@@ -243,3 +246,173 @@ def test_staged_provider_retains_its_separate_model_round_allowance(connection_f
     raw["capabilities"] = [c for c in raw["capabilities"] if c != RunCapability.GOAL.value]
     with pytest.raises(ValueError, match="requires Goal capability"):
         SemanticRunRequest.model_validate_json(json.dumps(raw))
+
+
+def test_goal_reads_before_resolution_reuse_state_across_operations(
+    connection_factory, monkeypatch
+):
+    import fyralis.semantic_loop.runtime as runtime
+
+    app, request = seeded(connection_factory, PagesThenWrite())
+    session = _session(app, request)
+    session.save_recovery = lambda: None
+    reads = _count_preparations(app.semantic_loop)
+    first = session.turn()
+    owner = next(o.handle for o in first.context.resolved_objects if o.canonical_name == "Rook")
+    query = GoalLookupCall(owner=owner, limit=20).model_dump(mode="json")
+    original = session._prepared_context
+    before = original.state.goal_lookups
+    # This proves the expensive selector is absent, independently of timing noise.
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            runtime, "_object_local_state_contexts", lambda *a, **k: pytest.fail("rerank")
+        )
+        page = session.lookup_goals(query)
+        continued = session.lookup_goals({"cursor": page.result["next_cursor"]})
+    assert len(reads) == 1
+    assert original.state.goal_lookups == before == ()
+    assert session._prepared_context.state.similarity_vectors is original.state.similarity_vectors
+    fresh = app.semantic_loop.prepare_identity_context(session.request())
+    assert continued.turn == fresh.turn
+    assert session.turn() == fresh.turn
+    assert len(reads) == 2  # Only the explicit fresh parity oracle rebuilt State.
+
+
+def test_unresolved_cached_context_invalidates_on_same_count_change(connection_factory):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    session = _session(app, request)
+    session.save_recovery = lambda: None
+    reads = _count_preparations(app.semantic_loop)
+    session.turn()
+    session.turn()
+    assert len(reads) == 1
+    with connection_factory() as c:
+        c.execute(
+            "UPDATE evidence.items SET content=content WHERE tenant_id=%s",
+            (str(request.tenant_id),),
+        )
+    session.turn()
+    assert len(reads) == 2
+
+
+def test_unresolved_cached_context_rechecks_revoked_access(connection_factory):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    request, revoke = revocable_support(app, request)
+    session = _session(app, request)
+    session.save_recovery = lambda: None
+    session.turn()
+    revoke()
+    with pytest.raises(RetrievalStaleSnapshot, match="entitlement version changed"):
+        session.lookup_goals(
+            GoalLookupCall(owner=request.context.resolved_objects[0].handle, limit=1).model_dump(
+                mode="json"
+            )
+        )
+
+
+def test_document_delta_keeps_search_coverage_and_catalog_scope(connection_factory):
+    from fyralis.foundation import HandleKind, ObjectId
+    from fyralis.retrieval import make_run_handle
+    from fyralis.retrieval.types import ContextObject, ExposedObject
+
+    app, request = seeded(connection_factory, PagesThenWrite())
+    with app.database_scope.publication(repeatable_read=True):
+        prepared = app.semantic_loop.prepare_identity_context(request)
+        # Search support hydration can expose an Object after the last catalog
+        # expansion, and attach coverage limitations. Neither is a fresh Goal query.
+        extra = ExposedObject(
+            object_id=ObjectId("support-only"),
+            handle=make_run_handle(
+                request.tenant_id, request.context.snapshot, HandleKind.OBJECT, "support-only"
+            ),
+        )
+        prepared.state.exposure = prepared.state.exposure.model_copy(
+            update={"objects": (*prepared.state.exposure.objects, extra)}
+        )
+        coverage = prepared.state.context.retrieval_coverage.model_copy(
+            update={
+                "omissions": ("State discovery: historical_evidence_budget",),
+                "truncated": True,
+            }
+        )
+        prepared.state.context = prepared.state.context.model_copy(
+            update={
+                "retrieval_coverage": coverage,
+                "resolved_objects": (
+                    *prepared.state.context.resolved_objects,
+                    ContextObject(
+                        handle=extra.handle,
+                        kind="project",
+                        canonical_name="Support only",
+                        aliases=(),
+                    ),
+                ),
+            }
+        )
+        old_scope = prepared.state.goal_snapshot.object_ids
+        # A document can redeliver existing Objects in a different order.
+        updated_request = prepared.request.model_copy(
+            update={
+                "context": prepared.request.context.model_copy(
+                    update={
+                        "resolved_objects": tuple(
+                            reversed(prepared.request.context.resolved_objects)
+                        ),
+                    }
+                ),
+            }
+        )
+        assert updated_request.context != prepared.request.context
+        updated = app.semantic_loop.advance_identity_context(updated_request, prepared)
+        assert updated is not None
+        assert updated.state.context.retrieval_coverage == coverage
+        assert updated.state.goal_snapshot.object_ids == old_scope
+        _, receipts, _ = app.semantic_loop.prepare_goal_lookup(
+            updated.request,
+            GoalLookupCall(goal=updated.turn.goals[0].handle, limit=1).model_dump(mode="json"),
+            prepared=updated,
+        )
+        assert receipts[0].snapshot.object_ids == old_scope
+
+
+@pytest.mark.parametrize("payload", [{"queries": []}, {"cursor": "unissued-cursor"}])
+def test_bad_goal_input_precedes_even_cached_preparation(payload):
+    from fyralis.semantic_loop import SemanticLoop
+
+    session = SimpleNamespace(
+        runner=SimpleNamespace(measure=lambda _: nullcontext()),
+        fence=lambda: None,
+        app=SimpleNamespace(
+            semantic_loop=SimpleNamespace(check_goal_lookup=SemanticLoop.check_goal_lookup)
+        ),
+        goal_lookups=(),
+    )
+    # This fake has no preparation/database methods: touching one is a test failure.
+    with pytest.raises(ValueError, match=r"requires_1_to_8|cursor_not_issued"):
+        _BatchSession.lookup_goals(session, payload)
+
+
+def test_context_transaction_failure_does_not_advance_delivery(connection_factory, monkeypatch):
+    from contextlib import contextmanager
+
+    app, request = seeded(connection_factory, PagesThenWrite())
+    session = _session(app, request)
+    session.save_recovery = lambda: None
+    publication = app.database_scope.publication
+
+    @contextmanager
+    def fail_commit(**kwargs):
+        with publication(**kwargs):
+            yield
+            raise RuntimeError("transaction completion failed")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(app.database_scope, "publication", fail_commit)
+        with pytest.raises(RuntimeError, match="transaction completion failed"):
+            session.turn()
+    assert session._context_preparation is None
+    assert session._delivered_turn is None
+    assert session._issued_turn_evidence_handles == ()
+    assert session.retained_state_entry_handles == []
+    session.turn()
+    assert session._context_preparation is not None

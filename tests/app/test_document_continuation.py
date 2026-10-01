@@ -16,7 +16,7 @@ from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _o
 
 @pytest.mark.parametrize("recover,revoke", [(False, False), (True, False), (True, True)])
 def test_document_continuation_recovers_and_publishes_only_trigger(
-    connection_factory, tenant, recover, revoke
+    connection_factory, tenant, recover, revoke, monkeypatch
 ):
     app, _, viewer = staged(
         connection_factory,
@@ -106,6 +106,30 @@ def test_document_continuation_recovers_and_publishes_only_trigger(
             proposal["response"]["objects"][0]["beliefs"][0]["basis_evidence_handles"] = [second]
             return proposal
 
+    advance = app.semantic_loop.advance_identity_context
+    checked = []
+
+    def compare_delta(request, prepared):
+        updated = advance(request, prepared)
+        if request != prepared.request:
+            assert updated is not None, {
+                "request": [
+                    k
+                    for k in type(request).model_fields
+                    if getattr(request, k) != getattr(prepared.request, k)
+                ],
+                "context": [
+                    k
+                    for k in type(request.context).model_fields
+                    if getattr(request.context, k) != getattr(prepared.request.context, k)
+                ],
+            }
+            fresh = app.semantic_loop.prepare_identity_context(request)
+            assert updated.turn == fresh.turn
+            checked.append(True)
+        return updated
+
+    monkeypatch.setattr(app.semantic_loop, "advance_identity_context", compare_delta)
     model = Model()
     if recover:
         with pytest.raises(RuntimeError, match="interrupt after document read"):
@@ -131,6 +155,7 @@ def test_document_continuation_recovers_and_publishes_only_trigger(
         return
     result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids[:1])
     assert result.acknowledged
+    assert checked
     with connection_factory() as c:
         rows = c.execute(
             "SELECT evidence_id,status FROM evidence.route_outbox WHERE evidence_id=ANY(%s)",

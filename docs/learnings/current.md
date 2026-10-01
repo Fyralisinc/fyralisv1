@@ -1,5 +1,20 @@
 # Current implementation context
 
+## 2026-10-01 — Incremental native tool context qualified offline
+
+Prepared context now survives Goal reads before or after identity resolution. Checked
+append-only Search/document updates retain prior State, support, coverage and catalog
+scope; Goal-only updates do not copy vectors or rerank State. Canonical row/access
+changes still refresh, and cache delivery waits for transaction/receipt completion.
+Saved Alpen progression: identical requests/turns/receipts at all eight steps,
+54.497→4.070s preparation and6885→584SQL statements. Separate session Goal calls with
+freshness checks measured0.368–0.640s. These exclude provider and complete tool-sequence
+cost; no claim that total tool time is below20s. Offline gates also found and fixed
+native schema patterns requiring long IDs despite issuing short references. Added
+regression coverage before live spending. Broad run/heartbeat stay paused; zero live
+model calls. See [report](../reports/incremental-tool-context-20261001.md) for final
+test receipts, limits and cleanup accounting.
+
 ## 2026-10-01 — Native short-reference output schema corrected
 
 The main assimilation gate found that a late Object lookup could issue a short State

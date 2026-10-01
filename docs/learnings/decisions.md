@@ -1,5 +1,22 @@
 # Decision record
 
+
+## DEC-20261001-INCREMENTAL-CONTEXT — Reuse computation across native tool operations
+
+Extend guarded preparation reuse to unresolved native sessions. A short repeatable-read
+operation rechecks current access and a conservative canonical row-version stamp. Only
+additive Search/document inputs with unchanged roots and request authority advance the
+cached computation; all other changes rebuild. The same tentative identity plan must
+be reapplied with equal result/snapshot before reuse. Goal-only reads replace immutable
+Goal snapshot/receipt tuples and reuse State selection. Deliver/cache only after durable
+receipt and transaction completion. A restart rebuilds; no durable authorization cache.
+Fresh-turn AND receipt equality are the core gate. Preserve Search coverage, hydration
+record order and catalog scope rather than inferring scope from every exposed Object.
+No new schema, migration, model, config or compatibility flag. Native dynamic ID schema
+patterns must use the existing short-reference contract; exact membership remains at
+decoding. Actual backend Search and genuinely changed identity context remain outside
+this computation shortcut.
+
 ## DEC-20261001-RESOLVE-READ — Provisional identity context with guarded reuse
 
 Allow one complete tentative identity plan to prepare State/Goals during the native

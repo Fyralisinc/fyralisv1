@@ -1,5 +1,16 @@
 # Engineering learnings
 
+## 2026-10-01 — Verify context optimizations across tool order and receipts
+
+A fast Goal path that requires resolve_and_read first leaves ordinary tool orders slow.
+Test Goal-before-resolution, Search/Goal interleavings, document additions, repeated
+resolution, revocation, same-count writes, persistence failure and restart. Compare the
+full prepared request and receipts with a fresh rebuild, not just displayed context:
+extra Goal scope can leave the visible answer unchanged while changing history receipts.
+Retain derived coverage/order metadata when appending documents. Also validate scripted
+native responses against the actual emitted schema: mapping enum IDs without mapping
+dynamic ID patterns silently leaves an impossible short-reference contract.
+
 ## 2026-10-01 — Validate the final schema against issued tool references
 
 When a conversation maps internal handles to short references, the output schema must

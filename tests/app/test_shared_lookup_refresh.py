@@ -30,6 +30,10 @@ def session_fixture(*, prepared=True, new_root=False):
         )
     )
     app = SimpleNamespace(
+        database_scope=SimpleNamespace(
+            publication=lambda **_: nullcontext(),
+            canonical_read_stamp=lambda _: object(),
+        ),
         identities=SimpleNamespace(preview_compact=preview),
         objects=SimpleNamespace(object_registry_version=lambda _: snapshot.object_cutoff_version),
         semantic_loop=SimpleNamespace(

@@ -620,7 +620,7 @@ def test_publication_uses_one_admission_and_transaction_scoped_context(
     monkeypatch.setattr(loop, "validate_prepared_identity_proposal", checked_validate)
     result = SharedIdentityBatchRunner(app, AtomicProposalModel(), CONFIG).run(viewer, ids)
     assert result.acknowledged
-    assert preparations.count(True) == 1
+    assert preparations == [True, True]  # Initial read and changed identity publication.
     assert len(admissions) == 1
     assert len(captured) == 1
     prepared = captured[0]

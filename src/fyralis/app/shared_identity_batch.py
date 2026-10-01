@@ -1578,6 +1578,7 @@ class _BatchSession:
         self.snapshot = snapshot
         self._bootstrap_context = initial_context
         self._prepared_context: PreparedIdentityContext | None = None
+        self._context_preparation: tuple[str, PreparedIdentityContext] | None = None
         self._delivered_turn: SemanticTurnRequest | None = None
         # Delivery metadata only, never an authorization cache. A recovered model
         # conversation issues a fresh turn before Search can use this bookkeeping.
@@ -1687,6 +1688,7 @@ class _BatchSession:
         shadow.provisional_identity = None
         shadow._resolved_preparation = None
         shadow._prepared_context = None
+        shadow._context_preparation = None
         return shadow
 
     def resolve_and_read(
@@ -1696,6 +1698,7 @@ class _BatchSession:
         if not batch.finish:
             raise ValueError("resolve_and_read requires finish:true and the complete identity plan")
         self.fence()
+        cached = self._resolved_preparation
         self._resolved_preparation = None
         self.provisional_identity = None
         shadow = self._preview_copy()
@@ -1708,6 +1711,19 @@ class _BatchSession:
                     stamp = self.app.database_scope.canonical_read_stamp(str(self.tenant))
                     result = shadow.apply(batch)
                     if result.get("state_ready"):
+                        if (
+                            cached is not None
+                            and cached.identity == batch
+                            and cached.result == result
+                            and cached.canonical_stamp == stamp
+                            and cached.prepared.request.context.snapshot == shadow.snapshot
+                        ):
+                            # The same tentative writes were reconstructed. Rebind only
+                            # after checking canonical state, identity result and scope.
+                            shadow._context_preparation = (
+                                self.app.database_scope.canonical_read_stamp(str(self.tenant)),
+                                cached.prepared,
+                            )
                         shadow.turn()
                         prepared = shadow._prepared_context
                     raise _PreviewComplete()
@@ -2277,6 +2293,23 @@ class _BatchSession:
             ),
         )
 
+    def _prepare_current_context(self) -> tuple[str, PreparedIdentityContext]:
+        """Prepare/reuse inside one short transaction; never cache an authority decision."""
+        with self.runner.measure("context_freshness_check"):
+            request = self.request()  # Includes current snapshot/access checks.
+            stamp = self.app.database_scope.canonical_read_stamp(str(self.tenant))
+        cached = self._context_preparation
+        if cached is not None and cached[0] == stamp:
+            with self.runner.measure("context_incremental_reuse"):
+                prepared = self.app.semantic_loop.advance_identity_context(
+                    request,
+                    replace(cached[1], transaction=self.app.database_scope.publication_token),
+                )
+                if prepared is not None:
+                    return stamp, prepared
+        with self.runner.measure("context_preparation"):
+            return stamp, self.app.semantic_loop.prepare_identity_context(request)
+
     def turn(self) -> SemanticTurnRequest:
         if self.provisional_identity is not None and not self.ready:
             # Saved Goal scopes can name tentative Objects. Reconstruct those identities
@@ -2289,28 +2322,29 @@ class _BatchSession:
             if turn is None:
                 raise IdentityValidationError("provisional identity could not restore read context")
             return turn
-        with self.runner.measure("context_preparation"):
-            prepared = self.app.semantic_loop.prepare_identity_context(self.request())
-            request, turn = prepared.request, prepared.turn
-            retained = [handle.token for handle in request.retained_state_entry_handles]
-            if retained != self.retained_state_entry_handles:
-                # Persist every newly issued handle before returning the stabilized view.
-                previous = self.retained_state_entry_handles
-                self.retained_state_entry_handles = retained
-                try:
+        previous = self.retained_state_entry_handles
+        try:
+            with self.app.database_scope.publication(repeatable_read=True):
+                stamp, prepared = self._prepare_current_context()
+                request, turn = prepared.request, prepared.turn
+                retained = [handle.token for handle in request.retained_state_entry_handles]
+                if retained != previous:
+                    # The transaction must finish before advancing the delivered cache.
+                    self.retained_state_entry_handles = retained
                     self.save_recovery()
-                except BaseException:
-                    self.retained_state_entry_handles = previous
-                    raise
-            self._prepared_context = prepared
-            self._delivered_turn = turn
-            self._issued_turn_evidence_handles = turn.model_evidence_handles
-            self._issued_lookup_context = (
-                self.snapshot,
-                self.bootstrap.object_ids,
-                len(self.searches),
-            )
-            return turn
+        except BaseException:
+            self.retained_state_entry_handles = previous
+            raise
+        self._prepared_context = prepared
+        self._context_preparation = (stamp, prepared)
+        self._delivered_turn = turn
+        self._issued_turn_evidence_handles = turn.model_evidence_handles
+        self._issued_lookup_context = (
+            self.snapshot,
+            self.bootstrap.object_ids,
+            len(self.searches),
+        )
+        return turn
 
     def read_document_sections(
         self, handles: tuple[str, ...]
@@ -2784,8 +2818,10 @@ class _BatchSession:
     def lookup_goals(self, payload: dict[str, Any]) -> PreparedGoalLookupResult:
         with self.runner.measure("goal_lookup"):
             self.fence()
+            self.app.semantic_loop.check_goal_lookup(payload, self.goal_lookups)
             updated_resolution = None
             prepared = None
+            context_stamp = None
             receipts: tuple[GoalLookupReceipt, ...] = ()
             result = None
             # Re-create tentative identities only for this short read transaction.
@@ -2831,10 +2867,12 @@ class _BatchSession:
                 except _PreviewComplete:
                     pass
             if prepared is None:
-                with self.runner.measure("goal_preparation_fallback"):
-                    prepared, receipts, result = self.app.semantic_loop.prepare_goal_lookup(
-                        self.request(), payload
-                    )
+                with self.app.database_scope.publication(repeatable_read=True):
+                    context_stamp, base = self._prepare_current_context()
+                    with self.runner.measure("goal_prepared_reuse"):
+                        prepared, receipts, result = self.app.semantic_loop.prepare_goal_lookup(
+                            base.request, payload, prepared=base
+                        )
             assert result is not None
             previous_receipts = self.goal_lookups
             previous_retained = self.retained_state_entry_handles
@@ -2854,7 +2892,10 @@ class _BatchSession:
                 else None
             )
             self._delivered_turn = result.turn
-            self._prepared_context = None
+            self._prepared_context = prepared
+            self._context_preparation = (
+                (context_stamp, prepared) if context_stamp is not None else None
+            )
             self._issued_turn_evidence_handles = result.turn.model_evidence_handles
             self._issued_lookup_context = (
                 self.snapshot,

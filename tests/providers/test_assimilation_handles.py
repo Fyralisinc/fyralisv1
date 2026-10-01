@@ -156,3 +156,33 @@ def test_identity_support_dictionary_and_delta_memberships_roundtrip():
     assert refs.decode({"support": [{"evidence_id": "R2"}]}) == {
         "support": [{"evidence_id": "ev_canonical"}]
     }
+
+
+@pytest.mark.parametrize(
+    "pattern", [r"^h_[a-zA-Z0-9_-]+$", r"^h_[a-f0-9]{24}$", r"^ih_[a-zA-Z0-9_-]+$"]
+)
+def test_dynamic_reference_patterns_match_issued_wire_syntax(pattern):
+    from jsonschema import Draft202012Validator
+
+    refs = AssimilationHandles()
+    schema = refs.schema(
+        {
+            "type": "object",
+            "properties": {
+                "basis_evidence_handles": {
+                    "type": "array",
+                    "items": {"type": "string", "pattern": pattern},
+                },
+            },
+        }
+    )
+    # The initial schema must accept later tool-issued references without knowing
+    # their values. The decoder remains responsible for exact membership.
+    shown = refs.issue({"basis_evidence_handles": ["h_later"]})
+    Draft202012Validator(schema).validate(shown)
+    assert refs.decode(shown) == {"basis_evidence_handles": ["h_later"]}
+    for token in ("h_later", "R0", "R-1"):
+        assert not Draft202012Validator(schema).is_valid({"basis_evidence_handles": [token]})
+    with pytest.raises(AssimilationReferenceError):
+        refs.decode({"basis_evidence_handles": ["R999"]})
+    assert refs.schema({"pattern": "^source text$"}) == {"pattern": "^source text$"}

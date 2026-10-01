@@ -40,6 +40,10 @@ test-assimilation-gate: typecheck architecture contracts
 	  tests/app/test_identity_repair_prevention.py \
 	  tests/app/test_shared_state_readiness.py \
 	  tests/app/test_shared_lookup_refresh.py \
+	  tests/app/test_incremental_tool_context.py \
+	  tests/app/test_batched_resolve_read.py \
+	  tests/app/test_document_continuation.py \
+	  tests/app/test_assimilation_short_references.py \
 	  tests/app/test_system_soundness.py \
 	  tests/providers/test_atomic_joint_contract.py \
 	  tests/providers/test_precise_repair_feedback.py \

@@ -269,6 +269,7 @@ class _PendingRepair:
 class _ExecutionState:
     exposure: CanonicalExposure
     context: ContextBundle
+    context_records_sorted: bool = False
     object_state_snapshot: ObjectLocalStateSnapshot | None = None
     similarity_vectors: dict[str, tuple[float, ...]] = field(default_factory=dict)
     similarity_vector_norms: dict[str, float] = field(default_factory=dict)
@@ -744,6 +745,87 @@ class SemanticLoop:
         request, turn = self._retain_identity_turn(request, state)
         return PreparedIdentityContext(request, turn, state, self._publication_token())
 
+    @discovery_operation()
+    def advance_identity_context(
+        self, request: SemanticRunRequest, prepared: PreparedIdentityContext
+    ) -> PreparedIdentityContext | None:
+        """Apply appended Search/document reads inside a freshly checked transaction.
+
+        The session owns cross-transaction canonical/authority checks. This core
+        requires that transaction token and rejects all non-additive input changes.
+        """
+        self._check_prepared(prepared.request, prepared)
+        previous = prepared.request
+        if request == previous:
+            return prepared
+        variable = {
+            "context": previous.context,
+            "prior_searches": previous.prior_searches,
+            "document_read_evidence_handles": previous.document_read_evidence_handles,
+        }
+        if (
+            request.mode != RunMode.ASSIMILATE
+            or request.model_copy(update=variable) != previous
+            or request.prior_searches[: len(previous.prior_searches)] != previous.prior_searches
+            or not set(previous.document_read_evidence_handles)
+            <= set(request.document_read_evidence_handles)
+        ):
+            return None
+        fields = ("visible_evidence", "resolved_objects", "source_context")
+        if (
+            request.context.model_copy(
+                update={name: getattr(previous.context, name) for name in fields}
+            )
+            != previous.context
+        ):
+            return None
+        for name in fields:
+            current = {item.handle: item for item in getattr(request.context, name)}
+            if any(current.get(item.handle) != item for item in getattr(previous.context, name)):
+                return None
+        state = copy.copy(prepared.state)
+        # Copy only mutable working collections. Canonical contracts are immutable.
+        for name, value in vars(state).items():
+            if isinstance(value, (dict, list, set)):
+                setattr(state, name, value.copy())
+        if request.context != previous.context:
+            exposure = self._exposure_resolver.expose(
+                request.tenant_id, request.principal, request.context
+            )
+            # Documents may issue new Objects but cannot silently change State roots.
+            if _object_state_target_ids(request, exposure) != _object_state_target_ids(
+                previous, prepared.state.exposure
+            ):
+                return None
+            state.exposure = _merge_exposure(state.exposure, exposure)
+            # Prior Search support hydration follows bootstrap in a fresh build.
+            state.context = state.context.model_copy(
+                update={
+                    name: _merge_records(
+                        getattr(request.context, name), getattr(state.context, name)
+                    )
+                    if state.context_records_sorted
+                    or getattr(state.context, name) != getattr(previous.context, name)
+                    else getattr(request.context, name)
+                    for name in fields
+                }
+            )
+            # Match fresh replay ordering: the catalog contains bootstrap Objects
+            # and previously expanded Search scopes. Support hydration after the last
+            # Search is not itself a new catalog request.
+            if state.goal_snapshot is not None:
+                scope = tuple(
+                    sorted(
+                        set(state.goal_snapshot.object_ids)
+                        | set(_goal_scope_object_ids(request, exposure)),
+                        key=str,
+                    )
+                )
+                self._expand_goal_scope(request, state, object_ids=scope)
+        self._seed_prior_searches(request, state, start=len(previous.prior_searches))
+        request, turn = self._retain_identity_turn(request, state)
+        return PreparedIdentityContext(request, turn, state, self._publication_token())
+
     def _check_prepared(
         self, request: SemanticRunRequest, prepared: PreparedIdentityContext
     ) -> None:
@@ -817,8 +899,10 @@ class SemanticLoop:
         self._restore_goal_lookups(request, state, request.prior_goal_lookups)
         return state
 
-    def _seed_prior_searches(self, request: SemanticRunRequest, state: _ExecutionState) -> None:
-        for seed in request.prior_searches:
+    def _seed_prior_searches(
+        self, request: SemanticRunRequest, state: _ExecutionState, *, start: int = 0
+    ) -> None:
+        for seed in request.prior_searches[start:]:
             if self._search_replay_resolver is None:
                 raise SemanticRunConflict("prior Search replay resolver unavailable")
             result = self._search_replay_resolver.hydrate_search_replay(
@@ -1584,6 +1668,8 @@ class SemanticLoop:
         self,
         request: SemanticRunRequest,
         state: _ExecutionState,
+        *,
+        object_local_states: tuple[ObjectLocalStateContext, ...] | None = None,
     ) -> SemanticTurnRequest:
         self._reauthorize_investigation_context(request, state.investigation_activation)
         repair_protocol_issues = state.protocol_issues if state.pending_repair is not None else ()
@@ -1664,7 +1750,8 @@ class SemanticLoop:
             and self._object_state_store.semantic_search_enabled
             else None
         )
-        object_local_states = _object_local_state_contexts(request, state, embed=embed)
+        if object_local_states is None:
+            object_local_states = _object_local_state_contexts(request, state, embed=embed)
         state_recall_handles = tuple(
             handle
             for item in object_local_states
@@ -2921,6 +3008,8 @@ class SemanticLoop:
         request: SemanticRunRequest,
         context: ContextBundle,
         discovered: ObjectLocalStateSnapshot,
+        *,
+        state: _ExecutionState | None = None,
     ) -> ContextBundle:
         if self._evidence_hydrator is None:
             return context
@@ -2952,6 +3041,8 @@ class SemanticLoop:
                 omissions.append("historical_evidence_budget")
                 continue
             context = _merge_evidence_hydration(context, hydration)
+            if state is not None:
+                state.context_records_sorted = True
             chosen.update(basis)
             total_characters += cost
         if omissions:
@@ -2978,6 +3069,24 @@ class SemanticLoop:
         prepared, receipts, result = self.prepare_goal_lookup(request, payload)
         return prepared.request, receipts, result
 
+    @staticmethod
+    def check_goal_lookup(
+        payload: dict[str, Any], receipts: tuple[GoalLookupReceipt, ...]
+    ) -> tuple[GoalLookupCall, ...]:
+        """Reject malformed batches and unknown cursors before preparing context."""
+        batched = "queries" in payload
+        queries = payload["queries"] if batched else [payload]
+        if batched and (
+            set(payload) != {"queries"}
+            or not isinstance(queries, list)
+            or not 1 <= len(queries) <= MAX_GOAL_QUERIES_PER_CALL
+        ):
+            raise ValueError("goal_lookup_batch_requires_1_to_8_queries")
+        return tuple(
+            bind_goal_continuation(GoalLookupCall.model_validate_json(json.dumps(item)), receipts)
+            for item in queries
+        )
+
     def prepare_goal_lookup(
         self,
         request: SemanticRunRequest,
@@ -2987,24 +3096,14 @@ class SemanticLoop:
     ) -> tuple[PreparedIdentityContext, tuple[GoalLookupReceipt, ...], PreparedGoalLookupResult]:
         """Merge fresh Goal pages into an authorized view without mutating its source."""
         batched = "queries" in payload
-        queries = payload["queries"] if batched else [payload]
-        if batched and (
-            set(payload) != {"queries"}
-            or not isinstance(queries, list)
-            or not 1 <= len(queries) <= MAX_GOAL_QUERIES_PER_CALL
-        ):
-            raise ValueError("goal_lookup_batch_requires_1_to_8_queries")
-        calls = tuple(
-            bind_goal_continuation(
-                GoalLookupCall.model_validate_json(json.dumps(item)), request.prior_goal_lookups
-            )
-            for item in queries
-        )
+        calls = self.check_goal_lookup(payload, request.prior_goal_lookups)
         if prepared is None:
             state = self._preview_identity_state(request)
         else:
             self._check_prepared(request, prepared)
-            state = copy.deepcopy(prepared.state)
+            # Goal reads replace immutable snapshots/receipt tuples only. State,
+            # vectors and Search collections are read-only throughout this operation.
+            state = copy.copy(prepared.state)
         if (
             RunCapability.GOAL not in request.capabilities
             or state.goal_snapshot is None
@@ -3049,7 +3148,14 @@ class SemanticLoop:
             state.goal_snapshot = merge_goal_lookup(state.goal_snapshot, receipt)
         state.goal_lookups = (*state.goal_lookups, *receipts)
         request = request.model_copy(update={"prior_goal_lookups": state.goal_lookups})
-        request, turn = self._retain_identity_turn(request, state)
+        if prepared is None:
+            request, turn = self._retain_identity_turn(request, state)
+        else:
+            # No State selection input changed. Still project fresh Goal results and
+            # tool budgets and reauthorize Investigation context at this transaction.
+            turn = self._turn_request(
+                request, state, object_local_states=prepared.turn.object_local_states
+            )
         result = {"results": results} if batched else results[0]
         updated = PreparedIdentityContext(request, turn, state, self._publication_token())
         return updated, tuple(receipts), PreparedGoalLookupResult(result=result, turn=turn)
@@ -3131,11 +3237,18 @@ class SemanticLoop:
             state.goal_snapshot = merge_goal_lookup(state.goal_snapshot, receipt)
             state.goal_lookups = (*state.goal_lookups, receipt)
 
-    def _expand_goal_scope(self, request: SemanticRunRequest, state: _ExecutionState) -> None:
+    def _expand_goal_scope(
+        self,
+        request: SemanticRunRequest,
+        state: _ExecutionState,
+        *,
+        object_ids: tuple[ObjectId, ...] | None = None,
+    ) -> None:
         # Search receipts reconstruct exactly the same Object scopes at the original watermark.
         if state.goal_snapshot is None or self._goal_store is None:
             return
-        object_ids = _goal_scope_object_ids(request, state.exposure)
+        if object_ids is None:
+            object_ids = _goal_scope_object_ids(request, state.exposure)
         if set(object_ids) == set(state.goal_snapshot.object_ids):
             return
         state.goal_snapshot = self._goal_store.load(
@@ -3351,7 +3464,7 @@ class SemanticLoop:
                         discovered,
                     )
                     state.context = self._hydrate_discovered_state(
-                        request, state.context, discovered
+                        request, state.context, discovered, state=state
                     )
                 state.exposure = _merge_exposure(
                     state.exposure,
