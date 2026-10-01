@@ -13,8 +13,11 @@ text or page protection. Native Goal batches now accept a nonempty list and
 bind every member before one atomic preparation; the existing 64,000-character
 Goal text, page, access and 32 shared tool-call limits remain. The staged
 protocol retains its separate eight model-round allowance. The 166 focused
-provider-free tests and typing, lint, architecture and contract gates pass;
-V52 is preserved and stopped pending an isolated live retry. See
+provider-free tests and typing, lint, architecture and contract gates pass.
+V53 cloned V52 unchanged and completed batch 138 in one call, zero repairs and
+exact 19/19 route publication; batch 139 is active. The model used four Goal
+queries in this live retry, so nine-query delivery is provider-free proof, not
+a live observation. V52 remains preserved. See
 [plan](../plans/fyralis-v1-goal-batch-cardinality-20261001.md) and
 [investigation](../reports/alpen-five-repair-review-20261001.md).
 
@@ -30,7 +33,8 @@ stopped on `shared Goal lookup receipt order changed`, also with 0/18 routes.
 Replacing the plan now keeps the valid prefix and discards the suffix from the
 first preview-only receipt. Committed receipts in the prefix still receive normal
 reauthorization. Focused provider-free batch, Goal, validator and static gates
-pass. V49–V51 receipts remain preserved; isolated live resumption is next. See
+pass. V49–V51 receipts remain preserved; V52 completed batch 137 with exact
+18/18 publication. See
 [investigation](../reports/alpen-batch137-preview-goal-scope-20261001.md).
 
 ## 2026-10-01 — V49 batch 137 Search allowance stop

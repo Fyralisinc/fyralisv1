@@ -33,5 +33,13 @@ binding, real MCP tool responses, shared Goal preparation and recovery, plus
 the existing over-text and invalid-scope regressions. Typing of the three
 changed source modules, changed-file lint/format, architecture and contract
 checks pass. The nine-query regression failed at both wire and host before
-the change. A fresh isolated V52 clone is the next live mechanical gate. No
-answer content was reviewed for semantic quality in this audit.
+the change. No answer content was reviewed for semantic quality in this audit.
+
+Live closeout: frozen runtime `099dea03` on isolated V53 completed batch 138
+in one physical model call, zero repairs and exact 19/19 route publication;
+batch 139 then began. The call took 639.037 seconds runner wall, including
+622.444 seconds provider wall. It used four independent Goal queries, so this
+live result verifies mechanical completion on the new runtime but does not
+directly exercise the nine-query branch. That branch was proven by the
+provider-free wire, provider, MCP and host tests. The five failed bundles and
+databases remain unchanged. No answer content was reviewed for semantic quality.

@@ -10,8 +10,12 @@ same speculative receipt lifecycle, now covered by a middle-receipt regression.
 Incidents 1 and 5 show arbitrary Goal count/charging boundaries causing model
 retries; incident 2 was the Search allowance's terminal behavior. We kept the
 real text/page/access/tool-call limits and removed the native per-call query
-count from schema, wire and host. V52 and all earlier failed bundles/databases
-are preserved. See the [review](../reports/alpen-five-repair-review-20261001.md).
+count from schema, wire and host. V53 cloned V52 without canonical edits and
+passed batch 138 in one call, zero repairs and exact 19/19 route publication,
+then advanced to batch 139. Its four-query Goal call means nine-query delivery
+is proven by provider-free gates rather than this live sample. V52 and all
+earlier failed bundles/databases are preserved. See the
+[review](../reports/alpen-five-repair-review-20261001.md).
 
 ## 2026-10-01 — Retire the invalid Goal receipt suffix after a replaced preview
 
