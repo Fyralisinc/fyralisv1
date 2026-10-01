@@ -719,6 +719,13 @@ Each row then requires all query pages to precede its complete recursive block c
 byte-equivalent row metadata read at the same revision. Exact delivery partition/order, authority,
 topology and raw digests are sealed into separate data-source and row inventories. C16D2c2b still
 owns deterministic property rendering and canonical projection.
+C16D2c2b-local projects an accepted row through the existing document architecture. The title,
+supported scalar/people/date/select properties and recursive blocks become deterministic native
+blocks; files, relations, rollups, formulas and unknown property families fail closed rather than
+being silently incomplete. The stable Notion page ID is the Document Object reference, selected
+data-source authority supplies access, current entitlement supplies visibility and exact custody
+digests remain on receipts rather than canonical Evidence identity. The ordinary pending route is
+not released and Think remains disabled.
 
 ### Exit gate per capability row
 
@@ -856,7 +863,8 @@ fetchers or manifests alone do not meet this gate.
 | C16D2b3-local — locally complete | Notion complete-revision restoration | Exact tombstone predecessor plus newer active entitlement reactivates through the ordinary complete document path and reuses the page Object |
 | C16D2c1-local — locally complete | Notion selected-data-source raw acquisition | Additive authority, exact `2025-09-03` API pin, bounded query pagination, row discovery and recursive block custody; no row Evidence |
 | C16D2c2a-local — locally complete | Notion complete query/row inventories | Terminal ordered query chain plus query-before-blocks-before-byte-equivalent-closing-metadata row fence; absence is not deletion |
-| C16D2c2b…live | Remaining Notion database/lifecycle and provider qualification | Deterministic row property/block projection, relations, moves, inherited provider ACLs, retained-child reconciliation, representative company scale, external/file-upload/media attachments, load and approved live shadow |
+| C16D2c2b-local — locally complete | Notion canonical database-row projection | Stable supported-property JSON plus recursive blocks, semantic digest, trusted data-source access, section Evidence and exact page-Object binding; route remains pending |
+| C16D2c3…live | Remaining Notion database/lifecycle and provider qualification | Relations/formulas/rollups/files, row lifecycle, moves, inherited provider ACLs, retained-child reconciliation, representative company scale, external/file-upload/media attachments, load and approved live shadow |
 | C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |

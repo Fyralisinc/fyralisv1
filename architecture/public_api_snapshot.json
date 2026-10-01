@@ -5818,6 +5818,12 @@
         "title": "Inventory Digest",
         "type": "string"
       },
+      "max_depth": {
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Max Depth",
+        "type": "integer"
+      },
       "opening_query_delivery_order": {
         "minimum": 0,
         "title": "Opening Query Delivery Order",
@@ -5857,6 +5863,7 @@
       "data_source_id",
       "row_page_id",
       "revision_key",
+      "max_depth",
       "data_source_inventory_digest",
       "capture_authority_digest",
       "delivery_partition",
@@ -7509,6 +7516,19 @@
         "pattern": "^[a-f0-9]{64}$",
         "title": "Capture Inventory Digest",
         "type": "string"
+      },
+      "data_source_inventory_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Data Source Inventory Digest"
       },
       "occurrence": {
         "$ref": "#/$defs/DocumentOccurrence"

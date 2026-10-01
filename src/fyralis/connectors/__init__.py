@@ -84,6 +84,7 @@ from fyralis.connectors.notion import (
 from fyralis.connectors.notion_documents import (
     NotionDocumentAdaptationV1,
     NotionPageTombstoneV1,
+    adapt_notion_data_source_row_capture_v1,
     adapt_notion_document_capture_v1,
     adapt_notion_page_tombstone_v1,
     normalize_notion_document_v1,
@@ -241,6 +242,7 @@ __all__ = [
     "TrialFileCustody",
     "TrialObservationSpool",
     "TrialObservationSpoolManifestV1",
+    "adapt_notion_data_source_row_capture_v1",
     "adapt_notion_document_capture_v1",
     "adapt_notion_page_tombstone_v1",
     "bind_notion_data_source_resource_delivery_v1",

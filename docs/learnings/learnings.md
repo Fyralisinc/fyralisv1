@@ -6960,3 +6960,14 @@ Future guardrail: separate collection completeness from item revision consistenc
 pages first, then require every item's complete descendant chains and a later byte-equivalent
 metadata read at the same revision. Keep the delivery order and partition in the durable contract.
 Never translate a row missing from a later query into deletion without an explicit provider fact.
+
+## LRN-20261001-INGESTION-115 — Custody coordinates must not become semantic row content
+
+An unchanged Notion row captured again receives new delivery offsets and therefore new exact query
+and row inventory digests. Carrying those digests into `DocumentOccurrence` attributes would change
+canonical Evidence despite identical provider content and revision.
+
+Future guardrail: preserve capture and collection inventories on receipts, but derive canonical
+content identity from stable rendered source semantics. Add a recapture regression whenever a new
+provider adapter crosses raw custody into Evidence. Reject property families containing unresolved
+transport or pagination semantics instead of embedding volatile URLs or partial arrays.

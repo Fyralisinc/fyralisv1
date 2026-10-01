@@ -10811,3 +10811,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: terminal two-page query inventory; deterministic nested-row inventory; incomplete query,
   same-revision/different-content, out-of-window and unrelated-resource rejection; metadata resource
   acquisition plus existing selected-page regressions.
+
+## DEC-20261001-386 — Project Notion rows as canonical documents with bounded property semantics
+
+- Status: accepted for local/provider-free C16D2c2b; expanded property families, row lifecycle,
+  live provider behavior and activation remain unapproved.
+- Decision: reuse the canonical document adapter/projection for database rows. Use the stable row
+  page ID as the existing `notion.page.id` Document Object reference. Render the row title,
+  recursively captured blocks and a sorted JSON block containing only explicitly supported property
+  families. Remove user-avatar transport URLs. Reject files, relations, rollups, formulas and any
+  unknown property type until their completeness/custody semantics are separately implemented.
+- Consequences: row Evidence participates in the same stable sectioning, citations, entitlements,
+  source-reference grounding and downstream batching as pages. There is no second database-row
+  semantic pipeline. Supported properties cannot disappear silently; unsupported complexity parks
+  before Evidence mutation.
+- Boundary: exact row/data-source inventory digests are retained on adaptation/projection receipts.
+  Canonical content identity is derived only from stable rendered blocks, row/data-source IDs and
+  source revision, so recapture at different delivery offsets does not manufacture a new revision.
+  Routes remain pending and Think is disabled.
+- Evidence: deterministic row adaptation and native topology, unsupported-file-property rejection,
+  recapture-offset canonical stability, disposable PostgreSQL Evidence/Object replay and exact
+  grounding, pending-route proof, page regressions, architecture and public-contract checks.

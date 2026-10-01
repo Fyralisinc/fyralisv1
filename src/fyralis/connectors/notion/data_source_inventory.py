@@ -70,6 +70,7 @@ class NotionDataSourceRowCaptureInventoryV1(Contract):
     data_source_id: NotionId
     row_page_id: NotionId
     revision_key: NonBlank
+    max_depth: Annotated[int, Field(ge=1, le=100)]
     complete: Literal[True] = True
     data_source_inventory_digest: Sha256Hex
     capture_authority_digest: Sha256Hex
@@ -124,6 +125,8 @@ class NotionDataSourceRowCaptureInventoryV1(Contract):
         ):
             raise ValueError("Notion row inventory delivery order is inconsistent")
         depths = {block_id: depth for block_id, _, depth in self.block_topology}
+        if any(depth > self.max_depth for depth in depths.values()):
+            raise ValueError("Notion row topology exceeds its depth bound")
         for _block_id, parent_id, depth in self.block_topology:
             if depth == 1:
                 if parent_id:
@@ -382,6 +385,7 @@ def build_notion_data_source_row_capture_inventory_v1(
         "data_source_id": verified.data_source_id,
         "row_page_id": canonical_row_id,
         "revision_key": opening_revision,
+        "max_depth": max_depth,
         "complete": True,
         "data_source_inventory_digest": verified.inventory_digest,
         "capture_authority_digest": verified.capture_authority_digest,
@@ -399,6 +403,7 @@ def build_notion_data_source_row_capture_inventory_v1(
         data_source_id=verified.data_source_id,
         row_page_id=canonical_row_id,
         revision_key=opening_revision,
+        max_depth=max_depth,
         data_source_inventory_digest=verified.inventory_digest,
         capture_authority_digest=verified.capture_authority_digest,
         delivery_partition=verified.delivery_partition,

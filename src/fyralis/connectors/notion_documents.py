@@ -9,6 +9,12 @@ from typing import Annotated, cast
 from pydantic import Field, model_validator
 
 from fyralis.connectors.documents import DocumentNormalizationPolicy, normalize_document
+from fyralis.connectors.notion.data_source_inventory import (
+    NotionDataSourceCaptureInventoryV1,
+    NotionDataSourceRowCaptureInventoryV1,
+    build_notion_data_source_capture_inventory_v1,
+    build_notion_data_source_row_capture_inventory_v1,
+)
 from fyralis.connectors.notion.governed import NotionResourcePageV1
 from fyralis.connectors.notion.inventory import (
     NotionAttachmentDispositionV1,
@@ -19,6 +25,7 @@ from fyralis.connectors.notion.inventory import (
     build_notion_document_capture_inventory_v1,
 )
 from fyralis.connectors.notion.types import (
+    NotionDataSourceAuthorityV1,
     NotionInstallationAuthorityV1,
     canonical_notion_object_id,
 )
@@ -41,12 +48,16 @@ class NotionDocumentAdaptationV1(Contract):
     occurrence: DocumentOccurrence
     primary_object_claim: SourceGroundedPrimaryObjectClaimV1
     capture_inventory_digest: Sha256Hex
+    data_source_inventory_digest: Sha256Hex | None = None
     attachment_inventory_digest: Sha256Hex | None = None
 
     @model_validator(mode="after")
     def claim_matches_document(self) -> NotionDocumentAdaptationV1:
         expected = f"notion:page:{self.primary_object_claim.reference_value}"
-        if self.occurrence.document_key != expected:
+        is_data_source_row = self.occurrence.mime_type == "application/vnd.notion.database-row"
+        if self.occurrence.document_key != expected or is_data_source_row != (
+            self.data_source_inventory_digest is not None
+        ):
             raise ValueError("Notion document occurrence and primary claim do not match")
         return self
 
@@ -369,6 +380,203 @@ def adapt_notion_document_capture_v1(
     )
 
 
+_SUPPORTED_ROW_PROPERTY_TYPES = frozenset(
+    {
+        "checkbox",
+        "created_by",
+        "created_time",
+        "date",
+        "email",
+        "last_edited_by",
+        "last_edited_time",
+        "multi_select",
+        "number",
+        "people",
+        "phone_number",
+        "rich_text",
+        "select",
+        "status",
+        "title",
+        "unique_id",
+        "url",
+        "verification",
+    }
+)
+
+
+def adapt_notion_data_source_row_capture_v1(
+    row_inventory: NotionDataSourceRowCaptureInventoryV1,
+    data_source_inventory: NotionDataSourceCaptureInventoryV1,
+    query_pages: tuple[NotionResourcePageV1, ...],
+    block_pages: tuple[NotionResourcePageV1, ...],
+    closing_metadata: NotionResourcePageV1,
+    *,
+    authority: NotionDataSourceAuthorityV1,
+    entitlement: DocumentEntitlement,
+    predecessor_revision_key: str | None = None,
+) -> NotionDocumentAdaptationV1:
+    """Adapt one revision-fenced data-source row through the canonical document contract."""
+    if type(row_inventory) is not NotionDataSourceRowCaptureInventoryV1:
+        raise TypeError("Notion row adapter requires an exact row inventory")
+    if type(data_source_inventory) is not NotionDataSourceCaptureInventoryV1:
+        raise TypeError("Notion row adapter requires an exact data-source inventory")
+    if type(query_pages) is not tuple or type(block_pages) is not tuple:
+        raise TypeError("Notion row adapter requires exact page tuples")
+    if type(authority) is not NotionDataSourceAuthorityV1:
+        raise TypeError("Notion row adapter requires trusted data-source authority")
+    if type(entitlement) is not DocumentEntitlement:
+        raise TypeError("Notion row adapter requires trusted document entitlement")
+    trusted = NotionDataSourceAuthorityV1.model_validate(
+        authority.model_dump(mode="python"), strict=True
+    )
+    trusted_entitlement = DocumentEntitlement.model_validate(
+        entitlement.model_dump(mode="python"), strict=True
+    )
+    verified_data_source = NotionDataSourceCaptureInventoryV1.model_validate(
+        data_source_inventory.model_dump(mode="python"), strict=True
+    )
+    verified_row = NotionDataSourceRowCaptureInventoryV1.model_validate(
+        row_inventory.model_dump(mode="python"), strict=True
+    )
+    if (
+        not trusted.enabled
+        or verified_row.installation_generation != trusted.installation_generation
+    ):
+        raise ValueError("Notion row does not match the current enabled installation")
+    selected = next(
+        (
+            item
+            for item in trusted.selected_data_sources
+            if item.data_source_id == verified_row.data_source_id
+        ),
+        None,
+    )
+    if selected is None:
+        raise ValueError("Notion row is outside current selected data-source authority")
+    rebuilt_data_source = build_notion_data_source_capture_inventory_v1(
+        query_pages, authority=trusted, data_source_id=verified_row.data_source_id
+    )
+    if rebuilt_data_source != verified_data_source:
+        raise ValueError("Notion data-source inventory does not match supplied custody")
+    rebuilt_row = build_notion_data_source_row_capture_inventory_v1(
+        verified_data_source,
+        query_pages,
+        block_pages,
+        closing_metadata,
+        authority=trusted,
+        row_page_id=verified_row.row_page_id,
+        max_depth=verified_row.max_depth,
+    )
+    if rebuilt_row != verified_row:
+        raise ValueError("Notion row inventory does not match supplied custody")
+    row = _query_row(
+        query_pages,
+        data_source_id=verified_row.data_source_id,
+        row_page_id=verified_row.row_page_id,
+    )
+    created_at = _instant(row.get("created_time"), "created time")
+    updated_at = _instant(row.get("last_edited_time"), "last edited time")
+    if (
+        trusted_entitlement.source_acl_version is None
+        or not trusted_entitlement.source_acl_version.strip()
+        or trusted_entitlement.observed_at < updated_at
+    ):
+        raise ValueError("Notion row requires a current trusted entitlement")
+    title = unicodedata.normalize("NFC", _title(row) or selected.display_name).strip()
+    locator = row.get("url")
+    if type(locator) is not str or not locator.strip():
+        locator = f"notion://{trusted.workspace_id}/{verified_row.row_page_id}"
+    properties = _stable_row_properties(row)
+    blocks = (
+        DocumentBlock(
+            kind=DocumentBlockKind.HEADING,
+            text=title,
+            native_block_id=f"notion-title:{verified_row.row_page_id}",
+            heading_level=1,
+            source_locator=locator,
+        ),
+        DocumentBlock(
+            kind=DocumentBlockKind.CODE,
+            text=json.dumps(properties, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
+            native_block_id=f"notion-properties:{verified_row.row_page_id}",
+            source_locator=locator,
+            attributes=(("language", "json"),),
+        ),
+        *_document_blocks(
+            verified_row.row_page_id,
+            block_pages,
+            locator=locator,
+            attachment_inventory=None,
+            attachment_pages=(),
+            data_source_id=verified_row.data_source_id,
+        ),
+    )
+    claim = SourceGroundedPrimaryObjectClaimV1(
+        claim_kind="source_grounded_primary_object",
+        relationship="document_is_notion_page",
+        object_kind="document",
+        reference_namespace="notion.page.id",
+        reference_value=verified_row.row_page_id,
+    )
+    editor = row.get("last_edited_by")
+    author_locator = None
+    if type(editor) is dict:
+        editor_id = editor.get("id")
+        if type(editor_id) is str and editor_id.strip():
+            author_locator = f"notion:user:{editor_id}"
+    semantic_content_digest = hashlib.sha256(
+        json.dumps(
+            {
+                "blocks": [block.model_dump(mode="json") for block in blocks],
+                "data_source_id": verified_row.data_source_id,
+                "revision_key": verified_row.revision_key,
+                "row_page_id": verified_row.row_page_id,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest()
+    occurrence = DocumentOccurrence(
+        tenant_id=trusted.tenant_id,
+        source_instance_id=trusted.source_instance_id,
+        document_key=f"notion:page:{verified_row.row_page_id}",
+        revision_key=verified_row.revision_key,
+        predecessor_revision_key=predecessor_revision_key,
+        revision_order=_microseconds(updated_at),
+        title=title,
+        source_locator=locator,
+        mime_type="application/vnd.notion.database-row",
+        source_created_at=created_at,
+        source_updated_at=updated_at,
+        author_locator=author_locator,
+        access=selected.access,
+        entitlement=trusted_entitlement,
+        raw_content_digest=semantic_content_digest,
+        blocks=blocks,
+        attributes=tuple(
+            sorted(
+                (
+                    ("notion_data_source_id", verified_row.data_source_id),
+                    ("notion_page_id", verified_row.row_page_id),
+                    ("notion_semantic_content_digest", semantic_content_digest),
+                    ("source_primary_claim_kind", claim.claim_kind),
+                    ("source_primary_object_kind", claim.object_kind),
+                    ("source_primary_reference_namespace", claim.reference_namespace),
+                    ("source_primary_reference_value", claim.reference_value),
+                    ("source_primary_relationship", claim.relationship),
+                )
+            )
+        ),
+    )
+    return NotionDocumentAdaptationV1(
+        occurrence=occurrence,
+        primary_object_claim=claim,
+        capture_inventory_digest=verified_row.inventory_digest,
+        data_source_inventory_digest=verified_data_source.inventory_digest,
+    )
+
+
 def _document_blocks(
     page_id: str,
     pages: tuple[NotionResourcePageV1, ...],
@@ -376,6 +584,7 @@ def _document_blocks(
     locator: str,
     attachment_inventory: NotionAttachmentInventoryV1 | None,
     attachment_pages: tuple[NotionResourcePageV1, ...],
+    data_source_id: str | None = None,
 ) -> tuple[DocumentBlock, ...]:
     grouped: dict[str, dict[str | None, NotionResourcePageV1]] = {}
     for page in pages:
@@ -395,7 +604,11 @@ def _document_blocks(
     }
 
     def visit(parent_id: str, depth: int) -> None:
-        resource_id = f"page/{page_id}/depth/{depth}/block/{parent_id}"
+        resource_id = (
+            f"page/{page_id}/depth/{depth}/block/{parent_id}"
+            if data_source_id is None
+            else f"data_source/{data_source_id}/page/{page_id}/depth/{depth}/block/{parent_id}"
+        )
         chain = dict(grouped.get(resource_id, {}))
         cursor: str | None = None
         while cursor in chain:
@@ -430,6 +643,62 @@ def _document_blocks(
 
     visit(page_id, 1)
     return tuple(result)
+
+
+def _query_row(
+    pages: tuple[NotionResourcePageV1, ...], *, data_source_id: str, row_page_id: str
+) -> dict[str, object]:
+    found: dict[str, object] | None = None
+    for page in pages:
+        payload = _object(page.raw_response, "data-source query page")
+        values = payload.get("results")
+        if type(values) is not list:
+            raise ValueError("Notion data-source query results are malformed")
+        for value in values:
+            if type(value) is not dict or value.get("object") != "page":
+                raise ValueError("Notion data-source row is malformed")
+            parent = value.get("parent")
+            if type(parent) is not dict or parent.get("data_source_id") != data_source_id:
+                raise ValueError("Notion data-source row parent is malformed")
+            if canonical_notion_object_id(_string(value.get("id"), "row page ID")) == row_page_id:
+                if found is not None:
+                    raise ValueError("Notion data-source row is duplicated")
+                found = value
+    if found is None:
+        raise ValueError("Notion data-source row is absent")
+    return found
+
+
+def _stable_row_properties(row: dict[str, object]) -> dict[str, object]:
+    properties = row.get("properties")
+    if type(properties) is not dict or not properties:
+        raise ValueError("Notion row properties are malformed")
+    stable: dict[str, object] = {}
+    for name, raw in sorted(properties.items()):
+        if type(name) is not str or not name.strip() or type(raw) is not dict:
+            raise ValueError("Notion row property is malformed")
+        property_type = raw.get("type")
+        if type(property_type) is not str or property_type not in _SUPPORTED_ROW_PROPERTY_TYPES:
+            raise ValueError(f"unsupported Notion row property type: {property_type}")
+        if property_type not in raw:
+            raise ValueError("Notion row property value is missing")
+        stable[unicodedata.normalize("NFC", name)] = {
+            "type": property_type,
+            "value": _without_transport_volatility(raw[property_type]),
+        }
+    return stable
+
+
+def _without_transport_volatility(value: object) -> object:
+    if type(value) is dict:
+        return {
+            key: _without_transport_volatility(item)
+            for key, item in sorted(value.items())
+            if key != "avatar_url"
+        }
+    if type(value) is list:
+        return [_without_transport_volatility(item) for item in value]
+    return value
 
 
 def _render_block(

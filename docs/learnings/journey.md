@@ -5004,7 +5004,9 @@ does not authorize another Codex CLI call.
   with bounded query pagination and recursively discovered row-block raw custody. Page V1 canonical
   authority bytes remain unchanged. C16D2c2a-local now seals a terminal ordered query inventory and
   separately fences each row's complete block tree with a later byte-equivalent metadata read.
-  Routes remain pending; database row projection, provider
+  C16D2c2b-local renders supported row properties plus blocks through the canonical document path,
+  stores section Evidence and exactly binds the stable row page Object. Routes remain pending;
+  complex property families, row lifecycle, provider
   move/inherited-ACL facts and Think stay disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
@@ -19872,3 +19874,35 @@ Lifecycle accounting:
   pending routes, downstream batching and disabled Think/live roles.
 - Deferred: deterministic property rendering, canonical row projection, relation expansion,
   row lifecycle, live provider behavior, load and deployment.
+
+## 2026-10-01 — C16D2c2b-local projects fenced Notion rows as documents
+
+Tests first adapted the accepted synthetic row into a heading, sorted JSON property block and nested
+paragraph, then sent it through the existing PostgreSQL document projection. The row uses its stable
+Notion page ID for the same source-reference Document Object contract as ordinary pages. Selected
+data-source access and a current entitlement gate projection; section Evidence, exact binding,
+replay and the pending route all use the existing document machinery.
+
+The adapter explicitly supports bounded scalar, text, date, select/status, people, identity and
+verification property families. It removes `avatar_url` transport fields and rejects files,
+relations, rollups, formulas and unknown families before Evidence mutation. This avoids silently
+indexing partial relations or temporary file URLs while retaining every accepted property in one
+deterministic JSON block.
+
+Self-review moved both exact row and data-source inventory digests out of canonical occurrence
+attributes and onto adaptation/projection receipts. A regression recaptures identical row content at
+new delivery offsets: custody digests change, but `DocumentOccurrence` remains exactly equal.
+
+Lifecycle accounting:
+
+- Added: row adapter, supported-property policy, stable semantic digest, receipt-level data-source
+  lineage and provider-free/PostgreSQL canonical projection tests.
+- Modified: the shared Notion adaptation/projection receipt carries optional data-source inventory
+  lineage; page-only values remain absent. The block renderer accepts the data-source row namespace.
+- Superseded: no runtime. Treating custody-coordinate digests as candidate row content was found in
+  self-review and removed before publication.
+- Retired or deleted: no historical contract, receipt, schema or migration.
+- Preserved: ordinary page canonical bytes/behavior, attachment lineage, Evidence/Object semantics,
+  entitlements, pending routes, downstream Think batching and disabled live/Think roles.
+- Deferred: relation/formula/rollup/file properties, row deletion/access lifecycle, live provider
+  qualification, representative load and deployment.

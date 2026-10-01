@@ -37,6 +37,7 @@ class NotionDocumentProjectionReceiptV1(Contract):
     document_object_id: ObjectId
     binding_ids: tuple[str, ...]
     capture_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    data_source_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
     attachment_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
 
 
@@ -216,6 +217,7 @@ class NotionDocumentProjectionService:
             document_object_id=registered.object.object_id,
             binding_ids=tuple(binding_ids),
             capture_inventory_digest=value.capture_inventory_digest,
+            data_source_inventory_digest=value.data_source_inventory_digest,
             attachment_inventory_digest=value.attachment_inventory_digest,
         )
 
