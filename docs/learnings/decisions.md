@@ -1,5 +1,16 @@
 # Decision record
 
+## DEC-20261001-GOAL-LOOKUP-SCOPE — Charge distinct Goal text and choose one native scope
+
+The Goal text cap measures distinct immutable Goal versions issued by lookup,
+not repeated appearances across overlapping pages. Keep the 64,000-character
+limit for genuine new text. New native catalog queries use either owner or
+objects; combining both in the existing canonical store means OR and can turn
+a focused request into a broad owner catalog. Preserve existing canonical
+query semantics and historical combined-scope receipts for exact replay;
+do not reinterpret their frozen pages. No migration or compatibility flag.
+See the [batch-132 report](../reports/alpen-batch132-goal-lookup-20261001.md).
+
 
 ## DEC-20261001-INCREMENTAL-CONTEXT — Reuse computation across native tool operations
 

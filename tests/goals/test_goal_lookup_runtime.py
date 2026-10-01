@@ -4,6 +4,7 @@ from dataclasses import replace
 
 import pytest
 
+import fyralis.semantic_loop.goal_lookup as goal_lookup_module
 from fyralis.semantic_loop import NoChangeCall, SemanticDisposition, SemanticTurnResponse
 from fyralis.semantic_loop.goal_lookup import lookup_goal_page, verify_goal_lookup
 from fyralis.semantic_loop.goals import (
@@ -218,6 +219,51 @@ def test_cursor_is_scoped_and_lookup_recheck_denies_changed_access(connection_fa
 
     with pytest.raises(GoalStoreConflict, match="access_changed"):
         verify_goal_lookup(RevokedPage(), request, first)
+
+
+def test_goal_text_budget_charges_overlapping_pages_once(connection_factory, monkeypatch):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    exposure = app.retrieval.expose(request.tenant_id, request.principal, request.context)
+    catalog = app.goals.load(
+        request.tenant_id,
+        request.principal,
+        request.context.snapshot,
+        object_ids=tuple(item.object_id for item in exposure.objects),
+    )
+    handles = {item.canonical_name: item.handle for item in request.context.resolved_objects}
+    first = lookup_goal_page(
+        app.goals,
+        request,
+        exposure,
+        catalog,
+        (),
+        GoalLookupCall(owner=handles["Rook"], limit=20),
+        1,
+    )
+    first_characters = sum(len(version.desired_state) for version in first.snapshot.goals)
+    monkeypatch.setattr(goal_lookup_module, "MAX_GOAL_LOOKUP_CHARACTERS", first_characters)
+    overlapping = lookup_goal_page(
+        app.goals,
+        request,
+        exposure,
+        catalog,
+        (first,),
+        GoalLookupCall(owner=handles["Rook"], objects=(handles["Atlas"],), limit=20),
+        2,
+    )
+    assert [v.version_id for v in overlapping.snapshot.goals] == [
+        v.version_id for v in first.snapshot.goals
+    ]
+    with pytest.raises(ValueError, match="goal_lookup_character_budget_exhausted"):
+        lookup_goal_page(
+            app.goals,
+            request,
+            exposure,
+            catalog,
+            (first, overlapping),
+            GoalLookupCall(cursor=first.next_cursor),
+            3,
+        )
 
 
 def revocable_support(app, request):

@@ -190,6 +190,7 @@ def test_goal_budget_feedback_describes_the_actual_limit(reason, expected):
             await session.initialize()
             result = await session.call_tool("lookup_goals", {"query": {}})
             assert result.structured_content["reason"] == reason
+            assert result.structured_content["code"] == reason
             assert expected in result.structured_content["instruction"]
             assert result.structured_content["tool_budget"]["remaining_calls"] == 31
 
@@ -204,7 +205,7 @@ def test_goal_budget_feedback_describes_the_actual_limit(reason, expected):
     [
         ({"owner": "R1"}, True),
         ({"objects": ["R1"]}, True),
-        ({"owner": "R1", "objects": ["R2"]}, True),
+        ({"owner": "R1", "objects": ["R2"]}, False),
         ({"goal": "R3", "limit": 4}, True),
         ({"cursor": "R4"}, True),
         ({}, False),

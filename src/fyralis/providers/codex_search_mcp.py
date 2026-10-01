@@ -978,7 +978,8 @@ class CodexSearchMcpServer:
             "only; the host restores the original scope and page size. Redundant filters cannot "
             "change a continuation's scope. "
             "Supply owner, objects or goal for scope; omitted other fields use defaults. "
-            "History uses goal only. Catalog uses owner or objects."
+            "History uses goal only. Catalog uses either owner or objects, never both. "
+            "For a focused Object read use objects alone; owner lists that owner's Goals."
             + (
                 " Batch independent scopes as query={queries:[query,...]} (1..8). Results follow "
                 "query order, with one context refresh. Eight is a per-call limit, not a "
@@ -1042,7 +1043,12 @@ class CodexSearchMcpServer:
                             "Send 1-8 queries in this call; put any remaining independent "
                             "queries in a later call."
                         )
-                    result = {"status": "rejected", "reason": reason, "instruction": instruction}
+                    result = {
+                        "status": "rejected",
+                        "code": reason,
+                        "reason": reason,
+                        "instruction": instruction,
+                    }
                 self._emit_tool_result(
                     {"event": "goal_lookup_result", "result": result, **self._event_context}
                 )

@@ -181,7 +181,12 @@ def lookup_schema(request: BeliefReconciliationRequest) -> dict[str, Any]:
 def native_lookup_schema(batch_enabled: bool) -> dict[str, Any]:
     """Fresh catalog, history and continuation are distinct model-facing operations."""
     reference = {"type": "string", "minLength": 1}
-    single = {"anyOf": _lookup_variants(reference, reference)}
+    variants = _lookup_variants(reference, reference)
+    # The canonical store treats owner and objects as a union. Native callers
+    # choose one scope so a focused Object read cannot silently become broad.
+    variants[0]["properties"].pop("objects")
+    variants[1]["properties"].pop("owner")
+    single = {"anyOf": variants}
     if not batch_enabled:
         return single
     return {

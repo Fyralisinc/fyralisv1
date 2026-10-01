@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## 2026-10-01 — Budget unique delivered material, not repeated page appearances
+
+An output can contain mostly references while the host charges full canonical
+text for every overlapping scoped page. Measure duplicates across a real
+continuation before raising a budget or retrying the model. Also inspect how
+multiple scope fields combine: an OR query can make every supposedly focused
+page repeat a broad catalog. Keep legacy receipts replayable when narrowing the
+new model-facing schema.
+
 ## 2026-10-01 — Verify context optimizations across tool order and receipts
 
 A fast Goal path that requires resolve_and_read first leaves ordinary tool orders slow.

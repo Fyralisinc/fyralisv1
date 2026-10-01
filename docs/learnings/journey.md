@@ -1,5 +1,18 @@
 # Implementation journey
 
+## 2026-10-01 — Trace V48 Goal budget failure to repeated broad pages
+
+Stopped V48 at batch 132 after one model call and no publication; batches
+127–131 had each completed with exact routes. The saved second Goal request
+continued four cursors. Read-only frozen-snapshot replay showed the old 64,000
+cap counted the same Goal versions repeatedly, reaching 64,071 characters by
+the third continuation while distinct text was 19,635. Combined owner/Object
+queries also used OR and exposed hundreds of Goals per scope. Corrected unique
+version charging, narrowed the new native schema to one scope choice, and kept
+historical mixed calls readable. Focused database and MCP gates passed before
+any live retry. V48's failed bundle and database are preserved. See the
+[batch-132 report](../reports/alpen-batch132-goal-lookup-20261001.md).
+
 ## 2026-10-01 — V47 measures the merged tool-context reuse live
 
 Fast-forwarded verified runtime `a452a2f` to local main after 582 distinct

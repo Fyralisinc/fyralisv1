@@ -1,5 +1,17 @@
 # Current implementation context
 
+## 2026-10-01 — V48 batch 132 Goal lookup stop and focused correction
+
+V48 completed batches 127–131 with exact publication, then stopped before repair
+at batch 132 on a Goal character-budget rejection. Four mixed owner/Object scopes
+returned 128 appearances of only 35 distinct Goals. Four continuations would
+cross the 64,000-character cap through duplicate charging, while distinct text
+remained below 20,000 characters. Goal lookup now charges each immutable version
+once. The native schema and guidance choose owner or objects, avoiding the broad
+OR combination; historical mixed-scope receipts still replay. Exact rejection
+codes are preserved. Focused provider-free tests passed; isolated live resumption
+is the next gate. See [investigation](../reports/alpen-batch132-goal-lookup-20261001.md).
+
 ## 2026-10-01 — Incremental tool context passes bounded live Alpen batch
 
 Frozen runtime `a452a2f` completed isolated V47 batch 126 in one `gpt-6-sol`/high
