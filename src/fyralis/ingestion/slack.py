@@ -26,6 +26,8 @@ from fyralis.ingestion.types import (
 
 SOURCE_PRIMARY_ATTRIBUTE_PREFIX_V1 = "source_primary_"
 _TIMESTAMP = re.compile(r"^[0-9]{1,20}\.[0-9]{1,10}$")
+_FILE_SOURCE_ITEM = re.compile(r"^([^:]+):([0-9]{1,20}\.[0-9]{1,10}):file:([A-Za-z0-9_-]{1,255})$")
+_SHA256 = re.compile(r"^[a-f0-9]{64}$")
 
 
 def adapt_slack_snapshot_v1(
@@ -76,17 +78,37 @@ def adapt_slack_snapshot_v1(
     claim = payload.primary_object_claim
     parts = payload.source_item_key.split(":", 1)
     attributes = dict(payload.attributes)
+    file_match = _FILE_SOURCE_ITEM.fullmatch(payload.source_item_key)
+    message_snapshot = (
+        payload.kind is EvidenceKind.MESSAGE
+        and len(parts) == 2
+        and parts[0] == claim.reference_value
+        and _TIMESTAMP.fullmatch(parts[1]) is not None
+        and _TIMESTAMP.fullmatch(payload.revision_key) is not None
+        and payload.source_locator
+        == f"slack://{trusted.workspace_id}/{claim.reference_value}/{parts[1]}"
+        and _TIMESTAMP.fullmatch(attributes.get("slack_thread_timestamp", "")) is not None
+    )
+    file_snapshot = (
+        payload.kind is EvidenceKind.DOCUMENT
+        and file_match is not None
+        and file_match.group(1) == claim.reference_value
+        and _SHA256.fullmatch(payload.revision_key) is not None
+        and payload.author_locator is None
+        and attributes.get("slack_file_id") == file_match.group(3)
+        and attributes.get("slack_parent_message_timestamp") == file_match.group(2)
+        and payload.source_locator
+        == (
+            f"slack://{trusted.workspace_id}/{claim.reference_value}/{file_match.group(2)}/file/"
+            f"{file_match.group(3)}"
+        )
+    )
     if (
-        payload.kind is not EvidenceKind.MESSAGE
-        or claim.relationship != "message_belongs_to_channel"
+        claim.relationship
+        != ("file_shared_in_channel" if file_snapshot else "message_belongs_to_channel")
         or claim.object_kind != "other"
         or claim.reference_namespace != "slack.channel.id"
-        or len(parts) != 2
-        or parts[0] != claim.reference_value
-        or _TIMESTAMP.fullmatch(parts[1]) is None
-        or _TIMESTAMP.fullmatch(payload.revision_key) is None
-        or payload.source_locator
-        != f"slack://{trusted.workspace_id}/{claim.reference_value}/{parts[1]}"
+        or not (message_snapshot or file_snapshot)
         or (
             payload.author_locator is not None
             and (
@@ -95,7 +117,6 @@ def adapt_slack_snapshot_v1(
             )
         )
         or attributes.get("slack_channel_id") != claim.reference_value
-        or _TIMESTAMP.fullmatch(attributes.get("slack_thread_timestamp", "")) is None
     ):
         return _rejected(AdapterRejectionReasonV1.PRIMARY_OBJECT_CLAIM_MISMATCH)
     if claim.reference_value not in trusted.allowed_channel_ids:

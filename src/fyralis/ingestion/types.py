@@ -33,6 +33,7 @@ RevisionCapabilityV1 = Literal[
 JiraNativeSignalTypeV1 = Literal["issue_tracker.issue.fields.description"]
 TICKET_EVIDENCE_KIND_V1: Final = EvidenceKind.TICKET
 MESSAGE_EVIDENCE_KIND_V1: Final = EvidenceKind.MESSAGE
+DOCUMENT_EVIDENCE_KIND_V1: Final = EvidenceKind.DOCUMENT
 FULL_SNAPSHOT_TOTAL_ORDER_V1: Final = RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER
 
 
@@ -135,6 +136,7 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "review_belongs_to_repository",
         "review_comment_belongs_to_repository",
         "message_belongs_to_channel",
+        "file_shared_in_channel",
     ]
     object_kind: Literal["project", "repository", "other"]
     reference_namespace: Literal["jira.project.id", "github.repository.id", "slack.channel.id"]
@@ -147,7 +149,10 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
                 raise ValueError("Jira primary Object claim fields do not match")
             return self
         if self.reference_namespace == "slack.channel.id":
-            if self.object_kind != "other" or self.relationship != "message_belongs_to_channel":
+            if self.object_kind != "other" or self.relationship not in {
+                "message_belongs_to_channel",
+                "file_shared_in_channel",
+            }:
                 raise ValueError("Slack primary Object claim fields do not match")
             return self
         if self.object_kind != "repository" or self.relationship not in {

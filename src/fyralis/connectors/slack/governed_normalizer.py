@@ -17,6 +17,7 @@ from fyralis.connectors.runtime import (
 )
 from fyralis.ingestion import (
     APPEND_COMMAND_DOMAIN_V1,
+    DOCUMENT_EVIDENCE_KIND_V1,
     FULL_SNAPSHOT_TOTAL_ORDER_V1,
     MESSAGE_EVIDENCE_KIND_V1,
     AccessAssertionV1,
@@ -39,6 +40,7 @@ from fyralis.ingestion import (
 from .types import SlackInstallationAuthorityV1, SlackTrustedChannelV1
 
 _TIMESTAMP = re.compile(r"^[0-9]{1,20}\.[0-9]{1,10}$")
+_FILE_ID = re.compile(r"^[A-Za-z0-9_-]{1,255}$")
 
 
 def normalize_slack_raw_v1(
@@ -56,6 +58,7 @@ def normalize_slack_raw_v1(
     parser_version = {
         "slack_poll": "slack-json-v1",
         "slack_event": "slack-event-v1",
+        "slack_file": "slack-file-v1",
     }.get(message.ingress_kind)
     if parser_version is None:
         raise ValueError("unsupported governed Slack ingress kind")
@@ -73,6 +76,15 @@ def normalize_slack_raw_v1(
             producer_versions=versions,
             normalized_at=normalized_at,
         )
+    if message.ingress_kind == "slack_file":
+        return normalize_slack_file_v1(
+            message,
+            raw,
+            delivery,
+            authority=authority,
+            producer_versions=versions,
+            normalized_at=normalized_at,
+        )
     return (
         normalize_slack_message_event_v1(
             message,
@@ -83,6 +95,110 @@ def normalize_slack_raw_v1(
             normalized_at=normalized_at,
         ),
     )
+
+
+def normalize_slack_file_v1(
+    message: RawCaptureMessage,
+    raw_file: bytes,
+    delivery: RawDeliveryV1,
+    *,
+    authority: SlackInstallationAuthorityV1,
+    producer_versions: ProducerVersionsV1,
+    normalized_at: datetime,
+) -> tuple[NormalizationOutputV1, ...]:
+    if not isinstance(message, RawCaptureMessageV2):
+        raise ValueError("Slack file normalization requires raw capture V2")
+    if not authority.enabled or normalized_at.tzinfo is None:
+        raise ValueError("Slack file normalization requires active authority and aware time")
+    if (
+        message.tenant_id != authority.tenant_id
+        or message.source_instance_id != authority.source_instance_id
+        or message.connector_installation_id != authority.connector_installation_id
+        or message.installation_generation != authority.installation_generation
+        or message.ingress_kind != "slack_file"
+        or message.resource_kind != "slack_message_file"
+        or message.stream_name != "fyralis.v1.raw.slack"
+        or delivery.stream_name != message.stream_name
+        or hashlib.sha256(raw_file).hexdigest() != message.object_content_digest
+        or len(raw_file) != message.object_content_length
+    ):
+        raise ValueError("Slack file delivery context does not match trusted authority")
+    channel_id, message_timestamp, file_id = _file_resource(message.resource_id)
+    channel = next(
+        (item for item in authority.public_channels if item.channel_id == channel_id), None
+    )
+    if channel is None:
+        raise ValueError("Slack file is outside trusted channel authority")
+    if len(raw_file) > 1_000_000:
+        return (_control(message, message.resource_id, "file_too_large_for_text"),)
+    try:
+        raw_text = raw_file.decode("utf-8")
+    except UnicodeDecodeError:
+        return (_control(message, message.resource_id, "unsupported_binary_file"),)
+    text = unicodedata.normalize("NFC", raw_text.replace("\r\n", "\n")).strip()
+    if not text:
+        return (_control(message, message.resource_id, "empty_file"),)
+    _timestamp_value, created_at = _timestamp(message_timestamp)
+    source_item_key = f"{channel_id}:{message_timestamp}:file:{file_id}"
+    installation = TrustedSourceAuthorityV1(
+        active=True,
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        source_type="slack",
+    )
+    command = derive_evidence_append_command_assertion_v1(
+        installation,
+        source_item_key=source_item_key,
+        revision_key=message.object_content_digest,
+    )
+    envelope = NormalizedEnvelopeV1(
+        EvidenceSnapshotEnvelopeV1(
+            schema_version=1,
+            record_kind=NormalizedRecordKindV1.EVIDENCE_SNAPSHOT,
+            authority_assertion=_authority_assertion(authority),
+            raw_lineage=_raw_lineage(message, delivery),
+            producer_versions=producer_versions,
+            command_domain=APPEND_COMMAND_DOMAIN_V1,
+            command_id_assertion=str(command.command_id),
+            normalized_at=normalized_at,
+            payload=EvidenceSnapshotPayloadV1(
+                operation="upsert_snapshot",
+                source_item_key=source_item_key,
+                revision_key=message.object_content_digest,
+                predecessor_revision_key=None,
+                revision_order=_micros(created_at),
+                revision_capability=FULL_SNAPSHOT_TOTAL_ORDER_V1,
+                kind=DOCUMENT_EVIDENCE_KIND_V1,
+                content=f"Slack channel: {channel.display_name}\nSlack file: {file_id}\n\n{text}",
+                source_created_at=created_at,
+                source_updated_at=created_at,
+                author_locator=None,
+                source_locator=(
+                    f"slack://{authority.workspace_id}/{channel_id}/{message_timestamp}/file/"
+                    f"{file_id}"
+                ),
+                access_assertion=AccessAssertionV1(
+                    tenant_id=channel.access.tenant_id,
+                    required_compartments=channel.access.required_compartments,
+                ),
+                attributes=(
+                    ("slack_channel_id", channel_id),
+                    ("slack_file_id", file_id),
+                    ("slack_parent_message_timestamp", message_timestamp),
+                ),
+                primary_object_claim=SourceGroundedPrimaryObjectClaimV1(
+                    claim_kind="source_grounded_primary_object",
+                    relationship="file_shared_in_channel",
+                    object_kind="other",
+                    reference_namespace="slack.channel.id",
+                    reference_value=channel_id,
+                ),
+            ),
+        )
+    )
+    return (_normalized_output(envelope),)
 
 
 def normalize_slack_resource_page_v1(
@@ -456,6 +572,26 @@ def _resource(message: RawCaptureMessageV2) -> tuple[str, str | None]:
     ):
         return parts[1], parts[3]
     raise ValueError("malformed Slack resource context")
+
+
+def _file_resource(resource_id: str) -> tuple[str, str, str]:
+    parts = resource_id.split("/")
+    if (
+        len(parts) not in {4, 7}
+        or parts[0] != "file"
+        or not parts[1]
+        or _TIMESTAMP.fullmatch(parts[2]) is None
+        or _FILE_ID.fullmatch(parts[3]) is None
+    ):
+        raise ValueError("malformed Slack file resource context")
+    if len(parts) == 7 and (
+        parts[4] != "window"
+        or not parts[5].isdigit()
+        or not parts[6].isdigit()
+        or int(parts[6]) <= int(parts[5])
+    ):
+        raise ValueError("malformed Slack file resource context")
+    return parts[1], parts[2], parts[3]
 
 
 def _timestamp(value: object) -> tuple[str, datetime]:

@@ -20,7 +20,7 @@ from fyralis.ingestion import (
 )
 
 ConnectionFactory = Callable[[], Connection[Any]]
-_SOURCE_ITEM = re.compile(r"^([^:]+):[0-9]{1,20}\.[0-9]{1,10}$")
+_SOURCE_ITEM = re.compile(r"^([^:]+):[0-9]{1,20}\.[0-9]{1,10}(?::file:[A-Za-z0-9_-]{1,255})?$")
 
 
 class SlackAuthorizationProjector:
@@ -142,8 +142,13 @@ class SlackAuthorizationProjector:
         payload = root.payload
         claim = payload.primary_object_claim
         channel_id = self._channel_from_item(payload.source_item_key)
+        expected_relationship = (
+            "file_shared_in_channel"
+            if ":file:" in payload.source_item_key
+            else "message_belongs_to_channel"
+        )
         if (
-            claim.relationship != "message_belongs_to_channel"
+            claim.relationship != expected_relationship
             or claim.reference_namespace != "slack.channel.id"
             or claim.reference_value not in authority.allowed_channel_ids
             or channel_id != claim.reference_value

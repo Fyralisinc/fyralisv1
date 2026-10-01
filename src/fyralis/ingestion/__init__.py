@@ -75,6 +75,7 @@ from fyralis.ingestion.trial_adapter import (
     trial_source_descriptor_v2,
 )
 from fyralis.ingestion.types import (
+    DOCUMENT_EVIDENCE_KIND_V1,
     FULL_SNAPSHOT_TOTAL_ORDER_V1,
     MESSAGE_EVIDENCE_KIND_V1,
     TICKET_EVIDENCE_KIND_V1,
@@ -115,6 +116,7 @@ from fyralis.ingestion.wire import (
 
 __all__ = [
     "APPEND_COMMAND_DOMAIN_V1",
+    "DOCUMENT_EVIDENCE_KIND_V1",
     "FULL_SNAPSHOT_TOTAL_ORDER_V1",
     "JIRA_DESCRIPTION_NATIVE_SIGNAL_TYPE_V1",
     "MESSAGE_EVIDENCE_KIND_V1",

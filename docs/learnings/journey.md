@@ -4972,12 +4972,13 @@ does not authorize another Codex CLI call.
   before overlays, proves default/code-only refresh plus removal/restore across two Repositories,
   and fails closed on partial, stale, cross-generation or tampered custody. Provider snapshot
   production and live GitHub behavior remain C13-live; deployment and Think remain disabled.
-- C14A carries bounded public Slack history and discovered threads through shared PostgreSQL
-  acquisition, raw-custody V2 and deterministic normalized envelopes. C14B1 now adds immutable,
-  range-bound incremental public-channel resources and exact-byte signed message edit/delete
-  callbacks through raw-custody V2. C14B2 still owns overlap reconciliation, files, access lifecycle
-  and governed downstream composition; C15 owns all private/DM scope and no live Slack or Think path
-  is enabled.
+- C14A/B1/B2 now carry bounded public Slack history, threads, overlapping incremental windows,
+  signed edit/delete events and bounded message-file bytes through raw-custody V2. Public messages
+  and safe UTF-8 file text pass trusted adaptation, exact channel/actor grounding and current
+  authorization; restrictive authority fences stored Evidence and stale polling cannot undo a
+  newer delete. Complete provider inventories and representative load remain C14B2b2c. C15 owns all
+  private/DM scope, C14-live owns actual Slack/file-host facts, and no live Slack or Think path is
+  enabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19433,3 +19434,33 @@ Lifecycle accounting:
   trial paths, deployed switches and Think behavior.
 - Deferred: files, complete provider inventory and representative load to C14B2b2b; live provider
   facts to C14-live; private/DM scope to C15.
+
+## 2026-10-01 — C14B2b2b carries public-message text files through governed custody
+
+Tests first extended the shared bounded HTTP client with authenticated binary reads. The Slack
+worker now discovers file IDs only from already-custodied message pages, registers window-bound file
+resources before parent progress, reloads exact metadata, enforces the configured origin and size,
+and sends downloaded bytes through raw-custody V2. Overlapping windows receive distinct resource
+identities while converging later on the stable channel/message/file Evidence identity.
+
+The unified normalizer turns bounded non-empty UTF-8 into document Evidence with the public channel
+as its typed primary Object. Binary, empty and text-over-ceiling files stay in raw custody and emit
+controls. A disposable PostgreSQL proof covers file discovery/download/custody, adaptation, Evidence
+storage, exact channel grounding, current authorization and READY. Another proves an untrusted URL
+is rejected before content access. This is local loopback evidence; real Slack documents private
+file URLs on a separate authenticated host, which remains an explicit C14-live qualification.
+
+Lifecycle accounting:
+
+- Added: source-neutral bounded binary HTTP response/read, restartable Slack file resources, safe
+  text normalization and provider-free end-to-end tests.
+- Modified: Slack normalization/adaptation/projector source-item shapes, the typed file-to-channel
+  relationship, additive document Evidence constant/export and reviewed public-contract snapshot;
+  no database schema or migration changed.
+- Superseded: treating message file metadata alone as sufficient public-file ingestion.
+- Retired or deleted: nothing; lower-level message/event functions and trial paths remain active.
+- Preserved: exact raw bytes, canonical message semantics, tenant/channel access, unsupported-file
+  controls, private/DM isolation, disabled deployment and unchanged Think behavior.
+- Deferred: real file-host policy and provider behavior to C14-live; non-text extraction until a
+  selected format/parser has its own deterministic safety gate; complete inventory and load to
+  C14B2b2c.

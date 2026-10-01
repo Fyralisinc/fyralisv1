@@ -6795,3 +6795,15 @@ Future guardrail: preserve ingress provenance in the normalized envelope, but gi
 composition a shared normalizer identity and derive canonical Evidence only from stable source
 facts. Prove one canonical effect across paths. When a newer explicit lifecycle fact already exists,
 complete an older snapshot as a no-op rather than retrying it or weakening the restrictive head.
+
+## LRN-20261001-INGESTION-101 — Attachment metadata is not attachment custody
+
+A file ID and private URL inside a durably stored Slack message prove only that Slack described an
+attachment at capture time. They do not preserve its bytes, and following that provider-controlled
+URL without an exact origin rule creates a credential-bearing request forgery boundary.
+
+Future guardrail: make each discovered attachment a durable child resource before parent progress,
+recheck current authority and provider metadata, require bounded authenticated download from an
+explicitly trusted origin, and custody bytes independently. Promote only formats with deterministic
+safe extraction; preserve unsupported bytes plus a control outcome rather than inventing text or
+blocking the entire message stream.

@@ -79,6 +79,23 @@ def test_bounded_http_retries_429_and_5xx_without_leaking_secret() -> None:
     assert token not in repr(client)
 
 
+def test_binary_get_is_bounded_and_authenticated() -> None:
+    token = "synthetic-secret-never-log"
+    body = b"bounded synthetic file\n"
+    with mock_source([(200, {"Content-Type": "text/plain"}, body)]) as (base_url, requests):
+        client = SourceHttpClient(
+            base_url=base_url,
+            credential=SourceRuntimeCredentialV1(secret=SecretStr(token)),
+            limits=SourceHttpLimitsV1(max_response_bytes=1024),
+        )
+
+        response = client.get_bytes("/files/F-SYNTHETIC/download")
+
+    assert response.raw == body
+    assert response.content_type == "text/plain"
+    assert requests == [("/files/F-SYNTHETIC/download", f"Bearer {token}")]
+
+
 def test_json_post_uses_canonical_body_and_never_places_secret_in_url() -> None:
     class Response:
         def __enter__(self) -> "Response":

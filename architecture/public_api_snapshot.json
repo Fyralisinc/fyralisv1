@@ -22203,7 +22203,8 @@
               "pr_targets_repository",
               "review_belongs_to_repository",
               "review_comment_belongs_to_repository",
-              "message_belongs_to_channel"
+              "message_belongs_to_channel",
+              "file_shared_in_channel"
             ],
             "title": "Relationship",
             "type": "string"
@@ -22652,7 +22653,8 @@
               "pr_targets_repository",
               "review_belongs_to_repository",
               "review_comment_belongs_to_repository",
-              "message_belongs_to_channel"
+              "message_belongs_to_channel",
+              "file_shared_in_channel"
             ],
             "title": "Relationship",
             "type": "string"
@@ -22793,7 +22795,8 @@
               "pr_targets_repository",
               "review_belongs_to_repository",
               "review_comment_belongs_to_repository",
-              "message_belongs_to_channel"
+              "message_belongs_to_channel",
+              "file_shared_in_channel"
             ],
             "title": "Relationship",
             "type": "string"
@@ -23190,7 +23193,8 @@
               "pr_targets_repository",
               "review_belongs_to_repository",
               "review_comment_belongs_to_repository",
-              "message_belongs_to_channel"
+              "message_belongs_to_channel",
+              "file_shared_in_channel"
             ],
             "title": "Relationship",
             "type": "string"
@@ -23314,7 +23318,8 @@
               "pr_targets_repository",
               "review_belongs_to_repository",
               "review_comment_belongs_to_repository",
-              "message_belongs_to_channel"
+              "message_belongs_to_channel",
+              "file_shared_in_channel"
             ],
             "title": "Relationship",
             "type": "string"
@@ -24106,7 +24111,8 @@
               "pr_targets_repository",
               "review_belongs_to_repository",
               "review_comment_belongs_to_repository",
-              "message_belongs_to_channel"
+              "message_belongs_to_channel",
+              "file_shared_in_channel"
             ],
             "title": "Relationship",
             "type": "string"
@@ -24562,7 +24568,8 @@
           "pr_targets_repository",
           "review_belongs_to_repository",
           "review_comment_belongs_to_repository",
-          "message_belongs_to_channel"
+          "message_belongs_to_channel",
+          "file_shared_in_channel"
         ],
         "title": "Relationship",
         "type": "string"

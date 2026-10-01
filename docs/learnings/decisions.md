@@ -10523,3 +10523,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: sanitized event/poll parity proof; disposable PostgreSQL one-effect/two-receipt proof;
   delete-then-stale-poll proof; Slack acquisition/event/authority, generic coordinator,
   architecture and contract regressions.
+
+## DEC-20261001-373 — Custody Slack files separately and promote only bounded safe text
+
+- Status: accepted for local/provider-free C14B2b2b; real Slack file-host behavior, non-text
+  extraction, complete inventory, deployment and activation remain unapproved.
+- Decision: discover file IDs only from already-custodied public messages and register each
+  channel/message/file/window tuple as its own restartable acquisition resource before advancing
+  the parent cursor. Recheck `files.info`, size, current authority and an exact configured origin;
+  download with bearer authentication and custody exact bytes through raw-custody V2. Normalize
+  bounded non-empty UTF-8 as channel-grounded document Evidence. Retain binary, empty and overly
+  large bytes in raw custody but emit a deterministic control instead of guessing extraction.
+- Consequences: file retries and overlapping windows are idempotent, credentials never enter URLs
+  or artifacts, and a provider-controlled URL cannot redirect the connector to another host. Text
+  files use the shared Evidence/grounding/authorization path. The provider-free origin restriction
+  intentionally cannot claim real Slack's separately hosted private-file URLs; C14-live must add
+  and qualify an explicit host policy using the documented `files:read` bearer behavior.
+- Evidence: bounded authenticated binary HTTP test; PostgreSQL parent-before-file resource proof;
+  exact raw-byte custody, text normalization, adapter, Evidence, grounding and READY proof;
+  untrusted-origin rejection; all Slack/coordinator/authorization/architecture regressions.

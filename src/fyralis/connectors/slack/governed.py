@@ -41,6 +41,7 @@ from .types import SlackInstallationAuthorityV1, SlackRuntimeCredentialV1
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=512, pattern=r"\S")]
 _TIMESTAMP = re.compile(r"^[0-9]{1,20}\.[0-9]{1,10}$")
+_FILE_ID = re.compile(r"^[A-Za-z0-9_-]{1,255}$")
 
 
 class SlackRawCustody(RawObjectStore, Protocol):
@@ -136,6 +137,19 @@ class SlackResourceClientV1:
             or resource.range_end is None
         ):
             raise SlackAcquisitionError("Slack resource authority does not match configuration")
+        file_identity = _parse_file_resource(resource.resource_id)
+        if file_identity is not None:
+            if cursor is not None:
+                raise SlackAcquisitionError("Slack file resource cannot be paginated")
+            channel, _message_timestamp, file_id, encoded_window = file_identity
+            actual_window = (_micros(resource.range_start), _micros(resource.range_end))
+            if encoded_window is not None and encoded_window != actual_window:
+                raise SlackAcquisitionError("Slack file window does not match its range")
+            if channel not in {item.channel_id for item in authority.public_channels}:
+                raise SlackAcquisitionError("Slack file resource is outside trusted scope")
+            self.assert_current_authority()
+            self._assert_workspace()
+            return self._fetch_file(resource, file_id=file_id)
         channel, parent, encoded_window = _parse_resource(resource.resource_id)
         actual_window = (_micros(resource.range_start), _micros(resource.range_end))
         if encoded_window is not None and encoded_window != actual_window:
@@ -206,6 +220,61 @@ class SlackResourceClientV1:
             raw_digest=hashlib.sha256(response.raw).hexdigest(),
         )
 
+    def _fetch_file(self, resource: AcquisitionResourceV1, *, file_id: str) -> SlackResourcePageV1:
+        try:
+            response = self._http.get("/api/files.info", query={"file": file_id})
+        except SourceAccessOrExistenceUnknown as error:
+            raise SlackAcquisitionError("Slack file access or existence is unknown") from error
+        except SourceAuthenticationError as error:
+            raise SlackAcquisitionError("Slack authentication failed") from error
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise SlackAcquisitionError(str(error)) from error
+        file = response.payload.get("file")
+        if response.payload.get("ok") is not True or type(file) is not dict:
+            raise SlackAcquisitionError("Slack returned malformed file metadata")
+        size = file.get("size")
+        url = file.get("url_private_download")
+        if (
+            file.get("id") != file_id
+            or type(size) is not int
+            or size < 0
+            or size > self._configuration.http_limits.max_response_bytes
+            or type(url) is not str
+        ):
+            raise SlackAcquisitionError("Slack returned malformed or oversized file metadata")
+        parsed = urlsplit(url)
+        base = urlsplit(self._configuration.base_url)
+        if (
+            (parsed.scheme, parsed.hostname, parsed.port) != (base.scheme, base.hostname, base.port)
+            or parsed.username is not None
+            or parsed.password is not None
+            or not parsed.path.startswith("/")
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise SlackAcquisitionError("Slack file download origin is not trusted")
+        try:
+            downloaded = self._http.get_bytes(parsed.path)
+        except SourceAccessOrExistenceUnknown as error:
+            raise SlackAcquisitionError("Slack file access or existence is unknown") from error
+        except SourceAuthenticationError as error:
+            raise SlackAcquisitionError("Slack authentication failed") from error
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise SlackAcquisitionError(str(error)) from error
+        if len(downloaded.raw) != size:
+            raise SlackAcquisitionError("Slack file size changed during acquisition")
+        self.assert_current_authority()
+        return SlackResourcePageV1(
+            installation_generation=self._configuration.authority.installation_generation,
+            resource_kind="slack_message_file",
+            resource_id=resource.resource_id,
+            request_cursor=None,
+            next_cursor=None,
+            complete=True,
+            raw_response=downloaded.raw,
+            raw_digest=hashlib.sha256(downloaded.raw).hexdigest(),
+        )
+
     def _assert_workspace(self) -> None:
         if self._workspace_verified:
             return
@@ -270,7 +339,9 @@ class SlackGovernedAcquisitionWorker:
                 connector_installation_id=self.installation.connector_installation_id,
                 installation_generation=self.installation.installation_generation,
                 capture_id=capture_id,
-                ingress_kind="slack_poll",
+                ingress_kind=(
+                    "slack_file" if page.resource_kind == "slack_message_file" else "slack_poll"
+                ),
                 resource_kind=page.resource_kind,
                 resource_id=page.resource_id,
                 stream_name="fyralis.v1.raw.slack",
@@ -294,6 +365,7 @@ class SlackGovernedAcquisitionWorker:
             if self.after_stage is not None:
                 self.after_stage("custody_recorded")
             self._register_threads(resource, page.raw_response, now=now)
+            self._register_files(resource, page.raw_response, now=now)
             self.client.assert_current_authority()
             return self.state.advance_cursor(self.installation, lease, command.capture_id, now=now)
         finally:
@@ -313,12 +385,17 @@ class SlackGovernedAcquisitionWorker:
         raw = self.objects.read(attempt.receipt.object_receipt.object_key)
         if hashlib.sha256(raw).hexdigest() != attempt.page_digest:
             raise SlackAcquisitionError("durable Slack raw custody failed integrity verification")
-        _, parent, _ = _parse_resource(resource.resource_id)
+        file_identity = _parse_file_resource(resource.resource_id)
+        parent = None if file_identity is not None else _parse_resource(resource.resource_id)[1]
         return (
             SlackResourcePageV1(
                 installation_generation=self.installation.installation_generation,
                 resource_kind=(
-                    "slack_channel_history" if parent is None else "slack_thread_replies"
+                    "slack_message_file"
+                    if file_identity is not None
+                    else "slack_channel_history"
+                    if parent is None
+                    else "slack_thread_replies"
                 ),
                 resource_id=resource.resource_id,
                 request_cursor=attempt.cursor_before,
@@ -333,6 +410,8 @@ class SlackGovernedAcquisitionWorker:
     def _register_threads(
         self, parent_resource: AcquisitionResourceV1, raw_page: bytes, *, now: datetime
     ) -> None:
+        if _parse_file_resource(parent_resource.resource_id) is not None:
+            return
         channel, parent, encoded_window = _parse_resource(parent_resource.resource_id)
         if parent is not None:
             return
@@ -369,6 +448,49 @@ class SlackGovernedAcquisitionWorker:
                 ),
                 now=now + timedelta(microseconds=1),
             )
+
+    def _register_files(
+        self, parent_resource: AcquisitionResourceV1, raw_page: bytes, *, now: datetime
+    ) -> None:
+        if _parse_file_resource(parent_resource.resource_id) is not None:
+            return
+        channel, _parent, encoded_window = _parse_resource(parent_resource.resource_id)
+        payload = _closed_object(raw_page)
+        messages = payload.get("messages")
+        if type(messages) is not list:
+            raise SlackAcquisitionError("Slack history page changed after validation")
+        for value in messages:
+            if type(value) is not dict:
+                raise SlackAcquisitionError("Slack history page changed after validation")
+            timestamp = value.get("ts")
+            if type(timestamp) is not str or _TIMESTAMP.fullmatch(timestamp) is None:
+                raise SlackAcquisitionError("Slack returned malformed message identity")
+            files = value.get("files", [])
+            if type(files) is not list or len(files) > 100:
+                raise SlackAcquisitionError("Slack returned malformed or oversized file list")
+            for file in files:
+                if type(file) is not dict:
+                    raise SlackAcquisitionError("Slack returned malformed file identity")
+                file_id = file.get("id")
+                if type(file_id) is not str or _FILE_ID.fullmatch(file_id) is None:
+                    raise SlackAcquisitionError("Slack returned malformed file identity")
+                resource_id = f"file/{channel}/{timestamp}/{file_id}"
+                if encoded_window is not None:
+                    start, end = encoded_window
+                    resource_id += f"/window/{start}/{end}"
+                self.state.register_resource(
+                    AcquisitionResourceV1(
+                        tenant_id=parent_resource.tenant_id,
+                        source_instance_id=parent_resource.source_instance_id,
+                        connector_installation_id=parent_resource.connector_installation_id,
+                        installation_generation=parent_resource.installation_generation,
+                        resource_id=resource_id,
+                        lane=AcquisitionLaneV1.BACKFILL,
+                        range_start=parent_resource.range_start,
+                        range_end=parent_resource.range_end,
+                    ),
+                    now=now + timedelta(microseconds=1),
+                )
 
 
 def slack_acquisition_installation_v1(
@@ -493,6 +615,30 @@ def _parse_resource(value: str) -> tuple[str, str | None, tuple[int, int] | None
     ):
         return parts[1], parts[3], (int(parts[5]), int(parts[6]))
     raise SlackAcquisitionError("malformed Slack public resource")
+
+
+def _parse_file_resource(value: str) -> tuple[str, str, str, tuple[int, int] | None] | None:
+    parts = value.split("/")
+    if parts[0] != "file":
+        return None
+    if (
+        len(parts) not in {4, 7}
+        or not parts[1]
+        or _TIMESTAMP.fullmatch(parts[2]) is None
+        or _FILE_ID.fullmatch(parts[3]) is None
+    ):
+        raise SlackAcquisitionError("malformed Slack file resource")
+    encoded_window = None
+    if len(parts) == 7:
+        if (
+            parts[4] != "window"
+            or not parts[5].isdigit()
+            or not parts[6].isdigit()
+            or int(parts[6]) <= int(parts[5])
+        ):
+            raise SlackAcquisitionError("malformed Slack file resource")
+        encoded_window = (int(parts[5]), int(parts[6]))
+    return parts[1], parts[2], parts[3], encoded_window
 
 
 def _capture_id(

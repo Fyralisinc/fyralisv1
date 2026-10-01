@@ -57,6 +57,11 @@ class SourceJsonResponseV1(Contract):
     payload: dict[str, object]
 
 
+class SourceBinaryResponseV1(Contract):
+    raw: bytes
+    content_type: Annotated[str, Field(min_length=1, pattern=r"\S")]
+
+
 def validate_trial_base_url(value: str) -> str:
     parsed = urlsplit(value)
     if (
@@ -138,6 +143,9 @@ class SourceHttpClient:
     ) -> SourceJsonResponseV1:
         return self._request("GET", path, query=query)
 
+    def get_bytes(self, path: str) -> SourceBinaryResponseV1:
+        return self._request_raw("GET", path, accept="application/octet-stream")
+
     def post_json(
         self,
         path: str,
@@ -160,13 +168,33 @@ class SourceHttpClient:
         body: bytes | None = None,
         extra_headers: Mapping[str, str] | None = None,
     ) -> SourceJsonResponseV1:
+        response = self._request_raw(
+            method,
+            path,
+            query=query,
+            body=body,
+            extra_headers=extra_headers,
+            accept="application/json",
+        )
+        return SourceJsonResponseV1(raw=response.raw, payload=_closed_json_object(response.raw))
+
+    def _request_raw(
+        self,
+        method: str,
+        path: str,
+        *,
+        query: Mapping[str, str | int] | None = None,
+        body: bytes | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+        accept: str,
+    ) -> SourceBinaryResponseV1:
         if not path.startswith("/") or "?" in path or "#" in path:
             raise ValueError("source path must be absolute and query-free")
         url = f"{self._base_url}{path}"
         if query:
             url = f"{url}?{urlencode(query)}"
         headers = {
-            "Accept": "application/json",
+            "Accept": accept,
             "Authorization": (
                 f"{self._authorization_scheme} {self._credential.secret.get_secret_value()}"
             ),
@@ -194,7 +222,13 @@ class SourceHttpClient:
                         raise SourceMalformedResponse(
                             "source response exceeded the configured byte bound"
                         )
-                    return SourceJsonResponseV1(raw=raw, payload=_closed_json_object(raw))
+                    response_headers = getattr(response, "headers", {})
+                    content_type = response_headers.get("Content-Type", "application/octet-stream")
+                    normalized_content_type = content_type.split(";", 1)[0].strip().casefold()
+                    return SourceBinaryResponseV1(
+                        raw=raw,
+                        content_type=normalized_content_type or "application/octet-stream",
+                    )
             except HTTPError as error:
                 if error.code == 401:
                     raise SourceAuthenticationError("source authentication failed") from error
