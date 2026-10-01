@@ -1,5 +1,24 @@
 # Document continuation and durable diagnostics — 2026-10-01
 
+## Batch126 fresh live qualification complete — 2026-10-01
+
+V42, frozen runtime fe0757df, completed batch126 with exact17/17 publication, one live
+model invocation, zero repairs and zero tool rejections. Model gpt-6-sol/high unchanged.
+Runner 371.126s; provider including tools 331.832s;
+observed tool-window union 111.853s; host outside provider
+39.294s. Final admission validation 0.244s;
+final publication15.629s, including12.093s of refreshed context. The preparation cache was
+not reused: three later Goal lookups changed the receipt inputs after resolve_and_read.
+The earlierV37 fast path reused preparation in0.005s. Tool count 12.
+V40 separately proved saved-proposal publication with zero calls in25.270s. V37–V41
+failures/recovery attempts remain preserved. V38 acknowledged terminal failure and does not
+count as semantic success. The original source database remains unchanged. Broad Alpen and
+heartbeat remain paused; no batch127 started. No semantic quality review was performed.
+No controlled whole-batch speedup claim: earlier126 live attempts failed,125 is a different batch.
+591 initial tests, subsequent76 expiry tests,62 writer/diagnostic tests and78 EOF/provider/
+database tests passed (overlapping suites, not additive); static gates pass.
+See [report](../reports/document-continuation-20261001.md).
+
 ## Implemented boundary
 
 The failed batch126 request used a section handle as if it addressed the parent document.
@@ -106,3 +125,9 @@ continuation guidance. Valid siblings continue; empty reads never earn citation 
 Negative, reversed, invalid-type, unissued/revoked and revision-changed reads still reject.
 No schema/model/config changes. Historical failure receipts and stricter-boundary evidence
 remain preserved. Broad run paused; one fresh isolated batch126 latency attempt follows.
+
+## Final proof artifacts and cleanup
+
+Live receipts: `/Users/rachinkalakheti/fyralis-company-trial-alpen/document-continuation-qualification-20261001-42`. Runtime commit `fe0757df43ca42ee34e2bd81407f0e34589d2ed0`.
+Removed fatal positive past-EOF rejection and the lifecycle-dependent before_run lookup switch. Canonical expiry now applies atomically before opening checks. Preserved normal reads/Search, invalid-range and authorization rejections, original normalization, schemas/migrations/configuration, all failed artifacts and paused databases. No temporary compatibility flag or deferred cleanup was added. Current/journey/report, decisions and reusable learnings updated; TODO unchanged because there is no new agreed deferral.
+Token usage is recorded in timing-breakdown.json; provider dollar cost is unavailable. Provider time outside tool windows includes inference, transport and scheduling; nested host phases must not be added to tool/total time.
