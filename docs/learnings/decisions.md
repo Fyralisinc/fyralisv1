@@ -1,5 +1,15 @@
 # Decision record
 
+## DEC-20261001-EMPTY-STATE-SCOPE — Carry non-direct authority without State detail
+
+An Object State target's trusted write scope must reach the first model packet
+even when routing selects no current State entry for it. Emit an empty
+`ObjectLocalStateContext` for such non-direct targets; direct empty targets keep
+the established compact default. This prevents detail selection from silently
+turning `visible_support_only` into `direct`. Final admission remains the
+authority. No schema, migration, flag, dual path, or model change is needed.
+See the [batch-151 report](../reports/alpen-batch151-empty-support-scope-20261001.md).
+
 ## DEC-20261001-GOAL-SUPPORT-READ — Visible Goal support can open original Evidence
 
 An Evidence handle delivered as `basis_evidence` on a visible Goal definition,

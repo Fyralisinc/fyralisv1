@@ -1,5 +1,17 @@
 # Implementation journey
 
+## 2026-10-01 — Preserve write scope without selected State entries
+
+V58 stopped before repair at batch 151 after final admission called one Object
+support-only. Its first packet had marked that Object direct. The trusted State
+target existed, but the detail selector had delivered no entries; the adapter
+treated the missing detail context as direct. We now deliver the target's
+non-direct scope even when there are no selected entries. Focused tests verify
+the first packet and the 511-test assimilation gate passes. The saved first
+proposal remains reusable except for one localized Object section. V58 and
+all earlier run artifacts are preserved. See the
+[batch-151 report](../reports/alpen-batch151-empty-support-scope-20261001.md).
+
 ## 2026-10-01 — Review the next five Alpen stops before resuming
 
 V57 passed batch 150 exactly, then timed out at batch 151 after one 1800-second

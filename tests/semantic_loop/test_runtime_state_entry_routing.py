@@ -226,6 +226,27 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
         visible_handles = {entry.entry for entry in entries}
         assert targets[28].current.active_entries[0].handle not in visible_handles
         assert targets[29].current.active_entries[0].handle not in visible_handles
+        support_only = snapshot.model_copy(
+            update={
+                "targets": (
+                    *targets[:28],
+                    targets[28].model_copy(update={"write_scope": "visible_support_only"}),
+                    *targets[29:],
+                )
+            }
+        )
+        support_state = _ExecutionState(
+            exposure=state.exposure,
+            context=context,
+            object_state_snapshot=support_only,
+        )
+        support_contexts = _object_local_state_contexts(request, support_state)
+        support_handle = _object_state_target_handles(request, support_state)[28]
+        support_context = next(
+            item for item in support_contexts if item.object_handle == support_handle
+        )
+        assert support_context.write_scope == "visible_support_only"
+        assert support_context.entries == ()
     assert set(required) == expected_required
     assert not {entry.entry for entry in catalog} & set(required)
     assert {entry.entry for entry in catalog} <= {entry.entry for entry in entries}

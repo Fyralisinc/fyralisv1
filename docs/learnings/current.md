@@ -1,5 +1,18 @@
 # Current implementation context
 
+## 2026-10-01 — V58 batch 151 stopped on an omitted support-only scope
+
+V58's first call completed in 303.8 seconds after V57's timeout. Final State
+admission rejected one Object section as `visible_support_only`; the worker
+stopped before a second call and all 16 routes remain pending. Its initial
+packet had instead shown that Object as `direct`, because entry routing omitted
+all of its State and the reconciliation adapter defaulted an absent context to
+direct. A scope-only context now preserves the trusted non-direct write scope
+in the first packet. Focused tests and the 511-test assimilation gate pass.
+V58 and earlier bundles/databases are preserved. An isolated continuation must
+reuse the saved proposal and review only the affected section. See the
+[investigation](../reports/alpen-batch151-empty-support-scope-20261001.md).
+
 ## 2026-10-01 — V57 batch 151 timeout and five-incident review
 
 V57 completed batch 150 in one call, zero repairs and exact 14/14 publication.

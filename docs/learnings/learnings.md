@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## 2026-10-01 — Selection of detail must not select authority
+
+An empty model-facing State context can mean the entry budget omitted every
+entry, while the trusted target still has a non-direct write scope. When an
+adapter infers `direct` from that absence, its first prompt disagrees with
+final admission and forces avoidable repair. Test the complete path from
+trusted target through routed context, adapter, and compact first packet for
+zero-entry as well as populated targets.
+
 ## 2026-10-01 — Separate tool cost from provider silence
 
 A timeout after many tool calls can reflect real tool-sequence latency, while

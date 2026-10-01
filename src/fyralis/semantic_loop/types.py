@@ -697,7 +697,7 @@ class ObjectLocalStateContext(Contract):
     def object_target(self) -> "ObjectLocalStateContext":
         if self.object_handle.kind != HandleKind.OBJECT:
             raise ValueError("Object-local state context requires an Object handle")
-        if not self.entries and self.legacy_orientation is None:
+        if not self.entries and self.legacy_orientation is None and self.write_scope == "direct":
             raise ValueError("Object-local state context requires entries or legacy orientation")
         if self.entries and self.legacy_orientation is not None:
             raise ValueError("entry State and legacy orientation cannot share one current context")

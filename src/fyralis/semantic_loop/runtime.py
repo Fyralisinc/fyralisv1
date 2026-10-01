@@ -4244,7 +4244,7 @@ def _object_local_state_contexts(
             + sum(len(item.dimension or "") + len(item.statement) for item in displaced),
         )
         detailed_entry_version_ids = set(routing.detailed_entry_version_ids)
-    return tuple(
+    contexts = tuple(
         ObjectLocalStateContext(
             object_handle=handle_by_id.get(item.object_id)
             or make_run_handle(
@@ -4336,6 +4336,23 @@ def _object_local_state_contexts(
                 for entry in item.current.active_entries
             )
         )
+    )
+    if request.mode == RunMode.QUESTION:
+        return contexts
+    # Selection can omit every entry for a support-only target. Its write scope
+    # still has to reach the model; otherwise reconciliation defaults it to direct.
+    delivered = {item.object_handle for item in contexts}
+    return contexts + tuple(
+        ObjectLocalStateContext(
+            object_handle=handle,
+            write_scope=item.write_scope,
+        )
+        for item, handle in zip(
+            state.object_state_snapshot.targets,
+            _object_state_target_handles(request, state),
+            strict=True,
+        )
+        if item.write_scope != "direct" and handle not in delivered
     )
 
 
