@@ -268,6 +268,7 @@ def compose_runtime(
         search_replay_resolver=retrieval,
         goal_store=goals,
         publication_transaction=database_scope.publication,
+        publication_token=lambda: database_scope.publication_token,
     )
     if assimilation_batch_policy is not None and assimilation_batch_size != 1:
         raise ValueError("set assimilation_batch_size or assimilation_batch_policy, not both")

@@ -582,6 +582,91 @@ def test_atomic_joint_commit_and_replay(connection_factory, tenant):
     assert model.calls == 1
 
 
+def test_publication_uses_one_admission_and_transaction_scoped_context(
+    connection_factory, tenant, monkeypatch
+):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+    loop = app.semantic_loop
+    admissions = []
+    preparations = []
+    captured = []
+    prepare = loop._preview_identity_state
+    admit = loop._prepare_finalization
+    validate = loop.validate_prepared_identity_proposal
+
+    def counted_prepare(request):
+        preparations.append(app.database_scope.in_publication)
+        return prepare(request)
+
+    def counted_admit(*args, **kwargs):
+        admissions.append(True)
+        return admit(*args, **kwargs)
+
+    def checked_validate(prepared, response):
+        captured.append(prepared)
+        with pytest.raises(ValueError, match="prepared_context_scope_changed"):
+            loop._check_prepared(
+                prepared.request.model_copy(update={"semantic_run_id": "another-run"}), prepared
+            )
+        return validate(prepared, response)
+
+    monkeypatch.setattr(loop, "_preview_identity_state", counted_prepare)
+    monkeypatch.setattr(loop, "_prepare_finalization", counted_admit)
+    monkeypatch.setattr(loop, "validate_prepared_identity_proposal", checked_validate)
+    result = SharedIdentityBatchRunner(app, AtomicProposalModel(), CONFIG).run(viewer, ids)
+    assert result.acknowledged
+    assert preparations.count(True) == 1
+    assert len(admissions) == 1
+    assert len(captured) == 1
+    prepared = captured[0]
+    # A committed transaction and a later transaction cannot consume the old view.
+    with pytest.raises(ValueError, match="prepared_context_scope_changed"):
+        loop._check_prepared(prepared.request, prepared)
+    with (
+        app.database_scope.publication(repeatable_read=True),
+        pytest.raises(ValueError, match="prepared_context_scope_changed"),
+    ):
+        loop._check_prepared(prepared.request, prepared)
+
+
+def test_native_publication_rechecks_access_after_provider(connection_factory, tenant):
+    from datetime import UTC, datetime
+
+    from fyralis.connectors import normalize_document
+    from fyralis.foundation import SourceInstanceId
+    from fyralis.retrieval import RetrievalStaleSnapshot
+    from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
+
+    app, ids, viewer = staged(connection_factory, tenant, (SOURCE,))
+    ledger = _ledger(connection_factory, tenant)
+    ledger.append_document_revision(
+        normalize_document(_occurrence(tenant, _entitlement(str(viewer.principal_id)))),
+        "initial-doc",
+    )
+    before = counts(connection_factory)
+
+    class RevokeAfterProposal(AtomicProposalModel):
+        def propose_atomic_joint_batch(self, *args, **kwargs):
+            proposal = super().propose_atomic_joint_batch(*args, **kwargs)
+            ledger.append_document_entitlement(
+                tenant,
+                SourceInstanceId("knowledge-docs"),
+                "annual-plan",
+                _entitlement("other-reader", observed_at=datetime(2026, 8, 13, tzinfo=UTC)),
+                "revoke-before-publication",
+            )
+            return proposal
+
+    with pytest.raises(RetrievalStaleSnapshot, match="entitlement version changed"):
+        SharedIdentityBatchRunner(app, RevokeAfterProposal(), CONFIG).run(viewer, ids)
+    assert counts(connection_factory) == before
+
+
 @pytest.mark.parametrize(
     "fault_stage",
     ("after_identity_checkpoint", "after_state_commit", "after_batch_receipt"),

@@ -1,5 +1,15 @@
 # Implementation journey
 
+## 2026-10-01 — Prepared publication fast path
+
+Removed repeated preparation and admission from native finalization. The internal
+handoff is bound to the active publication transaction and exact request. Replay of
+saved Alpen batch 124 matches eight State and three Goal rows except timestamps,
+and publishes exact 12/12 routes with providers forbidden. Admission is subsecond;
+the whole tail remains dominated by the one necessary identity-dependent refresh.
+The new-context tests caught actual-delivery bookkeeping and guided its correction.
+See the prepared-publication report for measured boundaries and remaining live gate.
+
 ## 2026-09-30 — Context computation live gate passes
 
 After fixing the partial test fixture, 521 integration/provider tests and all static

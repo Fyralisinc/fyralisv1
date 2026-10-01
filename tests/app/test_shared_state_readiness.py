@@ -31,13 +31,13 @@ def test_existing_state_precedes_even_no_change_judgment(connection_factory, ten
     later = app.evidence.append_for_identity(source, "held:later").evidence.evidence_id
     calls = []
     preparations = []
-    prepare = app.semantic_loop.prepare_identity_turn
+    prepare = app.semantic_loop.prepare_identity_context
 
     def prepare_counted(request):
         preparations.append(True)
         return prepare(request)
 
-    app.semantic_loop.prepare_identity_turn = prepare_counted
+    app.semantic_loop.prepare_identity_context = prepare_counted
 
     def scripted(command, prompt, workspace, timeout, environment, abort=None):
         calls.append(prompt)

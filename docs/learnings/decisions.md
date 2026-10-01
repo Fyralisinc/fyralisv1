@@ -1,5 +1,14 @@
 # Decision record
 
+## DEC-20261001-PREPARED-PUBLICATION — One prepared context per publication
+
+Reuse execution state, rendered turn and the successful admission plan only inside
+the originating publication transaction and for the exact same request/response.
+Do not reuse an authorization decision across model execution or transactions. The
+post-identity refresh remains necessary because bindings, source attribution, ranking
+and newly relevant State/Goals can change even with the same root Object set.
+Recovery uses the journal reconstruction path. No persistent cache or dual wire contract.
+
 ## DEC-20260930-CONTEXT-COMPUTE — Reuse computation within one preparation
 
 - Decision: one native context preparation owns a transient discovery corpus keyed by

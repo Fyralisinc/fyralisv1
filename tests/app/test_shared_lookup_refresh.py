@@ -33,8 +33,10 @@ def session_fixture(*, prepared=True, new_root=False):
         identities=SimpleNamespace(preview_compact=preview),
         objects=SimpleNamespace(object_registry_version=lambda _: snapshot.object_cutoff_version),
         semantic_loop=SimpleNamespace(
-            prepare_identity_turn=Mock(
-                return_value=(SimpleNamespace(retained_state_entry_handles=()), turn)
+            prepare_identity_context=Mock(
+                return_value=SimpleNamespace(
+                    request=SimpleNamespace(retained_state_entry_handles=()), turn=turn
+                )
             )
         ),
     )
@@ -107,7 +109,9 @@ def test_covered_lookup_checks_candidates_and_frozen_access_every_time():
 
 def test_failed_preparation_never_marks_lookup_coverage():
     session, _ = session_fixture(prepared=False)
-    session.app.semantic_loop.prepare_identity_turn.side_effect = RuntimeError("preparation failed")
+    session.app.semantic_loop.prepare_identity_context.side_effect = RuntimeError(
+        "preparation failed"
+    )
     with pytest.raises(RuntimeError, match="preparation failed"):
         session.turn()
     assert "context_delta" not in session.lookup(LOOKUP)

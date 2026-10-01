@@ -407,8 +407,8 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
             budget=RetrievalBudget(max_results=6),
         ),
     )
-    # Existing State support is hydrated before the model decides whether
-    # further comparison or counterevidence needs Search.
+    # Existing State is delivered first. Supporting Evidence is retrieved by
+    # precise Search when the model needs comparison or counterevidence.
 
     class SearchThenSynthesize:
         def __init__(self) -> None:
@@ -418,15 +418,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
             self.requests.append(request)
             if not request.search_results:
                 assert request.object_local_states[0].entries[0].statement.endswith("legal review.")
-                prior_support = next(
-                    item.handle
-                    for item in request.context.visible_evidence
-                    if item.content == old.candidate.content
-                )
-                assert request.model_evidence_handles == (
-                    *request.context.trigger.evidence_handles,
-                    prior_support,
-                )
+                assert request.model_evidence_handles == request.context.trigger.evidence_handles
                 assert all(
                     item.handle not in request.model_evidence_handles
                     for item in request.context.visible_evidence
@@ -446,7 +438,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
             old_context = next(
                 item
                 for item in request.search_results[-1].results.visible_evidence
-                if "legal review" in item.content
+                if item.content == comparison.candidate.content
             )
             current = request.context.trigger.evidence_handles[0]
             assert current in request.model_evidence_handles

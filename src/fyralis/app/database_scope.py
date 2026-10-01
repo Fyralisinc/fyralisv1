@@ -37,6 +37,11 @@ class RuntimeDatabaseScope:
     def in_publication(self) -> bool:
         return self._connection.get() is not None
 
+    @property
+    def publication_token(self) -> object | None:
+        """Identity of the current transaction; never persisted or sent to a model."""
+        return self._connection.get()
+
     @contextmanager
     def _borrow(self) -> Iterator[Connection[Any]]:
         existing = self._connection.get()

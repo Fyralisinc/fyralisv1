@@ -283,6 +283,9 @@ class _ExecutionState:
     semantic_repairs: int = 0
     protocol_issues: tuple[ProtocolIssue, ...] = ()
     pending_repair: _PendingRepair | None = None
+    admitted: (
+        tuple[tuple[SemanticCall, ...], "_AdmittedFinalization", GoalDisposition | None] | None
+    ) = None
 
     @property
     def repairs(self) -> int:
@@ -299,6 +302,16 @@ class _AdmittedFinalization:
     has_frontier_effects: bool
     investigation_evidence_ids: frozenset[EvidenceId]
     keep_only: bool
+
+
+@dataclass(frozen=True)
+class PreparedIdentityContext:
+    """Internal handoff; publication may consume it only in its originating transaction."""
+
+    request: SemanticRunRequest
+    turn: SemanticTurnRequest
+    state: _ExecutionState
+    transaction: object | None
 
 
 @dataclass(frozen=True)
@@ -363,8 +376,10 @@ class SemanticLoop:
         search_replay_resolver: SearchReplayResolver | None = None,
         goal_store: PostgresGoalStore | None = None,
         publication_transaction: Callable[[], AbstractContextManager[None]] | None = None,
+        publication_token: Callable[[], object | None] | None = None,
     ) -> None:
         self._publication_transaction = publication_transaction or nullcontext
+        self._publication_token = publication_token or (lambda: None)
         self._goal_store = goal_store
         self._model = model
         self._retriever = retriever
@@ -669,10 +684,15 @@ class SemanticLoop:
         request: SemanticRunRequest,
         state: _ExecutionState,
         response: SemanticTurnResponse,
+        *,
+        turn: SemanticTurnRequest | None = None,
+        retain_plan: bool = False,
     ) -> tuple[str, ...]:
-        turn = self._turn_request(request, state)
+        turn = turn or self._turn_request(request, state)
+        state.admitted = None
+        disposition = None
         try:
-            self._prepare_finalization(request, state, turn, response.calls)
+            plan = self._prepare_finalization(request, state, turn, response.calls)
             if response.goal_rejection is not None:
                 return (
                     response.goal_rejection.model_dump_json()
@@ -692,6 +712,8 @@ class SemanticLoop:
             return (error.pending.error_code,)
         except (_StructuralResponse, _UnresolvedResponse, _RetryableResponse) as error:
             return (error.code,)
+        if retain_plan:
+            state.admitted = (response.calls, plan, disposition)
         return ()
 
     def preview_identity_turn(self, request: SemanticRunRequest) -> SemanticTurnRequest:
@@ -707,7 +729,31 @@ class SemanticLoop:
         State. This view lives only for this preparation; the next tool call reads
         and authorizes again.
         """
-        return self._retain_identity_turn(request, self._preview_identity_state(request))
+        prepared = self.prepare_identity_context(request)
+        return prepared.request, prepared.turn
+
+    def prepare_identity_context(self, request: SemanticRunRequest) -> PreparedIdentityContext:
+        state = self._preview_identity_state(request)
+        request, turn = self._retain_identity_turn(request, state)
+        return PreparedIdentityContext(request, turn, state, self._publication_token())
+
+    def _check_prepared(
+        self, request: SemanticRunRequest, prepared: PreparedIdentityContext
+    ) -> None:
+        if (
+            prepared.transaction is None
+            or prepared.transaction is not self._publication_token()
+            or prepared.request != request
+        ):
+            raise ValueError("prepared_context_scope_changed")
+
+    def validate_prepared_identity_proposal(
+        self, prepared: PreparedIdentityContext, response: SemanticTurnResponse
+    ) -> tuple[str, ...]:
+        self._check_prepared(prepared.request, prepared)
+        return self._validate_proposal(
+            prepared.request, prepared.state, response, turn=prepared.turn, retain_plan=True
+        )
 
     def _retain_identity_turn(
         self, request: SemanticRunRequest, state: _ExecutionState
@@ -844,13 +890,19 @@ class SemanticLoop:
 
     @contextmanager
     def conversation(
-        self, request: SemanticRunRequest, *, external_provider: bool = True
+        self,
+        request: SemanticRunRequest,
+        *,
+        external_provider: bool = True,
+        prepared: PreparedIdentityContext | None = None,
     ) -> Iterator[SemanticConversation]:
         """Open the real journal/admission pipeline without starting a provider session.
 
         The caller must close this scope. Abandoning an inflight turn keeps its durable
         indeterminate receipt, exactly as interruption of the ordinary run does.
         """
+        if prepared is not None:
+            self._check_prepared(request, prepared)
         if RunCapability.GOAL in request.capabilities and self._goal_store is None:
             raise SemanticModelPreflightError("goal_store_unavailable")
         if RunCapability.MEMORY_EDIT in request.capabilities and self._memory_writer is None:
@@ -890,7 +942,9 @@ class SemanticLoop:
             return
         with self._journal.claim(request) as lease:
             conversation = SemanticConversation(
-                self._run_claimed(request, lease, external_provider=external_provider)
+                self._run_claimed(
+                    request, lease, external_provider=external_provider, prepared=prepared
+                )
             )
             try:
                 yield conversation
@@ -931,6 +985,7 @@ class SemanticLoop:
         lease: SemanticRunLease,
         *,
         external_provider: bool = False,
+        prepared: PreparedIdentityContext | None = None,
     ) -> Generator[SemanticConversationTurn, SemanticTurnResponse, SemanticRunOutcome]:
         journal = self._journal.begin_or_load(request)
         if journal.terminal_outcome is not None:
@@ -947,151 +1002,169 @@ class SemanticLoop:
             self._journal.fail_inflight(request, lease, journal.semantic_calls, outcome)
             return outcome
 
-        if journal.investigation_context is not None:
-            self._reauthorize_investigation_context(request, journal.investigation_context)
-        try:
-            exposure = self._exposure_resolver.expose(
-                request.tenant_id,
-                request.principal,
-                request.context,
+        # A recovered journal reconstructs its own recorded context. Only a new
+        # journal consumes the just-prepared state from this publication transaction.
+        if prepared is not None and not journal.attempts and journal.object_state_context is None:
+            self._check_prepared(request, prepared)
+            state = prepared.state
+            self._journal.record_investigation_context(
+                request, lease, state.investigation_activation
             )
-        except RetrievalHandleError:
-            raise
-        except RetrievalError:
-            outcome = self._failed(
-                request,
-                journal.semantic_calls,
-                journal.search_count,
-                journal.repair_count,
-                SemanticDisposition.FAILED_RETRYABLE,
-                "initial_exposure_unavailable",
-            )
-            self._journal.mark_terminal(request, lease, outcome)
-            return outcome
-        activation = journal.investigation_context
-        if activation is None and request.mode != RunMode.QUESTION:
-            activation = self._activate_investigations(request, exposure)
-            self._journal.record_investigation_context(request, lease, activation)
-        activation = activation or InvestigationActivation()
-        object_state_snapshot = journal.object_state_context
-        if object_state_snapshot is None and self._object_state_store is not None:
+            if state.object_state_snapshot is not None:
+                self._journal.record_object_state_context(
+                    request, lease, state.object_state_snapshot
+                )
+            if state.goal_snapshot is not None:
+                self._journal.record_goal_context(request, lease, state.goal_snapshot)
+            prepared_turn = prepared.turn
+        else:
+            prepared_turn = None
+            if journal.investigation_context is not None:
+                self._reauthorize_investigation_context(request, journal.investigation_context)
             try:
-                object_state_snapshot = self._read_initial_object_state(
-                    request, exposure, activation
-                )
-            except ObjectLocalStateConflict as error:
-                outcome = self._failed(
-                    request,
-                    journal.semantic_calls,
-                    journal.search_count,
-                    journal.repair_count,
-                    SemanticDisposition.FAILED_RETRYABLE,
-                    f"object_state_context_changed: {error}",
-                )
-                self._journal.mark_terminal(request, lease, outcome)
-                return outcome
-            assert object_state_snapshot is not None
-            self._journal.record_object_state_context(
-                request,
-                lease,
-                object_state_snapshot,
-            )
-        if request.mode == RunMode.QUESTION and journal.investigation_context is None:
-            if self._investigation_store is not None:
-                uncertainty_objects = set(_question_state_seed_ids(request, exposure))
-                if object_state_snapshot is not None:
-                    uncertainty_objects.update(
-                        item.object_id for item in object_state_snapshot.targets
-                    )
-                    uncertainty_objects.update(
-                        item.object_id for item in object_state_snapshot.context_objects
-                    )
-                activation = self._investigation_store.read_for_question(
-                    request.tenant_id,
-                    request.principal,
-                    request.context.trigger.question or "",
-                    tuple(sorted(uncertainty_objects, key=str)),
-                    evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
-                    max_results=request.config.max_activated_investigations_per_run,
-                    include_ids=request.config.goal_gap or request.goal_next_context is not None,
-                    snapshot=request.context.snapshot,
-                )
-            self._journal.record_investigation_context(request, lease, activation)
-        if object_state_snapshot is not None and self._object_state_store is None:
-            outcome = self._failed(
-                request,
-                journal.semantic_calls,
-                journal.search_count,
-                journal.repair_count,
-                SemanticDisposition.FAILED_RETRYABLE,
-                "object_state_store_unavailable",
-            )
-            self._journal.mark_terminal(request, lease, outcome)
-            return outcome
-        state_context = request.context
-        if (
-            request.mode == RunMode.QUESTION
-            and object_state_snapshot is not None
-            and self._evidence_hydrator is not None
-        ):
-            try:
-                state_context = self._hydrate_discovered_state(
-                    request,
-                    state_context,
-                    object_state_snapshot,
-                )
                 exposure = self._exposure_resolver.expose(
                     request.tenant_id,
                     request.principal,
-                    state_context,
+                    request.context,
                 )
-            except (ObjectLocalStateConflict, RetrievalError) as error:
+            except RetrievalHandleError:
+                raise
+            except RetrievalError:
                 outcome = self._failed(
                     request,
                     journal.semantic_calls,
                     journal.search_count,
                     journal.repair_count,
                     SemanticDisposition.FAILED_RETRYABLE,
-                    _validation_error_code("object_state_basis_unavailable", error),
+                    "initial_exposure_unavailable",
                 )
                 self._journal.mark_terminal(request, lease, outcome)
                 return outcome
-        goal_snapshot = journal.goal_context
-        if RunCapability.GOAL in request.capabilities and goal_snapshot is None:
-            assert self._goal_store is not None
-            goal_snapshot = self._goal_store.load(
-                request.tenant_id,
-                request.principal,
-                request.context.snapshot,
-                object_ids=_goal_scope_object_ids(request, exposure),
-                publication_sequence=(
-                    request.prior_goal_lookups[0].snapshot.publication_sequence
-                    if request.prior_goal_lookups
-                    else None
-                ),
+            activation = journal.investigation_context
+            if activation is None and request.mode != RunMode.QUESTION:
+                activation = self._activate_investigations(request, exposure)
+                self._journal.record_investigation_context(request, lease, activation)
+            activation = activation or InvestigationActivation()
+            object_state_snapshot = journal.object_state_context
+            if object_state_snapshot is None and self._object_state_store is not None:
+                try:
+                    object_state_snapshot = self._read_initial_object_state(
+                        request, exposure, activation
+                    )
+                except ObjectLocalStateConflict as error:
+                    outcome = self._failed(
+                        request,
+                        journal.semantic_calls,
+                        journal.search_count,
+                        journal.repair_count,
+                        SemanticDisposition.FAILED_RETRYABLE,
+                        f"object_state_context_changed: {error}",
+                    )
+                    self._journal.mark_terminal(request, lease, outcome)
+                    return outcome
+                assert object_state_snapshot is not None
+                self._journal.record_object_state_context(
+                    request,
+                    lease,
+                    object_state_snapshot,
+                )
+            if request.mode == RunMode.QUESTION and journal.investigation_context is None:
+                if self._investigation_store is not None:
+                    uncertainty_objects = set(_question_state_seed_ids(request, exposure))
+                    if object_state_snapshot is not None:
+                        uncertainty_objects.update(
+                            item.object_id for item in object_state_snapshot.targets
+                        )
+                        uncertainty_objects.update(
+                            item.object_id for item in object_state_snapshot.context_objects
+                        )
+                    activation = self._investigation_store.read_for_question(
+                        request.tenant_id,
+                        request.principal,
+                        request.context.trigger.question or "",
+                        tuple(sorted(uncertainty_objects, key=str)),
+                        evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
+                        max_results=request.config.max_activated_investigations_per_run,
+                        include_ids=request.config.goal_gap
+                        or request.goal_next_context is not None,
+                        snapshot=request.context.snapshot,
+                    )
+                self._journal.record_investigation_context(request, lease, activation)
+            if object_state_snapshot is not None and self._object_state_store is None:
+                outcome = self._failed(
+                    request,
+                    journal.semantic_calls,
+                    journal.search_count,
+                    journal.repair_count,
+                    SemanticDisposition.FAILED_RETRYABLE,
+                    "object_state_store_unavailable",
+                )
+                self._journal.mark_terminal(request, lease, outcome)
+                return outcome
+            state_context = request.context
+            if (
+                request.mode == RunMode.QUESTION
+                and object_state_snapshot is not None
+                and self._evidence_hydrator is not None
+            ):
+                try:
+                    state_context = self._hydrate_discovered_state(
+                        request,
+                        state_context,
+                        object_state_snapshot,
+                    )
+                    exposure = self._exposure_resolver.expose(
+                        request.tenant_id,
+                        request.principal,
+                        state_context,
+                    )
+                except (ObjectLocalStateConflict, RetrievalError) as error:
+                    outcome = self._failed(
+                        request,
+                        journal.semantic_calls,
+                        journal.search_count,
+                        journal.repair_count,
+                        SemanticDisposition.FAILED_RETRYABLE,
+                        _validation_error_code("object_state_basis_unavailable", error),
+                    )
+                    self._journal.mark_terminal(request, lease, outcome)
+                    return outcome
+            goal_snapshot = journal.goal_context
+            if RunCapability.GOAL in request.capabilities and goal_snapshot is None:
+                assert self._goal_store is not None
+                goal_snapshot = self._goal_store.load(
+                    request.tenant_id,
+                    request.principal,
+                    request.context.snapshot,
+                    object_ids=_goal_scope_object_ids(request, exposure),
+                    publication_sequence=(
+                        request.prior_goal_lookups[0].snapshot.publication_sequence
+                        if request.prior_goal_lookups
+                        else None
+                    ),
+                )
+                self._journal.record_goal_context(request, lease, goal_snapshot)
+            if goal_snapshot is not None and journal.goal_context is not None:
+                assert self._goal_store is not None
+                current_goals = self._goal_store.load(
+                    request.tenant_id,
+                    request.principal,
+                    request.context.snapshot,
+                    goal_ids=tuple(goal.goal_id for goal in goal_snapshot.goals),
+                    publication_sequence=goal_snapshot.publication_sequence,
+                )
+                if current_goals.goals != goal_snapshot.goals:
+                    raise GoalStoreConflict("goal_context_access_changed")
+            state = _ExecutionState(
+                goal_snapshot=goal_snapshot,
+                goal_disposition=journal.goal_disposition,
+                exposure=exposure,
+                context=state_context,
+                object_state_snapshot=object_state_snapshot,
+                investigation_activation=activation,
             )
-            self._journal.record_goal_context(request, lease, goal_snapshot)
-        if goal_snapshot is not None and journal.goal_context is not None:
-            assert self._goal_store is not None
-            current_goals = self._goal_store.load(
-                request.tenant_id,
-                request.principal,
-                request.context.snapshot,
-                goal_ids=tuple(goal.goal_id for goal in goal_snapshot.goals),
-                publication_sequence=goal_snapshot.publication_sequence,
-            )
-            if current_goals.goals != goal_snapshot.goals:
-                raise GoalStoreConflict("goal_context_access_changed")
-        state = _ExecutionState(
-            goal_snapshot=goal_snapshot,
-            goal_disposition=journal.goal_disposition,
-            exposure=exposure,
-            context=state_context,
-            object_state_snapshot=object_state_snapshot,
-            investigation_activation=activation,
-        )
-        self._seed_prior_searches(request, state)
-        self._restore_goal_lookups(request, state, request.prior_goal_lookups)
+            self._seed_prior_searches(request, state)
+            self._restore_goal_lookups(request, state, request.prior_goal_lookups)
         for receipt in request.prior_goal_lookups:
             self._journal.record_goal_lookup(request, lease, receipt)
         searches_by_ordinal = {item.search_ordinal: item for item in journal.searches}
@@ -1225,7 +1298,7 @@ class SemanticLoop:
             )
         )
         while journal.semantic_calls < max_provider_calls:
-            turn = self._turn_request(request, state)
+            turn = prepared_turn or self._turn_request(request, state)
             if not external_provider and isinstance(self._model, PreflightModel):
                 try:
                     self._model.preflight(turn)
@@ -1374,7 +1447,9 @@ class SemanticLoop:
                 attempt.attempt_number,
                 response,
                 searches_by_ordinal,
+                prepared_turn=prepared_turn,
             )
+            prepared_turn = None
             if processed is not None:
                 return processed
 
@@ -1399,8 +1474,10 @@ class SemanticLoop:
         attempt_number: int,
         response: SemanticTurnResponse,
         searches_by_ordinal: dict[int, JournalSearch],
+        *,
+        prepared_turn: SemanticTurnRequest | None = None,
     ) -> SemanticRunOutcome | None:
-        turn = self._turn_request(request, state)
+        turn = prepared_turn or self._turn_request(request, state)
         try:
             return self._process_response(
                 request,
@@ -1993,7 +2070,14 @@ class SemanticLoop:
         *,
         rejected_noncanonical_calls: tuple[RejectedNoncanonicalCall, ...] = (),
     ) -> SemanticRunOutcome:
-        plan = self._prepare_finalization(request, state, turn, calls)
+        admitted, state.admitted = state.admitted, None
+        if admitted is not None and admitted[0] != calls:
+            admitted = None
+        plan = (
+            admitted[1]
+            if admitted is not None
+            else self._prepare_finalization(request, state, turn, calls)
+        )
         goal_calls = tuple(call for call in calls if isinstance(call, GoalUpdateCall))
         for receipt in state.goal_lookups:
             assert self._goal_store is not None
@@ -2020,7 +2104,11 @@ class SemanticLoop:
                 disposition = GoalDisposition(rejection=state.goal_wire_rejection)
             else:
                 assert state.goal_snapshot is not None
-                disposition = self._admit_goal_proposal(request, state, turn, goal_calls)
+                disposition = (
+                    admitted[2]
+                    if admitted is not None and admitted[2] is not None
+                    else self._admit_goal_proposal(request, state, turn, goal_calls)
+                )
             disposition = disposition.model_copy(
                 update={
                     "scope_object_ids": tuple(

@@ -170,6 +170,7 @@ from fyralis.semantic_loop.prompts import (
     compact_search_results,
 )
 from fyralis.semantic_loop.runtime import (
+    PreparedIdentityContext,
     SemanticLoop,
 )
 from fyralis.semantic_loop.scenario_store import PostgresScenarioStore, ScenarioConflict
@@ -412,6 +413,7 @@ __all__ = [
     "PostgresRunJournal",
     "PostgresScientificLearningLoop",
     "PreparedGoalLookupResult",
+    "PreparedIdentityContext",
     "PriorSearch",
     "PromptRenderer",
     "QualificationToolStop",

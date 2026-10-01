@@ -1,5 +1,15 @@
 # Current implementation context
 
+## Prepared native publication — 2026-10-01
+
+Implementation on `codex/prepared-publication-20261001` carries one transaction-scoped
+prepared context and one admitted plan through native publication. Provider-free saved
+batch 124 publishes exact 12/12 routes with identical canonical effects except timestamps.
+Admission is 0.197 s and finalization 0.840 s; the full instrumented tail remains 18.105 s
+because identity-triggered context refresh is preserved. Live qualification pending.
+See [report](../reports/prepared-publication-20261001.md) and
+[plan](../plans/fyralis-v1-prepared-publication-20261001.md).
+
 ## Context computation latency — 2026-09-30
 
 Implementation is on `codex/context-compute-latency-20260930`. Native joint context

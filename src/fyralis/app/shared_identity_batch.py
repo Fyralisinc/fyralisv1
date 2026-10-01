@@ -7,6 +7,7 @@ from collections import Counter
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
 from datetime import UTC, datetime
+from functools import partial
 from time import monotonic
 from typing import Any, Protocol, TypeVar, cast
 from uuid import uuid4
@@ -56,6 +57,7 @@ from fyralis.semantic_loop import (
     LocalProposalRepairError,
     ObjectLocalStateEntryHandle,
     PreparedGoalLookupResult,
+    PreparedIdentityContext,
     PriorSearch,
     RunCapability,
     RunMode,
@@ -1158,6 +1160,7 @@ class SharedIdentityBatchRunner:
                 # Later repair attempts always prepare a fresh authorized view.
                 initial_turn = prepared_initial if prepared_initial is not None else session.turn()
                 prepared_initial = None
+                session._delivered_turn = initial_turn
                 review = getattr(self.model, "review_atomic_joint_proposal", None)
                 if feedback is not None and _has_local_joint_review(feedback) and callable(review):
                     try:
@@ -1235,7 +1238,9 @@ class SharedIdentityBatchRunner:
                 }
                 session.save_recovery()
             prepared_initial = None
-            initial_context = reconciliation_request(session.turn(), identity_pending=True)
+            initial_context = reconciliation_request(
+                session._delivered_turn or prepared_turn, identity_pending=True
+            )
             seen_state = {
                 belief.belief.token for item in initial_context.objects for belief in item.beliefs
             }
@@ -1283,6 +1288,7 @@ class SharedIdentityBatchRunner:
                             }
                         )
                     turn = session.turn()
+                    assert session._prepared_context is not None
                     after_identity = reconciliation_request(turn)
                     new_state = [
                         {"object": item.object.token, **belief.model_dump(mode="json")}
@@ -1312,7 +1318,11 @@ class SharedIdentityBatchRunner:
                         _complete_investigation_review_ids(
                             normalized,
                             initial_investigation_catalog,
-                            session.lookup_investigations,
+                            partial(
+                                self.app.semantic_loop.lookup_investigations,
+                                session._prepared_context.request,
+                                turn=turn,
+                            ),
                         )
                         normalized.pop("identity_batch")
                         output = _parse_belief_reconciliation_response(
@@ -1350,7 +1360,11 @@ class SharedIdentityBatchRunner:
                                 "targets": _validation_targets(error, proposal),
                             }
                         ) from error
-                    errors = session.validate_proposal(response)
+                    assert session._prepared_context is not None
+                    with self.measure("admission_validation"):
+                        errors = self.app.semantic_loop.validate_prepared_identity_proposal(
+                            session._prepared_context, response
+                        )
                     if errors:
                         validation_feedback: dict[str, Any] = {
                             "code": "canonical_admission_rejected",
@@ -1365,11 +1379,13 @@ class SharedIdentityBatchRunner:
                             session.lookup_investigations,
                         )
                         raise _AtomicJointRejected(validation_feedback)
-                    request = session.request()
+                    request = session._prepared_context.request
                     self.app.assimilation_batches.record_snapshot(
                         tenant, batch.batch_id, request.semantic_run_id, request.context.snapshot
                     )
-                    with self.app.semantic_loop.conversation(request) as conversation:
+                    with self.app.semantic_loop.conversation(
+                        request, prepared=session._prepared_context
+                    ) as conversation:
                         if conversation.turn is not None:
                             conversation.accept(response)
                         if conversation.turn is not None:
@@ -1514,6 +1530,8 @@ class _BatchSession:
         self.tenant, self.batch_id, self.bootstrap = principal.tenant_id, batch_id, bootstrap
         self.snapshot = snapshot
         self._bootstrap_context = initial_context
+        self._prepared_context: PreparedIdentityContext | None = None
+        self._delivered_turn: SemanticTurnRequest | None = None
         # Delivery metadata only, never an authorization cache. A recovered model
         # conversation issues a fresh turn before Search can use this bookkeeping.
         self._issued_turn_evidence_handles: tuple[RunHandle, ...] = ()
@@ -2070,7 +2088,8 @@ class _BatchSession:
 
     def turn(self) -> SemanticTurnRequest:
         with self.runner.measure("context_preparation"):
-            request, turn = self.app.semantic_loop.prepare_identity_turn(self.request())
+            prepared = self.app.semantic_loop.prepare_identity_context(self.request())
+            request, turn = prepared.request, prepared.turn
             retained = [handle.token for handle in request.retained_state_entry_handles]
             if retained != self.retained_state_entry_handles:
                 # Persist every newly issued handle before returning the stabilized view.
@@ -2081,6 +2100,8 @@ class _BatchSession:
                 except BaseException:
                     self.retained_state_entry_handles = previous
                     raise
+            self._prepared_context = prepared
+            self._delivered_turn = turn
             self._issued_turn_evidence_handles = turn.model_evidence_handles
             self._issued_lookup_context = (
                 self.snapshot,
@@ -2519,6 +2540,8 @@ class _BatchSession:
                 self.goal_lookups = previous_receipts
                 self.retained_state_entry_handles = previous_retained
                 raise
+            self._delivered_turn = result.turn
+            self._prepared_context = None
             self._issued_turn_evidence_handles = result.turn.model_evidence_handles
             self._issued_lookup_context = (
                 self.snapshot,

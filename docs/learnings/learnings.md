@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## 2026-10-01 — Carry execution state through admission and publication
+
+An external-model path can accidentally enter the ordinary conversation setup after
+already doing its context selection and validation. Pass the prepared state and exact
+validated plan inside the same transaction; retain journal and canonical write checks.
+Compare new context against the view actually delivered to the model, including any
+projection at the delivery boundary. Subsecond admission is not evidence that the
+whole post-model path is subsecond; measure identity refresh separately.
+
 ## 2026-09-30 — Measure repeated computation separately from payload size
 
 A small final context can hide thousands of repeated candidate/authorization reads.
