@@ -648,8 +648,10 @@ fail-closed deletion, access narrowing, channel removal, workspace disconnect an
 generation changes. C14B2b2a gives poll and signed-event inputs one accepted normalizer identity,
 deduplicates their canonical overlap and makes a newer explicit lifecycle fact dominate a stale
 snapshot. C14B2b2b captures bounded public-message file bytes as restartable resources and promotes
-safe UTF-8 text through the same channel-grounded path. C14B2b2c retains complete channel/file
-inventories and representative load. C14-live then
+safe UTF-8 text through the same channel-grounded path. C14B2b2c1 records the representative local
+load split: 11,301-message normalization is deterministic and fast, but the 512-message fully
+durable path is explicitly non-green because sequential database transitions dominate. C14B2b2c2
+retains complete channel/file inventories plus the corrected durable throughput gate. C14-live then
 qualifies actual Slack scopes, retention, membership, rate limits and provider behavior with Think
 off. Private channels and direct/group messages remain the separate C15 security gate.
 
@@ -780,7 +782,8 @@ fetchers or manifests alone do not meet this gate.
 | C14B2b1 — locally complete | Slack public current authority and readiness | Snapshot access plus explicit delete/narrow/remove/disconnect/generation transitions fence routes and stored Evidence through the sole READY writer |
 | C14B2b2a — locally complete | Slack public poll/event overlap | One governed normalizer version, one canonical effect for the same revision, and explicit deletion dominates stale polling |
 | C14B2b2b — locally complete | Slack public-message files | Restartable metadata lookup, authenticated bounded byte custody, safe text normalization and full channel-grounded readiness |
-| C14B2b2c | Slack public inventory/load | Complete channel/file inventories and representative load gate |
+| C14B2b2c1 — measured, non-green | Slack public load qualification | 11,301 deterministic normalized messages pass; 512 durable-to-READY messages expose sequential transaction bottleneck |
+| C14B2b2c2 | Slack public inventory and durable throughput | Complete channel/file inventories plus a declared and passing durable load target |
 | C14-live | Slack approved public-channel shadow | Exact consenting workspace/scopes/channels/retention/rate limits, Think off |
 | C15 | Slack private/DM rows | Separate restricted-scope security gate |
 | C16 | Notion page/block rows | Large-document/access/reconciliation gate |

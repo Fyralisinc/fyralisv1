@@ -6807,3 +6807,17 @@ recheck current authority and provider metadata, require bounded authenticated d
 explicitly trusted origin, and custody bytes independently. Promote only formats with deterministic
 safe extraction; preserve unsupported bytes plus a control outcome rather than inventing text or
 blocking the entire message stream.
+
+## LRN-20261001-INGESTION-102 — Fast normalization does not imply fast durable readiness
+
+The same host normalized and deterministically replayed 11,301 rich Slack messages in about seven
+seconds with modest memory, yet only 512 messages traversed sequential Evidence, authority,
+grounding and readiness transactions in about three minutes. Payload parsing and Unicode handling
+were not the limiting resource; per-item transaction round trips and repeated shared authority-head
+writes were.
+
+Future guardrail: every source load gate must report normalization and durable-to-ready throughput
+separately. Batch only after preserving command idempotency, monotonic authority, tenant isolation
+and receipt-before-ack semantics. In particular, stop rewriting installation/channel heads for each
+item and prove concurrent partition processing cannot turn out-of-order message times into stale
+authority failures.

@@ -4976,9 +4976,10 @@ does not authorize another Codex CLI call.
   signed edit/delete events and bounded message-file bytes through raw-custody V2. Public messages
   and safe UTF-8 file text pass trusted adaptation, exact channel/actor grounding and current
   authorization; restrictive authority fences stored Evidence and stale polling cannot undo a
-  newer delete. Complete provider inventories and representative load remain C14B2b2c. C15 owns all
-  private/DM scope, C14-live owns actual Slack/file-host facts, and no live Slack or Think path is
-  enabled.
+  newer delete. C14B2b2c1 proves fast deterministic 11,301-message normalization but records the
+  512-message durable-to-READY path as non-green at ~2.7 messages/second. Complete provider
+  inventories and corrected durable throughput remain C14B2b2c2. C15 owns all private/DM scope,
+  C14-live owns actual Slack/file-host facts, and no live Slack or Think path is enabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19464,3 +19465,21 @@ Lifecycle accounting:
 - Deferred: real file-host policy and provider behavior to C14-live; non-text extraction until a
   selected format/parser has its own deterministic safety gate; complete inventory and load to
   C14B2b2c.
+
+## 2026-10-01 — C14B2b2c1 separates fast Slack normalization from a non-green durable path
+
+A deterministic two-channel corpus now covers 11,301 public messages across 57 pages with repeated
+actors, edits, Unicode and a 100,000-character outlier. Two complete replays matched exactly. On the
+current host the pytest process completed in about 7.0 seconds with approximately 85 MiB peak RSS.
+
+The opt-in PostgreSQL proof then carried 512 messages through normalization, canonical Evidence,
+exact channel/actor grounding, current authority and READY. It passed functionally but required
+3 minutes 8.9 seconds (~2.7 messages/second) with approximately 89 MiB peak RSS. This is explicitly
+non-green for a representative company backlog. The resource profile and normalization result rule
+out payload parsing and memory as the primary bottleneck; the current sequential per-item durable
+transactions and repeated shared authority projection remain the measured cause. No target is
+silently weakened and no Think/model call was made.
+
+Lifecycle accounting: added deterministic normalization and opt-in durable Slack load proofs plus
+one deferred throughput item. No runtime, schema, migration, public contract or provider behavior
+changed. The proof is preserved; batching/concurrency and complete inventory remain C14B2b2c2.
