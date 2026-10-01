@@ -87,6 +87,7 @@ class CodexCliConfig:
     reasoning_effort: str = "medium"
     timeout_seconds: float = 120.0
     executable: str = field(default_factory=_default_codex_executable)
+    stop_on_tool_rejection: bool = False
 
     def __post_init__(self) -> None:
         if not self.model.strip():

@@ -14,6 +14,7 @@ from fyralis.semantic_loop import (
     ReconciledObject,
     reconciliation_request,
 )
+from fyralis.semantic_loop.errors import ToolRejection
 from tests.evidence.conftest import candidate
 from tests.support.app_shared_identity_batch import CONFIG, TwoSources, counts, decision, staged
 
@@ -30,7 +31,7 @@ def test_two_sources_reuse_new_identity_write_state_and_replay(connection_factor
     model = TwoSources()
     runner = SharedIdentityBatchRunner(app, model, CONFIG)
     assert runner.config.retrieval_version == app.config.retrieval_version
-    assert runner.config.retrieval_version.endswith(":state-ranking-structural-v1")
+    assert runner.config.retrieval_version.endswith(":state-ranking-structural-v2")
     result = runner.run(viewer, ids)
     assert result.acknowledged and result.batch.terminal_outcome.object_state_receipt
     before = counts(connection_factory)
@@ -246,7 +247,7 @@ def test_search_receipt_survives_provider_failure_before_identity_acceptance(
                 raise TimeoutError("provider timeout")
             assert len(request.search_results) == 1
             assert request.remaining_search_rounds == CONFIG.max_search_rounds - 1
-            with pytest.raises(ValueError, match="duplicate"):
+            with pytest.raises(ToolRejection, match="already searched"):
                 execute_search(
                     InlineSearchQuestions(
                         questions=("Project Lantern cancellation epoch ordering",)

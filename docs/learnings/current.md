@@ -1,5 +1,23 @@
 # Current implementation context
 
+## Precise context and repairs — 2026-09-30
+
+Implementation is on `codex/precise-context-and-repair-20260930`. Search now
+retrieves and ranks State for its actual questions under ordinary selection budgets;
+large related-owner neighborhoods are ranked before full hydration. Direct roots,
+retained State, governing entries and exact correction ancestry remain protected.
+Native Evidence reads reauthorize only selected sources, and passage ranking uses
+the existing embedding cache. Goal definitions and State entry updates are deduplicated.
+Expected rejections include paths/reasons/actions; invalid localized edits preserve
+the saved proposal and scope. Qualification can stop before a rejected tool response
+returns to the model, including staged `settled:false` responses.
+
+The expanded provider-free gate passed 502 tests with no failures/skips; static checks
+also pass. The user
+authorized one isolated live batch 123 after those gates. V32 and the monitor remain
+paused; no original database or receipt was modified. See the
+[plan](../plans/fyralis-v1-precise-context-and-repair-20260930.md).
+
 ## Combined live qualification paused after batch 122 — 2026-09-30
 
 The requested qualification passed four live batches (119–122), exact 61/61 routes,

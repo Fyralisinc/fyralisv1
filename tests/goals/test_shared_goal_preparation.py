@@ -1,5 +1,6 @@
 """One freshly authorized preparation serves a shared Goal tool operation."""
 
+from contextlib import nullcontext
 from types import SimpleNamespace
 
 import pytest
@@ -26,6 +27,7 @@ def _count_preparations(loop):
 def _session(app, request):
     session = object.__new__(_BatchSession)
     session.app = app
+    session.runner = SimpleNamespace(measure=lambda _: nullcontext())
     session.goal_lookups = request.prior_goal_lookups
     session.retained_state_entry_handles = []
     session._issued_turn_evidence_handles = ()

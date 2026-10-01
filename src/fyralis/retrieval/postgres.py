@@ -1320,7 +1320,33 @@ class PostgresRetrieval:
         _same_tenant(tenant_id, principal)
         if len(evidence_ids) != len(set(evidence_ids)):
             raise RetrievalHandleError("exact Evidence hydration IDs must be unique")
-        if not evidence_ids:
+        return self._hydrate_evidence(tenant_id, principal, snapshot, evidence_ids)
+
+    def hydrate_evidence_handles(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        handles: tuple[RunHandle, ...],
+    ) -> EvidenceHydration:
+        """Reauthorize and hydrate exact handles bounded by the caller's issued view."""
+        _same_tenant(tenant_id, principal)
+        if len(handles) != len(set(handles)) or any(
+            handle.kind != HandleKind.EVIDENCE for handle in handles
+        ):
+            raise RetrievalHandleError("exact Evidence hydration requires unique Evidence handles")
+        return self._hydrate_evidence(tenant_id, principal, snapshot, (), handles=handles)
+
+    def _hydrate_evidence(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        evidence_ids: tuple[EvidenceId, ...],
+        *,
+        handles: tuple[RunHandle, ...] = (),
+    ) -> EvidenceHydration:
+        if not evidence_ids and not handles:
             return EvidenceHydration(evidence=(), objects=(), sources=())
         with (
             self._connect() as connection,
@@ -1329,6 +1355,13 @@ class PostgresRetrieval:
         ):
             self._prepare_read(cursor)
             _validate_snapshot(cursor, tenant_id, principal, snapshot)
+            if handles:
+                evidence_ids = tuple(
+                    EvidenceId(identifier)
+                    for identifier in _resolve_context_handles(
+                        cursor, tenant_id, principal, snapshot, handles, HandleKind.EVIDENCE
+                    )
+                )
             state = _load_candidate_state(
                 cursor,
                 tenant_id,

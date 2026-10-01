@@ -140,7 +140,7 @@ def test_real_preparation_selects_paraphrase_and_reuses_embedding_cache(
     app = compose_runtime(
         connection_factory, ScriptedProvider(()), state_embedding_transport=embeddings
     )
-    assert ":state-ranking-embedding-v1:" in app.config.retrieval_version
+    assert ":state-ranking-embedding-v2:" in app.config.retrieval_version
     assert app.config.retrieval_version.endswith(embeddings.model_digest)
     context = app.retrieval.bootstrap(
         tenant,

@@ -748,6 +748,17 @@ class ObjectLocalStateStore(Protocol):
         exclude_object_ids: tuple[ObjectId, ...] = (),
     ) -> tuple[ObjectId, ...]: ...
 
+    def owners_for_entries(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        handles: tuple[ObjectLocalStateEntryHandle, ...],
+        *,
+        governing_object_ids: tuple[ObjectId, ...] = (),
+        corrected_evidence_ids: tuple[EvidenceId, ...] = (),
+    ) -> tuple[ObjectId, ...]: ...
+
     def search(
         self,
         tenant_id: TenantId,
@@ -1099,41 +1110,80 @@ class PostgresObjectLocalStateStore:
             memberships = cursor.fetchall()
             if not memberships:
                 return ()
-            rows = _active_entry_rows(
-                cursor,
-                tenant_id,
-                tuple(row["entry_version_id"] for row in memberships),
-                include_content=False,
-            )
-            cursor.execute(
-                "SELECT object_id FROM objects.objects WHERE tenant_id=%s "
-                "AND object_id=ANY(%s) "
-                "AND objects.identity_visible(tenant_id,object_id,%s,%s::text[])",
-                (
-                    str(tenant_id),
-                    list({row["object_id"] for row in rows}),
-                    str(principal.principal_id),
-                    sorted(principal.compartments),
-                ),
-            )
-            visible_owners = {row["object_id"] for row in cursor.fetchall()}
-            rows = [row for row in rows if row["object_id"] in visible_owners]
-            visible_evidence = _visible_evidence_ids(
+            return _visible_entry_owner_ids(
                 cursor,
                 tenant_id,
                 principal,
-                tuple({EvidenceId(item) for row in rows for item in row["support_evidence_ids"]}),
                 snapshot,
+                tuple(row["entry_version_id"] for row in memberships),
             )
-            return tuple(
-                sorted(
-                    {
-                        ObjectId(row["object_id"])
-                        for row in rows
-                        if set(row["support_evidence_ids"]) <= visible_evidence
-                    },
-                    key=str,
+
+    def owners_for_entries(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        handles: tuple[ObjectLocalStateEntryHandle, ...],
+        *,
+        governing_object_ids: tuple[ObjectId, ...] = (),
+        corrected_evidence_ids: tuple[EvidenceId, ...] = (),
+    ) -> tuple[ObjectId, ...]:
+        """Find retained/governing/correction owners without hydrating State text."""
+        if principal.tenant_id != tenant_id:
+            raise ObjectLocalStateConflict("Object-local state Principal and tenant must match")
+        if _access_scope_digest(principal) != snapshot.access_scope_digest:
+            raise ObjectLocalStateConflict("Object-local state access scope changed")
+        if not handles and not governing_object_ids:
+            return ()
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._prepare_read(cursor)
+            cursor.execute(
+                """WITH heads AS (
+                    SELECT DISTINCT ON (object_id,access_scope_digest)
+                           tenant_id,object_id,active_entry_version_ids
+                    FROM semantic_runs.object_local_state_effects
+                    WHERE tenant_id=%s AND created_at<=%s AND state_contract_version=2
+                    ORDER BY object_id,access_scope_digest,state_version DESC
                 )
+                SELECT DISTINCT entry.entry_version_id
+                FROM heads
+                JOIN semantic_runs.object_local_state_entry_versions AS entry
+                  ON entry.tenant_id=heads.tenant_id
+                 AND entry.entry_version_id=ANY(heads.active_entry_version_ids)
+                JOIN objects.objects AS object
+                  ON object.tenant_id=heads.tenant_id AND object.object_id=heads.object_id
+                WHERE (entry.entry_id=ANY(%s) OR
+                       (object.object_id=ANY(%s) AND
+                        (entry.formation_mode='synthesized' OR %s)))
+                  AND object.object_version<=%s
+                  AND NOT EXISTS (SELECT 1 FROM objects.object_merges AS merge
+                    WHERE merge.tenant_id=object.tenant_id
+                      AND merge.source_object_id=object.object_id
+                      AND merge.object_registry_version<=%s)
+                ORDER BY entry.entry_version_id""",
+                (
+                    str(tenant_id),
+                    snapshot.frozen_at,
+                    [handle.token for handle in handles],
+                    list(governing_object_ids),
+                    bool(corrected_evidence_ids),
+                    snapshot.object_cutoff_version,
+                    snapshot.object_cutoff_version,
+                ),
+            )
+            ids = tuple(row["entry_version_id"] for row in cursor.fetchall())
+            return _visible_entry_owner_ids(
+                cursor,
+                tenant_id,
+                principal,
+                snapshot,
+                ids,
+                required_handles=handles,
+                corrected_evidence_ids=corrected_evidence_ids,
             )
 
     def search(
@@ -3051,6 +3101,63 @@ def _mark_pending_learning_support(
             )
 
 
+def _visible_entry_owner_ids(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    snapshot: RetrievalSnapshot,
+    entry_version_ids: tuple[str, ...],
+    *,
+    required_handles: tuple[ObjectLocalStateEntryHandle, ...] | None = None,
+    corrected_evidence_ids: tuple[EvidenceId, ...] = (),
+) -> tuple[ObjectId, ...]:
+    if not entry_version_ids:
+        return ()
+    rows = _active_entry_rows(cursor, tenant_id, entry_version_ids, include_content=False)
+    if required_handles is not None:
+        retained = {handle.token for handle in required_handles}
+        corrected = set(corrected_evidence_ids)
+        rows = [
+            row
+            for row in rows
+            if row["entry_id"] in retained
+            or row["formation_mode"] == "synthesized"
+            or corrected.intersection(row["support_evidence_ids"])
+        ]
+        if not rows:
+            return ()
+    cursor.execute(
+        "SELECT object_id FROM objects.objects WHERE tenant_id=%s "
+        "AND object_id=ANY(%s) "
+        "AND objects.identity_visible(tenant_id,object_id,%s,%s::text[])",
+        (
+            str(tenant_id),
+            list({row["object_id"] for row in rows}),
+            str(principal.principal_id),
+            sorted(principal.compartments),
+        ),
+    )
+    visible_owners = {row["object_id"] for row in cursor.fetchall()}
+    rows = [row for row in rows if row["object_id"] in visible_owners]
+    visible_evidence = _visible_evidence_ids(
+        cursor,
+        tenant_id,
+        principal,
+        tuple({EvidenceId(item) for row in rows for item in row["support_evidence_ids"]}),
+        snapshot,
+    )
+    return tuple(
+        sorted(
+            {
+                ObjectId(row["object_id"])
+                for row in rows
+                if set(row["support_evidence_ids"]) <= visible_evidence
+            },
+            key=str,
+        )
+    )
+
+
 def _visible_entry_record_groups(
     cursor: Any,
     tenant_id: TenantId,
@@ -3184,7 +3291,8 @@ def _active_entry_rows(
         else (
             "entry_id, entry_version_id, object_id, access_scope_digest, operation, dimension, "
             "basis_state_entry_version_ids, basis_evidence_ids, grounded_object_ids, "
-            "predecessor_version_id, support_mode, statement IS NOT NULL AS has_statement"
+            "predecessor_version_id, support_mode, formation_mode, "
+            "statement IS NOT NULL AS has_statement"
         )
     )
     cursor.execute(

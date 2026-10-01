@@ -476,3 +476,290 @@ def test_discovery_pages_authorized_candidates_and_stops_before_embedding(
     with pytest.raises(ObjectLocalStateConflict, match="authorized-candidate work bound"):
         store.search(tenant, viewer, answer_snapshot(connection_factory, tenant, viewer), "review")
     assert model.calls == []
+
+
+def test_native_prior_search_discovers_state_for_its_question_and_retains_it(
+    connection_factory, evidence_ledger, object_registry, tenant, monkeypatch
+):
+    from fyralis.retrieval import SearchRequest, anchors_from_contexts
+    from fyralis.semantic_loop import RunCapability, RunMode, SemanticRunRequest
+    from fyralis.semantic_loop import runtime as runtime_module
+    from fyralis.semantic_loop.types import PriorSearch
+
+    owner = register_object(object_registry, tenant, "Harbor", "native-prior-harbor")
+    seed(
+        connection_factory,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        owner,
+        "Waiting for the receiving reviewer.",
+    )
+    trigger = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="native-prior-trigger",
+        item="today",
+        content="The packaging schedule is unchanged.",
+    )
+    embeddings = MeaningVectors()
+    application = compose_runtime(
+        connection_factory, ScriptedProvider(()), state_embedding_transport=embeddings
+    )
+    viewer = principal(tenant)
+    context = application.retrieval.bootstrap(
+        tenant,
+        viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("native-prior-state"),
+            trigger_evidence_id=trigger.evidence_id,
+        ),
+    )
+    request = SemanticRunRequest(
+        tenant_id=tenant,
+        principal=viewer,
+        semantic_run_id=context.snapshot.scope_id,
+        mode=RunMode.ASSIMILATE,
+        capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
+        context=context,
+        config=application.assimilation._config,
+    )
+    assert not any(
+        entry.statement == "Waiting for the receiving reviewer."
+        for owner in application.semantic_loop.preview_identity_turn(request).object_local_states
+        for entry in owner.entries
+    )
+    search = SearchRequest(
+        questions=("handoff bottleneck",),
+        snapshot=context.snapshot,
+        anchors=anchors_from_contexts(context),
+    )
+    result = application.retrieval.search(tenant, viewer, search)
+    replay = application.retrieval.make_search_replay_payload(tenant, viewer, result)
+    request = request.model_copy(
+        update={"prior_searches": (PriorSearch(request=search, replay=replay),)}
+    )
+    state = application.semantic_loop._preview_identity_state(request)
+    norm_calls = []
+    norm = runtime_module.vector_norm
+
+    def counted(vector):
+        norm_calls.append(vector)
+        return norm(vector)
+
+    monkeypatch.setattr(runtime_module, "vector_norm", counted)
+    prepared, turn = application.semantic_loop._retain_identity_turn(request, state)
+    found = [
+        (item, entry)
+        for item in turn.object_local_states
+        for entry in item.entries
+        if entry.statement == "Waiting for the receiving reviewer."
+    ]
+    assert len(found) == 1 and found[0][0].write_scope == "visible_support_only"
+    assert found[0][1].entry in prepared.retained_state_entry_handles
+    assert len(norm_calls) == len(state.similarity_vectors)
+    # Same preparation's fixed point rerender reuses every vector magnitude.
+    application.semantic_loop._retain_identity_turn(prepared, state)
+    assert len(norm_calls) == len(state.similarity_vectors)
+    _, replayed = application.semantic_loop.prepare_identity_turn(prepared)
+    assert replayed.object_local_states == turn.object_local_states
+
+
+def test_issued_state_owner_lookup_preserves_frozen_membership_and_access(
+    connection_factory, evidence_ledger, object_registry, tenant
+):
+    import pytest
+
+    from fyralis.semantic_loop import ObjectLocalStateEntryHandle
+    from fyralis.semantic_loop.object_states import ObjectLocalStateConflict
+
+    owner = register_object(object_registry, tenant, "Public", "issued-public")
+    seed(connection_factory, evidence_ledger, object_registry, tenant, owner, "Approved.")
+    viewer = principal(tenant)
+    frozen = answer_snapshot(connection_factory, tenant, viewer)
+    private = register_object(object_registry, tenant, "Private", "issued-private")
+    seed(
+        connection_factory,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        private,
+        "Private decision.",
+        viewer=principal(tenant, "restricted"),
+    )
+    current = answer_snapshot(connection_factory, tenant, viewer)
+    public_handle = ObjectLocalStateEntryHandle(token=f"{owner.object_id}-role")
+    private_handle = ObjectLocalStateEntryHandle(token=f"{private.object_id}-role")
+    store = PostgresObjectLocalStateStore(connection_factory)
+    assert store.owners_for_entries(tenant, viewer, current, (public_handle, private_handle)) == (
+        owner.object_id,
+    )
+    assert store.owners_for_entries(tenant, viewer, frozen, (private_handle,)) == ()
+    with pytest.raises(ObjectLocalStateConflict, match="access scope changed"):
+        store.owners_for_entries(tenant, principal(tenant, "restricted"), frozen, (public_handle,))
+    seed(
+        connection_factory,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        owner,
+        "Closed.",
+        version=2,
+        close=True,
+    )
+    assert (
+        store.owners_for_entries(
+            tenant, viewer, answer_snapshot(connection_factory, tenant, viewer), (public_handle,)
+        )
+        == ()
+    )
+    assert store.owners_for_entries(tenant, viewer, frozen, (public_handle,)) == (owner.object_id,)
+
+
+def test_cached_discovery_authorizes_support_union_once_and_rechecks_each_read(
+    connection_factory, evidence_ledger, object_registry, tenant, monkeypatch
+):
+    import psycopg
+    import pytest
+
+    from fyralis.semantic_loop import object_states
+    from fyralis.semantic_loop.object_states import ObjectLocalStateConflict
+
+    owner = register_object(object_registry, tenant, "Harbor", "union-harbor")
+    other = register_object(object_registry, tenant, "Dock", "union-dock")
+    first = seed(
+        connection_factory,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        owner,
+        "Waiting for the receiving reviewer.",
+    )
+    second = seed(
+        connection_factory,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        other,
+        "Waiting for the receiving reviewer.",
+    )
+    inherited = commit_evidence(
+        evidence_ledger, tenant, source="union-ancestor", item="1", content="Earlier support."
+    )
+    neighbor = commit_evidence(
+        evidence_ledger, tenant, source="union-neighbor", item="1", content="Neighboring revision."
+    )
+    viewer = principal(tenant)
+    snapshot = answer_snapshot(connection_factory, tenant, viewer)
+    model = MeaningVectors()
+    store = PostgresObjectLocalStateStore(connection_factory, embedding_transport=model)
+    found = store.search(tenant, viewer, snapshot, "handoff bottleneck")
+    assert len(found.discovered_entries) == 2
+    hit = found.discovered_entries[0]
+    # Model a saved fused entry: inherited support is outside its immediate basis,
+    # while neighboring revision Evidence remains separate from statement support.
+    cached = found.model_copy(
+        update={
+            "discovered_entries": (
+                hit.model_copy(
+                    update={
+                        "entry": hit.entry.model_copy(
+                            update={
+                                "entry_version": 2,
+                                "entry_version_id": f"{hit.entry.entry_id}-v2",
+                                "predecessor_version_id": hit.entry.entry_version_id,
+                                "support_mode": (
+                                    object_states.ObjectLocalStateRevisionSupportMode.EXTEND
+                                ),
+                                "support_evidence_ids": (
+                                    *hit.entry.full_support_evidence_ids,
+                                    inherited.evidence_id,
+                                ),
+                            }
+                        ),
+                        "neighboring_evidence_ids": (neighbor.evidence_id,),
+                    }
+                ),
+                *found.discovered_entries[1:],
+            )
+        }
+    )
+
+    def save_cached(value):
+        with connection_factory() as connection:
+            connection.execute(
+                "UPDATE retrieval.state_discovery_results SET result_json=%s::jsonb "
+                "WHERE tenant_id=%s",
+                (value.model_dump_json(exclude_unset=True), str(tenant)),
+            )
+
+    save_cached(cached)
+    queries = []
+
+    class CountingCursor(psycopg.Cursor):
+        def execute(self, query, params=None, **kwargs):
+            if isinstance(query, str) and query.startswith(
+                "SELECT item.evidence_id FROM evidence.items"
+            ):
+                queries.append(params)
+            return super().execute(query, params, **kwargs)
+
+    def counted_connect():
+        connection = connection_factory()
+        connection.cursor_factory = CountingCursor
+        return connection
+
+    counted = PostgresObjectLocalStateStore(counted_connect, embedding_transport=model)
+    embed_count = len(model.calls)
+    assert counted.search(tenant, viewer, snapshot, "handoff bottleneck") == cached
+    assert len(queries) == 1
+    assert set(queries[0][1]) == {
+        first.evidence_id,
+        second.evidence_id,
+        inherited.evidence_id,
+        neighbor.evidence_id,
+    }
+    assert queries[0][-3:] == (
+        snapshot.document_catalog_version,
+        snapshot.document_entitlement_version,
+        snapshot.evidence_cutoff_sequence,
+    )
+    authorize = object_states._visible_evidence_ids
+    # Revocation is rechecked on every cache hit, including transitive support and
+    # neighboring Evidence; the visible union cannot be reused across operations.
+    for revoked in (inherited.evidence_id, neighbor.evidence_id):
+
+        def revoke(*args, _revoked=revoked, **kwargs):
+            return authorize(*args, **kwargs) - {str(_revoked)}
+
+        queries.clear()
+        with monkeypatch.context() as patch:
+            patch.setattr(object_states, "_visible_evidence_ids", revoke)
+            with pytest.raises(ObjectLocalStateConflict, match="cached State discovery support"):
+                counted.search(tenant, viewer, snapshot, "handoff bottleneck")
+        assert len(queries) == 1
+
+    future = commit_evidence(
+        evidence_ledger, tenant, source="union-future", item="1", content="After the frozen cutoff."
+    )
+    changed = cached.discovered_entries[0].model_copy(
+        update={
+            "neighboring_evidence_ids": (future.evidence_id,),
+        }
+    )
+    save_cached(
+        cached.model_copy(
+            update={
+                "discovered_entries": (
+                    changed,
+                    *cached.discovered_entries[1:],
+                )
+            }
+        )
+    )
+    queries.clear()
+    with pytest.raises(ObjectLocalStateConflict, match="cached State discovery support"):
+        counted.search(tenant, viewer, snapshot, "handoff bottleneck")
+    assert len(queries) == 1
+    assert len(model.calls) == embed_count

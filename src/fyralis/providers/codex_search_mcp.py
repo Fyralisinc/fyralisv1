@@ -30,7 +30,9 @@ from fyralis.providers.learning_wire import learning_hypothesis_schema
 from fyralis.semantic_loop import (
     InlineSearchExecutor,
     InlineSearchQuestions,
+    QualificationToolStop,
     SemanticHostDefect,
+    ToolRejection,
 )
 
 _HOST = "127.0.0.1"
@@ -117,8 +119,11 @@ class _StrictSearchArguments(Extension):
 
     identifier = "dev.fyralis/private-search-strict-input"
 
-    def __init__(self, rejected: Callable[[str], None]) -> None:
+    def __init__(
+        self, rejected: Callable[[str], None], observe: Callable[[str, HandlerResult, float], None]
+    ) -> None:
         self._rejected = rejected
+        self._observe = observe
         self.invalid_learning_submit: Callable[[object], dict[str, object]] | None = None
         self.pass_arguments: dict[str, set[str]] | None = None
         self.pass_calls = 0
@@ -142,6 +147,7 @@ class _StrictSearchArguments(Extension):
         if self.pass_arguments is not None:
             self.pass_calls += 1
             if self.pass_calls > self.pass_tool_limit:
+                self._rejected("tool_budget_exhausted")
                 return CallToolResult(
                     content=[TextContent(type="text", text=self.budget_label)],
                     is_error=True,
@@ -169,10 +175,28 @@ class _StrictSearchArguments(Extension):
                     structured_content=result,
                 )
             return CallToolResult(
-                content=[TextContent(type="text", text=f"{params.name}_invalid_arguments")],
+                content=[
+                    TextContent(
+                        type="text",
+                        text=json.dumps(
+                            {
+                                "code": f"{params.name}_invalid_arguments",
+                                "path": "/",
+                                "missing_fields": sorted(required - supplied),
+                                "unexpected_fields": sorted(supplied - required - optional),
+                                "next_action": (
+                                    "Supply the required fields and remove unexpected fields; "
+                                    "keep authority and scope host-owned."
+                                ),
+                            }
+                        ),
+                    )
+                ],
                 is_error=True,
             )
+        started = time.monotonic()
         response = await call_next(ctx)
+        self._observe(params.name, response, time.monotonic() - started)
         if (
             params.name == "read_evidence"
             and isinstance(response, CallToolResult)
@@ -330,6 +354,7 @@ class CodexSearchMcpServer:
         lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         goal_lookup_batch_enabled: bool = False,
+        stop_on_rejection: bool = False,
     ) -> None:
         if identity_batch_tools is not None and any(
             x is not None
@@ -364,13 +389,15 @@ class CodexSearchMcpServer:
         self._tool_result_sink = tool_result_sink
         self._event_context = dict(event_context or {})
         self._execution_lock = Lock()
-        self._host_defect: SemanticHostDefect | None = None
+        self._host_defect: SemanticHostDefect | QualificationToolStop | None = None
+        self._stop_on_rejection = stop_on_rejection
         self._closed = Event()
         self._call_ordinal = 0
+        self._delivered_definitions: set[str] = set()
         self._socket: socket.socket | None = None
         self._server: Server | None = None
         self._thread: Thread | None = None
-        strict_arguments = _StrictSearchArguments(self._reject)
+        strict_arguments = _StrictSearchArguments(self._reject, self._observe_tool_result)
         self._mcp = MCPServer(
             "fyralis-private-search",
             instructions=(
@@ -530,6 +557,15 @@ class CodexSearchMcpServer:
                         )
                     except SemanticHostDefect as error:
                         self._abort_host_defect(error)
+                    except ToolRejection as error:
+                        self._emit(
+                            "tool_call_rejected",
+                            tool_call_ordinal=ordinal,
+                            error_code=error.code,
+                            feedback=error.feedback,
+                        )
+                        self._stop_for_rejection(error.code)
+                        raise ToolError(json.dumps(error.feedback)) from None
                     except (FyralisError, ValueError, RuntimeError) as error:
                         code = getattr(error, "code", None)
                         safe_code = (
@@ -544,7 +580,39 @@ class CodexSearchMcpServer:
                             ),
                             error_code=safe_code[:160],
                         )
-                        raise ToolError(safe_code[:160]) from None
+                        known = {
+                            "search_budget_exhausted": (
+                                "No Search rounds remain. Finish using issued context; do "
+                                "not retry Search."
+                            ),
+                            "search_question_budget_exhausted": (
+                                "Too many questions. Submit at most four focused questions."
+                            ),
+                            "duplicate_search_question": (
+                                "This question and breadth were already searched. Use its "
+                                "previous result or expand a focused page."
+                            ),
+                            "search_not_allowed": (
+                                "Search is unavailable in this turn. Use the issued context."
+                            ),
+                        }
+                        self._stop_for_rejection(safe_code[:160])
+                        raise ToolError(
+                            json.dumps(
+                                {
+                                    "code": safe_code[:160],
+                                    "path": "/questions",
+                                    "message": known.get(
+                                        safe_code,
+                                        "Search could not complete because of a host failure.",
+                                    ),
+                                    "next_action": (
+                                        "Do not repeat the failed call unchanged. Preserve the "
+                                        "current proposal."
+                                    ),
+                                }
+                            )
+                        ) from None
 
     def _register_identity_batch(
         self,
@@ -1192,6 +1260,70 @@ class CodexSearchMcpServer:
             # failure is additional evidence, not a replacement for the original timeout.
             exc_value.add_note(f"MCP cleanup also failed: {error}")
 
+    def _stop_for_rejection(self, code: str) -> None:
+        if not self._stop_on_rejection:
+            return
+        self._host_defect = QualificationToolStop(code)
+        self._emit("qualification_stopped", error_code=code)
+        # The transport polls this failure and kills the provider before this tool
+        # returns. Stop rules must also cover in-session continuations.
+        self._closed.wait()
+        raise ToolError("qualification_stopped_before_continuation")
+
+    def _observe_tool_result(self, name: str, response: HandlerResult, elapsed: float) -> None:
+        if not isinstance(response, CallToolResult):
+            return
+        structured = response.structured_content or {}
+        serialized = json.dumps(structured, ensure_ascii=False, separators=(",", ":"))
+        counts = {
+            "state_entries": 0,
+            "goal_definitions": 0,
+            "evidence_definitions": 0,
+            "repeated_definitions": 0,
+        }
+
+        def definitions(value: Any, field: str = "") -> None:
+            if isinstance(value, dict):
+                # Count definitions, not page memberships, without recording source content.
+                kind = (
+                    "state_entries"
+                    if "stable_question" in value and "current_answer" in value
+                    else "goal_definitions"
+                    if "desired_state" in value and "handle" in value
+                    else "evidence_definitions"
+                    if "handle" in value and "content" in value
+                    else None
+                )
+                if kind:
+                    counts[kind] += 1
+                    fingerprint = hashlib.sha256(
+                        json.dumps(value, sort_keys=True).encode()
+                    ).hexdigest()
+                    if fingerprint in self._delivered_definitions:
+                        counts["repeated_definitions"] += 1
+                    self._delivered_definitions.add(fingerprint)
+                for key, item in value.items():
+                    definitions(item, key)
+            elif isinstance(value, list):
+                for item in value:
+                    definitions(item, field)
+
+        definitions(structured)
+        self._emit(
+            "tool_operation",
+            tool=name,
+            wall_seconds=elapsed,
+            structured_bytes=len(serialized.encode()),
+            **counts,
+        )
+        if (
+            response.is_error
+            or structured.get("status") == "rejected"
+            or structured.get("error")
+            or structured.get("settled") is False
+        ):
+            self._stop_for_rejection(name + "_rejected")
+
     def _reject(self, code: str) -> None:
         self._emit("tool_call_rejected", error_code=code[:160])
         if code.startswith("read_evidence_"):
@@ -1202,6 +1334,8 @@ class CodexSearchMcpServer:
                     **self._event_context,
                 }
             )
+
+        self._stop_for_rejection(code)
 
     def _emit(self, event: str, **fields: object) -> None:
         if self._event_sink is None:

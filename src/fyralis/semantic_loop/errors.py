@@ -112,3 +112,26 @@ class SemanticModelProtocolError(SemanticRunError):
             raise ValueError("protocol issue codes must be bounded, nonempty and non-sensitive")
         self.issues = issues
         super().__init__(";".join(issues))
+
+
+class LocalProposalRepairError(SemanticRunError):
+    """Invalid bounded edit; the saved proposal and repair scope remain reusable."""
+
+
+class ToolRejection(SemanticRunError):
+    """Deliberately public diagnostic; never constructed from arbitrary host errors."""
+
+    def __init__(self, code: str, message: str, action: str, path: str = "/") -> None:
+        self.code = code
+        self.feedback = {
+            "code": code,
+            "path": path,
+            "message": message,
+            "next_action": action,
+            "scope": "tool_arguments",
+        }
+        super().__init__(message)
+
+
+class QualificationToolStop(SemanticRunError):
+    """Qualification policy stops before returning a rejection to the provider."""

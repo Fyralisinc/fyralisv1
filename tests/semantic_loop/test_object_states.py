@@ -1195,6 +1195,44 @@ def test_extend_and_replace_revisions_expose_the_exact_fused_support(
         store.discover_referenced_active(tenant, viewer, first_context.snapshot, (atlas.object_id,))
         == ()
     )
+    # Required owner selection follows full active support ancestry rather than
+    # formation-context membership, including a broader reader's authorized view.
+    assert store.owners_for_entries(
+        tenant,
+        viewer,
+        second_context.snapshot,
+        (),
+        governing_object_ids=(atlas.object_id,),
+        corrected_evidence_ids=(first.evidence_id,),
+    ) == (atlas.object_id,)
+    expanded_viewer = principal(tenant, "leadership")
+    expanded_snapshot = retrieval.bootstrap(
+        tenant,
+        expanded_viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ANSWER,
+            scope_id=RunId("correction-owner-expanded"),
+            question="Atlas status?",
+        ),
+    ).snapshot
+    assert store.owners_for_entries(
+        tenant,
+        expanded_viewer,
+        expanded_snapshot,
+        (),
+        governing_object_ids=(atlas.object_id,),
+        corrected_evidence_ids=(first.evidence_id,),
+    ) == (atlas.object_id,)
+    assert (
+        store.owners_for_entries(
+            tenant,
+            viewer,
+            second_context.snapshot,
+            (),
+            governing_object_ids=(atlas.object_id,),
+        )
+        == ()
+    )
     import fyralis.semantic_loop.object_states as state_module
 
     authorize = state_module._visible_evidence_ids
@@ -1207,6 +1245,17 @@ def test_extend_and_replace_revisions_expose_the_exact_fused_support(
         assert (
             store.discover_referenced_active(
                 tenant, viewer, second_context.snapshot, (atlas.object_id,)
+            )
+            == ()
+        )
+        assert (
+            store.owners_for_entries(
+                tenant,
+                viewer,
+                second_context.snapshot,
+                (),
+                governing_object_ids=(atlas.object_id,),
+                corrected_evidence_ids=(first.evidence_id,),
             )
             == ()
         )
@@ -2258,6 +2307,13 @@ def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
         company_evidence,
         "synth-normal-authority",
     )
+    assert store.owners_for_entries(
+        tenant,
+        viewer,
+        company_context.snapshot,
+        (),
+        governing_object_ids=(company.object_id,),
+    ) == (company.object_id,)
     normal_revision = make_object_local_state_entry_mutation(
         operation_ordinal=1,
         operation="revise",

@@ -79,7 +79,13 @@ def test_delta_clears_stale_nondefault_metadata_and_delivers_new_state() -> None
     delivery = ReconciliationDelta(compact_payload(initial))
     delta = delivery.update(compact_payload(updated))
     assert delta["object_catalog"]["upsert"] == [{"handle": "h_owner", "aliases": None}]
-    assert delta["objects"]["upsert"] == updated["objects"]
+    assert delta["objects"]["upsert"] == [
+        {
+            "object": "h_owner",
+            "write_scope": "affected_existing",
+            "current_beliefs": {"remove": [], "upsert": updated["objects"][0]["current_beliefs"]},
+        }
+    ]
     assert "field_defaults" not in delta
     # Returning to an empty delivered view explicitly clears earlier text and scope.
     back = delivery.update(compact_payload(initial))

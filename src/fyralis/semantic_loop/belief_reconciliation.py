@@ -24,6 +24,7 @@ from fyralis.semantic_loop.goals import (
     GoalContext,
     GoalLookupCall,
     GoalRejection,
+    GoalRejectionIssue,
     GoalUpdateCall,
     goal_digest,
 )
@@ -1059,28 +1060,57 @@ def _compile_goal_group(
     objects = {item.object for item in request.object_catalog}
     evidence = {item.handle for item in request.evidence}
     goals = {item.handle for item in request.goals}
-    try:
-        if SemanticToolName.UPDATE_GOAL not in request.allowed_tools:
-            raise ValueError("Goal updates are not allowed")
-        touched = [item.goal for item in output.goal_updates if item.goal is not None]
-        if len(touched) != len(set(touched)):
-            raise ValueError("one Goal may be updated only once")
-        for item in output.goal_updates:
-            if item.owner is not None and item.owner not in objects:
-                raise ValueError("Goal owner is unissued")
-            if item.goal is not None and item.goal not in goals:
-                raise ValueError("Goal is unissued")
-            if not set(item.grounded_objects) <= objects:
-                raise ValueError("Goal grounding is unissued")
-            if not set(item.basis_evidence) <= evidence:
-                raise ValueError("Goal basis requires visible Evidence")
-    except ValueError:
+    issues = []
+    path = "/response/goal_updates"
+    if SemanticToolName.UPDATE_GOAL not in request.allowed_tools:
+        issues.append(
+            GoalRejectionIssue(
+                path=path,
+                message="Goal updates are not allowed in this turn.",
+                next_action="Remove Goal updates and preserve independently valid State rows.",
+            )
+        )
+    touched = set()
+    for index, item in enumerate(output.goal_updates):
+        row = f"{path}/{index}"
+        if item.goal is not None and item.goal in touched:
+            issues.append(
+                GoalRejectionIssue(
+                    path=row + "/goal",
+                    message="This Goal already has an update in this proposal.",
+                    next_action="Keep one supported update for this Goal and preserve other rows.",
+                )
+            )
+        touched.add(item.goal)
+        for field, values, issued in (
+            ("owner", (item.owner,) if item.owner is not None else (), objects),
+            ("goal", (item.goal,) if item.goal is not None else (), goals),
+            ("grounded_objects", item.grounded_objects, objects),
+            ("contextual_objects", item.contextual_objects, objects),
+            ("basis_evidence", item.basis_evidence, evidence),
+        ):
+            for position, value in enumerate(values):
+                if value not in issued:
+                    location = row + "/" + field
+                    if field not in {"owner", "goal"}:
+                        location += f"/{position}"
+                    issues.append(
+                        GoalRejectionIssue(
+                            path=location,
+                            message="This reference is not currently issued for the Goal proposal.",
+                            next_action="Use a currently issued reference. Obtain missing "
+                            "context with lookup or Search before retrying.",
+                        )
+                    )
+    if issues:
         return (), GoalRejection(
             error_code="goal_proposal_invalid",
             proposal_digest=goal_digest(
                 [item.model_dump(mode="json") for item in output.goal_updates]
             ),
+            issues=tuple(issues),
         )
+
     return output.goal_updates, None
 
 

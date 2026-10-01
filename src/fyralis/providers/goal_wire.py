@@ -10,6 +10,7 @@ from fyralis.semantic_loop import (
     MAX_GOAL_LOOKUPS,
     GoalLookupCall,
     GoalRejection,
+    GoalRejectionIssue,
     GoalUpdateCall,
     goal_digest,
 )
@@ -104,6 +105,9 @@ discovery when recovering an omitted pursuit. Page a catalog with lookup_goals;
 use goal with its issued handle to read target history. Copy only returned opaque cursors and
 preserve the exact lookup scope while paging. Search discovers supporting original Evidence;
 Goal lookup supplies orientation and cannot itself support factual claims or authority.
+Lookup pages contain ordered Goal handles in goals/history, preserving page membership and cursors.
+Definitions appear once in goals or goal_lookup_definitions; handles distinguish versions.
+A history-only definition is orientation and never authorizes mutation of that historical version.
 Choose the issued Goal owner from the full available context. Cite issued Evidence supporting
 the intended outcome; that item need not carry an exact occurrence binding or author link to
 the owner. The citation does not establish intent automatically. An additional
@@ -155,10 +159,21 @@ def parse_lookup(request: BeliefReconciliationRequest, raw: object) -> GoalLooku
         raise ValueError("Goal lookup has unknown fields")
     objects = {item.object.token: item.object for item in request.object_catalog}
     goals = {item.handle.token: item.handle for item in request.goals}
+
+    def issued(value: Any, catalog: dict[str, Any], field: str) -> Any:
+        if not isinstance(value, str) or value not in catalog:
+            raise ValueError(
+                f"/{field}: use a currently issued {'Goal' if field == 'goal' else 'Object'} handle"
+            )
+        return catalog[value]
+
+    raw_objects = raw.get("objects", ())
+    if not isinstance(raw_objects, (list, tuple)):
+        raise ValueError("/objects: supply an array of issued Object handles")
     return GoalLookupCall(
-        owner=None if raw.get("owner") is None else objects[raw["owner"]],
-        objects=tuple(objects[item] for item in raw.get("objects", ())),
-        goal=None if raw.get("goal") is None else goals[raw["goal"]],
+        owner=None if raw.get("owner") is None else issued(raw["owner"], objects, "owner"),
+        objects=tuple(issued(item, objects, f"objects/{i}") for i, item in enumerate(raw_objects)),
+        goal=None if raw.get("goal") is None else issued(raw["goal"], goals, "goal"),
         cursor=raw.get("cursor"),
         limit=raw.get("limit", 16),
     )
@@ -172,34 +187,71 @@ def parse_lookup_payload(request: BeliefReconciliationRequest, raw: object) -> d
         queries = raw["queries"]
         if not isinstance(queries, list) or not 1 <= len(queries) <= MAX_GOAL_LOOKUPS:
             raise ValueError(f"Goal lookup batch requires 1..{MAX_GOAL_LOOKUPS} queries")
-        calls = tuple(parse_lookup(request, item) for item in queries)
+        calls_list = []
+        for index, item in enumerate(queries):
+            try:
+                calls_list.append(parse_lookup(request, item))
+            except (ValueError, TypeError, KeyError) as error:
+                raise ValueError(f"/queries/{index}: {error}") from error
+        calls = tuple(calls_list)
         return {"queries": [call.model_dump(mode="json") for call in calls]}
     return parse_lookup(request, raw).model_dump(mode="json")
 
 
+def _token(value: Any) -> str:
+    return str(value["token"] if isinstance(value, dict) else value)
+
+
+def _definition(value: dict[str, Any]) -> dict[str, Any]:
+    result = dict(value)
+    for name in ("handle", "owner"):
+        if name in result:
+            result[name] = _token(result[name])
+    for name in ("grounded_objects", "contextual_objects", "basis_evidence"):
+        if name in result:
+            result[name] = [_token(item) for item in result[name]]
+    return result
+
+
+def lookup_result(result: dict[str, Any]) -> dict[str, Any]:
+    """Page membership references unique definitions delivered in the context delta."""
+    if "results" in result:
+        return {**result, "results": [lookup_result(page) for page in result["results"]]}
+    return {
+        **result,
+        **{
+            field: [_token(item["handle"]) if isinstance(item, dict) else item for item in items]
+            for field in ("goals", "history")
+            if isinstance(items := result.get(field), list)
+        },
+    }
+
+
 def context(request: BeliefReconciliationRequest | SemanticTurnRequest) -> dict[str, object]:
+    goals = [_definition(item.model_dump(mode="json")) for item in request.goals]
+    known = {item["handle"] for item in goals}
+    lookup_definitions: dict[str, dict[str, Any]] = {}
+    for page in request.goal_lookup_results:
+        for field in ("goals", "history"):
+            for value in page.get(field, []):
+                if isinstance(value, dict):
+                    definition = _definition(value)
+                    if definition["handle"] not in known:
+                        lookup_definitions[definition["handle"]] = definition
     return {
         "goal_contract_version": "goal-v1",
         "goal_catalog_complete": request.goal_catalog_complete,
         **(
-            {"goal_lookup_results": list(request.goal_lookup_results)}
+            {"goal_lookup_results": [lookup_result(page) for page in request.goal_lookup_results]}
             if request.goal_lookup_results
             else {}
         ),
-        "goals": [
-            {
-                "handle": item.handle.token,
-                "owner": item.owner.token,
-                "desired_state": item.desired_state,
-                "standing": item.standing,
-                "status": item.status,
-                "close_reason": item.close_reason,
-                "grounded_objects": [handle.token for handle in item.grounded_objects],
-                "contextual_objects": [handle.token for handle in item.contextual_objects],
-                "basis_evidence": [handle.token for handle in item.basis_evidence],
-            }
-            for item in request.goals
-        ],
+        "goals": goals,
+        **(
+            {"goal_lookup_definitions": list(lookup_definitions.values())}
+            if lookup_definitions
+            else {}
+        ),
     }
 
 
@@ -299,6 +351,7 @@ def parse_assessed(
     calls, rejection = parse(request, raw)
     if rejection is not None:
         return calls, rejection
+    path = "/response/goal_assessments"
     try:
         if not isinstance(assessments, list):
             raise ValueError("Goal assessments must be an array")
@@ -306,7 +359,8 @@ def parse_assessed(
         active = {item.handle.token for item in request.goals if item.status == "active"}
         updated = {handle.token for call in calls for handle in call.basis_evidence}
         seen: set[str] = set()
-        for row in assessments:
+        for index, row in enumerate(assessments):
+            path = f"/response/goal_assessments/{index}"
             if not isinstance(row, dict) or set(row) != {
                 "evidence",
                 "disposition",
@@ -335,9 +389,19 @@ def parse_assessed(
                 raise ValueError("Only covered assessments name an existing Goal")
         if seen != triggers:
             raise ValueError("Goal assessments must cover every trigger")
-    except (ValueError, TypeError, KeyError):
+    except (ValueError, TypeError, KeyError) as error:
         return (), GoalRejection(
-            error_code="goal_assessment_invalid", proposal_digest=goal_digest([raw, assessments])
+            error_code="goal_assessment_invalid",
+            proposal_digest=goal_digest([raw, assessments]),
+            issues=(
+                GoalRejectionIssue(
+                    path=path,
+                    message=str(error),
+                    next_action=(
+                        "Correct the assessment to agree with issued Goals and proposed operations."
+                    ),
+                ),
+            ),
         )
     return calls, None
 
@@ -355,6 +419,7 @@ def parse(
     request: BeliefReconciliationRequest, raw: object
 ) -> tuple[tuple[GoalUpdateCall, ...], GoalRejection | None]:
     """Reject only the separable Goal branch; never reinterpret invalid State as valid."""
+    path = "/response/goal_updates"
     try:
         if not isinstance(raw, list):
             raise ValueError("Goal updates must be an array")
@@ -362,7 +427,8 @@ def parse(
         evidence = {item.handle.token: item.handle for item in request.evidence}
         goals = {item.handle.token: item.handle for item in request.goals}
         calls = []
-        for item in raw:
+        for index, item in enumerate(raw):
+            path = f"/response/goal_updates/{index}"
             if not isinstance(item, dict):
                 raise ValueError("Goal update must be an object")
             fields = dict(item)
@@ -380,23 +446,60 @@ def parse(
                 "reason",
             }
             if set(fields) not in (required, required | {"contextual_objects"}):
-                raise ValueError("Goal update requires its complete wire shape")
+                raise ValueError(
+                    "Goal update requires its complete wire shape; missing fields: "
+                    + ", ".join(sorted(required - set(fields)))
+                    + "; unexpected fields: "
+                    + ", ".join(sorted(set(fields) - required - {"contextual_objects"}))
+                )
             fields.setdefault("contextual_objects", [])
             for key, issued in (("owner", owners), ("goal", goals)):
                 if fields.get(key) is not None:
+                    path = f"/response/goal_updates/{index}/{key}"
+                    if not isinstance(fields[key], str) or fields[key] not in issued:
+                        raise ValueError("Use a currently issued handle for this field")
                     fields[key] = issued[fields[key]]
             for key, issued in (
                 ("grounded_objects", owners),
                 ("contextual_objects", owners),
                 ("basis_evidence", evidence),
             ):
+                path = f"/response/goal_updates/{index}/{key}"
                 value = fields[key]
                 if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
                     raise ValueError("Goal references must be arrays of issued handles")
+                if any(token not in issued for token in value):
+                    raise ValueError("Use only currently issued handles in this reference array")
                 fields[key] = tuple(issued[token] for token in value)
+            path = f"/response/goal_updates/{index}"
             calls.append(GoalUpdateCall.model_validate(fields))
         return tuple(calls), None
-    except (ValidationError, ValueError, TypeError, KeyError):
+    except (ValidationError, ValueError, TypeError, KeyError) as error:
+        issues = (
+            tuple(
+                GoalRejectionIssue(
+                    path=path + "/" + "/".join(str(x) for x in issue["loc"]),
+                    message=issue["msg"],
+                    next_action=(
+                        "Correct this Goal field according to the stated constraint; "
+                        "preserve other rows."
+                    ),
+                )
+                for issue in error.errors(include_input=False, include_context=False)
+            )
+            if isinstance(error, ValidationError)
+            else (
+                GoalRejectionIssue(
+                    path=path,
+                    message=str(error),
+                    next_action=(
+                        "Correct this Goal field; use the issued catalog and preserve other rows."
+                    ),
+                ),
+            )
+        )
         return (), GoalRejection(
-            error_code="goal_proposal_invalid", proposal_digest=goal_digest(raw)
+            error_code="goal_proposal_invalid",
+            proposal_digest=goal_digest(raw),
+            issues=issues,
         )

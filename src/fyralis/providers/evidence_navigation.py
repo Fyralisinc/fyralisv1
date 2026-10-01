@@ -7,8 +7,10 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import math
 import re
 from collections.abc import Callable
+from itertools import pairwise
 from typing import Any
 
 GUIDANCE = """
@@ -40,13 +42,46 @@ def _boundaries(content: str) -> list[int]:
     return sorted({0, len(content), *(m.end() for m in re.finditer(separator, content))})
 
 
+def _passage_spans(content: str) -> list[tuple[int, int]]:
+    """Keep paragraph/line boundaries, splitting only oversized embedding inputs."""
+    boundaries = _boundaries(content)
+    spans = []
+    for start, end in pairwise(boundaries):
+        while end - start > 1600:
+            split = content.rfind(" ", start + 800, start + 1600)
+            stop = split + 1 if split >= 0 else start + 1600
+            if content[start:stop].strip():
+                spans.append((start, stop))
+            start = stop
+        if content[start:end].strip():
+            spans.append((start, end))
+    grouped: list[tuple[int, int]] = []
+    for start, end in spans:
+        if grouped and end - grouped[-1][0] <= 1600:
+            grouped[-1] = (grouped[-1][0], end)
+        else:
+            grouped.append((start, end))
+    return grouped
+
+
 def _digest(content: str) -> str:
     return hashlib.sha256(content.encode()).hexdigest()
 
 
 class EvidenceNavigation:
-    def __init__(self, initial: dict[str, Any], current: Callable[[], dict[str, Any]]) -> None:
+    def __init__(
+        self,
+        initial: dict[str, Any],
+        current: Callable[[], dict[str, Any]],
+        *,
+        read_contents: Callable[[tuple[str, ...]], dict[str, str]] | None = None,
+        passage_vectors: Callable[[tuple[str, ...]], tuple[tuple[float, ...], ...]] | None = None,
+    ) -> None:
         self._current = current
+        self._read_contents = read_contents
+        self._passage_vectors = passage_vectors
+        # Issuance and source metadata only. Every public read fetches fresh authorized text.
+        self._issued = {item["handle"]: copy.deepcopy(item) for item in initial.get("evidence", [])}
         self._full = {item["handle"] for item in initial.get("evidence", [])}
         self._previewed: dict[str, str] = {}
         self._reads: dict[str, list[tuple[int, int]]] = {}
@@ -61,6 +96,10 @@ class EvidenceNavigation:
         include_passages: bool = False,
     ) -> dict[str, Any]:
         result = copy.deepcopy(delta)
+        self._issued = {
+            item["handle"]: copy.deepcopy(item) for item in prepared.get("evidence", [])
+        }
+        matches_by_handle = self._rank_passages(result)
         requests = []
         for item in result.get("evidence", {}).get("upsert", []):
             handle = item["handle"]
@@ -74,16 +113,8 @@ class EvidenceNavigation:
             if handle in self._previewed and self._previewed[handle] != digest:
                 self._reads.pop(handle, None)
             self._previewed[handle] = digest
-            # Match locations are navigation hints, not an automatic relevance verdict.
-            terms = {t.casefold() for q in self.questions for t in re.findall(r"\w{4,}", q)}
-            lines = list(re.finditer(r"[^\n]*(?:\n|$)", content))
-            matches = sorted(
-                (m for m in lines if m.group()),
-                key=lambda m: (
-                    -len(terms & set(re.findall(r"\w+", m.group().casefold()))),
-                    m.start(),
-                ),
-            )[:3]
+            # Rankings select useful reading locations, never establish a semantic fact.
+            matches = matches_by_handle[handle]
             item.pop(
                 "references", None
             )  # Original offsets belong to the full source, not a preview.
@@ -93,18 +124,19 @@ class EvidenceNavigation:
                 "total_characters": len(content),
                 "source_sha256": self._previewed[handle],
                 "match_locations": [
-                    {"start": m.start(), "end": m.end(), "preview": m.group()[:240]}
-                    for m in matches
+                    {"start": start, "end": end, "preview": content[start:end][:240]}
+                    for start, end in matches
                 ],
-                "instruction": "Read original ranges before using this record as support.",
+                "selection": "semantic" if self._passage_vectors and self.questions else "lexical",
+                "instruction": "Read useful sections before using this record as support.",
             }
             if include_passages and matches:
-                best = matches[0]
+                start, end = matches[0]
                 requests.append(
                     {
                         "evidence": handle,
-                        "start": max(0, best.start() - 500),
-                        "end": min(len(content), best.end() + 1000),
+                        "start": max(0, start - 500),
+                        "end": min(len(content), end + 1000),
                     }
                 )
         if requests:
@@ -118,8 +150,77 @@ class EvidenceNavigation:
     def read(self, reads: list[dict[str, Any]]) -> dict[str, Any]:
         if not 1 <= len(reads) <= 8:
             raise ValueError("read one to eight ranges at a time")
-        # current_turn rechecks access; cached text is not authority.
-        return self._read_from_payload(reads, self._current())
+        if self._read_contents is None:
+            # Other adapters retain their existing freshly authorized full-view callback.
+            prepared = self._current()
+        else:
+            handles = []
+            for query in reads:
+                if set(query) != {"evidence", "start", "end"}:
+                    raise ValueError("each read requires evidence, start and end")
+                handle = query["evidence"]
+                if not isinstance(handle, str) or handle not in self._issued:
+                    raise ValueError("Evidence is not currently issued and authorized")
+                handles.append(handle)
+            unique = tuple(dict.fromkeys(handles))
+            contents = self._read_contents(unique)
+            if set(contents) != set(unique):
+                raise ValueError("Evidence is not currently issued and authorized")
+            if any(
+                _digest(contents[handle]) != _digest(self._issued[handle]["content"])
+                for handle in unique
+            ):
+                raise ValueError("Evidence revision changed; refresh context")
+            prepared = {
+                "evidence": [
+                    {**self._issued[handle], "content": contents[handle]} for handle in unique
+                ]
+            }
+        return self._read_from_payload(reads, prepared)
+
+    def _rank_passages(self, delta: dict[str, Any]) -> dict[str, list[tuple[int, int]]]:
+        candidates: dict[str, tuple[str, list[tuple[int, int]]]] = {}
+        texts: list[str] = []
+        for item in delta.get("evidence", {}).get("upsert", []):
+            content = item.get("content")
+            if (
+                not content
+                or item["handle"] in self._full
+                or (len(content) <= 2000 and item["handle"] not in self._previewed)
+            ):
+                continue
+            spans = _passage_spans(content)
+            candidates[item["handle"]] = (content, spans)
+            texts.extend(content[start:end] for start, end in spans)
+        vectors = None
+        if self._passage_vectors is not None and self.questions and texts:
+            unique = tuple(dict.fromkeys((*self.questions, *texts)))
+            raw = self._passage_vectors(unique)
+            if len(raw) != len(unique):
+                raise ValueError("passage ranking vector count mismatch")
+            vectors = {}
+            for text, vector in zip(unique, raw, strict=True):
+                if len(vector) != 512 or not all(math.isfinite(value) for value in vector):
+                    raise ValueError("passage ranking invalid vector")
+                norm = math.sqrt(sum(value * value for value in vector))
+                if norm == 0:
+                    raise ValueError("passage ranking invalid vector")
+                vectors[text] = tuple(value / norm for value in vector)
+        terms = {t.casefold() for q in self.questions for t in re.findall(r"\w{4,}", q)}
+        result = {}
+        for handle, (content, spans) in candidates.items():
+
+            def score(span: tuple[int, int], source: str = content) -> float:
+                text = source[span[0] : span[1]]
+                if vectors is not None:
+                    return max(
+                        sum(a * b for a, b in zip(vectors[question], vectors[text], strict=True))
+                        for question in self.questions
+                    )
+                return float(len(terms & set(re.findall(r"\w+", text.casefold()))))
+
+            result[handle] = sorted(spans, key=lambda span: (-score(span), span[0]))[:3]
+        return result
 
     def _read_from_payload(
         self, reads: list[dict[str, Any]], prepared: dict[str, Any]

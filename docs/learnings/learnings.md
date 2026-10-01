@@ -7318,3 +7318,19 @@ receipts as well as final prose during live qualification.
 
 Evidence: [frontend live-model matrix](../reports/frontend-live-model-matrix-qualification-20260919.md)
 and `test_goal_orientation_guidance_does_not_force_irrelevant_evidence_search`.
+
+
+## 2026-09-30 — Test representation boundaries before paid qualification
+
+Function-level repair tests missed a provider wrapper swallowing precise exceptions
+and returning the same sentinel as an explicit request to redo the batch. Test the
+actual wrapper and its durable retry/restart path: invalid edits must preserve the
+original proposal and targets. Similarly, a call counter cannot enforce stop-on-repair
+inside one provider session. A real local MCP client/subprocess test must prove that
+no rejection response reaches the client before termination. Cover every active
+rejection shape, including `settled:false`.
+
+Context compression needs independent reconstruction tests plus all active prompt
+consumers. Native-path tests alone missed ordinary reconciliation's merge guidance.
+Payload size and host/tool intervals measure mechanics; they do not establish model
+understanding, nor does a different live batch prove a controlled speedup.

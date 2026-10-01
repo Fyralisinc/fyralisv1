@@ -74,9 +74,19 @@ def cached_state_vectors(
     return result
 
 
-def cosine_similarity(left: tuple[float, ...], right: tuple[float, ...]) -> float:
+def vector_norm(vector: tuple[float, ...]) -> float:
+    return math.sqrt(sum(value * value for value in vector))
+
+
+def cosine_similarity(
+    left: tuple[float, ...],
+    right: tuple[float, ...],
+    *,
+    left_norm: float | None = None,
+    right_norm: float | None = None,
+) -> float:
     """Validated nonzero vectors only; clamp rounding error at the cosine endpoints."""
-    left_norm = math.sqrt(sum(x * x for x in left))
-    right_norm = math.sqrt(sum(x * x for x in right))
+    left_norm = vector_norm(left) if left_norm is None else left_norm
+    right_norm = vector_norm(right) if right_norm is None else right_norm
     score = sum(a * b for a, b in zip(left, right, strict=True)) / (left_norm * right_norm)
     return max(-1.0, min(1.0, score))

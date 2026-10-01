@@ -111,9 +111,17 @@ class GoalUpdateCall(Contract):
         return self
 
 
+class GoalRejectionIssue(Contract):
+    path: NonEmpty
+    message: NonEmpty
+    next_action: NonEmpty
+
+
 class GoalRejection(Contract):
     error_code: NonEmpty
     proposal_digest: Digest
+    # Absent in historical receipts; omitted when empty to preserve their digests.
+    issues: tuple[GoalRejectionIssue, ...] = Field(default=(), exclude_if=lambda value: not value)
 
 
 class GoalOperation(Contract):

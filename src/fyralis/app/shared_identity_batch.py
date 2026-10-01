@@ -4,8 +4,10 @@ import hashlib
 import json
 import re
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, suppress
 from datetime import UTC, datetime
+from time import monotonic
 from typing import Any, Protocol, TypeVar, cast
 from uuid import uuid4
 
@@ -51,6 +53,7 @@ from fyralis.semantic_loop import (
     InlineSearchQuestions,
     InlineSearchResult,
     InvestigationLookupModel,
+    LocalProposalRepairError,
     ObjectLocalStateEntryHandle,
     PreparedGoalLookupResult,
     PriorSearch,
@@ -64,6 +67,7 @@ from fyralis.semantic_loop import (
     SemanticRunRequest,
     SemanticTurnRequest,
     SemanticTurnResponse,
+    ToolRejection,
     compact_search_results,
     compile_reconciliation,
     reconciliation_request,
@@ -170,6 +174,32 @@ def _localize_semantic_feedback(
     Only a complete, unambiguous map enables row review. The canonical validator
     still checks the assembled proposal; unsupported scopes use full repair.
     """
+    for diagnostic in feedback.get("errors", []):
+        try:
+            rejection = json.loads(diagnostic)
+        except (ValueError, TypeError):
+            continue
+        if isinstance(rejection, dict) and rejection.get("issues"):
+            issues = rejection["issues"]
+            targets = []
+            for issue in issues:
+                parts = issue.get("path", "").split("/")
+                if (
+                    len(parts) >= 4
+                    and parts[1:3] == ["response", "goal_updates"]
+                    and parts[3].isdigit()
+                ):
+                    index = int(parts[3])
+                    if index < len(proposal.get("response", {}).get("goal_updates", [])):
+                        goal_target = {"path": "/".join(parts[:4]), "kind": "goal_row"}
+                        if goal_target not in targets:
+                            targets.append(goal_target)
+            return {
+                **feedback,
+                "issues": issues,
+                "targets": targets,
+                "errors": [issue["message"] for issue in issues],
+            }
     ordinals: list[int] = []
     if feedback.get("code") == "canonical_semantic_repair":
         ordinals = [item["ordinal"] for item in feedback.get("invalid_calls", [])]
@@ -447,6 +477,7 @@ class SharedIdentityBatchRunner:
         config: SemanticExecutionConfig,
         *,
         fault: Callable[[str], None] | None = None,
+        phase_sink: Callable[[dict[str, Any]], None] | None = None,
     ) -> None:
         if app.identities is None:
             raise ValueError("shared identity service is required")
@@ -460,6 +491,29 @@ class SharedIdentityBatchRunner:
         )
         self.sessions = SharedIdentitySessions(app.connect)
         self.fault = fault or (lambda _: None)
+        self.phase_sink = phase_sink
+
+    @contextmanager
+    def measure(self, phase: str) -> Iterator[None]:
+        started = monotonic()
+        succeeded = False
+        try:
+            yield
+            succeeded = True
+        finally:
+            finished = monotonic()
+            if self.phase_sink is not None:
+                with suppress(Exception):
+                    self.phase_sink(
+                        {
+                            "phase": phase,
+                            "started_monotonic": started,
+                            "finished_monotonic": finished,
+                            "wall_seconds": finished - started,
+                            "succeeded": succeeded,
+                            "timing": "inclusive",
+                        }
+                    )
 
     def _authorize_goal_replay(self, batch: AssimilationBatch, principal: PrincipalContext) -> None:
         outcome = batch.terminal_outcome
@@ -923,6 +977,7 @@ class SharedIdentityBatchRunner:
                             owner,
                             guarded,
                             renew_ownership,
+                            prepared_turn=turn,
                         )
                     output = self.model.reconcile_identity_batch(
                         turn,
@@ -1049,6 +1104,8 @@ class SharedIdentityBatchRunner:
         owner: str,
         guarded: Callable[[Callable[..., Any]], Callable[..., Any]],
         renew_ownership: Callable[[], None],
+        *,
+        prepared_turn: SemanticTurnRequest,
     ) -> AssimilationBatchWorkResult:
         """Interpret outside the transaction; publish the accepted joint decision once."""
         from fyralis.providers import (
@@ -1067,6 +1124,7 @@ class SharedIdentityBatchRunner:
             session.request()
         )
         max_attempts = 3
+        prepared_initial: SemanticTurnRequest | None = prepared_turn
         for attempt in range(max_attempts):
             draft = session.state_draft or {}
             completed_attempts = int(draft.get("attempt", 0))
@@ -1096,10 +1154,35 @@ class SharedIdentityBatchRunner:
                 proposal = draft["proposal"]
             else:
                 feedback = draft.get("feedback") if attempt else None
-                initial_turn = session.turn()
+                # The initial cards and first provider request belong to one preparation.
+                # Later repair attempts always prepare a fresh authorized view.
+                initial_turn = prepared_initial if prepared_initial is not None else session.turn()
+                prepared_initial = None
                 review = getattr(self.model, "review_atomic_joint_proposal", None)
                 if feedback is not None and _has_local_joint_review(feedback) and callable(review):
-                    proposal = review(initial_turn, draft["proposal"], feedback)
+                    try:
+                        proposal = review(initial_turn, draft["proposal"], feedback)
+                    except LocalProposalRepairError as error:
+                        session.state_draft = {
+                            **draft,
+                            "atomic_joint_status": "rejected",
+                            "attempt": attempt + 1,
+                            "feedback": {
+                                **feedback,
+                                "repair_validation": {
+                                    "code": "local_repair_invalid",
+                                    "message": str(error),
+                                    "next_action": (
+                                        "Correct only the requested edits; keep the saved proposal "
+                                        "and scope."
+                                    ),
+                                },
+                            },
+                        }
+                        session.save_recovery()
+                        if attempt + 1 == max_attempts:
+                            raise
+                        continue
                     renew_ownership()
                     if proposal is None:
                         session.state_draft = {
@@ -1126,6 +1209,18 @@ class SharedIdentityBatchRunner:
                         initial_investigation_catalog=initial_investigation_catalog,
                         lookup_goals=guarded(session.lookup_goals),
                         repair_feedback=feedback,
+                        **(
+                            {
+                                "read_evidence_contents": guarded(session.read_evidence_contents),
+                                "passage_vectors": (
+                                    guarded(session.embed_passage_texts)
+                                    if self.app.object_states.semantic_search_enabled
+                                    else None
+                                ),
+                            }
+                            if getattr(self.model, "supports_narrow_evidence_reads", False)
+                            else {}
+                        ),
                     )
                 renew_ownership()
                 if not isinstance(proposal, dict):
@@ -1139,6 +1234,7 @@ class SharedIdentityBatchRunner:
                     "reviewed_goal_ids": sorted(reviewed_goal_ids),
                 }
                 session.save_recovery()
+            prepared_initial = None
             initial_context = reconciliation_request(session.turn(), identity_pending=True)
             seen_state = {
                 belief.belief.token for item in initial_context.objects for belief in item.beliefs
@@ -1149,7 +1245,10 @@ class SharedIdentityBatchRunner:
             if draft.get("selector_digest", selector_digest) != selector_digest:
                 raise ValueError("issued atomic selector view changed across replay")
             try:
-                with self.app.database_scope.publication(repeatable_read=True):
+                with (
+                    self.measure("publication"),
+                    self.app.database_scope.publication(repeatable_read=True),
+                ):
                     try:
                         raw_identity = proposal.get("identity_batch")
                         identity = (
@@ -1170,7 +1269,8 @@ class SharedIdentityBatchRunner:
                                 "source_cards": _identity_target_cards(targets, proposal, cards),
                             }
                         ) from error
-                    result = session.apply(identity)
+                    with self.measure("identity_admission"):
+                        result = session.apply(identity)
                     if not result.get("state_ready"):
                         targets = _identity_issue_targets(result.get("issues", []), proposal)
                         raise _AtomicJointRejected(
@@ -1219,6 +1319,28 @@ class SharedIdentityBatchRunner:
                             reconciliation_request(turn), json.dumps(normalized).encode()
                         )
                         response = compile_reconciliation(reconciliation_request(turn), output)
+                        if response.goal_rejection is not None:
+                            issues = [
+                                item.model_dump(mode="json")
+                                for item in response.goal_rejection.issues
+                            ]
+                            targets = []
+                            for issue in issues:
+                                parts = issue["path"].split("/")
+                                if len(parts) >= 4 and parts[3].isdigit():
+                                    target = {"path": "/".join(parts[:4]), "kind": "goal_row"}
+                                    if target not in targets:
+                                        targets.append(target)
+                            raise _AtomicJointRejected(
+                                {
+                                    "code": "goal_proposal_invalid",
+                                    "issues": issues,
+                                    "errors": [item["message"] for item in issues],
+                                    "targets": targets,
+                                }
+                            )
+                    except _AtomicJointRejected:
+                        raise
                     except (ValueError, TypeError, KeyError) as error:
                         raise _AtomicJointRejected(
                             {
@@ -1278,14 +1400,38 @@ class SharedIdentityBatchRunner:
                         if rejection is None:
                             raise SemanticHostDefect("atomic_joint_outcome_diagnostic_missing")
                         targets = []
+                        goal_issues = (
+                            [
+                                issue.model_dump(mode="json")
+                                for issue in outcome.goal_rejection.issues
+                            ]
+                            if outcome.goal_rejection is not None
+                            else []
+                        )
+                        for issue in goal_issues:
+                            parts = issue["path"].split("/")
+                            if (
+                                len(parts) >= 4
+                                and parts[1:3] == ["response", "goal_updates"]
+                                and parts[3].isdigit()
+                            ):
+                                index = int(parts[3])
+                                if index < len(
+                                    proposal.get("response", {}).get("goal_updates", [])
+                                ):
+                                    item = {"path": "/".join(parts[:4]), "kind": "goal_row"}
+                                    if item not in targets:
+                                        targets.append(item)
                         if (
-                            outcome.goal_rejection is not None
+                            not targets
+                            and outcome.goal_rejection is not None
                             and len(proposal.get("response", {}).get("goal_updates", [])) == 1
                         ):
                             targets = [{"path": "/response/goal_updates/0", "kind": "goal_row"}]
                         raise _AtomicJointRejected(
                             {
                                 "code": "semantic_outcome_rejected",
+                                "issues": goal_issues,
                                 "path": "response",
                                 "error": rejection,
                                 "targets": targets,
@@ -1612,9 +1758,14 @@ class _BatchSession:
         return f"shared:{self.batch_id}:{ref}"
 
     def validate_proposal(self, response: SemanticTurnResponse) -> tuple[str, ...]:
-        if not self.ready and not (self.runner.identity_selectors):
-            return ("identity_not_ready: apply identity decisions and restage with issued handles",)
-        return self.runner.app.semantic_loop.validate_identity_proposal(self.request(), response)
+        with self.runner.measure("admission_validation"):
+            if not self.ready and not (self.runner.identity_selectors):
+                return (
+                    "identity_not_ready: apply identity decisions and restage with issued handles",
+                )
+            return self.runner.app.semantic_loop.validate_identity_proposal(
+                self.request(), response
+            )
 
     def fence(self) -> None:
         if (
@@ -1913,87 +2064,123 @@ class _BatchSession:
         )
 
     def turn(self) -> SemanticTurnRequest:
-        request, turn = self.app.semantic_loop.prepare_identity_turn(self.request())
-        retained = [handle.token for handle in request.retained_state_entry_handles]
-        if retained != self.retained_state_entry_handles:
-            # Persist every newly issued handle before returning the stabilized view.
-            previous = self.retained_state_entry_handles
-            self.retained_state_entry_handles = retained
-            try:
-                self.save_recovery()
-            except BaseException:
-                self.retained_state_entry_handles = previous
-                raise
-        self._issued_turn_evidence_handles = turn.model_evidence_handles
-        return turn
+        with self.runner.measure("context_preparation"):
+            request, turn = self.app.semantic_loop.prepare_identity_turn(self.request())
+            retained = [handle.token for handle in request.retained_state_entry_handles]
+            if retained != self.retained_state_entry_handles:
+                # Persist every newly issued handle before returning the stabilized view.
+                previous = self.retained_state_entry_handles
+                self.retained_state_entry_handles = retained
+                try:
+                    self.save_recovery()
+                except BaseException:
+                    self.retained_state_entry_handles = previous
+                    raise
+            self._issued_turn_evidence_handles = turn.model_evidence_handles
+            return turn
+
+    def read_evidence_contents(self, handles: tuple[str, ...]) -> dict[str, str]:
+        with self.runner.measure("evidence_read"):
+            """Read only requested issued Evidence; no State or Goal context preparation."""
+            self.fence()
+            issued = {handle.token: handle for handle in self._issued_turn_evidence_handles}
+            if (
+                not 1 <= len(handles) <= 8
+                or len(handles) != len(set(handles))
+                or any(handle not in issued for handle in handles)
+            ):
+                raise ValueError("Evidence read requires one to eight unique issued handles")
+            hydration = self.app.retrieval.hydrate_evidence_handles(
+                self.tenant,
+                self.principal,
+                self.snapshot,
+                tuple(issued[handle] for handle in handles),
+            )
+            from fyralis.semantic_loop import escape_reserved_citations
+
+            return {
+                item.handle.token: escape_reserved_citations(item.content)
+                for item in hydration.evidence
+            }
+
+    def embed_passage_texts(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]:
+        """Rank already-authorized operation-local passages through the existing cache."""
+        self.fence()
+        return self.app.object_states.embed_context_texts(self.tenant, texts)
 
     def lookup(self, lookup: IdentityBatchLookup) -> dict[str, Any]:
-        self.fence()
-        assert self.app.identities is not None
-        result = []
-        for item in lookup.sources:
-            if item.source not in self.refs:
-                raise ValueError("lookup source was not issued")
-            self.runner.sessions.record_lookup(self.tenant, self.batch_id, item.source, item.names)
-            self.lookups[item.source] = list(
-                dict.fromkeys((*self.lookups.get(item.source, []), *item.names))
-            )
-            # Novelty is name-scoped. A broad name must not erase a narrow name's check.
-            candidates: dict[ObjectId, IdentityCandidate] = {}
-            checked_names: list[str] = []
-            for name in item.names:
-                context = self.app.identities.preview_compact(
-                    self.tenant,
-                    self.principal,
-                    self.refs[item.source],
-                    names=(name,),
-                    exclude_candidate_ids=tuple(
-                        ObjectId(i) for i in self.lookup_seen.get(item.source, [])
-                    ),
-                    as_of_sequence=self.snapshot.evidence_cutoff_sequence,
+        with self.runner.measure("identity_lookup"):
+            self.fence()
+            assert self.app.identities is not None
+            result = []
+            for item in lookup.sources:
+                if item.source not in self.refs:
+                    raise ValueError("lookup source was not issued")
+                self.runner.sessions.record_lookup(
+                    self.tenant, self.batch_id, item.source, item.names
                 )
-                candidates.update((c.object_id, c) for c in context.candidates)
-                checked_names.extend(context.checked_candidate_names)
-            self.lookup_seen[item.source] = list(
-                dict.fromkeys((*self.lookup_seen.get(item.source, []), *map(str, candidates)))
-            )
-            cards = (
-                self.offer_candidates(
-                    item.source, list(candidates.values()), lookup_names=item.names
+                self.lookups[item.source] = list(
+                    dict.fromkeys((*self.lookups.get(item.source, []), *item.names))
                 )
-                if self.runner.identity_selectors
-                else [c.model_dump(mode="json", exclude={"evidence"}) for c in candidates.values()]
-            )
-            if not self.runner.identity_selectors:
-                self.issue(c.object_id for c in candidates.values())
-            else:
-                # Deliver State for exact requested names before the model drafts changes.
-                # Broad lexical candidates remain orientation, without flooding State context.
-                names = {normalize_alias(name) for name in item.names}
-                state_ids = tuple(
-                    candidate.object_id
-                    for candidate in candidates.values()
-                    if names & {normalize_alias(n) for n in (candidate.name, *candidate.aliases)}
+                # Novelty is name-scoped. A broad name must not erase a narrow name's check.
+                candidates: dict[ObjectId, IdentityCandidate] = {}
+                checked_names: list[str] = []
+                for name in item.names:
+                    context = self.app.identities.preview_compact(
+                        self.tenant,
+                        self.principal,
+                        self.refs[item.source],
+                        names=(name,),
+                        exclude_candidate_ids=tuple(
+                            ObjectId(i) for i in self.lookup_seen.get(item.source, [])
+                        ),
+                        as_of_sequence=self.snapshot.evidence_cutoff_sequence,
+                    )
+                    candidates.update((c.object_id, c) for c in context.candidates)
+                    checked_names.extend(context.checked_candidate_names)
+                self.lookup_seen[item.source] = list(
+                    dict.fromkeys((*self.lookup_seen.get(item.source, []), *map(str, candidates)))
                 )
-                ids = tuple(dict.fromkeys((*self.bootstrap.object_ids, *state_ids)))
-                if ids != self.bootstrap.object_ids:
-                    self.bootstrap = self.bootstrap.model_copy(update={"object_ids": ids})
-                    self._bootstrap_context = None
-                    self.save_recovery()
-            result.append(
-                {
-                    "source": item.source,
-                    "candidates": cards,
-                    "checked_candidate_names": tuple(dict.fromkeys(checked_names)),
-                    "more_candidates_available": any(
-                        normalize_alias(name) not in checked_names for name in item.names
-                    ),
-                    "continuation": "Repeat these names for the next candidate page; "
-                    "previously returned candidates remain usable.",
-                }
-            )
-        self.fence()
-        return {"sources": result}
+                cards = (
+                    self.offer_candidates(
+                        item.source, list(candidates.values()), lookup_names=item.names
+                    )
+                    if self.runner.identity_selectors
+                    else [
+                        c.model_dump(mode="json", exclude={"evidence"}) for c in candidates.values()
+                    ]
+                )
+                if not self.runner.identity_selectors:
+                    self.issue(c.object_id for c in candidates.values())
+                else:
+                    # Deliver State for exact requested names before the model drafts changes.
+                    # Broad lexical candidates remain orientation, without flooding State context.
+                    names = {normalize_alias(name) for name in item.names}
+                    state_ids = tuple(
+                        candidate.object_id
+                        for candidate in candidates.values()
+                        if names
+                        & {normalize_alias(n) for n in (candidate.name, *candidate.aliases)}
+                    )
+                    ids = tuple(dict.fromkeys((*self.bootstrap.object_ids, *state_ids)))
+                    if ids != self.bootstrap.object_ids:
+                        self.bootstrap = self.bootstrap.model_copy(update={"object_ids": ids})
+                        self._bootstrap_context = None
+                        self.save_recovery()
+                result.append(
+                    {
+                        "source": item.source,
+                        "candidates": cards,
+                        "checked_candidate_names": tuple(dict.fromkeys(checked_names)),
+                        "more_candidates_available": any(
+                            normalize_alias(name) not in checked_names for name in item.names
+                        ),
+                        "continuation": "Repeat these names for the next candidate page; "
+                        "previously returned candidates remain usable.",
+                    }
+                )
+            self.fence()
+            return {"sources": result}
 
     def _wire_keys(self, ref: str, proposals: list[dict[str, Any]]) -> set[tuple[Any, ...]]:
         return {(proposal["decision_key"],) for proposal in proposals}
@@ -2297,22 +2484,23 @@ class _BatchSession:
         )
 
     def lookup_goals(self, payload: dict[str, Any]) -> PreparedGoalLookupResult:
-        self.fence()
-        request, receipts, result = self.app.semantic_loop.lookup_goals(self.request(), payload)
-        previous_receipts = self.goal_lookups
-        previous_retained = self.retained_state_entry_handles
-        self.goal_lookups = (*self.goal_lookups, *receipts)
-        self.retained_state_entry_handles = [
-            handle.token for handle in request.retained_state_entry_handles
-        ]
-        try:
-            self.save_recovery()
-        except BaseException:
-            self.goal_lookups = previous_receipts
-            self.retained_state_entry_handles = previous_retained
-            raise
-        self._issued_turn_evidence_handles = result.turn.model_evidence_handles
-        return result
+        with self.runner.measure("goal_lookup"):
+            self.fence()
+            request, receipts, result = self.app.semantic_loop.lookup_goals(self.request(), payload)
+            previous_receipts = self.goal_lookups
+            previous_retained = self.retained_state_entry_handles
+            self.goal_lookups = (*self.goal_lookups, *receipts)
+            self.retained_state_entry_handles = [
+                handle.token for handle in request.retained_state_entry_handles
+            ]
+            try:
+                self.save_recovery()
+            except BaseException:
+                self.goal_lookups = previous_receipts
+                self.retained_state_entry_handles = previous_retained
+                raise
+            self._issued_turn_evidence_handles = result.turn.model_evidence_handles
+            return result
 
     def lookup_investigations(self, payload: dict[str, Any]) -> dict[str, Any]:
         return self.app.semantic_loop.lookup_investigations(
@@ -2320,65 +2508,84 @@ class _BatchSession:
         )
 
     def search(self, value: InlineSearchQuestions) -> InlineSearchResult:
-        if len(self.searches) >= self.runner.config.max_search_rounds:
-            raise ValueError("shared Search budget exhausted")
-        if len(value.questions) > self.runner.config.max_questions_per_search:
-            raise ValueError("shared Search question budget exhausted")
-        previous = {
-            key
-            for search in self.searches
-            for key in InlineSearchQuestions(
-                questions=search.request.questions,
-                breadth=search.request.delivery_breadth,
-            ).question_keys()
-        }
-        if any(key in previous for key in value.question_keys()):
-            raise ValueError("duplicate Search question; use the previously returned result")
-        request = self.request()
-        prior = tuple(
-            self.app.retrieval.hydrate_search_replay(
-                self.tenant, self.principal, s.request, s.replay
+        with self.runner.measure("search"):
+            if len(self.searches) >= self.runner.config.max_search_rounds:
+                raise ToolRejection(
+                    "search_budget_exhausted",
+                    "No Search rounds remain.",
+                    "Finish using issued context; do not retry Search.",
+                )
+            if len(value.questions) > self.runner.config.max_questions_per_search:
+                raise ToolRejection(
+                    "search_question_budget_exhausted",
+                    "Too many questions in one Search call.",
+                    f"Use at most {self.runner.config.max_questions_per_search} questions.",
+                    "/questions",
+                )
+            previous = {
+                key
+                for search in self.searches
+                for key in InlineSearchQuestions(
+                    questions=search.request.questions,
+                    breadth=search.request.delivery_breadth,
+                ).question_keys()
+            }
+            if any(key in previous for key in value.question_keys()):
+                raise ToolRejection(
+                    "duplicate_search_question",
+                    "This question and breadth were already searched.",
+                    "Use its previous result, ask a distinct question, or expand a focused page.",
+                    "/questions",
+                )
+            request = self.request()
+            prior = tuple(
+                self.app.retrieval.hydrate_search_replay(
+                    self.tenant, self.principal, s.request, s.replay
+                )
+                for s in request.prior_searches
             )
-            for s in request.prior_searches
-        )
-        max_results, max_characters = value.budget_limits(
-            self.runner.config.search_max_results,
-            self.runner.config.search_max_characters,
-        )
-        search = SearchRequest(
-            delivery_breadth=value.breadth,
-            questions=value.questions,
-            snapshot=self.snapshot,
-            anchors=anchors_from_contexts(request.context, *(s.results for s in prior)),
-            budget=RetrievalBudget(
-                max_results=max_results,
-                max_characters=max_characters,
-            ),
-        )
-        result = self.app.retrieval.search(self.tenant, self.principal, search)
-        replay = self.app.retrieval.make_search_replay_payload(self.tenant, self.principal, result)
-        seed = PriorSearch(request=search, replay=replay)
-        self.runner.sessions.record_search(self.tenant, self.batch_id, seed.model_dump(mode="json"))
-        self.searches.append(seed)
-        projected = compact_search_results(
-            request.context,
-            (*prior, result),
-            # Exact already-issued handles suffice for delta bookkeeping. Search,
-            # replay hydration and exposure above/below still authorize each read.
-            initially_visible_evidence_handles=self._issued_turn_evidence_handles,
-        )[-1]
-        digest = _digest(result.model_dump(mode="json"))
-        exposure = self.app.retrieval.expose(self.tenant, self.principal, result.results)
-        self.issue(o.object_id for o in exposure.objects)
-        return InlineSearchResult(
-            identity_evidence_ids={e.handle.token: e.evidence_id for e in exposure.evidence},
-            identity_object_ids={}
-            if self.runner.identity_selectors
-            else {o.handle.token: str(o.object_id) for o in exposure.objects},
-            search=projected,
-            remaining_search_rounds=self.runner.config.max_search_rounds - len(self.searches),
-            request_digest=_digest(value.model_dump(mode="json")),
-            result_digest=digest,
-            tool_result_digest=_digest(projected.model_dump(mode="json")),
-            elapsed_milliseconds=0,
-        )
+            max_results, max_characters = value.budget_limits(
+                self.runner.config.search_max_results,
+                self.runner.config.search_max_characters,
+            )
+            search = SearchRequest(
+                delivery_breadth=value.breadth,
+                questions=value.questions,
+                snapshot=self.snapshot,
+                anchors=anchors_from_contexts(request.context, *(s.results for s in prior)),
+                budget=RetrievalBudget(
+                    max_results=max_results,
+                    max_characters=max_characters,
+                ),
+            )
+            result = self.app.retrieval.search(self.tenant, self.principal, search)
+            replay = self.app.retrieval.make_search_replay_payload(
+                self.tenant, self.principal, result
+            )
+            seed = PriorSearch(request=search, replay=replay)
+            self.runner.sessions.record_search(
+                self.tenant, self.batch_id, seed.model_dump(mode="json")
+            )
+            self.searches.append(seed)
+            projected = compact_search_results(
+                request.context,
+                (*prior, result),
+                # Exact already-issued handles suffice for delta bookkeeping. Search,
+                # replay hydration and exposure above/below still authorize each read.
+                initially_visible_evidence_handles=self._issued_turn_evidence_handles,
+            )[-1]
+            digest = _digest(result.model_dump(mode="json"))
+            exposure = self.app.retrieval.expose(self.tenant, self.principal, result.results)
+            self.issue(o.object_id for o in exposure.objects)
+            return InlineSearchResult(
+                identity_evidence_ids={e.handle.token: e.evidence_id for e in exposure.evidence},
+                identity_object_ids={}
+                if self.runner.identity_selectors
+                else {o.handle.token: str(o.object_id) for o in exposure.objects},
+                search=projected,
+                remaining_search_rounds=self.runner.config.max_search_rounds - len(self.searches),
+                request_digest=_digest(value.model_dump(mode="json")),
+                result_digest=digest,
+                tool_result_digest=_digest(projected.model_dump(mode="json")),
+                elapsed_milliseconds=0,
+            )

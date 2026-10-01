@@ -25,6 +25,7 @@ from fyralis.providers.native_joint_repair import apply as apply_context_repair
 from fyralis.providers.native_joint_repair import apply_targets, editable_rows, target_schema
 from fyralis.providers.native_joint_repair import schema as context_repair_schema
 from fyralis.semantic_loop import reconciliation_request
+from fyralis.semantic_loop.errors import LocalProposalRepairError
 from fyralis.semantic_loop.question_review import direct_schema
 from tests.providers.shared_identity_fixture import SharedFixture
 from tests.providers.test_goal_reconciliation import request as goal_request
@@ -892,7 +893,8 @@ def test_atomic_provider_context_review_applies_valid_row_and_falls_back_on_unre
             }
         ],
     }
-    assert provider.review_atomic_joint_proposal(fixture.turn, previous, feedback) is None
+    with pytest.raises(LocalProposalRepairError):
+        provider.review_atomic_joint_proposal(fixture.turn, previous, feedback)
 
 
 def test_context_review_sources_include_contextual_participants_and_predecessors() -> None:
@@ -1002,9 +1004,9 @@ def test_identity_repair_changes_only_selected_source_decision() -> None:
     }
     changed = apply_context_repair(previous, repair, feedback=feedback, readable_evidence=set())
     assert changed is not None
-    assert changed["identity_batch"]["sources"][0]["decisions"]["proposals"][0][
-        "targets"
-    ] == ["S3/C2"]
+    assert changed["identity_batch"]["sources"][0]["decisions"]["proposals"][0]["targets"] == [
+        "S3/C2"
+    ]
     assert (
         changed["identity_batch"]["sources"][0]["decisions"]["proposals"][1]
         == (previous["identity_batch"]["sources"][0]["decisions"]["proposals"][1])
@@ -1136,7 +1138,8 @@ def test_atomic_provider_reviews_exact_path_without_resending_batch() -> None:
             }
         ],
     }
-    assert provider.review_atomic_joint_proposal(fixture.turn, previous, feedback) is None
+    with pytest.raises(LocalProposalRepairError):
+        provider.review_atomic_joint_proposal(fixture.turn, previous, feedback)
 
 
 def test_unissued_inquiry_decision_can_be_deleted_locally() -> None:
@@ -1400,7 +1403,7 @@ def test_atomic_goal_lookup_parses_issued_view_without_rebuilding_state(monkeypa
         lookup = kwargs["lookup_goals"]
         lookup({"owner": old.handle.token})
         assert reads == []
-        with pytest.raises(KeyError):
+        with pytest.raises(ValueError, match="/owner: use a currently issued Object handle"):
             lookup({"owner": new.handle.token})
         kwargs["refresh_context"]()
         assert len(reads) == 1

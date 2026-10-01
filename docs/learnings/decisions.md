@@ -9860,3 +9860,27 @@ Goal Gap reading is separately authorized from refresh spending. A server-owned 
 is required for the first Goal Index and Focus projection, while the core reader rechecks source
 and Object visibility. This is a bounded operator policy, not a multiuser role system or a grant of
 action authority. No model call, cache, migration, worker, or second company model is introduced.
+
+
+## 2026-09-30 — Question-scoped delivery and recoverable repair failures
+
+Follow-up Search asks for missing information: its actual questions must discover
+and rank State as well as Evidence. Discovering an Object does not make its entire
+State mandatory. Initial context remains batch-wide; ordinary budgets govern new
+context with exceptions for exact correction ancestry, governing and previously
+issued State. Related owner IDs may be traversed completely, but a large neighborhood
+is ranked before full State hydration. New composition uses ranking fingerprint v2.
+
+Provider delivery is a session-local representation, never read authority. Goal page
+membership and cursors remain intact while definitions are unique; State entry
+deltas explicitly carry removal/upsert/order. Fresh Evidence reads use current
+authorization and exact issued snapshot handles, with no State/Goal preparation.
+Adapters without the narrow-read capability preserve the existing authorized
+full-view API; the live native adapter always supplies the narrow reader.
+
+An invalid local edit differs from an explicit full-repair request. Persist its
+validation reason with the original targets and proposal; keep valid siblings fixed.
+Goal rejection issues add safe row/field diagnostics and are omitted when absent so
+historical receipt digests remain stable. Unknown host failures are not model repair
+instructions. The opt-in qualification stop policy kills the provider before a tool
+rejection is returned, including protocol and structured/staged rejection shapes.

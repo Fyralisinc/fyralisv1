@@ -28,6 +28,7 @@ from fyralis.semantic_loop import (
     reconciliation_request,
 )
 from fyralis.semantic_loop.belief_reconciliation import JointResponsePathError
+from fyralis.semantic_loop.errors import LocalProposalRepairError
 from fyralis.semantic_loop.types import (
     NoChangeCall,
     SemanticIssue,
@@ -434,8 +435,8 @@ def test_identity_wire_accepts_issued_global_handle_for_same_source_candidate(
                                 "proposals": [
                                     {
                                         "action": "match",
-                                            "decision_key": "I1",
-                                            "subject": "Existing partner",
+                                        "decision_key": "I1",
+                                        "subject": "Existing partner",
                                         "targets": [target],
                                         "reason": "Issued candidate.",
                                     }
@@ -706,7 +707,7 @@ def test_atomic_joint_accepts_goal_owner_with_evidence_without_exact_binding(
         ).fetchone() == (1,)
 
 
-@pytest.mark.parametrize("request_full_repair", (False, True))
+@pytest.mark.parametrize("request_full_repair", (False, True, "invalid_once"))
 def test_new_state_context_uses_saved_proposal_review_and_full_validation(
     connection_factory, tenant, monkeypatch, request_full_repair
 ):
@@ -810,8 +811,8 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
                             "proposals": [
                                 {
                                     "action": "match",
-                                        "decision_key": "I1",
-                                        "subject": "Project Lantern",
+                                    "decision_key": "I1",
+                                    "subject": "Project Lantern",
                                     "targets": [owner["selector"]],
                                     "local_id": None,
                                     "name": None,
@@ -840,7 +841,12 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
                     ).fetchone()[0]
                     == before_state
                 )
-            if request_full_repair:
+            if request_full_repair == "invalid_once":
+                if self.review_calls == 1:
+                    raise LocalProposalRepairError("unrelated or repeated joint repair path")
+                assert feedback["repair_validation"]["code"] == "local_repair_invalid"
+                assert "unrelated" in feedback["repair_validation"]["message"]
+            if request_full_repair is True:
                 return None
             amended = copy.deepcopy(previous)
             belief = amended["response"]["objects"][0]["beliefs"][0]
@@ -852,8 +858,8 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
     result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, (later_id,))
     assert result.acknowledged
     assert (model.full_calls, model.review_calls) == (
-        2 if request_full_repair else 1,
-        1,
+        2 if request_full_repair is True else 1,
+        2 if request_full_repair == "invalid_once" else 1,
     )
     with connection_factory() as connection:
         versions = connection.execute(
@@ -1025,3 +1031,108 @@ def test_atomic_joint_repairs_invalid_state_owner_without_rewriting_siblings(
         assert connection.execute(
             "SELECT count(*) FROM semantic_runs.goal_versions"
         ).fetchone() == (1,)
+
+
+def test_precise_goal_row_repair_survives_invalid_local_edit_and_interruption(
+    connection_factory, tenant, monkeypatch
+):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE + " Keep its recovery engine reliable.",),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+
+    class GoalRowRepair(AtomicProposalModel):
+        def __init__(self):
+            super().__init__()
+            self.repairs = 0
+            self.saved_proposal = None
+
+        def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
+            proposal = super().propose_atomic_joint_batch(
+                request, sources, search, lookup, current, **kwargs
+            )
+            extra = copy.deepcopy(proposal["response"]["goal_updates"][0])
+            extra.update(
+                desired_state="Keep Project Lantern's recovery engine reliable.",
+                standing="unsupported-standing",
+            )
+            proposal["response"]["goal_updates"].append(extra)
+            self.saved_proposal = copy.deepcopy(proposal)
+            return proposal
+
+        def review_atomic_joint_proposal(self, request, previous, feedback):
+            self.repairs += 1
+            assert feedback["code"] == "goal_proposal_invalid"
+            assert feedback["targets"] == [{"path": "/response/goal_updates/1", "kind": "goal_row"}]
+            assert feedback["issues"][0]["path"] == "/response/goal_updates/1/standing"
+            assert feedback["issues"][0]["next_action"]
+            assert previous == self.saved_proposal
+            with connection_factory() as connection:
+                assert connection.execute(
+                    "SELECT (SELECT count(*) FROM semantic_runs.goal_versions), "
+                    "(SELECT count(*) FROM semantic_runs.object_local_state_entry_versions)"
+                ).fetchone() == (0, 0)
+            if self.repairs == 1:
+                raise LocalProposalRepairError("Goal row repair changed an unrelated pursuit")
+            assert feedback["repair_validation"]["code"] == "local_repair_invalid"
+            assert "unrelated pursuit" in feedback["repair_validation"]["message"]
+            amended = copy.deepcopy(previous)
+            amended["response"]["goal_updates"][1]["standing"] = "inferred"
+            return amended
+
+    class InterruptedAfterRejectedReview(RuntimeError):
+        pass
+
+    saved = _BatchSession.save_recovery
+    interrupted = False
+
+    def save_then_interrupt(self):
+        nonlocal interrupted
+        saved(self)
+        feedback = (self.state_draft or {}).get("feedback", {})
+        if feedback.get("repair_validation") and not interrupted:
+            interrupted = True
+            raise InterruptedAfterRejectedReview
+
+    monkeypatch.setattr(_BatchSession, "save_recovery", save_then_interrupt)
+    model = GoalRowRepair()
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
+    with pytest.raises(InterruptedAfterRejectedReview):
+        runner.run(viewer, ids)
+    assert (model.calls, model.repairs) == (1, 1)
+    completed = runner.run(viewer, ids)
+    assert completed.acknowledged
+    assert (model.calls, model.repairs) == (1, 2)
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT (SELECT count(*) FROM semantic_runs.goal_versions), "
+            "(SELECT count(*) FROM semantic_runs.object_local_state_entry_versions)"
+        ).fetchone() == (2, 1)
+
+
+def test_first_native_request_reuses_card_preparation(connection_factory, tenant):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (SOURCE,),
+        write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+    )
+    phases = []
+
+    class Model(AtomicProposalModel):
+        def propose_atomic_joint_batch(self, *args, **kwargs):
+            assert sum(p["phase"] == "context_preparation" for p in phases) == 1
+            return super().propose_atomic_joint_batch(*args, **kwargs)
+
+    result = SharedIdentityBatchRunner(app, Model(), CONFIG, phase_sink=phases.append).run(
+        viewer, ids
+    )
+    assert result.acknowledged
+    assert {p["phase"] for p in phases} >= {
+        "context_preparation",
+        "publication",
+        "admission_validation",
+    }
+    assert all(p["wall_seconds"] >= 0 and p["timing"] == "inclusive" for p in phases)

@@ -1,5 +1,23 @@
 # Implementation journey
 
+## 2026-09-30 — Precise Search and localized repair diagnostics
+
+Implemented the seven-part latency/feedback plan on an isolated branch. Removed
+Search-owner-wide mandatory State delivery, repeated first-call preparation, full
+State/Goal preparation for native Evidence reads, duplicate Goal definitions and
+whole-owner State retransmission. Added actual-question State discovery on native
+Search replay, bounded related-owner hydration with required exceptions, semantic
+passage ranking, reusable cosine norms, safe field diagnostics and host/tool phase
+metrics. Invalid local edits now persist their reason and retain the original scope
+through interruption/restart. Qualification stops at in-session rejections too.
+
+Cheap integration controls found and fixed a missing staged-rejection stop shape,
+missing ordinary-path delta instructions, generic unissued-reference paths, package
+import boundary violations and stale partial test fixtures. Historical Goal receipts
+remain readable with absent issue details; old migrations and all Alpen bundles are
+preserved. The user explicitly authorized one live isolated batch after unit and
+integration gates. Qualification closeout will record its result separately.
+
 ## 2026-09-30 — Four live combined-runtime batches pass; user pauses
 
 Ran the merged source-key identity and embedding runtime on an isolated ready03

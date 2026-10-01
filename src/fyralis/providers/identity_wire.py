@@ -70,8 +70,10 @@ may be silently replaced. Correct rejected decisions using the precise error, no
 Accepted replies contain new mappings and context_delta: merge keyed partial upserts, remove IDs,
 and apply scalar replacements to
 previous context. These use the same fields as the initial context: current_beliefs with
-stable_question and current_answer, and flat handle strings. A changed current_beliefs list
-replaces that owner's list. Unchanged sources and State are not repeated. Continue here and
+stable_question and current_answer, and flat handle strings. New owners have a current_beliefs
+list. Existing owners receive current_beliefs:{remove:[belief handles],upsert:[complete entries]};
+replace each named entry, keep other entries, and apply order when supplied. Null resets the list
+to empty. Unchanged sources and State are not repeated. Continue here and
 return the ordinary final belief reconciliation. Candidate IDs are not State-write handles;
 use only the State handles issued after identity acceptance.
 """
@@ -135,6 +137,9 @@ target, ambiguous at least two, unresolved/not_entity none. Keep reasons brief, 
 creation, namesake distinction, collective reference or unresolved material identity.
 Accepted replies preserve your source/local references and contain context_delta. Merge
 context_delta with the current State view; unchanged sources and State are not repeated.
+For existing owners, current_beliefs:{remove,upsert,order?} removes named entries, replaces or
+adds complete entries keyed by belief, and applies order when supplied. Other entries remain.
+New owners carry a complete current_beliefs list; null restores an empty list.
 Exact name lookup also issues relevant current State before submission; a bare catalog card
 does not establish absent State. Identity selectors are used for matching, while issued Object
 handles from that context are used for State and Goals.
@@ -169,6 +174,23 @@ def compact_identity_context(
     }
 
 
+def state_entry_upserts(owner: dict[str, Any]) -> list[dict[str, Any]]:
+    """Entries newly delivered by either a new owner or an existing owner's patch."""
+    entries = owner.get("current_beliefs")
+    return entries.get("upsert", []) if isinstance(entries, dict) else entries or []
+
+
+def _entry_delta(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> dict[str, Any]:
+    old = {item["belief"]: item for item in before}
+    new = {item["belief"]: item for item in after}
+    natural_order = [key for key in old if key in new] + [key for key in new if key not in old]
+    return {
+        "remove": [key for key in old if key not in new],
+        "upsert": [item for key, item in new.items() if old.get(key) != item],
+        **({"order": list(new)} if natural_order != list(new) else {}),
+    }
+
+
 class ReconciliationDelta:
     """Session-local delivery state. Authoritative requests remain unchanged and journaled."""
 
@@ -190,6 +212,7 @@ class ReconciliationDelta:
                 "object_catalog": "handle",
                 "objects": "object",
                 "goals": "handle",
+                "goal_lookup_definitions": "handle",
                 "stable_question_catalog": "stable_question_id",
             }.get(field)
             if isinstance(old, list) and isinstance(new, list) and key_field is not None:
@@ -209,13 +232,16 @@ class ReconciliationDelta:
                     if previous is None:
                         changes.append(item)
                     else:
-                        changes.append(
-                            {
-                                key_field: item[key_field],
-                                **{k: v for k, v in item.items() if previous.get(k) != v},
-                                **{k: None for k in previous.keys() - item.keys()},
-                            }
-                        )
+                        patch = {
+                            key_field: item[key_field],
+                            **{k: v for k, v in item.items() if previous.get(k) != v},
+                            **{k: None for k in previous.keys() - item.keys()},
+                        }
+                        if field == "objects" and isinstance(patch.get("current_beliefs"), list):
+                            patch["current_beliefs"] = _entry_delta(
+                                previous.get("current_beliefs") or [], item["current_beliefs"]
+                            )
+                        changes.append(patch)
                 delta[field] = {"remove": sorted(before.keys() - after.keys()), "upsert": changes}
             else:
                 delta[field] = {"replace": new}

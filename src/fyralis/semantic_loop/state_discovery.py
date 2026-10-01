@@ -22,7 +22,11 @@ from fyralis.semantic_loop.object_states import (
     _state_record,
     _visible_entry_records_at_snapshot,
 )
-from fyralis.semantic_loop.state_embeddings import cached_state_vectors, cosine_similarity
+from fyralis.semantic_loop.state_embeddings import (
+    cached_state_vectors,
+    cosine_similarity,
+    vector_norm,
+)
 
 MAX_DISCOVERY_CANDIDATES = 4096
 DISCOVERY_PAGE_SIZE = 64
@@ -103,19 +107,20 @@ def discover_state(
                     visibility = cursor.fetchone()
                     if visibility is None or not visibility["identity_alias_visible"]:
                         raise ObjectLocalStateConflict("cached State discovery alias unavailable")
-            for hit in result.discovered_entries:
-                if not _evidence_visible_at_snapshot(
-                    cursor,
-                    tenant_id,
-                    principal,
-                    snapshot,
-                    tuple(
-                        dict.fromkeys(
-                            (*hit.entry.full_support_evidence_ids, *hit.neighboring_evidence_ids)
-                        )
-                    ),
-                ):
-                    raise ObjectLocalStateConflict("cached State discovery support unavailable")
+            support_ids = tuple(
+                dict.fromkeys(
+                    evidence_id
+                    for hit in result.discovered_entries
+                    for evidence_id in (
+                        *hit.entry.full_support_evidence_ids,
+                        *hit.neighboring_evidence_ids,
+                    )
+                )
+            )
+            if support_ids and not _evidence_visible_at_snapshot(
+                cursor, tenant_id, principal, snapshot, support_ids
+            ):
+                raise ObjectLocalStateConflict("cached State discovery support unavailable")
             return result
         rows: list[dict[str, Any]] = []
         visible_by_id: dict[str, ObjectLocalStateEntryRecord] = {}
@@ -220,6 +225,8 @@ def discover_state(
         if question.strip() and rows
         else None
     )
+    norms_by_digest = {key: vector_norm(value) for key, value in vectors_by_digest.items()}
+    query_norm = None if query is None else vector_norm(query)
     seeds = set(seed_object_ids)
     ranks: dict[str, list[int]] = {row["candidate_id"]: [] for row in rows}
     semantic: list[tuple[float, str]] = []
@@ -230,7 +237,9 @@ def discover_state(
         text = text_by_id[key]
         vector = vectors_by_digest[_digest(text)]
         if query:
-            cosine = cosine_similarity(query, vector)
+            cosine = cosine_similarity(
+                query, vector, left_norm=query_norm, right_norm=norms_by_digest[_digest(text)]
+            )
             if cosine > 0:
                 semantic.append((cosine, key))
         if seeds & {ObjectId(row["object_id"]), *entry.full_support_grounded_object_ids}:

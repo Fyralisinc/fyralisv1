@@ -79,7 +79,7 @@ def test_native_batch_binds_every_member_before_host_and_uses_prepared_turn(monk
     def runner(*args, **kwargs):
         assert kwargs["goal_lookup_batch_enabled"]
         lookup = kwargs["lookup_goals"]
-        with pytest.raises(KeyError):
+        with pytest.raises(ValueError, match="/queries/1: /owner: use a currently issued"):
             lookup({"queries": [{"owner": old.handle.token}, {"owner": new.handle.token}]})
         assert calls == []
         result = lookup({"queries": [{"owner": old.handle.token}, {"objects": [old.handle.token]}]})

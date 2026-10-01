@@ -53,6 +53,7 @@ from fyralis.providers.identity_wire import (
     SHARED_SELECTOR_GUIDANCE,
     ReconciliationDelta,
     compact_identity_context,
+    state_entry_upserts,
 )
 from fyralis.providers.learning_handles import LearningHandles, learning_acknowledgement
 from fyralis.providers.learning_material import (
@@ -409,6 +410,7 @@ class CodexCliProvider:
             lookup_investigations=lookup_investigations,
             lookup_goals=lookup_goals,
             goal_lookup_batch_enabled=goal_lookup_batch_enabled,
+            stop_on_rejection=self.config.stop_on_tool_rejection,
         ) as server:
             environment = {server.token_environment_variable: server.token}
             conversation: str | None = None
@@ -501,10 +503,12 @@ class CodexCliProvider:
             execute_search,
             lookup_investigations=lookup_investigations,
             lookup_goals=(
-                lambda query: lookup_goals(
-                    goal_wire.parse_lookup(
-                        reconciliation_request(current_turn()), query
-                    ).model_dump(mode="json")
+                lambda query: goal_wire.lookup_result(
+                    lookup_goals(
+                        goal_wire.parse_lookup(
+                            reconciliation_request(current_turn()), query
+                        ).model_dump(mode="json")
+                    )
                 )
             )
             if lookup_goals is not None
@@ -614,7 +618,7 @@ class CodexCliProvider:
             delta = terminal_identity.get("context_delta")
             if isinstance(delta, dict) and (
                 any(
-                    owner.get("current_beliefs")
+                    state_entry_upserts(owner)
                     for owner in delta.get("objects", {}).get("upsert", [])
                 )
                 or delta.get("goals", {}).get("upsert")
@@ -637,6 +641,7 @@ class CodexCliProvider:
             ) from error
 
     supports_atomic_joint_submission = True
+    supports_narrow_evidence_reads = True
 
     def propose_atomic_joint_batch(
         self,
@@ -650,6 +655,8 @@ class CodexCliProvider:
         initial_investigation_catalog: dict[str, Any] | None = None,
         lookup_goals: GoalLookupExecutor | None = None,
         repair_feedback: dict[str, Any] | None = None,
+        read_evidence_contents: Callable[[tuple[str, ...]], dict[str, str]] | None = None,
+        passage_vectors: Callable[[tuple[str, ...]], tuple[tuple[float, ...], ...]] | None = None,
     ) -> dict[str, Any]:
         """Collect one joint decision; canonical admission runs after the model exits."""
         from fyralis.providers.native_joint_wire import expand as expand_native_joint
@@ -690,7 +697,12 @@ class CodexCliProvider:
 
         initial_payload = _native_joint_payload(projected)
         delivery = ReconciliationDelta(initial_payload)
-        navigation = EvidenceNavigation(initial_payload, current_payload)
+        navigation = EvidenceNavigation(
+            initial_payload,
+            current_payload,
+            read_contents=read_evidence_contents,
+            passage_vectors=passage_vectors,
+        )
 
         def refresh_context() -> dict[str, Any]:
             prepared = current_payload()
@@ -713,12 +725,12 @@ class CodexCliProvider:
                     include_passages=bool(navigation.questions),
                 )
                 return {
-                    **result.result,
+                    **goal_wire.lookup_result(result.result),
                     "context_delta": {
                         key: value for key, value in delta.items() if key != "goal_lookup_results"
                     },
                 }
-            return result
+            return goal_wire.lookup_result(result)
 
         with self._search_runner(
             request,
@@ -767,7 +779,11 @@ class CodexCliProvider:
         from fyralis.providers.native_joint_repair import apply as apply_joint_repair
         from fyralis.providers.native_joint_repair import apply_targets, target_schema
         from fyralis.providers.native_joint_repair import schema as joint_repair_schema
-        from fyralis.semantic_loop import question_review
+        from fyralis.semantic_loop import (
+            LocalProposalRepairError,
+            SemanticHostDefect,
+            question_review,
+        )
 
         targeted = bool(feedback.get("targets"))
         if not targeted and feedback.get("code") not in {
@@ -797,11 +813,13 @@ class CodexCliProvider:
                     projected, previous_proposal, feedback
                 )
                 review_schema = target_schema(joint, feedback)
-            except (ValueError, TypeError, KeyError):
-                return None
+            except (ValueError, TypeError, KeyError) as error:
+                raise SemanticHostDefect("local_repair_scope_invalid") from error
         else:
             review_payload = _atomic_joint_repair_payload(projected, previous_proposal, feedback)
             review_schema = joint_repair_schema(joint, previous_proposal, feedback)
+        if feedback.get("repair_validation"):
+            review_payload["previous_repair_error"] = feedback["repair_validation"]
         raw = self._run_structured_stage(
             prompt=(
                 _atomic_joint_target_prompt(review_payload)
@@ -819,9 +837,8 @@ class CodexCliProvider:
             if not isinstance(repair, dict):
                 raise ValueError("joint review must be an object")
         except (ValueError, TypeError) as error:
-            raise CodexCliProtocolError(
-                "atomic joint proposal review was invalid: " + str(error),
-                diagnostic_response_bytes=raw,
+            raise LocalProposalRepairError(
+                "Return a JSON object matching the local repair schema."
             ) from error
         try:
             apply = apply_targets if targeted else apply_joint_repair
@@ -833,8 +850,8 @@ class CodexCliProvider:
                     item["handle"] for item in review_payload["affected_source_evidence"]
                 },
             )
-        except (ValueError, TypeError, KeyError):
-            return None
+        except (ValueError, TypeError, KeyError) as error:
+            raise LocalProposalRepairError(str(error)) from error
 
     def reconcile_identity_batch(
         self,
@@ -1373,7 +1390,7 @@ treat an existing Object as new.
                 belief["belief"]
                 for owner in delta.get("objects", {}).get("upsert", [])
                 if owner["object"] in changed_objects
-                for belief in owner.get("current_beliefs", [])
+                for belief in state_entry_upserts(owner)
                 if belief["belief"] not in seen_state
                 and (owner["object"] not in seen_owners or belief["belief"] in changed_entries)
             ]
@@ -1426,12 +1443,12 @@ treat an existing Object as new.
                         delta, prepared=prepared, include_passages=bool(navigation.questions)
                     )
                 return {
-                    **result.result,
+                    **goal_wire.lookup_result(result.result),
                     "context_delta": {
                         key: value for key, value in delta.items() if key != "goal_lookup_results"
                     },
                 }
-            return result
+            return goal_wire.lookup_result(result)
 
         with self._search_runner(
             request,
@@ -1541,7 +1558,7 @@ treat an existing Object as new.
                 unread_state = [
                     belief["belief"]
                     for owner in terminal_objects.get("upsert", [])
-                    for belief in owner.get("current_beliefs", [])
+                    for belief in state_entry_upserts(owner)
                 ]
                 unread_goals = result.get("context_delta", {}).get("goals", {}).get("upsert", [])
                 if result.get("state_ready") and not unread_state and not unread_goals:
@@ -1643,7 +1660,9 @@ treat an existing Object as new.
         try:
             return _parse_belief_reconciliation_response(final_request, raw)
         except ValueError as error:
-            if str(error) != "provider referenced an unissued opaque handle":
+            if str(error) != "provider referenced an unissued opaque handle" and getattr(
+                error, "kind", None
+            ) not in {"state_belief", "state_remove"}:
                 raise
             from fyralis.providers.belief_reference_repair import apply as apply_reference
             from fyralis.providers.belief_reference_repair import prepare as prepare_reference
@@ -1737,10 +1756,12 @@ treat an existing Object as new.
             execute_search,
             lookup_investigations=lookup_investigations,
             lookup_goals=(
-                lambda query: lookup_goals(
-                    goal_wire.parse_lookup(
-                        reconciliation_request(current_turn()), query
-                    ).model_dump(mode="json")
+                lambda query: goal_wire.lookup_result(
+                    lookup_goals(
+                        goal_wire.parse_lookup(
+                            reconciliation_request(current_turn()), query
+                        ).model_dump(mode="json")
+                    )
                 )
             )
             if lookup_goals is not None
@@ -2295,6 +2316,7 @@ treat an existing Object as new.
             event_sink=self._mcp_event_sink,
             tool_result_sink=self._mcp_tool_result_sink,
             event_context={**self._mcp_event_context, "learning_seed_id": request.seed_id},
+            stop_on_rejection=self.config.stop_on_tool_rejection,
         ) as server:
             extra = _mcp_command_config(
                 server.url,
@@ -2552,6 +2574,7 @@ treat an existing Object as new.
                 "submit_learning_result": submit,
             },
             discovery_schema=handles.schema(_learning_discovery_schema(request)),
+            stop_on_rejection=self.config.stop_on_tool_rejection,
             event_sink=self._mcp_event_sink,
             tool_result_sink=self._mcp_tool_result_sink,
             event_context={
@@ -2738,7 +2761,13 @@ def _atomic_joint_prompt(
         "In the input, field_defaults defines omitted fields for each named record type; "
         "current_beliefs defaults apply to rows inside objects. Empty current_beliefs means "
         "no entries were issued for that owner, not proof that no other State exists. "
-        "In context_delta, a null field restores its declared default. "
+        "In context_delta, a null field restores its declared default. Existing owners use "
+        "current_beliefs:{remove,upsert,order?}: remove named belief handles, replace/add the "
+        "complete upsert entries, preserve other entries, and apply order when supplied. "
+        "New owners carry a full current_beliefs list. Goal lookup pages give ordered handle "
+        "memberships in goals/history; definitions appear once in goals or "
+        "goal_lookup_definitions. History-only definitions are orientation, never mutation "
+        "authority; compare by the issued version-specific handle. "
         "Identity_batch may be null "
         "when no new identity decision is needed. Do not call an identity apply or State "
         "staging tool. The host validates and publishes the whole proposal after this response.\n"
@@ -3351,6 +3380,10 @@ prerequisite does not establish completion of the activity it enabled. Closure a
 admission are separate; closing a dependency does not authorize an unsupported replacement claim.
 
 STATE DECISIONS
+Merge context_delta into the prior context; an empty delta preserves it. Existing owners receive
+current_beliefs:{remove,upsert,order?}: remove named belief handles, replace/add the complete upsert
+entries, preserve other entries, and apply order when supplied. New owners carry a complete
+current_beliefs list; null resets the list to empty.
 Decide each required_state_review_entry_handles entry exactly once: current, unaffected, or remove.
 Other visible current_beliefs are optional: omission preserves them unchanged. Omit an Object row
 when none of its entries need a decision. Visibility alone never requires ritual unaffected rows.
@@ -5187,6 +5220,85 @@ def _object_schema(properties: dict[str, object]) -> dict[str, object]:
     }
 
 
+def _validate_reconciliation_handle_paths(
+    payload: dict[str, Any],
+    objects: dict[str, RunHandle],
+    catalog: dict[str, RunHandle],
+    evidence: dict[str, RunHandle],
+    beliefs: dict[str, ObjectLocalStateEntryHandle],
+) -> None:
+    """Keep original row paths before repeated owners and misplaced entries are regrouped."""
+    from fyralis.semantic_loop import JointResponsePathError
+
+    def check(
+        token: object,
+        issued: dict[str, Any],
+        field: str,
+        row: str,
+        kind: str,
+        label: str,
+        *,
+        contextual: bool = False,
+    ) -> None:
+        # Shape errors remain the canonical parser's responsibility.
+        if not isinstance(token, str) or not token:
+            return
+        try:
+            if contextual:
+                _resolved_contextual_object(token, issued)
+            else:
+                _resolved_token(token, issued)
+        except ValueError as error:
+            raise JointResponsePathError(
+                f"{field}: unissued reference; use an issued {label} handle; "
+                "preserve other proposal rows.",
+                row,
+                kind,
+            ) from error
+
+    def references(
+        value: dict[str, object],
+        field: str,
+        issued: dict[str, Any],
+        row: str,
+        kind: str,
+        label: str,
+        *,
+        contextual: bool = False,
+    ) -> None:
+        tokens = value.get(field)
+        if isinstance(tokens, list):
+            for index, token in enumerate(tokens):
+                check(
+                    token, issued, f"{row}/{field}/{index}", row, kind, label, contextual=contextual
+                )
+
+    for oi, owner in enumerate(_object_list(payload, "objects")):
+        owner_path = f"/response/objects/{oi}/object"
+        # Preserve the existing, more specific catalog-only write-scope diagnostic.
+        check(
+            owner.get("object"),
+            {**catalog, **objects},
+            owner_path,
+            owner_path,
+            "object_owner",
+            "Object",
+        )
+        for collection, kind in (("beliefs", "state_belief"), ("remove", "state_remove")):
+            for bi, entry in enumerate(_object_list(owner, collection)):
+                row = f"/response/objects/{oi}/{collection}/{bi}"
+                check(entry.get("belief"), beliefs, f"{row}/belief", row, kind, "belief")
+                for field in ("basis_evidence_handles", "basis"):
+                    references(entry, field, evidence, row, kind, "Evidence")
+                references(
+                    entry, "contextual_objects", catalog, row, kind, "Object", contextual=True
+                )
+    for index, opening in enumerate(_object_list(payload, "open_investigations")):
+        row = f"/response/open_investigations/{index}"
+        references(opening, "focus_objects", catalog, row, "opening_row", "Object")
+        references(opening, "seed_evidence_handles", evidence, row, "opening_row", "Evidence")
+
+
 def _parse_belief_reconciliation_response(
     request: BeliefReconciliationRequest,
     response_bytes: bytes,
@@ -5241,6 +5353,9 @@ def _parse_belief_reconciliation_response(
     belief_handles = {
         belief.belief.token: belief.belief for item in request.objects for belief in item.beliefs
     }
+    _validate_reconciliation_handle_paths(
+        payload, object_handles, catalog_object_handles, evidence_handles, belief_handles
+    )
     belief_contexts = {belief.belief: belief for item in request.objects for belief in item.beliefs}
     belief_owners = {
         belief.belief: item.object for item in request.objects for belief in item.beliefs
@@ -5548,10 +5663,20 @@ def _parse_belief_reconciliation_response(
             )
         investigation = _resolved(raw, "investigation", activated)
         disposition = InvestigationDisposition(_required_string(raw, "disposition"))
-        evidence = tuple(
-            _resolved_token(token, evidence_handles)
-            for token in _string_list(raw, "evidence_handles")
-        )
+        try:
+            evidence = tuple(
+                _resolved_token(token, evidence_handles)
+                for token in _string_list(raw, "evidence_handles")
+            )
+        except ValueError as error:
+            from fyralis.semantic_loop import JointResponsePathError
+
+            raise JointResponsePathError(
+                f"/response/investigation_decisions/{index}/evidence_handles: "
+                "use issued Evidence handles; preserve other proposal rows.",
+                f"/response/investigation_decisions/{index}",
+                "investigation_decision_row",
+            ) from error
         working_state = raw.get("working_state")
         next_needed = raw.get("next_needed")
         durability = raw.get("durability")

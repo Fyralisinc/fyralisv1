@@ -70711,6 +70711,14 @@
             "title": "Error Code",
             "type": "string"
           },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalRejectionIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
           "proposal_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Proposal Digest",
@@ -70722,6 +70730,33 @@
           "proposal_digest"
         ],
         "title": "GoalRejection",
+        "type": "object"
+      },
+      "GoalRejectionIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "next_action": {
+            "minLength": 1,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message",
+          "next_action"
+        ],
+        "title": "GoalRejectionIssue",
         "type": "object"
       },
       "GoalUpdateCall": {
@@ -77626,6 +77661,14 @@
             "title": "Error Code",
             "type": "string"
           },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalRejectionIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
           "proposal_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Proposal Digest",
@@ -77637,6 +77680,33 @@
           "proposal_digest"
         ],
         "title": "GoalRejection",
+        "type": "object"
+      },
+      "GoalRejectionIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "next_action": {
+            "minLength": 1,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message",
+          "next_action"
+        ],
+        "title": "GoalRejectionIssue",
         "type": "object"
       }
     },
@@ -78197,12 +78267,49 @@
     ]
   },
   "fyralis.semantic_loop.goals.GoalRejection": {
+    "$defs": {
+      "GoalRejectionIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "next_action": {
+            "minLength": 1,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message",
+          "next_action"
+        ],
+        "title": "GoalRejectionIssue",
+        "type": "object"
+      }
+    },
     "additionalProperties": false,
     "properties": {
       "error_code": {
         "minLength": 1,
         "title": "Error Code",
         "type": "string"
+      },
+      "issues": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GoalRejectionIssue"
+        },
+        "title": "Issues",
+        "type": "array"
       },
       "proposal_digest": {
         "pattern": "^[0-9a-f]{64}$",
@@ -78213,6 +78320,31 @@
     "required": [
       "error_code",
       "proposal_digest"
+    ]
+  },
+  "fyralis.semantic_loop.goals.GoalRejectionIssue": {
+    "additionalProperties": false,
+    "properties": {
+      "message": {
+        "minLength": 1,
+        "title": "Message",
+        "type": "string"
+      },
+      "next_action": {
+        "minLength": 1,
+        "title": "Next Action",
+        "type": "string"
+      },
+      "path": {
+        "minLength": 1,
+        "title": "Path",
+        "type": "string"
+      }
+    },
+    "required": [
+      "path",
+      "message",
+      "next_action"
     ]
   },
   "fyralis.semantic_loop.goals.GoalSnapshot": {
@@ -96234,6 +96366,14 @@
             "title": "Error Code",
             "type": "string"
           },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalRejectionIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
           "proposal_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Proposal Digest",
@@ -96245,6 +96385,33 @@
           "proposal_digest"
         ],
         "title": "GoalRejection",
+        "type": "object"
+      },
+      "GoalRejectionIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "next_action": {
+            "minLength": 1,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message",
+          "next_action"
+        ],
+        "title": "GoalRejectionIssue",
         "type": "object"
       },
       "GoalVersion": {
@@ -106455,6 +106622,14 @@
             "title": "Error Code",
             "type": "string"
           },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalRejectionIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
           "proposal_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Proposal Digest",
@@ -106466,6 +106641,33 @@
           "proposal_digest"
         ],
         "title": "GoalRejection",
+        "type": "object"
+      },
+      "GoalRejectionIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "next_action": {
+            "minLength": 1,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message",
+          "next_action"
+        ],
+        "title": "GoalRejectionIssue",
         "type": "object"
       },
       "GoalUpdateCall": {
@@ -109582,6 +109784,14 @@
             "title": "Error Code",
             "type": "string"
           },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalRejectionIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
           "proposal_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Proposal Digest",
@@ -109593,6 +109803,33 @@
           "proposal_digest"
         ],
         "title": "GoalRejection",
+        "type": "object"
+      },
+      "GoalRejectionIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "next_action": {
+            "minLength": 1,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message",
+          "next_action"
+        ],
+        "title": "GoalRejectionIssue",
         "type": "object"
       },
       "GoalVersion": {
@@ -112838,6 +113075,14 @@
             "title": "Error Code",
             "type": "string"
           },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalRejectionIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
           "proposal_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Proposal Digest",
@@ -112849,6 +113094,33 @@
           "proposal_digest"
         ],
         "title": "GoalRejection",
+        "type": "object"
+      },
+      "GoalRejectionIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "next_action": {
+            "minLength": 1,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message",
+          "next_action"
+        ],
+        "title": "GoalRejectionIssue",
         "type": "object"
       },
       "GoalVersion": {
@@ -116311,6 +116583,14 @@
             "title": "Error Code",
             "type": "string"
           },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalRejectionIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
           "proposal_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Proposal Digest",
@@ -116322,6 +116602,33 @@
           "proposal_digest"
         ],
         "title": "GoalRejection",
+        "type": "object"
+      },
+      "GoalRejectionIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "next_action": {
+            "minLength": 1,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message",
+          "next_action"
+        ],
+        "title": "GoalRejectionIssue",
         "type": "object"
       },
       "GoalVersion": {
@@ -119481,6 +119788,14 @@
             "title": "Error Code",
             "type": "string"
           },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalRejectionIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
           "proposal_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Proposal Digest",
@@ -119492,6 +119807,33 @@
           "proposal_digest"
         ],
         "title": "GoalRejection",
+        "type": "object"
+      },
+      "GoalRejectionIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "next_action": {
+            "minLength": 1,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message",
+          "next_action"
+        ],
+        "title": "GoalRejectionIssue",
         "type": "object"
       },
       "GoalVersion": {
@@ -122850,6 +123192,14 @@
             "title": "Error Code",
             "type": "string"
           },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalRejectionIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
           "proposal_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Proposal Digest",
@@ -122861,6 +123211,33 @@
           "proposal_digest"
         ],
         "title": "GoalRejection",
+        "type": "object"
+      },
+      "GoalRejectionIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "next_action": {
+            "minLength": 1,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message",
+          "next_action"
+        ],
+        "title": "GoalRejectionIssue",
         "type": "object"
       },
       "GoalVersion": {
@@ -125933,6 +126310,14 @@
             "title": "Error Code",
             "type": "string"
           },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalRejectionIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
           "proposal_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Proposal Digest",
@@ -125944,6 +126329,33 @@
           "proposal_digest"
         ],
         "title": "GoalRejection",
+        "type": "object"
+      },
+      "GoalRejectionIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "next_action": {
+            "minLength": 1,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message",
+          "next_action"
+        ],
+        "title": "GoalRejectionIssue",
         "type": "object"
       },
       "GoalVersion": {
@@ -129086,6 +129498,14 @@
             "title": "Error Code",
             "type": "string"
           },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalRejectionIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
           "proposal_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Proposal Digest",
@@ -129097,6 +129517,33 @@
           "proposal_digest"
         ],
         "title": "GoalRejection",
+        "type": "object"
+      },
+      "GoalRejectionIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "next_action": {
+            "minLength": 1,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message",
+          "next_action"
+        ],
+        "title": "GoalRejectionIssue",
         "type": "object"
       },
       "GoalVersion": {
@@ -132410,6 +132857,14 @@
             "title": "Error Code",
             "type": "string"
           },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalRejectionIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
           "proposal_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Proposal Digest",
@@ -132421,6 +132876,33 @@
           "proposal_digest"
         ],
         "title": "GoalRejection",
+        "type": "object"
+      },
+      "GoalRejectionIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "next_action": {
+            "minLength": 1,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message",
+          "next_action"
+        ],
+        "title": "GoalRejectionIssue",
         "type": "object"
       },
       "GoalVersion": {
@@ -135624,6 +136106,14 @@
             "title": "Error Code",
             "type": "string"
           },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalRejectionIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
           "proposal_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Proposal Digest",
@@ -135635,6 +136125,33 @@
           "proposal_digest"
         ],
         "title": "GoalRejection",
+        "type": "object"
+      },
+      "GoalRejectionIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "next_action": {
+            "minLength": 1,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message",
+          "next_action"
+        ],
+        "title": "GoalRejectionIssue",
         "type": "object"
       },
       "GoalVersion": {

@@ -262,8 +262,8 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
         partial, partial_contexts, frozenset((trigger.evidence_id,))
     )
 
-    # A related owner can become direct when Search returns it. Its already issued
-    # entries must not disappear just because their text does not match the trigger.
+    # Returning an owner from Evidence Search must not make all its State mandatory.
+    # Initial holistic context still survives an unrelated Search.
     from types import SimpleNamespace
 
     search_request = request.model_copy(
@@ -307,6 +307,10 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
     assert {entry.entry for entry in entries} <= {
         entry.entry for owner in after_search for entry in owner.entries
     }
+    if not all_relevant:
+        assert targets[28].current.active_entries[0].handle not in {
+            entry.entry for owner in after_search for entry in owner.entries
+        }
 
     question_context = retrieval.bootstrap(
         tenant,
@@ -564,3 +568,107 @@ def test_selected_view_preserves_hidden_state_and_enforces_issued_handles(
             else "invalid_object_state_update"
         )
         assert any(expected in str(row[0]) for row in errors)
+
+
+def test_search_owner_state_uses_question_budget_and_preserves_issued_and_governing_entries(
+    connection_factory, evidence_ledger, object_registry, tenant, instant
+):
+    from types import SimpleNamespace
+
+    from fyralis.foundation import HandleKind
+    from fyralis.retrieval import ExposedObject, make_run_handle
+    from fyralis.semantic_loop.runtime import _object_state_target_ids
+
+    retrieval = PostgresRetrieval(connection_factory)
+    viewer = principal(tenant)
+    root = register_object(object_registry, tenant, "Root", "search-budget-root")
+    owner = register_object(object_registry, tenant, "Harbor", "search-budget-owner")
+    trigger = commit_evidence(
+        evidence_ledger, tenant, source="search-budget", item="new", content="Root status changed."
+    )
+    bind_objects(object_registry, trigger, (root,), viewer)
+    context = retrieval.bootstrap(
+        tenant,
+        viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("search-budget"),
+            trigger_evidence_id=trigger.evidence_id,
+        ),
+    )
+    targets = tuple(
+        _target(
+            object_id=owner.object_id,
+            canonical_name="Harbor",
+            evidence_id=trigger.evidence_id,
+            ordinal=i,
+            instant=instant,
+            write_scope="visible_support_only",
+            synthesized=i == 39,
+        )
+        for i in range(40)
+    )
+    entries = tuple(
+        target.current.active_entries[0].model_copy(
+            update={
+                "statement": "Harbor delivery needs review. " * 20,
+                "basis_evidence_ids": (EvidenceId("prior-source"),),
+            }
+        )
+        for target in targets
+    )
+    target = targets[0].model_copy(
+        update={"current": targets[0].current.model_copy(update={"active_entries": entries})}
+    )
+    exposure = retrieval.expose(tenant, viewer, context)
+    exposure = exposure.model_copy(
+        update={
+            "objects": (
+                *exposure.objects,
+                ExposedObject(
+                    handle=make_run_handle(
+                        tenant, context.snapshot, HandleKind.OBJECT, str(owner.object_id)
+                    ),
+                    object_id=owner.object_id,
+                ),
+            )
+        }
+    )
+    request = SemanticRunRequest(
+        tenant_id=tenant,
+        principal=viewer,
+        semantic_run_id=context.snapshot.scope_id,
+        mode=RunMode.ASSIMILATE,
+        capabilities=frozenset({RunCapability.OBJECT_STATE}),
+        context=context,
+        retained_state_entry_handles=(entries[38].handle,),
+    ).model_copy(
+        update={
+            "prior_searches": (
+                SimpleNamespace(replay=SimpleNamespace(object_ids=(owner.object_id,))),
+            )
+        }
+    )
+    state = _ExecutionState(
+        exposure=exposure,
+        context=context,
+        object_state_snapshot=ObjectLocalStateSnapshot(
+            access_scope_digest=context.snapshot.access_scope_digest,
+            targets=(target,),
+        ),
+        searches=[
+            SimpleNamespace(request=SimpleNamespace(questions=("What is Harbor delivery?",)))
+        ],
+    )
+    selected = tuple(
+        entry for item in _object_local_state_contexts(request, state) for entry in item.entries
+    )
+    assert 1 < len(selected) < 20
+    assert {entries[38].handle, entries[39].handle} <= {entry.entry for entry in selected}
+    assert sum(len(entry.dimension or "") + len(entry.statement) for entry in selected) <= (
+        8_000 + len(entries[38].dimension or "") + len(entries[38].statement)
+    )
+    assert _object_state_target_ids(request, exposure) == (root.object_id,)
+    assert selected == tuple(
+        entry for item in _object_local_state_contexts(request, state) for entry in item.entries
+    )

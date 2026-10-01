@@ -23,6 +23,7 @@ from fyralis.semantic_loop.belief_reconciliation import (
 )
 from fyralis.semantic_loop.object_states import ObjectLocalStateEntryHandle
 from fyralis.semantic_loop.types import ObjectLocalStateContext, ObjectLocalStateEntryContext
+from tests.providers.test_precise_context_delivery import apply_objects
 from tests.support.providers_belief_reconciliation import (
     BELIEF,
     EVIDENCE,
@@ -100,11 +101,21 @@ def test_five_initial_plus_58_later_entries_use_one_format_and_scoped_review(req
                 row = delta["objects"]["upsert"][0]
                 assert row["object"] == owner.token
                 assert "beliefs" not in row
-                assert len(row["current_beliefs"]) == 63
+                assert len(row["current_beliefs"]["upsert"]) == 58
+                assert row["current_beliefs"]["remove"] == []
                 expected = provider.render_belief_reconciliation_payload(
                     reconciliation_request(latest)
                 )["objects"][0]["current_beliefs"]
-                assert row["current_beliefs"] == expected
+                assert row["current_beliefs"]["upsert"] == expected[5:]
+                before = provider.render_belief_reconciliation_payload(
+                    reconciliation_request(initial)
+                )
+                assert (
+                    apply_objects(before, delta)["objects"]
+                    == provider.render_belief_reconciliation_payload(
+                        reconciliation_request(latest)
+                    )["objects"]
+                )
                 assert expected[-1]["stable_question"] == entries[-1].dimension
                 assert expected[-1]["current_answer"] == entries[-1].statement
                 if required:

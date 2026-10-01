@@ -41,6 +41,11 @@ test-assimilation-gate: typecheck architecture contracts
 	  tests/app/test_shared_state_readiness.py \
 	  tests/app/test_system_soundness.py \
 	  tests/providers/test_atomic_joint_contract.py \
+	  tests/providers/test_precise_repair_feedback.py \
+	  tests/providers/test_precise_context_delivery.py \
+	  tests/providers/test_evidence_navigation.py \
+	  tests/providers/test_host_defect_abort.py \
+	  tests/app/test_shared_evidence_reads.py \
 	  tests/providers/test_joint_repair_gate.py \
 	  tests/providers/test_codex_search_mcp.py \
 	  tests/providers/test_native_joint_wire.py \
@@ -50,6 +55,7 @@ test-assimilation-gate: typecheck architecture contracts
 	  tests/workflows/test_assimilation.py \
 	  tests/evidence/test_document_store.py \
 	  tests/goals/test_goal_safety.py \
+	  tests/goals/test_goal_rejection_diagnostics.py \
 	  tests/goals/test_shared_goal_preparation.py \
 	  tests/goals/test_goal_shared_lookup.py \
 	  tests/goals/test_goal_native_lookup_recovery.py \

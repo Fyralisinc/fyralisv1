@@ -306,3 +306,134 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
         else:
             assert updated is None
     assert store.load_version(tenant, viewer, objects[4].object_id, 2) is None
+
+
+def test_large_initial_graph_bounds_hydration_but_keeps_direct_retained_and_correction_roots(
+    connection_factory, evidence_ledger, object_registry, tenant, instant, monkeypatch
+):
+    from fyralis.app import compose_runtime
+    from fyralis.providers import ScriptedProvider
+    from fyralis.semantic_loop.object_states import ObjectLocalStateSnapshot
+    from tests.support.semantic_loop_runtime_state_entry_routing import _target
+
+    app = compose_runtime(connection_factory, ScriptedProvider(()))
+    viewer = principal(tenant)
+    owners = tuple(
+        register_object(object_registry, tenant, f"Owner {i}", f"bounded-graph-{i}")
+        for i in range(28)
+    )
+    trigger = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="graph-update",
+        item="new",
+        content="Owner 0 and Owner 1 delivery changed.",
+    )
+    bind_objects(object_registry, trigger, owners[:2], viewer)
+    context = app.retrieval.bootstrap(
+        tenant,
+        viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("bounded-graph"),
+            trigger_evidence_id=trigger.evidence_id,
+        ),
+    )
+    context = context.model_copy(
+        update={
+            "trigger": context.trigger.model_copy(
+                update={"previous_evidence_handle": context.trigger.evidence_handles[0]}
+            )
+        }
+    )
+    targets = tuple(
+        _target(
+            object_id=owner.object_id,
+            canonical_name=owner.canonical_name,
+            evidence_id=trigger.evidence_id,
+            ordinal=i,
+            instant=instant,
+            write_scope="direct",
+            synthesized=i == 24,
+        )
+        for i, owner in enumerate(owners)
+    )
+    by_id = {target.object_id: target for target in targets}
+    # A related owner's second entry must arrive in the single final full-State read.
+    first = targets[3]
+    extra = (
+        targets[27]
+        .current.active_entries[0]
+        .model_copy(update={"grounded_object_ids": (first.object_id,)})
+    )
+    by_id[first.object_id] = first.model_copy(
+        update={
+            "current": first.current.model_copy(
+                update={"active_entries": (*first.current.active_entries, extra)}
+            )
+        }
+    )
+    roots = {owner.object_id for owner in owners[:3]}
+    related = {owner.object_id for i, owner in enumerate(owners) if i >= 3 and i != 26}
+    loads = []
+    visited_exclusions = []
+
+    def load(*args):
+        ids = args[-1]
+        loads.append(ids)
+        return ObjectLocalStateSnapshot(
+            access_scope_digest=context.snapshot.access_scope_digest,
+            targets=tuple(by_id[key] for key in ids),
+        )
+
+    def referenced(*args, exclude_object_ids):
+        visited_exclusions.append(set(exclude_object_ids))
+        return tuple(sorted(related - set(exclude_object_ids)))
+
+    def retained_owners(*args, governing_object_ids, corrected_evidence_ids):
+        assert set(governing_object_ids) == related
+        assert corrected_evidence_ids == (trigger.evidence_id,)
+        assert set(args[-1]) == {
+            targets[23].current.active_entries[0].handle,
+            targets[26].current.active_entries[0].handle,
+        }
+        return tuple(owners[i].object_id for i in (23, 24, 25, 26))
+
+    monkeypatch.setattr(app.object_states, "load", load)
+    monkeypatch.setattr(app.object_states, "discover_referenced_active", referenced)
+    monkeypatch.setattr(app.object_states, "owners_for_entries", retained_owners)
+    monkeypatch.setattr(app.object_states, "load_history", lambda *args: ())
+    monkeypatch.setattr(
+        app.object_states,
+        "search",
+        lambda *args, **kwargs: ObjectLocalStateSnapshot(
+            access_scope_digest=context.snapshot.access_scope_digest,
+            targets=tuple(
+                target.model_copy(update={"write_scope": "visible_support_only"})
+                for target in targets[3:23]
+            ),
+        ),
+    )
+    request = _run_request(tenant, viewer, context).model_copy(
+        update={
+            "direct_state_object_ids": (owners[2].object_id,),
+            "retained_state_entry_handles": tuple(
+                targets[i].current.active_entries[0].handle for i in (23, 26)
+            ),
+        }
+    )
+    snapshot = app.semantic_loop._read_initial_object_state(
+        request, app.retrieval.expose(tenant, viewer, context), InvestigationActivation()
+    )
+    selected = {target.object_id: target for target in snapshot.targets}
+    assert set(loads[0]) == roots
+    assert set(loads[1]) == {owners[i].object_id for i in range(3, 27)}
+    assert visited_exclusions == [roots, roots | related]
+    assert snapshot.selection_truncated
+    assert owners[27].object_id not in selected
+    assert all(selected[key].write_scope == "direct" for key in roots)
+    assert all(
+        selected[owners[i].object_id].write_scope == "affected_existing" for i in range(3, 26)
+    )
+    assert selected[owners[26].object_id].write_scope == "visible_support_only"
+    assert len(selected[owners[3].object_id].current.active_entries) == 2

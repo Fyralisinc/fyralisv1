@@ -187,13 +187,13 @@ def test_missing_enabled_goal_branch_is_rejection_but_legacy_stays_unchanged():
     assert "goal_updates" not in final["properties"]
 
 
-def test_goal_context_rendering_hides_versions_and_preserves_read_meaning():
+def test_goal_context_rendering_preserves_versions_and_read_meaning():
     req = request(existing=True)
     provider = CodexCliProvider(CodexCliConfig())
     payload = provider.render_belief_reconciliation_payload(req)
     assert payload["goal_contract_version"] == "goal-v1"
     assert payload["goals"][0]["handle"] == "goal-existing"
-    assert "version" not in payload["goals"][0]
+    assert payload["goals"][0]["version"] == req.goals[0].version
     assert "customer commitment" in provider.render_belief_reconciliation_prompt(req)
 
 
@@ -510,7 +510,7 @@ def test_ordinary_goal_lookup_is_read_only_issued_and_exclusive():
     query.update(owner=None, goal="goal-existing")
     assert compile_reconciliation(req, parsed(req, payload)).calls[0].goal == req.goals[0].handle
     query["goal"] = "unissued-goal-id"
-    with pytest.raises(KeyError):
+    with pytest.raises(ValueError, match="/goal: use a currently issued Goal handle"):
         parsed(req, payload)
     with pytest.raises(ValueError, match="only call"):
         SemanticTurnResponse(calls=(GoalLookupCall(owner=ALICE), GoalLookupCall(owner=ALICE)))
@@ -552,7 +552,7 @@ def test_native_lookup_binds_token_arguments_before_host_callback(monkeypatch, s
         ) == {"complete": True}
         # The live native client naturally omits null and default lookup fields.
         assert callback({"owner": issued.token, "limit": 32}) == {"complete": True}
-        with pytest.raises(KeyError):
+        with pytest.raises(ValueError, match="/owner: use a currently issued Object handle"):
             callback(
                 {"owner": "unissued", "objects": [], "goal": None, "cursor": None, "limit": 16}
             )
