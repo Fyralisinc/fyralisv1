@@ -6844,3 +6844,14 @@ thread and file children from integrity-checked pages, then require every child 
 consistent before issuing one order-independent inventory digest. Never translate an incomplete or
 missing child into deletion or access revocation. Treat provider thread totals as discovery hints,
 not exact counts for a bounded window.
+
+## LRN-20261001-INGESTION-105 — Conversation identity is not restricted access
+
+A Slack conversation ID and readable history do not establish whether it is public, private, a
+direct message or a group direct message, nor whether the credential belongs to the approved human.
+Treating every ID as a public channel would route restricted content under the wrong access shape.
+
+Future guardrail: keep capability kinds explicit, bind restricted acquisition to one human identity,
+revalidate provider kind/membership before history, and require nonempty current compartments. Carry
+the trusted kind through normalization and adaptation so source attributes cannot relabel it. Use
+the shared authorization writer for narrowing and revocation rather than a restricted-source bypass.

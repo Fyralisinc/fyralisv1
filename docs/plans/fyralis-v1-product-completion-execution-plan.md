@@ -655,7 +655,9 @@ separates shared authority reconciliation from atomic item projection and passes
 durable gate. C14B2b2c2b earns deterministic complete window inventories only after all selected
 channel, discovered thread and discovered file resources are terminal. C14-live then
 qualifies actual Slack scopes, retention, membership, rate limits and provider behavior with Think
-off. Private channels and direct/group messages remain the separate C15 security gate.
+off. C15-local admits only explicitly selected private channels and direct/group messages under a
+human-user binding and nonempty per-conversation compartments; C15-live retains actual OAuth,
+membership, event and multi-user behavior.
 
 ### P7D: Notion
 
@@ -788,7 +790,8 @@ fetchers or manifests alone do not meet this gate.
 | C14B2b2c2a — locally complete | Slack public durable-throughput correction | Shared authority is reconciled once; item access/lifecycle is atomic; the exact local 512-message gate passes under 120 seconds / 128 MiB |
 | C14B2b2c2b — locally complete | Slack public complete inventories | Exact channel/thread/file chains produce one digest-bound window inventory; partial reads cannot infer deletion or access changes |
 | C14-live | Slack approved public-channel shadow | Exact consenting workspace/scopes/channels/retention/rate limits, Think off |
-| C15 | Slack private/DM rows | Separate restricted-scope security gate |
+| C15-local — locally complete | Slack private/DM governed polling | Human-user and provider-kind checks, distinct private/DM/group-DM resources, trusted kind/access adaptation and fail-closed READY/narrowing proof |
+| C15-live | Slack private/DM provider qualification | Approved user OAuth scopes, membership changes, event/recovery behavior, files, rate limits and any multi-user aggregation policy |
 | C16 | Notion page/block rows | Large-document/access/reconciliation gate |
 | C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

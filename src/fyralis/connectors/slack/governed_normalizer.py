@@ -124,9 +124,7 @@ def normalize_slack_file_v1(
     ):
         raise ValueError("Slack file delivery context does not match trusted authority")
     channel_id, message_timestamp, file_id = _file_resource(message.resource_id)
-    channel = next(
-        (item for item in authority.public_channels if item.channel_id == channel_id), None
-    )
+    channel = _trusted_conversation(authority, channel_id)
     if channel is None:
         raise ValueError("Slack file is outside trusted channel authority")
     if len(raw_file) > 1_000_000:
@@ -140,6 +138,9 @@ def normalize_slack_file_v1(
         return (_control(message, message.resource_id, "empty_file"),)
     _timestamp_value, created_at = _timestamp(message_timestamp)
     source_item_key = f"{channel_id}:{message_timestamp}:file:{file_id}"
+    label = (
+        "Slack channel" if channel.conversation_kind == "public_channel" else "Slack conversation"
+    )
     installation = TrustedSourceAuthorityV1(
         active=True,
         tenant_id=authority.tenant_id,
@@ -171,7 +172,7 @@ def normalize_slack_file_v1(
                 revision_order=_micros(created_at),
                 revision_capability=FULL_SNAPSHOT_TOTAL_ORDER_V1,
                 kind=DOCUMENT_EVIDENCE_KIND_V1,
-                content=f"Slack channel: {channel.display_name}\nSlack file: {file_id}\n\n{text}",
+                content=f"{label}: {channel.display_name}\nSlack file: {file_id}\n\n{text}",
                 source_created_at=created_at,
                 source_updated_at=created_at,
                 author_locator=None,
@@ -187,6 +188,7 @@ def normalize_slack_file_v1(
                     ("slack_channel_id", channel_id),
                     ("slack_file_id", file_id),
                     ("slack_parent_message_timestamp", message_timestamp),
+                    *_conversation_kind_attribute(channel),
                 ),
                 primary_object_claim=SourceGroundedPrimaryObjectClaimV1(
                     claim_kind="source_grounded_primary_object",
@@ -229,9 +231,7 @@ def normalize_slack_resource_page_v1(
     ):
         raise ValueError("Slack raw delivery context does not match trusted authority")
     channel_id, thread_parent = _resource(message)
-    channel = next(
-        (item for item in authority.public_channels if item.channel_id == channel_id), None
-    )
+    channel = _trusted_conversation(authority, channel_id)
     if channel is None:
         raise ValueError("Slack resource is outside trusted channel authority")
     payload = _closed_object(raw_page)
@@ -340,10 +340,8 @@ def normalize_slack_message_event_v1(
     ):
         raise ValueError("malformed or untrusted Slack message event")
     channel_id = event.get("channel")
-    channel = next(
-        (item for item in authority.public_channels if item.channel_id == channel_id), None
-    )
-    if channel is None:
+    channel = _trusted_conversation(authority, channel_id)
+    if channel is None or channel.conversation_kind != "public_channel":
         raise ValueError("Slack event is outside trusted channel authority")
     event_timestamp, event_at = _timestamp(event.get("event_ts"))
     subtype = event.get("subtype")
@@ -432,7 +430,10 @@ def _message_output(
     user = item.get("user")
     author = f"slack:user:{user}" if type(user) is str and user else None
     text = unicodedata.normalize("NFC", raw_text.replace("\r\n", "\n")).strip()
-    content = f"Slack channel: {channel.display_name}"
+    label = (
+        "Slack channel" if channel.conversation_kind == "public_channel" else "Slack conversation"
+    )
+    content = f"{label}: {channel.display_name}"
     if author is not None:
         content += f"\nSlack actor: {author}"
     content += f"\n\n{text}"
@@ -480,6 +481,7 @@ def _message_output(
                 attributes=(
                     ("slack_channel_id", channel.channel_id),
                     ("slack_thread_timestamp", str(thread_timestamp or message_timestamp)),
+                    *_conversation_kind_attribute(channel),
                 ),
                 primary_object_claim=SourceGroundedPrimaryObjectClaimV1(
                     claim_kind="source_grounded_primary_object",
@@ -592,6 +594,27 @@ def _file_resource(resource_id: str) -> tuple[str, str, str]:
     ):
         raise ValueError("malformed Slack file resource context")
     return parts[1], parts[2], parts[3]
+
+
+def _trusted_conversation(
+    authority: SlackInstallationAuthorityV1, channel_id: object
+) -> SlackTrustedChannelV1 | None:
+    return next(
+        (
+            item
+            for item in (*authority.public_channels, *authority.restricted_conversations)
+            if item.channel_id == channel_id
+        ),
+        None,
+    )
+
+
+def _conversation_kind_attribute(
+    channel: SlackTrustedChannelV1,
+) -> tuple[tuple[str, str], ...]:
+    if channel.conversation_kind == "public_channel":
+        return ()
+    return (("slack_conversation_kind", channel.conversation_kind),)
 
 
 def _timestamp(value: object) -> tuple[str, datetime]:

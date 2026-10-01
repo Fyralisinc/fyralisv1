@@ -121,19 +121,28 @@ def adapt_slack_snapshot_v1(
         return _rejected(AdapterRejectionReasonV1.PRIMARY_OBJECT_CLAIM_MISMATCH)
     if claim.reference_value not in trusted.allowed_channel_ids:
         return _rejected(AdapterRejectionReasonV1.PRIMARY_CHANNEL_NOT_ALLOWLISTED)
-    accepted_access = next(
+    accepted = next(
         (
-            item.access
+            item
             for item in trusted.accepted_channel_access
             if item.channel_id == claim.reference_value
         ),
         None,
     )
-    if accepted_access is None:
+    if accepted is None:
         return _rejected(AdapterRejectionReasonV1.PRIMARY_CHANNEL_ACCESS_NOT_ACCEPTED)
+    asserted_kind = attributes.get("slack_conversation_kind")
     if (
-        payload.access_assertion.tenant_id != accepted_access.tenant_id
-        or payload.access_assertion.required_compartments != accepted_access.required_compartments
+        payload.access_assertion.tenant_id != accepted.access.tenant_id
+        or payload.access_assertion.required_compartments != accepted.access.required_compartments
+        or (
+            accepted.conversation_kind == "public_channel"
+            and asserted_kind not in {None, "public_channel"}
+        )
+        or (
+            accepted.conversation_kind != "public_channel"
+            and asserted_kind != accepted.conversation_kind
+        )
     ):
         return _rejected(AdapterRejectionReasonV1.ACCESS_ASSERTION_MISMATCH)
     source_attributes = tuple(
@@ -170,7 +179,7 @@ def adapt_slack_snapshot_v1(
         source_updated_at=payload.source_updated_at,
         author_locator=payload.author_locator,
         source_locator=payload.source_locator,
-        access=accepted_access,
+        access=accepted.access,
         attributes=tuple(sorted((*source_attributes, *signal_attributes, *primary_attributes))),
     )
     command = derive_evidence_append_command_v1(installation, candidate)

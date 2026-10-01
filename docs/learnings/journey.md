@@ -4981,8 +4981,9 @@ does not authorize another Codex CLI call.
   separates shared authority from item clocks, reduces that sample to about 102 seconds and passes
   the fixed local 120-second/128-MiB gate. C14B2b2c2b now requires terminal selected-channel,
   discovered-thread and discovered-file chains before issuing one deterministic window inventory.
-  C15 owns all private/DM scope, C14-live owns actual Slack/file-host/inventory facts, and no live
-  Slack or Think path is enabled.
+  C15-local now binds selected private/DM/group-DM polling to an exact human user and nonempty
+  compartments through governed readiness. C14-live/C15-live own actual Slack scopes, file-host,
+  membership, events and inventory facts; no live Slack or Think path is enabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19544,3 +19545,28 @@ Lifecycle accounting:
   isolation, public-message/file normalization, downstream batching and disabled runtime roles.
 - Deferred: real Slack pagination/retention/file-host and inventory behavior to C14-live; private
   channels and direct/group messages to C15. No schema, migration or runtime configuration changed.
+
+## 2026-10-01 — C15-local keeps restricted Slack capture human-bound and fail-closed
+
+Tests first followed one selected direct message from a synthetic user credential through workspace
+and conversation revalidation, raw custody, normalization, trusted adaptation, canonical Evidence,
+exact channel/actor grounding and current authorization. An unentitled principal parks, an entitled
+principal reaches READY, and a later compartment narrowing fences that route. Bot credentials,
+wrong users, provider-kind mismatches, empty restricted access and source attempts to relabel the
+conversation all fail before content can be released. Private channels, direct messages and group
+direct messages retain distinct resource and contract identities.
+
+Lifecycle accounting:
+
+- Added: explicit restricted-conversation authority, exact human-user and provider-kind checks,
+  bounded restricted polling resources, trusted kind propagation and provider-free end-to-end tests.
+- Modified: Slack authority, governed acquisition/normalization, trusted adaptation and the reviewed
+  public-contract snapshot. Public-channel canonical bytes and event handling remain unchanged.
+- Superseded: using the expedited trial-only restricted capture as the intended governed local path.
+  That compatibility lane remains active until its named C14-live/C15-live/C16 cleanup gate.
+- Retired or deleted: nothing. No database schema, migration, deployed configuration or production
+  composition changed.
+- Preserved: tenant/generation fencing, raw and normalized custody, stable Evidence semantics,
+  shared authorization/readiness ownership, existing downstream Think batching and disabled Think.
+- Deferred: real OAuth scopes, membership changes, restricted Events API behavior, restricted-file
+  provider behavior, missed-event recovery, multi-user aggregation and live rate limits to C15-live.

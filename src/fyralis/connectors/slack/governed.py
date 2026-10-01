@@ -37,7 +37,11 @@ from fyralis.connectors.runtime import (
 from fyralis.foundation import Contract
 
 from .client import SlackAcquisitionError
-from .types import SlackInstallationAuthorityV1, SlackRuntimeCredentialV1
+from .types import (
+    SlackInstallationAuthorityV1,
+    SlackRuntimeCredentialV1,
+    SlackTrustedChannelV1,
+)
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=512, pattern=r"\S")]
 _TIMESTAMP = re.compile(r"^[0-9]{1,20}\.[0-9]{1,10}$")
@@ -108,6 +112,7 @@ class SlackResourceClientV1:
         self._configuration = configuration
         self._current_authority = current_authority
         self._workspace_verified = False
+        self._verified_restricted_conversations: set[str] = set()
         self._http = SourceHttpClient(
             base_url=configuration.base_url,
             credential=SourceRuntimeCredentialV1(secret=credential.secret),
@@ -145,19 +150,21 @@ class SlackResourceClientV1:
             actual_window = (_micros(resource.range_start), _micros(resource.range_end))
             if encoded_window is not None and encoded_window != actual_window:
                 raise SlackAcquisitionError("Slack file window does not match its range")
-            if channel not in {item.channel_id for item in authority.public_channels}:
+            if channel not in {item.channel_id for item in _selected_conversations(authority)}:
                 raise SlackAcquisitionError("Slack file resource is outside trusted scope")
             self.assert_current_authority()
             self._assert_workspace()
+            self._assert_restricted_conversation(channel)
             return self._fetch_file(resource, file_id=file_id)
         channel, parent, encoded_window = _parse_resource(resource.resource_id)
         actual_window = (_micros(resource.range_start), _micros(resource.range_end))
         if encoded_window is not None and encoded_window != actual_window:
             raise SlackAcquisitionError("Slack resource window does not match its range")
-        if channel not in {item.channel_id for item in authority.public_channels}:
+        if channel not in {item.channel_id for item in _selected_conversations(authority)}:
             raise SlackAcquisitionError("Slack channel resource is outside trusted scope")
         self.assert_current_authority()
         self._assert_workspace()
+        self._assert_restricted_conversation(channel)
         query: dict[str, str | int] = {
             "channel": channel,
             "inclusive": "true",
@@ -289,8 +296,48 @@ class SlackResourceClientV1:
             or response.payload.get("team_id") != self._configuration.authority.workspace_id
         ):
             raise SlackAcquisitionError("Slack workspace identity does not match authority")
+        authority = self._configuration.authority
+        if authority.restricted_conversations and (
+            response.payload.get("bot_id") is not None
+            or response.payload.get("user_id") != authority.authorized_user_id
+        ):
+            raise SlackAcquisitionError("Slack restricted capture user identity does not match")
         self.assert_current_authority()
         self._workspace_verified = True
+
+    def _assert_restricted_conversation(self, channel_id: str) -> None:
+        expected = next(
+            (
+                item
+                for item in self._configuration.authority.restricted_conversations
+                if item.channel_id == channel_id
+            ),
+            None,
+        )
+        if expected is None or channel_id in self._verified_restricted_conversations:
+            return
+        try:
+            response = self._http.get("/api/conversations.info", query={"channel": channel_id})
+        except SourceAccessOrExistenceUnknown as error:
+            raise SlackAcquisitionError(
+                "Slack restricted conversation access or existence is unknown"
+            ) from error
+        except SourceAuthenticationError as error:
+            raise SlackAcquisitionError("Slack authentication failed") from error
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise SlackAcquisitionError(str(error)) from error
+        value = response.payload.get("channel")
+        if response.payload.get("ok") is not True or type(value) is not dict:
+            raise SlackAcquisitionError("Slack returned malformed restricted conversation metadata")
+        kind = _restricted_conversation_kind(value)
+        if value.get("id") != channel_id or kind != expected.conversation_kind:
+            raise SlackAcquisitionError(
+                "Slack restricted conversation kind does not match authority"
+            )
+        if kind == "private_channel" and value.get("is_member") is not True:
+            raise SlackAcquisitionError("Slack user is not a member of the restricted conversation")
+        self.assert_current_authority()
+        self._verified_restricted_conversations.add(channel_id)
 
 
 @dataclass
@@ -581,6 +628,69 @@ def slack_incremental_public_resources_v1(
         )
         for channel in authority.public_channels
     )
+
+
+def slack_restricted_resources_v1(
+    installation: AcquisitionInstallationV1,
+    *,
+    authority: SlackInstallationAuthorityV1,
+    range_start: datetime,
+    range_end: datetime,
+) -> tuple[AcquisitionResourceV1, ...]:
+    if (
+        installation.source_type != "slack"
+        or installation.tenant_id != authority.tenant_id
+        or installation.source_instance_id != authority.source_instance_id
+        or installation.connector_installation_id != authority.connector_installation_id
+        or installation.installation_generation != authority.installation_generation
+    ):
+        raise ValueError("Slack installation authority does not match acquisition installation")
+    if not authority.restricted_conversations or authority.authorized_user_id is None:
+        raise ValueError("Slack restricted resources require restricted human-user authority")
+    if (
+        range_start.tzinfo is None
+        or range_end.tzinfo is None
+        or range_start < authority.approved_history_start
+        or range_end <= range_start
+    ):
+        raise ValueError("Slack restricted range must be approved, timezone-aware, and increasing")
+    normalized_start = range_start.astimezone(UTC)
+    normalized_end = range_end.astimezone(UTC)
+    start_micros = _micros(normalized_start)
+    end_micros = _micros(normalized_end)
+    return tuple(
+        AcquisitionResourceV1(
+            tenant_id=installation.tenant_id,
+            source_instance_id=installation.source_instance_id,
+            connector_installation_id=installation.connector_installation_id,
+            installation_generation=installation.installation_generation,
+            resource_id=(f"channel/{item.channel_id}/window/{start_micros}/{end_micros}"),
+            lane=AcquisitionLaneV1.BACKFILL,
+            range_start=normalized_start,
+            range_end=normalized_end,
+        )
+        for item in authority.restricted_conversations
+    )
+
+
+def _selected_conversations(
+    authority: SlackInstallationAuthorityV1,
+) -> tuple[SlackTrustedChannelV1, ...]:
+    return (*authority.public_channels, *authority.restricted_conversations)
+
+
+def _restricted_conversation_kind(value: dict[str, object]) -> str:
+    flags = {
+        "private_channel": value.get("is_private") is True
+        and value.get("is_im") is not True
+        and value.get("is_mpim") is not True,
+        "direct_message": value.get("is_im") is True,
+        "group_direct_message": value.get("is_mpim") is True,
+    }
+    matched = [kind for kind, enabled in flags.items() if enabled]
+    if len(matched) != 1:
+        raise SlackAcquisitionError("Slack restricted conversation kind is malformed")
+    return matched[0]
 
 
 def _parse_resource(value: str) -> tuple[str, str | None, tuple[int, int] | None]:

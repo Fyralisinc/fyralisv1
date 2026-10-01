@@ -7756,6 +7756,17 @@
             "title": "Channel Id",
             "type": "string"
           },
+          "conversation_kind": {
+            "default": "public_channel",
+            "enum": [
+              "public_channel",
+              "private_channel",
+              "direct_message",
+              "group_direct_message"
+            ],
+            "title": "Conversation Kind",
+            "type": "string"
+          },
           "display_name": {
             "maxLength": 1024,
             "minLength": 1,
@@ -7780,6 +7791,21 @@
         "title": "Approved History Start",
         "type": "string"
       },
+      "authorized_user_id": {
+        "anyOf": [
+          {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Authorized User Id"
+      },
       "connector_installation_id": {
         "maxLength": 1024,
         "minLength": 1,
@@ -7801,8 +7827,15 @@
         "items": {
           "$ref": "#/$defs/SlackTrustedChannelV1"
         },
-        "minItems": 1,
         "title": "Public Channels",
+        "type": "array"
+      },
+      "restricted_conversations": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/SlackTrustedChannelV1"
+        },
+        "title": "Restricted Conversations",
         "type": "array"
       },
       "source_instance_id": {
@@ -8167,6 +8200,17 @@
         "minLength": 1,
         "pattern": "^[A-Za-z0-9_-]+$",
         "title": "Channel Id",
+        "type": "string"
+      },
+      "conversation_kind": {
+        "default": "public_channel",
+        "enum": [
+          "public_channel",
+          "private_channel",
+          "direct_message",
+          "group_direct_message"
+        ],
+        "title": "Conversation Kind",
         "type": "string"
       },
       "display_name": {
@@ -24956,6 +25000,17 @@
             "pattern": "\\S",
             "title": "Channel Id",
             "type": "string"
+          },
+          "conversation_kind": {
+            "default": "public_channel",
+            "enum": [
+              "public_channel",
+              "private_channel",
+              "direct_message",
+              "group_direct_message"
+            ],
+            "title": "Conversation Kind",
+            "type": "string"
           }
         },
         "required": [
@@ -25082,6 +25137,17 @@
         "minLength": 1,
         "pattern": "\\S",
         "title": "Channel Id",
+        "type": "string"
+      },
+      "conversation_kind": {
+        "default": "public_channel",
+        "enum": [
+          "public_channel",
+          "private_channel",
+          "direct_message",
+          "group_direct_message"
+        ],
+        "title": "Conversation Kind",
         "type": "string"
       }
     },

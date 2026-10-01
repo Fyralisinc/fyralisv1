@@ -295,6 +295,9 @@ class TrustedGitHubAuthorityV1(Contract):
 class TrustedSlackChannelAccessV1(Contract):
     channel_id: NonBlank
     access: AccessLabel
+    conversation_kind: Literal[
+        "public_channel", "private_channel", "direct_message", "group_direct_message"
+    ] = "public_channel"
 
     @field_validator("channel_id")
     @classmethod
@@ -337,6 +340,8 @@ class TrustedSlackAuthorityV1(Contract):
                 raise ValueError("accepted Slack channel access must be allowlisted")
             if item.access.tenant_id != self.installation.tenant_id:
                 raise ValueError("trusted Slack channel access must match installation tenant")
+            if item.conversation_kind != "public_channel" and not item.access.required_compartments:
+                raise ValueError("trusted restricted Slack access must be non-empty")
         return self
 
 

@@ -24,7 +24,7 @@ _SOURCE_ITEM = re.compile(r"^([^:]+):[0-9]{1,20}\.[0-9]{1,10}(?::file:[A-Za-z0-9
 
 
 class SlackAuthorizationProjector:
-    """Project verified public Slack truth into shared current-authority heads."""
+    """Project verified Slack conversation truth into shared current-authority heads."""
 
     def __init__(self, connect: ConnectionFactory) -> None:
         self._connect = connect

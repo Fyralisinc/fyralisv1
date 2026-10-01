@@ -21,6 +21,7 @@ from fyralis.connectors.slack.governed import (
     slack_acquisition_installation_v1,
     slack_incremental_public_resources_v1,
     slack_initial_public_resources_v1,
+    slack_restricted_resources_v1,
 )
 from fyralis.connectors.slack.governed_normalizer import (
     normalize_slack_message_event_v1,
@@ -81,5 +82,6 @@ __all__ = [
     "slack_export_selection_digest_v1",
     "slack_incremental_public_resources_v1",
     "slack_initial_public_resources_v1",
+    "slack_restricted_resources_v1",
     "verify_slack_event_v1",
 ]

@@ -10586,3 +10586,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   history, paginated roots, thread replies and files; incomplete root/file, unrelated file,
   generation and digest rejection; governed Slack acquisition/overlap, architecture and public-
   contract regressions.
+
+## DEC-20261001-376 — Keep restricted Slack conversations human-bound and compartmented
+
+- Status: accepted for local/provider-free C15-local; live OAuth/provider behavior, deployment and
+  activation remain unapproved.
+- Decision: model private channels, direct messages and group direct messages as distinct selected
+  conversation kinds alongside—but never inside—the public-channel capability. Restricted authority
+  requires one exact authorized human user and a nonempty access compartment for every selected
+  conversation. Before history, verify workspace, absence of bot authority, exact user identity and
+  provider-returned conversation kind; private channels additionally require membership.
+- Consequences: governed history and file resource machinery can reuse the same channel-grounded
+  Evidence path, while normalization binds the restricted kind and access assertion into trusted
+  adaptation. A source cannot relabel a DM as another kind. Unentitled principals park; later
+  compartment narrowing fences an existing READY route and stored Evidence through the shared sole
+  readiness writer. Public canonical bytes remain unchanged because the kind attribute is additive
+  only for restricted conversations.
+- Boundary: metadata revalidation is an authorization precondition, not canonical content. The
+  local mock proves selected polling only. Restricted Events API behavior, real scopes/membership,
+  restricted files, missed-event recovery and multi-user aggregation remain C15-live.
+- Evidence: provider-free human/bot/wrong-user and provider-kind tests; separate private/DM/group-DM
+  resources; DM raw custody, normalization, trusted adaptation, exact grounding, deny/READY and
+  narrowing fence; public Slack/trial/authority, architecture and reviewed contract snapshots.

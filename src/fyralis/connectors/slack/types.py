@@ -25,6 +25,7 @@ class SlackTrustedChannelV1(Contract):
     channel_id: SlackChannelId
     display_name: NonBlank
     access: AccessLabel
+    conversation_kind: SlackConversationKind = "public_channel"
 
 
 class SlackInstallationAuthorityV1(Contract):
@@ -34,8 +35,10 @@ class SlackInstallationAuthorityV1(Contract):
     connector_installation_id: NonBlank
     installation_generation: PositiveInteger
     workspace_id: NonBlank
+    authorized_user_id: NonBlank | None = None
     approved_history_start: AwareDatetime
-    public_channels: Annotated[tuple[SlackTrustedChannelV1, ...], Field(min_length=1)]
+    public_channels: tuple[SlackTrustedChannelV1, ...]
+    restricted_conversations: tuple[SlackTrustedChannelV1, ...] = ()
 
     @field_validator("tenant_id", "source_instance_id", "connector_installation_id", "workspace_id")
     @classmethod
@@ -45,22 +48,36 @@ class SlackInstallationAuthorityV1(Contract):
             raise ValueError("Slack authority identity cannot be blank")
         return normalized
 
-    @field_validator("public_channels")
+    @field_validator("public_channels", "restricted_conversations")
     @classmethod
     def channels_are_unique_and_sorted(
         cls, values: tuple[SlackTrustedChannelV1, ...]
     ) -> tuple[SlackTrustedChannelV1, ...]:
         identifiers = [value.channel_id for value in values]
         if len(identifiers) != len(set(identifiers)):
-            raise ValueError("Slack public channels must be unique")
+            raise ValueError("Slack conversations must be unique")
         return tuple(sorted(values, key=lambda value: value.channel_id))
 
     @model_validator(mode="after")
     def channel_access_matches_tenant(self) -> "SlackInstallationAuthorityV1":
         if self.approved_history_start <= datetime(1970, 1, 1, tzinfo=UTC):
             raise ValueError("Slack approved history start must be after the Unix epoch")
-        if any(channel.access.tenant_id != self.tenant_id for channel in self.public_channels):
+        conversations = (*self.public_channels, *self.restricted_conversations)
+        identifiers = [item.channel_id for item in conversations]
+        if not conversations or len(identifiers) != len(set(identifiers)):
+            raise ValueError("Slack authority requires unique selected conversations")
+        if any(channel.access.tenant_id != self.tenant_id for channel in conversations):
             raise ValueError("Slack channel access must match the installation tenant")
+        if any(item.conversation_kind != "public_channel" for item in self.public_channels):
+            raise ValueError("Slack public authority can contain only public channels")
+        if any(
+            item.conversation_kind == "public_channel" for item in self.restricted_conversations
+        ):
+            raise ValueError("Slack restricted authority cannot contain public channels")
+        if self.restricted_conversations and self.authorized_user_id is None:
+            raise ValueError("Slack restricted authority requires an authorized user")
+        if any(not item.access.required_compartments for item in self.restricted_conversations):
+            raise ValueError("restricted Slack access must be non-empty")
         return self
 
 
