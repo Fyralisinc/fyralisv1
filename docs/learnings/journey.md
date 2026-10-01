@@ -1,5 +1,20 @@
 # Implementation journey
 
+## 2026-10-01 — V46 completes the bounded Goal continuation qualification
+
+After the short-reference schema correction passed the complete assimilation gate
+(471 tests plus typing, architecture and contracts), a new isolated clone of the
+V35 checkpoint ran only Alpen batch 126. Frozen runtime `65f51372` and unchanged
+`gpt-6-sol`/high completed in one physical call, zero repairs and rejections, and
+exact 17/17 route publication. Twelve tools completed. Runner time was 369.555
+seconds, provider including tools 334.933 seconds, observed tool windows 83.136
+seconds and host outside provider 34.622 seconds. No cost was returned. The source
+database and frozen runtime were verified unchanged, and all prior receipts remain
+preserved. No model answers were reviewed; semantic quality and broad-run stability
+remain untested. Broad continuation and heartbeat stay paused. See the
+[live report](../reports/goal-continuation-live-20261001.md). No migration,
+configuration or model changed, and no further cleanup was deferred.
+
 ## 2026-10-01 — Correct short-reference schema before Goal continuation live gate
 
 After fast-forwarding the verified Goal continuation commit to local main, the full
