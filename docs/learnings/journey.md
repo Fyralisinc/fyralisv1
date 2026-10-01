@@ -10,8 +10,10 @@ navigation and shared-session reader to accept support from currently visible
 Goal definitions, then reauthorize the exact Evidence on each read. Unknown
 handles and revoked sources still fail. Focused provider and database tests
 and the 511-test assimilation gate pass with typing, architecture and
-contract checks; isolated live continuation is next. The stopped V56
-bundle and database are preserved. See the
+contract checks. V57 cloned the completed-through-149 database without
+canonical edits and completed batch 150 in one model call, zero repairs and
+exact 14/14 route publication; batch 151 is active. The stopped V56 bundle
+and database are preserved. See the
 [batch-150 report](../reports/alpen-batch150-goal-support-read-20261001.md).
 
 ## 2026-10-01 — Retire the native Goal catalog text stop

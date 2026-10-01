@@ -10,9 +10,11 @@ session accepted only Evidence cards despite exposing that Goal support. Both
 now allow the original Evidence behind visible Goal definitions, with precise
 fresh hydration and access checks; arbitrary handles remain rejected. Focused
 provider and PostgreSQL tests pass. The broader assimilation gate passed 511
-tests plus typing, architecture and contract checks.
-V56 and all earlier bundles/databases remain preserved; no batch-150 proposal
-exists to replay. See the [plan](../plans/fyralis-v1-goal-support-evidence-read-20261001.md)
+tests plus typing, architecture and contract checks. V57 cloned the
+completed-through-149 database without canonical edits and completed batch
+150 in one physical model call, zero repairs and exact 14/14 route publication.
+Batch 151 is active. V56 and all earlier bundles/databases remain preserved;
+no batch-150 proposal existed to replay. See the [plan](../plans/fyralis-v1-goal-support-evidence-read-20261001.md)
 and [investigation](../reports/alpen-batch150-goal-support-read-20261001.md).
 
 ## 2026-10-01 — V53 batch 141 Goal text limit stop

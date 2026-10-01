@@ -34,3 +34,14 @@ database without canonical edits, verify all remaining frozen routes, then
 retry batch 150 with the one-call stop rule. This tests mechanical completion;
 it is not a review of semantic answer quality. No saved proposal exists for
 batch 150 because the rejection occurred inside its model call.
+
+## Closeout
+
+The 511-test assimilation gate, typing, architecture, contracts, lint and
+format pass. V57 completed batch 150 in one physical call, zero repairs and
+exact 14/14 publication. The frozen code changed only the native reader and
+shared session's issuance checks. No schema, migration, configuration or
+compatibility path was added or retired beyond the replaced Evidence-card-only
+read rule. The V56 failure and all earlier artifacts remain preserved. Current,
+journey, decisions and learnings were updated; no TODO changed because there
+is no agreed deferral.

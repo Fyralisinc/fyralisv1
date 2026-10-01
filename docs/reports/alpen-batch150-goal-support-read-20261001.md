@@ -26,3 +26,9 @@ so its response cannot be replayed without another model call.
 Earlier gates tested reading Evidence cards and reading Goal pages separately.
 They did not exercise a Goal support reference passed into `read_evidence` in
 the same native session. The new cross-boundary regression closes that gap.
+
+V57 cloned V56's completed-through-149 database without canonical edits and
+verified 24,163 frozen routes pending. Batch 150 then completed in one physical
+call, zero repairs, 357.1 seconds total, with exact 14/14 route publication.
+This demonstrates mechanical completion under the changed read contract; it
+does not assess semantic answer quality.
