@@ -136,6 +136,8 @@ class AssimilationHandles:
         return {
             key: [self._forward.get(v, v) if isinstance(v, str) else v for v in item]
             if key == "enum" and isinstance(item, list)
+            else r"^R[1-9][0-9]*$"
+            if key == "pattern" and isinstance(item, str) and item.startswith(("^h_", "^ih_"))
             else self.schema(item)
             for key, item in value.items()
         }

@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## 2026-10-01 — Validate the final schema against issued tool references
+
+When a conversation maps internal handles to short references, the output schema must
+accept those same issued references after every tool response, not just at the initial
+prompt. Test a late lookup followed by final submission through the real MCP boundary.
+Translate structural schema constraints with the reference map; retain strict decode so
+unissued references cannot enter canonical admission.
+
 ## 2026-10-01 — Full Evidence delivery is not full document coverage
 
 When a model asks for more text, compare both the delivered record and its parent

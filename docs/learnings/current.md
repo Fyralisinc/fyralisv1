@@ -1,5 +1,16 @@
 # Current implementation context
 
+## 2026-10-01 — Native short-reference output schema corrected
+
+The main assimilation gate found that a late Object lookup could issue a short State
+reference such as `R5` while the model's final JSON schema still required an internal
+`h_...` reference. The shared short-reference boundary now translates issued-handle
+schema patterns as well as enum values. Unknown references still fail during decode;
+canonical State and Evidence IDs, persistence and admission are unchanged. The failing
+end-to-end lookup test and a direct schema regression pass. The short-reference unit
+suite is now part of the assimilation gate. The isolated Alpen batch 126 remains pending
+until the complete gate passes. No migration, configuration or model change.
+
 ## 2026-10-01 — Host-owned Goal continuation verified offline
 
 Goal pagination now takes only a returned cursor. The host restores the saved scope and page size;

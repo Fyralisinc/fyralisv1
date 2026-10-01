@@ -4,6 +4,7 @@ import asyncio
 from types import SimpleNamespace
 
 import httpx2
+import jsonschema
 import pytest
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
@@ -54,6 +55,28 @@ def test_schema_and_scalar_local_repair_use_same_map():
         ][0]["replacement"]
         == "h_owner"
     )
+
+
+def test_issued_reference_patterns_match_the_short_wire():
+    refs = AssimilationHandles()
+    refs.issue({"belief": "olste_one", "investigation": "ih_one"})
+    schema = refs.schema(
+        {
+            "type": "object",
+            "properties": {
+                "belief": {"type": "string", "pattern": r"^h_[a-zA-Z0-9_-]+$"},
+                "investigation": {"type": "string", "pattern": r"^ih_[a-zA-Z0-9_-]+$"},
+                "local_id": {"type": "string", "pattern": r"^N[0-9]+$"},
+            },
+        }
+    )
+    jsonschema.validate({"belief": "R1", "investigation": "R2", "local_id": "N1"}, schema)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({"belief": "olste_one"}, schema)
+    assert refs.decode({"belief": "R1", "investigation": "R2"}) == {
+        "belief": "olste_one",
+        "investigation": "ih_one",
+    }
 
 
 def test_real_mcp_document_goal_and_search_boundaries_share_map():

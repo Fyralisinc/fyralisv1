@@ -50,6 +50,7 @@ test-assimilation-gate: typecheck architecture contracts
 	  tests/providers/test_joint_repair_gate.py \
 	  tests/providers/test_codex_search_mcp.py \
 	  tests/providers/test_native_joint_wire.py \
+	  tests/providers/test_assimilation_handles.py \
 	  tests/providers/test_native_initial_packet.py \
 	  tests/providers/test_object_lookup_refresh.py \
 	  tests/semantic_loop/test_catalog_composition_gate.py \

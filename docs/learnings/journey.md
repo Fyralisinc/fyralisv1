@@ -1,5 +1,17 @@
 # Implementation journey
 
+## 2026-10-01 — Correct short-reference schema before Goal continuation live gate
+
+After fast-forwarding the verified Goal continuation commit to local main, the full
+assimilation gate found one mismatch: `lookup_objects` issued `R5` for an existing State
+entry, but the final native JSON schema required `h_...`. The model could copy the
+issued reference and still be rejected. The common reference mapper now translates
+issued-handle schema patterns to `R#`, preserving strict decode into canonical handles.
+Added a direct schema regression and put that suite in the gate. A focused real MCP and
+database test passes; the complete gate and one isolated Alpen batch 126 are the next
+proof steps. No old wire, migration or data was removed. Earlier failed and successful
+Alpen bundles remain preserved; broad continuation stays paused.
+
 ## 2026-10-01 — Host-owned Goal continuation verified offline
 
 Goal pagination now takes only a returned cursor. The host restores the saved scope and page size;
