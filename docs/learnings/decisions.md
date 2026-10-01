@@ -10004,3 +10004,12 @@ alone; redundant known filter/page-size fields do not override that query. No gu
 fallback query is allowed for unknown tokens. Bind before authorization, freshly check the bound
 scope, persist the full bound call, and match that call during journal replay. Expose separate
 catalog/history/continuation schemas in native and staged providers. Preserve historical receipts.
+
+## 2026-10-01 — Exhausted native Search is terminal guidance
+
+Keep the configured Search-round cap. Once it is spent, a further native Search
+issues no context and returns explicit guidance to finish within the same
+physical model call. Treat this known terminal state separately from malformed
+calls, authorization failures and host defects, which still stop qualification.
+Do not raise the allowance merely because a model rephrased already searched
+questions after a truncated result.

@@ -43,7 +43,14 @@ def test_expected_search_failure_preserves_public_reason_and_action(code):
     with CodexSearchMcpServer(search) as server:
         result = asyncio.run(invoke(server, "search_memory", {"questions": ["What changed?"]}))
     text = " ".join(item.text for item in result.content if item.type == "text")
-    assert code in text and "Public constraint" in text and "Public next step" in text
+    if code == "search_budget_exhausted":
+        assert not result.is_error
+        assert result.structured_content["code"] == code
+        assert result.structured_content["message"] == "Public constraint"
+        assert result.structured_content["next_action"] == "Public next step"
+        assert "No Search rounds remain" in text
+    else:
+        assert code in text and "Public constraint" in text and "Public next step" in text
 
 
 def test_bad_tool_arguments_identify_missing_and_extra_fields():
@@ -59,7 +66,7 @@ def test_bad_tool_arguments_identify_missing_and_extra_fields():
 )
 def test_qualification_kills_provider_before_rejected_tool_returns(tmp_path, case):
     def search(_):
-        raise ToolRejection("search_budget_exhausted", "No rounds remain", "Finish")
+        raise ToolRejection("search_question_budget_exhausted", "Too many questions", "Revise")
 
     kwargs = {}
     name, arguments = "search_memory", {"questions": ["What changed?"]}
@@ -148,6 +155,69 @@ asyncio.run(run())
         assert ends[0]["result"]["section_count"] == 3
     if case == "arguments":
         assert ends[0]["result"]["missing_fields"] == ["questions"]
+
+
+def test_spent_search_allowance_guides_same_provider_call_to_finish(tmp_path):
+    calls = 0
+
+    def search(_):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return SimpleNamespace(model_dump=lambda **_: {"remaining_search_rounds": 0})
+        raise ToolRejection(
+            "search_budget_exhausted",
+            "No Search rounds remain.",
+            "Finish using issued context; do not retry Search.",
+        )
+
+    events, receipts = [], []
+    marker = tmp_path / "continued-after-exhaustion"
+    with CodexSearchMcpServer(
+        search,
+        stop_on_rejection=True,
+        event_sink=events.append,
+        tool_result_sink=receipts.append,
+    ) as server:
+        code = f"""
+import asyncio, os
+from pathlib import Path
+from tests.providers.test_precise_repair_feedback import invoke
+from types import SimpleNamespace
+async def run():
+    server = SimpleNamespace(token=os.environ['TEST_TOKEN'], url=os.environ['TEST_URL'])
+    first = await invoke(server, 'search_memory', {{'questions': ['first?']}})
+    assert 'No Search rounds remain' in first.content[0].text
+    second = await invoke(server, 'search_memory', {{'questions': ['again?']}})
+    assert not second.is_error
+    assert second.structured_content['status'] == 'exhausted'
+    assert second.structured_content['remaining_search_rounds'] == 0
+    Path({str(marker)!r}).touch()
+asyncio.run(run())
+"""
+        _run_process(
+            (sys.executable, "-c", code),
+            "",
+            tmp_path,
+            15,
+            child_environment={
+                "TEST_TOKEN": server.token,
+                "TEST_URL": server.url,
+                "PYTHONPATH": str(__import__("pathlib").Path.cwd())
+                + "/src:"
+                + str(__import__("pathlib").Path.cwd()),
+            },
+            abort=server.raise_if_host_defect,
+        )
+        server.raise_if_host_defect()
+    assert marker.exists()
+    assert calls == 2
+    assert not any(item["event"] == "qualification_stopped" for item in events)
+    assert any(item["event"] == "search_allowance_exhausted" for item in events)
+    assert [item["status"] for item in receipts if item["event"] == "tool_request_finished"] == [
+        "completed",
+        "completed",
+    ]
 
 
 @pytest.mark.parametrize(

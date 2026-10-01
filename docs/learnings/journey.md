@@ -1,5 +1,17 @@
 # Implementation journey
 
+## 2026-10-01 — Keep exhausted Search inside the first model call
+
+V49 completed batches 132–136, then stopped at batch 137 when a third Search
+hit the two-round allowance. The second result already said zero rounds remained,
+but both successful rounds had truncated coverage. We kept the allowance and
+made its terminal instruction visible in the tool response. An extra Search now
+returns no new context and tells the model to finish, while other rejected tools
+still trip the qualification stop. The real MCP/process regression proves a
+continuation after exhaustion and a separate rejected-tool test preserves the
+hard stop. V49's failed bundle and database are preserved. See the
+[batch-137 report](../reports/alpen-batch137-search-budget-20261001.md).
+
 ## 2026-10-01 — Trace V48 Goal budget failure to repeated broad pages
 
 Stopped V48 at batch 132 after one model call and no publication; batches

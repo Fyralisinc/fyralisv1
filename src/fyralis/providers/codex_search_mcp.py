@@ -320,6 +320,11 @@ class _StrictSearchArguments(Extension):
             )
             if response.structured_content.get("context_delta") == {}:
                 label += " No context changes; retain all previously issued State and Evidence."
+            if (
+                params.name == "search_memory"
+                and response.structured_content.get("remaining_search_rounds") == 0
+            ):
+                label += " No Search rounds remain; finish using issued context."
             response = response.model_copy(
                 update={"content": [TextContent(type="text", text=label)]}
             )
@@ -649,7 +654,8 @@ class CodexSearchMcpServer:
                     "and ranking are fixed by Fyralis. The default focused page is up to eight "
                     "results and 8,000 source characters. Set breadth to expanded only when the "
                     "focused page is insufficient; an expanded repeat of the same question is "
-                    "allowed and returns only newly issued context."
+                    "allowed and returns only newly issued context. Respect "
+                    "remaining_search_rounds; when it is zero, finish with issued context."
                 ),
                 structured_output=True,
             )
@@ -706,6 +712,17 @@ class CodexSearchMcpServer:
                     except SemanticHostDefect as error:
                         self._abort_host_defect(error)
                     except ToolRejection as error:
+                        if error.code == "search_budget_exhausted":
+                            # A spent allowance is a normal terminal state. A further Search
+                            # cannot issue context, but the model can still finish this call.
+                            exhausted = {
+                                **error.feedback,
+                                "status": "exhausted",
+                                "remaining_search_rounds": 0,
+                            }
+                            self._emit("search_allowance_exhausted", tool_call_ordinal=ordinal)
+                            self._finish_tool_request("completed", result=exhausted)
+                            return exhausted
                         self._emit(
                             "tool_call_rejected",
                             tool_call_ordinal=ordinal,

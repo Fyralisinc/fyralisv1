@@ -7471,3 +7471,12 @@ saved scope: move repeated bookkeeping to the host and require the same mistaken
 to succeed at the original scope. Test realistic interleaving, durable replay and access revocation
 through MCP/database boundaries before a paid call. Record whether saved traces are replayed with
 fixture reference remapping; do not label that original-company semantic replay or live quality proof.
+
+## 2026-10-01 — A hard stop can turn an expected limit into a full retry
+
+A returned `remaining_search_rounds: 0` did not prevent a further model tool
+request after truncated Search results. Killing the provider at that known
+allowance boundary discarded the in-progress first call. Keep real host defects
+and malformed requests fail-closed, but return a safe terminal result for an
+exhausted optional read so the model can finish with issued context. Test this
+across the process/MCP boundary, not just a direct handler call.

@@ -1,5 +1,16 @@
 # Current implementation context
 
+## 2026-10-01 — V49 batch 137 Search allowance stop
+
+V49 completed batches 132–136 with exact publication, then stopped at batch 137
+after one call and 0/18 routes on `search_budget_exhausted`. Two permitted
+four-question Searches returned truncated results; the second reported zero
+remaining rounds, and the model requested another Search. The native tool now
+states the final-round instruction prominently and returns terminal guidance
+without another Search or a provider abort. Other rejections still stop. Focused
+MCP/process and batch gates passed; isolated live resumption is next. See
+[investigation](../reports/alpen-batch137-search-budget-20261001.md).
+
 ## 2026-10-01 — V48 batch 132 Goal lookup stop and focused correction
 
 V48 completed batches 127–131 with exact publication, then stopped before repair
