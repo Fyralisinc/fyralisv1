@@ -10121,3 +10121,13 @@ and smoke-load catalog/migrations from the copied tree before cloning. Preserve
 historical incomplete bundles as evidence. No alternate or compatibility freezer
 is retained. This closes the evidenced V62 deployment boundary without changing
 product admission, prompts or models.
+
+## DEC-20261001-GOAL-OBJECT-SCOPE — Permit all issued Objects in one catalog query
+
+Batch160 exposed a leftover eight-Object cap on one Goal catalog query after
+the independent eight-query per-tool cap was retired. Goal page size, text
+allowance, issued-scope binding, authorization and snapshot checks already
+bound the read. Remove the per-query Object count from the shared contract and
+both native/staged schemas; retain unique handles and all existing output/
+authority limits. Do not add a batching adapter, retry loop, or second runtime
+path. Preserve the failed V65 bundle and resume from a new clone after proof.

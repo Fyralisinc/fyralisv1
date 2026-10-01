@@ -7580,3 +7580,11 @@ required non-code resources. Worker tests inside a checkout do not exercise
 frozen-package completeness. Include package data and run the actual resource
 consumers from the copied tree in a fresh process before database clone or live
 inference; deliberately omitted-resource regressions must fail that check.
+
+## 2026-10-01 — Audit nested limits after removing a tool batch limit
+
+Removing the eight-query Goal tool cap did not remove a separate eight-Object
+limit inside each query. A valid larger Object scope still stopped a live
+batch. When changing a cardinality rule, trace nested schema, parser and host
+limits through the real producer-to-consumer path, and retain only limits that
+protect output, authority or concrete resource use.

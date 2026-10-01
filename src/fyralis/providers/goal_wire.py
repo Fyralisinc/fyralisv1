@@ -132,7 +132,7 @@ regenerate them at terminal finalization.
 
 def _lookup_variants(object_ref: dict[str, Any], goal_ref: dict[str, Any]) -> list[dict[str, Any]]:
     limit = {"type": "integer", "minimum": 1, "maximum": 32}
-    objects = {"type": "array", "items": object_ref, "maxItems": 8, "uniqueItems": True}
+    objects = {"type": "array", "items": object_ref, "uniqueItems": True}
     return [
         {
             "type": "object",

@@ -1,5 +1,16 @@
 # Current implementation context
 
+## 2026-10-01 — Alpen batch 160 stopped on Goal Object scope cap
+
+V63 completed batch153 and V64 completed154–158 with exact publication, one
+model call per batch and zero repairs. V65 completed batch159 exactly (13/13),
+then stopped during the first batch160 call: 11 already issued Object handles
+exceeded an obsolete eight-Object Goal lookup cap. All 16 batch160 routes
+remain pending. The cap was removed from contract and model-facing schema;
+focused tests cover the full wire/MCP/host path. The full provider-free
+gate passed 592 tests plus static checks. The run remains stopped pending
+an isolated unchanged-data retry. See the [investigation](../reports/alpen-batch160-goal-object-cap-20261001.md).
+
 ## 2026-10-01 — V62 frozen-resource failure; live qualification stopped
 
 The batch-153 canary stopped after 25.3 seconds before a semantic call: the new

@@ -17966,3 +17966,13 @@ process before clone/spend; deletion tests require missing resources to fail.
 The grouped review of incidents11–15 records the recurring cross-boundary coverage
 gap and avoids inventing a shared semantic fix. V62 remains preserved and stopped;
 the conditional five subsequent batches were not run. See the grouped report.
+
+## 2026-10-01 — Goal lookup accepts an issued Object set in one query
+
+After six successful live batches153–159, V65 batch160 stopped on 11 Object
+handles in one Goal query. Earlier work had removed the separate eight-query
+cap but had not audited the per-query Object list. We removed only this input
+cap from the Goal contract and wire schema, keeping issued scope and bounded
+result pages. Tests prove the 11-handle request crosses the native MCP and
+PostgreSQL host page while invalid handles still reject. V65 and all earlier
+artifacts remain preserved; no model proposal exists for replay.

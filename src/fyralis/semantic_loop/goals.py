@@ -29,7 +29,7 @@ class GoalHandle(Contract):
 class GoalLookupCall(Contract):
     tool: Literal["lookup_goals"] = "lookup_goals"
     owner: RunHandle | None = None
-    objects: Annotated[tuple[RunHandle, ...], Field(max_length=8)] = ()
+    objects: tuple[RunHandle, ...] = ()
     goal: GoalHandle | None = None
     cursor: Annotated[str, Field(min_length=1, max_length=128)] | None = None
     limit: Annotated[int, Field(ge=1, le=32)] = 16

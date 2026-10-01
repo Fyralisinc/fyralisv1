@@ -94,6 +94,39 @@ class PagesThenWrite:
         )
 
 
+def test_eleven_issued_object_scopes_keep_page_bounded(connection_factory):
+    from fyralis.foundation import HandleKind, RunHandle
+    from fyralis.objects import ObjectKind
+    from fyralis.semantic_loop.admission import IssuedObject
+
+    app, request = seeded(connection_factory, PagesThenWrite())
+    exposure = app.retrieval.expose(request.tenant_id, request.principal, request.context)
+    catalog = app.goals.load(
+        request.tenant_id,
+        request.principal,
+        request.context.snapshot,
+        object_ids=tuple(item.object_id for item in exposure.objects),
+    )
+    original = exposure.objects[0]
+    issued = tuple(
+        IssuedObject(
+            handle=RunHandle(kind=HandleKind.OBJECT, token=f"h_extra_scope_{i}"),
+            object_id=original.object_id,
+            kind=ObjectKind.ORGANIZATION,
+        )
+        for i in range(11)
+    )
+    call = GoalLookupCall(objects=tuple(item.handle for item in issued), limit=16)
+    page = lookup_goal_page(
+        app.goals, request, exposure, catalog, (), call, 1, issued_state_objects=issued
+    )
+    assert len(page.call.objects) == 11
+    assert len(page.snapshot.goals) <= 16
+    assert page.next_cursor is not None
+    with pytest.raises(ValueError, match="scope_not_issued"):
+        lookup_goal_page(app.goals, request, exposure, catalog, (), call, 1)
+
+
 @pytest.mark.parametrize("fault", [False, True], ids=["ordinary", "saved-finalization-recovery"])
 def test_pages_recover_omitted_goal_identity_history_and_exact_replay(connection_factory, fault):
     provider = PagesThenWrite()

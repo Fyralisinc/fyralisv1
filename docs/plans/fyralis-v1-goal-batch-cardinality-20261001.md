@@ -39,3 +39,33 @@ The model chose four Goal queries in the live retry; nine-query delivery is
 covered by provider-free wire, provider, MCP and host tests. Batch 139 is
 active under the one-call stop rule. Historical V52 and earlier artifacts
 remain preserved. No postponed cleanup.
+
+## Batch 160: Object scope cardinality follow-through
+
+V65 completed batch 159 with exact 13/13 publication. Its first batch-160
+model call then stopped after 65 seconds on an 11-Object Goal catalog request:
+`GoalLookupCall.objects` still had an eight-item maximum, mirrored by the
+model-facing Goal lookup schema. All 16 batch-160 routes remain pending and
+no proposal or repair call exists. This is distinct from the per-tool query count
+retired above, but has the same invalid cardinality premise: Goal output is
+already bounded by page size, access controls and text budget.
+
+Modify the shared Goal lookup contract, its seven exported public snapshot
+projections and both native/staged wire schema variants to accept all unique
+issued Object handles. Retire only the eight-Object
+input cap and its `maxItems` schema property. Preserve issued-handle binding,
+uniqueness, exact scope, pagination, page limits, access and snapshot checks,
+existing receipts, model setting and the one-call stop rule. Add a regression
+through real wire/MCP parsing and bounded host Goal page selection with 11
+handles; prove unissued and duplicate handles still reject. No migration,
+configuration, feature flag, compatibility path, persistence schema or deferred
+cleanup. Preserve V65 and all prior bundles/DBs/receipts; resume from a fresh
+isolated unchanged-data clone only after the provider-free gate passes.
+
+### Batch160 provider-free closeout
+
+Three new cross-boundary regressions and 87 relevant Goal/provider tests pass.
+The full gate passes 592 tests, typing, architecture and contracts, with zero
+live provider calls. The public snapshot removed only seven instances of the
+same derived `maxItems: 8` property. The failed first full gate identified
+that required snapshot update; the rerun passed. No cleanup was postponed.

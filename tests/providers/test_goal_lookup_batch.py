@@ -36,6 +36,76 @@ def test_batch_wire_preserves_order_and_independent_scopes():
     assert len(goal_wire.parse_lookup_payload(issued, nine)["queries"]) == 9
 
 
+def test_eleven_issued_object_scopes_bind_in_one_query_and_keep_authority():
+    import json
+
+    from fyralis.foundation import HandleKind, RunHandle
+
+    original = request(existing=True)
+    card = original.object_catalog[0]
+    handles = tuple(RunHandle(kind=HandleKind.OBJECT, token=f"h_scope_{i}") for i in range(11))
+    issued = original.model_copy(
+        update={"object_catalog": tuple(card.model_copy(update={"object": h}) for h in handles)}
+    )
+    query = {"objects": [h.token for h in handles], "limit": 16}
+    schema = goal_wire.native_lookup_schema(True)
+    objects = schema["anyOf"][-1]["properties"]["queries"]["items"]["anyOf"][1]["properties"][
+        "objects"
+    ]
+    assert "maxItems" not in objects
+    parsed = goal_wire.parse_lookup_payload(issued, {"queries": [query]})
+    assert len(GoalLookupCall.model_validate_json(json.dumps(parsed["queries"][0])).objects) == 11
+    with pytest.raises(ValueError, match="currently issued"):
+        goal_wire.parse_lookup_payload(
+            issued, {"queries": [{"objects": [*query["objects"], "h_unissued"]}]}
+        )
+    with pytest.raises(ValueError, match="unique"):
+        goal_wire.parse_lookup_payload(
+            issued, {"queries": [{"objects": [*query["objects"], query["objects"][0]]}]}
+        )
+
+
+def test_native_goal_mcp_delivers_eleven_object_scopes_in_one_call():
+    import asyncio
+
+    import httpx2
+    from mcp.client.session import ClientSession
+    from mcp.client.streamable_http import streamable_http_client
+
+    from fyralis.providers.assimilation_handles import AssimilationHandles
+    from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
+
+    refs = AssimilationHandles()
+    handles = tuple(refs.issue({"object": f"h_scope_{i}"})["object"] for i in range(11))
+    received = []
+
+    def lookup(payload):
+        received.append(payload)
+        return {"results": [{"complete": True, "goals": [], "next_cursor": None}]}
+
+    async def exercise(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            result = await session.call_tool(
+                "lookup_goals", {"query": {"queries": [{"objects": list(handles), "limit": 16}]}}
+            )
+            assert not result.is_error, result.structured_content
+            assert result.structured_content["results"][0]["complete"]
+            assert result.structured_content["tool_budget"]["calls_used"] == 1
+
+    with CodexSearchMcpServer(
+        lambda _: None, lookup_goals=lookup, goal_lookup_batch_enabled=True, references=refs
+    ) as server:
+        asyncio.run(exercise(server))
+    assert received == [
+        {"queries": [{"objects": [f"h_scope_{i}" for i in range(11)], "limit": 16}]}
+    ]
+
+
 @pytest.mark.parametrize(
     "payload",
     [
