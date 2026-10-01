@@ -557,6 +557,34 @@ class EvidenceLedger:
             command_id,
         )
 
+    def append_document_entitlement_if_current_attribute(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        document_key: str,
+        entitlement: DocumentEntitlement,
+        command_id: str,
+        *,
+        attribute_key: str,
+        attribute_value: str,
+    ) -> DocumentEntitlementReceipt | None:
+        from fyralis.evidence.document_store import (
+            append_document_entitlement_if_current_attribute,
+        )
+
+        return append_document_entitlement_if_current_attribute(
+            self._connect,
+            self._clock,
+            self._fault_injector,
+            tenant_id,
+            source_instance_id,
+            document_key,
+            entitlement,
+            command_id,
+            attribute_key=attribute_key,
+            attribute_value=attribute_value,
+        )
+
     def prior_document_sections(
         self,
         tenant_id: TenantId,

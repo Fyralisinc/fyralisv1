@@ -589,6 +589,28 @@ def test_current_document_attribute_lineage_is_atomic_and_tracks_the_head(
         "provider_parent",
         "scope-b",
     ) == ("operating-plan",)
+    skipped = ledger.append_document_entitlement_if_current_attribute(
+        tenant,
+        SourceInstanceId("docs"),
+        "operating-plan",
+        _entitlement(
+            capability=EntitlementCapability.UNAVAILABLE,
+            observed_at=datetime(2026, 8, 12, 0, 2, tzinfo=UTC),
+        ),
+        "stale-scope-a-restriction",
+        attribute_key="provider_parent",
+        attribute_value="scope-a",
+    )
+    assert skipped is None
+    assert (
+        ledger.document_manifest(
+            tenant,
+            SourceInstanceId("docs"),
+            "operating-plan",
+            _principal(tenant),
+        )
+        is not None
+    )
     with psycopg.connect(postgres_database_url) as connection:
         assert connection.execute(
             """

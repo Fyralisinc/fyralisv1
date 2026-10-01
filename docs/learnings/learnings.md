@@ -7016,3 +7016,14 @@ Future guardrail: persist stable provider-parent lineage atomically with each im
 revision, retain old lineage for audit and resolve enforcement targets through the current head.
 Keep lineage lookup separate from the later authority transition so persistence alone cannot infer
 deletion, revoke access or release work.
+
+## LRN-20261001-INGESTION-120 — Recheck lineage under the mutation lock
+
+Selecting current documents and later mutating their entitlement in separate transactions leaves a
+race: a row can move to another parent after selection and be revoked from its old scope. A trusted
+selection is therefore only a candidate set, not final mutation authority.
+
+Future guardrail: when a lifecycle or access mutation depends on current source lineage, lock the
+canonical head and recheck the exact immutable revision attribute in the same transaction as the
+mutation. Treat a mismatch as an explicit no-op. Keep installation-level admission fencing as a
+separate composition responsibility so new stale-authority writes cannot escape the candidate scan.

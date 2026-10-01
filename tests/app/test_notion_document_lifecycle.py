@@ -10,16 +10,20 @@ from psycopg import Connection
 
 from fyralis.app.notion_documents import (
     NotionAuthorityRestrictionService,
+    NotionDataSourceAuthorityRestrictionService,
     NotionDocumentLifecycleService,
     NotionDocumentProjectionService,
 )
-from fyralis.connectors import adapt_notion_page_tombstone_v1
+from fyralis.connectors import NotionDocumentAdaptationV1, adapt_notion_page_tombstone_v1
 from fyralis.connectors.notion import (
+    NotionDataSourceAuthorityV1,
     NotionInstallationAuthorityV1,
     NotionResourcePageV1,
+    NotionTrustedDataSourceV1,
     NotionTrustedPageV1,
     bind_notion_resource_delivery_v1,
     restrictive_notion_authority_delta_v1,
+    restrictive_notion_data_source_authority_delta_v1,
 )
 from fyralis.connectors.runtime import RawCaptureMessageV2, RawDeliveryV1
 from fyralis.evidence import (
@@ -52,6 +56,50 @@ def _authority(tenant: str) -> NotionInstallationAuthorityV1:
                 ),
             ),
         ),
+    )
+
+
+def _data_source_authority(tenant: str) -> NotionDataSourceAuthorityV1:
+    return NotionDataSourceAuthorityV1(
+        enabled=True,
+        tenant_id=tenant,
+        source_instance_id="notion:synthetic",
+        connector_installation_id="notion-installation-synthetic",
+        installation_generation=2,
+        workspace_id="notion-workspace-synthetic",
+        selected_data_sources=(
+            NotionTrustedDataSourceV1(
+                data_source_id="data-source-a",
+                display_name="Synthetic tasks",
+                access=AccessLabel(
+                    tenant_id=tenant,
+                    required_compartments=frozenset({"notion-data-source-a"}),
+                ),
+            ),
+        ),
+    )
+
+
+def _row_adaptation(tenant: str, *, row_id: str, data_source_id: str) -> NotionDocumentAdaptationV1:
+    base = _adaptation(tenant)
+    occurrence = base.occurrence.model_copy(
+        update={
+            "document_key": f"notion:page:{row_id}",
+            "source_locator": f"https://notion.invalid/{row_id}",
+            "access": AccessLabel(
+                tenant_id=tenant,
+                required_compartments=frozenset({f"notion-{data_source_id}"}),
+            ),
+            "attributes": (("notion_data_source_id", data_source_id),),
+        }
+    )
+    return base.model_copy(
+        update={
+            "occurrence": occurrence,
+            "primary_object_claim": base.primary_object_claim.model_copy(
+                update={"reference_value": row_id}
+            ),
+        }
     )
 
 
@@ -313,6 +361,189 @@ def test_selected_page_removal_revokes_visibility_without_claiming_deletion(
             (tenant,),
         ).fetchone()
     assert head == (True,)
+
+
+def test_data_source_removal_restricts_every_current_row_but_not_a_moved_row(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tenant: str,
+) -> None:
+    clock = FrozenClock(instant)
+    evidence = EvidenceLedger(connection_factory, clock=clock)
+    objects = ObjectRegistry(connection_factory, evidence, clock=clock)
+    evidence.register_source(
+        SourceDescriptor(
+            tenant_id=tenant,
+            source_instance_id="notion:synthetic",
+            descriptor_version=1,
+            source_type="notion",
+            semantic_role="company knowledge document",
+            authority_notes="provider-free governed Notion capture",
+            freshness_notes="complete revision-consistent data-source row inventory",
+            revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+        )
+    )
+    principal = PrincipalContext(
+        tenant_id=tenant,
+        principal_id=PrincipalId("notion-reader"),
+        compartments=frozenset({"notion-data-source-a", "notion-data-source-b"}),
+        policy_version=1,
+    )
+    service = NotionDocumentProjectionService(evidence, objects)
+    retained = service.project(
+        _row_adaptation(tenant, row_id="row-retained", data_source_id="data-source-a"),
+        principal=principal,
+        command_id="row-retained-r1",
+    )
+    moved_first = _row_adaptation(tenant, row_id="row-moved", data_source_id="data-source-a")
+    moved = service.project(moved_first, principal=principal, command_id="row-moved-r1")
+    moved_second = moved_first.model_copy(
+        update={
+            "occurrence": moved_first.occurrence.model_copy(
+                update={
+                    "revision_key": "2026-09-02T00:00:00.000000+00:00",
+                    "predecessor_revision_key": moved_first.occurrence.revision_key,
+                    "revision_order": 1_788_307_200_000_000,
+                    "source_updated_at": datetime(2026, 9, 2, tzinfo=UTC),
+                    "raw_content_digest": hashlib.sha256(b"row-moved-r2").hexdigest(),
+                    "attributes": (("notion_data_source_id", "data-source-b"),),
+                }
+            )
+        }
+    )
+    service.project(moved_second, principal=principal, command_id="row-moved-r2")
+
+    prior = _data_source_authority(tenant).model_copy(
+        update={
+            "selected_data_sources": (
+                *_data_source_authority(tenant).selected_data_sources,
+                NotionTrustedDataSourceV1(
+                    data_source_id="data-source-b",
+                    display_name="Moved tasks",
+                    access=AccessLabel(
+                        tenant_id=tenant,
+                        required_compartments=frozenset({"notion-data-source-b"}),
+                    ),
+                ),
+            )
+        }
+    )
+    current = prior.model_copy(update={"selected_data_sources": (prior.selected_data_sources[1],)})
+    restriction = restrictive_notion_data_source_authority_delta_v1(
+        prior, current, observed_at=datetime(2026, 9, 3, tzinfo=UTC)
+    )
+
+    first = NotionDataSourceAuthorityRestrictionService(evidence).apply(restriction)
+    replay = NotionDataSourceAuthorityRestrictionService(evidence).apply(restriction)
+
+    assert replay == first
+    assert restriction.revoked_data_source_ids == ("data-source-a",)
+    assert first.changed_document_keys == ("notion:page:row-retained",)
+    assert first.unchanged_document_keys == ()
+    assert first.empty_data_source_ids == ()
+    assert first.lineage_changed_document_keys == ()
+    assert len(first.entitlement_receipts) == 1
+    assert (
+        evidence.visible_evidence_ids(
+            tenant,
+            frozenset(item.evidence_id for item in retained.document.inserted_evidence),
+            principal,
+        )
+        == frozenset()
+    )
+    assert evidence.visible_evidence_ids(
+        tenant,
+        frozenset(item.evidence_id for item in moved.document.inserted_evidence),
+        principal,
+    ) == frozenset(item.evidence_id for item in moved.document.inserted_evidence)
+    with connection_factory() as connection:
+        heads = connection.execute(
+            """
+            SELECT document_key, is_active
+            FROM evidence.document_heads
+            WHERE tenant_id = %s AND source_instance_id = 'notion:synthetic'
+            ORDER BY document_key
+            """,
+            (tenant,),
+        ).fetchall()
+    assert heads == [
+        ("notion:page:row-moved", True),
+        ("notion:page:row-retained", True),
+    ]
+
+
+def test_data_source_generation_and_narrowing_emit_restrictions(tenant: str) -> None:
+    prior = _data_source_authority(tenant)
+    generation = restrictive_notion_data_source_authority_delta_v1(
+        prior,
+        prior.model_copy(update={"installation_generation": 3}),
+        observed_at=datetime(2026, 9, 3, tzinfo=UTC),
+    )
+    disabled = restrictive_notion_data_source_authority_delta_v1(
+        prior,
+        prior.model_copy(update={"enabled": False}),
+        observed_at=datetime(2026, 9, 3, tzinfo=UTC),
+    )
+    narrowed_source = prior.selected_data_sources[0].model_copy(
+        update={
+            "access": AccessLabel(
+                tenant_id=tenant,
+                required_compartments=frozenset({"notion-data-source-a", "restricted"}),
+            )
+        }
+    )
+    narrowed = restrictive_notion_data_source_authority_delta_v1(
+        prior,
+        prior.model_copy(update={"selected_data_sources": (narrowed_source,)}),
+        observed_at=datetime(2026, 9, 3, tzinfo=UTC),
+    )
+    broader_source = prior.selected_data_sources[0].model_copy(
+        update={"access": AccessLabel(tenant_id=tenant)}
+    )
+    broader = restrictive_notion_data_source_authority_delta_v1(
+        prior,
+        prior.model_copy(update={"selected_data_sources": (broader_source,)}),
+        observed_at=datetime(2026, 9, 3, tzinfo=UTC),
+    )
+
+    assert generation.revoked_data_source_ids == ("data-source-a",)
+    assert generation.policy_changed_data_source_ids == ()
+    assert disabled.revoked_data_source_ids == ("data-source-a",)
+    assert narrowed.revoked_data_source_ids == ()
+    assert narrowed.policy_changed_data_source_ids == ("data-source-a",)
+    assert broader.revoked_data_source_ids == ()
+    assert broader.policy_changed_data_source_ids == ()
+
+
+def test_data_source_restriction_reports_empty_lineage_and_rejects_tampering(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tenant: str,
+) -> None:
+    prior = _data_source_authority(tenant)
+    wrong = prior.model_copy(update={"workspace_id": "workspace-other"})
+    with pytest.raises(ValueError, match="identities do not match"):
+        restrictive_notion_data_source_authority_delta_v1(
+            prior, wrong, observed_at=datetime(2026, 9, 3, tzinfo=UTC)
+        )
+    restriction = restrictive_notion_data_source_authority_delta_v1(
+        prior,
+        prior.model_copy(update={"installation_generation": 3}),
+        observed_at=datetime(2026, 9, 3, tzinfo=UTC),
+    )
+    service = NotionDataSourceAuthorityRestrictionService(
+        EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    )
+
+    receipt = service.apply(restriction)
+
+    assert receipt.entitlement_receipts == ()
+    assert receipt.changed_document_keys == ()
+    assert receipt.unchanged_document_keys == ()
+    assert receipt.empty_data_source_ids == ("data-source-a",)
+    assert receipt.lineage_changed_document_keys == ()
+    with pytest.raises(ValueError, match="digest does not match"):
+        service.apply(restriction.model_copy(update={"restriction_digest": "0" * 64}))
 
 
 def test_authority_generation_change_revokes_every_prior_page(tenant: str) -> None:

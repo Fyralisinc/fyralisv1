@@ -58,6 +58,18 @@ class DocumentEvidenceWriter(Protocol):
         command_id: str,
     ) -> DocumentEntitlementReceipt: ...
 
+    def append_document_entitlement_if_current_attribute(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        document_key: str,
+        entitlement: DocumentEntitlement,
+        command_id: str,
+        *,
+        attribute_key: str,
+        attribute_value: str,
+    ) -> DocumentEntitlementReceipt | None: ...
+
     def prior_document_sections(
         self,
         tenant_id: TenantId,

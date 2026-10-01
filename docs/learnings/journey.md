@@ -5018,8 +5018,12 @@ does not authorize another Codex CLI call.
   disabled. C16D2f1-local now atomically retains stable source attributes with each immutable
   document revision and resolves exact matches through the current document head. Historical values
   remain auditable but cannot keep a moved row in its former parent. The migration is RLS-covered on
-  both fresh install and upgrade. Actual Notion data-source restriction remains the next separate
-  boundary and is not activated by this storage change.
+  both fresh install and upgrade. The storage change itself activates no restriction.
+  C16D2f2-local now derives strict
+  data-source restriction deltas and hides every matching current row through unavailable
+  entitlements. Each write rechecks current lineage under the document lock, so a moved row survives
+  an old-parent restriction. Empty/pre-migration lineage remains an explicit activation gate; no
+  provider deletion, route release or Think behavior is introduced.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20072,3 +20076,33 @@ Lifecycle accounting:
 - Deferred: interpreting `notion_data_source_id` during restrictive authority transitions, plus the
   mandatory recapture or conservative fencing of pre-migration rows and the formula/relation/
   rollup/file/provider work already recorded under TODO-20261001-088/089.
+
+## 2026-10-01 — C16D2f2 restricts stored rows from trusted data-source deltas
+
+Tests first specified a data-source removal across two stored rows, including one whose newer
+revision had moved to a different parent. The connector now derives a strict versioned restriction
+from prior/current trusted data-source authority. Disable, installation-generation replacement,
+deselection and restrictive/incomparable compartment changes select affected source IDs; broadening
+does not rewrite older Evidence.
+
+The application resolves all current documents carrying each affected `notion_data_source_id` and
+writes unavailable entitlements. Selection alone is not mutation authority: the Evidence
+transaction locks the document head and rechecks that the current immutable revision still carries
+the exact attribute. A concurrent move therefore produces an explicit no-op instead of revoking the
+row from its former parent. Replay returns the original receipts and no tombstone is created.
+
+Lifecycle accounting:
+
+- Added: one additive restriction contract/deriver, one local application service/receipt and a
+  generic conditional entitlement writer over the C16D2f1 lineage table.
+- Modified: Evidence writer/catalog protocols expose the conditional operation; the reviewed public
+  contract snapshot adds only the new connector contract.
+- Superseded: no active path. The unsafe proposed lookup-then-unconditional-write shape never
+  shipped or committed.
+- Retired or deleted: nothing; page restriction, row tombstones, canonical Evidence, routes and
+  downstream batching remain unchanged.
+- Preserved: exact tenant/source authority, immutable document lifecycle, monotonic entitlements,
+  absence ambiguity, disabled provider/Think composition and all historical receipts/migrations.
+- Deferred: authoritative recapture or conservative fencing for pre-009 installations, live
+  provider move/inherited-ACL facts, deployed scheduling/concurrency/load and remaining complex
+  property/attachment families.

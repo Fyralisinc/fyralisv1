@@ -37,7 +37,9 @@ from fyralis.connectors.notion.inventory import (
 from fyralis.connectors.notion.normalizer import normalize_notion_capture_v1
 from fyralis.connectors.notion.reconciliation import (
     NotionAuthorityRestrictionV1,
+    NotionDataSourceAuthorityRestrictionV1,
     restrictive_notion_authority_delta_v1,
+    restrictive_notion_data_source_authority_delta_v1,
 )
 from fyralis.connectors.notion.types import (
     NotionCaptureSummaryV1,
@@ -62,6 +64,7 @@ __all__ = [
     "NotionAuthorityRestrictionV1",
     "NotionCaptureSummaryV1",
     "NotionClientV1",
+    "NotionDataSourceAuthorityRestrictionV1",
     "NotionDataSourceAuthorityV1",
     "NotionDataSourceCaptureInventoryV1",
     "NotionDataSourceResourceClientV1",
@@ -98,4 +101,5 @@ __all__ = [
     "notion_selected_page_resources_v1",
     "prepare_notion_data_source_capture_v1",
     "restrictive_notion_authority_delta_v1",
+    "restrictive_notion_data_source_authority_delta_v1",
 ]

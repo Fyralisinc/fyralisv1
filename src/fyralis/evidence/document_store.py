@@ -398,6 +398,62 @@ def append_document_entitlement(
     entitlement: DocumentEntitlement,
     command_id: str,
 ) -> DocumentEntitlementReceipt:
+    receipt = _append_document_entitlement(
+        connect,
+        clock,
+        fault_injector,
+        tenant_id,
+        source_instance_id,
+        document_key,
+        entitlement,
+        command_id,
+        required_current_attribute=None,
+    )
+    if receipt is None:
+        raise RuntimeError("unconditional document entitlement was not applied")
+    return receipt
+
+
+def append_document_entitlement_if_current_attribute(
+    connect: ConnectionFactory,
+    clock: Clock,
+    fault_injector: FaultInjector | None,
+    tenant_id: TenantId,
+    source_instance_id: SourceInstanceId,
+    document_key: str,
+    entitlement: DocumentEntitlement,
+    command_id: str,
+    *,
+    attribute_key: str,
+    attribute_value: str,
+) -> DocumentEntitlementReceipt | None:
+    if not attribute_key.strip() or not attribute_value.strip():
+        raise ValueError("required current document attribute cannot be blank")
+    return _append_document_entitlement(
+        connect,
+        clock,
+        fault_injector,
+        tenant_id,
+        source_instance_id,
+        document_key,
+        entitlement,
+        command_id,
+        required_current_attribute=(attribute_key, attribute_value),
+    )
+
+
+def _append_document_entitlement(
+    connect: ConnectionFactory,
+    clock: Clock,
+    fault_injector: FaultInjector | None,
+    tenant_id: TenantId,
+    source_instance_id: SourceInstanceId,
+    document_key: str,
+    entitlement: DocumentEntitlement,
+    command_id: str,
+    *,
+    required_current_attribute: tuple[str, str] | None,
+) -> DocumentEntitlementReceipt | None:
     if not command_id.strip() or not document_key.strip():
         raise ValueError("document entitlement command and key cannot be blank")
     active = entitlement.capability.value != "unavailable"
@@ -440,14 +496,38 @@ def append_document_entitlement(
             return _entitlement_receipt_from_row(existing)
         cursor.execute(
             """
-            SELECT 1 FROM evidence.document_heads
+            SELECT current_revision_key FROM evidence.document_heads
             WHERE tenant_id = %s AND source_instance_id = %s AND document_key = %s
             FOR UPDATE
             """,
             (str(tenant_id), str(source_instance_id), document_key),
         )
-        if cursor.fetchone() is None:
+        head = cursor.fetchone()
+        if head is None:
             raise DocumentHeadConflict("cannot update entitlement for an unknown document")
+        if required_current_attribute is not None:
+            cursor.execute(
+                """
+                SELECT 1
+                FROM evidence.document_revision_attributes
+                WHERE tenant_id = %s
+                  AND source_instance_id = %s
+                  AND document_key = %s
+                  AND revision_key = %s
+                  AND attribute_key = %s
+                  AND attribute_value = %s
+                """,
+                (
+                    str(tenant_id),
+                    str(source_instance_id),
+                    document_key,
+                    head["current_revision_key"],
+                    required_current_attribute[0],
+                    required_current_attribute[1],
+                ),
+            )
+            if cursor.fetchone() is None:
+                return None
         version, changed = _advance_entitlement_observation(
             cursor,
             tenant_id,

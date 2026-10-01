@@ -730,6 +730,13 @@ C16D2c3a-local admits row deletion only from a delivery-bound metadata response 
 selected data source that explicitly reports `archived` or `in_trash`. It requires a newer
 unavailable entitlement and exact predecessor, then reuses the restrictive document tombstone path
 to hide stored row sections. Missing rows, query absence and 403/404 remain non-events.
+C16D2f1/f2-local retain each row's trusted parent on its immutable document revision, select only
+current heads for an affected data source and apply an unavailable entitlement after rechecking that
+same parent under the document lock. Deselect, disable, installation-generation replacement and
+restrictive compartment changes therefore hide already-stored rows without claiming deletion; a
+row moved by a newer revision is not revoked from its old parent. Empty lineage is reported rather
+than treated as proof of no historical rows. Pre-migration installations require authoritative
+recapture or conservative fencing before this path can be activated.
 
 ### Exit gate per capability row
 
@@ -873,7 +880,8 @@ fetchers or manifests alone do not meet this gate.
 | C16D2d2-local — locally complete | Notion representative database-row scale | Exact prepared-inventory handoff streams 11,301 independently fenced/adapted rows in 11.66 seconds / 145 MiB peak RSS on the local reference host |
 | C16D2e1-local — rejected and removed | Notion row-only formula rendering | Strict value-shape validation cannot prove dependency completeness when related-resource access is missing; all formula results remain fail-closed pending schema/dependency/access custody |
 | C16D2f1-local — locally complete | Durable current-revision document attributes | Stable source lineage is written atomically with each immutable document revision; exact tenant/source/key/value lookup follows only the current head, with fresh-install and upgrade RLS proof. No provider restriction is applied yet |
-| C16D2c3b…live | Remaining Notion database/lifecycle and provider qualification | Durable data-source membership plus scope restriction, dependency-qualified formulas, paginated relations/rollups/files, moves, inherited provider ACLs, retained-child reconciliation, external/file-upload/media attachments, approved live shadow and deployed load/SLO qualification |
+| C16D2f2-local — locally complete | Notion data-source authority restriction | Digest-bound deselect/disable/generation/narrowing deltas restrict every matching current row through locked conditional entitlements; moved rows, replay, empty lineage and stored-Evidence hiding pass without deletion inference |
+| C16D2c3b…live | Remaining Notion database/lifecycle and provider qualification | Pre-009 recapture/fencing, dependency-qualified formulas, paginated relations/rollups/files, provider-derived moves and inherited ACLs, retained-child reconciliation, external/file-upload/media attachments, approved live shadow and deployed load/SLO qualification |
 | C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |

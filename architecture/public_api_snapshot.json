@@ -6345,6 +6345,91 @@
       "restriction_digest"
     ]
   },
+  "fyralis.connectors.notion.reconciliation.NotionDataSourceAuthorityRestrictionV1": {
+    "additionalProperties": false,
+    "properties": {
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "current_authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Current Authority Digest",
+        "type": "string"
+      },
+      "current_installation_generation": {
+        "minimum": 1,
+        "title": "Current Installation Generation",
+        "type": "integer"
+      },
+      "observed_at": {
+        "format": "date-time",
+        "title": "Observed At",
+        "type": "string"
+      },
+      "policy_changed_data_source_ids": {
+        "items": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "type": "string"
+        },
+        "title": "Policy Changed Data Source Ids",
+        "type": "array"
+      },
+      "prior_authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Prior Authority Digest",
+        "type": "string"
+      },
+      "prior_installation_generation": {
+        "minimum": 1,
+        "title": "Prior Installation Generation",
+        "type": "integer"
+      },
+      "restriction_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Restriction Digest",
+        "type": "string"
+      },
+      "revoked_data_source_ids": {
+        "items": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "type": "string"
+        },
+        "title": "Revoked Data Source Ids",
+        "type": "array"
+      },
+      "schema_version": {
+        "const": "notion-data-source-authority-restriction-v1",
+        "default": "notion-data-source-authority-restriction-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "prior_installation_generation",
+      "current_installation_generation",
+      "prior_authority_digest",
+      "current_authority_digest",
+      "observed_at",
+      "revoked_data_source_ids",
+      "policy_changed_data_source_ids",
+      "restriction_digest"
+    ]
+  },
   "fyralis.connectors.notion.types.NotionDataSourceAuthorityV1": {
     "$defs": {
       "AccessLabel": {

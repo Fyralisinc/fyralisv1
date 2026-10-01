@@ -8,6 +8,7 @@ from pydantic import Field
 
 from fyralis.connectors import (
     NotionAuthorityRestrictionV1,
+    NotionDataSourceAuthorityRestrictionV1,
     NotionDocumentAdaptationV1,
     NotionPageTombstoneV1,
     normalize_notion_document_v1,
@@ -124,6 +125,88 @@ class NotionAuthorityRestrictionService:
             restriction_digest=value.restriction_digest,
             entitlement_receipts=tuple(receipts),
             unknown_page_ids=tuple(unknown),
+        )
+
+
+class NotionDataSourceAuthorityRestrictionReceiptV1(Contract):
+    restriction_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    entitlement_receipts: tuple[DocumentEntitlementReceipt, ...]
+    changed_document_keys: tuple[str, ...]
+    unchanged_document_keys: tuple[str, ...]
+    empty_data_source_ids: tuple[str, ...]
+    lineage_changed_document_keys: tuple[str, ...]
+
+
+class NotionDataSourceAuthorityRestrictionService:
+    """Restrict every current row mapped to a trusted data-source authority delta."""
+
+    def __init__(self, evidence: EvidenceLedger) -> None:
+        self._evidence = evidence
+
+    def apply(
+        self, restriction: NotionDataSourceAuthorityRestrictionV1
+    ) -> NotionDataSourceAuthorityRestrictionReceiptV1:
+        if type(restriction) is not NotionDataSourceAuthorityRestrictionV1:
+            raise TypeError("Notion data-source restriction requires an exact contract")
+        value = NotionDataSourceAuthorityRestrictionV1.model_validate(
+            restriction.model_dump(mode="python"), strict=True
+        )
+        data_source_ids = tuple(
+            sorted(
+                (
+                    *value.revoked_data_source_ids,
+                    *value.policy_changed_data_source_ids,
+                )
+            )
+        )
+        entitlement = DocumentEntitlement(
+            capability=EntitlementCapability.UNAVAILABLE,
+            source_acl_version=f"notion-data-source-authority:{value.restriction_digest}",
+            observed_at=value.observed_at,
+        )
+        receipts: list[DocumentEntitlementReceipt] = []
+        changed: list[str] = []
+        unchanged: list[str] = []
+        empty: list[str] = []
+        lineage_changed: list[str] = []
+        for data_source_id in data_source_ids:
+            document_keys = self._evidence.current_document_keys_by_attribute(
+                value.tenant_id,
+                value.source_instance_id,
+                "notion_data_source_id",
+                data_source_id,
+            )
+            if not document_keys:
+                empty.append(data_source_id)
+                continue
+            for document_key in document_keys:
+                receipt = self._evidence.append_document_entitlement_if_current_attribute(
+                    value.tenant_id,
+                    value.source_instance_id,
+                    document_key,
+                    entitlement,
+                    _command(
+                        "notion-restrict-data-source-row",
+                        value.restriction_digest,
+                        data_source_id,
+                        document_key,
+                    ),
+                    attribute_key="notion_data_source_id",
+                    attribute_value=data_source_id,
+                )
+                if receipt is None:
+                    lineage_changed.append(document_key)
+                else:
+                    receipts.append(receipt)
+                    target = changed if receipt.changed else unchanged
+                    target.append(document_key)
+        return NotionDataSourceAuthorityRestrictionReceiptV1(
+            restriction_digest=value.restriction_digest,
+            entitlement_receipts=tuple(receipts),
+            changed_document_keys=tuple(changed),
+            unchanged_document_keys=tuple(unchanged),
+            empty_data_source_ids=tuple(empty),
+            lineage_changed_document_keys=tuple(lineage_changed),
         )
 
 

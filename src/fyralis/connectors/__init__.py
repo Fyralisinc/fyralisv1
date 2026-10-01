@@ -50,6 +50,7 @@ from fyralis.connectors.notion import (
     NotionAttachmentInventoryEntryV1,
     NotionAttachmentInventoryV1,
     NotionAuthorityRestrictionV1,
+    NotionDataSourceAuthorityRestrictionV1,
     NotionDataSourceAuthorityV1,
     NotionDataSourceCaptureInventoryV1,
     NotionDataSourceResourceClientV1,
@@ -82,6 +83,7 @@ from fyralis.connectors.notion import (
     notion_selected_page_resources_v1,
     prepare_notion_data_source_capture_v1,
     restrictive_notion_authority_delta_v1,
+    restrictive_notion_data_source_authority_delta_v1,
 )
 from fyralis.connectors.notion_documents import (
     NotionDocumentAdaptationV1,
@@ -192,6 +194,7 @@ __all__ = [
     "NotionAttachmentInventoryEntryV1",
     "NotionAttachmentInventoryV1",
     "NotionAuthorityRestrictionV1",
+    "NotionDataSourceAuthorityRestrictionV1",
     "NotionDataSourceAuthorityV1",
     "NotionDataSourceCaptureInventoryV1",
     "NotionDataSourceResourceClientV1",
@@ -276,6 +279,7 @@ __all__ = [
     "raw_broker_message_bytes_v2",
     "replay_github_pull_code_context_v1",
     "restrictive_notion_authority_delta_v1",
+    "restrictive_notion_data_source_authority_delta_v1",
     "slack_acquisition_installation_v1",
     "slack_incremental_public_resources_v1",
     "slack_initial_public_resources_v1",

@@ -10948,3 +10948,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   policy in this migration when the security migration is already recorded.
 - Evidence: atomic fault injection, immutable history/current-head movement, fresh/replayed and
   simulated-upgrade migrations, exact release locks, database inventory and RLS checks.
+
+## DEC-20261001-393 — Restrict Notion data-source rows through current lineage, not query absence
+
+- Status: accepted for local/provider-free C16D2f2; live/deployed activation remains unapproved.
+- Context: deselecting or narrowing a data source must hide rows stored in earlier query cycles, but
+  query absence is neither deletion nor a complete inventory of historical canonical rows. A row
+  can also move between data sources while a restriction is being reconciled.
+- Decision: derive one strict, digest-bound restrictive delta from exact prior/current
+  `NotionDataSourceAuthorityV1` values. Disable, generation replacement and deselection revoke the
+  affected prior sources; a retained source is parked when compartments become restrictive or
+  incomparable. Resolve document keys through persisted current-revision `notion_data_source_id`
+  lineage and append unavailable entitlements only after rechecking that lineage under the locked
+  document head.
+- Consequences: already-stored current rows disappear from document/Evidence visibility while
+  immutable content and active document lifecycle remain historical. A row moved by a newer
+  revision cannot be revoked from its old parent. Replay returns the original per-document
+  receipts; empty lineage and a lineage change during reconciliation are explicit outcomes.
+- Boundary: no provider absence becomes deletion, no tombstone or active content is written, and no
+  route or Think work is released. The local service does not activate installations whose
+  pre-migration attributes were discarded; those require authoritative recapture or a conservative
+  installation fence. Live provider move/inheritance and deployed scheduling remain later gates.
+- Evidence: deselect/disable/generation/narrowing/broadening matrix, two-row stored-Evidence hiding,
+  moved-row survival, conditional stale-lineage skip, replay, empty lineage, identity/digest tamper,
+  tenant/source-scoped lookup, architecture and public-contract checks.
