@@ -501,7 +501,7 @@ def test_ordinary_goal_lookup_is_read_only_issued_and_exclusive():
     req = req.model_copy(
         update={"allowed_tools": (*req.allowed_tools, SemanticToolName.LOOKUP_GOALS)}
     )
-    query = {"owner": ALICE.token, "objects": [], "goal": None, "cursor": None, "limit": 16}
+    query = {"owner": ALICE.token, "objects": [], "limit": 16}
     payload = {"response": {"kind": "lookup_goals", "query": query}}
     jsonschema.validate(payload, _belief_reconciliation_output_schema(req))
     result = compile_reconciliation(req, parsed(req, payload))

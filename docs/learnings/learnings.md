@@ -7434,3 +7434,12 @@ persistence and request deserialization. A ten-query real MCP/database publicati
 caught the journal rejection before any live call; a consumer scan found the request validator.
 When changing a budget, cross it through serialization, durable writes and recovered finalization,
 not only the tool handler. Report a batch-width limit separately from shared call allowance.
+
+## 2026-10-01 — A rejection test can pass while the interaction fails
+
+The existing Goal cursor test expected a mismatched repeated filter to reject. That proved scope
+safety but accepted the avoidable model round-trip as correct behavior. A cursor already names the
+saved scope: move repeated bookkeeping to the host and require the same mistaken request pattern
+to succeed at the original scope. Test realistic interleaving, durable replay and access revocation
+through MCP/database boundaries before a paid call. Record whether saved traces are replayed with
+fixture reference remapping; do not label that original-company semantic replay or live quality proof.

@@ -39,6 +39,18 @@ class GoalLookupReceipt(Contract):
     complete: bool = False
 
 
+def bind_goal_continuation(
+    call: GoalLookupCall, receipts: tuple[GoalLookupReceipt, ...]
+) -> GoalLookupCall:
+    """A delivered continuation owns its scope; caller filters cannot reinterpret it."""
+    if call.cursor is None:
+        return call
+    previous = next((r for r in receipts if r.next_cursor == call.cursor), None)
+    if previous is None:
+        raise ValueError("goal_lookup_cursor_not_issued")
+    return previous.call.model_copy(update={"cursor": call.cursor})
+
+
 def lookup_goal_page(
     store: PostgresGoalStore,
     request: SemanticRunRequest,
@@ -52,6 +64,7 @@ def lookup_goal_page(
 ) -> GoalLookupReceipt:
     from fyralis.semantic_loop.goal_admission import goal_contexts, goal_handle
 
+    call = bind_goal_continuation(call, receipts)
     objects = {item.handle: item.object_id for item in exposure.objects}
     objects.update({item.handle: item.object_id for item in issued_state_objects})
     if any(
@@ -62,10 +75,7 @@ def lookup_goal_page(
     prefix_complete = True
     if call.cursor is not None:
         previous = next((r for r in receipts if r.next_cursor == call.cursor), None)
-        if previous is None or previous.call.model_copy(update={"cursor": None}) != call.model_copy(
-            update={"cursor": None}
-        ):
-            raise ValueError("goal_lookup_cursor_not_issued_for_scope")
+        assert previous is not None  # Bound before scope authorization above.
         after = previous.next_goal_id
         prefix_complete = previous.access_complete
     if call.goal is not None:

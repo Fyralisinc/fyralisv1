@@ -24,6 +24,7 @@ from uvicorn import Config, Server
 
 from fyralis.foundation import FyralisError
 from fyralis.objects import IdentityModelOutput, IdentityValidationError
+from fyralis.providers import goal_wire
 from fyralis.providers.assimilation_handles import AssimilationHandles, AssimilationReferenceError
 from fyralis.providers.evidence_navigation import EvidenceNavigation, EvidenceReadError
 from fyralis.providers.identity_batch import IdentityBatchLookup, IdentityWireBatchDecisions
@@ -968,14 +969,16 @@ class CodexSearchMcpServer:
         assert strict_arguments.pass_arguments is not None
         strict_arguments.pass_arguments["lookup_goals"] = {"query"}
 
-        @self._mcp.tool(
+        register = self._mcp.tool(
             name="lookup_goals",
             structured_output=True,
             description="Read-only bounded Goal catalog or target-history lookup. Query has owner "
             "(issued Object handle or null), objects (issued Object handles), goal (issued Goal "
-            "handle or null), cursor (returned opaque cursor or null), limit (1..32). "
+            "handle or null), limit (1..32). Continue a page with query={cursor:<returned token>} "
+            "only; the host restores the original scope and page size. Redundant filters cannot "
+            "change a continuation's scope. "
             "Supply owner, objects or goal for scope; omitted other fields use defaults. "
-            "History uses goal only. Catalog uses owner or objects. Preserve scope while paging."
+            "History uses goal only. Catalog uses owner or objects."
             + (
                 " Batch independent scopes as query={queries:[query,...]} (1..8). Results follow "
                 "query order, with one context refresh. Eight is a per-call limit, not a "
@@ -989,6 +992,7 @@ class CodexSearchMcpServer:
                 else ""
             ),
         )
+
         def lookup_goals_tool(query: dict[str, Any]) -> dict[str, object]:
             with self._execution_lock:
                 try:
@@ -1014,7 +1018,13 @@ class CodexSearchMcpServer:
                         "Use only currently issued handles and a cursor returned "
                         "for the exact scope."
                     )
-                    if reason == "goal_lookup_character_budget_exhausted":
+                    if "goal_lookup_cursor_not_issued" in reason:
+                        instruction = (
+                            "This token was not returned as a next_cursor in this session. "
+                            "Copy a returned next_cursor and send only {cursor: token}; "
+                            "or start a fresh owner/objects query without a cursor."
+                        )
+                    elif reason == "goal_lookup_character_budget_exhausted":
                         instruction = (
                             "Goal text allowance is exhausted for this session. "
                             "Finish using already issued context."
@@ -1037,6 +1047,11 @@ class CodexSearchMcpServer:
                     {"event": "goal_lookup_result", "result": result, **self._event_context}
                 )
                 return result
+
+        lookup_goals_tool.__annotations__["query"] = Annotated[
+            dict[str, Any], WithJsonSchema(goal_wire.native_lookup_schema(batch_enabled))
+        ]
+        register(lookup_goals_tool)
 
     def _register_investigations(
         self,

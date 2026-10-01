@@ -24,7 +24,7 @@ def test_batch_wire_preserves_order_and_independent_scopes():
     }
     assert goal_wire.parse_lookup_payload(issued, raw) == {
         "queries": [
-            GoalLookupCall(owner=owner, limit=1, cursor="issued-next").model_dump(mode="json"),
+            GoalLookupCall(cursor="issued-next").model_dump(mode="json"),
             GoalLookupCall(objects=(owner,)).model_dump(mode="json"),
             GoalLookupCall(goal=goal, limit=32).model_dump(mode="json"),
         ]
@@ -197,3 +197,28 @@ def test_goal_budget_feedback_describes_the_actual_limit(reason, expected):
         lambda _: None, lookup_goals=lookup, references=AssimilationHandles()
     ) as server:
         asyncio.run(exercise(server))
+
+
+@pytest.mark.parametrize(
+    "query,valid",
+    [
+        ({"owner": "R1"}, True),
+        ({"objects": ["R1"]}, True),
+        ({"owner": "R1", "objects": ["R2"]}, True),
+        ({"goal": "R3", "limit": 4}, True),
+        ({"cursor": "R4"}, True),
+        ({}, False),
+        ({"owner": None}, False),
+        ({"objects": []}, False),
+        ({"objects": ["R1", "R1"]}, False),
+        ({"goal": "R3", "owner": "R1"}, False),
+        ({"cursor": "R4", "limit": 32}, False),
+        ({"cursor": "R4", "objects": ["R1"]}, False),
+        ({"queries": [{"cursor": "R4"}, {"goal": "R3"}]}, True),
+        ({"queries": [{"cursor": "R4"}] * 9}, False),
+    ],
+)
+def test_native_schema_advertises_only_coherent_lookup_operations(query, valid):
+    from jsonschema import Draft202012Validator
+
+    assert Draft202012Validator(goal_wire.native_lookup_schema(True)).is_valid(query) == valid

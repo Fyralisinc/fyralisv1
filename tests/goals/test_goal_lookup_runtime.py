@@ -64,11 +64,9 @@ class PagesThenWrite:
         if self.lookup and (not results or results[-1]["next_cursor"] is not None):
             return SemanticTurnResponse(
                 calls=(
-                    GoalLookupCall(
-                        owner=owners["Rook"],
-                        limit=20,
-                        cursor=None if not results else results[-1]["next_cursor"],
-                    ),
+                    GoalLookupCall(owner=owners["Rook"], limit=20)
+                    if not results
+                    else GoalLookupCall(cursor=results[-1]["next_cursor"]),
                 )
             )
         if self.lookup and self.operation == "revise" and not results[-1]["history"]:
@@ -181,13 +179,33 @@ def test_cursor_is_scoped_and_lookup_recheck_denies_changed_access(connection_fa
         )
     first = lookup_goal_page(app.goals, request, exposure, catalog, (), call, 1)
     assert first.next_cursor and not first.complete
-    for invalid in (
-        call.model_copy(update={"cursor": "invented"}),
+    with pytest.raises(ValueError, match="cursor_not_issued"):
+        lookup_goal_page(
+            app.goals,
+            request,
+            exposure,
+            catalog,
+            (first,),
+            call.model_copy(update={"cursor": "invented"}),
+            2,
+        )
+    expected = lookup_goal_page(
+        app.goals,
+        request,
+        exposure,
+        catalog,
+        (first,),
+        GoalLookupCall(cursor=first.next_cursor),
+        2,
+    )
+    for redundant in (
         call.model_copy(update={"cursor": first.next_cursor, "owner": handles["Atlas"]}),
         call.model_copy(update={"cursor": first.next_cursor, "limit": 10}),
     ):
-        with pytest.raises(ValueError, match="cursor_not_issued_for_scope"):
-            lookup_goal_page(app.goals, request, exposure, catalog, (first,), invalid, 2)
+        actual = lookup_goal_page(app.goals, request, exposure, catalog, (first,), redundant, 2)
+        assert actual == expected
+    assert len(expected.snapshot.goals) == 15
+    assert expected.call.owner == call.owner and expected.call.limit == 20
 
     class RevokedPage:
         def load_page(self, *args, **kwargs):

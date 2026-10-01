@@ -39,7 +39,7 @@ class GoalLookupCall(Contract):
         if self.goal is not None:
             if self.owner is not None or self.objects:
                 raise ValueError("Goal history lookup cannot mix catalog scopes")
-        elif self.owner is None and not self.objects:
+        elif self.cursor is None and self.owner is None and not self.objects:
             raise ValueError("Goal catalog lookup requires issued owner or Objects")
         if any(
             h.kind != HandleKind.OBJECT

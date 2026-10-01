@@ -103,7 +103,8 @@ the same pursuit, use lookup_goals with the issued owner before deciding ADD ver
 Catalog incompleteness alone is not a reason to read every owner. Issued objects can narrow
 discovery when recovering an omitted pursuit. Page a catalog with lookup_goals;
 use goal with its issued handle to read target history. Copy only returned opaque cursors and
-preserve the exact lookup scope while paging. Search discovers supporting original Evidence;
+continue with {cursor:<returned token>} only. The host retains the original scope and page size.
+Search discovers supporting original Evidence;
 Goal lookup supplies orientation and cannot itself support factual claims or authority.
 Lookup pages contain ordered Goal handles in goals/history, preserving page membership and cursors.
 Definitions appear once in goals or goal_lookup_definitions; handles distinguish versions.
@@ -130,33 +131,85 @@ regenerate them at terminal finalization.
 """
 
 
+def _lookup_variants(object_ref: dict[str, Any], goal_ref: dict[str, Any]) -> list[dict[str, Any]]:
+    limit = {"type": "integer", "minimum": 1, "maximum": 32}
+    objects = {"type": "array", "items": object_ref, "maxItems": 8, "uniqueItems": True}
+    return [
+        {
+            "type": "object",
+            "properties": {"owner": object_ref, "objects": objects, "limit": limit},
+            "required": ["owner"],
+            "additionalProperties": False,
+        },
+        {
+            "type": "object",
+            "properties": {
+                "owner": {"anyOf": [object_ref, {"type": "null"}]},
+                "objects": {**objects, "minItems": 1},
+                "limit": limit,
+            },
+            "required": ["objects"],
+            "additionalProperties": False,
+        },
+        {
+            "type": "object",
+            "properties": {"goal": goal_ref, "limit": limit},
+            "required": ["goal"],
+            "additionalProperties": False,
+        },
+        {
+            "type": "object",
+            "properties": {"cursor": {"type": "string", "minLength": 1, "maxLength": 128}},
+            "required": ["cursor"],
+            "additionalProperties": False,
+        },
+    ]
+
+
 def lookup_schema(request: BeliefReconciliationRequest) -> dict[str, Any]:
     objects = [item.object.token for item in request.object_catalog]
     goals = [item.handle.token for item in request.goals]
+    variants = _lookup_variants(
+        {"type": "string", "enum": objects}, {"type": "string", "enum": goals}
+    )
+    selected = [*(variants[:2] if objects else []), *(variants[2:3] if goals else []), variants[3]]
+    for variant in selected:
+        variant["required"] = list(variant["properties"])
+    return {"anyOf": selected}
 
-    def ref(tokens: list[str]) -> dict[str, Any]:
-        return {"type": "string", "enum": tokens} if tokens else {"type": "null"}
 
-    fields = {
-        "owner": {"anyOf": [ref(objects), {"type": "null"}]},
-        "objects": {"type": "array", "items": ref(objects), "maxItems": 8},
-        "goal": {"anyOf": [ref(goals), {"type": "null"}]},
-        "cursor": {
-            "anyOf": [{"type": "string", "minLength": 1, "maxLength": 128}, {"type": "null"}]
-        },
-        "limit": {"type": "integer", "minimum": 1, "maximum": 32},
-    }
+def native_lookup_schema(batch_enabled: bool) -> dict[str, Any]:
+    """Fresh catalog, history and continuation are distinct model-facing operations."""
+    reference = {"type": "string", "minLength": 1}
+    single = {"anyOf": _lookup_variants(reference, reference)}
+    if not batch_enabled:
+        return single
     return {
-        "type": "object",
-        "properties": fields,
-        "required": list(fields),
-        "additionalProperties": False,
+        "anyOf": [
+            *single["anyOf"],
+            {
+                "type": "object",
+                "properties": {
+                    "queries": {
+                        "type": "array",
+                        "items": single,
+                        "minItems": 1,
+                        "maxItems": MAX_GOAL_QUERIES_PER_CALL,
+                    }
+                },
+                "required": ["queries"],
+                "additionalProperties": False,
+            },
+        ]
     }
 
 
 def parse_lookup(request: BeliefReconciliationRequest, raw: object) -> GoalLookupCall:
     if not isinstance(raw, dict) or set(raw) - {"owner", "objects", "goal", "cursor", "limit"}:
         raise ValueError("Goal lookup has unknown fields")
+    if raw.get("cursor") is not None:
+        # Continuation is a distinct operation. Its saved query owns all filters.
+        return GoalLookupCall(cursor=raw["cursor"])
     objects = {item.object.token: item.object for item in request.object_catalog}
     goals = {item.handle.token: item.handle for item in request.goals}
 

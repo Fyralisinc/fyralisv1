@@ -2846,7 +2846,8 @@ def _atomic_joint_prompt(
         "result reports remaining calls. Batch independent Goal queries in "
         "lookup_goals(query={queries:[...]}) with up to eight queries per call. A batch "
         "spends one tool call. Use dependent follow-ups only after receiving the needed Goal "
-        "or cursor. Finish with the issued context before the shared allowance runs out. "
+        "or cursor. Continue a Goal page with {cursor:<returned token>} only; the host "
+        "restores its scope and page size. Finish before the shared allowance runs out. "
         "The request's allowed_tools are semantic write permissions, not additional callable "
         "functions. Use only the callable tools listed here and the issued private context. "
         "read_evidence takes reads:[{evidence:<issued handle>,start:<original Unicode character "
@@ -5032,8 +5033,9 @@ def _response_schema(
 def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[str, object]:
     if tool == SemanticToolName.LOOKUP_GOALS:
         lookup = goal_wire.lookup_schema(reconciliation_request(request))
-        lookup["properties"]["tool"] = {"type": "string", "const": "lookup_goals"}
-        lookup["required"].append("tool")
+        for variant in lookup["anyOf"]:
+            variant["properties"]["tool"] = {"type": "string", "const": "lookup_goals"}
+            variant["required"].append("tool")
         return lookup
     if tool == SemanticToolName.UPDATE_GOAL:
         projected = reconciliation_request(request)

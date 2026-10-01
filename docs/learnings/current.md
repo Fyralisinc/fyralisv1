@@ -1,5 +1,29 @@
 # Current implementation context
 
+## 2026-10-01 — Host-owned Goal continuation verified offline
+
+Goal pagination now takes only a returned cursor. The host restores the saved scope and page size;
+redundant known filters cannot change it. Native/staged schemas separate fresh catalog, history and
+continuation operations. Bound canonical queries remain in receipts; access, snapshot, page/text
+limits and shared tool budgets remain enforced. Unknown cursors fail before expensive preparation.
+V45's saved tool-call pattern succeeds through real MCP/PostgreSQL after reference remapping into
+isolated fixture data, including15receipt journal recovery after an injected interruption. This is
+not a replay of Alpen semantic answers.247distinct tests and all relevant static checks passed;
+zero live model calls. Interleaved/repeated pagination, later publication, revocation, invalid batches,
+staged replay and budgets are covered. New sequence tests are in the assimilation gate.
+Alpen and its heartbeat remain paused. See [report](../reports/goal-continuation-offline-20261001.md).
+
+## 2026-10-01 — V45 confirms Goal batching; cursor scope stops publication
+
+Runtime81fde240;934distinct provider-free tests pass plus typing, architecture, contracts,
+lint and changed-file formatting. V45 live batch126 made12successful Goal queries in2calls
+(five then seven), with accurate shared remaining-call metadata. The third Goal call reused
+an Object-filter cursor under a different owner filter and was rejected, with24calls remaining.
+One model invocation, zero repairs,0/17publication;183.145s runner,156.453s provider including
+tools,79.971s tool-window union,26.692s host outside provider. Finalization was not reached;
+no complete-batch speedup claim. All prior/source artifacts preserved, worker stopped, broad
+run/heartbeat paused. No semantic answer review. See [report](../reports/goal-query-budget-20261001.md).
+
 ## 2026-10-01 — Goal queries are bounded per native call
 
 Native shared Goal lookup accepts up to eight independent queries per call and permits later

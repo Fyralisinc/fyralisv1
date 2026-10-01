@@ -60,6 +60,7 @@ test-assimilation-gate: typecheck architecture contracts
 	  tests/goals/test_goal_safety.py \
 	  tests/goals/test_goal_rejection_diagnostics.py \
 	  tests/goals/test_shared_goal_preparation.py \
+	  tests/goals/test_goal_continuation_sequences.py \
 	  tests/goals/test_goal_shared_lookup.py \
 	  tests/goals/test_goal_native_lookup_recovery.py \
 	  tests/providers/test_goal_lookup_batch.py \

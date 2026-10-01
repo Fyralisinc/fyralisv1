@@ -1,0 +1,100 @@
+{
+  "source_bundle": "goal-query-budget-qualification-20261001-45",
+  "source_sha256": "1f9229139d04948f0315b04c9a2d85c9cf988fd7664b7ab49ed5689e4594ad50",
+  "calls": [
+    {
+      "query": {
+        "queries": [
+          {
+            "objects": [
+              "R34"
+            ],
+            "limit": 32
+          },
+          {
+            "objects": [
+              "R31"
+            ],
+            "limit": 32
+          },
+          {
+            "objects": [
+              "R63",
+              "R74"
+            ],
+            "limit": 32
+          },
+          {
+            "objects": [
+              "R14"
+            ],
+            "limit": 32
+          },
+          {
+            "objects": [
+              "R36"
+            ],
+            "limit": 32
+          }
+        ]
+      }
+    },
+    {
+      "query": {
+        "queries": [
+          {
+            "goal": "R461",
+            "limit": 5
+          },
+          {
+            "goal": "R462",
+            "limit": 5
+          },
+          {
+            "goal": "R463",
+            "limit": 5
+          },
+          {
+            "goal": "R464",
+            "limit": 5
+          },
+          {
+            "goal": "R465",
+            "limit": 5
+          },
+          {
+            "goal": "R466",
+            "limit": 5
+          },
+          {
+            "goal": "R467",
+            "limit": 5
+          }
+        ]
+      }
+    },
+    {
+      "query": {
+        "queries": [
+          {
+            "owner": "R53",
+            "limit": 32,
+            "cursor": "R477"
+          },
+          {
+            "owner": "R68",
+            "limit": 32
+          },
+          {
+            "owner": "R53",
+            "objects": [
+              "R12"
+            ],
+            "limit": 32
+          }
+        ]
+      }
+    }
+  ],
+  "note": "Saved tool arguments only. Tests remap references into isolated fixture data; no model answer content."
+}

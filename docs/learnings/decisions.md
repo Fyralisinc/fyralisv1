@@ -9968,3 +9968,11 @@ bounds the conversation and is visible in tool responses. Receipt storage/valida
 capability and ordering, not a duplicated eight-query lifetime cap. Staged providers retain their
 separate eight model-round allowance. Preserve Goal page/text caps and late-scope authorization.
 No flags, data migration, silent truncation, or host-generated semantic choices.
+
+## 2026-10-01 — A Goal continuation owns the query
+
+An issued Goal cursor selects its saved query and frozen publication view. Callers send the cursor
+alone; redundant known filter/page-size fields do not override that query. No guessed scope or
+fallback query is allowed for unknown tokens. Bind before authorization, freshly check the bound
+scope, persist the full bound call, and match that call during journal replay. Expose separate
+catalog/history/continuation schemas in native and staged providers. Preserve historical receipts.

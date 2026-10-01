@@ -90,6 +90,7 @@ from fyralis.semantic_loop.goal_lookup import (
     MAX_GOAL_QUERIES_PER_CALL,
     MAX_STAGED_GOAL_LOOKUPS,
     GoalLookupReceipt,
+    bind_goal_continuation,
     goal_lookup_result,
     lookup_goal_page,
     merge_goal_lookup,
@@ -2993,7 +2994,12 @@ class SemanticLoop:
             or not 1 <= len(queries) <= MAX_GOAL_QUERIES_PER_CALL
         ):
             raise ValueError("goal_lookup_batch_requires_1_to_8_queries")
-        calls = tuple(GoalLookupCall.model_validate_json(json.dumps(item)) for item in queries)
+        calls = tuple(
+            bind_goal_continuation(
+                GoalLookupCall.model_validate_json(json.dumps(item)), request.prior_goal_lookups
+            )
+            for item in queries
+        )
         if prepared is None:
             state = self._preview_identity_state(request)
         else:
@@ -3012,10 +3018,6 @@ class SemanticLoop:
         # Validate that boundary before collecting any new pages.
         issued_goals = {goal_handle(version) for version in state.goal_snapshot.goals}
         for call in calls:
-            if call.cursor is not None and not any(
-                item.next_cursor == call.cursor for item in state.goal_lookups
-            ):
-                raise ValueError("goal_lookup_cursor_not_issued_for_scope")
             if call.goal is not None and call.goal not in issued_goals:
                 raise ValueError("goal_lookup_handle_not_issued")
         receipts: list[GoalLookupReceipt] = []
@@ -3037,6 +3039,13 @@ class SemanticLoop:
                     receipt, request, state.exposure, issued_state_objects=issued_objects
                 )
             )
+            if call.cursor is not None:
+                results[-1]["continuation"] = {
+                    "cursor": call.cursor,
+                    "owner": None if call.owner is None else call.owner.token,
+                    "objects": [handle.token for handle in call.objects],
+                    "limit": call.limit,
+                }
             state.goal_snapshot = merge_goal_lookup(state.goal_snapshot, receipt)
         state.goal_lookups = (*state.goal_lookups, *receipts)
         request = request.model_copy(update={"prior_goal_lookups": state.goal_lookups})
@@ -3060,6 +3069,7 @@ class SemanticLoop:
             or self._goal_store is None
         ):
             raise ValueError("goal_lookup_not_allowed")
+        call = bind_goal_continuation(call, state.goal_lookups)
         existing = next(
             (
                 r
