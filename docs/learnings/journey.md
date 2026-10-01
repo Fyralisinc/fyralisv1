@@ -4979,9 +4979,10 @@ does not authorize another Codex CLI call.
   newer delete. C14B2b2c1 proves fast deterministic 11,301-message normalization and records the
   initial 512-message durable-to-READY path as non-green at ~2.7 messages/second. C14B2b2c2a now
   separates shared authority from item clocks, reduces that sample to about 102 seconds and passes
-  the fixed local 120-second/128-MiB gate. Complete provider inventories remain C14B2b2c2b. C15
-  owns all private/DM scope,
-  C14-live owns actual Slack/file-host facts, and no live Slack or Think path is enabled.
+  the fixed local 120-second/128-MiB gate. C14B2b2c2b now requires terminal selected-channel,
+  discovered-thread and discovered-file chains before issuing one deterministic window inventory.
+  C15 owns all private/DM scope, C14-live owns actual Slack/file-host/inventory facts, and no live
+  Slack or Think path is enabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19514,3 +19515,32 @@ Lifecycle accounting:
   tenant/generation fencing, Jira/GitHub behavior, downstream Think batching and disabled runtime.
 - Deferred: complete channel/file inventories to C14B2b2c2b; live-provider behavior and production
   latency targets to C14-live; private/DM authority to C15.
+
+## 2026-10-01 — C14B2b2c2b makes Slack public-window completeness bottom-up
+
+Tests first described a two-channel incremental window with a paginated root, one thread and two
+files. The first implementation now emits one strict `SlackPublicCaptureInventoryV1` only after all
+selected root chains, every root-declared thread chain and every discovered file capture are
+complete and digest-valid under the same installation generation and UTC range. Reversing page
+arrival order produces the same sorted identities, page lineage and inventory digest.
+
+Missing terminal pages or files, unrelated files, generation drift and changed bytes all fail before
+an inventory exists. This receipt is capture-completeness evidence only. It emits no deletion or
+access change; those remain explicit provider lifecycle facts or trusted authority reconciliation.
+Provider thread totals are only discovery hints, not exact bounded-window reply counts. Recovery of
+a missed event for a reply whose parent predates the polling window is recorded for C14-live rather
+than hidden inside the local completeness claim.
+
+Lifecycle accounting:
+
+- Added: one Slack public-window inventory contract/builder, public connector export and focused
+  deterministic/incomplete/tamper tests.
+- Modified: plan and current-position records now distinguish locally proven capture completeness
+  from live-provider inventory semantics.
+- Superseded: treating a terminal parent history page as sufficient proof that its discovered
+  threads and files completed.
+- Retired or deleted: nothing. No temporary compatibility path was introduced.
+- Preserved: raw custody, canonical Evidence, authority/lifecycle semantics, tenant/generation
+  isolation, public-message/file normalization, downstream batching and disabled runtime roles.
+- Deferred: real Slack pagination/retention/file-host and inventory behavior to C14-live; private
+  channels and direct/group messages to C15. No schema, migration or runtime configuration changed.

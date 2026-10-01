@@ -652,7 +652,8 @@ safe UTF-8 text through the same channel-grounded path. C14B2b2c1 records the re
 load split: 11,301-message normalization is deterministic and fast, but the initial 512-message
 fully durable path is non-green because sequential database transitions dominate. C14B2b2c2a
 separates shared authority reconciliation from atomic item projection and passes the fixed local
-durable gate. C14B2b2c2b retains complete channel/file inventories. C14-live then
+durable gate. C14B2b2c2b earns deterministic complete window inventories only after all selected
+channel, discovered thread and discovered file resources are terminal. C14-live then
 qualifies actual Slack scopes, retention, membership, rate limits and provider behavior with Think
 off. Private channels and direct/group messages remain the separate C15 security gate.
 
@@ -785,7 +786,7 @@ fetchers or manifests alone do not meet this gate.
 | C14B2b2b — locally complete | Slack public-message files | Restartable metadata lookup, authenticated bounded byte custody, safe text normalization and full channel-grounded readiness |
 | C14B2b2c1 — measured, non-green | Slack public load qualification | 11,301 deterministic normalized messages pass; 512 durable-to-READY messages expose sequential transaction bottleneck |
 | C14B2b2c2a — locally complete | Slack public durable-throughput correction | Shared authority is reconciled once; item access/lifecycle is atomic; the exact local 512-message gate passes under 120 seconds / 128 MiB |
-| C14B2b2c2b | Slack public complete inventories | Complete channel and file inventories reconcile removals/restrictions without inferring deletion from partial reads |
+| C14B2b2c2b — locally complete | Slack public complete inventories | Exact channel/thread/file chains produce one digest-bound window inventory; partial reads cannot infer deletion or access changes |
 | C14-live | Slack approved public-channel shadow | Exact consenting workspace/scopes/channels/retention/rate limits, Think off |
 | C15 | Slack private/DM rows | Separate restricted-scope security gate |
 | C16 | Notion page/block rows | Large-document/access/reconciliation gate |

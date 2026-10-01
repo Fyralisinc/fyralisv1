@@ -10563,3 +10563,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   to about 102 seconds. A confirmation run including the 11,301-message deterministic normalization
   replay completed in 109.1 seconds at about 89 MiB RSS, inside the predeclared local-only 120-second
   and 128-MiB gate.
+
+## DEC-20261001-375 — Earn Slack window completeness from every discovered child
+
+- Status: accepted for local/provider-free C14B2b2c2b; live Slack inventory behavior, deployment
+  and activation remain unapproved.
+- Decision: issue a deterministic public-window inventory only when exactly every selected channel
+  has one continuous terminal history chain, every root-declared thread has a continuous terminal
+  reply chain, and every discovered file has one complete byte-capture
+  resource. Bind the receipt to the installation generation, exact UTC window, raw page digests and
+  sorted message/file identities.
+- Consequences: page arrival order does not affect the receipt, but a missing channel, cursor gap,
+  thread, file, generation or digest prevents completion. An unrelated resource also fails
+  closed. Inventory absence produces no deletion or access transition; channel restriction/removal
+  remains owned by trusted authority reconciliation and item deletion remains an explicit signed
+  provider fact.
+- Boundary: `reply_count` is used only to discover that a thread resource is required. It is not an
+  exact bounded-window count because provider totals may include replies outside that window. The
+  local receipt covers scheduled roots and descendants, not missed-event recovery for a new reply
+  whose parent lies outside the polling window; C14-live must qualify that provider behavior.
+- Evidence: deterministic reversed-page replay and provider-free tests for complete two-channel
+  history, paginated roots, thread replies and files; incomplete root/file, unrelated file,
+  generation and digest rejection; governed Slack acquisition/overlap, architecture and public-
+  contract regressions.

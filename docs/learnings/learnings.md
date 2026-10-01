@@ -6832,3 +6832,15 @@ Future guardrail: assign each monotonic head to the fact stream that owns it. Re
 workspace/channel heads from one complete trusted authority view, then project each item's access
 and lifecycle together under its own revision. A worker restart must replay authority reconciliation
 before items rather than deriving authority from item timestamps.
+
+## LRN-20261001-INGESTION-104 — Parent completion is not descendant completion
+
+A terminal Slack channel-history page can discover threads and files whose own resources have not
+yet been captured. Calling that channel window complete would hide child backlog and make a partial
+run indistinguishable from a complete one.
+
+Future guardrail: build completeness bottom-up. Verify every root cursor chain, derive the exact
+thread and file children from integrity-checked pages, then require every child to be terminal and
+consistent before issuing one order-independent inventory digest. Never translate an incomplete or
+missing child into deletion or access revocation. Treat provider thread totals as discovery hints,
+not exact counts for a bounded window.

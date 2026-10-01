@@ -27,6 +27,10 @@ from fyralis.connectors.slack.governed_normalizer import (
     normalize_slack_raw_v1,
     normalize_slack_resource_page_v1,
 )
+from fyralis.connectors.slack.inventory import (
+    SlackPublicCaptureInventoryV1,
+    build_slack_public_capture_inventory_v1,
+)
 from fyralis.connectors.slack.normalizer import normalize_slack_capture_v1
 from fyralis.connectors.slack.types import (
     SlackCaptureSummaryV1,
@@ -59,12 +63,14 @@ __all__ = [
     "SlackInstallationConfigV1",
     "SlackNormalizationSummaryV1",
     "SlackProviderFreeAcquisitionConfigV1",
+    "SlackPublicCaptureInventoryV1",
     "SlackResourceClientV1",
     "SlackResourcePageV1",
     "SlackRuntimeCredentialV1",
     "SlackTrialLimitsV1",
     "SlackTrustedChannelV1",
     "SlackVerifiedEventV1",
+    "build_slack_public_capture_inventory_v1",
     "capture_verified_slack_event_v1",
     "normalize_slack_capture_v1",
     "normalize_slack_message_event_v1",
