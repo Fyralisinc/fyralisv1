@@ -27,7 +27,9 @@ report requested and delivered offsets plus continuation ranges. A source sectio
 incomplete. Follow the surrounding exchange when a question, conditional or reply is unresolved;
 do not declare the answer missing just because it is outside the selected range. Expand with more
 ranges, or request start:0,end:total_characters for the full record. An end beyond the record is
-capped at its actual length; the start must still point inside the authorized record. Read
+capped at its actual length. A start at or beyond its length returns end_of_record=true and
+no text; this does not mark unread content as read. Copy supplied ranges instead of estimating
+offsets. For another document section use read_document_sections. Read
 earlier/later material when it can change the interpretation. Results contain passages with original
 start/end/text.
 Only unread portions are returned; completely repeated ranges return already_read=true.
@@ -259,12 +261,7 @@ class EvidenceNavigation:
                 raise ValueError("Evidence is not currently issued and authorized")
             record = records[handle]
             content = record["content"]
-            if (
-                type(start) is not int
-                or type(end) is not int
-                or not 0 <= start < len(content)
-                or end <= start
-            ):
+            if type(start) is not int or type(end) is not int or start < 0 or end <= start:
                 raise EvidenceReadError(
                     {
                         "code": "evidence_range_out_of_bounds"
@@ -279,9 +276,8 @@ class EvidenceNavigation:
                         "section_count": record.get("section_count"),
                         "already_fully_delivered": handle in self._full,
                         "message": (
-                            "Offsets must be integers with 0 <= start < "
-                            "total_characters and end > start; end is capped at the "
-                            "section boundary."
+                            "Offsets must be integers with start >= 0 and end > start. "
+                            "Reads beyond the section boundary return end_of_record."
                         ),
                         "next_action": (
                             "Use valid section-local offsets. For parent-document "
@@ -296,6 +292,7 @@ class EvidenceNavigation:
             boundaries = _boundaries(content)
             requested = {"start": start, "end": end}
             end = min(end, len(content))
+            start = min(start, len(content))
             start = max(b for b in boundaries if b <= start)
             end = min(b for b in boundaries if b >= end)
             pending.append((handle, start, end, record, digest, requested, boundaries))
@@ -328,6 +325,22 @@ class EvidenceNavigation:
                 "already_read": already,
                 "source": {k: v for k, v in record.items() if k not in {"content", "references"}},
             }
+            if requested["start"] >= len(record["content"]):
+                result.update(
+                    end_of_record=True,
+                    total_characters=len(record["content"]),
+                    already_fully_delivered=handle in self._full,
+                    offset_scope="section" if record.get("document_key") else "record",
+                    passages=[],
+                    next_action=(
+                        "This section ends here. Use read_document_sections for surrounding "
+                        "document sections; use a supplied in-section range for unread text."
+                        if record.get("document_key")
+                        else "Record end reached. Use a supplied in-record range for unread text."
+                    ),
+                )
+                results.append(result)
+                continue
             if not already:
                 cursor = start
                 passages = []

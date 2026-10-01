@@ -93,7 +93,7 @@ def test_qualification_kills_provider_before_rejected_tool_returns(tmp_path, cas
         kwargs["state_review_tools"] = {"stage": lambda _: {}}
         name, arguments = (
             "read_evidence",
-            {"reads": [{"evidence": "h_section", "start": 6500, "end": 16000}]},
+            {"reads": [{"evidence": "h_section", "start": -1, "end": 16000}]},
         )
         if case == "evidence_schema":
             arguments = {"reads": "bad-shape"}
@@ -272,3 +272,39 @@ def test_phase_measurement_records_failed_intervals_without_masking_error():
     runner.phase_sink = broken
     with runner.measure("context_preparation"):
         pass
+
+
+def test_past_end_does_not_stop_qualification_or_drop_valid_sibling():
+    from fyralis.providers.evidence_navigation import EvidenceNavigation
+
+    source = {"handle": "section", "content": "x" * 3621, "document_key": "doc"}
+    nav = EvidenceNavigation({}, lambda: {"evidence": [source]})
+    nav.project({"evidence": {"upsert": [source]}}, prepared={"evidence": [source]})
+    events, receipts = [], []
+    with CodexSearchMcpServer(
+        lambda _: None,
+        evidence_navigation=nav,
+        state_review_tools={"stage": lambda _: {}},
+        stop_on_rejection=True,
+        event_sink=events.append,
+        tool_result_sink=receipts.append,
+    ) as server:
+        result = asyncio.run(
+            invoke(
+                server,
+                "read_evidence",
+                {
+                    "reads": [
+                        {"evidence": "section", "start": 4200, "end": 12000},
+                        {"evidence": "section", "start": 0, "end": 300},
+                    ]
+                },
+            )
+        )
+        server.raise_if_host_defect()
+    payload = result.structured_content
+    assert payload["reads"][0]["end_of_record"]
+    assert payload["reads"][1]["passages"]
+    assert not any(e["event"] == "tool_call_rejected" for e in events)
+    terminal = [r for r in receipts if r["event"] == "tool_request_finished"]
+    assert len(terminal) == 1 and terminal[0]["status"] == "completed"

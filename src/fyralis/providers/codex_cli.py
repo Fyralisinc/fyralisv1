@@ -2816,6 +2816,8 @@ def _atomic_joint_prompt(
         "offset>,end:<exclusive offset>}], at most eight ranges per call. It expands to whole "
         "source paragraphs or lines and reports delivered offsets. A preview or partial read "
         "cannot support claims about unread text; read the original range before citing it. "
+        "Copy supplied navigation ranges; do not estimate offsets. A read past the end returns "
+        "end_of_record with no text and does not count as reading unread Evidence. "
         "Offsets are local to this Evidence section, never parent-document offsets. Full section "
         "text does not mean the whole document was delivered. See section_ordinal/section_count.\n"
         + (

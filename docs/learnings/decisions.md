@@ -9932,3 +9932,12 @@ in the existing shared recovery payload and freshly hydrate it into explicitly m
 context; a cached receipt is never authority. Keep normalization and historical section
 boundaries unchanged. Qualification must capture private arguments before execution and a
 terminal diagnostic before stopping; safe lifecycle counts remain one per request.
+
+## 2026-10-01 — An authorized read past EOF is not a semantic rejection
+
+For a well-formed nonnegative Evidence range, a start at or beyond the authorized record
+returns an empty end_of_record result with original requested offsets, actual bounds and
+section navigation guidance. No empty passage earns read/citation credit or a content receipt.
+Do not translate document offsets into guessed section identities. Invalid range shapes and
+fresh authorization/revision failures remain rejections. This retires fatal positive past-EOF
+handling without changing semantic admission or qualification's stop-on-actual-rejection rule.

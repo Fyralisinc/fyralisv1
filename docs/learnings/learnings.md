@@ -7402,3 +7402,10 @@ preparation at final publication rather than paying for a second expiration proj
 A read-only preparation optimization must move every former side effect to final publication,
 not merely copy its receipt field. Catalog/admission tests must reach the canonical writer:
 read agreement alone missed an expiration that was reported but never persisted.
+
+## 2026-10-01 — Navigation needs ordinary read semantics
+
+Correct section metadata and an explicit continuation tool did not prevent another positive
+past-EOF request. Treat harmless exhaustion as data, with no read credit, rather than a batch
+failure. Test the real MCP stop policy as well as helper behavior; preserve exact requests so
+future failures do not require reconstructing missing diagnostics from provider internals.

@@ -94,3 +94,15 @@ explicitly not success; V39 reconstructed the outcome-free checkpoint and preser
 original attempt in the interruption archive. The next private replay uses the same guard.
 No public retry policy, schema or config change; broad continuation stays paused.
 
+## 2026-10-01 — Treat Evidence EOF as a read result
+
+V40 revalidated the saved batch126 proposal with zero calls, exact17/17 publication and
+0.235s final validation (25.27s recovery overall). Fresh V41 used document navigation but
+then requested4200:12000 against a3621-character section. Precise new diagnostics captured
+that request before qualification stopped:95.91s overall,68.20s provider, zero repairs.
+Section metadata alone did not prevent numerical range mistakes. Native reads now return
+an empty `end_of_record` result for valid nonnegative ranges past EOF, with exact bounds and
+continuation guidance. Valid siblings continue; empty reads never earn citation credit.
+Negative, reversed, invalid-type, unissued/revoked and revision-changed reads still reject.
+No schema/model/config changes. Historical failure receipts and stricter-boundary evidence
+remain preserved. Broad run paused; one fresh isolated batch126 latency attempt follows.

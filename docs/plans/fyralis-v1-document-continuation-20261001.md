@@ -55,3 +55,11 @@ prove actual writes, rollback and idempotent replay in the catalog composition g
 V38 terminal-failure acknowledgement and V39 failed publication. No new persistence schema or
 retry policy. Qualification must explicitly reconstruct an outcome-free prepublication
 checkpoint in a private clone; ordinary terminal failure acknowledgement is not success.
+
+V40 saved replay succeeded (17/17, zero calls, validation0.235s). Fresh live V41
+used document continuation but still requested4200:12000 on3621chars. Retire fatal
+nonnegative reads past EOF: return empty end_of_record with exact boundary and guidance,
+keep valid sibling reads, never credit empty reads as Evidence. Retain rejection for
+invalid types/negative/reversed ranges and fresh authorization/revision checks. Update
+native guidance and MCP description; preserve schema and diagnostics. Add unit and real
+MCP stop-rule regression before another isolated live latency attempt.

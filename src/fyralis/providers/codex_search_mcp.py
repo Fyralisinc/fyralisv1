@@ -479,7 +479,7 @@ class CodexSearchMcpServer:
                 name="read_evidence",
                 structured_output=True,
                 description="Read original character ranges from issued Evidence. "
-                "An end beyond the record is capped at its length; start must be inside. "
+                "An end beyond the record is capped; a start beyond it returns end_of_record. "
                 "Batch independent reads; expand ranges as needed. Access is rechecked.",
             )
             def read_evidence(reads: list[dict[str, Any]]) -> dict[str, Any]:

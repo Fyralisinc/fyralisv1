@@ -187,9 +187,7 @@ def test_semantic_passage_selection_batches_sources_and_preserves_surrounding_te
         )
 
 
-@pytest.mark.parametrize(
-    "start,end", [(6500, 16000), (3621, 3622), (-1, 20), (20, 20), (20, 10), (True, 40), (0, 1.5)]
-)
+@pytest.mark.parametrize("start,end", [(-1, 20), (20, 20), (20, 10), (True, 40), (0, 1.5)])
 def test_range_rejection_has_authorized_bounds_without_claiming_document_complete(start, end):
     from fyralis.providers.evidence_navigation import EvidenceReadError
 
@@ -220,7 +218,7 @@ def test_mixed_range_rejection_does_not_mark_valid_prefix_as_read():
         nav.read(
             [
                 {"evidence": source["handle"], "start": 0, "end": 50},
-                {"evidence": source["handle"], "start": 100000, "end": 100001},
+                {"evidence": source["handle"], "start": -1, "end": 100001},
             ]
         )
     assert nav.receipts == []
@@ -255,3 +253,37 @@ def test_explicit_document_read_upgrades_previously_issued_unchanged_preview():
     assert full["evidence"]["upsert"][0]["content"] == source["content"]
     assert nav.validate({"basis": [source["handle"]]}) == ()
     assert nav.project({}, prepared=prepared, full_handles={source["handle"]}) == {}
+
+
+@pytest.mark.parametrize("fully_delivered", [False, True])
+@pytest.mark.parametrize("start", [3621, 4200, 6500])
+def test_past_end_is_empty_and_does_not_grant_read_credit(fully_delivered, start):
+    source = {
+        "handle": "section",
+        "content": "x" * 3621,
+        "document_key": "doc",
+        "section_ordinal": 1,
+        "section_count": 3,
+    }
+    nav = EvidenceNavigation(
+        {"evidence": [source]} if fully_delivered else {}, lambda: {"evidence": [source]}
+    )
+    if not fully_delivered:
+        nav.project({"evidence": {"upsert": [source]}}, prepared={"evidence": [source]})
+    result = nav.read([{"evidence": "section", "start": start, "end": 12000}])["reads"][0]
+    assert result["end_of_record"] and result["passages"] == []
+    assert result["start"] == result["end"] == 3621
+    assert result["already_fully_delivered"] == fully_delivered
+    assert result["requested"] == {"start": start, "end": 12000}
+    assert result["source"]["section_count"] == 3
+    assert nav.receipts == []
+    assert bool(nav.validate({"basis_evidence": ["section"]})) == (not fully_delivered)
+    if not fully_delivered:
+        mixed = nav.read(
+            [
+                {"evidence": "section", "start": start, "end": 12000},
+                {"evidence": "section", "start": 0, "end": 300},
+            ]
+        )["reads"]
+        assert mixed[0]["end_of_record"] and mixed[1]["passages"]
+        assert len(nav.receipts) == 1
