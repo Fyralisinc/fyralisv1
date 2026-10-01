@@ -2,9 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import unicodedata
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from typing import Annotated, cast
 
 from pydantic import Field, model_validator
@@ -497,7 +496,6 @@ _SUPPORTED_ROW_PROPERTY_TYPES = frozenset(
         "created_time",
         "date",
         "email",
-        "formula",
         "last_edited_by",
         "last_edited_time",
         "multi_select",
@@ -818,68 +816,11 @@ def _stable_row_properties(row: dict[str, object]) -> dict[str, object]:
             raise ValueError(f"unsupported Notion row property type: {property_type}")
         if property_type not in raw:
             raise ValueError("Notion row property value is missing")
-        value = raw[property_type]
-        if property_type == "formula":
-            value = _stable_formula_result(value)
         stable[unicodedata.normalize("NFC", name)] = {
             "type": property_type,
-            "value": _without_transport_volatility(value),
+            "value": _without_transport_volatility(raw[property_type]),
         }
     return stable
-
-
-def _stable_formula_result(value: object) -> dict[str, object]:
-    if type(value) is not dict:
-        raise ValueError("Notion formula result is malformed")
-    result_type = value.get("type")
-    if type(result_type) is not str or result_type not in {
-        "boolean",
-        "date",
-        "number",
-        "string",
-    }:
-        raise ValueError("Notion formula result is unsupported")
-    if set(value) != {"type", result_type}:
-        raise ValueError("Notion formula result is ambiguous")
-    result = value[result_type]
-    if result_type == "boolean" and result is not None and type(result) is not bool:
-        raise ValueError("Notion formula result boolean is malformed")
-    if (
-        result_type == "number"
-        and result is not None
-        and (type(result) not in (int, float) or not math.isfinite(result))
-    ):
-        raise ValueError("Notion formula result number is malformed")
-    if result_type == "string" and result is not None and type(result) is not str:
-        raise ValueError("Notion formula result string is malformed")
-    if result_type == "date" and result is not None:
-        if type(result) is not dict or set(result) != {"start", "end", "time_zone"}:
-            raise ValueError("Notion formula result date is malformed")
-        if type(result.get("start")) is not str or not result["start"]:
-            raise ValueError("Notion formula result date start is malformed")
-        _validate_formula_date_value(result["start"])
-        if result.get("end") is not None and (
-            type(result.get("end")) is not str or not result["end"]
-        ):
-            raise ValueError("Notion formula result date end is malformed")
-        if result.get("end") is not None:
-            _validate_formula_date_value(result["end"])
-        if result.get("time_zone") is not None and (
-            type(result.get("time_zone")) is not str or not result["time_zone"]
-        ):
-            raise ValueError("Notion formula result date time zone is malformed")
-    return value
-
-
-def _validate_formula_date_value(value: object) -> None:
-    assert type(value) is str
-    try:
-        if "T" in value:
-            datetime.fromisoformat(value.replace("Z", "+00:00"))
-        else:
-            date.fromisoformat(value)
-    except ValueError as error:
-        raise ValueError("Notion formula result date is not ISO 8601") from error
 
 
 def _without_transport_volatility(value: object) -> object:

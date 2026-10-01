@@ -5012,10 +5012,10 @@ does not authorize another Codex CLI call.
   block and closing-metadata checks and adapt in 2.73 seconds on the local reference host.
   C16D2d2-local removes a second quadratic inventory-copy/membership path and streams 11,301 rows
   through inventory plus canonical adaptation in 11.66 seconds with about 145 MiB peak RSS. Routes
-  C16D2e1-local now renders strict self-contained formula results while rejecting unsupported or
-  malformed calculations. Routes remain pending; paginated relation/rollup/file properties,
-  durable parent membership/restriction, remaining row lifecycle, provider move/inherited-ACL facts
-  and Think stay disabled.
+  C16D2e1-local's row-only formula path was removed after review found that strict result shape does
+  not prove complete related-resource access. All formulas, paginated relation/rollup/file
+  properties, durable parent membership/restriction, remaining row lifecycle, provider move/
+  inherited-ACL facts, routes and Think stay disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20016,3 +20016,27 @@ Lifecycle accounting:
   pending routes, downstream batching and disabled live/Think roles.
 - Deferred: property-item acquisition/pagination for relation and rollup, related-resource access
   qualification, file-property custody, live provider behavior and deployment.
+
+## 2026-10-01 — C16D2e1 formula path removed after dependency-access review
+
+Post-commit review returned to the same official property documentation and found the decisive
+cross-property caveat: missing access to related resources can make formula and rollup results
+incomplete. Formula result objects do not carry enough dependency/access lineage for a row-only
+adapter to prove that a supported-looking scalar was calculated from the complete related set.
+
+The formula allowlist and renderer were removed immediately. The regression now rejects supported,
+null, unsupported, conflicting and malformed formula shapes alike until data-source schema,
+dependency and related-resource access are custodied together. DEC-20261001-391 supersedes
+DEC-20261001-390. No formula Evidence was written by this work.
+
+Lifecycle accounting:
+
+- Added: explicit rejection coverage for nine supported-looking and malformed formula variants.
+- Modified: current plan/position/TODO now classify C16D2e1 as rejected, not locally complete.
+- Superseded: DEC-20261001-390 and commit `924b858`'s row-only formula policy.
+- Retired or deleted: the formula allowlist entry and validator. The historical commit and decision
+  remain as evidence of the failed approach.
+- Preserved: every previously supported row property, canonical bytes/digests, query/row custody,
+  scale behavior, pending routes, downstream batching and disabled live/Think roles.
+- Deferred: formulas with verified schema/dependency access, relation/rollup property-item custody,
+  files, provider qualification and deployment.

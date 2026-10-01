@@ -250,39 +250,16 @@ def test_row_adapter_rejects_unaccepted_property_families_without_silent_loss() 
 
 
 @pytest.mark.parametrize(
-    ("formula", "expected"),
+    "formula",
     [
-        ({"type": "number", "number": 16}, '"number":16'),
-        ({"type": "string", "string": "Ready"}, '"string":"Ready"'),
-        ({"type": "boolean", "boolean": True}, '"boolean":true'),
-        (
-            {
-                "type": "date",
-                "date": {
-                    "start": "2026-09-15",
-                    "end": None,
-                    "time_zone": None,
-                },
-            },
-            '"start":"2026-09-15"',
-        ),
-        ({"type": "number", "number": None}, '"number":null'),
-    ],
-)
-def test_supported_formula_results_are_rendered_exactly(
-    formula: dict[str, object], expected: str
-) -> None:
-    row = _row()
-    properties = row["properties"]
-    assert isinstance(properties, dict)
-    properties["Computed"] = {"id": "calc", "type": "formula", "formula": formula}
-    adapted = _adaptation(row)
-
-    assert expected in adapted.occurrence.blocks[1].text
-
-
-def test_unsupported_or_malformed_formula_results_fail_closed() -> None:
-    for formula in (
+        {"type": "number", "number": 16},
+        {"type": "string", "string": "Ready"},
+        {"type": "boolean", "boolean": True},
+        {
+            "type": "date",
+            "date": {"start": "2026-09-15", "end": None, "time_zone": None},
+        },
+        {"type": "number", "number": None},
         {"type": "unsupported", "unsupported": {}},
         {"type": "number", "number": 16, "string": "conflict"},
         {"type": "boolean", "boolean": "true"},
@@ -290,14 +267,18 @@ def test_unsupported_or_malformed_formula_results_fail_closed() -> None:
             "type": "date",
             "date": {"start": "not-a-date", "end": None, "time_zone": None},
         },
-    ):
-        row = _row()
-        properties = row["properties"]
-        assert isinstance(properties, dict)
-        properties["Computed"] = {"id": "calc", "type": "formula", "formula": formula}
+    ],
+)
+def test_formula_results_fail_closed_without_dependency_access_proof(
+    formula: dict[str, object],
+) -> None:
+    row = _row()
+    properties = row["properties"]
+    assert isinstance(properties, dict)
+    properties["Computed"] = {"id": "calc", "type": "formula", "formula": formula}
 
-        with pytest.raises(ValueError, match="Notion formula result"):
-            _adaptation(row)
+    with pytest.raises(ValueError, match="unsupported Notion row property type: formula"):
+        _adaptation(row)
 
 
 def test_only_explicit_archived_or_trashed_row_metadata_becomes_a_tombstone() -> None:

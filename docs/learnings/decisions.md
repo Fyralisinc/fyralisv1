@@ -10890,8 +10890,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20261001-390 — Separate self-contained formula results from paginated computed properties
 
-- Status: accepted for local/provider-free C16D2e1; live provider behavior and relation/rollup/file
-  property custody remain unapproved.
+- Status: superseded and implementation removed by DEC-20261001-391; retained as failed-approach
+  evidence only.
 - Context: Notion documents formula results as string, number, boolean, date, null or unsupported.
   It separately documents relations as potentially truncated after 25 references and rollups as
   potentially incomplete during property-item pagination or missing related access.
@@ -10905,4 +10905,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   relation/rollup meaning is inferred. Files retain their separate custody requirement.
 - Evidence: supported scalar/date/null matrix, unsupported/ambiguous/type/date rejection and all
   existing row inventory, scale, projection and lifecycle regressions. Provider contract reference:
+  `https://developers.notion.com/reference/page-property-values`.
+
+## DEC-20261001-391 — Reject formulas until dependency access is proven
+
+- Status: accepted for local/provider-free correction; formula projection remains unimplemented.
+- Context: DEC-390 validated formula result shape but overlooked Notion's documented statement that
+  missing related-resource access can make formula results incomplete. A non-null scalar can still
+  lack the dependency/access lineage needed to establish complete company state.
+- Decision: remove formula from the row-property allowlist. Reject every formula result, including
+  supported-looking scalars and nulls, until exact data-source schema, formula dependencies and
+  related-resource access/completeness are captured together.
+- Consequences: Fyralis loses potentially useful computed display values for now but cannot silently
+  turn partial provider calculations into canonical Evidence. The attempted validator has no active
+  producer or consumer and is deleted rather than left dormant.
+- Boundary: this does not require or authorize relation traversal, schema writes, provider access or
+  formula evaluation. A later boundary must prove dependency completeness, not merely JSON shape.
+- Evidence: nine formula rejection variants plus existing row inventory, scale, projection and
+  lifecycle regressions; official property reference remains
   `https://developers.notion.com/reference/page-property-values`.
