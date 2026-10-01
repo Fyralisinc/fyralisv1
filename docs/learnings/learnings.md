@@ -6914,3 +6914,15 @@ immediately before bounded download, and retain exact raw lineage on a custody r
 canonical content only from stable document fields and verified attachment bytes. Never follow an
 external or newly introduced origin under a source credential until its exact live redirect,
 authorization and SSRF policy has been qualified.
+
+## LRN-20261001-INGESTION-111 — Restrictive lifecycle must not depend on retained read access
+
+A provider can explicitly report that a document is archived or trashed while the principal that
+previously read its content is no longer entitled to do so. Requiring that principal to authorize a
+tombstone would preserve stale visibility precisely when access became restrictive; treating a read
+failure as the tombstone would make ambiguity destructive.
+
+Future guardrail: give an explicit, integrity-bound restrictive provider fact a narrow lifecycle
+writer that can only deactivate an existing exact predecessor. Keep it unable to create active
+content or broaden access. Require a complete authorized snapshot for restoration, and continue to
+treat absence and access-or-existence failures as unknown.

@@ -10721,3 +10721,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   rejection before download; attachment delivery-window/digest inventory validation; UTF-8 Unicode
   promotion, binary non-promotion and temporary-URL canonical-stability regressions; existing
   document projection, architecture and reviewed public-contract checks.
+
+## DEC-20261001-382 — Admit Notion deletion only from explicit archive or trash metadata
+
+- Status: accepted for local/provider-free C16D2b1; live provider semantics, restore/move/removal,
+  deployment and activation remain unapproved.
+- Decision: construct a document tombstone only from a digest-valid, delivery-bound metadata page
+  for an explicitly selected page under the current installation generation when `archived=true` or
+  `in_trash=true`. Require a current unavailable entitlement observed after the page revision and
+  the exact predecessor revision key. A restrictive lifecycle service may append that zero-section
+  revision without a content-reading principal, but it rejects a missing predecessor.
+- Consequences: the existing document catalog deactivates the head, records every prior section as
+  removed, and makes already-stored Evidence invisible. Replay remains command-idempotent and exact
+  raw lineage stays on the lifecycle receipt. The page's source-referenced Document Object remains
+  historical identity; no replacement Object is invented.
+- Boundary: active metadata, 403/404, polling/search absence, missing descendants and configuration
+  drift are not deletion proof. Restore requires a later complete active inventory; moves, inherited
+  access and selected-page removal need separate authoritative contracts. No route is released and
+  Think remains disabled.
+- Evidence: explicit archived success/replay through disposable PostgreSQL, prior-section removal,
+  current manifest and Evidence invisibility, active-metadata rejection, installation-generation
+  rejection, existing 403/404 ambiguity regression, architecture and reviewed public contracts.

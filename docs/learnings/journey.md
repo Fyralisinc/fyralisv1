@@ -4995,8 +4995,10 @@ does not authorize another Codex CLI call.
   stored sections. C16D1-local proves the same path on 5,000 blocks/50 raw pages and localizes one
   paragraph revision to exactly one section through a Notion-only native-ID boundary policy.
   C16D2a-local adds provider-hosted file child resources, exact byte/inventory custody, deterministic
-  UTF-8 text promotion, binary preservation and temporary-URL isolation. Routes remain pending;
-  provider CDN/ACL/lifecycle facts and Think stay disabled.
+  UTF-8 text promotion, binary preservation and temporary-URL isolation. C16D2b1-local now turns
+  only explicit selected-page archive/trash metadata into an exact-predecessor document tombstone
+  and unavailable entitlement. Routes remain pending; provider move/inherited-ACL facts and Think
+  stay disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19731,3 +19733,31 @@ Lifecycle accounting:
 - Deferred: actual Notion CDN origins/redirect/auth behavior, external and file-upload sources,
   PDF/office/image/audio/video extraction, databases, lifecycle/reconciliation, representative load
   and approved live qualification.
+
+## 2026-10-01 — C16D2b1-local makes Notion deletion explicit and restrictive
+
+Tests first projected one active Notion document, then supplied a later delivery-bound metadata page
+with `archived=true`. The pure adapter now verifies current selected-page/generation authority, raw
+digest and stream binding, the provider's explicit archive/trash bit, a current unavailable
+entitlement and the exact predecessor revision. The lifecycle service normalizes that record as a
+zero-section document revision and uses the existing document catalog rather than inventing a
+parallel lifecycle table.
+
+The PostgreSQL proof removes the prior section, deactivates the current manifest and hides its
+already-stored Evidence. Exact command replay returns the same receipt. Active metadata and a stale
+installation generation fail before mutation; existing acquisition behavior continues to classify
+403/404 only as unknown access-or-existence.
+
+Lifecycle accounting:
+
+- Added: public explicit-tombstone contract/adapter, restrictive lifecycle service/receipt and
+  provider-free PostgreSQL/rejection tests.
+- Modified: the Notion completion map now separates proven archive/trash handling from remaining
+  lifecycle semantics. No schema, migration, poller or deployment configuration changed.
+- Superseded: no prior active behavior. The generic document store already supported tombstones;
+  this boundary adds the missing trusted Notion producer.
+- Retired or deleted: nothing. Historical documents and Objects remain auditable.
+- Preserved: active document adaptation, exact page identity, entitlement history, attachment
+  custody, pending route behavior, downstream batching and disabled Think/live roles.
+- Deferred: restore from a later complete inventory, page moves, inherited-access derivation,
+  selected-page removal, retained-child reconciliation, representative load and live qualification.

@@ -18,12 +18,16 @@ from fyralis.connectors.notion.inventory import (
     build_notion_attachment_inventory_v1,
     build_notion_document_capture_inventory_v1,
 )
-from fyralis.connectors.notion.types import NotionInstallationAuthorityV1
+from fyralis.connectors.notion.types import (
+    NotionInstallationAuthorityV1,
+    canonical_notion_object_id,
+)
 from fyralis.evidence import (
     DocumentBlock,
     DocumentBlockKind,
     DocumentEntitlement,
     DocumentOccurrence,
+    EntitlementCapability,
     NormalizedDocumentRevision,
     PriorDocumentSection,
 )
@@ -47,6 +51,28 @@ class NotionDocumentAdaptationV1(Contract):
         return self
 
 
+class NotionPageTombstoneV1(Contract):
+    occurrence: DocumentOccurrence
+    primary_object_claim: SourceGroundedPrimaryObjectClaimV1
+    capture_inventory_digest: Sha256Hex
+
+    @model_validator(mode="after")
+    def valid_tombstone(self) -> NotionPageTombstoneV1:
+        expected = f"notion:page:{self.primary_object_claim.reference_value}"
+        if (
+            not self.occurrence.is_deleted
+            or self.occurrence.blocks
+            or self.occurrence.document_key != expected
+            or self.occurrence.entitlement.capability is not EntitlementCapability.UNAVAILABLE
+            or self.occurrence.raw_content_digest != self.capture_inventory_digest
+            or self.primary_object_claim.relationship != "document_is_notion_page"
+            or self.primary_object_claim.object_kind != "document"
+            or self.primary_object_claim.reference_namespace != "notion.page.id"
+        ):
+            raise ValueError("Notion tombstone occurrence and primary claim do not match")
+        return self
+
+
 _NOTION_DOCUMENT_POLICY_V1 = DocumentNormalizationPolicy(
     policy_id="notion-native-stable-v1",
     stable_native_boundaries=True,
@@ -63,6 +89,102 @@ def normalize_notion_document_v1(
         occurrence,
         prior_sections=prior_sections,
         policy=_NOTION_DOCUMENT_POLICY_V1,
+    )
+
+
+def adapt_notion_page_tombstone_v1(
+    metadata_page: NotionResourcePageV1,
+    *,
+    authority: NotionInstallationAuthorityV1,
+    entitlement: DocumentEntitlement,
+    predecessor_revision_key: str,
+) -> NotionPageTombstoneV1:
+    """Adapt explicit archived/trashed metadata; absence and access errors are never tombstones."""
+    if type(metadata_page) is not NotionResourcePageV1:
+        raise TypeError("Notion tombstone adapter requires an exact metadata page")
+    if type(authority) is not NotionInstallationAuthorityV1:
+        raise TypeError("Notion tombstone adapter requires trusted installation authority")
+    if type(entitlement) is not DocumentEntitlement:
+        raise TypeError("Notion tombstone adapter requires trusted document entitlement")
+    trusted = NotionInstallationAuthorityV1.model_validate(
+        authority.model_dump(mode="python"), strict=True
+    )
+    trusted_entitlement = DocumentEntitlement.model_validate(
+        entitlement.model_dump(mode="python"), strict=True
+    )
+    if metadata_page.installation_generation != trusted.installation_generation:
+        raise ValueError("Notion tombstone does not match current installation generation")
+    if not trusted.enabled:
+        raise ValueError("Notion current installation is disabled")
+    if (
+        metadata_page.resource_kind != "notion_page_metadata"
+        or metadata_page.request_cursor is not None
+        or metadata_page.next_cursor is not None
+        or not metadata_page.complete
+        or metadata_page.delivery_partition is None
+        or metadata_page.delivery_order is None
+        or metadata_page.delivery_authority_digest != _authority_digest(trusted)
+        or hashlib.sha256(metadata_page.raw_response).hexdigest() != metadata_page.raw_digest
+    ):
+        raise ValueError("Notion tombstone metadata custody is invalid")
+    metadata = _object(metadata_page.raw_response, "page metadata")
+    if metadata.get("object") != "page":
+        raise ValueError("Notion tombstone metadata is malformed")
+    page_id = canonical_notion_object_id(_string(metadata.get("id"), "page ID"))
+    if metadata_page.resource_id != f"page/{page_id}/metadata":
+        raise ValueError("Notion tombstone resource identity does not match")
+    selected = next((page for page in trusted.selected_pages if page.page_id == page_id), None)
+    if selected is None:
+        raise ValueError("Notion tombstone is outside current selected-page authority")
+    if metadata.get("archived") is not True and metadata.get("in_trash") is not True:
+        raise ValueError("Notion page metadata is not an explicit tombstone")
+    updated_at = _instant(metadata.get("last_edited_time"), "last edited time")
+    if (
+        trusted_entitlement.capability is not EntitlementCapability.UNAVAILABLE
+        or trusted_entitlement.observed_at < updated_at
+    ):
+        raise ValueError("Notion tombstone requires a current unavailable entitlement")
+    title = unicodedata.normalize("NFC", _title(metadata) or selected.display_name).strip()
+    locator = metadata.get("url")
+    if type(locator) is not str or not locator.strip():
+        locator = f"notion://{trusted.workspace_id}/{page_id}"
+    claim = SourceGroundedPrimaryObjectClaimV1(
+        claim_kind="source_grounded_primary_object",
+        relationship="document_is_notion_page",
+        object_kind="document",
+        reference_namespace="notion.page.id",
+        reference_value=page_id,
+    )
+    revision_key = updated_at.astimezone(UTC).isoformat(timespec="microseconds")
+    return NotionPageTombstoneV1(
+        occurrence=DocumentOccurrence(
+            tenant_id=trusted.tenant_id,
+            source_instance_id=trusted.source_instance_id,
+            document_key=f"notion:page:{page_id}",
+            revision_key=revision_key,
+            predecessor_revision_key=predecessor_revision_key,
+            revision_order=_microseconds(updated_at),
+            title=title,
+            source_locator=locator,
+            mime_type="application/vnd.notion.document",
+            source_updated_at=updated_at,
+            access=selected.access,
+            entitlement=trusted_entitlement,
+            is_deleted=True,
+            raw_content_digest=metadata_page.raw_digest,
+            blocks=(),
+            attributes=(
+                ("notion_capture_inventory_digest", metadata_page.raw_digest),
+                ("notion_page_id", page_id),
+                ("source_primary_claim_kind", claim.claim_kind),
+                ("source_primary_object_kind", claim.object_kind),
+                ("source_primary_reference_namespace", claim.reference_namespace),
+                ("source_primary_reference_value", claim.reference_value),
+                ("source_primary_relationship", claim.relationship),
+            ),
+        ),
+        primary_object_claim=claim,
+        capture_inventory_digest=metadata_page.raw_digest,
     )
 
 
@@ -460,3 +582,14 @@ def _microseconds(value: datetime) -> int:
     epoch = datetime(1970, 1, 1, tzinfo=UTC)
     delta = instant - epoch
     return (delta.days * 86_400 + delta.seconds) * 1_000_000 + delta.microseconds
+
+
+def _authority_digest(authority: NotionInstallationAuthorityV1) -> str:
+    return hashlib.sha256(
+        json.dumps(
+            authority.model_dump(mode="json"),
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest()

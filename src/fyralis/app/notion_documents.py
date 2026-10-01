@@ -6,7 +6,11 @@ from typing import Annotated
 
 from pydantic import Field
 
-from fyralis.connectors import NotionDocumentAdaptationV1, normalize_notion_document_v1
+from fyralis.connectors import (
+    NotionDocumentAdaptationV1,
+    NotionPageTombstoneV1,
+    normalize_notion_document_v1,
+)
 from fyralis.evidence import (
     DocumentEntitlement,
     DocumentIngestReceipt,
@@ -31,6 +35,44 @@ class NotionDocumentProjectionReceiptV1(Contract):
     binding_ids: tuple[str, ...]
     capture_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     attachment_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+
+
+class NotionDocumentLifecycleReceiptV1(Contract):
+    document: DocumentIngestReceipt
+    capture_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
+class NotionDocumentLifecycleService:
+    """Apply only explicit restrictive page tombstones to an existing canonical document."""
+
+    def __init__(self, evidence: EvidenceLedger) -> None:
+        self._evidence = evidence
+
+    def project_tombstone(
+        self, tombstone: NotionPageTombstoneV1, *, command_id: str
+    ) -> NotionDocumentLifecycleReceiptV1:
+        if type(tombstone) is not NotionPageTombstoneV1:
+            raise TypeError("Notion lifecycle projection requires an exact tombstone contract")
+        if not command_id.strip():
+            raise ValueError("Notion lifecycle command ID cannot be blank")
+        value = NotionPageTombstoneV1.model_validate(
+            tombstone.model_dump(mode="python"), strict=True
+        )
+        occurrence = value.occurrence
+        prior = self._evidence.prior_document_sections(
+            occurrence.tenant_id,
+            occurrence.source_instance_id,
+            occurrence.document_key,
+            occurrence.predecessor_revision_key,
+        )
+        if not prior:
+            raise ValueError("Notion tombstone has no exact predecessor document")
+        normalized = normalize_notion_document_v1(occurrence, prior_sections=prior)
+        document = self._evidence.append_document_revision(normalized, command_id)
+        return NotionDocumentLifecycleReceiptV1(
+            document=document,
+            capture_inventory_digest=value.capture_inventory_digest,
+        )
 
 
 class NotionDocumentProjectionService:

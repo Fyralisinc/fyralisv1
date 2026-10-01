@@ -70,7 +70,9 @@ from fyralis.connectors.notion import (
 )
 from fyralis.connectors.notion_documents import (
     NotionDocumentAdaptationV1,
+    NotionPageTombstoneV1,
     adapt_notion_document_capture_v1,
+    adapt_notion_page_tombstone_v1,
     normalize_notion_document_v1,
 )
 from fyralis.connectors.runtime import (
@@ -180,6 +182,7 @@ __all__ = [
     "NotionGovernedAcquisitionWorker",
     "NotionInstallationAuthorityV1",
     "NotionInstallationConfigV1",
+    "NotionPageTombstoneV1",
     "NotionProviderFreeAcquisitionConfigV1",
     "NotionResourceClientV1",
     "NotionResourcePageV1",
@@ -219,6 +222,7 @@ __all__ = [
     "TrialObservationSpool",
     "TrialObservationSpoolManifestV1",
     "adapt_notion_document_capture_v1",
+    "adapt_notion_page_tombstone_v1",
     "bind_notion_resource_delivery_v1",
     "build_notion_attachment_inventory_v1",
     "build_notion_document_capture_inventory_v1",
