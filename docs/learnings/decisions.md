@@ -10695,3 +10695,29 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   complete 5,000-block/50-page inventory, normalization, durable projection, exact binding and
   replay; one revised block creates one changed section and one new Evidence item. The final isolated
   scale test completed in 18.14 seconds at 118,412 KiB max RSS on the local reference host.
+
+## DEC-20261001-381 — Separate stable Notion attachment identity from temporary delivery URLs
+
+- Status: accepted for local/provider-free C16D2a; live Notion CDN origins, external/file-upload
+  retrieval, deployment and activation remain unapproved.
+- Decision: discover each provider-hosted `file` block as a child resource identified only by the
+  selected page ID and stable block ID. Immediately before download, re-read exact block metadata,
+  verify the block still identifies a provider-hosted file, enforce the configured byte ceiling and
+  require the provider-free URL to use the exact loopback origin. Custody the downloaded bytes
+  independently and issue a sorted digest-bound attachment inventory within the accepted document
+  delivery fence. Promote only non-NUL UTF-8 bytes whose file name has an explicit allowlisted text
+  suffix; retain all other bytes with a typed binary disposition and no guessed text.
+- Consequences: signed URL or expiry rotation cannot change canonical document Evidence when the
+  stable page revision, block metadata and attachment bytes are unchanged. Exact capture and
+  attachment inventory digests remain on adaptation/projection receipts for custody audit, outside
+  canonical semantic identity. Binary attachments do not block the containing document. External
+  URLs and `file_upload` sources fail closed rather than becoming credential-bearing arbitrary
+  network requests.
+- Boundary: the same-origin loopback rule is deliberately provider-free. Actual Notion-hosted URL
+  origins, redirect behavior, authorization headers, expiry refresh, rate limits and maximum useful
+  file size require C16-live qualification. PDF/office/image/audio/video parsing and databases are
+  not implemented. No route is released and Think remains disabled.
+- Evidence: PostgreSQL discovery-before-cursor and exact raw-custody proof; untrusted-origin
+  rejection before download; attachment delivery-window/digest inventory validation; UTF-8 Unicode
+  promotion, binary non-promotion and temporary-URL canonical-stability regressions; existing
+  document projection, architecture and reviewed public-contract checks.

@@ -5748,6 +5748,141 @@
       "raw_digest"
     ]
   },
+  "fyralis.connectors.notion.inventory.NotionAttachmentInventoryEntryV1": {
+    "$defs": {
+      "NotionAttachmentDispositionV1": {
+        "enum": [
+          "promoted_utf8_text",
+          "binary"
+        ],
+        "title": "NotionAttachmentDispositionV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "block_id": {
+        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+        "title": "Block Id",
+        "type": "string"
+      },
+      "content_length": {
+        "minimum": 0,
+        "title": "Content Length",
+        "type": "integer"
+      },
+      "disposition": {
+        "$ref": "#/$defs/NotionAttachmentDispositionV1"
+      },
+      "file_name": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "File Name",
+        "type": "string"
+      },
+      "raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Digest",
+        "type": "string"
+      }
+    },
+    "required": [
+      "block_id",
+      "file_name",
+      "raw_digest",
+      "content_length",
+      "disposition"
+    ]
+  },
+  "fyralis.connectors.notion.inventory.NotionAttachmentInventoryV1": {
+    "$defs": {
+      "NotionAttachmentDispositionV1": {
+        "enum": [
+          "promoted_utf8_text",
+          "binary"
+        ],
+        "title": "NotionAttachmentDispositionV1",
+        "type": "string"
+      },
+      "NotionAttachmentInventoryEntryV1": {
+        "additionalProperties": false,
+        "properties": {
+          "block_id": {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Block Id",
+            "type": "string"
+          },
+          "content_length": {
+            "minimum": 0,
+            "title": "Content Length",
+            "type": "integer"
+          },
+          "disposition": {
+            "$ref": "#/$defs/NotionAttachmentDispositionV1"
+          },
+          "file_name": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "File Name",
+            "type": "string"
+          },
+          "raw_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "block_id",
+          "file_name",
+          "raw_digest",
+          "content_length",
+          "disposition"
+        ],
+        "title": "NotionAttachmentInventoryEntryV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "document_inventory_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Document Inventory Digest",
+        "type": "string"
+      },
+      "entries": {
+        "items": {
+          "$ref": "#/$defs/NotionAttachmentInventoryEntryV1"
+        },
+        "title": "Entries",
+        "type": "array"
+      },
+      "inventory_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Inventory Digest",
+        "type": "string"
+      },
+      "page_id": {
+        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+        "title": "Page Id",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "notion-attachment-inventory-v1",
+        "default": "notion-attachment-inventory-v1",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "document_inventory_digest",
+      "page_id",
+      "entries",
+      "inventory_digest"
+    ]
+  },
   "fyralis.connectors.notion.inventory.NotionDocumentCaptureInventoryV1": {
     "additionalProperties": false,
     "properties": {
@@ -6885,6 +7020,24 @@
     },
     "additionalProperties": false,
     "properties": {
+      "attachment_inventory_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Attachment Inventory Digest"
+      },
+      "capture_inventory_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Capture Inventory Digest",
+        "type": "string"
+      },
       "occurrence": {
         "$ref": "#/$defs/DocumentOccurrence"
       },
@@ -6894,7 +7047,8 @@
     },
     "required": [
       "occurrence",
-      "primary_object_claim"
+      "primary_object_claim",
+      "capture_inventory_digest"
     ]
   },
   "fyralis.connectors.runtime.acquisition.AcquisitionCaptureAttemptV1": {

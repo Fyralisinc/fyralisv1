@@ -12,10 +12,12 @@ from fyralis.connectors import (
     normalize_document,
 )
 from fyralis.connectors.notion import (
+    NotionAttachmentDispositionV1,
     NotionInstallationAuthorityV1,
     NotionResourcePageV1,
     NotionTrustedPageV1,
     bind_notion_resource_delivery_v1,
+    build_notion_attachment_inventory_v1,
     build_notion_document_capture_inventory_v1,
 )
 from fyralis.connectors.runtime import RawCaptureMessageV2, RawDeliveryV1
@@ -273,7 +275,7 @@ def test_adapter_rejects_unsupported_content_instead_of_silently_losing_it() -> 
         installation_generation=2,
         page_id="page-root",
     )
-    with pytest.raises(ValueError, match="unsupported Notion block type: file"):
+    with pytest.raises(ValueError, match="unsupported Notion attachment source: external"):
         adapt_notion_document_capture_v1(
             inventory,
             opening,
@@ -282,3 +284,219 @@ def test_adapter_rejects_unsupported_content_instead_of_silently_losing_it() -> 
             authority=AUTHORITY,
             entitlement=_entitlement(),
         )
+
+
+def test_text_attachment_is_digest_bound_and_promoted_without_ephemeral_url() -> None:
+    opening, pages, _closing = _capture()
+    payload = json.loads(pages[0].raw_response)
+    payload["results"][0] = {
+        "object": "block",
+        "id": "block-a",
+        "type": "file",
+        "has_children": False,
+        "file": {
+            "caption": [],
+            "name": "decision.md",
+            "type": "file",
+            "file": {
+                "url": "https://temporary.invalid/volatile-signed-url",
+                "expiry_time": "2026-10-01T17:00:00Z",
+            },
+        },
+    }
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    changed = pages[0].model_copy(
+        update={"raw_response": raw, "raw_digest": hashlib.sha256(raw).hexdigest()}
+    )
+    block_pages = (changed, *pages[1:])
+    closing = _page("page/page-root/metadata", "page.json", delivery_order=6)
+    inventory = build_notion_document_capture_inventory_v1(
+        opening,
+        block_pages,
+        closing,
+        installation_generation=2,
+        page_id="page-root",
+    )
+    attachment_raw = "Decision: use café-safe bounded custody.\n".encode()
+    attachment = NotionResourcePageV1(
+        installation_generation=2,
+        resource_kind="notion_block_attachment",
+        resource_id="page/page-root/attachment/block-a",
+        request_cursor=None,
+        next_cursor=None,
+        complete=True,
+        raw_response=attachment_raw,
+        raw_digest=hashlib.sha256(attachment_raw).hexdigest(),
+    )
+    attachment = bind_notion_resource_delivery_v1(
+        attachment,
+        RawDeliveryV1(
+            stream_name="fyralis.v1.raw.notion",
+            partition=0,
+            offset=5,
+            message=json.dumps(
+                RawCaptureMessageV2(
+                    schema_version="raw-capture-message-v2",
+                    tenant_id=AUTHORITY.tenant_id,
+                    source_instance_id=AUTHORITY.source_instance_id,
+                    connector_installation_id=AUTHORITY.connector_installation_id,
+                    installation_generation=2,
+                    capture_id="a" * 32,
+                    ingress_kind="notion_poll",
+                    resource_kind="notion_block_attachment",
+                    resource_id="page/page-root/attachment/block-a",
+                    stream_name="fyralis.v1.raw.notion",
+                    object_key=f"raw/v2/{hashlib.sha256(attachment_raw).hexdigest()}",
+                    object_content_digest=hashlib.sha256(attachment_raw).hexdigest(),
+                    object_content_length=len(attachment_raw),
+                ).model_dump(mode="json"),
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode(),
+        ),
+        authority=AUTHORITY,
+    )
+    attachment_inventory = build_notion_attachment_inventory_v1(
+        inventory,
+        block_pages,
+        (attachment,),
+    )
+
+    adapted = adapt_notion_document_capture_v1(
+        inventory,
+        opening,
+        block_pages,
+        closing,
+        authority=AUTHORITY,
+        entitlement=_entitlement(),
+        attachment_inventory=attachment_inventory,
+        attachment_pages=(attachment,),
+    )
+
+    entry = attachment_inventory.entries[0]
+    assert entry.disposition is NotionAttachmentDispositionV1.PROMOTED_UTF8_TEXT
+    assert entry.block_id == "block-a"
+    assert entry.raw_digest == hashlib.sha256(attachment_raw).hexdigest()
+    assert "temporary.invalid" not in repr(attachment_inventory)
+    promoted = next(
+        block for block in adapted.occurrence.blocks if block.native_block_id == "block-a"
+    )
+    assert promoted.text == "Decision: use café-safe bounded custody."
+    assert ("notion_attachment_digest", entry.raw_digest) in promoted.attributes
+    assert adapted.occurrence.raw_content_digest != inventory.inventory_digest
+
+
+def test_binary_attachment_is_custodied_but_not_guessed_as_document_text() -> None:
+    opening, pages, _closing = _capture()
+    payload = json.loads(pages[0].raw_response)
+    payload["results"][0] = {
+        "object": "block",
+        "id": "block-a",
+        "type": "file",
+        "has_children": False,
+        "file": {
+            "caption": [],
+            "name": "payload.txt",
+            "type": "file",
+            "file": {"url": "https://temporary.invalid/value"},
+        },
+    }
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    changed = pages[0].model_copy(
+        update={"raw_response": raw, "raw_digest": hashlib.sha256(raw).hexdigest()}
+    )
+    block_pages = (changed, *pages[1:])
+    closing = _page("page/page-root/metadata", "page.json", delivery_order=6)
+    inventory = build_notion_document_capture_inventory_v1(
+        opening, block_pages, closing, installation_generation=2, page_id="page-root"
+    )
+    attachment_raw = b"\xff\x00binary"
+    attachment = NotionResourcePageV1(
+        installation_generation=2,
+        resource_kind="notion_block_attachment",
+        resource_id="page/page-root/attachment/block-a",
+        request_cursor=None,
+        next_cursor=None,
+        complete=True,
+        raw_response=attachment_raw,
+        raw_digest=hashlib.sha256(attachment_raw).hexdigest(),
+        delivery_partition=0,
+        delivery_order=5,
+        delivery_authority_digest=opening.delivery_authority_digest,
+    )
+    attachment_inventory = build_notion_attachment_inventory_v1(
+        inventory, block_pages, (attachment,)
+    )
+
+    assert attachment_inventory.entries[0].disposition is NotionAttachmentDispositionV1.BINARY
+    adapted = adapt_notion_document_capture_v1(
+        inventory,
+        opening,
+        block_pages,
+        closing,
+        authority=AUTHORITY,
+        entitlement=_entitlement(),
+        attachment_inventory=attachment_inventory,
+        attachment_pages=(attachment,),
+    )
+    assert all(block.native_block_id != "block-a" for block in adapted.occurrence.blocks)
+
+
+def test_temporary_attachment_url_rotation_does_not_change_canonical_document() -> None:
+    opening, pages, _closing = _capture()
+    attachment_raw = b"Stable attachment content.\n"
+
+    def adapt_with_url(url: str):
+        payload = json.loads(pages[0].raw_response)
+        payload["results"][0] = {
+            "object": "block",
+            "id": "block-a",
+            "type": "file",
+            "has_children": False,
+            "file": {
+                "caption": [],
+                "name": "stable.txt",
+                "type": "file",
+                "file": {"url": url, "expiry_time": "2026-10-01T17:00:00Z"},
+            },
+        }
+        raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        changed = pages[0].model_copy(
+            update={"raw_response": raw, "raw_digest": hashlib.sha256(raw).hexdigest()}
+        )
+        block_pages = (changed, *pages[1:])
+        closing = _page("page/page-root/metadata", "page.json", delivery_order=6)
+        document_inventory = build_notion_document_capture_inventory_v1(
+            opening, block_pages, closing, installation_generation=2, page_id="page-root"
+        )
+        attachment = NotionResourcePageV1(
+            installation_generation=2,
+            resource_kind="notion_block_attachment",
+            resource_id="page/page-root/attachment/block-a",
+            request_cursor=None,
+            next_cursor=None,
+            complete=True,
+            raw_response=attachment_raw,
+            raw_digest=hashlib.sha256(attachment_raw).hexdigest(),
+            delivery_partition=0,
+            delivery_order=5,
+            delivery_authority_digest=opening.delivery_authority_digest,
+        )
+        attachment_inventory = build_notion_attachment_inventory_v1(
+            document_inventory, block_pages, (attachment,)
+        )
+        return adapt_notion_document_capture_v1(
+            document_inventory,
+            opening,
+            block_pages,
+            closing,
+            authority=AUTHORITY,
+            entitlement=_entitlement(),
+            attachment_inventory=attachment_inventory,
+            attachment_pages=(attachment,),
+        )
+
+    first = adapt_with_url("https://temporary.invalid/first-signature")
+    second = adapt_with_url("https://temporary.invalid/second-signature")
+
+    assert first.occurrence == second.occurrence

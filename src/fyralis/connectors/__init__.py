@@ -46,6 +46,9 @@ from fyralis.connectors.jira import (
 )
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
 from fyralis.connectors.notion import (
+    NotionAttachmentDispositionV1,
+    NotionAttachmentInventoryEntryV1,
+    NotionAttachmentInventoryV1,
     NotionDiscoveryClientV1,
     NotionDiscoveryConfigV1,
     NotionDiscoveryResultV1,
@@ -60,6 +63,7 @@ from fyralis.connectors.notion import (
     NotionTrialLimitsV1,
     NotionTrustedPageV1,
     bind_notion_resource_delivery_v1,
+    build_notion_attachment_inventory_v1,
     build_notion_document_capture_inventory_v1,
     notion_acquisition_installation_v1,
     notion_selected_page_resources_v1,
@@ -165,6 +169,9 @@ __all__ = [
     "NormalizationOutputV1",
     "NormalizationRedriveAuditV1",
     "NormalizationRejected",
+    "NotionAttachmentDispositionV1",
+    "NotionAttachmentInventoryEntryV1",
+    "NotionAttachmentInventoryV1",
     "NotionDiscoveryClientV1",
     "NotionDiscoveryConfigV1",
     "NotionDiscoveryResultV1",
@@ -213,6 +220,7 @@ __all__ = [
     "TrialObservationSpoolManifestV1",
     "adapt_notion_document_capture_v1",
     "bind_notion_resource_delivery_v1",
+    "build_notion_attachment_inventory_v1",
     "build_notion_document_capture_inventory_v1",
     "capture_verified_slack_event_v1",
     "deliver_raw_message_v1",

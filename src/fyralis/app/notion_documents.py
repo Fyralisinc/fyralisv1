@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from typing import Annotated
+
+from pydantic import Field
 
 from fyralis.connectors import NotionDocumentAdaptationV1, normalize_notion_document_v1
 from fyralis.evidence import (
@@ -26,6 +29,8 @@ class NotionDocumentProjectionReceiptV1(Contract):
     document: DocumentIngestReceipt
     document_object_id: ObjectId
     binding_ids: tuple[str, ...]
+    capture_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    attachment_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
 
 
 class NotionDocumentProjectionService:
@@ -117,6 +122,8 @@ class NotionDocumentProjectionService:
             document=document,
             document_object_id=registered.object.object_id,
             binding_ids=tuple(binding_ids),
+            capture_inventory_digest=value.capture_inventory_digest,
+            attachment_inventory_digest=value.attachment_inventory_digest,
         )
 
 

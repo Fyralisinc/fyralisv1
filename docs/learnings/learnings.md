@@ -6902,3 +6902,15 @@ Future guardrail: when a provider supplies stable native block IDs, use an expli
 opt-in boundary policy derived from those IDs with a bounded fallback and unchanged hard character
 ceiling. Preserve the default policy digest for existing documents. Measure both section churn and
 durable binding cost; deterministic replay alone does not prove revision stability.
+
+## LRN-20261001-INGESTION-110 — A signed attachment URL is transport, not document content
+
+Notion can rotate a provider-hosted file URL and expiry without changing the page revision or file
+bytes. Because the URL is present inside exact raw block custody, carrying that raw-page digest into
+canonical Evidence would manufacture a same-revision content conflict from transport volatility.
+
+Future guardrail: discover and key attachments by stable provider object identity, refresh metadata
+immediately before bounded download, and retain exact raw lineage on a custody receipt. Build
+canonical content only from stable document fields and verified attachment bytes. Never follow an
+external or newly introduced origin under a source credential until its exact live redirect,
+authorization and SSRF policy has been qualified.

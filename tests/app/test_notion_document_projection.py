@@ -71,6 +71,7 @@ def _adaptation(tenant: str) -> NotionDocumentAdaptationV1:
             reference_namespace="notion.page.id",
             reference_value="page-root",
         ),
+        capture_inventory_digest=hashlib.sha256(b"inventory").hexdigest(),
     )
 
 
@@ -117,6 +118,8 @@ def test_notion_projection_stores_sections_and_exactly_grounds_page_identity(
     assert replay == first
     assert first.document.section_count == 1
     assert len(first.binding_ids) == 1
+    assert first.capture_inventory_digest == _adaptation(tenant).capture_inventory_digest
+    assert first.attachment_inventory_digest is None
     reference = SourceReferenceInput(
         source_instance_id="notion:synthetic",
         namespace="notion.page.id",

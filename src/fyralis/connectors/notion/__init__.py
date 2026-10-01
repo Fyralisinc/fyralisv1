@@ -13,8 +13,12 @@ from fyralis.connectors.notion.governed import (
     notion_selected_page_resources_v1,
 )
 from fyralis.connectors.notion.inventory import (
+    NotionAttachmentDispositionV1,
+    NotionAttachmentInventoryEntryV1,
+    NotionAttachmentInventoryV1,
     NotionDocumentCaptureInventoryV1,
     bind_notion_resource_delivery_v1,
+    build_notion_attachment_inventory_v1,
     build_notion_document_capture_inventory_v1,
 )
 from fyralis.connectors.notion.normalizer import normalize_notion_capture_v1
@@ -33,6 +37,9 @@ from fyralis.connectors.notion.types import (
 
 __all__ = [
     "NotionAcquisitionError",
+    "NotionAttachmentDispositionV1",
+    "NotionAttachmentInventoryEntryV1",
+    "NotionAttachmentInventoryV1",
     "NotionCaptureSummaryV1",
     "NotionClientV1",
     "NotionDiscoveredPageV1",
@@ -51,6 +58,7 @@ __all__ = [
     "NotionTrialLimitsV1",
     "NotionTrustedPageV1",
     "bind_notion_resource_delivery_v1",
+    "build_notion_attachment_inventory_v1",
     "build_notion_document_capture_inventory_v1",
     "normalize_notion_capture_v1",
     "notion_acquisition_installation_v1",

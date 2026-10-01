@@ -162,7 +162,12 @@ class NotionResourceClientV1:
         self.assert_current_authority()
         self._assert_workspace()
         try:
-            if depth is None:
+            if depth == 0:
+                assert block_id is not None
+                if cursor is not None:
+                    raise NotionAcquisitionError("Notion attachment resource cannot be paginated")
+                result = self._fetch_attachment(resource, page_id=page_id, block_id=block_id)
+            elif depth is None:
                 if cursor is not None:
                     raise NotionAcquisitionError("Notion page metadata cannot be paginated")
                 response = self._http.get(f"/v1/pages/{page_id}")
@@ -212,6 +217,62 @@ class NotionResourceClientV1:
             raise NotionAcquisitionError(str(error)) from error
         self.assert_current_authority()
         return result
+
+    def _fetch_attachment(
+        self, resource: AcquisitionResourceV1, *, page_id: str, block_id: str
+    ) -> NotionResourcePageV1:
+        try:
+            response = self._http.get(f"/v1/blocks/{block_id}")
+        except SourceAccessOrExistenceUnknown as error:
+            raise NotionAcquisitionError(
+                "Notion attachment access or existence is unknown"
+            ) from error
+        except SourceAuthenticationError as error:
+            raise NotionAcquisitionError("Notion authentication failed") from error
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise NotionAcquisitionError(str(error)) from error
+        if (
+            response.payload.get("object") != "block"
+            or _object_id(response.payload.get("id"), "attachment block ID") != block_id
+            or response.payload.get("type") != "file"
+        ):
+            raise NotionAcquisitionError("Notion returned different attachment metadata")
+        payload = _object(response.payload.get("file"), "attachment metadata")
+        if payload.get("type") != "file":
+            raise NotionAcquisitionError("Notion attachment source is unsupported")
+        hosted = _object(payload.get("file"), "hosted attachment metadata")
+        url = _string(hosted.get("url"), "attachment URL")
+        parsed = urlsplit(url)
+        base = urlsplit(self._configuration.base_url)
+        if (
+            (parsed.scheme, parsed.hostname, parsed.port) != (base.scheme, base.hostname, base.port)
+            or parsed.username is not None
+            or parsed.password is not None
+            or not parsed.path.startswith("/")
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise NotionAcquisitionError("Notion attachment download origin is not trusted")
+        try:
+            downloaded = self._http.get_bytes(parsed.path)
+        except SourceAccessOrExistenceUnknown as error:
+            raise NotionAcquisitionError(
+                "Notion attachment access or existence is unknown"
+            ) from error
+        except SourceAuthenticationError as error:
+            raise NotionAcquisitionError("Notion authentication failed") from error
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise NotionAcquisitionError(str(error)) from error
+        self.assert_current_authority()
+        return _page(
+            self._configuration.authority.installation_generation,
+            "notion_block_attachment",
+            f"page/{page_id}/attachment/{block_id}",
+            None,
+            None,
+            True,
+            downloaded.raw,
+        )
 
     def _assert_workspace(self) -> None:
         if self._workspace_verified:
@@ -328,7 +389,13 @@ class NotionGovernedAcquisitionWorker:
         return (
             _page(
                 self.installation.installation_generation,
-                "notion_page_metadata" if depth is None else "notion_block_children",
+                (
+                    "notion_page_metadata"
+                    if depth is None
+                    else "notion_block_attachment"
+                    if depth == 0
+                    else "notion_block_children"
+                ),
                 resource.resource_id,
                 attempt.cursor_before,
                 attempt.cursor_after,
@@ -342,12 +409,23 @@ class NotionGovernedAcquisitionWorker:
         self, parent: AcquisitionResourceV1, raw_page: bytes, *, now: datetime
     ) -> None:
         page_id, depth, _block_id = _parse_resource(parent.resource_id)
+        if depth == 0:
+            return
         if depth is None:
             self._register_block(parent, page_id=page_id, block_id=page_id, depth=1, now=now)
             return
         payload = _closed_object(raw_page)
         for raw in _list(payload.get("results"), "block results"):
             block = _object(raw, "block")
+            if block.get("type") == "file":
+                attachment = _object(block.get("file"), "attachment metadata")
+                if attachment.get("type") == "file":
+                    self._register_attachment(
+                        parent,
+                        page_id=page_id,
+                        block_id=_object_id(block.get("id"), "attachment block ID"),
+                        now=now,
+                    )
             if block.get("has_children") is not True:
                 continue
             if depth >= self.client.max_depth:
@@ -376,6 +454,26 @@ class NotionGovernedAcquisitionWorker:
                 connector_installation_id=parent.connector_installation_id,
                 installation_generation=parent.installation_generation,
                 resource_id=f"page/{page_id}/depth/{depth}/block/{block_id}",
+                lane=AcquisitionLaneV1.LIVE,
+            ),
+            now=now + timedelta(microseconds=1),
+        )
+
+    def _register_attachment(
+        self,
+        parent: AcquisitionResourceV1,
+        *,
+        page_id: str,
+        block_id: str,
+        now: datetime,
+    ) -> None:
+        self.state.register_resource(
+            AcquisitionResourceV1(
+                tenant_id=parent.tenant_id,
+                source_instance_id=parent.source_instance_id,
+                connector_installation_id=parent.connector_installation_id,
+                installation_generation=parent.installation_generation,
+                resource_id=f"page/{page_id}/attachment/{block_id}",
                 lane=AcquisitionLaneV1.LIVE,
             ),
             now=now + timedelta(microseconds=1),
@@ -487,6 +585,12 @@ def _parse_resource(value: str) -> tuple[str, int | None, str | None]:
             _object_id(parts[1], "page ID"),
             int(parts[3]),
             _object_id(parts[5], "block ID"),
+        )
+    if len(parts) == 4 and parts[0] == "page" and parts[2] == "attachment":
+        return (
+            _object_id(parts[1], "page ID"),
+            0,
+            _object_id(parts[3], "attachment block ID"),
         )
     raise NotionAcquisitionError("malformed Notion resource identity")
 

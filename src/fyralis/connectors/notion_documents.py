@@ -1,16 +1,21 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import unicodedata
 from datetime import UTC, datetime
-from typing import cast
+from typing import Annotated, cast
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from fyralis.connectors.documents import DocumentNormalizationPolicy, normalize_document
 from fyralis.connectors.notion.governed import NotionResourcePageV1
 from fyralis.connectors.notion.inventory import (
+    NotionAttachmentDispositionV1,
+    NotionAttachmentInventoryEntryV1,
+    NotionAttachmentInventoryV1,
     NotionDocumentCaptureInventoryV1,
+    build_notion_attachment_inventory_v1,
     build_notion_document_capture_inventory_v1,
 )
 from fyralis.connectors.notion.types import NotionInstallationAuthorityV1
@@ -25,10 +30,14 @@ from fyralis.evidence import (
 from fyralis.foundation import Contract
 from fyralis.ingestion import SourceGroundedPrimaryObjectClaimV1
 
+Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
 
 class NotionDocumentAdaptationV1(Contract):
     occurrence: DocumentOccurrence
     primary_object_claim: SourceGroundedPrimaryObjectClaimV1
+    capture_inventory_digest: Sha256Hex
+    attachment_inventory_digest: Sha256Hex | None = None
 
     @model_validator(mode="after")
     def claim_matches_document(self) -> NotionDocumentAdaptationV1:
@@ -66,6 +75,8 @@ def adapt_notion_document_capture_v1(
     authority: NotionInstallationAuthorityV1,
     entitlement: DocumentEntitlement,
     predecessor_revision_key: str | None = None,
+    attachment_inventory: NotionAttachmentInventoryV1 | None = None,
+    attachment_pages: tuple[NotionResourcePageV1, ...] = (),
 ) -> NotionDocumentAdaptationV1:
     """Adapt one verified complete capture into the canonical document contract."""
     if type(inventory) is not NotionDocumentCaptureInventoryV1:
@@ -85,6 +96,8 @@ def adapt_notion_document_capture_v1(
     trusted_entitlement = DocumentEntitlement.model_validate(
         entitlement.model_dump(mode="python"), strict=True
     )
+    if type(attachment_pages) is not tuple:
+        raise TypeError("Notion document adapter requires an exact tuple of attachment pages")
     if not trusted.enabled:
         raise ValueError("Notion current installation is disabled")
     if verified_inventory.installation_generation != trusted.installation_generation:
@@ -105,6 +118,20 @@ def adapt_notion_document_capture_v1(
     )
     if rebuilt != verified_inventory:
         raise ValueError("Notion inventory does not match the supplied raw capture")
+    verified_attachments: NotionAttachmentInventoryV1 | None = None
+    if attachment_inventory is not None:
+        if type(attachment_inventory) is not NotionAttachmentInventoryV1:
+            raise TypeError("Notion document adapter requires an exact attachment inventory")
+        verified_attachments = NotionAttachmentInventoryV1.model_validate(
+            attachment_inventory.model_dump(mode="python"), strict=True
+        )
+        rebuilt_attachments = build_notion_attachment_inventory_v1(
+            verified_inventory, block_pages, attachment_pages
+        )
+        if rebuilt_attachments != verified_attachments:
+            raise ValueError("Notion attachment inventory does not match supplied custody")
+    elif attachment_pages:
+        raise ValueError("Notion attachment pages require an accepted attachment inventory")
 
     metadata = _object(opening_metadata.raw_response, "page metadata")
     created_at = _instant(metadata.get("created_time"), "created time")
@@ -142,6 +169,8 @@ def adapt_notion_document_capture_v1(
             verified_inventory.page_id,
             block_pages,
             locator=locator,
+            attachment_inventory=verified_attachments,
+            attachment_pages=attachment_pages,
         ),
     )
     if len(blocks) == 1:
@@ -160,6 +189,26 @@ def adapt_notion_document_capture_v1(
         ("source_primary_reference_value", claim.reference_value),
         ("source_primary_relationship", claim.relationship),
     )
+    raw_content_digest = verified_inventory.inventory_digest
+    capture_attributes: tuple[tuple[str, str], ...] = (
+        ("notion_capture_inventory_digest", verified_inventory.inventory_digest),
+    )
+    attachment_attributes: tuple[tuple[str, str], ...] = ()
+    if verified_attachments is not None:
+        semantic_basis = {
+            "blocks": [block.model_dump(mode="json") for block in blocks],
+            "page_id": verified_inventory.page_id,
+            "revision_key": verified_inventory.revision_key,
+        }
+        raw_content_digest = hashlib.sha256(
+            json.dumps(
+                semantic_basis, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+            ).encode()
+        ).hexdigest()
+        capture_attributes = (("notion_semantic_content_digest", raw_content_digest),)
+        attachment_attributes = (
+            ("notion_attachment_count", str(len(verified_attachments.entries))),
+        )
     occurrence = DocumentOccurrence(
         tenant_id=trusted.tenant_id,
         source_instance_id=trusted.source_instance_id,
@@ -175,13 +224,14 @@ def adapt_notion_document_capture_v1(
         author_locator=author_locator,
         access=selected.access,
         entitlement=trusted_entitlement,
-        raw_content_digest=verified_inventory.inventory_digest,
+        raw_content_digest=raw_content_digest,
         blocks=blocks,
         attributes=tuple(
             sorted(
                 (
-                    ("notion_capture_inventory_digest", verified_inventory.inventory_digest),
                     ("notion_page_id", verified_inventory.page_id),
+                    *capture_attributes,
+                    *attachment_attributes,
                     *primary_attributes,
                 )
             )
@@ -190,6 +240,10 @@ def adapt_notion_document_capture_v1(
     return NotionDocumentAdaptationV1(
         occurrence=occurrence,
         primary_object_claim=claim,
+        capture_inventory_digest=verified_inventory.inventory_digest,
+        attachment_inventory_digest=(
+            verified_attachments.inventory_digest if verified_attachments is not None else None
+        ),
     )
 
 
@@ -198,6 +252,8 @@ def _document_blocks(
     pages: tuple[NotionResourcePageV1, ...],
     *,
     locator: str,
+    attachment_inventory: NotionAttachmentInventoryV1 | None,
+    attachment_pages: tuple[NotionResourcePageV1, ...],
 ) -> tuple[DocumentBlock, ...]:
     grouped: dict[str, dict[str | None, NotionResourcePageV1]] = {}
     for page in pages:
@@ -207,6 +263,14 @@ def _document_blocks(
         chain[page.request_cursor] = page
 
     result: list[DocumentBlock] = []
+    attachment_entries = (
+        {entry.block_id: entry for entry in attachment_inventory.entries}
+        if attachment_inventory is not None
+        else {}
+    )
+    attachment_bytes = {
+        page.resource_id.rsplit("/", 1)[-1]: page.raw_response for page in attachment_pages
+    }
 
     def visit(parent_id: str, depth: int) -> None:
         resource_id = f"page/{page_id}/depth/{depth}/block/{parent_id}"
@@ -226,6 +290,8 @@ def _document_blocks(
                     value,
                     parent_id=None if parent_id == page_id else parent_id,
                     locator=f"{locator}#{block_id}",
+                    attachment_entry=attachment_entries.get(block_id),
+                    attachment_bytes=attachment_bytes.get(block_id),
                 )
                 if rendered is not None:
                     result.append(rendered)
@@ -249,6 +315,8 @@ def _render_block(
     *,
     parent_id: str | None,
     locator: str,
+    attachment_entry: NotionAttachmentInventoryEntryV1 | None = None,
+    attachment_bytes: bytes | None = None,
 ) -> DocumentBlock | None:
     block_id = _string(value.get("id"), "block ID")
     block_type = _string(value.get("type"), "block type")
@@ -287,6 +355,19 @@ def _render_block(
     elif block_type == "divider":
         kind = DocumentBlockKind.SEPARATOR
         text = ""
+    elif block_type == "file":
+        if attachment_entry is None:
+            source_type = payload.get("type")
+            raise ValueError(f"unsupported Notion attachment source: {source_type}")
+        if attachment_entry.disposition is NotionAttachmentDispositionV1.BINARY:
+            return None
+        if attachment_bytes is None:
+            raise ValueError("Notion promoted attachment bytes are missing")
+        try:
+            text = attachment_bytes.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise ValueError("Notion promoted attachment is not UTF-8") from error
+        kind = DocumentBlockKind.CODE
     elif block_type in {"table", "column_list", "column", "synced_block"}:
         return None
     else:
@@ -294,6 +375,15 @@ def _render_block(
     text = unicodedata.normalize("NFC", text).strip()
     if not text and kind is not DocumentBlockKind.SEPARATOR:
         return None
+    attributes = [("notion_block_type", block_type)]
+    if block_type == "file":
+        assert attachment_entry is not None
+        attributes.extend(
+            [
+                ("notion_attachment_digest", attachment_entry.raw_digest),
+                ("notion_attachment_name", attachment_entry.file_name),
+            ]
+        )
     return DocumentBlock(
         kind=kind,
         text=text,
@@ -301,7 +391,7 @@ def _render_block(
         parent_native_block_id=parent_id,
         heading_level=heading_level,
         source_locator=locator,
-        attributes=(("notion_block_type", block_type),),
+        attributes=tuple(sorted(attributes)),
     )
 
 

@@ -684,7 +684,13 @@ C16D1-local qualifies the canonical path on one deterministic 5,000-block/50-pag
 Notion-only normalization policy uses native-ID anchors plus a bounded 64-block fallback, retaining
 the existing 8,000-character hard ceiling. This prevents one edited paragraph from cascading across
 later sections while leaving the provider-neutral V1 policy digest and behavior unchanged. Later
-C16 boundaries still own representative company scale and provider behavior.
+C16 boundaries still own representative company scale and provider behavior. C16D2a-local treats a
+provider-hosted file block as a stable block-ID child resource: it refreshes metadata immediately
+before a bounded authenticated same-origin download, custodies exact bytes, and binds them into a
+separate attachment inventory inside the document revision fence. Only deterministic UTF-8 files
+with an explicit text extension enter document sections; binary bytes remain custodied with a typed
+non-promoted disposition. Temporary download URLs never enter canonical Evidence identity. External
+URLs, Notion file-upload retrieval, non-file media, databases and live CDN origins remain later gates.
 
 ### Exit gate per capability row
 
@@ -816,7 +822,8 @@ fetchers or manifests alone do not meet this gate.
 | C16B-local — locally complete | Notion revision-consistent inventory | Verified same-partition delivery order, equal opening/closing revision and metadata, terminal descendant chains, exact topology and digest-bound inventory |
 | C16C-local — locally complete | Notion canonical document projection | Accepted-inventory revalidation, deterministic native-ID sections, section Evidence, exact page-Object binding, trusted arrival/current access and pending route; no automatic route release or Think |
 | C16D1-local — locally complete | Notion large-document revision stability | 5,000 blocks/50 raw pages, 463k characters, bounded stable sections, full durable projection/replay and one-paragraph revision changing exactly one section |
-| C16D2…live | Remaining Notion lifecycle and provider qualification | Moves/deletes, inherited access, reconciliation, representative company scale, attachments/databases, load and approved live shadow |
+| C16D2a-local — locally complete | Notion provider-hosted file custody | Stable block child resources, fresh metadata, bounded same-origin authenticated bytes, exact attachment inventory, safe UTF-8 promotion, binary preservation and signed-URL volatility isolation |
+| C16D2b…live | Remaining Notion lifecycle and provider qualification | Moves/deletes, inherited access, reconciliation, representative company scale, external/file-upload/media attachments, databases, load and approved live shadow |
 | C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |

@@ -4993,8 +4993,10 @@ does not authorize another Codex CLI call.
   document path, preserves native block topology through stable section Evidence, exactly binds new
   sections to the Notion page Document Object and proves current entitlement revocation hides
   stored sections. C16D1-local proves the same path on 5,000 blocks/50 raw pages and localizes one
-  paragraph revision to exactly one section through a Notion-only native-ID boundary policy. Routes
-  remain pending; provider ACL/lifecycle facts and Think stay disabled.
+  paragraph revision to exactly one section through a Notion-only native-ID boundary policy.
+  C16D2a-local adds provider-hosted file child resources, exact byte/inventory custody, deterministic
+  UTF-8 text promotion, binary preservation and temporary-URL isolation. Routes remain pending;
+  provider CDN/ACL/lifecycle facts and Think stay disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19694,3 +19696,38 @@ Lifecycle accounting:
   canonical Evidence semantics, citations, entitlements, pending routes and disabled Think.
 - Deferred: representative company-scale concurrency/backlog targets, provider lifecycle/inherited
   access, retained-child reconciliation, attachments/databases and live qualification.
+
+## 2026-10-01 — C16D2a-local gives provider-hosted Notion files exact custody
+
+Tests first introduced one selected page with a provider-hosted text file. The governed worker now
+discovers the stable page/block attachment identity before advancing the parent cursor, refreshes
+block metadata, rejects any non-loopback provider-free download origin before content read, and
+passes bounded authenticated bytes through raw-custody V2. A separate inventory proves that every
+hosted file discovered in the accepted block pages has one digest-valid delivery on the same
+authority, partition and opening/closing revision window.
+
+Self-review found that Notion's temporary file URL lives in raw block metadata. Using the exact raw
+inventory digest as canonical document identity would therefore turn a signed-URL refresh into a
+false same-revision content change. The corrected path retains exact raw and attachment inventory
+digests on adaptation/projection receipts, while canonical Evidence uses stable rendered blocks and
+attachment byte digests. Two different temporary URLs with identical bytes now produce the same
+`DocumentOccurrence`. Allowlisted text-name files with non-NUL UTF-8 bytes become code-like document
+blocks; binary bytes remain exact custody with a typed non-promoted outcome.
+
+Lifecycle accounting:
+
+- Added: stable Notion attachment resources, fresh metadata and bounded byte acquisition, attachment
+  inventory/disposition contracts, safe text promotion, exact lineage receipt fields, public
+  snapshots and provider-free/PostgreSQL tests.
+- Modified: governed child discovery includes provider-hosted file blocks; Notion document
+  adaptation accepts an optional exact attachment inventory and excludes temporary URLs from
+  canonical identity. No database schema or migration changed.
+- Superseded: rejecting every Notion `file` block as unsupported. External/file-upload sources and
+  non-file media remain deliberately unsupported rather than entering a second network path.
+- Retired or deleted: nothing. No existing compatibility producer or consumer was removed.
+- Preserved: pages without attachments retain their exact prior inventory digest semantics; stable
+  sectioning, Evidence/Object binding, entitlement visibility, pending routes, downstream batching,
+  trial code and disabled Think/live roles remain unchanged.
+- Deferred: actual Notion CDN origins/redirect/auth behavior, external and file-upload sources,
+  PDF/office/image/audio/video extraction, databases, lifecycle/reconciliation, representative load
+  and approved live qualification.

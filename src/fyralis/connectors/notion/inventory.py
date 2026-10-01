@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import Field, field_validator, model_validator
@@ -94,6 +95,52 @@ class NotionDocumentCaptureInventoryV1(Contract):
                 raise ValueError("Notion inventory parent topology is inconsistent")
         if self.inventory_digest != _inventory_digest(self):
             raise ValueError("Notion inventory digest does not match its content")
+        return self
+
+
+class NotionAttachmentDispositionV1(StrEnum):
+    PROMOTED_UTF8_TEXT = "promoted_utf8_text"
+    BINARY = "binary"
+
+
+class NotionAttachmentInventoryEntryV1(Contract):
+    block_id: NotionId
+    file_name: NonBlank
+    raw_digest: Sha256Hex
+    content_length: int = Field(ge=0)
+    disposition: NotionAttachmentDispositionV1
+
+
+class NotionAttachmentInventoryV1(Contract):
+    """Exact attachment bytes associated with one accepted document inventory."""
+
+    schema_version: Literal["notion-attachment-inventory-v1"] = "notion-attachment-inventory-v1"
+    document_inventory_digest: Sha256Hex
+    page_id: NotionId
+    entries: tuple[NotionAttachmentInventoryEntryV1, ...]
+    inventory_digest: Sha256Hex
+
+    @field_validator("entries")
+    @classmethod
+    def entries_are_unique_and_sorted(
+        cls, values: tuple[NotionAttachmentInventoryEntryV1, ...]
+    ) -> tuple[NotionAttachmentInventoryEntryV1, ...]:
+        if tuple(sorted(values, key=lambda value: value.block_id)) != values:
+            raise ValueError("Notion attachment inventory entries must be sorted")
+        identifiers = [value.block_id for value in values]
+        if len(identifiers) != len(set(identifiers)):
+            raise ValueError("Notion attachment inventory block identities must be unique")
+        return values
+
+    @model_validator(mode="after")
+    def digest_is_valid(self) -> NotionAttachmentInventoryV1:
+        if (
+            self.inventory_digest
+            != hashlib.sha256(
+                _canonical(self.model_dump(mode="json", exclude={"inventory_digest"}))
+            ).hexdigest()
+        ):
+            raise ValueError("Notion attachment inventory digest does not match its content")
         return self
 
 
@@ -287,6 +334,129 @@ def build_notion_document_capture_inventory_v1(
     )
 
 
+_PROMOTABLE_TEXT_SUFFIXES = frozenset(
+    {".csv", ".json", ".md", ".text", ".toml", ".tsv", ".txt", ".yaml", ".yml"}
+)
+
+
+def build_notion_attachment_inventory_v1(
+    document_inventory: NotionDocumentCaptureInventoryV1,
+    block_pages: tuple[NotionResourcePageV1, ...],
+    attachment_pages: tuple[NotionResourcePageV1, ...],
+) -> NotionAttachmentInventoryV1:
+    """Bind stable block identities to exact attachment bytes; never retain signed URLs."""
+    if type(block_pages) is not tuple or type(attachment_pages) is not tuple:
+        raise TypeError("Notion attachment inventory pages must be exact tuples")
+    verified = NotionDocumentCaptureInventoryV1.model_validate(
+        document_inventory.model_dump(mode="python"), strict=True
+    )
+    expected_pages = {
+        (resource_id, cursor, order, digest)
+        for resource_id, cursor, order, digest in verified.block_page_digests
+    }
+    supplied_pages = {
+        (
+            page.resource_id,
+            page.request_cursor or "",
+            page.delivery_order,
+            page.raw_digest,
+        )
+        for page in block_pages
+    }
+    if supplied_pages != expected_pages:
+        raise ValueError("Notion attachment inventory does not match document block custody")
+
+    discovered: dict[str, str] = {}
+    for page in block_pages:
+        payload = _decode(page.raw_response)
+        results = payload.get("results")
+        if type(results) is not list:
+            raise ValueError("Notion attachment block page is malformed")
+        for raw in results:
+            if type(raw) is not dict or raw.get("type") != "file":
+                continue
+            block_id = _identifier(raw.get("id"), "attachment block ID")
+            file_payload = raw.get("file")
+            if type(file_payload) is not dict:
+                raise ValueError("Notion attachment metadata is malformed")
+            file_type = file_payload.get("type")
+            if file_type != "file":
+                raise ValueError(f"unsupported Notion attachment source: {file_type}")
+            name = file_payload.get("name")
+            if type(name) is not str or not name.strip() or len(name) > 4096:
+                raise ValueError("Notion attachment file name is malformed")
+            if block_id in discovered:
+                raise ValueError("Notion attachment block identity is duplicated")
+            discovered[block_id] = name
+
+    captured: dict[str, NotionResourcePageV1] = {}
+    attachment_orders: set[int] = set()
+    block_orders = {order for _, _, order, _ in verified.block_page_digests}
+    for page in attachment_pages:
+        page_id, block_id = _attachment_resource(page.resource_id)
+        if page_id != verified.page_id:
+            raise ValueError("Notion attachment is outside its document page")
+        if (
+            page.installation_generation != verified.installation_generation
+            or page.resource_kind != "notion_block_attachment"
+            or page.request_cursor is not None
+            or page.next_cursor is not None
+            or not page.complete
+            or page.delivery_partition != verified.delivery_partition
+            or page.delivery_authority_digest != verified.capture_authority_digest
+            or page.delivery_order is None
+            or not verified.opening_delivery_order
+            < page.delivery_order
+            < verified.closing_delivery_order
+            or hashlib.sha256(page.raw_response).hexdigest() != page.raw_digest
+        ):
+            raise ValueError("Notion attachment custody is inconsistent")
+        if block_id in captured:
+            raise ValueError("Notion attachment custody is duplicated")
+        assert page.delivery_order is not None
+        if page.delivery_order in attachment_orders or page.delivery_order in block_orders:
+            raise ValueError("Notion attachment delivery order is duplicated")
+        attachment_orders.add(page.delivery_order)
+        captured[block_id] = page
+    if set(captured) != set(discovered):
+        raise ValueError("Notion attachment custody is incomplete")
+
+    entries: list[NotionAttachmentInventoryEntryV1] = []
+    for block_id, name in sorted(discovered.items()):
+        page = captured[block_id]
+        disposition = NotionAttachmentDispositionV1.BINARY
+        suffix = "." + name.rsplit(".", 1)[-1].casefold() if "." in name else ""
+        if suffix in _PROMOTABLE_TEXT_SUFFIXES:
+            try:
+                decoded = page.raw_response.decode("utf-8")
+            except UnicodeDecodeError:
+                pass
+            else:
+                if "\x00" not in decoded:
+                    disposition = NotionAttachmentDispositionV1.PROMOTED_UTF8_TEXT
+        entries.append(
+            NotionAttachmentInventoryEntryV1(
+                block_id=block_id,
+                file_name=name,
+                raw_digest=page.raw_digest,
+                content_length=len(page.raw_response),
+                disposition=disposition,
+            )
+        )
+    values = {
+        "schema_version": "notion-attachment-inventory-v1",
+        "document_inventory_digest": verified.inventory_digest,
+        "page_id": verified.page_id,
+        "entries": [entry.model_dump(mode="json") for entry in entries],
+    }
+    return NotionAttachmentInventoryV1(
+        document_inventory_digest=verified.inventory_digest,
+        page_id=verified.page_id,
+        entries=tuple(entries),
+        inventory_digest=hashlib.sha256(_canonical(values)).hexdigest(),
+    )
+
+
 def _metadata(
     page: NotionResourcePageV1,
     *,
@@ -364,7 +534,16 @@ def _resource_page_id(value: str) -> str:
     parts = value.split("/")
     if len(parts) == 3 and parts[0] == "page" and parts[2] == "metadata":
         return _identifier(parts[1], "page ID")
+    if len(parts) == 4 and parts[0] == "page" and parts[2] == "attachment":
+        return _attachment_resource(value)[0]
     return _block_resource(value)[0]
+
+
+def _attachment_resource(value: str) -> tuple[str, str]:
+    parts = value.split("/")
+    if len(parts) != 4 or parts[0] != "page" or parts[2] != "attachment":
+        raise ValueError("Notion attachment resource is malformed")
+    return _identifier(parts[1], "page ID"), _identifier(parts[3], "attachment block ID")
 
 
 def _authority_digest(authority: NotionInstallationAuthorityV1) -> str:

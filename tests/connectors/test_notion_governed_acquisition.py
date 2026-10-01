@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -335,3 +337,142 @@ def test_governed_notion_rejects_over_depth_resource_and_stalled_pagination() ->
                 current_authority=lambda: authority,
             ).fetch(resource, cursor="same")
     assert len(requests) == 2
+
+
+def test_governed_notion_custodies_discovered_attachment_bytes(connection_factory) -> None:
+    attachment = b"Synthetic attachment notes.\n"
+    responses: list[tuple[int, dict[str, str], bytes]] = []
+    with mock_source(responses) as (base_url, requests):
+        block_page = json.dumps(
+            {
+                "has_more": False,
+                "next_cursor": None,
+                "object": "list",
+                "results": [
+                    {
+                        "has_children": False,
+                        "id": "block-file",
+                        "object": "block",
+                        "type": "file",
+                        "file": {
+                            "caption": [],
+                            "name": "notes.txt",
+                            "type": "file",
+                            "file": {
+                                "expiry_time": "2026-10-01T17:00:00Z",
+                                "url": f"{base_url}/download/block-file",
+                            },
+                        },
+                    }
+                ],
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+        block_metadata = json.dumps(
+            {
+                "has_children": False,
+                "id": "block-file",
+                "object": "block",
+                "type": "file",
+                "file": {
+                    "caption": [],
+                    "name": "notes.txt",
+                    "type": "file",
+                    "file": {
+                        "expiry_time": "2026-10-01T17:00:00Z",
+                        "url": f"{base_url}/download/block-file",
+                    },
+                },
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+        responses.extend(
+            [
+                (200, {}, _fixture("me.json")),
+                (200, {}, _fixture("page.json")),
+                (200, {}, block_page),
+                (200, {}, block_metadata),
+                (200, {"Content-Type": "text/plain; charset=utf-8"}, attachment),
+            ]
+        )
+
+        configuration = _config(base_url)
+        authority = configuration.authority
+        installation = _installation(authority)
+        state = PostgresAcquisitionState(connection_factory)
+        state.register_installation(installation, now=NOW)
+        state.register_resource(
+            notion_selected_page_resources_v1(installation, authority=authority)[0], now=NOW
+        )
+        objects = InMemoryRawObjectStore()
+        broker = InMemoryRawBroker()
+        worker = NotionGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=NotionResourceClientV1(
+                configuration,
+                _credential(),
+                current_authority=lambda: authority,
+                sleep=lambda _: None,
+            ),
+            objects=objects,
+            broker=broker,
+            owner_id="notion-attachment",
+        )
+
+        for step in range(3):
+            assert worker.process_one(now=NOW + timedelta(microseconds=step)) is not None
+
+    messages = tuple(
+        RawCaptureMessageV2.model_validate_json(value, strict=True) for value in broker.messages
+    )
+    assert messages[-1].resource_kind == "notion_block_attachment"
+    assert messages[-1].resource_id == "page/page-root/attachment/block-file"
+    assert messages[-1].object_content_digest == hashlib.sha256(attachment).hexdigest()
+    assert objects.read(messages[-1].object_key) == attachment
+    assert [path.split("?", 1)[0] for path, _ in requests] == [
+        "/v1/users/me",
+        "/v1/pages/page-root",
+        "/v1/blocks/page-root/children",
+        "/v1/blocks/block-file",
+        "/download/block-file",
+    ]
+
+
+def test_governed_notion_rejects_untrusted_attachment_origin_before_download() -> None:
+    authority = _authority()
+    metadata = json.dumps(
+        {
+            "has_children": False,
+            "id": "block-file",
+            "object": "block",
+            "type": "file",
+            "file": {
+                "name": "notes.txt",
+                "type": "file",
+                "file": {"url": "https://attacker.invalid/private"},
+            },
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    with mock_source([(200, {}, _fixture("me.json")), (200, {}, metadata)]) as (
+        base_url,
+        requests,
+    ):
+        resource = notion_selected_page_resources_v1(_installation(authority), authority=authority)[
+            0
+        ].model_copy(update={"resource_id": "page/page-root/attachment/block-file"})
+        with pytest.raises(NotionAcquisitionError, match="origin is not trusted"):
+            NotionResourceClientV1(
+                _config(base_url),
+                _credential(),
+                current_authority=lambda: authority,
+            ).fetch(resource, cursor=None)
+
+    assert [path.split("?", 1)[0] for path, _ in requests] == [
+        "/v1/users/me",
+        "/v1/blocks/block-file",
+    ]
