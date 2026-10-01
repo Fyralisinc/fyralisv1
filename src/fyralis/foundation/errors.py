@@ -8,3 +8,7 @@ class ContractConflict(FyralisError):
 
 class StaleSnapshot(FyralisError):
     pass
+
+
+class RedactedProviderError(RuntimeError):
+    """Safe provider diagnostic excluding source text, credentials and response bodies."""

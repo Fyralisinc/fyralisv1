@@ -1,5 +1,17 @@
 # Decision record
 
+## DEC-20261001-EMBEDDING-TRANSIENT-RETRY — Bound provider transport retries
+
+An embedding caller may explicitly select up to three attempts for network
+errors or HTTP 408/409/429/5xx, with one and two seconds of delay. Existing
+callers default to one attempt to preserve their physical request budgets.
+Emit safe start/completion events per physical request, permitting a caller's
+budget guard to stop before spending. Permanent HTTP errors and malformed
+responses fail immediately. Preserve configured embedding ranking and carry
+the redacted error through State preparation. This changes an adapter option;
+there is no schema, migration, runtime flag, model or prompt change. See the
+[batch-153 report](../reports/alpen-batch153-embedding-transport-20261001.md).
+
 ## DEC-20261001-LOCAL-STATE-DELETION — A selected invalid row may be removed
 
 An atomic joint local review may remove one selected State row while retaining
@@ -10089,3 +10101,13 @@ physical model call. Treat this known terminal state separately from malformed
 calls, authorization failures and host defects, which still stop qualification.
 Do not raise the allowance merely because a model rephrased already searched
 questions after a truncated result.
+
+## DEC-20261001-ALPEN-RECOVERY-WORKER — Qualify the actual continuation wrapper
+
+Future Alpen runs use a repository-owned worker frozen with passing runtime hashes.
+Preparation and launch are explicit separate commands. Saved raw responses require
+identical request/stage and response hashes; durable proposals remain subject to
+normal canonical validation. Local exit notification supplements periodic monitoring.
+No external notification service, automatic semantic acceptance, new product schema
+or shortened silence timeout is introduced. Preserve historical worker copies as
+evidence; they are not retroactively modified or treated as updated runtimes.

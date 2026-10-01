@@ -61,10 +61,11 @@ class NativeLookupThenCorrection(GoalProvider):
         return SemanticTurnResponse(calls=(NoChangeCall(reason="Declared intent is unchanged."),))
 
 
+@pytest.mark.parametrize("interruptions", [1, 2])
 @pytest.mark.parametrize("search_first", (False, True), ids=("lookup-only", "search-then-lookup"))
 @pytest.mark.parametrize("write", (False, True), ids=("no-change", "state-and-goal"))
 def test_failed_native_lookup_attempt_replays_before_saved_terminal(
-    connection_factory, monkeypatch, write, search_first
+    connection_factory, monkeypatch, write, search_first, interruptions
 ):
     provider = NativeLookupThenCorrection(write, search_first)
     app, tenant, viewer, owner, atlas = prepare(connection_factory, provider)
@@ -85,13 +86,14 @@ def test_failed_native_lookup_attempt_replays_before_saved_terminal(
 
     def interrupt_terminal(req, lease, outcome):
         terminal_attempts.append(outcome)
-        if len(terminal_attempts) == 1:
+        if len(terminal_attempts) <= interruptions:
             raise RuntimeError("injected interruption before terminal receipt")
         return mark_terminal(req, lease, outcome)
 
     monkeypatch.setattr(app.journal, "mark_terminal", interrupt_terminal)
-    with pytest.raises(RuntimeError, match="before terminal receipt"):
-        app.semantic_loop.run(request)
+    for _ in range(interruptions):
+        with pytest.raises(RuntimeError, match="before terminal receipt"):
+            app.semantic_loop.run(request)
     assert provider.native_calls == 2
     assert provider.lookup_calls == 1
     with connection_factory() as connection:

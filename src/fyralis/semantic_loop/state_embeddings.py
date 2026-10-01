@@ -4,7 +4,7 @@ import hashlib
 import math
 from collections.abc import Callable
 
-from fyralis.foundation import TenantId
+from fyralis.foundation import RedactedProviderError, TenantId
 from fyralis.retrieval import EmbeddingTransport
 from fyralis.semantic_loop.object_states import ConnectionFactory, ObjectLocalStateConflict
 
@@ -50,8 +50,14 @@ def cached_state_vectors(
         batch = missing[offset : offset + 100]
         try:
             vectors = transport.embed(batch)
-        except Exception:
-            raise ObjectLocalStateConflict("State embedding provider unavailable") from None
+        except RedactedProviderError as error:
+            raise ObjectLocalStateConflict(
+                f"State embedding provider unavailable: {error}"
+            ) from None
+        except Exception as error:
+            raise ObjectLocalStateConflict(
+                f"State embedding provider unavailable ({type(error).__name__})"
+            ) from None
         validate_vectors(vectors, len(batch))
         with connect() as connection, connection.cursor() as cursor:
             cursor.executemany(

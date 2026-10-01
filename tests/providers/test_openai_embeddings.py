@@ -65,31 +65,84 @@ def test_malformed_responses_are_rejected_without_exposing_the_body(payload):
         patch(
             "fyralis.providers.openai_embeddings.urlopen",
             return_value=io.BytesIO(json.dumps(payload).encode()),
-        ),
+        ) as http,
         pytest.raises(OpenAIEmbeddingError) as caught,
     ):
-        OpenAIEmbeddingTransport("test-key").embed(("source text",))
+        OpenAIEmbeddingTransport("test-key", max_attempts=3).embed(("source text",))
     assert "source text" not in str(caught.value)
+    assert http.call_count == 1
 
 
 @pytest.mark.parametrize("error", [URLError("test-key source text"), TimeoutError("source text")])
-def test_network_errors_are_redacted_and_not_retried(error):
+def test_network_errors_are_redacted_after_bounded_retries(error):
+    events = []
     with (
         patch("fyralis.providers.openai_embeddings.urlopen", side_effect=error) as http,
+        patch("fyralis.providers.openai_embeddings.time.sleep") as sleep,
         pytest.raises(OpenAIEmbeddingError, match="request failed"),
     ):
-        OpenAIEmbeddingTransport("test-key").embed(("source text",))
-    assert http.call_count == 1
+        OpenAIEmbeddingTransport("test-key", max_attempts=3, diagnostic_sink=events.append).embed(
+            ("source text",)
+        )
+    assert http.call_count == 3
+    assert [call.args[0] for call in sleep.call_args_list] == [1, 2]
+    assert len(events) == 6
+    assert [x["attempt"] for x in events if x["event"] == "embedding_attempt_started"] == [1, 2, 3]
+    assert "source text" not in json.dumps(events) and "test-key" not in json.dumps(events)
 
 
-def test_http_errors_keep_status_without_echoing_provider_details():
+def test_retryable_http_error_recovers_without_changing_the_request():
     error = HTTPError("https://api.openai.com", 429, "test-key", {}, io.BytesIO(b"source text"))
     with (
-        patch("fyralis.providers.openai_embeddings.urlopen", side_effect=error) as http,
-        pytest.raises(OpenAIEmbeddingError, match=r"^OpenAI embeddings HTTP 429$"),
+        patch(
+            "fyralis.providers.openai_embeddings.urlopen",
+            side_effect=[error, io.BytesIO(json.dumps(_reply()).encode())],
+        ) as http,
+        patch("fyralis.providers.openai_embeddings.time.sleep") as sleep,
     ):
-        OpenAIEmbeddingTransport("test-key").embed(("source text",))
-    assert http.call_count == 1
+        assert OpenAIEmbeddingTransport("test-key", max_attempts=3).embed(("source text",)) == (
+            (1.0,) * 512,
+        )
+    assert http.call_count == 2
+    assert http.call_args_list[0].args[0] is http.call_args_list[1].args[0]
+    sleep.assert_called_once_with(1)
+
+
+@pytest.mark.parametrize(
+    "status, expected_calls", [(408, 3), (409, 3), (429, 3), (503, 3), (400, 1)]
+)
+def test_http_errors_keep_status_without_echoing_provider_details(status, expected_calls):
+    error = HTTPError("https://api.openai.com", status, "test-key", {}, io.BytesIO(b"source text"))
+    with (
+        patch("fyralis.providers.openai_embeddings.urlopen", side_effect=error) as http,
+        patch("fyralis.providers.openai_embeddings.time.sleep"),
+        pytest.raises(OpenAIEmbeddingError, match=rf"^OpenAI embeddings HTTP {status}$"),
+    ):
+        OpenAIEmbeddingTransport("test-key", max_attempts=3).embed(("source text",))
+    assert http.call_count == expected_calls
+
+
+def test_default_attempt_budget_and_diagnostic_guard_cannot_be_retried():
+    error = URLError("private details")
+    with patch("fyralis.providers.openai_embeddings.urlopen", side_effect=error) as http:
+        with pytest.raises(OpenAIEmbeddingError):
+            OpenAIEmbeddingTransport("key").embed(("text",))
+        assert http.call_count == 1
+
+    def guard(event):
+        if event["event"] == "embedding_attempt_started":
+            raise RuntimeError("physical embedding budget exhausted")
+
+    with patch("fyralis.providers.openai_embeddings.urlopen") as http:
+        with pytest.raises(RuntimeError, match="budget exhausted"):
+            OpenAIEmbeddingTransport("key", max_attempts=3, diagnostic_sink=guard).embed(("text",))
+        http.assert_not_called()
+
+
+@pytest.mark.parametrize("budget", [0, 4, True, 1.5])
+def test_invalid_retry_budget_is_rejected(budget):
+    with pytest.raises(ValueError, match="max_attempts"):
+        OpenAIEmbeddingTransport("key", max_attempts=budget)
 
 
 def test_configuration_and_empty_input_do_not_contact_the_provider(monkeypatch):

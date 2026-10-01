@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## 2026-10-01 — Keep safe diagnostics and measure recovery separately
+
+A successful retry of the same input is consistent with a transient failure;
+it cannot recover an HTTP status erased by an exception wrapper. Carry a typed,
+redacted provider error through State preparation and record physical attempts
+before relying on retry counts or costs. Keep focused producer-to-consumer and
+saved-review checks ahead of broad gates. Stop-to-next-launch time includes
+investigation, tests, cloning, idle and deliberate pauses; report it separately
+from model/host batch time and do not assign all of it to a single cause.
+
 ## 2026-10-01 — Test the serialized branch of a cross-tool reference
 
 A typed Goal context can pass support-reading tests while a JSON Goal lookup
@@ -7553,3 +7563,12 @@ allowance boundary discarded the in-progress first call. Keep real host defects
 and malformed requests fail-closed, but return a safe terminal result for an
 exhausted optional read so the model can finish with issued context. Test this
 across the process/MCP boundary, not just a direct handler call.
+
+## 2026-10-01 — Qualify recovery wiring, not just the adapter
+
+A passing embedding adapter does not prove worker budgets count retries. A passing
+patcher does not prove the worker can preserve the repair input or restart safely.
+Exercise the actual wrapper with fake inference and real disposable PostgreSQL,
+including constructor failures and process exits. Detect historical PID reuse by
+process identity instead of treating every live numeric PID as a running worker.
+Keep timed local patch replay distinct from full admission and live latency.

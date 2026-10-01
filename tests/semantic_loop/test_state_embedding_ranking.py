@@ -2,7 +2,7 @@ import pytest
 
 from fyralis.app import compose_runtime
 from fyralis.foundation import ObjectId, RunId
-from fyralis.providers import ScriptedProvider
+from fyralis.providers import OpenAIEmbeddingTransport, ScriptedProvider
 from fyralis.retrieval import BootstrapMode, BootstrapRequest
 from fyralis.semantic_loop import RunCapability, RunMode, SemanticRunRequest
 from fyralis.semantic_loop.object_states import ObjectLocalStateConflict
@@ -98,6 +98,51 @@ def test_provider_failure_does_not_fall_back_to_word_overlap(connection_factory,
     with pytest.raises(ObjectLocalStateConflict, match="provider unavailable") as error:
         cached_state_vectors(connection_factory, Broken(), tenant, ("Private text",))
     assert "private" not in str(error.value).lower()
+
+
+def test_http_status_survives_real_state_cache_boundary(connection_factory, tenant, monkeypatch):
+    from urllib.error import HTTPError
+
+    calls = []
+
+    def fail(*args, **kwargs):
+        calls.append(1)
+        raise HTTPError("private-url", 503, "private-key-and-source", {}, None)
+
+    monkeypatch.setattr("fyralis.providers.openai_embeddings.urlopen", fail)
+    monkeypatch.setattr("fyralis.providers.openai_embeddings.time.sleep", lambda _: None)
+    with pytest.raises(ObjectLocalStateConflict, match="OpenAI embeddings HTTP 503") as caught:
+        cached_state_vectors(
+            connection_factory,
+            OpenAIEmbeddingTransport("private-key", max_attempts=3),
+            tenant,
+            ("Private text",),
+        )
+    assert len(calls) == 3
+    assert "private" not in str(caught.value).lower()
+
+
+def test_transient_embedding_recovery_is_cached_without_another_request(
+    connection_factory, tenant, monkeypatch
+):
+    import io
+    import json
+    from unittest.mock import Mock
+    from urllib.error import URLError
+
+    body = {"model": "text-embedding-3-small", "data": [{"index": 0, "embedding": [1.0] * 512}]}
+    http = Mock(side_effect=[URLError("private details"), io.BytesIO(json.dumps(body).encode())])
+    monkeypatch.setattr("fyralis.providers.openai_embeddings.urlopen", http)
+    monkeypatch.setattr("fyralis.providers.openai_embeddings.time.sleep", lambda _: None)
+    events = []
+    transport = OpenAIEmbeddingTransport("key", max_attempts=3, diagnostic_sink=events.append)
+    first = cached_state_vectors(connection_factory, transport, tenant, ("same text",))
+    assert cached_state_vectors(connection_factory, transport, tenant, ("same text",)) == first
+    assert http.call_count == 2
+    assert [e["succeeded"] for e in events if e["event"] == "embedding_attempt_completed"] == [
+        False,
+        True,
+    ]
 
 
 def test_real_preparation_selects_paraphrase_and_reuses_embedding_cache(

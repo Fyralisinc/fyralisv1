@@ -1,5 +1,30 @@
 # Current implementation context
 
+## 2026-10-01 — Paused Alpen: cheaper detection and recovery tooling
+
+A repository-owned worker now covers physical embedding retry accounting, exact-input
+response replay, immediate exit diagnostics and local notifications. A separate
+recovery CLI checks the frozen plan, proof hashes, active processes and clone
+space before preparing an isolated continuation; launch remains explicit. The final gate passed 587 tests plus static checks. Tests
+use disposable databases and mocked inference. V61 and the monitor remain paused;
+no live recovery speedup is claimed. See the [runbook](../runbooks/alpen-recovery.md)
+and [audit](../reports/alpen-recovery-cycle-20261001.md).
+
+## 2026-10-01 — V61 batch 153 stopped before model call on State embedding
+
+V61 completed batch 152 in one model call and exact 12/12 routes, then stopped
+during batch-153 initial context preparation after four successful embedding
+requests and one failed request. No model or repair call ran and 0/12 routes
+published. The failed 3,081-token Evidence query succeeded on a direct retry;
+the original provider status is unknowable because State preparation masked it.
+The transport now supports explicit bounded retries with per-attempt events;
+existing callers keep one attempt. Safe provider errors survive State
+preparation. The user paused the run and monitor; V61 remains frozen. The
+recovery audit also fixed missing configured-company State in the direct-root
+selector and moved boundary tests before the required integration gate. No
+continuation is launched. See the [recovery audit](../reports/alpen-recovery-cycle-20261001.md) and
+[embedding investigation](../reports/alpen-batch153-embedding-transport-20261001.md).
+
 ## 2026-10-01 — V60 batch 152 stopped on Goal support JSON decoding
 
 After batch 151's exact 16/16 completion, V60 stopped inside its first
@@ -10,7 +35,8 @@ strict Python enum. The shared reader now decodes that nested handle as JSON.
 A new cross-tool test covers lookup then both ordinary and Goal-supported
 Evidence reads. The 514-test assimilation gate passed with typing,
 architecture, contracts, and scoped lint/format. V60 and earlier artifacts
-remain preserved; an isolated live retry is pending. See the
+remain preserved. V61 completed the retry in one call with exact 12/12 route
+publication. See the
 [investigation](../reports/alpen-batch152-goal-support-json-20261001.md).
 
 ## 2026-10-01 — V58 batch 151 stopped on an omitted support-only scope

@@ -1,5 +1,18 @@
 # Implementation journey
 
+## 2026-10-01 — Bound transient embedding retries
+
+V61 published batch 152 exactly (12/12) after the Goal support JSON fix. Batch
+153 stopped before any model call when its fifth embedding request failed; the
+same input embedded successfully shortly afterward. The saved error lost the
+provider status. We added optional bounded retries and per-attempt diagnostics;
+safe errors now survive State preparation. Existing callers keep their request
+budgets. A focused regression pass fixed configured-company State omitted by
+routing and corrected one stale Search write-authority assertion. The gate now
+runs those boundaries first and stops on the first failure. The user paused
+the worker and monitor; V61 remains untouched. See the
+[batch-153 report](../reports/alpen-batch153-embedding-transport-20261001.md).
+
 ## 2026-10-01 — Decode Goal support at its actual wire boundary
 
 V60 published batch 151 exactly and stopped before a batch-152 proposal when
@@ -7,7 +20,8 @@ an Evidence read traversed Goal lookup support. A strict Python-mode handle
 parse rejected the serialized `kind` string before authorization. The earlier
 test covered typed Goal context, so it missed this tool sequence. We changed
 only the JSON-to-contract boundary and added a lookup-to-read integration test.
-The V60 bundle and 0/16 batch-152 publication remain preserved. See the
+The V60 bundle and 0/12 batch-152 publication remain preserved; V61 later
+completed the retry with exact 12/12 publication. See the
 [batch-152 report](../reports/alpen-batch152-goal-support-json-20261001.md).
 
 ## 2026-10-01 — Preserve write scope without selected State entries
@@ -17925,3 +17939,18 @@ matrix database, failures and unrelated local work remain preserved. See the
 [matrix report](../reports/frontend-live-model-matrix-qualification-20260919.md). No decisions or
 TODO changed because the repair restores the intended existing boundary and leaves no agreed
 deferral.
+
+## 2026-10-01 — Repository-owned paused Alpen recovery
+
+Added the tested worker, metadata diagnosis, saved-repair suite and explicit
+prepare/launch commands. The gate now exercises the same worker used by future
+continuations. Tests caught an undeclared tokenizer dependency, an exit-reporting
+variable error, and stale-PID blocking before live spending. V58/V59 patch replay
+exactly matches V60's saved accepted proposal without publication. Future worker
+copies replace manual per-run script edits; historical bundles remain immutable.
+Alpen stays paused and the scheduled monitor is unchanged. No semantic-quality or
+live speedup claim. See docs/runbooks/alpen-recovery.md for activation boundaries.
+
+Closeout proof: 587 provider-free tests, typing, architecture, contracts and scoped
+lint/format passed. The accepted receipt binds the future worker to runtime hashes.
+No live call, Alpen clone or restart occurred.

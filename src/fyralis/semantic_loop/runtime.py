@@ -4170,7 +4170,8 @@ def _object_local_state_contexts(
                 question for result in state.searches for question in result.request.questions
             )
         )
-        # Explicit Object lookups must offer their State even for a pronoun-only source.
+        # Direct roots (including the configured company) must offer State even
+        # for a pronoun-only source.
         # Give otherwise-unassigned direct seeds their own structural need; never attribute
         # an Object to every source merely because another source/lookup introduced it.
         signaled_objects = {object_id for signal in signals for object_id in signal.object_ids}
@@ -4178,7 +4179,9 @@ def _object_local_state_contexts(
             StateEntryRoutingSignal(
                 signal_id=f"object:{object_id}", text="", object_ids=(object_id,)
             )
-            for object_id in sorted(set(request.direct_state_object_ids) - signaled_objects)
+            for object_id in sorted(
+                set(_object_state_target_ids(request, state.exposure)) - signaled_objects
+            )
         )
         similarities: dict[str, dict[str, float]] = {}
         if embed is not None and candidates and signals:

@@ -4,7 +4,7 @@ V60 completed batch 151 with zero new model calls and exact 16/16 route
 publication, then stopped at batch 152 inside its first model call. The model
 made Search, Object, identity, and Goal lookups, followed by an Evidence range
 read. The host rejected that read as `evidence_read_unavailable`; zero repair
-calls ran and 0/16 routes published. V60 and all earlier bundles, databases,
+calls ran and 0/12 routes published. V60 and all earlier bundles, databases,
 and receipts remain preserved. No batch-152 proposal was saved.
 
 The saved tool diagnostic identifies the failure before Evidence hydration:
@@ -30,4 +30,6 @@ test performs a Goal lookup, confirms its support handle is serialized JSON,
 then reads both a separately issued trigger and a Goal support. This fails at
 the old boundary and passes with JSON-mode decoding. The 514-test assimilation
 gate passed with typing, architecture, and contract checks; scoped lint and
-format pass. Live batch completion remains a separate proof step.
+format pass. V61 later completed batch 152 in one call and exact 12/12 route
+publication. The previous 16-route count in this report was a transcription
+error; V59, V60, and V61 frozen manifests each show 12 batch-152 routes.

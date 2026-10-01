@@ -7,7 +7,12 @@ from fyralis.foundation.access import (
 )
 from fyralis.foundation.clock import Clock, FrozenClock, SystemClock
 from fyralis.foundation.contract import Contract
-from fyralis.foundation.errors import ContractConflict, FyralisError, StaleSnapshot
+from fyralis.foundation.errors import (
+    ContractConflict,
+    FyralisError,
+    RedactedProviderError,
+    StaleSnapshot,
+)
 from fyralis.foundation.ids import (
     CommandId,
     EvidenceId,
@@ -38,6 +43,7 @@ __all__ = [
     "PrincipalContext",
     "PrincipalId",
     "PropositionId",
+    "RedactedProviderError",
     "RunHandle",
     "RunId",
     "SourceInstanceId",

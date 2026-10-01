@@ -108,7 +108,10 @@ def test_visible_goal_support_can_be_read_without_broad_context_refresh(connecti
         app.semantic_loop._preview_identity_state = original
 
 
-def test_goal_lookup_json_support_does_not_break_later_evidence_reads(connection_factory):
+@pytest.mark.parametrize("roundtrips", [1, 3])
+def test_goal_lookup_json_support_does_not_break_later_evidence_reads(
+    connection_factory, roundtrips
+):
     app, request = seeded(connection_factory, PagesThenWrite())
     session = _session(app, request)
     session.save_recovery = lambda: None
@@ -116,7 +119,10 @@ def test_goal_lookup_json_support_does_not_break_later_evidence_reads(connection
     trigger = turn.context.trigger.evidence_handles[0].token
     owner = next(o.handle for o in turn.context.resolved_objects if o.canonical_name == "Rook")
     page = session.lookup_goals(GoalLookupCall(owner=owner, limit=20).model_dump(mode="json"))
-    support = page.result["goals"][0]["basis_evidence"][0]
+    wire = page.result
+    for _ in range(roundtrips):
+        wire = json.loads(json.dumps(wire))
+    support = wire["goals"][0]["basis_evidence"][0]
     assert support["kind"] == "evidence"
     assert session.read_evidence_contents((trigger,))[trigger]
     assert session.read_evidence_contents((support["token"],))[support["token"]]
