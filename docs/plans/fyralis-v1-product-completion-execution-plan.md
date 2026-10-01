@@ -737,6 +737,11 @@ restrictive compartment changes therefore hide already-stored rows without claim
 row moved by a newer revision is not revoked from its old parent. Empty lineage is reported rather
 than treated as proof of no historical rows. Pre-migration installations require authoritative
 recapture or conservative fencing before this path can be activated.
+C16D2g1-local schedules one separate non-paginated schema resource beside every selected data-source
+query. The exact `data_sources/{id}` response is raw-custodied only after object, ID and properties
+shape validation, and restart reuses the durable receipt without refetching. Because provider
+permissions can omit related schema configuration, this custody is not dependency-completeness
+proof and has no formula, relation, rollup, canonical Evidence, readiness or Think consumer.
 
 ### Exit gate per capability row
 
@@ -881,6 +886,7 @@ fetchers or manifests alone do not meet this gate.
 | C16D2e1-local — rejected and removed | Notion row-only formula rendering | Strict value-shape validation cannot prove dependency completeness when related-resource access is missing; all formula results remain fail-closed pending schema/dependency/access custody |
 | C16D2f1-local — locally complete | Durable current-revision document attributes | Stable source lineage is written atomically with each immutable document revision; exact tenant/source/key/value lookup follows only the current head, with fresh-install and upgrade RLS proof. No provider restriction is applied yet |
 | C16D2f2-local — locally complete | Notion data-source authority restriction | Digest-bound deselect/disable/generation/narrowing deltas restrict every matching current row through locked conditional entitlements; moved rows, replay, empty lineage and stored-Evidence hiding pass without deletion inference |
+| C16D2g1-local — locally complete | Notion selected data-source schema custody | Separate strict non-paginated schema resources preserve exact provider bytes through restart-safe raw custody; permission-filtered schema is not treated as dependency completeness or canonical semantics |
 | C16D2c3b…live | Remaining Notion database/lifecycle and provider qualification | Pre-009 recapture/fencing, dependency-qualified formulas, paginated relations/rollups/files, provider-derived moves and inherited ACLs, retained-child reconciliation, external/file-upload/media attachments, approved live shadow and deployed load/SLO qualification |
 | C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

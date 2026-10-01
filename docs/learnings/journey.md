@@ -5023,7 +5023,10 @@ does not authorize another Codex CLI call.
   data-source restriction deltas and hides every matching current row through unavailable
   entitlements. Each write rechecks current lineage under the document lock, so a moved row survives
   an old-parent restriction. Empty/pre-migration lineage remains an explicit activation gate; no
-  provider deletion, route release or Think behavior is introduced.
+  provider deletion, route release or Think behavior is introduced. C16D2g1-local now adds each
+  selected data source's exact schema response as a separate restart-safe raw-custody resource.
+  Exact object/ID/properties shape is checked, but the permission-filtered response is not treated as
+  complete dependency authority and has no canonical Evidence or readiness consumer.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20106,3 +20109,28 @@ Lifecycle accounting:
 - Deferred: authoritative recapture or conservative fencing for pre-009 installations, live
   provider move/inherited-ACL facts, deployed scheduling/concurrency/load and remaining complex
   property/attachment families.
+
+## 2026-10-01 — C16D2g1 custodies selected data-source schemas without interpreting them
+
+Tests first required every selected Notion data source to schedule one query resource and one
+separate schema resource. The client now reads `data_sources/{id}`, accepts only the requested
+`data_source` object with an object-valued `properties` member, and passes the exact response bytes
+through the existing raw object, broker, receipt, cursor-last and restart-resume path. Schema reads
+are non-paginated and never register row descendants.
+
+This is deliberately custody, not a completeness claim. Notion documents that relation schema can
+be omitted when the integration lacks access to a related data source. The stored response therefore
+does not authorize formulas, relations, rollups or readiness and has no canonical adapter consumer.
+
+Lifecycle accounting:
+
+- Added: one schema resource per selected data source, a strict bounded client branch, exact-byte
+  worker custody and restart/malformed/non-pagination regressions.
+- Modified: selected data-source root scheduling and resume kind classification only; no schema,
+  migration, canonical contract or public API changed.
+- Superseded: nothing. Existing query, row metadata and block resources retain their exact behavior.
+- Retired or deleted: nothing; historical custody, Evidence, receipts and migrations are preserved.
+- Preserved: tenant/source/installation authority, workspace checks, query/row inventories,
+  canonical property policy, pending routes, downstream batching and disabled live/Think roles.
+- Deferred: property-item pagination, schema/dependency/access completeness, relation/rollup/file
+  semantics, formulas, live provider facts and deployed activation.

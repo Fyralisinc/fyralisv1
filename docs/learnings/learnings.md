@@ -7027,3 +7027,14 @@ Future guardrail: when a lifecycle or access mutation depends on current source 
 canonical head and recheck the exact immutable revision attribute in the same transaction as the
 mutation. Treat a mismatch as an explicit no-op. Keep installation-level admission fencing as a
 separate composition responsibility so new stale-authority writes cannot escape the candidate scan.
+
+## LRN-20261001-INGESTION-121 — Provider schema custody does not prove dependency completeness
+
+A provider can return a valid schema object while omitting relationship configuration that the
+current integration is not permitted to see. Exact custody and strict response shape therefore prove
+what was returned, not that every semantic dependency was returned or accessible.
+
+Future guardrail: retain provider schema as an independently versioned raw fact before interpreting
+complex properties. Require explicit dependency enumeration plus current access and terminal item
+pagination before admitting relationship-backed or computed values into canonical Evidence. Never
+use a successful schema read by itself to enable readiness.

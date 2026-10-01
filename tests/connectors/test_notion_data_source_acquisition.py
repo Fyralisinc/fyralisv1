@@ -19,6 +19,8 @@ from fyralis.connectors.notion import (
     notion_selected_data_source_resources_v1,
 )
 from fyralis.connectors.runtime import (
+    AcquisitionLaneV1,
+    AcquisitionResourceV1,
     InMemoryRawBroker,
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
@@ -167,13 +169,215 @@ def test_selected_data_source_resources_are_deterministic_and_authority_bound() 
 
     assert tuple(item.resource_id for item in resources) == (
         "data_source/data-source-alpha/query",
+        "data_source/data-source-alpha/schema",
         "data_source/data-source-zeta/query",
+        "data_source/data-source-zeta/schema",
     )
     with pytest.raises(ValueError, match="authority does not match"):
         notion_selected_data_source_resources_v1(
             installation,
             authority=authority.model_copy(update={"installation_generation": 5}),
         )
+
+
+def test_data_source_schema_is_fetched_as_bounded_nonpaginated_raw_custody() -> None:
+    schema = json.dumps(
+        {
+            "object": "data_source",
+            "id": "data-source-atlas",
+            "properties": {
+                "Related": {"id": "relation-property", "type": "relation", "relation": {}},
+                "Status": {"id": "status-property", "type": "status", "status": {}},
+            },
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    with mock_source([(200, {}, _me()), (200, {}, schema)]) as (base_url, requests):
+        authority = _authority()
+        client = NotionDataSourceResourceClientV1(
+            _config(base_url),
+            _credential(),
+            current_authority=lambda: authority,
+            sleep=lambda _: None,
+        )
+        page = client.fetch(
+            AcquisitionResourceV1(
+                tenant_id=authority.tenant_id,
+                source_instance_id=authority.source_instance_id,
+                connector_installation_id=authority.connector_installation_id,
+                installation_generation=authority.installation_generation,
+                resource_id="data_source/data-source-atlas/schema",
+                lane=AcquisitionLaneV1.LIVE,
+            ),
+            cursor=None,
+        )
+
+    assert [path for path, _authorization in requests] == [
+        "/v1/users/me",
+        "/v1/data_sources/data-source-atlas",
+    ]
+    assert page.resource_kind == "notion_data_source_schema"
+    assert page.complete
+    assert page.next_cursor is None
+    assert page.raw_response == schema
+
+
+@pytest.mark.parametrize(
+    ("payload", "message"),
+    (
+        (
+            {"object": "page", "id": "data-source-atlas", "properties": {}},
+            "different data-source schema",
+        ),
+        (
+            {"object": "data_source", "id": "data-source-other", "properties": {}},
+            "different data-source schema",
+        ),
+        (
+            {"object": "data_source", "id": "data-source-atlas", "properties": []},
+            "malformed data-source properties",
+        ),
+    ),
+)
+def test_data_source_schema_fails_closed_on_malformed_identity_or_properties(
+    payload: dict[str, object], message: str
+) -> None:
+    raw = json.dumps(payload, separators=(",", ":")).encode()
+    with mock_source([(200, {}, _me()), (200, {}, raw)]) as (base_url, requests):
+        authority = _authority()
+        client = NotionDataSourceResourceClientV1(
+            _config(base_url),
+            _credential(),
+            current_authority=lambda: authority,
+            sleep=lambda _: None,
+        )
+        resource = notion_selected_data_source_resources_v1(
+            _installation(authority), authority=authority
+        )[1]
+        with pytest.raises(NotionAcquisitionError, match=message):
+            client.fetch(resource, cursor=None)
+    assert len(requests) == 2
+
+
+def test_data_source_schema_rejects_a_pagination_cursor() -> None:
+    with mock_source([(200, {}, _me())]) as (base_url, requests):
+        authority = _authority()
+        client = NotionDataSourceResourceClientV1(
+            _config(base_url),
+            _credential(),
+            current_authority=lambda: authority,
+            sleep=lambda _: None,
+        )
+        resource = notion_selected_data_source_resources_v1(
+            _installation(authority), authority=authority
+        )[1]
+        with pytest.raises(NotionAcquisitionError, match="schema cannot be paginated"):
+            client.fetch(resource, cursor="unexpected")
+    assert len(requests) == 1
+
+
+def test_governed_worker_custodies_exact_data_source_schema_bytes(
+    connection_factory,
+) -> None:
+    schema = json.dumps(
+        {
+            "object": "data_source",
+            "id": "data-source-atlas",
+            "properties": {"Status": {"id": "status-property", "type": "status"}},
+        },
+        separators=(",", ":"),
+    ).encode()
+    with mock_source([(200, {}, _me()), (200, {}, schema)]) as (base_url, requests):
+        configuration = _config(base_url)
+        authority = configuration.authority
+        installation = _installation(authority)
+        state = PostgresAcquisitionState(connection_factory)
+        state.register_installation(installation, now=NOW)
+        resource = notion_selected_data_source_resources_v1(installation, authority=authority)[1]
+        state.register_resource(resource, now=NOW)
+        objects = InMemoryRawObjectStore()
+        broker = InMemoryRawBroker()
+        worker = NotionGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=NotionDataSourceResourceClientV1(
+                configuration,
+                _credential(),
+                current_authority=lambda: authority,
+                sleep=lambda _: None,
+            ),
+            objects=objects,
+            broker=broker,
+            owner_id="notion-data-source-schema",
+        )
+
+        assert worker.process_one(now=NOW) is not None
+        assert worker.process_one(now=NOW + timedelta(microseconds=1)) is None
+
+    assert [path for path, _authorization in requests] == [
+        "/v1/users/me",
+        "/v1/data_sources/data-source-atlas",
+    ]
+    message = RawCaptureMessageV2.model_validate_json(broker.messages[0], strict=True)
+    assert message.resource_kind == "notion_data_source_schema"
+    assert objects.read(message.object_key) == schema
+
+
+def test_governed_worker_resumes_schema_after_durable_custody_without_refetch(
+    connection_factory,
+) -> None:
+    schema = json.dumps(
+        {"object": "data_source", "id": "data-source-atlas", "properties": {}},
+        separators=(",", ":"),
+    ).encode()
+    with mock_source([(200, {}, _me()), (200, {}, schema)]) as (base_url, requests):
+        configuration = _config(base_url)
+        authority = configuration.authority
+        installation = _installation(authority)
+        state = PostgresAcquisitionState(connection_factory)
+        state.register_installation(installation, now=NOW)
+        resource = notion_selected_data_source_resources_v1(installation, authority=authority)[1]
+        state.register_resource(resource, now=NOW)
+        objects = InMemoryRawObjectStore()
+        broker = InMemoryRawBroker()
+
+        def stop_after_custody(stage: str) -> None:
+            assert stage == "custody_recorded"
+            raise RuntimeError("synthetic worker stop")
+
+        stopped = NotionGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=NotionDataSourceResourceClientV1(
+                configuration,
+                _credential(),
+                current_authority=lambda: authority,
+                sleep=lambda _: None,
+            ),
+            objects=objects,
+            broker=broker,
+            owner_id="notion-schema-stopped",
+            after_stage=stop_after_custody,
+        )
+        with pytest.raises(RuntimeError, match="synthetic worker stop"):
+            stopped.process_one(now=NOW)
+
+        resumed = NotionGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=stopped.client,
+            objects=objects,
+            broker=broker,
+            owner_id="notion-schema-resumed",
+        )
+        assert resumed.process_one(now=NOW + timedelta(microseconds=1)) is not None
+
+    assert len(requests) == 2
+    assert len(broker.messages) == 1
+    message = RawCaptureMessageV2.model_validate_json(broker.messages[0], strict=True)
+    assert message.resource_kind == "notion_data_source_schema"
+    assert objects.read(message.object_key) == schema
 
 
 def test_governed_data_source_custodies_query_rows_and_nested_blocks(
@@ -205,6 +409,8 @@ def test_governed_data_source_custodies_query_rows_and_nested_blocks(
         state = PostgresAcquisitionState(connection_factory)
         state.register_installation(installation, now=NOW)
         for resource in notion_selected_data_source_resources_v1(installation, authority=authority):
+            if not resource.resource_id.endswith("/query"):
+                continue
             state.register_resource(resource, now=NOW)
         objects = InMemoryRawObjectStore()
         broker = InMemoryRawBroker()

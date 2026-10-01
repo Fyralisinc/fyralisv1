@@ -8,7 +8,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Annotated, Protocol
+from typing import Annotated, Literal, Protocol
 from urllib.parse import urlsplit
 
 from pydantic import Field
@@ -214,7 +214,9 @@ class NotionDataSourceResourceClientV1:
             or resource.range_end is not None
         ):
             raise NotionAcquisitionError("Notion resource authority does not match configuration")
-        data_source_id, page_id, depth, block_id = _parse_data_source_resource(resource.resource_id)
+        data_source_id, page_id, depth, block_id, action = _parse_data_source_resource(
+            resource.resource_id
+        )
         if data_source_id not in {item.data_source_id for item in authority.selected_data_sources}:
             raise NotionAcquisitionError(
                 "Notion resource is outside selected data-source authority"
@@ -224,7 +226,7 @@ class NotionDataSourceResourceClientV1:
         self.assert_current_authority()
         self._assert_workspace()
         try:
-            if page_id is None:
+            if action == "query":
                 body: dict[str, object] = {"page_size": self._configuration.page_size}
                 if cursor is not None:
                     body["start_cursor"] = cursor
@@ -258,7 +260,29 @@ class NotionDataSourceResourceClientV1:
                     complete,
                     response.raw,
                 )
-            elif depth is None:
+            elif action == "schema":
+                if cursor is not None:
+                    raise NotionAcquisitionError("Notion data-source schema cannot be paginated")
+                response = self._http.get(f"/v1/data_sources/{data_source_id}")
+                if (
+                    response.payload.get("object") != "data_source"
+                    or _object_id(response.payload.get("id"), "data-source ID") != data_source_id
+                ):
+                    raise NotionAcquisitionError(
+                        "Notion returned a different data-source schema than requested"
+                    )
+                _object(response.payload.get("properties"), "data-source properties")
+                result = _page(
+                    authority.installation_generation,
+                    "notion_data_source_schema",
+                    resource.resource_id,
+                    None,
+                    None,
+                    True,
+                    response.raw,
+                )
+            elif action == "metadata":
+                assert page_id is not None
                 if cursor is not None:
                     raise NotionAcquisitionError("Notion row metadata cannot be paginated")
                 response = self._http.get(f"/v1/pages/{page_id}")
@@ -286,7 +310,7 @@ class NotionDataSourceResourceClientV1:
                     response.raw,
                 )
             else:
-                assert depth is not None and block_id is not None
+                assert action == "blocks" and depth is not None and block_id is not None
                 query: dict[str, str | int] = {"page_size": self._configuration.max_blocks_per_page}
                 if cursor is not None:
                     query["start_cursor"] = cursor
@@ -617,27 +641,28 @@ class NotionGovernedAcquisitionWorker:
         ):
             raise NotionAcquisitionError("durable Notion raw custody failed integrity verification")
         if resource.resource_id.startswith("data_source/"):
-            _data_source_id, _page_id, depth, _block_id = _parse_data_source_resource(
+            _data_source_id, _page_id, depth, _block_id, action = _parse_data_source_resource(
                 resource.resource_id
             )
+            resource_kind = {
+                "query": "notion_data_source_query",
+                "schema": "notion_data_source_schema",
+                "metadata": "notion_data_source_page_metadata",
+                "blocks": "notion_data_source_block_children",
+            }[action]
         else:
             _page_id, depth, _block_id = _parse_resource(resource.resource_id)
+            resource_kind = (
+                "notion_page_metadata"
+                if depth is None
+                else "notion_block_attachment"
+                if depth == 0
+                else "notion_block_children"
+            )
         return (
             _page(
                 self.installation.installation_generation,
-                (
-                    "notion_data_source_query"
-                    if resource.resource_id.startswith("data_source/") and _page_id is None
-                    else "notion_data_source_page_metadata"
-                    if resource.resource_id.startswith("data_source/") and depth is None
-                    else "notion_data_source_block_children"
-                    if resource.resource_id.startswith("data_source/")
-                    else "notion_page_metadata"
-                    if depth is None
-                    else "notion_block_attachment"
-                    if depth == 0
-                    else "notion_block_children"
-                ),
+                resource_kind,
                 resource.resource_id,
                 attempt.cursor_before,
                 attempt.cursor_after,
@@ -686,9 +711,13 @@ class NotionGovernedAcquisitionWorker:
     def _register_data_source_children(
         self, parent: AcquisitionResourceV1, raw_page: bytes, *, now: datetime
     ) -> None:
-        data_source_id, page_id, depth, _block_id = _parse_data_source_resource(parent.resource_id)
+        data_source_id, page_id, depth, _block_id, action = _parse_data_source_resource(
+            parent.resource_id
+        )
+        if action == "schema":
+            return
         payload = _closed_object(raw_page)
-        if page_id is None:
+        if action == "query":
             for raw in _list(payload.get("results"), "data-source results"):
                 row = _object(raw, "data-source row")
                 row_id = _object_id(row.get("id"), "row page ID")
@@ -717,8 +746,9 @@ class NotionGovernedAcquisitionWorker:
                     now=now + timedelta(microseconds=1),
                 )
             return
-        if depth is None:
+        if action == "metadata":
             return
+        assert action == "blocks" and page_id is not None and depth is not None
         for raw in _list(payload.get("results"), "block results"):
             block = _object(raw, "block")
             if block.get("has_children") is not True:
@@ -864,10 +894,11 @@ def notion_selected_data_source_resources_v1(
             source_instance_id=installation.source_instance_id,
             connector_installation_id=installation.connector_installation_id,
             installation_generation=installation.installation_generation,
-            resource_id=f"data_source/{item.data_source_id}/query",
+            resource_id=f"data_source/{item.data_source_id}/{action}",
             lane=AcquisitionLaneV1.LIVE,
         )
         for item in authority.selected_data_sources
+        for action in ("query", "schema")
     )
 
 
@@ -944,10 +975,18 @@ def _parse_resource(value: str) -> tuple[str, int | None, str | None]:
 
 def _parse_data_source_resource(
     value: str,
-) -> tuple[str, str | None, int | None, str | None]:
+) -> tuple[
+    str,
+    str | None,
+    int | None,
+    str | None,
+    Literal["query", "schema", "metadata", "blocks"],
+]:
     parts = value.split("/")
     if len(parts) == 3 and parts[0] == "data_source" and parts[2] == "query":
-        return _object_id(parts[1], "data-source ID"), None, None, None
+        return _object_id(parts[1], "data-source ID"), None, None, None, "query"
+    if len(parts) == 3 and parts[0] == "data_source" and parts[2] == "schema":
+        return _object_id(parts[1], "data-source ID"), None, None, None, "schema"
     if (
         len(parts) == 5
         and parts[0] == "data_source"
@@ -959,6 +998,7 @@ def _parse_data_source_resource(
             _object_id(parts[3], "row page ID"),
             None,
             None,
+            "metadata",
         )
     if (
         len(parts) == 8
@@ -975,6 +1015,7 @@ def _parse_data_source_resource(
             _object_id(parts[3], "row page ID"),
             int(parts[5]),
             _object_id(parts[7], "block ID"),
+            "blocks",
         )
     raise NotionAcquisitionError("malformed Notion data-source resource identity")
 

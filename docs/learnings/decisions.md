@@ -10972,3 +10972,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: deselect/disable/generation/narrowing/broadening matrix, two-row stored-Evidence hiding,
   moved-row survival, conditional stale-lineage skip, replay, empty lineage, identity/digest tamper,
   tenant/source-scoped lookup, architecture and public-contract checks.
+
+## DEC-20261001-394 — Custody data-source schema separately from semantic completeness
+
+- Status: accepted for local/provider-free C16D2g1; semantic and live/deployed use remains
+  unapproved.
+- Context: property-item retrieval and later dependency checks need the provider's selected
+  data-source property schema, but Notion can omit relation configuration when the integration lacks
+  access to a related data source. Treating the schema response as complete would repeat the failed
+  row-only formula assumption.
+- Decision: schedule `data_source/{id}/schema` beside each selected query resource, validate the
+  exact returned object and ID plus an object-valued `properties` member, and retain its raw bytes
+  through the existing custody worker. Keep the response non-paginated and semantically inert.
+- Consequences: later property work can start from durable exact provider bytes without refetching
+  or changing canonical Evidence. Custody alone cannot prove that dependencies are enumerated or
+  accessible and cannot release a route.
+- Boundary: no property schema is normalized, persisted outside raw custody, or consumed by the row
+  adapter. No formula, relation, rollup, file, Object, authorization, readiness or Think behavior is
+  enabled. Provider and deployment qualification remain open.
+- Evidence: deterministic root scheduling, exact-byte custody, strict identity/properties rejection,
+  cursor rejection and durable-receipt resume without provider refetch, plus the full Notion suite.
