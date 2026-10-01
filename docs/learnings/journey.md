@@ -1,5 +1,15 @@
 # Implementation journey
 
+## 2026-10-01 — Decode Goal support at its actual wire boundary
+
+V60 published batch 151 exactly and stopped before a batch-152 proposal when
+an Evidence read traversed Goal lookup support. A strict Python-mode handle
+parse rejected the serialized `kind` string before authorization. The earlier
+test covered typed Goal context, so it missed this tool sequence. We changed
+only the JSON-to-contract boundary and added a lookup-to-read integration test.
+The V60 bundle and 0/16 batch-152 publication remain preserved. See the
+[batch-152 report](../reports/alpen-batch152-goal-support-json-20261001.md).
+
 ## 2026-10-01 — Preserve write scope without selected State entries
 
 V58 stopped before repair at batch 151 after final admission called one Object

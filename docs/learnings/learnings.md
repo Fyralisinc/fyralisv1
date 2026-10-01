@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## 2026-10-01 — Test the serialized branch of a cross-tool reference
+
+A typed Goal context can pass support-reading tests while a JSON Goal lookup
+result fails at the same consumer. Strict contracts distinguish Python-mode
+objects from their declared JSON form. Test a real producer-to-consumer tool
+sequence, including an unrelated issued read after the lookup, so decoding
+every disclosed support cannot accidentally block the requested read.
+
 ## 2026-10-01 — Local review must express removal as well as replacement
 
 A repair can be truly localized yet impossible if the patcher permits only

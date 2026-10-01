@@ -1,5 +1,18 @@
 # Current implementation context
 
+## 2026-10-01 — V60 batch 152 stopped on Goal support JSON decoding
+
+After batch 151's exact 16/16 completion, V60 stopped inside its first
+batch-152 model call on `evidence_read_unavailable`, before a proposal, repair,
+or route publication. A serialized Goal lookup support handle passed through
+`RunHandle.model_validate`, which rejected the JSON string `"evidence"` for a
+strict Python enum. The shared reader now decodes that nested handle as JSON.
+A new cross-tool test covers lookup then both ordinary and Goal-supported
+Evidence reads. The 514-test assimilation gate passed with typing,
+architecture, contracts, and scoped lint/format. V60 and earlier artifacts
+remain preserved; an isolated live retry is pending. See the
+[investigation](../reports/alpen-batch152-goal-support-json-20261001.md).
+
 ## 2026-10-01 — V58 batch 151 stopped on an omitted support-only scope
 
 V58's first call completed in 303.8 seconds after V57's timeout. Final State

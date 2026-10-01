@@ -108,6 +108,20 @@ def test_visible_goal_support_can_be_read_without_broad_context_refresh(connecti
         app.semantic_loop._preview_identity_state = original
 
 
+def test_goal_lookup_json_support_does_not_break_later_evidence_reads(connection_factory):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    session = _session(app, request)
+    session.save_recovery = lambda: None
+    turn = session.turn()
+    trigger = turn.context.trigger.evidence_handles[0].token
+    owner = next(o.handle for o in turn.context.resolved_objects if o.canonical_name == "Rook")
+    page = session.lookup_goals(GoalLookupCall(owner=owner, limit=20).model_dump(mode="json"))
+    support = page.result["goals"][0]["basis_evidence"][0]
+    assert support["kind"] == "evidence"
+    assert session.read_evidence_contents((trigger,))[trigger]
+    assert session.read_evidence_contents((support["token"],))[support["token"]]
+
+
 def test_replaced_preview_retains_committed_goal_reads(connection_factory):
     app, request = seeded(connection_factory, PagesThenWrite())
     owner = next(o.handle for o in request.context.resolved_objects if o.canonical_name == "Rook")

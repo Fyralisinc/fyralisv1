@@ -2447,7 +2447,7 @@ class _BatchSession:
                         for goal in lookup.get(field, []):
                             if isinstance(goal, dict):
                                 for value in goal.get("basis_evidence", []):
-                                    handle = RunHandle.model_validate(value)
+                                    handle = RunHandle.model_validate_json(json.dumps(value))
                                     issued[handle.token] = handle
             if (
                 not 1 <= len(handles) <= 8
