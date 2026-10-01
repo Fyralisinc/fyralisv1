@@ -1,16 +1,18 @@
 # Current implementation context
 
-## 2026-10-01 — V50 batch 137 tentative Goal scope stop
+## 2026-10-01 — V50/V51 batch 137 tentative Goal scope stops
 
 V50 stopped during its first batch-137 model call, before repair and with 0/18
 routes published. A Goal lookup had read a tentative Object created inside an
 identity preview. A later `resolve_and_read` replaced that plan, but recovery
 retained the preview-scoped Goal receipt. Reauthorization found no committed
-Object for that scope and rejected `goal_lookup_page_access_changed`. Replacing
-the plan now discards only Goal receipts scoped to uncommitted preview Objects;
-committed scopes still receive normal reauthorization. Focused provider-free
-batch, Goal, validator and static gates pass. V49/V50 receipts remain preserved;
-isolated live resumption is next. See
+Object for that scope and rejected `goal_lookup_page_access_changed`. V51 removed
+that receipt, but kept later receipts with noncontiguous ordinals; its one call
+stopped on `shared Goal lookup receipt order changed`, also with 0/18 routes.
+Replacing the plan now keeps the valid prefix and discards the suffix from the
+first preview-only receipt. Committed receipts in the prefix still receive normal
+reauthorization. Focused provider-free batch, Goal, validator and static gates
+pass. V49–V51 receipts remain preserved; isolated live resumption is next. See
 [investigation](../reports/alpen-batch137-preview-goal-scope-20261001.md).
 
 ## 2026-10-01 — V49 batch 137 Search allowance stop

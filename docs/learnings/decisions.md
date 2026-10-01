@@ -2,12 +2,14 @@
 
 ## DEC-20261001-PREVIEW-GOAL-SCOPE — Retire reads scoped to rolled-back Objects
 
-When a complete identity plan replaces a prior tentative plan, preserve Goal
-lookup receipts only if every scoped Object existed in the canonical registry
-at the frozen Object cutoff. A receipt depending on a preview-only Object is
-obsolete once that plan is replaced. Retain committed scopes and run the usual
-fresh access/page authorization; an existing but inaccessible Object must still
-reject. The same tentative plan keeps its receipts. This changes session
+When a complete identity plan replaces a prior tentative plan, preserve only
+the longest prefix of Goal lookup receipts whose scoped Objects existed in the
+canonical registry at the frozen Object cutoff. A receipt depending on a
+preview-only Object is obsolete once that plan is replaced, and later receipts
+must be retired too: their ordinals cannot form a valid contiguous history if
+the earlier receipt is removed. Run the usual fresh access/page authorization
+for the kept prefix; an existing but inaccessible Object must still reject.
+The same tentative plan keeps its receipts. This changes session
 recovery and preparation only. No schema, migration, configuration, flag, or
 dual path is added. See the
 [batch-137 report](../reports/alpen-batch137-preview-goal-scope-20261001.md).

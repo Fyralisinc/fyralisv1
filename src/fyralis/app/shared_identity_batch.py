@@ -1692,7 +1692,7 @@ class _BatchSession:
         return shadow
 
     def _committed_goal_lookups(self) -> tuple[GoalLookupReceipt, ...]:
-        """Drop reads scoped to Objects from a replaced, rolled-back identity preview."""
+        """Keep the valid receipt prefix after replacing a tentative identity plan."""
         scoped = {
             str(object_id)
             for receipt in self.goal_lookups
@@ -1713,17 +1713,18 @@ class _BatchSession:
                     (str(self.tenant), sorted(scoped), self.snapshot.object_cutoff_version),
                 ).fetchall()
             }
-        return tuple(
-            receipt
-            for receipt in self.goal_lookups
-            if all(
+        kept: list[GoalLookupReceipt] = []
+        for receipt in self.goal_lookups:
+            if not all(
                 str(object_id) in committed
                 for object_id in (
                     *receipt.snapshot.object_ids,
                     *receipt.snapshot.owner_object_ids,
                 )
-            )
-        )
+            ):
+                break
+            kept.append(receipt)
+        return tuple(kept)
 
     def resolve_and_read(
         self, batch: IdentityWireBatchDecisions

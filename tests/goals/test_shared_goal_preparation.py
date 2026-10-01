@@ -101,7 +101,8 @@ def test_replaced_preview_retains_committed_goal_reads(connection_factory):
             )
         }
     )
-    session.goal_lookups = (committed, preview)
+    later = committed.model_copy(update={"ordinal": 3})
+    session.goal_lookups = (committed, preview.model_copy(update={"ordinal": 2}), later)
     assert session._committed_goal_lookups() == (committed,)
 
 
