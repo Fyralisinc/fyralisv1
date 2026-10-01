@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-from fyralis.connectors import NotionDocumentAdaptationV1, normalize_document
+from fyralis.connectors import NotionDocumentAdaptationV1, normalize_notion_document_v1
 from fyralis.evidence import (
     DocumentEntitlement,
     DocumentIngestReceipt,
@@ -80,7 +80,7 @@ class NotionDocumentProjectionService:
             occurrence.document_key,
             occurrence.predecessor_revision_key,
         )
-        normalized = normalize_document(occurrence, prior_sections=prior)
+        normalized = normalize_notion_document_v1(occurrence, prior_sections=prior)
         document = self._evidence.append_document_revision(normalized, command_id)
         binding_ids: list[str] = []
         for item in document.inserted_evidence:

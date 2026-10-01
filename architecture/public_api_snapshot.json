@@ -4312,6 +4312,13 @@
         "title": "Hard Max Characters",
         "type": "integer"
       },
+      "max_native_blocks_per_section": {
+        "default": 32,
+        "maximum": 1000,
+        "minimum": 1,
+        "title": "Max Native Blocks Per Section",
+        "type": "integer"
+      },
       "max_sections": {
         "default": 10000,
         "maximum": 100000,
@@ -4324,6 +4331,11 @@
         "minLength": 1,
         "title": "Policy Id",
         "type": "string"
+      },
+      "stable_native_boundaries": {
+        "default": false,
+        "title": "Stable Native Boundaries",
+        "type": "boolean"
       },
       "target_characters": {
         "default": 4000,

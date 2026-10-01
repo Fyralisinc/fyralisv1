@@ -7,6 +7,7 @@ from typing import cast
 
 from pydantic import model_validator
 
+from fyralis.connectors.documents import DocumentNormalizationPolicy, normalize_document
 from fyralis.connectors.notion.governed import NotionResourcePageV1
 from fyralis.connectors.notion.inventory import (
     NotionDocumentCaptureInventoryV1,
@@ -18,6 +19,8 @@ from fyralis.evidence import (
     DocumentBlockKind,
     DocumentEntitlement,
     DocumentOccurrence,
+    NormalizedDocumentRevision,
+    PriorDocumentSection,
 )
 from fyralis.foundation import Contract
 from fyralis.ingestion import SourceGroundedPrimaryObjectClaimV1
@@ -33,6 +36,25 @@ class NotionDocumentAdaptationV1(Contract):
         if self.occurrence.document_key != expected:
             raise ValueError("Notion document occurrence and primary claim do not match")
         return self
+
+
+_NOTION_DOCUMENT_POLICY_V1 = DocumentNormalizationPolicy(
+    policy_id="notion-native-stable-v1",
+    stable_native_boundaries=True,
+    max_native_blocks_per_section=64,
+)
+
+
+def normalize_notion_document_v1(
+    occurrence: DocumentOccurrence,
+    *,
+    prior_sections: tuple[PriorDocumentSection, ...] = (),
+) -> NormalizedDocumentRevision:
+    return normalize_document(
+        occurrence,
+        prior_sections=prior_sections,
+        policy=_NOTION_DOCUMENT_POLICY_V1,
+    )
 
 
 def adapt_notion_document_capture_v1(

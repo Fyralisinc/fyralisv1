@@ -4992,7 +4992,9 @@ does not authorize another Codex CLI call.
   one deterministic inventory. C16C-local now reverifies that inventory into the existing canonical
   document path, preserves native block topology through stable section Evidence, exactly binds new
   sections to the Notion page Document Object and proves current entitlement revocation hides
-  stored sections. Routes remain pending; provider ACL/lifecycle facts and Think stay disabled.
+  stored sections. C16D1-local proves the same path on 5,000 blocks/50 raw pages and localizes one
+  paragraph revision to exactly one section through a Notion-only native-ID boundary policy. Routes
+  remain pending; provider ACL/lifecycle facts and Think stay disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19660,3 +19662,35 @@ Lifecycle accounting:
 - Deferred: a deployed durable ground-before-route-release composition; provider-derived inherited
   ACLs, move/delete and retained-child reconciliation; attachments/databases; load and approved live
   qualification to later C16 boundaries.
+
+## 2026-10-01 — C16D1-local bounds large Notion revision churn
+
+Tests first generated one complete governed document containing 5,000 paragraphs across 50 raw
+cursor pages (about 463k normalized characters). Inventory, reversed-page adaptation, sectioning,
+durable Evidence/Object projection and command replay all completed, but the revision test exposed
+that adding a few characters to one paragraph changed 59 later adaptively packed sections. That was
+correct deterministic behavior for one snapshot but unacceptable revision stability.
+
+The correction adds an opt-in policy mode to the existing normalizer. Notion uses native-ID hash
+anchors plus a 64-block fallback and the unchanged 8,000-character hard ceiling; every existing
+document continues using the exact `document-structural-v1` behavior and digest. An over-conservative
+first anchor interval passed semantics but took about 51 seconds because it produced too many
+section-binding transactions. The reviewed setting produces 105 sections, and the isolated full
+test—initial durable projection, exact replay and a second revision—completed in 18.14 seconds at
+118,412 KiB max RSS. The second revision changed exactly one section, inserted one Evidence item and
+left every other section unchanged.
+
+Lifecycle accounting:
+
+- Added: opt-in native-stable boundary fields and regressions for update/insertion localization,
+  plus a deterministic 5,000-block governed Notion scale/revision proof.
+- Modified: the Notion projection selects `notion-native-stable-v1`; the public policy snapshot and
+  completion records reflect that additive option. No schema, migration, deployment or Think path changed.
+- Superseded: adaptive character-only packing for governed Notion pages. It remains the unchanged
+  default for every existing provider and historical document.
+- Retired or deleted: nothing. No prior policy, receipt, fixture or compatibility reader changed.
+- Preserved: the exact default policy digest
+  `8d5b5acff7a2977bb43f0078eb343611274bddeda5a889cbdbf0e880ba285e57`,
+  canonical Evidence semantics, citations, entitlements, pending routes and disabled Think.
+- Deferred: representative company-scale concurrency/backlog targets, provider lifecycle/inherited
+  access, retained-child reconciliation, attachments/databases and live qualification.

@@ -10674,3 +10674,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: deterministic Unicode/topology adapter tests, unsupported-content fail-closed test,
   PostgreSQL Evidence/Object replay and exact binding proof, newer-entitlement revocation proof,
   unauthorized pre-write rejection, architecture/public-contract and document regressions.
+
+## DEC-20261001-380 — Give Notion opt-in native-stable section boundaries
+
+- Status: accepted for local/provider-free C16D1; representative company scale and live-provider
+  behavior remain unapproved.
+- Context: the first 5,000-block governed proof showed that adaptive character packing let one short
+  paragraph edit shift 59 later sections. That multiplied Evidence and Object-binding churn despite
+  unchanged native block identities.
+- Decision: extend the existing document normalization policy with an opt-in native-stable mode.
+  The Notion V1 policy uses deterministic hash anchors from native block IDs, a 64-block fallback
+  and the unchanged 8,000-character hard ceiling. The default provider-neutral policy omits the new
+  fields from its digest and retains exactly its prior behavior and digest.
+- Consequences: one paragraph edit in the 5,000-block corpus changes exactly one of 105 sections;
+  an insertion can perturb only the bounded region until the next stable anchor rather than the
+  entire remainder. Notion still uses the common section alignment, manifest, Evidence, citation,
+  entitlement and route machinery. More stable sections also reduce avoidable exact-Object binding
+  work without making one block one Evidence item.
+- Evidence: backward-compatible default policy digest regression; update/insert localization tests;
+  complete 5,000-block/50-page inventory, normalization, durable projection, exact binding and
+  replay; one revised block creates one changed section and one new Evidence item. The final isolated
+  scale test completed in 18.14 seconds at 118,412 KiB max RSS on the local reference host.

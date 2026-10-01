@@ -6890,3 +6890,15 @@ public connector boundary into the existing document contract. Preserve native I
 inventory lineage, take access from trusted authority rather than content, and bind the resulting
 section Evidence to one exact source-referenced Document Object. Do not release downstream work
 until that grounding step has a durable authorized composition.
+
+## LRN-20261001-INGESTION-109 — Character-packed document sections amplify small revisions
+
+Packing blocks until a target character count is deterministic for one snapshot but not stable
+across revisions. A few extra characters can move the boundary, which changes the next section's
+content and repeats through the remainder of a long flat document. On the governed 5,000-block
+Notion corpus, one paragraph edit initially rewrote 59 sections.
+
+Future guardrail: when a provider supplies stable native block IDs, use an explicitly versioned,
+opt-in boundary policy derived from those IDs with a bounded fallback and unchanged hard character
+ceiling. Preserve the default policy digest for existing documents. Measure both section churn and
+durable binding cost; deterministic replay alone does not prove revision stability.

@@ -32,16 +32,24 @@ class DocumentNormalizationPolicy(Contract):
     target_characters: Annotated[int, Field(ge=256, le=100_000)] = 4_000
     hard_max_characters: Annotated[int, Field(ge=256, le=100_000)] = 8_000
     max_sections: Annotated[int, Field(ge=1, le=100_000)] = 10_000
+    stable_native_boundaries: bool = False
+    max_native_blocks_per_section: Annotated[int, Field(ge=1, le=1_000)] = 32
 
     @model_validator(mode="after")
     def sensible_limits(self) -> DocumentNormalizationPolicy:
         if self.target_characters > self.hard_max_characters:
             raise ValueError("document target size cannot exceed its hard maximum")
+        if self.stable_native_boundaries and self.policy_id == "document-structural-v1":
+            raise ValueError("stable native boundaries require a distinct policy identity")
         return self
 
     @property
     def digest(self) -> str:
-        return _digest(self.model_dump(mode="json"))
+        value = self.model_dump(mode="json")
+        if not self.stable_native_boundaries:
+            del value["stable_native_boundaries"]
+            del value["max_native_blocks_per_section"]
+        return _digest(value)
 
 
 @dataclass(frozen=True)
@@ -157,6 +165,15 @@ def _draft_sections(
         text = _normalize_text(block.text).strip()
         if block.kind == DocumentBlockKind.SEPARATOR or not text:
             continue
+        if (
+            pending
+            and policy.stable_native_boundaries
+            and (
+                len(pending) >= policy.max_native_blocks_per_section
+                or _stable_native_boundary(block.native_block_id)
+            )
+        ):
+            flush()
         kind = _section_kind(block)
         rendered_heading = _render_heading(pending_path)
         prefix_length = len(rendered_heading) + (2 if rendered_heading else 0)
@@ -164,7 +181,12 @@ def _draft_sections(
         for piece in pieces:
             projected = _render_length(pending_path, [*(text for _, text in pending), piece])
             incompatible = pending and (kind != pending_kind or kind != DocumentSectionKind.TEXT)
-            if pending and (projected > policy.target_characters or incompatible):
+            character_limit = (
+                policy.hard_max_characters
+                if policy.stable_native_boundaries
+                else policy.target_characters
+            )
+            if pending and (projected > character_limit or incompatible):
                 flush()
             pending_path = tuple(heading_levels[key] for key in sorted(heading_levels))
             pending_kind = kind
@@ -180,6 +202,13 @@ def _draft_sections(
         if len(section.content) > policy.hard_max_characters:
             raise DocumentNormalizationError("normalizer emitted an over-limit section")
     return tuple(result)
+
+
+def _stable_native_boundary(native_block_id: str | None) -> bool:
+    if native_block_id is None:
+        return False
+    digest = hashlib.sha256(native_block_id.encode()).digest()
+    return int.from_bytes(digest[:2], "big") % 128 == 0
 
 
 def _align_sections(

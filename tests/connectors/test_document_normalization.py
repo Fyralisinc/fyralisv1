@@ -112,6 +112,74 @@ def test_normalization_is_deterministic_and_preserves_heading_context() -> None:
     assert first.normalized_content_digest == second.normalized_content_digest
 
 
+def test_default_policy_digest_remains_backward_compatible() -> None:
+    assert DocumentNormalizationPolicy().digest == (
+        "8d5b5acff7a2977bb43f0078eb343611274bddeda5a889cbdbf0e880ba285e57"
+    )
+
+
+def test_opt_in_native_boundaries_localize_one_block_revision() -> None:
+    policy = DocumentNormalizationPolicy(
+        policy_id="notion-native-stable-v1",
+        stable_native_boundaries=True,
+        max_native_blocks_per_section=32,
+    )
+    blocks = tuple(
+        DocumentBlock(
+            kind=DocumentBlockKind.PARAGRAPH,
+            text=f"Stable source block {index:03d} with bounded content.",
+            native_block_id=f"native-{index:03d}",
+        )
+        for index in range(300)
+    )
+    first = normalize_document(_occurrence(blocks), policy=policy)
+    changed = list(blocks)
+    changed[150] = changed[150].model_copy(
+        update={"text": "Stable source block 150 with corrected bounded content."}
+    )
+    second = normalize_document(
+        _occurrence(tuple(changed), revision="r2"),
+        prior_sections=_prior(first),
+        policy=policy,
+    )
+
+    assert len(first.sections) == len(second.sections)
+    assert (
+        sum(
+            section.alignment is DocumentAlignment.DETERMINISTIC_STRUCTURAL
+            for section in second.sections
+        )
+        == 1
+    )
+    assert (
+        sum(section.alignment is DocumentAlignment.NATIVE_EXACT for section in second.sections)
+        == len(second.sections) - 1
+    )
+    assert all(len(section.native_block_ids) <= 32 for section in second.sections)
+
+    inserted = (
+        *blocks[:150],
+        DocumentBlock(
+            kind=DocumentBlockKind.PARAGRAPH,
+            text="One newly inserted native block.",
+            native_block_id="native-inserted",
+        ),
+        *blocks[150:],
+    )
+    after_insert = normalize_document(
+        _occurrence(inserted, revision="r2"),
+        prior_sections=_prior(first),
+        policy=policy,
+    )
+    assert (
+        sum(
+            section.alignment is DocumentAlignment.NATIVE_EXACT for section in after_insert.sections
+        )
+        >= len(after_insert.sections) - 7
+    )
+    assert len(after_insert.removed_prior_section_keys) <= 3
+
+
 def test_reordering_under_same_heading_reuses_native_section_identity() -> None:
     first = normalize_document(_occurrence(_blocks()))
     reordered = (_blocks()[0], *_blocks()[3:], *_blocks()[1:3])

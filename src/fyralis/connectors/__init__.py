@@ -67,6 +67,7 @@ from fyralis.connectors.notion import (
 from fyralis.connectors.notion_documents import (
     NotionDocumentAdaptationV1,
     adapt_notion_document_capture_v1,
+    normalize_notion_document_v1,
 )
 from fyralis.connectors.runtime import (
     AcquisitionCaptureAttemptV1,
@@ -221,6 +222,7 @@ __all__ = [
     "ingestion_topic_v1",
     "normalize_document",
     "normalize_jira_trial_capture_v2",
+    "normalize_notion_document_v1",
     "normalize_slack_message_event_v1",
     "normalize_slack_resource_page_v1",
     "normalize_synthetic",

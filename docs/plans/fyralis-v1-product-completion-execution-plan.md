@@ -680,6 +680,11 @@ authority and current visibility comes only from an explicit trusted document en
 projection does not release its pending document route or activate Think. Later C16 boundaries own
 attachments, databases, moves/deletes, inherited sharing, reconciliation, load and live-provider
 qualification. Raw descendant custody alone is not a complete Notion document or deletion proof.
+C16D1-local qualifies the canonical path on one deterministic 5,000-block/50-page document. Its
+Notion-only normalization policy uses native-ID anchors plus a bounded 64-block fallback, retaining
+the existing 8,000-character hard ceiling. This prevents one edited paragraph from cascading across
+later sections while leaving the provider-neutral V1 policy digest and behavior unchanged. Later
+C16 boundaries still own representative company scale and provider behavior.
 
 ### Exit gate per capability row
 
@@ -810,7 +815,8 @@ fetchers or manifests alone do not meet this gate.
 | C16A-local — locally complete | Notion selected-page raw acquisition | Exact workspace/authority, restart-safe page metadata, complete block pagination and nested-child registration through raw-custody V2; no Evidence or lifecycle inference |
 | C16B-local — locally complete | Notion revision-consistent inventory | Verified same-partition delivery order, equal opening/closing revision and metadata, terminal descendant chains, exact topology and digest-bound inventory |
 | C16C-local — locally complete | Notion canonical document projection | Accepted-inventory revalidation, deterministic native-ID sections, section Evidence, exact page-Object binding, trusted arrival/current access and pending route; no automatic route release or Think |
-| C16D…live | Remaining Notion lifecycle and provider qualification | Moves/deletes, inherited access, reconciliation, large documents, attachments/databases, load and approved live shadow |
+| C16D1-local — locally complete | Notion large-document revision stability | 5,000 blocks/50 raw pages, 463k characters, bounded stable sections, full durable projection/replay and one-paragraph revision changing exactly one section |
+| C16D2…live | Remaining Notion lifecycle and provider qualification | Moves/deletes, inherited access, reconciliation, representative company scale, attachments/databases, load and approved live shadow |
 | C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |
