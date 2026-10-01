@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Document continuation and request diagnostics — 2026-10-01
+
+Implemented native section ordinal/count metadata and bounded authorized adjacent-section
+reads, independent of Search rounds and trigger publication. Recovery retains read IDs and
+rehydrates them; explicit model-visible handles keep continuation usable for final support.
+Private request/terminal diagnostics survive stop-before-return with precise authorized bounds
+and exactly one rejection event. 591 distinct provider-free tests and static gates pass, including real local MCP/process
+mechanics and database publication/recovery. One user-authorized isolated batch126 latency
+rerun follows. Broad continuation remains paused. See [report](../reports/document-continuation-20261001.md)
+and [plan](../plans/fyralis-v1-document-continuation-20261001.md).
+
+
 ## Batch 126 document-boundary correction — 2026-10-01
 
 Deeper investigation corrects the earlier “redundant full-document read” explanation:

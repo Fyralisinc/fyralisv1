@@ -9921,3 +9921,14 @@ Goal rejection issues add safe row/field diagnostics and are omitted when absent
 historical receipt digests remain stable. Unknown host failures are not model repair
 instructions. The opt-in qualification stop policy kills the provider before a tool
 rejection is returned, including protocol and structured/staged rejection shapes.
+
+
+## 2026-10-01 — Document continuation is an explicit authorized read
+
+Expose document/section identity and section count in the native semantic packet. Read only
+immediate authorized neighbors of issued sections at the frozen document revision. Navigation
+does not consume semantic Search or expand assimilation triggers. Persist canonical membership
+in the existing shared recovery payload and freshly hydrate it into explicitly model-visible
+context; a cached receipt is never authority. Keep normalization and historical section
+boundaries unchanged. Qualification must capture private arguments before execution and a
+terminal diagnostic before stopping; safe lifecycle counts remain one per request.

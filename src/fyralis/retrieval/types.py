@@ -239,6 +239,9 @@ class ContextEvidence(Contract):
     document_revision_key: NonEmpty | None = None
     section_key: NonEmpty | None = None
     section_ordinal: Annotated[int, Field(ge=1)] | None = None
+    section_count: Annotated[int, Field(ge=1)] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     section_kind: NonEmpty | None = None
     heading_path: tuple[NonEmpty, ...] = ()
 

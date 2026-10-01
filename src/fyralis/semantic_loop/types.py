@@ -1421,6 +1421,9 @@ class PriorSearch(Contract):
 
 
 class SemanticRunRequest(Contract):
+    document_read_evidence_handles: tuple[RunHandle, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     goal_outcome_context: GoalOutcomeContext | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
@@ -1454,6 +1457,14 @@ class SemanticRunRequest(Contract):
 
     @model_validator(mode="after")
     def valid_run(self) -> "SemanticRunRequest":
+        if (
+            len(self.document_read_evidence_handles)
+            != len(set(self.document_read_evidence_handles))
+            or any(h.kind != HandleKind.EVIDENCE for h in self.document_read_evidence_handles)
+            or not set(self.document_read_evidence_handles)
+            <= {e.handle for e in self.context.visible_evidence}
+        ):
+            raise ValueError("document read handles must be unique issued Evidence in context")
         if self.goal_outcome_context is not None and (
             self.mode != RunMode.QUESTION
             or self.goal_next_context is not None

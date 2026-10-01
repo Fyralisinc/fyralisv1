@@ -71,6 +71,10 @@ def test_review_receipts_retain_decisions_without_changing_responses_or_metadata
 
     assert transcripts[0] == transcripts[1] == transcripts[2]
     assert schemas[0] == schemas[1] == schemas[2]
+    starts = [r for r in receipts if r["event"] == "tool_request_started"]
+    assert len(starts) == 3
+    assert [r["arguments"] for r in starts] == submitted[3:6]
+    receipts = [r for r in receipts if r["event"].startswith("state_review_")]
     assert len(receipts) == 3
     assert [row["arguments"] for row in receipts] == submitted[3:6]
     assert receipts[1]["result"]["status"] == "rejected"

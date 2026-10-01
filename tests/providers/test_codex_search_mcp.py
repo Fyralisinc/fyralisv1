@@ -110,8 +110,11 @@ def test_private_mcp_emits_safe_lifecycle_call_and_debug_result_events() -> None
     assert kinds.count("tool_call_completed") == 2
     assert kinds.count("tool_call_rejected") == 6
     assert kinds[-2:] == ["server_stopping", "server_stopped"]
-    assert len(results) == 2
-    assert results[0]["result"] == {
+    assert len([r for r in results if r["event"] == "tool_request_started"]) == 8
+    assert len([r for r in results if r["event"] == "tool_request_finished"]) == 8
+    search_results = [r for r in results if r["event"] == "tool_result"]
+    assert len(search_results) == 2
+    assert search_results[0]["result"] == {
         "ordinal": 1,
         "questions": ["What changed for Atlas?"],
         "remaining_search_rounds": 1,
@@ -372,7 +375,10 @@ def test_search_delivery_has_one_material_copy_and_preserves_full_audit(mode):
     ) as server:
         asyncio.run(exercise(server))
     assert raw == original
-    assert receipts[0]["result"]["search"] == original["search"]
+    assert (
+        next(r for r in receipts if r["event"] == "tool_result")["result"]["search"]
+        == original["search"]
+    )
 
 
 def test_goal_lookup_gateway_refreshes_issued_context_and_scopes_rejection():
@@ -524,7 +530,7 @@ def test_goal_batch_gateway_calls_host_once_and_refreshes_once(prepared):
         asyncio.run(exercise(server))
     assert calls == [{"queries": queries}]
     assert len(refreshes) == (0 if prepared else 1)
-    assert len(receipts) == 1
+    assert len([r for r in receipts if r["event"] == "goal_lookup_result"]) == 1
 
 
 def test_legacy_goal_session_does_not_advertise_or_execute_batch():

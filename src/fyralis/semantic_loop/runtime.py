@@ -4273,6 +4273,9 @@ def _initial_model_evidence_handles(
             )
         )
     )
+    required_handles = tuple(
+        dict.fromkeys((*required_handles, *request.document_read_evidence_handles))
+    )
     if not set(required_handles) <= {item.handle for item in context.visible_evidence}:
         raise RetrievalHandleError("required State-basis Evidence is absent from model context")
     return tuple(

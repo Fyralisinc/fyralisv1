@@ -7379,3 +7379,15 @@ Context compression needs independent reconstruction tests plus all active promp
 consumers. Native-path tests alone missed ordinary reconciliation's merge guidance.
 Payload size and host/tool intervals measure mechanics; they do not establish model
 understanding, nor does a different live batch prove a controlled speedup.
+
+
+## 2026-10-01 — Test reading through projection, recovery and admission
+
+A complete Evidence row may be an incomplete parent document. Testing range arithmetic or
+hydration alone misses two boundaries: whether the model sees the new record and whether
+final admission recognizes a full read that previously existed only as a preview. Exercise
+split documents and later-batch neighbors through those boundaries, then recovery and exact
+route publication. Capture the tool request at the server before SDK validation/handler
+execution; provider-completed events cannot preserve a request when qualification deliberately
+kills the provider before its tool response. Correlate private request and terminal records
+and verify all rejection shapes count once.

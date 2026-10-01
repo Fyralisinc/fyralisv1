@@ -382,6 +382,7 @@ class CodexCliProvider:
         identity_batch_tools: dict[str, Callable[..., dict[str, object]]] | None = None,
         refresh_context: Callable[[], dict[str, Any]] | None = None,
         evidence_navigation: EvidenceNavigation | None = None,
+        read_document_sections: Callable[[tuple[str, ...]], dict[str, Any]] | None = None,
         state_review_tools: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] | None = None,
         lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
@@ -400,6 +401,7 @@ class CodexCliProvider:
             execute_search,
             refresh_context=refresh_context,
             evidence_navigation=evidence_navigation,
+            read_document_sections=read_document_sections,
             event_sink=self._mcp_event_sink,
             tool_result_sink=self._mcp_tool_result_sink,
             event_context=context,
@@ -429,6 +431,7 @@ class CodexCliProvider:
                 investigation_lookup_enabled=lookup_investigations is not None,
                 goal_lookup_enabled=lookup_goals is not None,
                 evidence_read_enabled=evidence_navigation is not None,
+                document_read_enabled=read_document_sections is not None,
                 search_enabled=search_enabled,
             )
 
@@ -645,6 +648,7 @@ class CodexCliProvider:
     supports_atomic_joint_submission = True
     supports_batched_identity_context = True
     supports_narrow_evidence_reads = True
+    supports_document_section_reads = True
 
     def propose_atomic_joint_batch(
         self,
@@ -660,6 +664,10 @@ class CodexCliProvider:
         repair_feedback: dict[str, Any] | None = None,
         resolve_and_read: Callable[
             [IdentityWireBatchDecisions], tuple[dict[str, Any], SemanticTurnRequest | None]
+        ]
+        | None = None,
+        read_document_sections: Callable[
+            [tuple[str, ...]], tuple[dict[str, Any], SemanticTurnRequest]
         ]
         | None = None,
         read_evidence_contents: Callable[[tuple[str, ...]], dict[str, str]] | None = None,
@@ -681,6 +689,7 @@ class CodexCliProvider:
             repair_feedback=repair_feedback,
             search_enabled=request.remaining_search_rounds > 0,
             resolve_read_enabled=resolve_and_read is not None,
+            document_read_enabled=read_document_sections is not None,
         )
         submission_schema = native_joint_schema(
             question_review.direct_schema(
@@ -740,6 +749,20 @@ class CodexCliProvider:
                 }
             return goal_wire.lookup_result(result)
 
+        def document_wire(handles: tuple[str, ...]) -> dict[str, Any]:
+            nonlocal projected
+            assert read_document_sections is not None
+            result, turn = read_document_sections(handles)
+            projected = reconciliation_request(turn, identity_pending=True)
+            prepared = _native_joint_payload(projected)
+            delivered = {
+                handle for item in result["sections"] for handle in item["adjacent_evidence"]
+            }
+            delta = navigation.project(
+                delivery.update(prepared), prepared=prepared, full_handles=delivered
+            )
+            return {**result, "context_delta": delta}
+
         def resolve_wire(batch: IdentityWireBatchDecisions) -> dict[str, Any]:
             nonlocal projected
             assert resolve_and_read is not None
@@ -764,6 +787,7 @@ class CodexCliProvider:
             },
             refresh_context=refresh_context,
             evidence_navigation=navigation,
+            read_document_sections=document_wire if read_document_sections is not None else None,
             lookup_investigations=lookup_investigations,
             lookup_goals=lookup_goal_wire if lookup_goals is not None else None,
             goal_lookup_batch_enabled=True,
@@ -2753,6 +2777,7 @@ def _atomic_joint_prompt(
     repair_feedback: dict[str, Any] | None,
     search_enabled: bool = True,
     resolve_read_enabled: bool = False,
+    document_read_enabled: bool = False,
 ) -> str:
     """One semantic policy and one binding for the active native joint wire."""
     from fyralis.providers.native_joint_policy import INVESTIGATION_POLICY, SEMANTIC_POLICY
@@ -2763,6 +2788,8 @@ def _atomic_joint_prompt(
     )
 
     callable_tools = ["read_evidence", "lookup_objects"]
+    if document_read_enabled:
+        callable_tools.append("read_document_sections")
     if resolve_read_enabled:
         callable_tools.append("resolve_and_read")
     if search_enabled:
@@ -2788,8 +2815,19 @@ def _atomic_joint_prompt(
         "read_evidence takes reads:[{evidence:<issued handle>,start:<original Unicode character "
         "offset>,end:<exclusive offset>}], at most eight ranges per call. It expands to whole "
         "source paragraphs or lines and reports delivered offsets. A preview or partial read "
-        "cannot support claims about unread text; read the original range before citing it.\n"
-        "Return exactly one structured result with identity_batch and response. The supplied "
+        "cannot support claims about unread text; read the original range before citing it. "
+        "Offsets are local to this Evidence section, never parent-document offsets. Full section "
+        "text does not mean the whole document was delivered. See section_ordinal/section_count.\n"
+        + (
+            "For surrounding document content use read_document_sections with evidence:[<issued "
+            "handle>,...], up to eight seeds. It returns full authorized immediate previous/next "
+            "sections of the frozen revision, with new Evidence handles and context_delta. Repeat "
+            "from a returned section only when more context is needed. This does not spend Search "
+            "rounds. No authorized adjacent section is not proof that the document is complete.\n"
+            if document_read_enabled
+            else ""
+        )
+        + "Return exactly one structured result with identity_batch and response. The supplied "
         "response schema determines required fields for each operation. Omit operation-fixed "
         "fields when the schema omits them; the host fills only those defaults. "
         + INITIAL_PACKET_GUIDANCE
@@ -3166,6 +3204,7 @@ def _mcp_command_config(
     investigation_lookup_enabled: bool = False,
     goal_lookup_enabled: bool = False,
     evidence_read_enabled: bool = False,
+    document_read_enabled: bool = False,
     search_enabled: bool = True,
 ) -> tuple[str, ...]:
     tool_timeout = max(0.1, min(300.0, provider_timeout_seconds * 0.8))
@@ -3198,6 +3237,8 @@ def _mcp_command_config(
         names += ("lookup_goals",)
     if evidence_read_enabled:
         names += ("read_evidence",)
+    if document_read_enabled:
+        names += ("read_document_sections",)
     tool_config = tuple(
         value
         for name in names
@@ -3600,6 +3641,21 @@ def _belief_reconciliation_payload(
                 "bound_object_handles": [handle.token for handle in item.bound_object_handles],
                 "references": _compact_references(
                     [r.model_dump(mode="json") for r in item.references]
+                ),
+                **(
+                    {
+                        "document_key": item.document_key,
+                        "document_title": item.document_title,
+                        "document_revision_key": item.document_revision_key,
+                        "section_key": item.section_key,
+                        "section_ordinal": item.section_ordinal,
+                        "section_count": item.section_count,
+                        "section_kind": item.section_kind,
+                        "heading_path": list(item.heading_path),
+                        "offset_scope": "section",
+                    }
+                    if item.document_key is not None
+                    else {}
                 ),
                 "is_trigger": item.handle in request.trigger_evidence_handles,
             }
@@ -4361,6 +4417,7 @@ def _compact_evidence(value: object) -> list[dict[str, object]]:
         "document_revision_key",
         "section_key",
         "section_ordinal",
+        "section_count",
         "section_kind",
         "heading_path",
     )

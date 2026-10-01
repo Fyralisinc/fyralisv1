@@ -713,3 +713,78 @@ def test_embedding_limit_applies_document_entitlement_before_ranking(
 
     assert candidates.evidence_ids == (visible.inserted_evidence[0].evidence_id,)
     assert hidden.inserted_evidence[0].evidence_id not in candidates.evidence_ids
+
+
+def test_exact_document_neighbors_keep_frozen_revision_and_recheck_access(
+    connection_factory, tenant
+):
+    from fyralis.foundation import HandleKind
+    from fyralis.retrieval import RetrievalHandleError, make_run_handle
+
+    ledger = _ledger(connection_factory, tenant)
+    reader = _principal(tenant, "reader")
+    first = _occurrence(
+        tenant,
+        _entitlement("reader"),
+        blocks=_section_blocks(
+            ("One", "Setup."), ("Two", "Original test results."), ("Three", "Recovery.")
+        ),
+    )
+    ledger.append_document_revision(normalize_document(first), "neighbor-r1")
+    manifest = ledger.document_manifest(
+        tenant, SourceInstanceId("knowledge-docs"), "annual-plan", reader
+    )
+    ids = tuple(s.evidence_id for s in manifest.sections)
+    retrieval = PostgresRetrieval(connection_factory)
+    context = retrieval.bootstrap(
+        tenant,
+        reader,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION, trigger_evidence_ids=ids[:1], scope_id="neighbors"
+        ),
+    )
+    handles = tuple(
+        make_run_handle(tenant, context.snapshot, HandleKind.EVIDENCE, str(i)) for i in ids
+    )
+    expected = {handles[0].token: (ids[1],), handles[1].token: (ids[0], ids[2])}
+    assert (
+        retrieval.document_neighbor_ids(tenant, reader, context.snapshot, handles[:2]) == expected
+    )
+    assert (
+        retrieval.hydrate_evidence(tenant, reader, context.snapshot, ids[:1])
+        .evidence[0]
+        .section_count
+        == 3
+    )
+    foreign = make_run_handle(
+        tenant,
+        context.snapshot.model_copy(update={"scope_id": "foreign"}),
+        HandleKind.EVIDENCE,
+        str(ids[0]),
+    )
+    with pytest.raises(RetrievalHandleError):
+        retrieval.document_neighbor_ids(tenant, reader, context.snapshot, (foreign,))
+    second = first.model_copy(
+        update={
+            "revision_key": "r2",
+            "predecessor_revision_key": "r1",
+            "revision_order": 2,
+            "raw_content_digest": hashlib.sha256(b"neighbor-r2").hexdigest(),
+            "blocks": _section_blocks(("One", "New setup."), ("Two", "NEW results.")),
+        }
+    )
+    ledger.append_document_revision(
+        normalize_document(second, prior_sections=_prior_sections(manifest)), "neighbor-r2"
+    )
+    assert (
+        retrieval.document_neighbor_ids(tenant, reader, context.snapshot, handles[:2]) == expected
+    )
+    ledger.append_document_entitlement(
+        tenant,
+        SourceInstanceId("knowledge-docs"),
+        "annual-plan",
+        _entitlement("different-reader", observed_at=datetime(2026, 8, 13, tzinfo=UTC)),
+        "revoke-neighbors",
+    )
+    with pytest.raises(RetrievalStaleSnapshot):
+        retrieval.document_neighbor_ids(tenant, reader, context.snapshot, handles[:1])

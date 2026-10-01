@@ -97,6 +97,15 @@ class ReconciliationSignalType(Contract):
 
 
 class ReconciliationEvidence(Contract):
+    document_key: NonEmpty | None = None
+    document_title: NonEmpty | None = None
+    document_revision_key: NonEmpty | None = None
+    section_key: NonEmpty | None = None
+    section_ordinal: Annotated[int, Field(ge=1)] | None = None
+    section_count: Annotated[int, Field(ge=1)] | None = None
+    section_kind: NonEmpty | None = None
+    heading_path: tuple[NonEmpty, ...] = ()
+
     surface: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     parent_item_id: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     handle: RunHandle
@@ -723,6 +732,14 @@ def reconciliation_request(
             bound_object_handles=item.bound_object_handles,
             author_object_handle=item.author_object_handle,
             references=item.references,
+            document_key=item.document_key,
+            document_title=item.document_title,
+            document_revision_key=item.document_revision_key,
+            section_key=item.section_key,
+            section_ordinal=item.section_ordinal,
+            section_count=item.section_count,
+            section_kind=item.section_kind,
+            heading_path=item.heading_path,
         )
         for item in visible
     )

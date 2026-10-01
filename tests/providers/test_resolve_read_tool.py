@@ -68,3 +68,96 @@ def test_native_resolve_read_is_callable_and_returns_context_delta():
         resolve_and_read=resolve,
     )
     assert len(calls) == 1
+
+
+def test_native_document_tool_preserves_metadata_and_delivers_full_adjacent_section():
+    from fyralis.foundation import HandleKind, RunHandle
+
+    fixture = SharedFixture()
+    context = fixture.turn.context
+    seed = context.visible_evidence[0].model_copy(
+        update={
+            "document_key": "doc",
+            "document_title": "Runbook",
+            "document_revision_key": "r1",
+            "section_key": "first",
+            "section_ordinal": 1,
+            "section_count": 3,
+            "heading_path": ("Setup",),
+        }
+    )
+    fixture.turn = fixture.turn.model_copy(
+        update={"context": context.model_copy(update={"visible_evidence": (seed,)})}
+    )
+    second = seed.model_copy(
+        update={
+            "handle": RunHandle(kind=HandleKind.EVIDENCE, token="h_second"),
+            "content": "Test result. " * 400,
+            "section_key": "second",
+            "section_ordinal": 2,
+        }
+    )
+    calls = []
+
+    def read(handles):
+        calls.append(handles)
+        fixture.turn = fixture.turn.model_copy(
+            update={
+                "context": fixture.turn.context.model_copy(
+                    update={"visible_evidence": (seed, second)}
+                ),
+                "model_evidence_handles": (*fixture.turn.model_evidence_handles, second.handle),
+            }
+        )
+        return {
+            "sections": [
+                {"evidence": seed.handle.token, "adjacent_evidence": [second.handle.token]}
+            ]
+        }, fixture.turn
+
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
+        assert '"section_count":3' in prompt
+        assert '"section_ordinal":1' in prompt
+        assert "never parent-document offsets" in prompt
+        assert "read_document_sections" in " ".join(command)
+        prefix = "mcp_servers.fyralis_search.url="
+        url = json.loads(next(v[len(prefix) :] for v in command if v.startswith(prefix)))
+
+        async def exercise():
+            async with (
+                httpx2.AsyncClient(
+                    headers={"Authorization": f"Bearer {next(iter(environment.values()))}"}
+                ) as client,
+                streamable_http_client(url, http_client=client) as streams,
+                ClientSession(*streams) as session,
+            ):
+                await session.initialize()
+                result = await session.call_tool(
+                    "read_document_sections", {"evidence": [seed.handle.token]}
+                )
+                assert not result.is_error
+                rows = result.structured_content["context_delta"]["evidence"]["upsert"]
+                delivered = next(row for row in rows if row["handle"] == second.handle.token)
+                assert delivered["content"] == second.content
+                assert delivered["section_count"] == 3 and delivered["offset_scope"] == "section"
+                again = await session.call_tool(
+                    "read_evidence",
+                    {"reads": [{"evidence": second.handle.token, "start": 0, "end": 999999}]},
+                )
+                assert again.structured_content["reads"][0]["already_read"] is True
+
+        asyncio.run(exercise())
+        Path(command[command.index("--output-last-message") + 1]).write_text(
+            json.dumps({"result": {"identity_batch": None, **final()}})
+        )
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    CodexCliProvider(CodexCliConfig(), tool_runner=runner).propose_atomic_joint_batch(
+        fixture.turn,
+        [{"source": "S1", "passages": []}],
+        fixture.search,
+        lambda _: {},
+        lambda: fixture.turn,
+        read_document_sections=read,
+    )
+    assert calls == [(seed.handle.token,)]

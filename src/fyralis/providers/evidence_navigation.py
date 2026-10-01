@@ -68,6 +68,14 @@ def _digest(content: str) -> str:
     return hashlib.sha256(content.encode()).hexdigest()
 
 
+class EvidenceReadError(ValueError):
+    """Safe structured feedback, created only after the source is reauthorized."""
+
+    def __init__(self, feedback: dict[str, Any]) -> None:
+        super().__init__(feedback["message"])
+        self.feedback = feedback
+
+
 class EvidenceNavigation:
     def __init__(
         self,
@@ -94,11 +102,25 @@ class EvidenceNavigation:
         *,
         prepared: dict[str, Any],
         include_passages: bool = False,
+        full_handles: set[str] | None = None,
     ) -> dict[str, Any]:
         result = copy.deepcopy(delta)
         self._issued = {
             item["handle"]: copy.deepcopy(item) for item in prepared.get("evidence", [])
         }
+        # A previously issued preview may be unchanged in the ordinary delta. An explicit
+        # section read must still deliver its full text before treating it as read.
+        upserts = result.get("evidence", {}).get("upsert", [])
+        upsert_handles = {item["handle"] for item in upserts}
+        for handle in sorted(full_handles or ()):
+            if handle not in self._full and handle not in upsert_handles and handle in self._issued:
+                result.setdefault("evidence", {}).setdefault("upsert", []).append(
+                    copy.deepcopy(self._issued[handle])
+                )
+        # Explicit document reads deliver full sections, not a ranked preview.
+        for item in result.get("evidence", {}).get("upsert", []):
+            if item["handle"] in (full_handles or set()):
+                self._full.add(item["handle"])
         matches_by_handle = self._rank_passages(result)
         requests = []
         for item in result.get("evidence", {}).get("upsert", []):
@@ -229,7 +251,7 @@ class EvidenceNavigation:
         # delta. Reuse that operation's authorized text, never a prior-call cache.
         records = {item["handle"]: item for item in prepared.get("evidence", [])}
         pending = []
-        for query in reads:
+        for index, query in enumerate(reads):
             if set(query) != {"evidence", "start", "end"}:
                 raise ValueError("each read requires evidence, start and end")
             handle, start, end = query["evidence"], query["start"], query["end"]
@@ -243,7 +265,31 @@ class EvidenceNavigation:
                 or not 0 <= start < len(content)
                 or end <= start
             ):
-                raise ValueError("invalid original character range")
+                raise EvidenceReadError(
+                    {
+                        "code": "evidence_range_out_of_bounds"
+                        if type(start) is int and type(end) is int
+                        else "evidence_range_type_invalid",
+                        "path": f"/reads/{index}",
+                        "evidence": handle,
+                        "requested": {"start": start, "end": end},
+                        "total_characters": len(content),
+                        "offset_scope": "section" if record.get("document_key") else "record",
+                        "section_ordinal": record.get("section_ordinal"),
+                        "section_count": record.get("section_count"),
+                        "already_fully_delivered": handle in self._full,
+                        "message": (
+                            "Offsets must be integers with 0 <= start < "
+                            "total_characters and end > start; end is capped at the "
+                            "section boundary."
+                        ),
+                        "next_action": (
+                            "Use valid section-local offsets. For parent-document "
+                            "continuation use read_document_sections when available; "
+                            "never use document-wide offsets against a section."
+                        ),
+                    }
+                )
             digest = _digest(content)
             if handle in self._previewed and self._previewed[handle] != digest:
                 raise ValueError("Evidence revision changed; refresh context")
@@ -319,7 +365,9 @@ class EvidenceNavigation:
 
     def validate(self, payload: dict[str, Any]) -> tuple[str, ...]:
         # Require intentional reading, not preview-only basis.
-        unread = set(self._previewed) - {h for h, ranges in self._reads.items() if ranges}
+        unread = (
+            set(self._previewed) - self._full - {h for h, ranges in self._reads.items() if ranges}
+        )
         found: set[str] = set()
 
         def visit(value: Any) -> None:

@@ -553,6 +553,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -3966,6 +3979,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -6147,6 +6173,19 @@
             ],
             "default": null,
             "title": "Revision Key"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
           },
           "section_key": {
             "anyOf": [
@@ -9640,6 +9679,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -12045,6 +12097,19 @@
             ],
             "default": null,
             "title": "Revision Key"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
           },
           "section_key": {
             "anyOf": [
@@ -17163,6 +17228,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -20655,6 +20733,19 @@
             ],
             "default": null,
             "title": "Revision Key"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
           },
           "section_key": {
             "anyOf": [
@@ -25643,6 +25734,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -28395,6 +28499,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -30721,6 +30838,19 @@
             ],
             "default": null,
             "title": "Revision Key"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
           },
           "section_key": {
             "anyOf": [
@@ -33174,6 +33304,19 @@
             ],
             "default": null,
             "title": "Revision Key"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
           },
           "section_key": {
             "anyOf": [
@@ -62812,6 +62955,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -63968,6 +64124,19 @@
         "default": null,
         "title": "Revision Key"
       },
+      "section_count": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Section Count"
+      },
       "section_key": {
         "anyOf": [
           {
@@ -64824,6 +64993,19 @@
             ],
             "default": null,
             "title": "Revision Key"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
           },
           "section_key": {
             "anyOf": [
@@ -67294,6 +67476,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -69696,6 +69891,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -71995,8 +72203,56 @@
             "title": "Content",
             "type": "string"
           },
+          "document_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Document Key"
+          },
+          "document_revision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Document Revision Key"
+          },
+          "document_title": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Document Title"
+          },
           "handle": {
             "$ref": "#/$defs/RunHandle"
+          },
+          "heading_path": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Heading Path",
+            "type": "array"
           },
           "parent_item_id": {
             "anyOf": [
@@ -72058,6 +72314,58 @@
             ],
             "default": null,
             "title": "Revision Key"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
+          "section_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Key"
+          },
+          "section_kind": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Kind"
+          },
+          "section_ordinal": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Ordinal"
           },
           "signal_type": {
             "minLength": 1,
@@ -73325,8 +73633,56 @@
         "title": "Content",
         "type": "string"
       },
+      "document_key": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Document Key"
+      },
+      "document_revision_key": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Document Revision Key"
+      },
+      "document_title": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Document Title"
+      },
       "handle": {
         "$ref": "#/$defs/RunHandle"
+      },
+      "heading_path": {
+        "default": [],
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": "Heading Path",
+        "type": "array"
       },
       "parent_item_id": {
         "anyOf": [
@@ -73388,6 +73744,58 @@
         ],
         "default": null,
         "title": "Revision Key"
+      },
+      "section_count": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Section Count"
+      },
+      "section_key": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Section Key"
+      },
+      "section_kind": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Section Kind"
+      },
+      "section_ordinal": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Section Ordinal"
       },
       "signal_type": {
         "minLength": 1,
@@ -91063,6 +91471,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -95101,6 +95522,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -97975,6 +98409,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -100132,6 +100579,14 @@
         "title": "Direct State Object Ids",
         "type": "array"
       },
+      "document_read_evidence_handles": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/RunHandle"
+        },
+        "title": "Document Read Evidence Handles",
+        "type": "array"
+      },
       "goal_feedback_context": {
         "anyOf": [
           {
@@ -100379,6 +100834,19 @@
             ],
             "default": null,
             "title": "Revision Key"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
           },
           "section_key": {
             "anyOf": [
@@ -101570,6 +102038,19 @@
             ],
             "default": null,
             "title": "Revision Key"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
           },
           "section_key": {
             "anyOf": [
@@ -108519,6 +109000,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -111809,6 +112303,19 @@
             ],
             "default": null,
             "title": "Revision Key"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
           },
           "section_key": {
             "anyOf": [
@@ -115318,6 +115825,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -118522,6 +119042,19 @@
             ],
             "default": null,
             "title": "Revision Key"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
           },
           "section_key": {
             "anyOf": [
@@ -121927,6 +122460,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -125044,6 +125590,19 @@
             ],
             "default": null,
             "title": "Revision Key"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
           },
           "section_key": {
             "anyOf": [
@@ -128232,6 +128791,19 @@
             ],
             "default": null,
             "title": "Revision Key"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
           },
           "section_key": {
             "anyOf": [
@@ -131592,6 +132164,19 @@
             "default": null,
             "title": "Revision Key"
           },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
+          },
           "section_key": {
             "anyOf": [
               {
@@ -134840,6 +135425,19 @@
             ],
             "default": null,
             "title": "Revision Key"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Count"
           },
           "section_key": {
             "anyOf": [

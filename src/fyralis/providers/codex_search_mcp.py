@@ -9,6 +9,7 @@ import socket
 import time
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from threading import Event, Lock, Thread
 from typing import Annotated, Any, Literal, NoReturn, cast
@@ -23,7 +24,7 @@ from uvicorn import Config, Server
 
 from fyralis.foundation import FyralisError
 from fyralis.objects import IdentityModelOutput, IdentityValidationError
-from fyralis.providers.evidence_navigation import EvidenceNavigation
+from fyralis.providers.evidence_navigation import EvidenceNavigation, EvidenceReadError
 from fyralis.providers.identity_batch import IdentityBatchLookup, IdentityWireBatchDecisions
 from fyralis.providers.learning_material import MaterialContext, MaterialRead
 from fyralis.providers.learning_wire import learning_hypothesis_schema
@@ -38,6 +39,8 @@ from fyralis.semantic_loop import (
 _HOST = "127.0.0.1"
 _LEARNING_PASS_TOOL_LIMIT = 4 * 32  # Four investigations, each with up to three Search rounds.
 McpEventSink = Callable[[dict[str, object]], None]
+# Per-request state propagates into the MCP synchronous handler thread.
+_TOOL_REQUEST: ContextVar[dict[str, Any] | None] = ContextVar("fyralis_tool_request", default=None)
 
 _AMENDMENT_INPUT_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -120,10 +123,14 @@ class _StrictSearchArguments(Extension):
     identifier = "dev.fyralis/private-search-strict-input"
 
     def __init__(
-        self, rejected: Callable[[str], None], observe: Callable[[str, HandlerResult, float], None]
+        self,
+        rejected: Callable[..., None],
+        observe: Callable[[str, HandlerResult, float], None],
+        started: Callable[[CallToolRequestParams], None],
     ) -> None:
         self._rejected = rejected
         self._observe = observe
+        self._started = started
         self.invalid_learning_submit: Callable[[object], dict[str, object]] | None = None
         self.pass_arguments: dict[str, set[str]] | None = None
         self.pass_calls = 0
@@ -132,6 +139,26 @@ class _StrictSearchArguments(Extension):
         self.budget_label = "Learning pass tool budget exhausted"
 
     async def intercept_tool_call(
+        self,
+        params: CallToolRequestParams,
+        ctx: ServerRequestContext[Any, Any],
+        call_next: CallNext,
+    ) -> HandlerResult:
+        token = _TOOL_REQUEST.set(
+            {
+                "id": "tool_" + secrets.token_hex(12),
+                "name": params.name,
+                "rejected": False,
+                "finished": False,
+            }
+        )
+        try:
+            self._started(params)
+            return await self._intercept(params, ctx, call_next)
+        finally:
+            _TOOL_REQUEST.reset(token)
+
+    async def _intercept(
         self,
         params: CallToolRequestParams,
         ctx: ServerRequestContext[Any, Any],
@@ -147,7 +174,15 @@ class _StrictSearchArguments(Extension):
         if self.pass_arguments is not None:
             self.pass_calls += 1
             if self.pass_calls > self.pass_tool_limit:
-                self._rejected("tool_budget_exhausted")
+                self._rejected(
+                    "tool_budget_exhausted",
+                    {
+                        "code": "tool_budget_exhausted",
+                        "path": "/",
+                        "message": self.budget_label,
+                        "next_action": "Finish using issued context; no tool calls remain.",
+                    },
+                )
                 return CallToolResult(
                     content=[TextContent(type="text", text=self.budget_label)],
                     is_error=True,
@@ -160,7 +195,17 @@ class _StrictSearchArguments(Extension):
         }.get(params.name, set())
         invalid = params.name in expected and not (required <= supplied <= required | optional)
         if invalid:
-            self._rejected(f"{params.name}_invalid_arguments")
+            feedback = {
+                "code": f"{params.name}_invalid_arguments",
+                "path": "/",
+                "missing_fields": sorted(required - supplied),
+                "unexpected_fields": sorted(supplied - required - optional),
+                "next_action": (
+                    "Supply the required fields and remove unexpected fields; keep "
+                    "authority and scope host-owned."
+                ),
+            }
+            self._rejected(f"{params.name}_invalid_arguments", feedback)
             if params.name == "submit_learning_result" and self.invalid_learning_submit is not None:
                 result = self.invalid_learning_submit(params.arguments)
                 return CallToolResult(
@@ -178,31 +223,18 @@ class _StrictSearchArguments(Extension):
                 content=[
                     TextContent(
                         type="text",
-                        text=json.dumps(
-                            {
-                                "code": f"{params.name}_invalid_arguments",
-                                "path": "/",
-                                "missing_fields": sorted(required - supplied),
-                                "unexpected_fields": sorted(supplied - required - optional),
-                                "next_action": (
-                                    "Supply the required fields and remove unexpected fields; "
-                                    "keep authority and scope host-owned."
-                                ),
-                            }
-                        ),
+                        text=json.dumps(feedback),
                     )
                 ],
                 is_error=True,
             )
         started = time.monotonic()
         response = await call_next(ctx)
-        self._observe(params.name, response, time.monotonic() - started)
         if (
             params.name == "read_evidence"
             and isinstance(response, CallToolResult)
             and response.is_error
         ):
-            self._rejected("read_evidence_invalid_arguments")
             response = response.model_copy(
                 update={
                     "content": [
@@ -217,6 +249,7 @@ class _StrictSearchArguments(Extension):
                     ],
                 }
             )
+        self._observe(params.name, response, time.monotonic() - started)
         if (
             (self.pass_arguments is not None or params.name == "search_memory")
             and isinstance(response, CallToolResult)
@@ -340,6 +373,7 @@ class CodexSearchMcpServer:
         *,
         refresh_context: Callable[[], dict[str, Any]] | None = None,
         evidence_navigation: EvidenceNavigation | None = None,
+        read_document_sections: Callable[[tuple[str, ...]], dict[str, Any]] | None = None,
         event_sink: McpEventSink | None = None,
         tool_result_sink: McpEventSink | None = None,
         event_context: dict[str, object] | None = None,
@@ -397,7 +431,9 @@ class CodexSearchMcpServer:
         self._socket: socket.socket | None = None
         self._server: Server | None = None
         self._thread: Thread | None = None
-        strict_arguments = _StrictSearchArguments(self._reject, self._observe_tool_result)
+        strict_arguments = _StrictSearchArguments(
+            self._reject, self._observe_tool_result, self._record_tool_request
+        )
         self._mcp = MCPServer(
             "fyralis-private-search",
             instructions=(
@@ -451,9 +487,25 @@ class CodexSearchMcpServer:
                     try:
                         result = evidence_navigation.read(reads)
                     except ValueError as error:
-                        # The existing read checks use fixed safe messages. Keep failed
-                        # arguments out of feedback; a handle may no longer be authorized.
-                        result = {"error": "evidence_read_rejected", "message": str(error)}
+                        # Bounds are disclosed only by EvidenceReadError after fresh
+                        # authorization. Other failures must not reveal cached source data.
+                        result = {
+                            "error": "evidence_read_rejected",
+                            **(
+                                error.feedback
+                                if isinstance(error, EvidenceReadError)
+                                else {
+                                    "code": "evidence_read_unavailable",
+                                    "path": "/reads",
+                                    "message": str(error),
+                                    "next_action": (
+                                        "Use only currently issued authorized Evidence"
+                                        " and the read_evidence schema. Refresh "
+                                        "changed context before retrying."
+                                    ),
+                                }
+                            ),
+                        }
                         self._emit_tool_result(
                             {
                                 "event": "evidence_read_rejected",
@@ -466,6 +518,44 @@ class CodexSearchMcpServer:
                         {"event": "evidence_read", "result": result, **self._event_context}
                     )
                     return result
+
+        if read_document_sections is not None:
+            assert strict_arguments.pass_arguments is not None
+            strict_arguments.pass_arguments["read_document_sections"] = {"evidence"}
+
+            @self._mcp.tool(
+                name="read_document_sections",
+                structured_output=True,
+                description=(
+                    "Read full authorized immediate previous/next document sections "
+                    "for one to eight issued Evidence handles. Same frozen revision; "
+                    "no Search round consumed. Merge context_delta. Empty neighbors do"
+                    " not prove document completeness."
+                ),
+            )
+            def document_sections(
+                evidence: Annotated[list[str], Field(min_length=1, max_length=8)],
+            ) -> dict[str, Any]:
+                with self._execution_lock:
+                    try:
+                        return read_document_sections(tuple(evidence))
+                    except SemanticHostDefect as error:
+                        self._abort_host_defect(error)
+                    except (FyralisError, ValueError) as error:
+                        return {
+                            "error": "document_read_rejected",
+                            "code": getattr(error, "code", "document_read_unavailable"),
+                            "path": "/evidence",
+                            "message": (
+                                "Document continuation requires currently issued, "
+                                "authorized Evidence in the frozen revision."
+                            ),
+                            "next_action": (
+                                "Use unique issued Evidence handles. If access or the "
+                                "snapshot changed, refresh the run; do not guess "
+                                "section handles."
+                            ),
+                        }
 
         self._register_state_review(state_review_tools, strict_arguments)
 
@@ -564,6 +654,7 @@ class CodexSearchMcpServer:
                             error_code=error.code,
                             feedback=error.feedback,
                         )
+                        self._finish_tool_request("rejected", result=error.feedback)
                         self._stop_for_rejection(error.code)
                         raise ToolError(json.dumps(error.feedback)) from None
                     except (FyralisError, ValueError, RuntimeError) as error:
@@ -596,6 +687,21 @@ class CodexSearchMcpServer:
                                 "Search is unavailable in this turn. Use the issued context."
                             ),
                         }
+                        self._finish_tool_request(
+                            "rejected",
+                            result={
+                                "code": safe_code[:160],
+                                "path": "/questions",
+                                "message": known.get(
+                                    safe_code,
+                                    "Search could not complete because of a host failure.",
+                                ),
+                                "next_action": (
+                                    "Do not repeat the failed call unchanged. Preserve"
+                                    " the current proposal."
+                                ),
+                            },
+                        )
                         self._stop_for_rejection(safe_code[:160])
                         raise ToolError(
                             json.dumps(
@@ -667,8 +773,6 @@ class CodexSearchMcpServer:
                                 **self._event_context,
                             }
                         )
-                        if result.get("status") == "rejected":
-                            self._stop_for_rejection("identity_resolution_rejected")
                         return result
 
             @self._mcp.tool(
@@ -1259,6 +1363,7 @@ class CodexSearchMcpServer:
             raise self._host_defect
 
     def _abort_host_defect(self, error: SemanticHostDefect) -> NoReturn:
+        self._finish_tool_request("host_defect", error_code="semantic_host_defect")
         self._host_defect = error
         self._emit(
             "host_defect",
@@ -1302,7 +1407,27 @@ class CodexSearchMcpServer:
             # failure is additional evidence, not a replacement for the original timeout.
             exc_value.add_note(f"MCP cleanup also failed: {error}")
 
+    def _record_tool_request(self, params: CallToolRequestParams) -> None:
+        self._emit_tool_result(
+            {
+                "event": "tool_request_started",
+                "tool": params.name,
+                "arguments": copy.deepcopy(params.arguments or {}),
+            }
+        )
+        self._emit("tool_request_started", tool=params.name)
+
+    def _finish_tool_request(self, status: str, **fields: Any) -> None:
+        request = _TOOL_REQUEST.get()
+        if request is not None and request["finished"]:
+            return
+        if request is not None:
+            request["finished"] = True
+        self._emit_tool_result({"event": "tool_request_finished", "status": status, **fields})
+
     def _stop_for_rejection(self, code: str) -> None:
+        self._emit("tool_call_rejected", error_code=code[:160])
+        self._finish_tool_request("rejected", error_code=code[:160])
         if not self._stop_on_rejection:
             return
         self._host_defect = QualificationToolStop(code)
@@ -1364,9 +1489,23 @@ class CodexSearchMcpServer:
             or structured.get("error")
             or structured.get("settled") is False
         ):
-            self._stop_for_rejection(name + "_rejected")
+            self._finish_tool_request(
+                "rejected",
+                tool=name,
+                result=structured
+                or {"content": [item.model_dump(mode="json") for item in response.content]},
+                wall_seconds=elapsed,
+            )
+            self._stop_for_rejection(
+                str(structured.get("code") or structured.get("error") or name + "_rejected")
+            )
+        else:
+            self._finish_tool_request(
+                "completed", tool=name, result=structured, wall_seconds=elapsed
+            )
 
-    def _reject(self, code: str) -> None:
+    def _reject(self, code: str, feedback: dict[str, Any] | None = None) -> None:
+        self._finish_tool_request("rejected", result=feedback or {"code": code})
         self._emit("tool_call_rejected", error_code=code[:160])
         if code.startswith("read_evidence_"):
             self._emit_tool_result(
@@ -1380,6 +1519,13 @@ class CodexSearchMcpServer:
         self._stop_for_rejection(code)
 
     def _emit(self, event: str, **fields: object) -> None:
+        request = _TOOL_REQUEST.get()
+        if request is not None and event == "tool_call_rejected":
+            if request["rejected"]:
+                return
+            request["rejected"] = True
+        if request is not None:
+            fields = {"tool_request_id": request["id"], "tool": request["name"], **fields}
         if self._event_sink is None:
             return
         value = {
@@ -1395,7 +1541,20 @@ class CodexSearchMcpServer:
     def _emit_tool_result(self, value: dict[str, object]) -> None:
         if self._tool_result_sink is not None:
             with suppress(Exception):
-                self._tool_result_sink(value)
+                request = _TOOL_REQUEST.get()
+                self._tool_result_sink(
+                    {
+                        "observed_at": datetime.now(UTC).isoformat(),
+                        "mcp_session_id": self.session_id,
+                        **self._event_context,
+                        **(
+                            {"tool_request_id": request["id"], "tool": request["name"]}
+                            if request
+                            else {}
+                        ),
+                        **value,
+                    }
+                )
 
 
 def _shutdown_reason(exc_type: object) -> str:

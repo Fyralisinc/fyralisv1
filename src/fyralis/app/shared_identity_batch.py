@@ -1215,6 +1215,11 @@ class SharedIdentityBatchRunner:
                         lookup_goals=guarded(session.lookup_goals),
                         repair_feedback=feedback,
                         **(
+                            {"read_document_sections": guarded(session.read_document_sections)}
+                            if getattr(self.model, "supports_document_section_reads", False)
+                            else {}
+                        ),
+                        **(
                             {"resolve_and_read": guarded(session.resolve_and_read)}
                             if getattr(self.model, "supports_batched_identity_context", False)
                             else {}
@@ -1616,6 +1621,9 @@ class _BatchSession:
         self.lookup_seen: dict[str, list[str]] = recovery.get("lookup_seen", {})
         self.issues: dict[str, str] = recovery.get("issues", {})
         self.issued_evidence: set[str] = set(recovery.get("issued_evidence", ()))
+        self.document_read_evidence_ids: set[str] = set(
+            recovery.get("document_read_evidence_ids", ())
+        )
         self.retained_state_entry_handles: list[str] = list(
             recovery.get("retained_state_entry_handles", ())
         )
@@ -1637,6 +1645,7 @@ class _BatchSession:
                 "candidate_selectors": self.candidate_selectors,
                 "lookup_seen": self.lookup_seen,
                 "issued_evidence": sorted(self.issued_evidence),
+                "document_read_evidence_ids": sorted(self.document_read_evidence_ids),
                 "retained_state_entry_handles": self.retained_state_entry_handles,
                 "state_context_object_ids": list(map(str, self.bootstrap.object_ids)),
             },
@@ -1657,6 +1666,7 @@ class _BatchSession:
                 "lookups": self.lookups,
                 "issued": sorted(self.issued),
                 "evidence": sorted(self.issued_evidence),
+                "document_reads": sorted(self.document_read_evidence_ids),
             }
         )
 
@@ -2188,6 +2198,25 @@ class _BatchSession:
             # Reauthorize exact frozen members without rerunning candidate search/ranking.
             # Never reuse an authorization decision, including after document revocation.
             self.app.retrieval.expose(self.tenant, self.principal, context)
+        if self.document_read_evidence_ids:
+            hydration = self.app.retrieval.hydrate_evidence(
+                self.tenant,
+                self.principal,
+                self.snapshot,
+                tuple(EvidenceId(value) for value in sorted(self.document_read_evidence_ids)),
+            )
+
+            def merged(old: tuple[Any, ...], new: tuple[Any, ...]) -> tuple[Any, ...]:
+                return tuple({item.handle: item for item in (*old, *new)}.values())
+
+            context = ContextBundle.model_validate(
+                {
+                    **dict(context),
+                    "visible_evidence": merged(context.visible_evidence, hydration.evidence),
+                    "resolved_objects": merged(context.resolved_objects, hydration.objects),
+                    "source_context": merged(context.source_context, hydration.sources),
+                }
+            )
         seeds = []
         for seed in self.searches:
             if seed.request.snapshot == self.snapshot:
@@ -2223,6 +2252,10 @@ class _BatchSession:
             context=context,
             config=self.runner.config,
             prior_searches=tuple(seeds),
+            document_read_evidence_handles=tuple(
+                make_run_handle(self.tenant, self.snapshot, HandleKind.EVIDENCE, value)
+                for value in sorted(self.document_read_evidence_ids)
+            ),
             prior_goal_lookups=self.goal_lookups,
             retained_state_entry_handles=tuple(
                 ObjectLocalStateEntryHandle(token=token)
@@ -2256,6 +2289,48 @@ class _BatchSession:
                 len(self.searches),
             )
             return turn
+
+    def read_document_sections(
+        self, handles: tuple[str, ...]
+    ) -> tuple[dict[str, Any], SemanticTurnRequest]:
+        """Issue adjacent sections as context without adding batch triggers or Search rounds."""
+        self.fence()
+        issued = {handle.token: handle for handle in self._issued_turn_evidence_handles}
+        if (
+            not 1 <= len(handles) <= 8
+            or len(set(handles)) != len(handles)
+            or any(h not in issued for h in handles)
+        ):
+            raise ValueError("document reads require one to eight unique issued Evidence handles")
+        neighbors = self.app.retrieval.document_neighbor_ids(
+            self.tenant,
+            self.principal,
+            self.snapshot,
+            tuple(issued[h] for h in handles),
+        )
+        additions = {str(value) for values in neighbors.values() for value in values}
+        self.document_read_evidence_ids.update(additions)
+        self.issued_evidence.update(additions)
+        # Recovery stores membership, never text or an authorization decision.
+        self.save_recovery()
+        turn = self.turn()
+        return {
+            "sections": [
+                {
+                    "evidence": handle,
+                    "adjacent_evidence": [
+                        make_run_handle(
+                            self.tenant, self.snapshot, HandleKind.EVIDENCE, str(value)
+                        ).token
+                        for value in neighbors[handle]
+                    ],
+                    "status": "available"
+                    if neighbors[handle]
+                    else "no_authorized_adjacent_section",
+                }
+                for handle in handles
+            ]
+        }, turn
 
     def read_evidence_contents(self, handles: tuple[str, ...]) -> dict[str, str]:
         with self.runner.measure("evidence_read"):

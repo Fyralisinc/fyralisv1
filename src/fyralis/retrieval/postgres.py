@@ -182,6 +182,7 @@ class _EvidenceRecord:
     document_revision_key: str | None = None
     section_key: str | None = None
     section_ordinal: int | None = None
+    section_count: int | None = None
     section_kind: str | None = None
     heading_path: tuple[str, ...] = ()
 
@@ -1321,6 +1322,58 @@ class PostgresRetrieval:
         if len(evidence_ids) != len(set(evidence_ids)):
             raise RetrievalHandleError("exact Evidence hydration IDs must be unique")
         return self._hydrate_evidence(tenant_id, principal, snapshot, evidence_ids)
+
+    def document_neighbor_ids(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        handles: tuple[RunHandle, ...],
+    ) -> dict[str, tuple[EvidenceId, ...]]:
+        """Exact adjacent sections, within the frozen revision and current authority."""
+        _same_tenant(tenant_id, principal)
+        if (
+            not 1 <= len(handles) <= 8
+            or len(set(handles)) != len(handles)
+            or any(handle.kind != HandleKind.EVIDENCE for handle in handles)
+        ):
+            raise RetrievalHandleError(
+                "document reads require one to eight unique Evidence handles"
+            )
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._prepare_read(cursor)
+            _validate_snapshot(cursor, tenant_id, principal, snapshot)
+            identifiers = tuple(
+                EvidenceId(value)
+                for value in _resolve_context_handles(
+                    cursor, tenant_id, principal, snapshot, handles, HandleKind.EVIDENCE
+                )
+            )
+            state = _load_candidate_state(
+                cursor,
+                tenant_id,
+                principal,
+                snapshot,
+                proposition_ids=frozenset(),
+                evidence_ids=frozenset(identifiers),
+                required_object_ids=frozenset(),
+                include_historical=False,
+            )
+            if set(state.evidence) != set(identifiers):
+                raise RetrievalHandleError("document seed is incomplete or unauthorized")
+            neighbors = _load_document_neighbors(
+                cursor, tenant_id, principal, snapshot, identifiers
+            )
+            return {
+                _handle(
+                    tenant_id, snapshot, HandleKind.EVIDENCE, str(identifier)
+                ).token: neighbors.get(identifier, ())
+                for identifier in identifiers
+            }
 
     def hydrate_evidence_handles(
         self,
@@ -3769,7 +3822,7 @@ def _load_document_metadata(
         SELECT section.evidence_id, section.document_key,
                revision.title AS document_title,
                section.revision_key AS document_revision_key,
-               section.section_key, section.ordinal AS section_ordinal,
+               section.section_key, section.ordinal AS section_ordinal, revision.section_count,
                section.section_kind, section.heading_path
         FROM evidence.document_head_transitions AS head
         JOIN evidence.document_revisions AS revision
@@ -3804,6 +3857,7 @@ def _load_document_metadata(
             "document_revision_key": row["document_revision_key"],
             "section_key": row["section_key"],
             "section_ordinal": int(row["section_ordinal"]),
+            "section_count": int(row["section_count"]),
             "section_kind": row["section_kind"],
             "heading_path": tuple(row["heading_path"]),
         }
@@ -4468,6 +4522,7 @@ def _context_evidence(
         document_revision_key=evidence.document_revision_key,
         section_key=evidence.section_key,
         section_ordinal=evidence.section_ordinal,
+        section_count=evidence.section_count,
         section_kind=evidence.section_kind,
         heading_path=evidence.heading_path,
     )

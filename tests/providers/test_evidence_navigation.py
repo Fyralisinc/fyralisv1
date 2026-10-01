@@ -185,3 +185,73 @@ def test_semantic_passage_selection_batches_sources_and_preserves_surrounding_te
             read["start"]
             < result["evidence"]["upsert"][0]["navigation"]["match_locations"][0]["start"]
         )
+
+
+@pytest.mark.parametrize(
+    "start,end", [(6500, 16000), (3621, 3622), (-1, 20), (20, 20), (20, 10), (True, 40), (0, 1.5)]
+)
+def test_range_rejection_has_authorized_bounds_without_claiming_document_complete(start, end):
+    from fyralis.providers.evidence_navigation import EvidenceReadError
+
+    source = {
+        "handle": "section-one",
+        "content": "x" * 3621,
+        "document_key": "page",
+        "section_ordinal": 1,
+        "section_count": 3,
+    }
+    nav = EvidenceNavigation({"evidence": [source]}, lambda: {"evidence": [source]})
+    with pytest.raises(EvidenceReadError) as caught:
+        nav.read([{"evidence": "section-one", "start": start, "end": end}])
+    feedback = caught.value.feedback
+    assert feedback["path"] == "/reads/0"
+    assert feedback["total_characters"] == 3621
+    assert feedback["section_count"] == 3
+    assert feedback["already_fully_delivered"] is True
+    assert "read_document_sections" in feedback["next_action"]
+    assert nav.receipts == []
+
+
+def test_mixed_range_rejection_does_not_mark_valid_prefix_as_read():
+    source = record()
+    nav = EvidenceNavigation({}, lambda: {"evidence": [source]})
+    nav.project({"evidence": {"upsert": [source]}}, prepared={"evidence": [source]})
+    with pytest.raises(ValueError):
+        nav.read(
+            [
+                {"evidence": source["handle"], "start": 0, "end": 50},
+                {"evidence": source["handle"], "start": 100000, "end": 100001},
+            ]
+        )
+    assert nav.receipts == []
+    assert not nav.read([{"evidence": source["handle"], "start": 0, "end": 500000}])["reads"][0][
+        "already_read"
+    ]
+
+
+def test_full_document_section_read_delivers_long_text_without_preview():
+    source = record()
+    nav = EvidenceNavigation({}, lambda: {"evidence": [source]})
+    result = nav.project(
+        {"evidence": {"upsert": [source]}},
+        prepared={"evidence": [source]},
+        full_handles={source["handle"]},
+    )
+    assert result["evidence"]["upsert"][0]["content"] == source["content"]
+    assert "partial_view" not in result["evidence"]["upsert"][0]
+    assert nav.read([{"evidence": source["handle"], "start": 0, "end": 999999}])["reads"][0][
+        "already_read"
+    ]
+
+
+def test_explicit_document_read_upgrades_previously_issued_unchanged_preview():
+    source = record()
+    prepared = {"evidence": [source]}
+    nav = EvidenceNavigation({}, lambda: prepared)
+    assert nav.project({"evidence": {"upsert": [source]}}, prepared=prepared)["evidence"]["upsert"][
+        0
+    ]["partial_view"]
+    full = nav.project({}, prepared=prepared, full_handles={source["handle"]})
+    assert full["evidence"]["upsert"][0]["content"] == source["content"]
+    assert nav.validate({"basis": [source["handle"]]}) == ()
+    assert nav.project({}, prepared=prepared, full_handles={source["handle"]}) == {}

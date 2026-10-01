@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Document continuation and request diagnostics — 2026-10-01
+
+Implemented native section ordinal/count metadata and bounded authorized adjacent-section
+reads, independent of Search rounds and trigger publication. Recovery retains read IDs and
+rehydrates them; explicit model-visible handles keep continuation usable for final support.
+Private request/terminal diagnostics survive stop-before-return with precise authorized bounds
+and exactly one rejection event. Focused tests cover live MCP/process mechanics and database
+publication/recovery; the expanded gate precedes one user-authorized isolated batch126 latency
+rerun. Broad continuation remains paused. See [report](../reports/document-continuation-20261001.md)
+and [plan](../plans/fyralis-v1-document-continuation-20261001.md).
+
+
 ## 2026-10-01 — Trace the parent document behind the rejected range
 
 The earlier row-level proof was insufficient: canonical Evidence equality does not

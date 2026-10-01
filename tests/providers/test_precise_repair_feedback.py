@@ -54,7 +54,9 @@ def test_bad_tool_arguments_identify_missing_and_extra_fields():
     assert payload["unexpected_fields"] == ["question"]
 
 
-@pytest.mark.parametrize("case", ["search", "arguments", "structured", "state_admission"])
+@pytest.mark.parametrize(
+    "case", ["search", "arguments", "structured", "state_admission", "evidence", "evidence_schema"]
+)
 def test_qualification_kills_provider_before_rejected_tool_returns(tmp_path, case):
     def search(_):
         raise ToolRejection("search_budget_exhausted", "No rounds remain", "Finish")
@@ -75,8 +77,35 @@ def test_qualification_kills_provider_before_rejected_tool_returns(tmp_path, cas
             }
         }
         name, arguments = "stage_state_changes", {"submission": {"response": {}}}
+    if case in {"evidence", "evidence_schema"}:
+        from fyralis.providers.evidence_navigation import EvidenceNavigation
+
+        source = {
+            "handle": "h_section",
+            "content": "x" * 3621,
+            "document_key": "page",
+            "section_ordinal": 1,
+            "section_count": 3,
+        }
+        kwargs["evidence_navigation"] = EvidenceNavigation(
+            {"evidence": [source]}, lambda: {"evidence": [source]}
+        )
+        kwargs["state_review_tools"] = {"stage": lambda _: {}}
+        name, arguments = (
+            "read_evidence",
+            {"reads": [{"evidence": "h_section", "start": 6500, "end": 16000}]},
+        )
+        if case == "evidence_schema":
+            arguments = {"reads": "bad-shape"}
+    events, receipts = [], []
     marker = tmp_path / "received-response"
-    with CodexSearchMcpServer(search, stop_on_rejection=True, **kwargs) as server:
+    with CodexSearchMcpServer(
+        search,
+        stop_on_rejection=True,
+        event_sink=events.append,
+        tool_result_sink=receipts.append,
+        **kwargs,
+    ) as server:
         code = f"""
 import asyncio, os
 from pathlib import Path
@@ -105,6 +134,20 @@ asyncio.run(run())
             )
         assert not marker.exists()
     assert not marker.exists()
+    starts = [r for r in receipts if r["event"] == "tool_request_started"]
+    ends = [r for r in receipts if r["event"] == "tool_request_finished"]
+    assert len(starts) == len(ends) == 1
+    assert starts[0]["arguments"] == arguments
+    assert ends[0]["status"] == "rejected"
+    assert ends[0]["tool_request_id"] == starts[0]["tool_request_id"]
+    assert len([e for e in events if e["event"] == "tool_call_rejected"]) == 1
+    assert all("arguments" not in e and "result" not in e for e in events)
+    if case == "evidence":
+        assert ends[0]["result"]["code"] == "evidence_range_out_of_bounds"
+        assert ends[0]["result"]["total_characters"] == 3621
+        assert ends[0]["result"]["section_count"] == 3
+    if case == "arguments":
+        assert ends[0]["result"]["missing_fields"] == ["questions"]
 
 
 @pytest.mark.parametrize(

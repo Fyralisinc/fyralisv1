@@ -1,0 +1,65 @@
+# Document continuation and durable diagnostics — 2026-10-01
+
+## Implemented boundary
+
+The failed batch126 request used a section handle as if it addressed the parent document.
+Native initial packets and deltas now carry the frozen document revision, title, heading,
+section ordinal/count and explicit section-local offset scope. `read_document_sections`
+accepts up to eight issued seeds and returns their authorized immediate neighbors without
+Search/ranking or spending Search rounds. Sections are delivered in full, including when
+an unchanged section had previously been shown only as a preview. Existing full sections
+are not duplicated. An empty authorized neighbor set does not claim document completeness.
+
+Neighbor membership is frozen and content-free in shared session recovery. Each request
+freshly hydrates/authorizes those IDs; explicit SemanticRunRequest read handles preserve
+model visibility and final citation admission. Dependent context is prepared once for a
+batched continuation request. Trigger membership stays unchanged: reading a section queued
+for a later batch does not publish that section's route. Provisional identity preparation
+includes the read membership in its reuse signature.
+
+Range errors now identify the exact read index, requested range, authorized length, section
+scope and next action. Only a freshly authorized source discloses these bounds. The private
+MCP receipt captures a defensive copy of arguments before validation/execution and a terminal
+result before a qualification stop. A request ID joins these records to safe progress events;
+all rejection paths count once per request, including result-shaped errors and SDK errors.
+Raw request/response material stays in the opt-in private sink, not normal progress.
+
+## Verification and corrective findings
+
+The focused tests exercise a three-section document across separate batch membership, full
+text delivery, citation admission, interruption/recovery, current revocation, same frozen
+revision after a newer revision arrives, unchanged Search budget and exact route publication.
+A real local MCP client/subprocess verifies saved invalid offsets 6500:16000 against length
+3621, precise feedback, one rejection and termination before the client gets the rejection.
+Existing successful calls and diagnostic sink failures remain covered.
+
+Integration work caught two important gaps before live qualification: hydration alone did
+not cross the model-visible Evidence boundary; a previously previewed section upgraded to
+full delivery could still be classified as unread. Both now have regression assertions.
+Fixture setup also needed ordinary document-outbox expansion, held identity routes, a signal
+type and Goal capability before it could exercise the shared runtime. Expanded diagnostics
+required existing receipt consumers to select event types rather than assume every record
+was a successful tool result. The first failed broader gate is preserved.
+
+Gate artifacts and the authorized isolated batch126 rerun are saved at:
+`/Users/rachinkalakheti/fyralis-company-trial-alpen/document-continuation-qualification-20261001-37`.
+The provider-free gate passed 591 distinct tests (591 broad,
+86 final focused; overlapping cases counted once), including the final
+preview-to-full admission correction. Mypy (235 source files), architecture, reviewed public
+contract snapshot, Ruff and changed-file formatting pass. One isolated live batch126 is next.
+
+## Lifecycle and proof limits
+
+Added bounded continuation and explicit read membership; modified retrieval, native projection,
+provider/MCP, shared recovery, visibility, tests and public contract snapshot. Superseded the
+section/document ambiguity and generic range diagnostic. Removed duplicate rejection counting
+and positional assumptions in private-receipt tests. Preserved ordinary section-local reads,
+Search, existing recovery JSON, historical migrations, normalization, frozen batch plan and all
+failed receipts. No schema migration, new configuration, model change or background worker.
+No temporary dual contract was introduced. Runtime and evaluation consumers were searched;
+existing file sinks accept the new lifecycle records, and legacy result event names remain.
+
+Current/journey, this plan/report, decisions and reusable learnings change. TODO does not need
+an edit: no new implementation work was deferred. Live mechanical success is not a review of
+semantic answer quality. V36 failed before completion, so a successful rerun cannot establish
+an end-to-end speedup over V36. Batch125 is a different-batch descriptive latency reference.
