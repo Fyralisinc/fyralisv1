@@ -6971,3 +6971,14 @@ Future guardrail: preserve capture and collection inventories on receipts, but d
 content identity from stable rendered source semantics. Add a recapture regression whenever a new
 provider adapter crosses raw custody into Evidence. Reject property families containing unresolved
 transport or pagination semantics instead of embedding volatile URLs or partial arrays.
+
+## LRN-20261001-INGESTION-116 — Shared collection proof should be amortized, not weakened
+
+A complete paginated collection can authorize many independently captured items. Re-decoding and
+revalidating that identical collection for every item turns an otherwise bounded item pipeline into
+quadratic work; skipping collection verification would instead break the authority chain.
+
+Future guardrail: verify shared collection custody once into an immutable process-local value, then
+reuse only that verified value while retaining all item-specific revision, content, access and
+delivery checks. Keep durable contracts and canonical content independent of the optimization, and
+retain a fully verifying single-item path for callers that do not own the shared context.

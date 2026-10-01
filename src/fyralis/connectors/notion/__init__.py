@@ -6,9 +6,11 @@ from fyralis.connectors.notion.client import (
 from fyralis.connectors.notion.data_source_inventory import (
     NotionDataSourceCaptureInventoryV1,
     NotionDataSourceRowCaptureInventoryV1,
+    NotionPreparedDataSourceCaptureV1,
     bind_notion_data_source_resource_delivery_v1,
     build_notion_data_source_capture_inventory_v1,
     build_notion_data_source_row_capture_inventory_v1,
+    prepare_notion_data_source_capture_v1,
 )
 from fyralis.connectors.notion.discovery import NotionDiscoveryClientV1
 from fyralis.connectors.notion.governed import (
@@ -73,6 +75,7 @@ __all__ = [
     "NotionInstallationAuthorityV1",
     "NotionInstallationConfigV1",
     "NotionNormalizationSummaryV1",
+    "NotionPreparedDataSourceCaptureV1",
     "NotionProviderFreeAcquisitionConfigV1",
     "NotionProviderFreeDataSourceConfigV1",
     "NotionResourceClientV1",
@@ -93,5 +96,6 @@ __all__ = [
     "notion_data_source_acquisition_installation_v1",
     "notion_selected_data_source_resources_v1",
     "notion_selected_page_resources_v1",
+    "prepare_notion_data_source_capture_v1",
     "restrictive_notion_authority_delta_v1",
 ]

@@ -10849,3 +10849,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   and Think remains disabled.
 - Evidence: active-row rejection, explicit archived-row adaptation, disposable PostgreSQL section
   removal/current invisibility and existing page lifecycle regressions.
+
+## DEC-20261001-388 — Verify shared Notion query custody once per captured batch
+
+- Status: accepted for local/provider-free C16D2d1; representative company scale, live provider
+  behavior, deployment and activation remain unapproved.
+- Context: a complete data-source query is shared authority for every row returned by that cycle.
+  Rebuilding and decoding all query pages in both inventory and adaptation for every row produced
+  quadratic work; 100 synthetic rows did not finish within 30 seconds locally.
+- Decision: create an immutable process-local prepared capture only through the complete query
+  verifier. It retains the unchanged durable inventory plus canonical opening-row bytes and their
+  verified delivery positions. Reuse it across row inventory and adaptation, while independently
+  revalidating every row's blocks, closing metadata, revision and current authority.
+- Consequences: the 1,000-row/10-page regression completes inventory, reversed replay and canonical
+  adaptation in 2.73 seconds locally. The existing tuple input remains compatible and fully
+  reverifies custody for isolated use; no durable schema or canonical digest changes.
+- Boundary: this is in-process amortization, not a persisted cache or new authority. It does not
+  relax item fences, establish a production SLO or qualify larger/live company data.
+- Evidence: deterministic 1,000-row scale/replay/adaptation, constructor-forgery and changed-
+  authority rejection, existing row conflict/topology/projection/lifecycle regressions, strict
+  typing, architecture and contract checks.

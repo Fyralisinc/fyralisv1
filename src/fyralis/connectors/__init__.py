@@ -61,6 +61,7 @@ from fyralis.connectors.notion import (
     NotionGovernedAcquisitionWorker,
     NotionInstallationAuthorityV1,
     NotionInstallationConfigV1,
+    NotionPreparedDataSourceCaptureV1,
     NotionProviderFreeAcquisitionConfigV1,
     NotionProviderFreeDataSourceConfigV1,
     NotionResourceClientV1,
@@ -79,6 +80,7 @@ from fyralis.connectors.notion import (
     notion_data_source_acquisition_installation_v1,
     notion_selected_data_source_resources_v1,
     notion_selected_page_resources_v1,
+    prepare_notion_data_source_capture_v1,
     restrictive_notion_authority_delta_v1,
 )
 from fyralis.connectors.notion_documents import (
@@ -203,6 +205,7 @@ __all__ = [
     "NotionInstallationAuthorityV1",
     "NotionInstallationConfigV1",
     "NotionPageTombstoneV1",
+    "NotionPreparedDataSourceCaptureV1",
     "NotionProviderFreeAcquisitionConfigV1",
     "NotionProviderFreeDataSourceConfigV1",
     "NotionResourceClientV1",
@@ -269,6 +272,7 @@ __all__ = [
     "notion_data_source_acquisition_installation_v1",
     "notion_selected_data_source_resources_v1",
     "notion_selected_page_resources_v1",
+    "prepare_notion_data_source_capture_v1",
     "raw_broker_message_bytes_v2",
     "replay_github_pull_code_context_v1",
     "restrictive_notion_authority_delta_v1",

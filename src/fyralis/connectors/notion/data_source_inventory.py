@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
+from dataclasses import InitVar, dataclass
 from datetime import UTC, datetime
-from typing import Annotated, Literal
+from types import MappingProxyType
+from typing import Annotated, Literal, cast
 
 from pydantic import Field, field_validator, model_validator
 
@@ -138,6 +141,30 @@ class NotionDataSourceRowCaptureInventoryV1(Contract):
         return self
 
 
+_PREPARED_CAPTURE_TOKEN = object()
+
+
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
+class NotionPreparedDataSourceCaptureV1:
+    """Process-local result of verifying one complete data-source query custody chain."""
+
+    inventory: NotionDataSourceCaptureInventoryV1
+    _rows: Mapping[str, tuple[bytes, int]]
+    _token: InitVar[object]
+
+    def __post_init__(self, _token: object) -> None:
+        if _token is not _PREPARED_CAPTURE_TOKEN:
+            raise TypeError("prepared Notion data-source capture must be created by its verifier")
+        object.__setattr__(self, "_rows", MappingProxyType(dict(self._rows)))
+
+    def opening_row(self, row_page_id: str) -> tuple[dict[str, object], int]:
+        try:
+            raw, delivery_order = self._rows[row_page_id]
+        except KeyError as error:
+            raise ValueError("Notion row is outside the complete data-source inventory") from error
+        return _decode(raw), delivery_order
+
+
 def bind_notion_data_source_resource_delivery_v1(
     page: NotionResourcePageV1,
     delivery: RawDeliveryV1,
@@ -184,12 +211,12 @@ def bind_notion_data_source_resource_delivery_v1(
     )
 
 
-def build_notion_data_source_capture_inventory_v1(
+def prepare_notion_data_source_capture_v1(
     query_pages: tuple[NotionResourcePageV1, ...],
     *,
     authority: NotionDataSourceAuthorityV1,
     data_source_id: str,
-) -> NotionDataSourceCaptureInventoryV1:
+) -> NotionPreparedDataSourceCaptureV1:
     if type(query_pages) is not tuple:
         raise TypeError("Notion data-source query pages must be an exact tuple")
     trusted = _trusted(authority, data_source_id)
@@ -200,6 +227,7 @@ def build_notion_data_source_capture_inventory_v1(
     partition: int | None = None
     page_digests: list[tuple[str, int, str]] = []
     rows: set[str] = set()
+    row_records: dict[str, tuple[bytes, int]] = {}
     for page in chain:
         if (
             page.installation_generation != trusted.installation_generation
@@ -223,6 +251,7 @@ def build_notion_data_source_capture_inventory_v1(
             if row_id in rows:
                 raise ValueError("Notion data-source query duplicated a row")
             rows.add(row_id)
+            row_records[row_id] = (_canonical(row), page.delivery_order)
         page_digests.append((page.request_cursor or "", page.delivery_order, page.raw_digest))
     assert partition is not None
     values = {
@@ -235,7 +264,7 @@ def build_notion_data_source_capture_inventory_v1(
         "query_page_digests": tuple(page_digests),
         "row_page_ids": tuple(sorted(rows)),
     }
-    return NotionDataSourceCaptureInventoryV1(
+    inventory = NotionDataSourceCaptureInventoryV1(
         installation_generation=trusted.installation_generation,
         data_source_id=canonical_id,
         capture_authority_digest=expected_digest,
@@ -244,11 +273,29 @@ def build_notion_data_source_capture_inventory_v1(
         row_page_ids=tuple(sorted(rows)),
         inventory_digest=hashlib.sha256(_canonical(values)).hexdigest(),
     )
+    return NotionPreparedDataSourceCaptureV1(
+        inventory,
+        row_records,
+        _token=_PREPARED_CAPTURE_TOKEN,
+    )
+
+
+def build_notion_data_source_capture_inventory_v1(
+    query_pages: tuple[NotionResourcePageV1, ...],
+    *,
+    authority: NotionDataSourceAuthorityV1,
+    data_source_id: str,
+) -> NotionDataSourceCaptureInventoryV1:
+    return prepare_notion_data_source_capture_v1(
+        query_pages,
+        authority=authority,
+        data_source_id=data_source_id,
+    ).inventory
 
 
 def build_notion_data_source_row_capture_inventory_v1(
     data_source_inventory: NotionDataSourceCaptureInventoryV1,
-    query_pages: tuple[NotionResourcePageV1, ...],
+    query_pages: tuple[NotionResourcePageV1, ...] | NotionPreparedDataSourceCaptureV1,
     block_pages: tuple[NotionResourcePageV1, ...],
     closing_metadata: NotionResourcePageV1,
     *,
@@ -256,34 +303,34 @@ def build_notion_data_source_row_capture_inventory_v1(
     row_page_id: str,
     max_depth: int = 32,
 ) -> NotionDataSourceRowCaptureInventoryV1:
-    if type(query_pages) is not tuple or type(block_pages) is not tuple:
+    if (
+        type(query_pages) not in (tuple, NotionPreparedDataSourceCaptureV1)
+        or type(block_pages) is not tuple
+    ):
         raise TypeError("Notion row inventory pages must be exact tuples")
     verified = NotionDataSourceCaptureInventoryV1.model_validate(
         data_source_inventory.model_dump(mode="python"), strict=True
     )
     trusted = _trusted(authority, verified.data_source_id)
-    rebuilt = build_notion_data_source_capture_inventory_v1(
-        query_pages, authority=trusted, data_source_id=verified.data_source_id
-    )
-    if rebuilt != verified:
+    prepared: NotionPreparedDataSourceCaptureV1
+    if type(query_pages) is tuple:
+        prepared = prepare_notion_data_source_capture_v1(
+            query_pages, authority=trusted, data_source_id=verified.data_source_id
+        )
+    else:
+        prepared = cast(NotionPreparedDataSourceCaptureV1, query_pages)
+        if (
+            prepared.inventory != verified
+            or verified.installation_generation != trusted.installation_generation
+            or verified.capture_authority_digest != _authority_digest(trusted)
+        ):
+            raise ValueError("Notion data-source inventory does not match supplied query custody")
+    if prepared.inventory != verified:
         raise ValueError("Notion data-source inventory does not match supplied query custody")
     canonical_row_id = canonical_notion_object_id(row_page_id)
     if canonical_row_id not in verified.row_page_ids or not 1 <= max_depth <= 100:
         raise ValueError("Notion row is outside the complete data-source inventory")
-    opening: dict[str, object] | None = None
-    opening_page: NotionResourcePageV1 | None = None
-    for page in _complete_chain(list(query_pages), resource_kind="notion_data_source_query"):
-        payload = _decode(page.raw_response)
-        results = payload.get("results")
-        assert isinstance(results, list)
-        for raw in results:
-            row = _row(raw, verified.data_source_id)
-            if _identifier(row.get("id"), "row page ID") == canonical_row_id:
-                if opening is not None:
-                    raise ValueError("Notion row appears more than once in query custody")
-                opening = row
-                opening_page = page
-    assert opening is not None and opening_page is not None
+    opening, opening_delivery_order = prepared.opening_row(canonical_row_id)
     if opening.get("archived") is not False or opening.get("in_trash") is not False:
         raise ValueError("Notion row inventory cannot complete an archived or trashed row")
     expected_metadata = f"data_source/{verified.data_source_id}/page/{canonical_row_id}/metadata"
@@ -378,7 +425,6 @@ def build_notion_data_source_row_capture_inventory_v1(
                     )
     if set(grouped) != consumed:
         raise ValueError("Notion row inventory contains an unrelated block resource")
-    assert opening_page.delivery_order is not None
     values = {
         "schema_version": "notion-data-source-row-capture-inventory-v1",
         "installation_generation": trusted.installation_generation,
@@ -390,7 +436,7 @@ def build_notion_data_source_row_capture_inventory_v1(
         "data_source_inventory_digest": verified.inventory_digest,
         "capture_authority_digest": verified.capture_authority_digest,
         "delivery_partition": verified.delivery_partition,
-        "opening_query_delivery_order": opening_page.delivery_order,
+        "opening_query_delivery_order": opening_delivery_order,
         "query_terminal_delivery_order": query_terminal_order,
         "opening_row_digest": hashlib.sha256(_canonical(opening)).hexdigest(),
         "closing_metadata_delivery_order": closing_metadata.delivery_order,
@@ -407,7 +453,7 @@ def build_notion_data_source_row_capture_inventory_v1(
         data_source_inventory_digest=verified.inventory_digest,
         capture_authority_digest=verified.capture_authority_digest,
         delivery_partition=verified.delivery_partition,
-        opening_query_delivery_order=opening_page.delivery_order,
+        opening_query_delivery_order=opening_delivery_order,
         query_terminal_delivery_order=query_terminal_order,
         opening_row_digest=hashlib.sha256(_canonical(opening)).hexdigest(),
         closing_metadata_delivery_order=closing_metadata.delivery_order,

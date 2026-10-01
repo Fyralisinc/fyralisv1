@@ -5007,9 +5007,11 @@ does not authorize another Codex CLI call.
   C16D2c2b-local renders supported row properties plus blocks through the canonical document path,
   stores section Evidence and exactly binds the stable row page Object. C16D2c3a-local now turns
   only explicit selected-parent row archive/trash metadata into an exact-predecessor tombstone.
-  Routes remain pending;
-  complex property families, row lifecycle, provider
-  move/inherited-ACL facts and Think stay disabled.
+  C16D2d1-local removes the measured quadratic row-query validation path: one immutable prepared
+  context verifies a terminal query once, after which 1,000 rows retain independent revision,
+  block and closing-metadata checks and adapt in 2.73 seconds on the local reference host. Routes
+  remain pending; complex property families, remaining row lifecycle, representative company scale,
+  provider move/inherited-ACL facts and Think stay disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19927,3 +19929,31 @@ Lifecycle accounting:
   batching and disabled live/Think roles.
 - Deferred: data-source removal/generation/policy restriction, row moves/restoration live facts,
   complex properties, representative load and deployment.
+
+## 2026-10-01 — C16D2d1-local removes quadratic data-source query verification
+
+The tests-first 1,000-row/10-query-page corpus exposed that each row inventory and adapter rebuilt
+and decoded the complete query chain. An ad hoc 100-row loop did not complete within 30 seconds, so
+the correct per-row path was not suitable even for the bounded local database corpus.
+
+The correction introduces one immutable process-local prepared capture. Its factory verifies the
+entire terminal query chain, current authority, generation, partition, raw digests, parent IDs and
+unique rows once, then retains canonical immutable opening-row bytes indexed by ID. Each row still
+validates its own closing metadata, exact revision/content equality, complete recursive block tree,
+delivery window and current authority. The old tuple API remains compatible and deliberately
+performs full verification when no prepared capture is supplied. The new 1,000-row path builds,
+replays in reverse order and canonically adapts every row in 2.73 seconds on the local host.
+
+Lifecycle accounting:
+
+- Added: immutable verified-query context/factory and a deterministic 1,000-row, 10-page scale,
+  replay, adaptation and changed-authority regression.
+- Modified: row inventory/adaptation may consume that verified in-process context; durable V1
+  inventory bytes, canonical row Evidence and the original tuple call path are unchanged.
+- Superseded: repeated complete-query decoding for every row in a batch. The compatible tuple path
+  remains intentionally available for isolated rows and is not an active second architecture.
+- Retired or deleted: nothing; no schema, migration, receipt, fixture or historical proof changed.
+- Preserved: per-row revision/block/closing fences, tenant/source/install authority, canonical
+  Evidence/Object semantics, pending routes, downstream batching and disabled live/Think roles.
+- Deferred: a larger representative company corpus/resource envelope, live provider behavior,
+  data-source authority restriction, complex properties, moves and deployment.

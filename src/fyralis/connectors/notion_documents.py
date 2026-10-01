@@ -12,6 +12,7 @@ from fyralis.connectors.documents import DocumentNormalizationPolicy, normalize_
 from fyralis.connectors.notion.data_source_inventory import (
     NotionDataSourceCaptureInventoryV1,
     NotionDataSourceRowCaptureInventoryV1,
+    NotionPreparedDataSourceCaptureV1,
     build_notion_data_source_capture_inventory_v1,
     build_notion_data_source_row_capture_inventory_v1,
 )
@@ -515,7 +516,7 @@ _SUPPORTED_ROW_PROPERTY_TYPES = frozenset(
 def adapt_notion_data_source_row_capture_v1(
     row_inventory: NotionDataSourceRowCaptureInventoryV1,
     data_source_inventory: NotionDataSourceCaptureInventoryV1,
-    query_pages: tuple[NotionResourcePageV1, ...],
+    query_pages: tuple[NotionResourcePageV1, ...] | NotionPreparedDataSourceCaptureV1,
     block_pages: tuple[NotionResourcePageV1, ...],
     closing_metadata: NotionResourcePageV1,
     *,
@@ -528,7 +529,10 @@ def adapt_notion_data_source_row_capture_v1(
         raise TypeError("Notion row adapter requires an exact row inventory")
     if type(data_source_inventory) is not NotionDataSourceCaptureInventoryV1:
         raise TypeError("Notion row adapter requires an exact data-source inventory")
-    if type(query_pages) is not tuple or type(block_pages) is not tuple:
+    if (
+        type(query_pages) not in (tuple, NotionPreparedDataSourceCaptureV1)
+        or type(block_pages) is not tuple
+    ):
         raise TypeError("Notion row adapter requires exact page tuples")
     if type(authority) is not NotionDataSourceAuthorityV1:
         raise TypeError("Notion row adapter requires trusted data-source authority")
@@ -561,9 +565,12 @@ def adapt_notion_data_source_row_capture_v1(
     )
     if selected is None:
         raise ValueError("Notion row is outside current selected data-source authority")
-    rebuilt_data_source = build_notion_data_source_capture_inventory_v1(
-        query_pages, authority=trusted, data_source_id=verified_row.data_source_id
-    )
+    if type(query_pages) is tuple:
+        rebuilt_data_source = build_notion_data_source_capture_inventory_v1(
+            query_pages, authority=trusted, data_source_id=verified_row.data_source_id
+        )
+    else:
+        rebuilt_data_source = cast(NotionPreparedDataSourceCaptureV1, query_pages).inventory
     if rebuilt_data_source != verified_data_source:
         raise ValueError("Notion data-source inventory does not match supplied custody")
     rebuilt_row = build_notion_data_source_row_capture_inventory_v1(
@@ -754,8 +761,17 @@ def _document_blocks(
 
 
 def _query_row(
-    pages: tuple[NotionResourcePageV1, ...], *, data_source_id: str, row_page_id: str
+    pages: tuple[NotionResourcePageV1, ...] | NotionPreparedDataSourceCaptureV1,
+    *,
+    data_source_id: str,
+    row_page_id: str,
 ) -> dict[str, object]:
+    if type(pages) is NotionPreparedDataSourceCaptureV1:
+        if pages.inventory.data_source_id != data_source_id:
+            raise ValueError("Notion prepared data source does not match row request")
+        row, _delivery_order = pages.opening_row(row_page_id)
+        return row
+    pages = cast(tuple[NotionResourcePageV1, ...], pages)
     found: dict[str, object] | None = None
     for page in pages:
         payload = _object(page.raw_response, "data-source query page")
