@@ -190,9 +190,7 @@ def test_shared_goal_next_operation_reauthorizes_previously_read_support(connect
         app.semantic_loop.lookup_goals(request, query)
 
 
-@pytest.mark.parametrize(
-    "payload", [{"queries": []}, {"queries": [{}] * 9}, {"queries": [{}], "owner": None}]
-)
+@pytest.mark.parametrize("payload", [{"queries": []}, {"queries": [{}], "owner": None}])
 def test_shared_goal_batch_rejects_invalid_envelope_before_preparation(payload):
     from fyralis.semantic_loop.runtime import SemanticLoop
 
@@ -200,7 +198,7 @@ def test_shared_goal_batch_rejects_invalid_envelope_before_preparation(payload):
         _preview_identity_state=lambda _: pytest.fail("invalid envelope"),
         check_goal_lookup=SemanticLoop.check_goal_lookup,
     )
-    with pytest.raises(ValueError, match="requires_1_to_8"):
+    with pytest.raises(ValueError, match="requires_nonempty"):
         SemanticLoop.prepare_goal_lookup(loop, SimpleNamespace(prior_goal_lookups=()), payload)
 
 
@@ -215,6 +213,21 @@ def test_shared_goal_queries_can_exceed_eight_and_recover(connection_factory):
     assert "remaining_lookups" not in result.result
     second = type(second).model_validate_json(second.model_dump_json())
     _, restored = app.semantic_loop.prepare_identity_turn(second)
+    assert restored == result.turn
+
+
+def test_nine_independent_goal_queries_share_one_preparation(connection_factory):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    owner = next(o.handle for o in request.context.resolved_objects if o.canonical_name == "Rook")
+    query = GoalLookupCall(owner=owner, limit=1).model_dump(mode="json")
+    reads = _count_preparations(app.semantic_loop)
+    updated, receipts, result = app.semantic_loop.lookup_goals(request, {"queries": [query] * 9})
+    assert len(reads) == 1
+    assert len(result.result["results"]) == 9
+    assert [receipt.ordinal for receipt in receipts] == list(range(1, 10))
+    assert updated.prior_goal_lookups == receipts
+    updated = type(updated).model_validate_json(updated.model_dump_json())
+    _, restored = app.semantic_loop.prepare_identity_turn(updated)
     assert restored == result.turn
 
 
@@ -408,7 +421,7 @@ def test_bad_goal_input_precedes_even_cached_preparation(payload):
         goal_lookups=(),
     )
     # This fake has no preparation/database methods: touching one is a test failure.
-    with pytest.raises(ValueError, match=r"requires_1_to_8|cursor_not_issued"):
+    with pytest.raises(ValueError, match=r"requires_nonempty|cursor_not_issued"):
         _BatchSession.lookup_goals(session, payload)
 
 

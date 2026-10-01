@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING, Any
 from pydantic import ValidationError
 
 from fyralis.semantic_loop import (
-    MAX_GOAL_QUERIES_PER_CALL,
     GoalLookupCall,
     GoalRejection,
     GoalRejectionIssue,
@@ -199,7 +198,6 @@ def native_lookup_schema(batch_enabled: bool) -> dict[str, Any]:
                         "type": "array",
                         "items": single,
                         "minItems": 1,
-                        "maxItems": MAX_GOAL_QUERIES_PER_CALL,
                     }
                 },
                 "required": ["queries"],
@@ -243,8 +241,8 @@ def parse_lookup_payload(request: BeliefReconciliationRequest, raw: object) -> d
         if set(raw) != {"queries"}:
             raise ValueError("Goal lookup batch has unknown fields")
         queries = raw["queries"]
-        if not isinstance(queries, list) or not 1 <= len(queries) <= MAX_GOAL_QUERIES_PER_CALL:
-            raise ValueError(f"Goal lookup batch requires 1..{MAX_GOAL_QUERIES_PER_CALL} queries")
+        if not isinstance(queries, list) or not queries:
+            raise ValueError("Goal lookup batch requires at least one query")
         calls_list = []
         for index, item in enumerate(queries):
             try:

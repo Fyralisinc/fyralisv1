@@ -1,5 +1,20 @@
 # Decision record
 
+## DEC-20261001-NATIVE-GOAL-CARDINALITY — Bound pages and text, not independent query count
+
+The native Goal lookup accepts any nonempty list of independent queries in one
+tool call. Bind every issued handle and cursor before preparation, then prepare
+and persist the batch atomically in query order with one context refresh. Retire
+the eight-query per-call schema/parser/host cap; it rejected nine valid issued
+Goal histories at Alpen batch 138 without protecting authority, page size or
+Goal text. Preserve per-page limits, the 64,000-character distinct Goal text
+allowance, exact access/snapshot checks and the shared 32-call conversation
+allowance. The staged protocol retains its separate eight model-round limit.
+No schema, migration, configuration, flag or dual path. This supersedes the
+native cardinality portion of the earlier
+[Goal query budget plan](../plans/fyralis-v1-goal-query-budget-20261001.md).
+See the [five-stop review](../reports/alpen-five-repair-review-20261001.md).
+
 ## DEC-20261001-PREVIEW-GOAL-SCOPE — Retire reads scoped to rolled-back Objects
 
 When a complete identity plan replaces a prior tentative plan, preserve only

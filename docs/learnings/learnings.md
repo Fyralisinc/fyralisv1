@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## 2026-10-01 — Treat arbitrary model-tool count caps as a protocol cost
+
+A model may exceed a JSON Schema `maxItems` limit even when all individual
+handles are issued and valid. If a set of independent read scopes can be bound
+and prepared atomically, an arbitrary per-call item cap turns useful work into
+a rejected tool and a repeated model call. Keep limits tied to actual cost and
+authority: page size, cumulative delivered text, access and shared tool calls.
+Test one item beyond a retired cap through parser, provider, MCP and host.
+
 ## 2026-10-01 — Test plan replacement after speculative reads
 
 An identity preview can create an Object inside a rollback-only transaction.

@@ -1,5 +1,23 @@
 # Current implementation context
 
+## 2026-10-01 — V52 batch 138 Goal cardinality stop and five-stop review
+
+V52 completed batch 137 in one call, zero repairs and exact 18/18 publication.
+It then stopped at batch 138 after one call, zero repairs and 0/19 publication:
+the model requested nine independent, already-issued Goal histories in one
+lookup, while the native parser and host limited a batch to eight. Review of
+all five continuation repair stops found two Goal cardinality/budget boundaries,
+one Search allowance boundary and one speculative-receipt lifecycle issue that
+needed a follow-on ordinal correction. The eight-query cap added no authority,
+text or page protection. Native Goal batches now accept a nonempty list and
+bind every member before one atomic preparation; the existing 64,000-character
+Goal text, page, access and 32 shared tool-call limits remain. The staged
+protocol retains its separate eight model-round allowance. The 166 focused
+provider-free tests and typing, lint, architecture and contract gates pass;
+V52 is preserved and stopped pending an isolated live retry. See
+[plan](../plans/fyralis-v1-goal-batch-cardinality-20261001.md) and
+[investigation](../reports/alpen-five-repair-review-20261001.md).
+
 ## 2026-10-01 — V50/V51 batch 137 tentative Goal scope stops
 
 V50 stopped during its first batch-137 model call, before repair and with 0/18

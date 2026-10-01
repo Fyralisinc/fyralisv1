@@ -87,7 +87,6 @@ from fyralis.semantic_loop.errors import (
 from fyralis.semantic_loop.goal_admission import admit_goal_group, goal_contexts, goal_handle
 from fyralis.semantic_loop.goal_gap_admission import validate_goal_gap
 from fyralis.semantic_loop.goal_lookup import (
-    MAX_GOAL_QUERIES_PER_CALL,
     MAX_STAGED_GOAL_LOOKUPS,
     GoalLookupReceipt,
     bind_goal_continuation,
@@ -3077,11 +3076,9 @@ class SemanticLoop:
         batched = "queries" in payload
         queries = payload["queries"] if batched else [payload]
         if batched and (
-            set(payload) != {"queries"}
-            or not isinstance(queries, list)
-            or not 1 <= len(queries) <= MAX_GOAL_QUERIES_PER_CALL
+            set(payload) != {"queries"} or not isinstance(queries, list) or not queries
         ):
-            raise ValueError("goal_lookup_batch_requires_1_to_8_queries")
+            raise ValueError("goal_lookup_batch_requires_nonempty_queries")
         return tuple(
             bind_goal_continuation(GoalLookupCall.model_validate_json(json.dumps(item)), receipts)
             for item in queries

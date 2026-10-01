@@ -1,5 +1,18 @@
 # Implementation journey
 
+## 2026-10-01 — Review five repair stops and remove the native Goal batch cap
+
+V52 passed batch 137 with exact 18/18 publication, then stopped batch 138
+before repair when nine issued Goal histories arrived in a single lookup; its
+fixed eight-query check rejected the whole call. We reviewed incidents 1–5
+before another restart. Incidents 3–4 were a patch-on-patch sequence in the
+same speculative receipt lifecycle, now covered by a middle-receipt regression.
+Incidents 1 and 5 show arbitrary Goal count/charging boundaries causing model
+retries; incident 2 was the Search allowance's terminal behavior. We kept the
+real text/page/access/tool-call limits and removed the native per-call query
+count from schema, wire and host. V52 and all earlier failed bundles/databases
+are preserved. See the [review](../reports/alpen-five-repair-review-20261001.md).
+
 ## 2026-10-01 — Retire the invalid Goal receipt suffix after a replaced preview
 
 V50's one batch-137 call reached `resolve_and_read` after a Goal lookup against

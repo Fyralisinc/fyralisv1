@@ -20,7 +20,6 @@ if TYPE_CHECKING:
     from fyralis.semantic_loop.goal_store import PostgresGoalStore
     from fyralis.semantic_loop.types import SemanticRunRequest
 
-MAX_GOAL_QUERIES_PER_CALL = 8
 # The non-native staged protocol spends a model round on each Goal lookup.
 MAX_STAGED_GOAL_LOOKUPS = 8
 MAX_GOAL_LOOKUP_CHARACTERS = 64000

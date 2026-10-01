@@ -32,13 +32,14 @@ def test_batch_wire_preserves_order_and_independent_scopes():
     assert goal_wire.parse_lookup_payload(issued, {"owner": owner.token}) == GoalLookupCall(
         owner=owner
     ).model_dump(mode="json")
+    nine = {"queries": [{"goal": goal.token}] * 9}
+    assert len(goal_wire.parse_lookup_payload(issued, nine)["queries"]) == 9
 
 
 @pytest.mark.parametrize(
     "payload",
     [
         {"queries": []},
-        {"queries": [{}] * 9},
         {"queries": "owner"},
         {"queries": [{}], "owner": "h_owner"},
         {"queries": [{"queries": [{}]}]},
@@ -71,7 +72,12 @@ def test_native_batch_binds_every_member_before_host_and_uses_prepared_turn(monk
     def host(payload):
         calls.append(payload)
         return PreparedGoalLookupResult(
-            result={"results": [{"complete": True, "query_index": i} for i in range(2)]},
+            result={
+                "results": [
+                    {"complete": True, "query_index": i}
+                    for i in range(len(payload.get("queries", (payload,))))
+                ]
+            },
             turn=refreshed,
         )
 
@@ -86,9 +92,12 @@ def test_native_batch_binds_every_member_before_host_and_uses_prepared_turn(monk
         assert [page["query_index"] for page in result["results"]] == [0, 1]
         assert "goal_lookup_results" not in result["context_delta"]
         assert len(calls) == 1
+        nine = lookup({"queries": [{"owner": old.handle.token}] * 9})
+        assert len(nine["results"]) == 9
+        assert len(calls) == 2
         # Newly issued handles from the operation's context can be used next time.
         lookup({"owner": new.handle.token})
-        assert len(calls) == 2
+        assert len(calls) == 3
         raise RuntimeError("batch binding checked")
         yield
 
@@ -141,7 +150,7 @@ def test_native_shared_budget_counts_calls_not_goal_queries():
                     "search_memory" if index == 1 else "lookup_goals",
                     {"questions": ["missing fact"]}
                     if index == 1
-                    else {"query": {"queries": [{"owner": owner}] * 8}},
+                    else {"query": {"queries": [{"owner": owner}] * 9}},
                 )
                 assert not result.is_error
                 assert result.structured_content["tool_budget"] == {
@@ -149,6 +158,8 @@ def test_native_shared_budget_counts_calls_not_goal_queries():
                     "calls_used": index + 1,
                     "remaining_calls": 31 - index,
                 }
+                if index != 1:
+                    assert len(result.structured_content["results"]) == 9
             denied = await session.call_tool("lookup_goals", {"query": {"owner": owner}})
             assert denied.is_error and len(calls) == 32
             assert denied.structured_content["code"] == "tool_budget_exhausted"
@@ -165,7 +176,7 @@ def test_native_shared_budget_counts_calls_not_goal_queries():
     "reason,expected",
     [
         ("goal_lookup_character_budget_exhausted", "Finish using already issued context"),
-        ("goal_lookup_batch_requires_1_to_8_queries", "Send 1-8 queries"),
+        ("goal_lookup_batch_requires_nonempty_queries", "Send at least one query"),
     ],
 )
 def test_goal_budget_feedback_describes_the_actual_limit(reason, expected):
@@ -216,7 +227,7 @@ def test_goal_budget_feedback_describes_the_actual_limit(reason, expected):
         ({"cursor": "R4", "limit": 32}, False),
         ({"cursor": "R4", "objects": ["R1"]}, False),
         ({"queries": [{"cursor": "R4"}, {"goal": "R3"}]}, True),
-        ({"queries": [{"cursor": "R4"}] * 9}, False),
+        ({"queries": [{"cursor": "R4"}] * 9}, True),
     ],
 )
 def test_native_schema_advertises_only_coherent_lookup_operations(query, valid):

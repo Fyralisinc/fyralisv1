@@ -998,9 +998,9 @@ class CodexSearchMcpServer:
             "History uses goal only. Catalog uses either owner or objects, never both. "
             "For a focused Object read use objects alone; owner lists that owner's Goals."
             + (
-                " Batch independent scopes as query={queries:[query,...]} (1..8). Results follow "
-                "query order, with one context refresh. Eight is a per-call limit, not a "
-                "session query limit. Batch independent queries together; dependent follow-ups "
+                " Batch independent scopes as query={queries:[query,...]}. Results follow "
+                "query order, with one context refresh. Batch independent queries "
+                "together; dependent follow-ups "
                 "are allowed. Each batch spends one shared tool call. Use only handles and "
                 "cursors already "
                 "issued before this call; obtain a page before requesting its next cursor. "
@@ -1053,13 +1053,10 @@ class CodexSearchMcpServer:
                             "Finish using already issued context."
                         )
                     elif reason in (
-                        "goal_lookup_batch_requires_1_to_8_queries",
-                        "Goal lookup batch requires 1..8 queries",
+                        "goal_lookup_batch_requires_nonempty_queries",
+                        "Goal lookup batch requires at least one query",
                     ):
-                        instruction = (
-                            "Send 1-8 queries in this call; put any remaining independent "
-                            "queries in a later call."
-                        )
+                        instruction = "Send at least one query in this call."
                     result = {
                         "status": "rejected",
                         "code": reason,
