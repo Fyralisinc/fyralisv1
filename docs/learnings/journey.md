@@ -19364,3 +19364,21 @@ Lifecycle accounting:
 - Deferred: polling/event overlap reconciliation, files, complete access inventories, Slack
   adapter/grounding/authorization composition and representative load to C14B2; provider facts to
   C14-live; private/DM scope to C15.
+
+## 2026-10-01 — C14B2a carries public Slack Evidence through exact grounding
+
+The new pure adapter accepts only message snapshots whose installation, descriptor, channel claim,
+source-item shape, Slack attributes and access assertion agree with reloaded trusted public-channel
+authority. It adds the reserved primary commitment and `slack.message.authored_content` signal type
+itself, then rederives command identity and Evidence canonical bytes. The coordinator persists one
+durable pending-grounding outcome and no READY decision.
+
+Grounding policy `slack-channel-v1` resolves the primary `slack.channel.id` and optional
+`slack:user:` actor through exact source references. A disposable PostgreSQL proof resolves both and
+stops at `GROUNDING_COMPLETE_PENDING_AUTHORIZATION`. No cross-source identity inference, access
+projection, route release or Think behavior was added.
+
+Lifecycle accounting: added trusted Slack authority/adapter/coordinator types and exact grounding;
+modified the closed capability type union; preserved wire/Evidence semantics and every Jira/GitHub,
+trial, private/DM and Think path. No schema, migration or old runtime was removed. Files, overlap,
+complete authority reconciliation, authorization/readiness and load remain C14B2b.

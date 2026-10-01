@@ -10473,3 +10473,18 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: stable/mismatched-window and window-thread PostgreSQL tests; exact signature, replay
   age, workspace/channel, generation, duplicate/collision custody and edit/delete normalization
   fixtures; C14A regressions, architecture/contracts, Ruff and strict mypy.
+
+## DEC-20261001-370 — Bind Slack Evidence to reloaded channel authority before grounding
+
+- Status: accepted for local/provider-free C14B2a; current-access readiness, files, live provider,
+  deployment and activation remain unapproved.
+- Decision: adapt only public Slack message snapshots whose typed channel claim, source-item key,
+  Slack attributes and asserted access agree with one reloaded workspace/channel authority. Reserve
+  the `source_primary_*` and `native_signal_type` attributes for trusted adapter output. Persist the
+  result as pending grounding, then resolve `slack.channel.id` and `slack:user:` only through exact
+  registered source references under policy `slack-channel-v1`.
+- Consequences: source payloads cannot widen channel access or forge primary commitments, and
+  unresolved channels remain parked. This boundary deliberately creates no READY decision and does
+  not merge Slack actors with identities from another source.
+- Evidence: pure access/attribute rejection tests plus disposable PostgreSQL pending-custody and
+  exact channel/actor grounding tests; Jira/GitHub coordinator and grounding regressions.

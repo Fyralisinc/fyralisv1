@@ -4,6 +4,7 @@ from fyralis.ingestion.api import (
     JiraAdapterResultV1,
     JiraSnapshotAdapterV1,
     RejectedNormalizedEnvelopeV1,
+    SlackAdapterResultV1,
 )
 from fyralis.ingestion.commands import (
     APPEND_COMMAND_DOMAIN_V1,
@@ -65,6 +66,7 @@ from fyralis.ingestion.outcomes import (
     QuarantinedIngestionDeliveryV1,
     UnboundQuarantinedDeliveryV1,
 )
+from fyralis.ingestion.slack import adapt_slack_snapshot_v1
 from fyralis.ingestion.trial_adapter import (
     adapt_trial_jira_evidence_v2,
     adapt_trial_notion_document_v1,
@@ -101,6 +103,8 @@ from fyralis.ingestion.types import (
     TrustedGitHubRepositoryAccessV1,
     TrustedJiraAuthorityV1,
     TrustedJiraProjectAccessV1,
+    TrustedSlackAuthorityV1,
+    TrustedSlackChannelAccessV1,
     TrustedSourceAuthorityV1,
 )
 from fyralis.ingestion.wire import (
@@ -167,6 +171,7 @@ __all__ = [
     "RawLineageV1",
     "RawObjectLineageV1",
     "RejectedNormalizedEnvelopeV1",
+    "SlackAdapterResultV1",
     "SlackMessageObservationPayloadV1",
     "SourceContainerClaimV1",
     "SourceGroundedPrimaryObjectClaimV1",
@@ -175,10 +180,13 @@ __all__ = [
     "TrustedGitHubRepositoryAccessV1",
     "TrustedJiraAuthorityV1",
     "TrustedJiraProjectAccessV1",
+    "TrustedSlackAuthorityV1",
+    "TrustedSlackChannelAccessV1",
     "TrustedSourceAuthorityV1",
     "UnboundQuarantinedDeliveryV1",
     "adapt_github_snapshot_v1",
     "adapt_jira_snapshot_v1",
+    "adapt_slack_snapshot_v1",
     "adapt_trial_jira_evidence_v2",
     "adapt_trial_notion_document_v1",
     "adapt_trial_slack_evidence_v1",

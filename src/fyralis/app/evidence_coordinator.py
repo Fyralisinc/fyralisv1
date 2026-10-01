@@ -30,13 +30,14 @@ from fyralis.ingestion import (
     PipelineDeliveryOutcomeV1,
     TrustedGitHubAuthorityV1,
     TrustedJiraAuthorityV1,
+    TrustedSlackAuthorityV1,
     UnboundQuarantinedDeliveryV1,
     deserialize_normalized_envelope,
     normalized_wire_digest,
 )
 
 ConnectionFactory = Callable[[], Connection[Any]]
-TrustedAuthorityV1 = TrustedJiraAuthorityV1 | TrustedGitHubAuthorityV1
+TrustedAuthorityV1 = TrustedJiraAuthorityV1 | TrustedGitHubAuthorityV1 | TrustedSlackAuthorityV1
 
 
 class DurableDeliveryConsumer(Protocol):

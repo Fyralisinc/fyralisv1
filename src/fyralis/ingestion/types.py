@@ -287,6 +287,54 @@ class TrustedGitHubAuthorityV1(Contract):
         return self
 
 
+class TrustedSlackChannelAccessV1(Contract):
+    channel_id: NonBlank
+    access: AccessLabel
+
+    @field_validator("channel_id")
+    @classmethod
+    def normalize_channel_id(cls, value: str) -> str:
+        return unicodedata.normalize("NFC", value)
+
+
+class TrustedSlackAuthorityV1(Contract):
+    """Reloaded Slack workspace scope and accepted public-channel access."""
+
+    installation: TrustedSourceAuthorityV1
+    workspace_id: NonBlank
+    allowed_channel_ids: Annotated[tuple[NonBlank, ...], Field(min_length=1)]
+    accepted_channel_access: tuple[TrustedSlackChannelAccessV1, ...]
+
+    @field_validator("allowed_channel_ids")
+    @classmethod
+    def channels_are_unique_and_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        normalized = tuple(unicodedata.normalize("NFC", value) for value in values)
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("trusted Slack channel IDs must be unique")
+        return tuple(sorted(normalized))
+
+    @field_validator("accepted_channel_access")
+    @classmethod
+    def accepted_channels_are_unique_and_sorted(
+        cls, values: tuple[TrustedSlackChannelAccessV1, ...]
+    ) -> tuple[TrustedSlackChannelAccessV1, ...]:
+        identifiers = [value.channel_id for value in values]
+        if len(identifiers) != len(set(identifiers)):
+            raise ValueError("accepted Slack channel access must be unique")
+        return tuple(sorted(values, key=lambda value: value.channel_id))
+
+    @model_validator(mode="after")
+    def accepted_access_is_bound_to_installation(self) -> "TrustedSlackAuthorityV1":
+        if self.installation.source_type != "slack":
+            raise ValueError("trusted Slack authority requires Slack source type")
+        for item in self.accepted_channel_access:
+            if item.channel_id not in self.allowed_channel_ids:
+                raise ValueError("accepted Slack channel access must be allowlisted")
+            if item.access.tenant_id != self.installation.tenant_id:
+                raise ValueError("trusted Slack channel access must match installation tenant")
+        return self
+
+
 class EvidenceSnapshotPayloadV1(Contract):
     operation: Literal["upsert_snapshot"]
     source_item_key: NonBlank

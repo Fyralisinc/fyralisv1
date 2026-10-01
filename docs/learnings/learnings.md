@@ -6761,3 +6761,13 @@ Future guardrail: use immutable, identity-bound polling windows for recovery and
 events for destructive lifecycle facts. Give both paths the same stable source-item identity and
 raw-custody boundary, then reconcile overlap downstream. Never turn a completed window, empty page
 or access failure into an inferred deletion.
+
+## LRN-20261001-INGESTION-98 — Arrival access is an assertion until authority rechecks it
+
+A normalized Slack message can carry the right channel ID while asserting fewer compartments than
+the trusted channel requires. Persisting that assertion directly would widen access before the
+current-authorization stage had any chance to fail closed.
+
+Future guardrail: the source adapter must replace asserted access with the exact reloaded channel
+label and reject any disagreement. Preserve the typed channel claim through pending grounding, and
+keep route readiness null until current installation, channel and item authority are all evaluated.

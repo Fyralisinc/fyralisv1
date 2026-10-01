@@ -31,15 +31,19 @@ from fyralis.ingestion.outcomes import (
     NoRouteCompleteV1,
     QuarantinedIngestionDeliveryV1,
 )
+from fyralis.ingestion.slack import adapt_slack_snapshot_v1
 from fyralis.ingestion.types import (
     AdaptedEvidenceCommandV1,
     TrustedGitHubAuthorityV1,
     TrustedJiraAuthorityV1,
+    TrustedSlackAuthorityV1,
 )
 from fyralis.ingestion.wire import deserialize_normalized_envelope, normalized_wire_digest
 
 ConnectionFactory = Callable[[], Connection[Any]]
-TrustedCoordinatorAuthorityV1 = TrustedJiraAuthorityV1 | TrustedGitHubAuthorityV1
+TrustedCoordinatorAuthorityV1 = (
+    TrustedJiraAuthorityV1 | TrustedGitHubAuthorityV1 | TrustedSlackAuthorityV1
+)
 
 
 class CoordinatorFaultInjector(Protocol):
@@ -106,13 +110,27 @@ class IngestionCoordinator:
             source_type="github",
         )
 
+    def coordinate_slack_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedSlackAuthorityV1,
+        active_descriptor: SourceDescriptor,
+    ) -> IngestionDeliveryOutcomeV1:
+        return self._coordinate_v1(
+            delivery,
+            authority=authority,
+            active_descriptor=active_descriptor,
+            source_type="slack",
+        )
+
     def _coordinate_v1(
         self,
         delivery: NormalizedDeliveryV1,
         *,
         authority: TrustedCoordinatorAuthorityV1,
         active_descriptor: SourceDescriptor,
-        source_type: Literal["jira", "github"],
+        source_type: Literal["jira", "github", "slack"],
     ) -> IngestionDeliveryOutcomeV1:
         try:
             envelope = deserialize_normalized_envelope(delivery.envelope_bytes)
@@ -131,19 +149,24 @@ class IngestionCoordinator:
                 raw_lineage=raw_lineage,
                 producer_versions=producer_versions,
             )
-        adapted = (
-            adapt_jira_snapshot_v1(
+        if source_type == "jira":
+            adapted = adapt_jira_snapshot_v1(
                 envelope,
                 authority=cast(TrustedJiraAuthorityV1, authority),
                 active_descriptor=active_descriptor,
             )
-            if source_type == "jira"
-            else adapt_github_snapshot_v1(
+        elif source_type == "github":
+            adapted = adapt_github_snapshot_v1(
                 envelope,
                 authority=cast(TrustedGitHubAuthorityV1, authority),
                 active_descriptor=active_descriptor,
             )
-        )
+        else:
+            adapted = adapt_slack_snapshot_v1(
+                envelope,
+                authority=cast(TrustedSlackAuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
         if isinstance(adapted, RejectedNormalizedEnvelopeV1):
             return self._quarantine(
                 delivery,

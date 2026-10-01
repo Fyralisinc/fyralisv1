@@ -327,6 +327,7 @@ class ExactGroundingWorker:
         expected_claim_contract = {
             "jira-project-v1": ("jira.project.id", "project"),
             "github-repository-v1": ("github.repository.id", "repository"),
+            "slack-channel-v1": ("slack.channel.id", "other"),
         }.get(lease.source_grounding_policy_version)
         if expected_claim_contract != (claim.reference_namespace, claim.object_kind):
             raise GroundingContractError("primary claim violates the source grounding policy")
@@ -420,6 +421,7 @@ class ExactGroundingWorker:
         policies = {
             "jira-project-v1": ("jira:user:", "jira.user.account_id"),
             "github-repository-v1": ("github:user:", "github.user.id"),
+            "slack-channel-v1": ("slack:user:", "slack.user.id"),
         }
         selected = policies.get(lease.source_grounding_policy_version)
         if selected is None:

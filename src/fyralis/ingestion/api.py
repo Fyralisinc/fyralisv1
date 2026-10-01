@@ -21,6 +21,8 @@ class AdapterRejectionReasonV1(StrEnum):
     PRIMARY_PROJECT_ACCESS_NOT_ACCEPTED = "primary_project_access_not_accepted"
     PRIMARY_REPOSITORY_NOT_ALLOWLISTED = "primary_repository_not_allowlisted"
     PRIMARY_REPOSITORY_ACCESS_NOT_ACCEPTED = "primary_repository_access_not_accepted"
+    PRIMARY_CHANNEL_NOT_ALLOWLISTED = "primary_channel_not_allowlisted"
+    PRIMARY_CHANNEL_ACCESS_NOT_ACCEPTED = "primary_channel_access_not_accepted"
     PRIMARY_OBJECT_CLAIM_MISMATCH = "primary_object_claim_mismatch"
     ACCESS_ASSERTION_MISMATCH = "access_assertion_mismatch"
     RESERVED_ATTRIBUTE_NAMESPACE_COLLISION = "reserved_attribute_namespace_collision"
@@ -36,6 +38,7 @@ class RejectedNormalizedEnvelopeV1(Contract):
 
 JiraAdapterResultV1 = AdaptedEvidenceCommandV1 | RejectedNormalizedEnvelopeV1
 GitHubAdapterResultV1 = AdaptedEvidenceCommandV1 | RejectedNormalizedEnvelopeV1
+SlackAdapterResultV1 = AdaptedEvidenceCommandV1 | RejectedNormalizedEnvelopeV1
 
 
 class JiraSnapshotAdapterV1(Protocol):
