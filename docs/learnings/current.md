@@ -12,10 +12,14 @@ Expected rejections include paths/reasons/actions; invalid localized edits prese
 the saved proposal and scope. Qualification can stop before a rejected tool response
 returns to the model, including staged `settled:false` responses.
 
-The expanded provider-free gate passed 502 tests with no failures/skips; static checks
-also pass. The user
-authorized one isolated live batch 123 after those gates. V32 and the monitor remain
-paused; no original database or receipt was modified. See the
+The expanded provider-free gate passed 502 tests with no failures/skips, followed
+by 11 final cache/access tests; static checks pass. Frozen commit `1363e16b` then
+passed isolated live batch 123: exact 19/19 routes, one model invocation, zero tool
+rejections and zero repairs. Runner time was 416.14 seconds (262.69 provider,
+153.45 outside-provider); setup adds approximately 75.17 seconds. No semantic
+answer review or controlled speedup claim. The worker stopped after 123. V32 and
+the monitor remain paused, original selected routes pending and receipts preserved.
+See the [report](../reports/precise-context-and-repair-20260930.md) and
 [plan](../plans/fyralis-v1-precise-context-and-repair-20260930.md).
 
 ## Combined live qualification paused after batch 122 — 2026-09-30

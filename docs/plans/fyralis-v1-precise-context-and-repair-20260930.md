@@ -50,3 +50,8 @@ State discovery cache v4 retains unchanged per-question ranking semantics.
 Deliberately preserved: fresh authority checks, complete cheap owner-ID discovery,
 existing full-view API for non-native adapters, historical receipts and explicit
 frozen Search compatibility. No temporary replacement flag or dual native path.
+
+Live gate completed on frozen `1363e16b`: batch 123, exact 19/19 routes, one
+physical invocation, zero tool rejections and zero repairs. Seven tools exercised
+Search/Goals/Objects/Evidence; worker stopped. Runner 416.14 seconds, plus about
+75.17 seconds of startup. See report for non-overlapping timing and proof limits.

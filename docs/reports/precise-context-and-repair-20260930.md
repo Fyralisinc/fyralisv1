@@ -23,7 +23,8 @@ The expanded provider-free composed gate passed **502 tests**, zero failures and
 zero skips (211.932 seconds). Focused provider, State, graph, access, Goal and recovery
 tests also pass. A final 11-test cache gate verifies one fresh support authorization
 query, revocation, inherited support and frozen cutoffs. Architecture, public contract snapshot, Ruff and 235-file mypy pass.
-One live batch 123 qualification remains pending at implementation freeze. Full source-to-publication tests include actual PostgreSQL and local MCP,
+The isolated live batch 123 passed after these gates. Provider-free source-to-publication
+tests include actual PostgreSQL and local MCP,
 with live model processes forbidden during the provider-free gates.
 
 Artifacts: `/Users/rachinkalakheti/fyralis-company-trial-alpen/precise-context-qualification-20260930-33`.
@@ -64,3 +65,52 @@ A 4,000-pair supplied-vector microbenchmark preserved every cosine score exactly
 median arithmetic time fell from 0.152 to 0.061 seconds across three repetitions. This
 is CPU-loop evidence, not a whole-batch speedup claim. Saved measurements and test
 XML are preserved in the qualification bundle.
+
+## Live qualification closeout — 2026-09-30
+
+Frozen runtime commit `1363e16bcce1d6804ffe3ae04bab4c76a37b34f5` completed
+Alpen batch 123 on `fyralis_alpen_precise_context_20260930_33`:
+
+- Exact 19/19 selected route publication; no other routes published or lost.
+- One physical model invocation, zero tool rejections, zero repair requests/calls.
+- Seven successful tools: two Searches, two Goal lookups, two Object lookups and
+  one Evidence read. Worker exited after the batch; no continuation was launched.
+- Original V32 selected routes remain pending, canonical table counts unchanged.
+  Frozen runtime and worker hashes match their pre-run manifest.
+- No model answers were inspected or semantically reviewed.
+
+| Measured interval | Seconds |
+| --- | ---: |
+| Runner execution | 416.14 |
+| Provider wall, including its tools | 262.69 |
+| Host outside the provider | 153.45 |
+| MCP tool operations, included in provider wall | 75.93 |
+| Initial context preparation | 58.25 |
+| Publication, inclusive of final preparation/validation | 81.43 |
+| Direct Evidence read tool | 0.12 |
+
+Launch to summary was approximately 491.31 seconds (8m 11s), including about
+75.17 seconds of setup before the runner timer. This startup interval was not
+individually instrumented; do not attribute it to a specific component. Host phases
+are inclusive and overlap tools/publication; do not sum all table rows.
+CLI-observed tool intervals total 74.25 seconds; MCP server boundaries total 75.93.
+
+Measured structured tool delivery totaled 67,658 bytes. Search delivered three
+State definitions across two calls; Goal lookups delivered 34 Goal definitions.
+No repeated definitions were observed across those tool results. This metric
+excludes the initial prompt, transcript reprocessing and separately serialized text.
+The run reported 854,544 cumulative input tokens, including 758,144 cached input
+(96,400 uncached), and 8,550 output tokens with 3,127 reported reasoning tokens.
+These are invocation totals across the tool conversation, not one prompt's size.
+Embedding work used 37 requests, 558 texts, 85,678 locally counted input tokens,
+and 18.48 seconds total request time. Billing cost was not reported.
+
+The live result verifies this batch's intake, retrieval/navigation, model/tool wire,
+validation and exact publication on the new runtime. It is not a semantic quality
+audit, a guarantee against all future repairs, or a controlled whole-batch speedup
+comparison. Remaining host preparation/publication time and cumulative model input
+are material. The run and recurring monitor remain stopped; historical artifacts
+and compatible adapters remain preserved as described above.
+
+Receipts: `acceptance.json`, `latest-metrics.json`, `phase-metrics.json`,
+`batch-0123/execution-summary.json`, frozen manifest and test XML in the bundle.

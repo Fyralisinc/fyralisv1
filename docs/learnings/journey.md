@@ -1,5 +1,18 @@
 # Implementation journey
 
+## 2026-09-30 — Precise-context live qualification passes
+
+After the 502-test provider-free gate, final 11-test cache authorization gate and
+static checks, froze `1363e16b` and cloned paused V32 for only batch 123. The live
+model used Search, Goals, Objects and narrow Evidence reads, then published exact
+19/19 routes in one invocation with zero rejections/repairs. Runner wall time was
+416.14 seconds; provider including tools was 262.69 seconds and host outside it
+153.45 seconds. Separate pre-run setup added approximately 75.17 seconds. Saved
+phase/byte/token metrics expose remaining preparation/publication costs; no
+controlled speedup or semantic quality claim. Worker exited at the one-batch limit.
+Original V32 route status/counts and runtime hashes verified unchanged. No broad
+continuation resumed. See the precise-context report and immutable V33 receipts.
+
 ## 2026-09-30 — Precise Search and localized repair diagnostics
 
 Implemented the seven-part latency/feedback plan on an isolated branch. Removed
