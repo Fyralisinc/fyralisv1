@@ -1,5 +1,17 @@
 # Implementation journey
 
+## 2026-10-01 — Short-reference live path verified; Goal budget stopped V44
+
+Runtime ca70848b,712passing distinct tests and static gates. V44 batch126 used short references
+through12successful tools, including document navigation, resolution and seven Goal calls/eight
+queries. Its ninth Goal query exceeded the existing eight-query cap and stopped the run. One model
+invocation, zero repairs, no reference rejection,0/17routes published.178.072s runner,
+151.612s provider including tools. Goal calls reused preparation and averaged1.388s; final
+publication/refresh was not reached. Source checkpoint and all prior artifacts preserved.
+Budget feedback still incorrectly suggests checking handles/cursors; remaining-query delivery
+needs attention separately. Broad run/heartbeat remain paused. See [report](../reports/assimilation-short-references-20261001.md).
+
+
 ## 2026-10-01 — Consistent short references at the assimilation boundary
 
 Native atomic assimilation now uses one append-only R1/R2 map for structured Object, Evidence,

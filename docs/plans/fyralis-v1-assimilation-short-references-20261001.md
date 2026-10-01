@@ -23,3 +23,10 @@ calls, multiple refreshes, novel Search/document references, batched reads, Goal
 and localized outputs, invalid references, unchanged prose and canonical restart. Run focused
 integration/static gates before one isolated batch126 from V35, same gpt-6-sol/high, stop before
 repair. Preserve V43 and earlier artifacts. Broad run remains paused; no batch127.
+
+## Closeout
+
+712distinct tests and static gates pass. V44 exercised short references in12successful tool calls;
+zero reference errors. Ninth Goal query exceeded the existing eight-query cap, so publication and
+final-refresh measurement were not reached. No additional live call or budget change. See
+../reports/assimilation-short-references-20261001.md. All prior/source receipts preserved.
