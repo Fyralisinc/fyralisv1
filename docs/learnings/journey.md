@@ -5005,7 +5005,9 @@ does not authorize another Codex CLI call.
   authority bytes remain unchanged. C16D2c2a-local now seals a terminal ordered query inventory and
   separately fences each row's complete block tree with a later byte-equivalent metadata read.
   C16D2c2b-local renders supported row properties plus blocks through the canonical document path,
-  stores section Evidence and exactly binds the stable row page Object. Routes remain pending;
+  stores section Evidence and exactly binds the stable row page Object. C16D2c3a-local now turns
+  only explicit selected-parent row archive/trash metadata into an exact-predecessor tombstone.
+  Routes remain pending;
   complex property families, row lifecycle, provider
   move/inherited-ACL facts and Think stay disabled.
 
@@ -19906,3 +19908,22 @@ Lifecycle accounting:
   entitlements, pending routes, downstream Think batching and disabled live/Think roles.
 - Deferred: relation/formula/rollup/file properties, row deletion/access lifecycle, live provider
   qualification, representative load and deployment.
+
+## 2026-10-01 — C16D2c3a-local makes Notion row deletion explicit
+
+Tests first projected the fenced synthetic database row, then supplied a later delivery-bound row
+metadata response with `archived=true`. The row tombstone adapter reverifies exact generation,
+authority digest, selected data-source parent, raw digest, explicit lifecycle bit, unavailable
+entitlement and predecessor revision. The existing restrictive lifecycle service then appends a
+zero-section revision and hides the already-stored row Evidence. Active row metadata is rejected.
+
+Lifecycle accounting:
+
+- Added: explicit row tombstone adapter and pure plus disposable-PostgreSQL lifecycle tests.
+- Modified: the public connector surface and Notion completion record only; no schema or migration.
+- Superseded: no runtime. Query absence remains deliberately unable to produce deletion.
+- Retired or deleted: nothing; immutable row Evidence and its Document Object remain historical.
+- Preserved: page tombstones, row acquisition/projection, entitlements, pending routes, downstream
+  batching and disabled live/Think roles.
+- Deferred: data-source removal/generation/policy restriction, row moves/restoration live facts,
+  complex properties, representative load and deployment.

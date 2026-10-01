@@ -10832,3 +10832,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: deterministic row adaptation and native topology, unsupported-file-property rejection,
   recapture-offset canonical stability, disposable PostgreSQL Evidence/Object replay and exact
   grounding, pending-route proof, page regressions, architecture and public-contract checks.
+
+## DEC-20261001-387 — Apply the explicit Notion tombstone rule to database rows
+
+- Status: accepted for local/provider-free C16D2c3a; live row lifecycle and activation remain
+  unapproved.
+- Decision: construct a row tombstone only from digest-valid, delivery-bound row metadata whose
+  parent is a currently selected data source and whose `archived` or `in_trash` flag is explicitly
+  true. Require the exact prior canonical row revision and a current unavailable entitlement, then
+  use the existing restrictive document lifecycle service.
+- Consequences: already-stored row sections become invisible and the stable Notion page Document
+  Object remains historical identity. Active metadata cannot enter the tombstone path. The rule is
+  identical in safety to ordinary pages without pretending query enumeration is lifecycle truth.
+- Boundary: a missing query row, 403/404, data-source deselection or parent change is not deletion.
+  Those cases require authority reconciliation or live provider qualification. No route is released
+  and Think remains disabled.
+- Evidence: active-row rejection, explicit archived-row adaptation, disposable PostgreSQL section
+  removal/current invisibility and existing page lifecycle regressions.

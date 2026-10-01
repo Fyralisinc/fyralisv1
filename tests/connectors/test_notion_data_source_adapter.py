@@ -6,9 +6,13 @@ from datetime import UTC, datetime
 import psycopg
 import pytest
 
-from fyralis.app.notion_documents import NotionDocumentProjectionService
+from fyralis.app.notion_documents import (
+    NotionDocumentLifecycleService,
+    NotionDocumentProjectionService,
+)
 from fyralis.connectors import (
     adapt_notion_data_source_row_capture_v1,
+    adapt_notion_data_source_row_tombstone_v1,
     normalize_notion_document_v1,
 )
 from fyralis.connectors.notion import (
@@ -40,6 +44,28 @@ def _entitlement() -> DocumentEntitlement:
         allowed_principal_ids=("notion-reader",),
         source_acl_version="synthetic-data-source-acl-v1",
         observed_at=datetime(2026, 9, 2, 0, 0, 1, tzinfo=UTC),
+    )
+
+
+def _row_tombstone(*, archived: bool = True):
+    row = _row()
+    row["archived"] = archived
+    row["last_edited_time"] = "2026-09-03T00:00:00.000Z"
+    metadata = _bound(
+        "data_source/data-source-atlas/page/row-one/metadata",
+        "notion_data_source_page_metadata",
+        json.dumps(row, sort_keys=True, separators=(",", ":")).encode(),
+        order=20,
+    )
+    return adapt_notion_data_source_row_tombstone_v1(
+        metadata,
+        authority=AUTHORITY,
+        entitlement=DocumentEntitlement(
+            capability=EntitlementCapability.UNAVAILABLE,
+            source_acl_version="synthetic-row-archived-v2",
+            observed_at=datetime(2026, 9, 3, 0, 0, 1, tzinfo=UTC),
+        ),
+        predecessor_revision_key="2026-09-02T00:00:00.000000+00:00",
     )
 
 
@@ -206,6 +232,17 @@ def test_row_adapter_rejects_unaccepted_property_families_without_silent_loss() 
         )
 
 
+def test_only_explicit_archived_or_trashed_row_metadata_becomes_a_tombstone() -> None:
+    tombstone = _row_tombstone()
+
+    assert tombstone.occurrence.is_deleted is True
+    assert tombstone.occurrence.document_key == "notion:page:row-one"
+    assert tombstone.occurrence.mime_type == "application/vnd.notion.database-row"
+    assert tombstone.occurrence.access == AUTHORITY.selected_data_sources[0].access
+    with pytest.raises(ValueError, match="not an explicit tombstone"):
+        _row_tombstone(archived=False)
+
+
 def test_row_projection_reuses_document_evidence_object_path(
     connection_factory,
     postgres_database_url: str,
@@ -261,3 +298,56 @@ def test_row_projection_reuses_document_evidence_object_path(
             (AUTHORITY.tenant_id,),
         ).fetchone()
     assert status == ("pending",)
+
+
+def test_explicit_row_tombstone_hides_projected_sections(
+    connection_factory,
+    instant: datetime,
+) -> None:
+    clock = FrozenClock(instant)
+    evidence = EvidenceLedger(connection_factory, clock=clock)
+    objects = ObjectRegistry(connection_factory, evidence, clock=clock)
+    evidence.register_source(
+        SourceDescriptor(
+            tenant_id=AUTHORITY.tenant_id,
+            source_instance_id=AUTHORITY.source_instance_id,
+            descriptor_version=1,
+            source_type="notion",
+            semantic_role="company knowledge document",
+            authority_notes="provider-free selected Notion data source",
+            freshness_notes="complete revision-fenced database row",
+            revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+        )
+    )
+    principal = PrincipalContext(
+        tenant_id=AUTHORITY.tenant_id,
+        principal_id=PrincipalId("notion-reader"),
+        compartments=frozenset({"notion-atlas"}),
+        policy_version=1,
+    )
+    projected = NotionDocumentProjectionService(evidence, objects).project(
+        _adaptation(), principal=principal, command_id="notion-row-one-r1"
+    )
+
+    receipt = NotionDocumentLifecycleService(evidence).project_tombstone(
+        _row_tombstone(), command_id="notion-row-one-archived-v2"
+    )
+
+    assert receipt.document.section_count == 0
+    assert (
+        evidence.document_manifest(
+            AUTHORITY.tenant_id,
+            AUTHORITY.source_instance_id,
+            "notion:page:row-one",
+            principal,
+        )
+        is None
+    )
+    assert (
+        evidence.visible_evidence_ids(
+            AUTHORITY.tenant_id,
+            frozenset(item.evidence_id for item in projected.document.inserted_evidence),
+            principal,
+        )
+        == frozenset()
+    )

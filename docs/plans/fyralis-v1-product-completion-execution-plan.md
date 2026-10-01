@@ -726,6 +726,10 @@ being silently incomplete. The stable Notion page ID is the Document Object refe
 data-source authority supplies access, current entitlement supplies visibility and exact custody
 digests remain on receipts rather than canonical Evidence identity. The ordinary pending route is
 not released and Think remains disabled.
+C16D2c3a-local admits row deletion only from a delivery-bound metadata response for a currently
+selected data source that explicitly reports `archived` or `in_trash`. It requires a newer
+unavailable entitlement and exact predecessor, then reuses the restrictive document tombstone path
+to hide stored row sections. Missing rows, query absence and 403/404 remain non-events.
 
 ### Exit gate per capability row
 
@@ -864,7 +868,8 @@ fetchers or manifests alone do not meet this gate.
 | C16D2c1-local — locally complete | Notion selected-data-source raw acquisition | Additive authority, exact `2025-09-03` API pin, bounded query pagination, row discovery and recursive block custody; no row Evidence |
 | C16D2c2a-local — locally complete | Notion complete query/row inventories | Terminal ordered query chain plus query-before-blocks-before-byte-equivalent-closing-metadata row fence; absence is not deletion |
 | C16D2c2b-local — locally complete | Notion canonical database-row projection | Stable supported-property JSON plus recursive blocks, semantic digest, trusted data-source access, section Evidence and exact page-Object binding; route remains pending |
-| C16D2c3…live | Remaining Notion database/lifecycle and provider qualification | Relations/formulas/rollups/files, row lifecycle, moves, inherited provider ACLs, retained-child reconciliation, representative company scale, external/file-upload/media attachments, load and approved live shadow |
+| C16D2c3a-local — locally complete | Notion explicit row archive/trash lifecycle | Selected-parent metadata tombstone, exact predecessor and unavailable entitlement hide stored row Evidence; absence remains ambiguous |
+| C16D2c3b…live | Remaining Notion database/lifecycle and provider qualification | Data-source scope restriction, relations/formulas/rollups/files, moves, inherited provider ACLs, retained-child reconciliation, representative company scale, external/file-upload/media attachments, load and approved live shadow |
 | C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |

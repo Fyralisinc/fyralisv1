@@ -199,6 +199,114 @@ def adapt_notion_page_tombstone_v1(
     )
 
 
+def adapt_notion_data_source_row_tombstone_v1(
+    metadata_page: NotionResourcePageV1,
+    *,
+    authority: NotionDataSourceAuthorityV1,
+    entitlement: DocumentEntitlement,
+    predecessor_revision_key: str,
+) -> NotionPageTombstoneV1:
+    """Adapt only explicit archived/trashed metadata for a selected data-source row."""
+    if type(metadata_page) is not NotionResourcePageV1:
+        raise TypeError("Notion row tombstone requires an exact metadata page")
+    if type(authority) is not NotionDataSourceAuthorityV1:
+        raise TypeError("Notion row tombstone requires trusted data-source authority")
+    if type(entitlement) is not DocumentEntitlement:
+        raise TypeError("Notion row tombstone requires trusted document entitlement")
+    trusted = NotionDataSourceAuthorityV1.model_validate(
+        authority.model_dump(mode="python"), strict=True
+    )
+    trusted_entitlement = DocumentEntitlement.model_validate(
+        entitlement.model_dump(mode="python"), strict=True
+    )
+    if not trusted.enabled:
+        raise ValueError("Notion row tombstone current installation is disabled")
+    if (
+        metadata_page.installation_generation != trusted.installation_generation
+        or metadata_page.resource_kind != "notion_data_source_page_metadata"
+        or metadata_page.request_cursor is not None
+        or metadata_page.next_cursor is not None
+        or not metadata_page.complete
+        or metadata_page.delivery_partition is None
+        or metadata_page.delivery_order is None
+        or metadata_page.delivery_authority_digest != _data_source_authority_digest(trusted)
+        or hashlib.sha256(metadata_page.raw_response).hexdigest() != metadata_page.raw_digest
+    ):
+        raise ValueError("Notion row tombstone metadata custody is invalid")
+    metadata = _object(metadata_page.raw_response, "row metadata")
+    if metadata.get("object") != "page":
+        raise ValueError("Notion row tombstone metadata is malformed")
+    page_id = canonical_notion_object_id(_string(metadata.get("id"), "row page ID"))
+    parent = metadata.get("parent")
+    if type(parent) is not dict or parent.get("type") != "data_source_id":
+        raise ValueError("Notion row tombstone parent is malformed")
+    data_source_id = canonical_notion_object_id(
+        _string(parent.get("data_source_id"), "row data-source ID")
+    )
+    if metadata_page.resource_id != (f"data_source/{data_source_id}/page/{page_id}/metadata"):
+        raise ValueError("Notion row tombstone resource identity does not match")
+    selected = next(
+        (item for item in trusted.selected_data_sources if item.data_source_id == data_source_id),
+        None,
+    )
+    if selected is None:
+        raise ValueError("Notion row tombstone is outside current data-source authority")
+    if metadata.get("archived") is not True and metadata.get("in_trash") is not True:
+        raise ValueError("Notion row metadata is not an explicit tombstone")
+    updated_at = _instant(metadata.get("last_edited_time"), "last edited time")
+    if (
+        trusted_entitlement.capability is not EntitlementCapability.UNAVAILABLE
+        or trusted_entitlement.observed_at < updated_at
+    ):
+        raise ValueError("Notion row tombstone requires a current unavailable entitlement")
+    title = unicodedata.normalize("NFC", _title(metadata) or selected.display_name).strip()
+    locator = metadata.get("url")
+    if type(locator) is not str or not locator.strip():
+        locator = f"notion://{trusted.workspace_id}/{page_id}"
+    claim = SourceGroundedPrimaryObjectClaimV1(
+        claim_kind="source_grounded_primary_object",
+        relationship="document_is_notion_page",
+        object_kind="document",
+        reference_namespace="notion.page.id",
+        reference_value=page_id,
+    )
+    return NotionPageTombstoneV1(
+        occurrence=DocumentOccurrence(
+            tenant_id=trusted.tenant_id,
+            source_instance_id=trusted.source_instance_id,
+            document_key=f"notion:page:{page_id}",
+            revision_key=updated_at.astimezone(UTC).isoformat(timespec="microseconds"),
+            predecessor_revision_key=predecessor_revision_key,
+            revision_order=_microseconds(updated_at),
+            title=title,
+            source_locator=locator,
+            mime_type="application/vnd.notion.database-row",
+            source_updated_at=updated_at,
+            access=selected.access,
+            entitlement=trusted_entitlement,
+            is_deleted=True,
+            raw_content_digest=metadata_page.raw_digest,
+            blocks=(),
+            attributes=tuple(
+                sorted(
+                    (
+                        ("notion_capture_inventory_digest", metadata_page.raw_digest),
+                        ("notion_data_source_id", data_source_id),
+                        ("notion_page_id", page_id),
+                        ("source_primary_claim_kind", claim.claim_kind),
+                        ("source_primary_object_kind", claim.object_kind),
+                        ("source_primary_reference_namespace", claim.reference_namespace),
+                        ("source_primary_reference_value", claim.reference_value),
+                        ("source_primary_relationship", claim.relationship),
+                    )
+                )
+            ),
+        ),
+        primary_object_claim=claim,
+        capture_inventory_digest=metadata_page.raw_digest,
+    )
+
+
 def adapt_notion_document_capture_v1(
     inventory: NotionDocumentCaptureInventoryV1,
     opening_metadata: NotionResourcePageV1,
@@ -854,6 +962,17 @@ def _microseconds(value: datetime) -> int:
 
 
 def _authority_digest(authority: NotionInstallationAuthorityV1) -> str:
+    return hashlib.sha256(
+        json.dumps(
+            authority.model_dump(mode="json"),
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest()
+
+
+def _data_source_authority_digest(authority: NotionDataSourceAuthorityV1) -> str:
     return hashlib.sha256(
         json.dumps(
             authority.model_dump(mode="json"),
