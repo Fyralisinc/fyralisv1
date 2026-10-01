@@ -117,7 +117,7 @@ def _entitlement() -> DocumentEntitlement:
     )
 
 
-def test_explicit_archived_metadata_deactivates_document_and_hides_sections(
+def test_explicit_archived_metadata_hides_sections_and_complete_revision_restores(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     tenant: str,
@@ -176,6 +176,45 @@ def test_explicit_archived_metadata_deactivates_document_and_hides_sections(
         )
         == frozenset()
     )
+    base = _adaptation(tenant)
+    restored_entitlement = base.occurrence.entitlement.model_copy(
+        update={
+            "source_acl_version": "notion-restored-v3",
+            "observed_at": datetime(2026, 9, 3, 0, 0, 1, tzinfo=UTC),
+        }
+    )
+    restored_occurrence = base.occurrence.model_copy(
+        update={
+            "revision_key": "2026-09-03T00:00:00.000000+00:00",
+            "predecessor_revision_key": "2026-09-02T00:00:00.000000+00:00",
+            "revision_order": 1_788_393_600_000_000,
+            "source_updated_at": datetime(2026, 9, 3, tzinfo=UTC),
+            "entitlement": restored_entitlement,
+            "raw_content_digest": hashlib.sha256(b"restored-complete-inventory").hexdigest(),
+        }
+    )
+    restored = base.model_copy(
+        update={
+            "occurrence": restored_occurrence,
+            "capture_inventory_digest": hashlib.sha256(b"restored-inventory").hexdigest(),
+        }
+    )
+
+    restored_receipt = NotionDocumentProjectionService(evidence, objects).project(
+        restored, principal=principal, command_id="notion-page-root-restored-v3"
+    )
+
+    manifest = evidence.document_manifest(
+        tenant, "notion:synthetic", "notion:page:page-root", principal
+    )
+    assert manifest is not None
+    assert manifest.revision_key == "2026-09-03T00:00:00.000000+00:00"
+    assert restored_receipt.document_object_id == projected.document_object_id
+    assert evidence.visible_evidence_ids(
+        tenant,
+        frozenset(item.evidence_id for item in restored_receipt.document.inserted_evidence),
+        principal,
+    ) == frozenset(item.evidence_id for item in restored_receipt.document.inserted_evidence)
 
 
 def test_active_metadata_cannot_be_used_as_a_tombstone(tenant: str) -> None:

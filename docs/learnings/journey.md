@@ -4998,8 +4998,9 @@ does not authorize another Codex CLI call.
   UTF-8 text promotion, binary preservation and temporary-URL isolation. C16D2b1-local now turns
   only explicit selected-page archive/trash metadata into an exact-predecessor document tombstone
   and unavailable entitlement. C16D2b2-local reconciles trusted installation/generation/page and
-  compartment restrictions into unavailable entitlements without claiming source deletion. Routes
-  remain pending; provider move/inherited-ACL facts and Think stay disabled.
+  compartment restrictions into unavailable entitlements without claiming source deletion.
+  C16D2b3-local proves exact-predecessor restoration through the ordinary complete document path.
+  Routes remain pending; provider move/inherited-ACL facts and Think stay disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19791,3 +19792,21 @@ Lifecycle accounting:
   state, downstream batching, attachments and disabled Think/live roles.
 - Deferred: live inherited ACL derivation, move/restore, different-installation replacement,
   retained-child reconciliation, representative load and approved provider qualification.
+
+## 2026-10-01 — C16D2b3-local proves restoration through complete content
+
+The provider-free lifecycle test now continues after an explicit archive tombstone with a later
+active document adaptation. The restored revision names the tombstone as its exact predecessor,
+carries a newer active entitlement and traverses the ordinary normalization, Evidence and exact
+page-Object projection path. PostgreSQL proves the manifest becomes active at the new revision, its
+new sections are visible and the original stable Notion page Object is reused.
+
+Lifecycle accounting:
+
+- Added: one PostgreSQL restoration regression and an explicit completion-plan boundary.
+- Modified: proof/documentation only; no source, contract, schema, migration or runtime code changed.
+- Superseded, retired or deleted: nothing. A bare restore event was deliberately not introduced.
+- Preserved: tombstone semantics, canonical Evidence, page Object history, entitlement ordering,
+  pending route behavior, downstream batching and disabled Think/live roles.
+- Deferred: live restore/provider revision guarantees, moves, inherited ACLs, retained-child
+  reconciliation, databases, remaining attachment families and representative load.
