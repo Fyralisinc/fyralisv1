@@ -4989,7 +4989,10 @@ does not authorize another Codex CLI call.
   current-authority fencing plus custody-before-cursor restart, but intentionally creates no
   Evidence or lifecycle/access inference. C16B-local now binds those pages to verified raw-stream
   order and requires equal opening/closing metadata plus complete descendant chains before issuing
-  one deterministic inventory.
+  one deterministic inventory. C16C-local now reverifies that inventory into the existing canonical
+  document path, preserves native block topology through stable section Evidence, exactly binds new
+  sections to the Notion page Document Object and proves current entitlement revocation hides
+  stored sections. Routes remain pending; provider ACL/lifecycle facts and Think stay disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19624,3 +19627,36 @@ Lifecycle accounting:
 - Deferred: section normalization, Evidence, exact grounding and access readiness to C16C; retained-
   child reconciliation, lifecycle/inherited sharing, attachments/databases, load and real provider
   revision semantics to later C16 gates.
+
+## 2026-10-01 — C16C-local projects Notion into canonical document authority
+
+Contract tests first required an accepted C16B inventory to replay identically under reversed raw-
+page input, preserve Unicode and native parent topology, reject unsupported content instead of
+silently dropping it, and ignore source-supplied access-shaped fields. The adapter now reverifies
+the inventory and current installation generation, renders bounded supported blocks, and delegates
+section identity/alignment to the existing provider-neutral document normalizer.
+
+The local projection registers one exact `notion.page.id` Document Object, atomically appends the
+normalized document revision through Evidence, and idempotently binds every newly inserted section
+to that source reference. A principal must satisfy both the trusted arrival compartments and the
+trusted current entitlement before any write. PostgreSQL tests prove replay, exact binding, a still-
+pending aggregate route and immediate hiding of stored sections after a newer unavailable
+entitlement. Self-review moved the adapter out of the provider-specific package after the
+architecture checker correctly rejected a `connectors/notion -> evidence` dependency.
+
+Lifecycle accounting:
+
+- Added: public Notion document-adaptation/result contracts, deterministic raw-tree renderer,
+  local Evidence/Object projection service, exact page claim, provider-free unit/PostgreSQL tests
+  and the reviewed public snapshot.
+- Modified: the primary source claim vocabulary now includes exact Notion page Documents; the
+  completion plan records C16C-local separately from later provider qualification. No schema,
+  migration, deployed configuration or Think composition changed.
+- Superseded: treating governed Notion as a future parallel page-Evidence path. It now uses the
+  existing canonical document authority. The historical trial path remains compatibility evidence.
+- Retired or deleted: nothing. No source adapter, route family or document behavior was removed.
+- Preserved: existing Evidence digest semantics, document sectioning/citations/entitlements,
+  aggregate document routes, downstream Think batching, trial fixtures and disabled live roles.
+- Deferred: a deployed durable ground-before-route-release composition; provider-derived inherited
+  ACLs, move/delete and retained-child reconciliation; attachments/databases; load and approved live
+  qualification to later C16 boundaries.

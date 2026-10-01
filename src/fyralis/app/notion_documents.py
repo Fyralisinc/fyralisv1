@@ -1,0 +1,143 @@
+from __future__ import annotations
+
+import hashlib
+import json
+
+from fyralis.connectors import NotionDocumentAdaptationV1, normalize_document
+from fyralis.evidence import (
+    DocumentEntitlement,
+    DocumentIngestReceipt,
+    EntitlementCapability,
+    EvidenceLedger,
+)
+from fyralis.foundation import AccessLabel, Contract, ObjectId, PrincipalContext
+from fyralis.objects import (
+    BindEvidenceRequest,
+    Mention,
+    ObjectKind,
+    ObjectRegistry,
+    RegisterObjectRequest,
+    ResolutionKind,
+    SourceReferenceInput,
+)
+
+
+class NotionDocumentProjectionReceiptV1(Contract):
+    document: DocumentIngestReceipt
+    document_object_id: ObjectId
+    binding_ids: tuple[str, ...]
+
+
+class NotionDocumentProjectionService:
+    """Persist one accepted Notion revision and bind its new sections to its exact page Object."""
+
+    def __init__(self, evidence: EvidenceLedger, objects: ObjectRegistry) -> None:
+        self._evidence = evidence
+        self._objects = objects
+
+    def project(
+        self,
+        adaptation: NotionDocumentAdaptationV1,
+        *,
+        principal: PrincipalContext,
+        command_id: str,
+    ) -> NotionDocumentProjectionReceiptV1:
+        if type(adaptation) is not NotionDocumentAdaptationV1:
+            raise TypeError("Notion projection requires an exact adaptation contract")
+        if not command_id.strip():
+            raise ValueError("Notion projection command ID cannot be blank")
+        value = NotionDocumentAdaptationV1.model_validate(
+            adaptation.model_dump(mode="python"), strict=True
+        )
+        occurrence = value.occurrence
+        if principal.tenant_id != occurrence.tenant_id:
+            raise ValueError("Notion projection principal tenant does not match the document")
+        if not _principal_can_project(occurrence.entitlement, occurrence.access, principal):
+            raise ValueError("Notion projection principal lacks current document authorization")
+        claim = value.primary_object_claim
+        reference = SourceReferenceInput(
+            source_instance_id=occurrence.source_instance_id,
+            namespace=claim.reference_namespace,
+            value=claim.reference_value,
+        )
+        registered = self._objects.register(
+            RegisterObjectRequest(
+                tenant_id=occurrence.tenant_id,
+                kind=ObjectKind.DOCUMENT,
+                canonical_name=occurrence.title,
+                source_reference=reference,
+            ),
+            _command(
+                "notion-register-page",
+                str(occurrence.tenant_id),
+                str(occurrence.source_instance_id),
+                claim.reference_value,
+            ),
+        )
+        prior = self._evidence.prior_document_sections(
+            occurrence.tenant_id,
+            occurrence.source_instance_id,
+            occurrence.document_key,
+            occurrence.predecessor_revision_key,
+        )
+        normalized = normalize_document(occurrence, prior_sections=prior)
+        document = self._evidence.append_document_revision(normalized, command_id)
+        binding_ids: list[str] = []
+        for item in document.inserted_evidence:
+            start = item.candidate.content.find(occurrence.title)
+            if start < 0:
+                raise RuntimeError("Notion document title is absent from a new section")
+            bound = self._objects.bind(
+                BindEvidenceRequest(
+                    tenant_id=occurrence.tenant_id,
+                    evidence_id=item.evidence_id,
+                    mention=Mention(
+                        text=occurrence.title,
+                        start=start,
+                        end=start + len(occurrence.title),
+                    ),
+                    resolver_version="notion-page-source-reference-v1",
+                    principal=principal,
+                    source_reference=reference,
+                ),
+                _command(
+                    "notion-bind-page",
+                    str(occurrence.tenant_id),
+                    str(item.evidence_id),
+                    claim.reference_value,
+                ),
+            )
+            if (
+                bound.binding.resolution_kind is not ResolutionKind.RESOLVED
+                or bound.binding.object_ids != (registered.object.object_id,)
+            ):
+                raise RuntimeError("Notion page source reference did not ground exactly")
+            binding_ids.append(bound.binding.binding_id)
+        return NotionDocumentProjectionReceiptV1(
+            document=document,
+            document_object_id=registered.object.object_id,
+            binding_ids=tuple(binding_ids),
+        )
+
+
+def _command(kind: str, *parts: str) -> str:
+    body = json.dumps([kind, *parts], ensure_ascii=False, separators=(",", ":")).encode()
+    return f"{kind}:{hashlib.sha256(body).hexdigest()}"
+
+
+def _principal_can_project(
+    entitlement: DocumentEntitlement,
+    access: AccessLabel,
+    principal: PrincipalContext,
+) -> bool:
+    if not access.required_compartments.issubset(principal.compartments):
+        return False
+    if entitlement.capability is EntitlementCapability.UNAVAILABLE:
+        return False
+    if entitlement.capability is EntitlementCapability.COARSE_ORGANIZATION:
+        return entitlement.tenant_visible
+    return str(
+        principal.principal_id
+    ) in entitlement.allowed_principal_ids or not principal.compartments.isdisjoint(
+        entitlement.allowed_group_ids
+    )

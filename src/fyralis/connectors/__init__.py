@@ -64,6 +64,10 @@ from fyralis.connectors.notion import (
     notion_acquisition_installation_v1,
     notion_selected_page_resources_v1,
 )
+from fyralis.connectors.notion_documents import (
+    NotionDocumentAdaptationV1,
+    adapt_notion_document_capture_v1,
+)
 from fyralis.connectors.runtime import (
     AcquisitionCaptureAttemptV1,
     AcquisitionInstallationV1,
@@ -163,6 +167,7 @@ __all__ = [
     "NotionDiscoveryClientV1",
     "NotionDiscoveryConfigV1",
     "NotionDiscoveryResultV1",
+    "NotionDocumentAdaptationV1",
     "NotionDocumentCaptureInventoryV1",
     "NotionGovernedAcquisitionWorker",
     "NotionInstallationAuthorityV1",
@@ -205,6 +210,7 @@ __all__ = [
     "TrialFileCustody",
     "TrialObservationSpool",
     "TrialObservationSpoolManifestV1",
+    "adapt_notion_document_capture_v1",
     "bind_notion_resource_delivery_v1",
     "build_notion_document_capture_inventory_v1",
     "capture_verified_slack_event_v1",

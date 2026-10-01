@@ -6877,3 +6877,16 @@ Future guardrail: bind each raw page to a verified source message plus partition
 partition and unique positions strictly inside the metadata fence, and reject same-revision metadata
 content conflicts. Keep the resulting inventory noncanonical until deterministic sectioning binds
 every promoted byte to that accepted inventory.
+
+## LRN-20261001-INGESTION-108 — A provider document should not create a second semantic pipeline
+
+A revision-consistent Notion tree still needs source-specific rendering, but its semantic unit is
+not different from other canonical documents. Building a separate page-Evidence and batching path
+would duplicate stable section alignment, citations, entitlement visibility and downstream Think
+behavior while making revocation inconsistent across document providers.
+
+Future guardrail: keep provider acquisition and completeness provider-specific, then cross the
+public connector boundary into the existing document contract. Preserve native IDs and raw
+inventory lineage, take access from trusted authority rather than content, and bind the resulting
+section Evidence to one exact source-referenced Document Object. Do not release downstream work
+until that grounding step has a durable authorized composition.

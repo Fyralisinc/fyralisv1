@@ -10650,3 +10650,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: complete paginated root/nested-child replay, reversed-order determinism, raw-message-to-
   delivery binding, parent topology, metadata revision/content conflicts, incomplete/unrelated
   resource, generation/digest and delivery-window rejection; Notion/architecture regressions.
+
+## DEC-20261001-379 — Project accepted Notion inventories through the existing document authority
+
+- Status: accepted for local/provider-free C16C; provider ACL/lifecycle truth, route activation,
+  deployment and live Notion remain unapproved.
+- Decision: reverify the complete C16B inventory against its exact raw metadata/block pages and
+  current selected-page installation authority, then adapt it into the established
+  `DocumentOccurrence -> stable sections -> section Evidence` path. Use the stable page ID as one
+  exact `notion.page.id` Document Object reference and bind every newly inserted section to that
+  Object. Take immutable arrival access only from selected-page authority and mutable visibility
+  only from a separately trusted, versioned `DocumentEntitlement`; never parse either from page
+  content. Leave the aggregate document route pending.
+- Consequences: Notion does not create a parallel Evidence type, sectioner, authorization overlay
+  or Think batcher. Reversed raw-page input remains deterministic, native block/parent IDs preserve
+  structural alignment, replay is idempotent, and a newer unavailable entitlement hides already-
+  stored sections. A projection principal must satisfy both access compartments and current
+  entitlement before any Object or Evidence mutation.
+- Boundary: local callers supply the trusted entitlement. This does not prove Notion inherited
+  sharing, page moves/deletes, retained-child reconciliation or provider revision behavior. Object
+  binding and Evidence storage span existing component transactions, so deployed route release must
+  follow a durable exact-grounding receipt; C16C does not wire or activate such a runtime.
+- Evidence: deterministic Unicode/topology adapter tests, unsupported-content fail-closed test,
+  PostgreSQL Evidence/Object replay and exact binding proof, newer-entitlement revocation proof,
+  unauthorized pre-write rejection, architecture/public-contract and document regressions.

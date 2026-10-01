@@ -137,9 +137,12 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "review_comment_belongs_to_repository",
         "message_belongs_to_channel",
         "file_shared_in_channel",
+        "document_is_notion_page",
     ]
-    object_kind: Literal["project", "repository", "other"]
-    reference_namespace: Literal["jira.project.id", "github.repository.id", "slack.channel.id"]
+    object_kind: Literal["project", "repository", "document", "other"]
+    reference_namespace: Literal[
+        "jira.project.id", "github.repository.id", "slack.channel.id", "notion.page.id"
+    ]
     reference_value: NonBlank
 
     @model_validator(mode="after")
@@ -154,6 +157,10 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
                 "file_shared_in_channel",
             }:
                 raise ValueError("Slack primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "notion.page.id":
+            if self.object_kind != "document" or self.relationship != "document_is_notion_page":
+                raise ValueError("Notion primary Object claim fields do not match")
             return self
         if self.object_kind != "repository" or self.relationship not in {
             "repository_is_primary_subject",
