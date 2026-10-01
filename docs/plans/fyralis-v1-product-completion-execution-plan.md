@@ -669,9 +669,10 @@ membership, event and multi-user behavior.
 C16 is split without weakening that row. C16A-local moves only explicitly selected page metadata
 and recursively discovered block-child pages onto the shared PostgreSQL lease/cursor and raw-custody
 V2 path. It revalidates the exact workspace and current selected-page authority, registers nested
-children before cursor advancement, and treats 403/404 only as unknown access-or-existence. C16B
-must build one complete, revision-consistent page inventory before normalization. C16C then owns
-stable sections, trusted adaptation, exact grounding and current authorization; later C16 boundaries
+children before cursor advancement, and treats 403/404 only as unknown access-or-existence.
+C16B-local issues one complete page inventory only when verified raw-stream order places every terminal
+block chain between byte-equivalent opening/closing metadata at the same source revision. C16C then
+owns stable sections, trusted adaptation, exact grounding and current authorization; later C16 boundaries
 own attachments, databases, moves/deletes, inherited sharing, reconciliation, load and live-provider
 qualification. Raw descendant custody alone is not a complete Notion document or deletion proof.
 
@@ -802,7 +803,8 @@ fetchers or manifests alone do not meet this gate.
 | C15-local — locally complete | Slack private/DM governed polling | Human-user and provider-kind checks, distinct private/DM/group-DM resources, trusted kind/access adaptation and fail-closed READY/narrowing proof |
 | C15-live | Slack private/DM provider qualification | Approved user OAuth scopes, membership changes, event/recovery behavior, files, rate limits and any multi-user aggregation policy |
 | C16A-local — locally complete | Notion selected-page raw acquisition | Exact workspace/authority, restart-safe page metadata, complete block pagination and nested-child registration through raw-custody V2; no Evidence or lifecycle inference |
-| C16B…live | Notion document semantics and provider qualification | Complete revision-consistent inventory, stable sections, Evidence/access/reconciliation, large documents, attachments/databases, load and approved live shadow |
+| C16B-local — locally complete | Notion revision-consistent inventory | Verified same-partition delivery order, equal opening/closing revision and metadata, terminal descendant chains, exact topology and digest-bound inventory |
+| C16C…live | Notion document semantics and provider qualification | Stable sections, Evidence/access/reconciliation, large documents, attachments/databases, load and approved live shadow |
 | C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |

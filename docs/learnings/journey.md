@@ -4987,7 +4987,9 @@ does not authorize another Codex CLI call.
 - C16A-local now carries explicitly selected Notion page metadata and recursively discovered block
   pages through shared PostgreSQL leases/cursors and raw-custody V2. It proves exact workspace and
   current-authority fencing plus custody-before-cursor restart, but intentionally creates no
-  Evidence or lifecycle/access inference until a revision-consistent inventory exists.
+  Evidence or lifecycle/access inference. C16B-local now binds those pages to verified raw-stream
+  order and requires equal opening/closing metadata plus complete descendant chains before issuing
+  one deterministic inventory.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19598,3 +19600,27 @@ Lifecycle accounting:
 - Deferred: revision-consistent inventory and stale-child reconciliation to C16B; stable sections,
   Evidence/grounding/access to C16C; databases, attachments, lifecycle, inherited sharing, load and
   live-provider qualification to later C16 boundaries.
+
+## 2026-10-01 — C16B-local fences one complete Notion page revision
+
+Tests first assembled the C16A two-page root and nested child between equal opening/closing page
+metadata. The inventory is deterministic under reversed input order and preserves exact block parent
+topology. Self-review rejected argument order as insufficient proof, so every page is now bound to a
+validated raw-capture V2 message, exact trusted tenant/source/installation authority and durable
+partition/offset; every block delivery must lie strictly inside the metadata fence. Edits during
+capture, same-revision metadata conflicts, incomplete or
+unrelated descendants, generation/digest drift and invalid delivery order all fail closed.
+
+Lifecycle accounting:
+
+- Added: one digest-bound Notion document inventory, raw-delivery binding helper, topology/revision/
+  cursor validators, reviewed public contracts and provider-free conflict tests.
+- Modified: transient governed Notion pages can carry an optional verified delivery position; C16A
+  acquisition leaves it unset and the C16B binder is the sole path used by inventory tests.
+- Superseded: treating a function's opening/block/closing argument order as capture chronology.
+- Retired or deleted: nothing. No schema, migration, runtime composition or compatibility path changed.
+- Preserved: exact raw bytes/receipts, trial Notion behavior, source authority, downstream document
+  and Think batching, and disabled live/Think roles.
+- Deferred: section normalization, Evidence, exact grounding and access readiness to C16C; retained-
+  child reconciliation, lifecycle/inherited sharing, attachments/databases, load and real provider
+  revision semantics to later C16 gates.

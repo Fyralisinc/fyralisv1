@@ -6866,3 +6866,14 @@ Future guardrail: custody each descendant under a bounded page-root identity, di
 before advancing the parent cursor, and make restart replay derive the same resources. Then require
 a separate complete revision-consistent inventory before normalization. Never translate a missing
 or inaccessible page into deletion or revocation without authoritative provider truth.
+
+## LRN-20261001-INGESTION-107 — Equal revisions need an ordered capture window
+
+Two equal Notion metadata responses do not fence a block tree unless durable ordering proves that
+all descendant pages were captured after the first response and before the second. Function-call
+argument order is not custody evidence, and source timestamps cannot substitute for broker order.
+
+Future guardrail: bind each raw page to a verified source message plus partition/offset, require one
+partition and unique positions strictly inside the metadata fence, and reject same-revision metadata
+content conflicts. Keep the resulting inventory noncanonical until deterministic sectioning binds
+every promoted byte to that accepted inventory.

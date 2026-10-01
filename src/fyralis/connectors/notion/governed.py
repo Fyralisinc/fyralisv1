@@ -103,6 +103,9 @@ class NotionResourcePageV1(Contract):
     complete: bool
     raw_response: bytes
     raw_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    delivery_partition: int | None = Field(default=None, ge=0)
+    delivery_order: int | None = Field(default=None, ge=0)
+    delivery_authority_digest: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
 class NotionResourceClientV1:

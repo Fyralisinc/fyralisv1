@@ -12,6 +12,11 @@ from fyralis.connectors.notion.governed import (
     notion_acquisition_installation_v1,
     notion_selected_page_resources_v1,
 )
+from fyralis.connectors.notion.inventory import (
+    NotionDocumentCaptureInventoryV1,
+    bind_notion_resource_delivery_v1,
+    build_notion_document_capture_inventory_v1,
+)
 from fyralis.connectors.notion.normalizer import normalize_notion_capture_v1
 from fyralis.connectors.notion.types import (
     NotionCaptureSummaryV1,
@@ -34,6 +39,7 @@ __all__ = [
     "NotionDiscoveryClientV1",
     "NotionDiscoveryConfigV1",
     "NotionDiscoveryResultV1",
+    "NotionDocumentCaptureInventoryV1",
     "NotionGovernedAcquisitionWorker",
     "NotionInstallationAuthorityV1",
     "NotionInstallationConfigV1",
@@ -44,6 +50,8 @@ __all__ = [
     "NotionRuntimeCredentialV1",
     "NotionTrialLimitsV1",
     "NotionTrustedPageV1",
+    "bind_notion_resource_delivery_v1",
+    "build_notion_document_capture_inventory_v1",
     "normalize_notion_capture_v1",
     "notion_acquisition_installation_v1",
     "notion_configuration_digest_v1",

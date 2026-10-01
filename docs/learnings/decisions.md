@@ -10629,3 +10629,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: deterministic selected-root resources; provider-free nested two-page root plus child;
   exact workspace/generation/selection checks; custody-before-cursor crash replay; depth, pagination
   and access-or-existence rejection; trial Notion, architecture and public-contract regressions.
+
+## DEC-20261001-378 — Fence a Notion document capture with ordered equal revisions
+
+- Status: accepted for local/provider-free C16B; Evidence, lifecycle/access projection, live Notion,
+  deployment and activation remain unapproved.
+- Decision: bind each governed page to its exact trusted tenant/source/installation authority and
+  verified raw-stream partition/offset, then issue one deterministic document inventory only when
+  opening metadata precedes every block page and closing
+  metadata follows them on the same partition. Opening and closing must have the same canonical
+  metadata bytes and `last_edited_time`; every provider-declared child must have one continuous
+  terminal cursor chain and no unrelated resource may enter the inventory.
+- Consequences: reversed input order yields the same topology/digest, while generation/digest drift,
+  same-revision different metadata, an edit during capture, missing descendants, duplicate blocks,
+  cursor gaps or forged/out-of-window delivery order fail closed. The inventory binds native block
+  parents and depth but creates no Evidence.
+- Boundary: Notion's real guarantee that descendant edits advance the page `last_edited_time` is a
+  C16-live fact. Local fixtures prove the mechanism, not that provider promise. C16C must consume
+  only an accepted inventory and must preserve its exact raw lineage when sectioning.
+- Evidence: complete paginated root/nested-child replay, reversed-order determinism, raw-message-to-
+  delivery binding, parent topology, metadata revision/content conflicts, incomplete/unrelated
+  resource, generation/digest and delivery-window rejection; Notion/architecture regressions.

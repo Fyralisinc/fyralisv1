@@ -1,0 +1,260 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from fyralis.connectors.notion import (
+    NotionDocumentCaptureInventoryV1,
+    NotionInstallationAuthorityV1,
+    NotionResourcePageV1,
+    NotionTrustedPageV1,
+    bind_notion_resource_delivery_v1,
+    build_notion_document_capture_inventory_v1,
+)
+from fyralis.connectors.runtime import RawCaptureMessageV2, RawDeliveryV1
+from fyralis.foundation import AccessLabel
+
+FIXTURES = Path(__file__).parent / "fixtures" / "notion" / "trial_v1"
+AUTHORITY = NotionInstallationAuthorityV1(
+    enabled=True,
+    tenant_id="tenant-synthetic",
+    source_instance_id="notion:synthetic",
+    connector_installation_id="notion-installation-synthetic",
+    installation_generation=2,
+    workspace_id="notion-workspace-synthetic",
+    selected_pages=(
+        NotionTrustedPageV1(
+            page_id="page-root",
+            display_name="Synthetic root",
+            access=AccessLabel(tenant_id="tenant-synthetic"),
+        ),
+    ),
+)
+
+
+def _raw(name: str) -> bytes:
+    return (FIXTURES / name).read_bytes()
+
+
+def _page(
+    resource_id: str,
+    fixture: str,
+    *,
+    request_cursor: str | None = None,
+    next_cursor: str | None = None,
+    generation: int = 2,
+    delivery_order: int,
+    authority: NotionInstallationAuthorityV1 = AUTHORITY,
+) -> NotionResourcePageV1:
+    raw = _raw(fixture)
+    page = NotionResourcePageV1(
+        installation_generation=generation,
+        resource_kind=(
+            "notion_page_metadata" if resource_id.endswith("/metadata") else "notion_block_children"
+        ),
+        resource_id=resource_id,
+        request_cursor=request_cursor,
+        next_cursor=next_cursor,
+        complete=next_cursor is None,
+        raw_response=raw,
+        raw_digest=hashlib.sha256(raw).hexdigest(),
+    )
+    message = RawCaptureMessageV2(
+        schema_version="raw-capture-message-v2",
+        tenant_id="tenant-synthetic",
+        source_instance_id="notion:synthetic",
+        connector_installation_id="notion-installation-synthetic",
+        installation_generation=generation,
+        capture_id=hashlib.sha256(f"{resource_id}:{delivery_order}".encode()).hexdigest()[:32],
+        ingress_kind="notion_poll",
+        resource_kind=page.resource_kind,
+        resource_id=resource_id,
+        stream_name="fyralis.v1.raw.notion",
+        object_key=f"raw/v2/{page.raw_digest}",
+        object_content_digest=page.raw_digest,
+        object_content_length=len(raw),
+    )
+    delivery = RawDeliveryV1(
+        stream_name="fyralis.v1.raw.notion",
+        partition=0,
+        offset=delivery_order,
+        message=json.dumps(
+            message.model_dump(mode="json"),
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode(),
+    )
+    return bind_notion_resource_delivery_v1(page, delivery, authority=authority)
+
+
+def _complete_input() -> tuple[
+    NotionResourcePageV1,
+    tuple[NotionResourcePageV1, ...],
+    NotionResourcePageV1,
+]:
+    metadata = _page("page/page-root/metadata", "page.json", delivery_order=1)
+    blocks = (
+        _page(
+            "page/page-root/depth/1/block/page-root",
+            "blocks_page_1.json",
+            next_cursor="blocks-next",
+            delivery_order=2,
+        ),
+        _page(
+            "page/page-root/depth/1/block/page-root",
+            "blocks_page_2.json",
+            request_cursor="blocks-next",
+            delivery_order=3,
+        ),
+        _page(
+            "page/page-root/depth/2/block/block-child",
+            "nested_blocks.json",
+            delivery_order=4,
+        ),
+    )
+    return metadata, blocks, _page("page/page-root/metadata", "page.json", delivery_order=5)
+
+
+def test_complete_notion_inventory_is_deterministic_and_preserves_parent_topology() -> None:
+    opening, blocks, closing = _complete_input()
+
+    inventory = build_notion_document_capture_inventory_v1(
+        opening,
+        blocks,
+        closing,
+        installation_generation=2,
+        page_id="page-root",
+    )
+    replay = build_notion_document_capture_inventory_v1(
+        opening,
+        tuple(reversed(blocks)),
+        closing,
+        installation_generation=2,
+        page_id="page-root",
+    )
+
+    assert inventory == replay
+    assert inventory.complete is True
+    assert inventory.revision_key == "2026-09-01T00:00:00.000000+00:00"
+    assert inventory.block_topology == (
+        ("block-a", "", 1),
+        ("block-child", "", 1),
+        ("block-nested-a", "block-child", 2),
+        ("block-nested-b", "block-child", 2),
+    )
+    assert len(inventory.block_page_digests) == 3
+    with pytest.raises(ValueError, match="digest does not match"):
+        NotionDocumentCaptureInventoryV1.model_validate(
+            {**inventory.model_dump(mode="python"), "inventory_digest": "0" * 64},
+            strict=True,
+        )
+
+
+def test_notion_inventory_rejects_revision_conflict_and_incomplete_descendants() -> None:
+    opening, blocks, closing = _complete_input()
+    changed_raw = closing.raw_response.replace(
+        b"2026-09-01T00:00:00.000Z", b"2026-09-02T00:00:00.000Z"
+    )
+    changed = closing.model_copy(
+        update={
+            "raw_response": changed_raw,
+            "raw_digest": hashlib.sha256(changed_raw).hexdigest(),
+        }
+    )
+    with pytest.raises(ValueError, match="revision changed"):
+        build_notion_document_capture_inventory_v1(
+            opening,
+            blocks,
+            changed,
+            installation_generation=2,
+            page_id="page-root",
+        )
+    with pytest.raises(ValueError, match="terminal page chain"):
+        build_notion_document_capture_inventory_v1(
+            opening,
+            blocks[:2],
+            closing,
+            installation_generation=2,
+            page_id="page-root",
+        )
+
+
+def test_notion_inventory_rejects_same_revision_content_conflict_and_unrelated_pages() -> None:
+    opening, blocks, closing = _complete_input()
+    changed_raw = closing.raw_response.replace(b'"archived":false', b'"archived":true')
+    changed = closing.model_copy(
+        update={
+            "raw_response": changed_raw,
+            "raw_digest": hashlib.sha256(changed_raw).hexdigest(),
+        }
+    )
+    with pytest.raises(ValueError, match="same-revision metadata conflict"):
+        build_notion_document_capture_inventory_v1(
+            opening,
+            blocks,
+            changed,
+            installation_generation=2,
+            page_id="page-root",
+        )
+    unrelated = blocks[2].model_copy(
+        update={"resource_id": "page/page-root/depth/2/block/unrelated"}
+    )
+    with pytest.raises(ValueError, match="unrelated block resource"):
+        build_notion_document_capture_inventory_v1(
+            opening,
+            (*blocks, unrelated),
+            closing,
+            installation_generation=2,
+            page_id="page-root",
+        )
+
+
+def test_notion_inventory_rejects_generation_and_raw_digest_drift() -> None:
+    opening, blocks, closing = _complete_input()
+    with pytest.raises(ValueError, match="generation drift"):
+        build_notion_document_capture_inventory_v1(
+            opening,
+            (blocks[0].model_copy(update={"installation_generation": 3}), *blocks[1:]),
+            closing,
+            installation_generation=2,
+            page_id="page-root",
+        )
+    with pytest.raises(ValueError, match="digest verification"):
+        build_notion_document_capture_inventory_v1(
+            opening,
+            (blocks[0].model_copy(update={"raw_digest": "0" * 64}), *blocks[1:]),
+            closing,
+            installation_generation=2,
+            page_id="page-root",
+        )
+
+
+def test_notion_inventory_rejects_unbound_or_out_of_window_delivery_order() -> None:
+    opening, blocks, closing = _complete_input()
+    with pytest.raises(ValueError, match="block delivery order"):
+        build_notion_document_capture_inventory_v1(
+            opening,
+            (blocks[0].model_copy(update={"delivery_order": 5}), *blocks[1:]),
+            closing,
+            installation_generation=2,
+            page_id="page-root",
+        )
+    with pytest.raises(ValueError, match="metadata delivery order"):
+        build_notion_document_capture_inventory_v1(
+            opening.model_copy(update={"delivery_partition": None, "delivery_order": None}),
+            blocks,
+            closing,
+            installation_generation=2,
+            page_id="page-root",
+        )
+    wrong_authority = AUTHORITY.model_copy(update={"tenant_id": "tenant-other"})
+    with pytest.raises(ValueError, match="does not match its captured page"):
+        _page(
+            "page/page-root/metadata",
+            "page.json",
+            delivery_order=9,
+            authority=wrong_authority,
+        )

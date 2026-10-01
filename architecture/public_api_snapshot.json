@@ -5634,6 +5634,45 @@
         "title": "Complete",
         "type": "boolean"
       },
+      "delivery_authority_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Delivery Authority Digest"
+      },
+      "delivery_order": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Delivery Order"
+      },
+      "delivery_partition": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Delivery Partition"
+      },
       "installation_generation": {
         "minimum": 1,
         "title": "Installation Generation",
@@ -5695,6 +5734,145 @@
       "complete",
       "raw_response",
       "raw_digest"
+    ]
+  },
+  "fyralis.connectors.notion.inventory.NotionDocumentCaptureInventoryV1": {
+    "additionalProperties": false,
+    "properties": {
+      "block_page_digests": {
+        "items": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "maxLength": 4096,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "minItems": 1,
+        "title": "Block Page Digests",
+        "type": "array"
+      },
+      "block_topology": {
+        "items": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,128}$",
+              "type": "string"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Block Topology",
+        "type": "array"
+      },
+      "capture_authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Capture Authority Digest",
+        "type": "string"
+      },
+      "closing_delivery_order": {
+        "minimum": 0,
+        "title": "Closing Delivery Order",
+        "type": "integer"
+      },
+      "closing_metadata_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Closing Metadata Digest",
+        "type": "string"
+      },
+      "complete": {
+        "const": true,
+        "default": true,
+        "title": "Complete",
+        "type": "boolean"
+      },
+      "delivery_partition": {
+        "minimum": 0,
+        "title": "Delivery Partition",
+        "type": "integer"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "inventory_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Inventory Digest",
+        "type": "string"
+      },
+      "max_depth": {
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Max Depth",
+        "type": "integer"
+      },
+      "opening_delivery_order": {
+        "minimum": 0,
+        "title": "Opening Delivery Order",
+        "type": "integer"
+      },
+      "opening_metadata_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Opening Metadata Digest",
+        "type": "string"
+      },
+      "page_id": {
+        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+        "title": "Page Id",
+        "type": "string"
+      },
+      "revision_key": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Revision Key",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "notion-document-capture-inventory-v1",
+        "default": "notion-document-capture-inventory-v1",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "installation_generation",
+      "page_id",
+      "revision_key",
+      "max_depth",
+      "capture_authority_digest",
+      "delivery_partition",
+      "opening_delivery_order",
+      "closing_delivery_order",
+      "opening_metadata_digest",
+      "closing_metadata_digest",
+      "block_topology",
+      "block_page_digests",
+      "inventory_digest"
     ]
   },
   "fyralis.connectors.notion.types.NotionDiscoveryConfigV1": {
