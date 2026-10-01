@@ -1,5 +1,17 @@
 # Current implementation context
 
+## 2026-10-01 — Goal queries are bounded per native call
+
+Native shared Goal lookup accepts up to eight independent queries per call and permits later
+queries under the existing 32-call MCP allowance. Tool results expose calls used/remaining;
+prompt guidance batches independent scopes and waits for issued handles/cursors before dependent
+reads. Removed the eight-total-query checks from preparation, request validation and journal
+persistence, plus obsolete remaining_lookups output. Preserve staged eight-model-round allowance,
+64000 cumulative Goal-text limit, page caps, authorization, sequence checks and prepared reuse.
+Real MCP/database regression now uses ten queries and injected publication recovery. No migration,
+configuration or model change. Broad run stays paused; one isolated batch126 follows gates.
+See [plan](../plans/fyralis-v1-goal-query-budget-20261001.md).
+
 ## 2026-10-01 — Short-reference live path verified; Goal budget stopped V44
 
 Runtime ca70848b,712passing distinct tests and static gates. V44 batch126 used short references

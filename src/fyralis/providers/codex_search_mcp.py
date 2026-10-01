@@ -37,6 +37,7 @@ from fyralis.semantic_loop import (
     ToolRejection,
 )
 
+NATIVE_TOOL_CALL_LIMIT = 32
 _HOST = "127.0.0.1"
 _LEARNING_PASS_TOOL_LIMIT = 4 * 32  # Four investigations, each with up to three Search rounds.
 McpEventSink = Callable[[dict[str, object]], None]
@@ -136,7 +137,7 @@ class _StrictSearchArguments(Extension):
         self.invalid_learning_submit: Callable[[object], dict[str, object]] | None = None
         self.pass_arguments: dict[str, set[str]] | None = None
         self.pass_calls = 0
-        self.pass_tool_limit = 32
+        self.pass_tool_limit = NATIVE_TOOL_CALL_LIMIT
         self.result_label = "Learning result is in structuredContent."
         self.budget_label = "Learning pass tool budget exhausted"
 
@@ -156,9 +157,25 @@ class _StrictSearchArguments(Extension):
         )
         try:
             self._started(params)
-            return await self._intercept(params, ctx, call_next)
+            return self._with_budget(await self._intercept(params, ctx, call_next))
         finally:
             _TOOL_REQUEST.reset(token)
+
+    def _with_budget(self, response: HandlerResult) -> HandlerResult:
+        if self.references is None or not isinstance(response, CallToolResult):
+            return response
+        return response.model_copy(
+            update={
+                "structured_content": {
+                    **(response.structured_content or {}),
+                    "tool_budget": {
+                        "max_calls": self.pass_tool_limit,
+                        "calls_used": min(self.pass_calls, self.pass_tool_limit),
+                        "remaining_calls": max(0, self.pass_tool_limit - self.pass_calls),
+                    },
+                }
+            }
+        )
 
     async def _intercept(
         self,
@@ -187,6 +204,10 @@ class _StrictSearchArguments(Extension):
                 )
                 return CallToolResult(
                     content=[TextContent(type="text", text=self.budget_label)],
+                    structured_content={
+                        "code": "tool_budget_exhausted",
+                        "next_action": "Finish using issued context; no tool calls remain.",
+                    },
                     is_error=True,
                 )
             expected = self.pass_arguments
@@ -245,6 +266,7 @@ class _StrictSearchArguments(Extension):
             )
         finally:
             params.arguments = original
+        response = self._with_budget(response)
         if self.references is not None and isinstance(response, CallToolResult):
             payload = response.structured_content
             if payload is not None:
@@ -956,7 +978,10 @@ class CodexSearchMcpServer:
             "History uses goal only. Catalog uses owner or objects. Preserve scope while paging."
             + (
                 " Batch independent scopes as query={queries:[query,...]} (1..8). Results follow "
-                "query order, with one context refresh. Use only handles and cursors already "
+                "query order, with one context refresh. Eight is a per-call limit, not a "
+                "session query limit. Batch independent queries together; dependent follow-ups "
+                "are allowed. Each batch spends one shared tool call. Use only handles and "
+                "cursors already "
                 "issued before this call; obtain a page before requesting its next cursor. "
                 "If any query rejects, no new lookup receipts are saved; fix it and retry "
                 "the batch."
@@ -984,12 +1009,30 @@ class CodexSearchMcpServer:
                             },
                         }
                 except (ValueError, TypeError, KeyError) as error:
-                    result = {
-                        "status": "rejected",
-                        "reason": str(error),
-                        "instruction": "Use only currently issued handles and a cursor returned "
-                        "for the exact scope.",
-                    }
+                    reason = str(error)
+                    instruction = (
+                        "Use only currently issued handles and a cursor returned "
+                        "for the exact scope."
+                    )
+                    if reason == "goal_lookup_character_budget_exhausted":
+                        instruction = (
+                            "Goal text allowance is exhausted for this session. "
+                            "Finish using already issued context."
+                        )
+                    elif reason == "goal_lookup_budget_exhausted":
+                        instruction = (
+                            "The staged Goal lookup allowance is exhausted. "
+                            "Finish using already issued context."
+                        )
+                    elif reason in (
+                        "goal_lookup_batch_requires_1_to_8_queries",
+                        "Goal lookup batch requires 1..8 queries",
+                    ):
+                        instruction = (
+                            "Send 1-8 queries in this call; put any remaining independent "
+                            "queries in a later call."
+                        )
+                    result = {"status": "rejected", "reason": reason, "instruction": instruction}
                 self._emit_tool_result(
                     {"event": "goal_lookup_result", "result": result, **self._event_context}
                 )

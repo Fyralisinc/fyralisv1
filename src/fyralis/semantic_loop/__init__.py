@@ -280,9 +280,10 @@ __all__ = [
     "INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION",
     "INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION",
     "INQUIRY_BASIS_REPAIR_GUIDANCE",
-    "MAX_GOAL_LOOKUPS",
+    "MAX_GOAL_QUERIES_PER_CALL",
     "MAX_OBJECT_STATE_ENTRY_CHARACTERS",
     "MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE",
+    "MAX_STAGED_GOAL_LOOKUPS",
     "OBJECT_STATE_ENTRY_CONTRACT",
     "OBJECT_STATE_MEANING_GUIDANCE",
     "PROMPT_VERSION",
@@ -525,7 +526,8 @@ from fyralis.semantic_loop.goal_adoption import (
     adopt_reviewed_goal_duplicates,
 )
 from fyralis.semantic_loop.goal_lookup import (
-    MAX_GOAL_LOOKUPS,
+    MAX_GOAL_QUERIES_PER_CALL,
+    MAX_STAGED_GOAL_LOOKUPS,
     GoalLookupReceipt,
     verify_goal_lookup_receipt,
 )

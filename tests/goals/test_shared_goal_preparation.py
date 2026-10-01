@@ -1,5 +1,6 @@
 """One freshly authorized preparation serves a shared Goal tool operation."""
 
+import json
 from contextlib import nullcontext
 from types import SimpleNamespace
 
@@ -129,7 +130,7 @@ def test_shared_goal_batch_failure_delivers_and_records_no_partial_receipt(conne
     assert session._issued_lookup_context is None
     saved = []
     session.save_recovery = lambda: saved.append(session.goal_lookups)
-    assert session.lookup_goals(first).result["remaining_lookups"] == 7
+    assert "remaining_lookups" not in session.lookup_goals(first).result
     assert len(saved[0]) == 1
 
 
@@ -180,17 +181,18 @@ def test_shared_goal_batch_rejects_invalid_envelope_before_preparation(payload):
         SemanticLoop.prepare_goal_lookup(loop, SimpleNamespace(), payload)
 
 
-def test_shared_goal_batch_budget_is_per_query_and_rejects_before_read():
-    from fyralis.foundation import HandleKind, RunHandle
-    from fyralis.semantic_loop.runtime import SemanticLoop
-
-    call = GoalLookupCall(owner=RunHandle(kind=HandleKind.OBJECT, token="h_owner"))
-    loop = SimpleNamespace(_preview_identity_state=lambda _: pytest.fail("budget exhausted"))
-    request = SimpleNamespace(prior_goal_lookups=(object(),) * 7)
-    with pytest.raises(ValueError, match="budget_exhausted"):
-        SemanticLoop.prepare_goal_lookup(
-            loop, request, {"queries": [call.model_dump(mode="json")] * 2}
-        )
+def test_shared_goal_queries_can_exceed_eight_and_recover(connection_factory):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    owner = next(o.handle for o in request.context.resolved_objects if o.canonical_name == "Rook")
+    query = GoalLookupCall(owner=owner, limit=1).model_dump(mode="json")
+    first, receipts, _ = app.semantic_loop.lookup_goals(request, {"queries": [query] * 8})
+    assert len(receipts) == 8
+    second, receipts2, result = app.semantic_loop.lookup_goals(first, query)
+    assert len(second.prior_goal_lookups) == 9 and receipts2[0].ordinal == 9
+    assert "remaining_lookups" not in result.result
+    second = type(second).model_validate_json(second.model_dump_json())
+    _, restored = app.semantic_loop.prepare_identity_turn(second)
+    assert restored == result.turn
 
 
 def test_prepared_goal_pages_match_fresh_pages_without_rebuilding_state(connection_factory):
@@ -223,3 +225,21 @@ def test_prepared_goal_pages_match_fresh_pages_without_rebuilding_state(connecti
         assert page2.result["goals"]
     with pytest.raises(ValueError, match="prepared_context_scope_changed"):
         app.semantic_loop.prepare_goal_lookup(updated2.request, query, prepared=updated2)
+
+
+def test_staged_provider_retains_its_separate_model_round_allowance(connection_factory):
+    from fyralis.semantic_loop import RunCapability, SemanticRunRequest
+
+    app, request = seeded(connection_factory, PagesThenWrite())
+    owner = next(o.handle for o in request.context.resolved_objects if o.canonical_name == "Rook")
+    call = GoalLookupCall(owner=owner, limit=1)
+    state = app.semantic_loop._preview_identity_state(request)
+    state.goal_lookups = tuple(SimpleNamespace(attempt_number=i, call=call) for i in range(8))
+    with pytest.raises(ValueError, match="goal_lookup_budget_exhausted"):
+        app.semantic_loop._lookup_goals(request, None, state, 9, call)
+    # Removing a count guard must not remove the capability boundary on restored input.
+    first, _, _ = app.semantic_loop.lookup_goals(request, call.model_dump(mode="json"))
+    raw = first.model_dump(mode="json")
+    raw["capabilities"] = [c for c in raw["capabilities"] if c != RunCapability.GOAL.value]
+    with pytest.raises(ValueError, match="requires Goal capability"):
+        SemanticRunRequest.model_validate_json(json.dumps(raw))

@@ -1479,10 +1479,8 @@ class SemanticRunRequest(Contract):
             raise ValueError("Semantic run, Principal and context tenants must match")
         if self.context.snapshot.scope_id != self.semantic_run_id:
             raise ValueError("Semantic run ID must match the Retrieval snapshot scope")
-        if self.prior_goal_lookups and (
-            RunCapability.GOAL not in self.capabilities or len(self.prior_goal_lookups) > 8
-        ):
-            raise ValueError("prior Goal lookup requires capability and bounded receipts")
+        if self.prior_goal_lookups and RunCapability.GOAL not in self.capabilities:
+            raise ValueError("prior Goal lookup requires Goal capability")
         if any(
             r.attempt_number != 0 or r.ordinal != index
             for index, r in enumerate(self.prior_goal_lookups, 1)

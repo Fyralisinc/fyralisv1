@@ -9960,3 +9960,11 @@ reference fields alone are translated; source prose is untouched. Rejections can
 Unknown references are precise errors, never fuzzy matches. Decode before canonical validation and
 persistence. Repair/restart uses newly authorized material and a fresh conversation map; historical
 canonical proposals remain replayable. No global ID migration or persistent alias table.
+
+## 2026-10-01 — Separate batch width from native tool allowance
+
+The native Goal limit is eight queries per tool call. The existing shared 32-call MCP budget
+bounds the conversation and is visible in tool responses. Receipt storage/validation checks
+capability and ordering, not a duplicated eight-query lifetime cap. Staged providers retain their
+separate eight model-round allowance. Preserve Goal page/text caps and late-scope authorization.
+No flags, data migration, silent truncation, or host-generated semantic choices.

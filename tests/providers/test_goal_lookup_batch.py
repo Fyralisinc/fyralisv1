@@ -104,3 +104,96 @@ def test_native_batch_binds_every_member_before_host_and_uses_prepared_turn(monk
             GoalLookupCall(objects=(issued,)).model_dump(mode="json"),
         ]
     }
+
+
+def test_native_shared_budget_counts_calls_not_goal_queries():
+    import asyncio
+    from types import SimpleNamespace
+
+    import httpx2
+    from mcp.client.session import ClientSession
+    from mcp.client.streamable_http import streamable_http_client
+
+    from fyralis.providers.assimilation_handles import AssimilationHandles
+    from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
+
+    refs = AssimilationHandles()
+    owner = refs.issue({"owner": "h_owner"})["owner"]
+    calls = []
+
+    def lookup(query):
+        calls.append(query)
+        return {"results": [{"complete": True} for _ in query.get("queries", [query])]}
+
+    def search(_):
+        calls.append("search")
+        return SimpleNamespace(model_dump=lambda **kwargs: {})
+
+    async def exercise(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            for index in range(32):
+                result = await session.call_tool(
+                    "search_memory" if index == 1 else "lookup_goals",
+                    {"questions": ["missing fact"]}
+                    if index == 1
+                    else {"query": {"queries": [{"owner": owner}] * 8}},
+                )
+                assert not result.is_error
+                assert result.structured_content["tool_budget"] == {
+                    "max_calls": 32,
+                    "calls_used": index + 1,
+                    "remaining_calls": 31 - index,
+                }
+            denied = await session.call_tool("lookup_goals", {"query": {"owner": owner}})
+            assert denied.is_error and len(calls) == 32
+            assert denied.structured_content["code"] == "tool_budget_exhausted"
+            assert denied.structured_content["tool_budget"]["remaining_calls"] == 0
+            assert "Finish" in denied.structured_content["next_action"]
+
+    with CodexSearchMcpServer(
+        search, lookup_goals=lookup, goal_lookup_batch_enabled=True, references=refs
+    ) as server:
+        asyncio.run(exercise(server))
+
+
+@pytest.mark.parametrize(
+    "reason,expected",
+    [
+        ("goal_lookup_character_budget_exhausted", "Finish using already issued context"),
+        ("goal_lookup_batch_requires_1_to_8_queries", "Send 1-8 queries"),
+    ],
+)
+def test_goal_budget_feedback_describes_the_actual_limit(reason, expected):
+    import asyncio
+
+    import httpx2
+    from mcp.client.session import ClientSession
+    from mcp.client.streamable_http import streamable_http_client
+
+    from fyralis.providers.assimilation_handles import AssimilationHandles
+    from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
+
+    def lookup(_):
+        raise ValueError(reason)
+
+    async def exercise(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            result = await session.call_tool("lookup_goals", {"query": {}})
+            assert result.structured_content["reason"] == reason
+            assert expected in result.structured_content["instruction"]
+            assert result.structured_content["tool_budget"]["remaining_calls"] == 31
+
+    with CodexSearchMcpServer(
+        lambda _: None, lookup_goals=lookup, references=AssimilationHandles()
+    ) as server:
+        asyncio.run(exercise(server))

@@ -20,7 +20,9 @@ if TYPE_CHECKING:
     from fyralis.semantic_loop.goal_store import PostgresGoalStore
     from fyralis.semantic_loop.types import SemanticRunRequest
 
-MAX_GOAL_LOOKUPS = 8
+MAX_GOAL_QUERIES_PER_CALL = 8
+# The non-native staged protocol spends a model round on each Goal lookup.
+MAX_STAGED_GOAL_LOOKUPS = 8
 MAX_GOAL_LOOKUP_CHARACTERS = 64000
 
 
@@ -50,8 +52,6 @@ def lookup_goal_page(
 ) -> GoalLookupReceipt:
     from fyralis.semantic_loop.goal_admission import goal_contexts, goal_handle
 
-    if len(receipts) >= MAX_GOAL_LOOKUPS:
-        raise ValueError("goal_lookup_budget_exhausted")
     objects = {item.handle: item.object_id for item in exposure.objects}
     objects.update({item.handle: item.object_id for item in issued_state_objects})
     if any(
@@ -233,7 +233,6 @@ def goal_lookup_result(
         and len(history) == len(receipt.history),
         "next_cursor": receipt.next_cursor,
         "publication_sequence": receipt.snapshot.publication_sequence,
-        "remaining_lookups": MAX_GOAL_LOOKUPS - receipt.ordinal,
         "authority": (
             "Goal orientation only; history handles cannot authorize mutation. "
             "Cite original Evidence."

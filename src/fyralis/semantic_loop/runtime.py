@@ -87,7 +87,8 @@ from fyralis.semantic_loop.errors import (
 from fyralis.semantic_loop.goal_admission import admit_goal_group, goal_contexts, goal_handle
 from fyralis.semantic_loop.goal_gap_admission import validate_goal_gap
 from fyralis.semantic_loop.goal_lookup import (
-    MAX_GOAL_LOOKUPS,
+    MAX_GOAL_QUERIES_PER_CALL,
+    MAX_STAGED_GOAL_LOOKUPS,
     GoalLookupReceipt,
     goal_lookup_result,
     lookup_goal_page,
@@ -1296,7 +1297,7 @@ class SemanticLoop:
             + request.config.max_protocol_corrections
             + request.config.max_semantic_repairs
             + (
-                MAX_GOAL_LOOKUPS
+                MAX_STAGED_GOAL_LOOKUPS
                 if RunCapability.GOAL in request.capabilities
                 and not _inline_search_protocol(request)
                 else 0
@@ -2989,12 +2990,10 @@ class SemanticLoop:
         if batched and (
             set(payload) != {"queries"}
             or not isinstance(queries, list)
-            or not 1 <= len(queries) <= MAX_GOAL_LOOKUPS
+            or not 1 <= len(queries) <= MAX_GOAL_QUERIES_PER_CALL
         ):
             raise ValueError("goal_lookup_batch_requires_1_to_8_queries")
         calls = tuple(GoalLookupCall.model_validate_json(json.dumps(item)) for item in queries)
-        if len(request.prior_goal_lookups) + len(calls) > MAX_GOAL_LOOKUPS:
-            raise ValueError("goal_lookup_budget_exhausted")
         if prepared is None:
             state = self._preview_identity_state(request)
         else:
@@ -3078,6 +3077,11 @@ class SemanticLoop:
                     request, state, tuple(e.handle for e in state.exposure.evidence)
                 ).objects,
             )
+        if (
+            not _inline_search_protocol(request)
+            and len(state.goal_lookups) >= MAX_STAGED_GOAL_LOOKUPS
+        ):
+            raise ValueError("goal_lookup_budget_exhausted")
         receipt = lookup_goal_page(
             self._goal_store,
             request,
@@ -4544,7 +4548,7 @@ def _allowed_tools(
         return tuple(tools)
     if RunCapability.GOAL in request.capabilities:
         tools.append(SemanticToolName.UPDATE_GOAL)
-        if len(state.goal_lookups) < MAX_GOAL_LOOKUPS:
+        if _inline_search_protocol(request) or len(state.goal_lookups) < MAX_STAGED_GOAL_LOOKUPS:
             tools.append(SemanticToolName.LOOKUP_GOALS)
     if RunCapability.MEMORY_EDIT in request.capabilities:
         tools.append(SemanticToolName.REMEMBER)

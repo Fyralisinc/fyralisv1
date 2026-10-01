@@ -64,12 +64,13 @@ def test_short_references_resolve_read_lookup_publish_and_recover(
                     row["handle"] for row in catalog if row["canonical_name"] == "Project Lantern"
                 )
                 assert owner.startswith("R")
-                for _ in range(2):
+                for index in range(5):
                     page = await session.call_tool(
                         "lookup_goals",
                         {"query": {"queries": [{"owner": owner}, {"objects": [owner]}]}},
                     )
                     assert not page.is_error
+                    assert page.structured_content["tool_budget"]["remaining_calls"] == 30 - index
                 proposal["identity_batch"] = None
                 row = proposal["response"]["objects"][0]
                 row["object"] = owner

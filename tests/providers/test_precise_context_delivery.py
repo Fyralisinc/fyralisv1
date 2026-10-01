@@ -123,7 +123,6 @@ def test_goal_pages_share_definitions_without_losing_membership_metadata_or_vers
             "complete": False,
             "next_cursor": "opaque-next",
             "publication_sequence": 8,
-            "remaining_lookups": 7,
             "scope": {"owner": current.owner.token},
         },
         {
@@ -132,7 +131,6 @@ def test_goal_pages_share_definitions_without_losing_membership_metadata_or_vers
             "complete": True,
             "next_cursor": None,
             "publication_sequence": 8,
-            "remaining_lookups": 6,
             "scope": {"objects": [current.owner.token]},
         },
     )

@@ -340,7 +340,7 @@ class PostgresRunJournal:
                 if existing[receipt.ordinal - 1] != receipt:
                     raise SemanticRunConflict("frozen Goal lookup changed")
                 return
-            if receipt.ordinal != len(existing) + 1 or receipt.ordinal > 8:
+            if receipt.ordinal != len(existing) + 1:
                 raise SemanticRunConflict("Goal lookup ordinal changed")
             cursor.execute(
                 "UPDATE semantic_runs.runs SET goal_lookups = %s::jsonb, updated_at = %s "

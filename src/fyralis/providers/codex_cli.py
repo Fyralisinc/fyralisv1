@@ -28,7 +28,7 @@ from fyralis.objects import (
 from fyralis.providers import goal_gap_wire, goal_next_wire, goal_outcome_wire, goal_wire
 from fyralis.providers.assimilation_handles import GUIDANCE as HANDLE_GUIDANCE
 from fyralis.providers.assimilation_handles import AssimilationHandles, AssimilationReferenceError
-from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
+from fyralis.providers.codex_search_mcp import NATIVE_TOOL_CALL_LIMIT, CodexSearchMcpServer
 from fyralis.providers.codex_transport import (
     CodexCliConfig,
     CodexCliExecutionError,
@@ -2841,6 +2841,12 @@ def _atomic_joint_prompt(
     binding = (
         "\nNATIVE RUNTIME BINDING (atomic-joint-v1, compact-wire-v2)\n"
         "Callable tools: " + ", ".join(callable_tools) + ". "
+        f"You have {NATIVE_TOOL_CALL_LIMIT} tool calls total across these tools; "
+        "tool_budget in each "
+        "result reports remaining calls. Batch independent Goal queries in "
+        "lookup_goals(query={queries:[...]}) with up to eight queries per call. A batch "
+        "spends one tool call. Use dependent follow-ups only after receiving the needed Goal "
+        "or cursor. Finish with the issued context before the shared allowance runs out. "
         "The request's allowed_tools are semantic write permissions, not additional callable "
         "functions. Use only the callable tools listed here and the issued private context. "
         "read_evidence takes reads:[{evidence:<issued handle>,start:<original Unicode character "

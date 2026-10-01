@@ -2786,7 +2786,7 @@ class _BatchSession:
             self.fence()
             updated_resolution = None
             prepared = None
-            receipts = ()
+            receipts: tuple[GoalLookupReceipt, ...] = ()
             result = None
             # Re-create tentative identities only for this short read transaction.
             # Nothing, including shadow recovery bookkeeping, survives its rollback.
