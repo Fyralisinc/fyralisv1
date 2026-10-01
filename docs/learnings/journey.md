@@ -1,5 +1,21 @@
 # Implementation journey
 
+## 2026-10-01 — V47 measures the merged tool-context reuse live
+
+Fast-forwarded verified runtime `a452a2f` to local main after 582 distinct
+provider-free tests and static gates. Cloned the same V35 pending batch 126
+checkpoint used by V46, froze the merged runtime and ran one capped
+`gpt-6-sol`/high call. V47 completed with zero repairs/rejections and exact
+17/17 route publication. Tool-window union measured 41.577 seconds (V46:
+83.136); runner total 278.371 seconds (V46: 369.555). Tool mix changed from
+twelve to seven calls, so these total changes are a one-sample observation;
+provider-free exact-parity evidence isolates the repeated-preparation saving.
+V47's Search calls still took 11.856–16.294 seconds. Source database, runtime
+hashes and prior receipts remained intact. No answer content was reviewed;
+no batch 127 or broad continuation started. See the
+[live report](../reports/incremental-tool-context-live-20261001.md). No product
+code, schema, model or configuration changed during this live closeout.
+
 ## 2026-10-01 — Incremental native tool context qualified offline
 
 Prepared context now survives Goal reads before or after identity resolution. Checked

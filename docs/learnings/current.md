@@ -1,5 +1,17 @@
 # Current implementation context
 
+## 2026-10-01 — Incremental tool context passes bounded live Alpen batch
+
+Frozen runtime `a452a2f` completed isolated V47 batch 126 in one `gpt-6-sol`/high
+call, zero repairs/rejections and exact 17/17 route publication. Observed tool
+windows were 41.577 seconds versus 83.136 seconds in the earlier V46 sample;
+runner time was 278.371 versus 369.555 seconds. Document and Goal calls were
+individually faster, while Search remained 11.856–16.294 seconds per call.
+The model made seven tools rather than V46's twelve, so the total differences
+are observations, not a controlled causal speedup. Source/runtime were preserved;
+answer contents were not reviewed. Broad Alpen and heartbeat stay paused.
+See [live report](../reports/incremental-tool-context-live-20261001.md).
+
 ## 2026-10-01 — Incremental native tool context qualified offline
 
 Prepared context now survives Goal reads before or after identity resolution. Checked
