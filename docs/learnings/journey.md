@@ -8,7 +8,12 @@ saved Alpen batch 124 matches eight State and three Goal rows except timestamps,
 and publishes exact 12/12 routes with providers forbidden. Admission is subsecond;
 the whole tail remains dominated by the one necessary identity-dependent refresh.
 The new-context tests caught actual-delivery bookkeeping and guided its correction.
-See the prepared-publication report for measured boundaries and remaining live gate.
+523 tests and static gates passed. Frozen `c26c51e6` then completed isolated live batch
+125 with exact 13/13 routes, one call and no repairs/rejections. Validation was 0.23 s;
+the full post-provider tail 13.55 s, including 10.82 s context refresh. Runner total
+276.60 s. The one-second whole-tail target remains unachieved. Worker exited at 125,
+original V34 was verified unchanged, and no model answers were reviewed.
+See the prepared-publication report for receipts and precise proof boundaries.
 
 ## 2026-09-30 — Context computation live gate passes
 

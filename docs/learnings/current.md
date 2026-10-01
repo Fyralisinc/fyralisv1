@@ -6,7 +6,10 @@ Implementation on `codex/prepared-publication-20261001` carries one transaction-
 prepared context and one admitted plan through native publication. Provider-free saved
 batch 124 publishes exact 12/12 routes with identical canonical effects except timestamps.
 Admission is 0.197 s and finalization 0.840 s; the full instrumented tail remains 18.105 s
-because identity-triggered context refresh is preserved. Live qualification pending.
+because identity-triggered context refresh is preserved. Live batch 125 passed at
+`c26c51e6`: exact 13/13 routes, one call, no repairs/rejections, 276.60 s runner,
+13.55 s post-provider tail and 0.23 s validation (10.82 s remaining context refresh).
+523 tests and static gates passed. Worker exited after 125; broad continuation paused.
 See [report](../reports/prepared-publication-20261001.md) and
 [plan](../plans/fyralis-v1-prepared-publication-20261001.md).
 
