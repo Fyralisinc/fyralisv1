@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## 2026-10-01 — Separate tool cost from provider silence
+
+A timeout after many tool calls can reflect real tool-sequence latency, while
+a timeout after tools finish quickly can leave most of the deadline in the
+provider. Measure the last tool and last CLI progress before changing host
+retrieval or the deadline. An unchanged-code retry is a bounded diagnostic when
+no proposal or host defect exists; repeated silence on the same batch requires
+provider-path investigation rather than another blind deadline increase.
+
 ## 2026-10-01 — Test model-visible references across tool boundaries
 
 Goal lookup exposed a supporting Evidence handle, while Evidence reading

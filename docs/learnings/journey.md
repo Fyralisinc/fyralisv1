@@ -1,5 +1,18 @@
 # Implementation journey
 
+## 2026-10-01 — Review the next five Alpen stops before resuming
+
+V57 passed batch 150 exactly, then timed out at batch 151 after one 1800-second
+call. All 13 tool operations ended within 290 seconds; no CLI progress followed,
+no proposal was saved, and 0/16 routes published. We reviewed incidents 6–10
+together before another restart. The Goal text cap and Goal support read were
+separate fixed defects. The remaining three stops were timeouts: two long
+silent intervals after successful tools and one long sequential lookup path.
+The saved timing does not identify a shared host defect, so no speculative
+runtime change was made. The next step is one isolated unchanged-code retry
+from the completed-through-150 checkpoint. All failed receipts remain
+preserved. See the [grouped review](../reports/alpen-repair-incidents-6-10-20261001.md).
+
 ## 2026-10-01 — Join Goal support issuance to original Evidence reading
 
 V56 stopped batch 150 before repair when a Goal lookup disclosed an original
