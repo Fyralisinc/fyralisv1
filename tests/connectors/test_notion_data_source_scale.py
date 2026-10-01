@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 from datetime import UTC, datetime
+from time import monotonic
 
 import pytest
 
 from fyralis.connectors import adapt_notion_data_source_row_capture_v1
 from fyralis.connectors.notion import (
+    NotionDataSourceCaptureInventoryV1,
     NotionPreparedDataSourceCaptureV1,
     build_notion_data_source_row_capture_inventory_v1,
     prepare_notion_data_source_capture_v1,
@@ -48,12 +52,12 @@ def _row(ordinal: int) -> dict[str, object]:
     }
 
 
-def _representative_capture():
-    rows = tuple(_row(ordinal) for ordinal in range(ROW_COUNT))
+def _representative_capture(row_count: int = ROW_COUNT):
+    rows = tuple(_row(ordinal) for ordinal in range(row_count))
     query_pages = []
-    for page_index, start in enumerate(range(0, ROW_COUNT, ROWS_PER_QUERY_PAGE)):
+    for page_index, start in enumerate(range(0, row_count, ROWS_PER_QUERY_PAGE)):
         next_cursor = (
-            None if start + ROWS_PER_QUERY_PAGE >= ROW_COUNT else f"query-{page_index + 1:03d}"
+            None if start + ROWS_PER_QUERY_PAGE >= row_count else f"query-{page_index + 1:03d}"
         )
         request_cursor = None if page_index == 0 else f"query-{page_index:03d}"
         query_pages.append(
@@ -149,6 +153,56 @@ def test_prepared_query_custody_scales_across_one_thousand_rows() -> None:
     assert len({item.occurrence.raw_content_digest for item in adaptations}) == ROW_COUNT
 
 
+@pytest.mark.skipif(
+    os.environ.get("FYRALIS_NOTION_DATABASE_LOAD") != "1",
+    reason="set FYRALIS_NOTION_DATABASE_LOAD=1 for the representative Notion database load gate",
+)
+def test_representative_11301_rows_stream_within_local_resource_ceiling() -> None:
+    import resource
+
+    row_count = 11_301
+    query_pages, row_custody = _representative_capture(row_count)
+    entitlement = DocumentEntitlement(
+        capability=EntitlementCapability.FINE_GRAINED,
+        allowed_principal_ids=("notion-reader",),
+        source_acl_version="representative-load-acl-v1",
+        observed_at=datetime(2026, 9, 2, 0, 0, 1, tzinfo=UTC),
+    )
+    started = monotonic()
+    prepared = prepare_notion_data_source_capture_v1(
+        query_pages,
+        authority=AUTHORITY,
+        data_source_id="data-source-atlas",
+    )
+    digest = hashlib.sha256()
+    for row_id, block_pages, closing in row_custody:
+        inventory = build_notion_data_source_row_capture_inventory_v1(
+            prepared.inventory,
+            prepared,
+            block_pages,
+            closing,
+            authority=AUTHORITY,
+            row_page_id=row_id,
+        )
+        adapted = adapt_notion_data_source_row_capture_v1(
+            inventory,
+            prepared.inventory,
+            prepared,
+            block_pages,
+            closing,
+            authority=AUTHORITY,
+            entitlement=entitlement,
+        )
+        digest.update(adapted.occurrence.raw_content_digest.encode())
+    elapsed = monotonic() - started
+    peak_mib = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+
+    assert len(prepared.inventory.row_page_ids) == row_count
+    assert digest.hexdigest() == "9aafd18af9bdf7b8b31ca51d993044ff22b3eaa4495a662041acaa45ac21219d"
+    assert elapsed < 120
+    assert peak_mib < 768
+
+
 def test_prepared_query_custody_cannot_be_forged_or_reused_under_changed_authority() -> None:
     query_pages, row_custody = _representative_capture()
     prepared = prepare_notion_data_source_capture_v1(
@@ -161,6 +215,20 @@ def test_prepared_query_custody_cannot_be_forged_or_reused_under_changed_authori
     with pytest.raises(TypeError, match="must be created by its verifier"):
         NotionPreparedDataSourceCaptureV1(prepared.inventory, {}, _token=object())
 
+    copied_inventory = NotionDataSourceCaptureInventoryV1.model_validate(
+        prepared.inventory.model_dump(mode="python"), strict=True
+    )
+    row_id, block_pages, closing = row_custody[0]
+    with pytest.raises(ValueError, match="requires its exact verified inventory"):
+        build_notion_data_source_row_capture_inventory_v1(
+            copied_inventory,
+            prepared,
+            block_pages,
+            closing,
+            authority=AUTHORITY,
+            row_page_id=row_id,
+        )
+
     changed_authority = AUTHORITY.model_copy(
         update={
             "selected_data_sources": (
@@ -170,7 +238,6 @@ def test_prepared_query_custody_cannot_be_forged_or_reused_under_changed_authori
             )
         }
     )
-    row_id, block_pages, closing = row_custody[0]
     with pytest.raises(ValueError, match="does not match supplied query custody"):
         build_notion_data_source_row_capture_inventory_v1(
             prepared.inventory,

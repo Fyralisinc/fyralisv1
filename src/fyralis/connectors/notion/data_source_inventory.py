@@ -308,27 +308,35 @@ def build_notion_data_source_row_capture_inventory_v1(
         or type(block_pages) is not tuple
     ):
         raise TypeError("Notion row inventory pages must be exact tuples")
-    verified = NotionDataSourceCaptureInventoryV1.model_validate(
-        data_source_inventory.model_dump(mode="python"), strict=True
+    supplied_prepared = (
+        query_pages if type(query_pages) is NotionPreparedDataSourceCaptureV1 else None
     )
+    if supplied_prepared is not None:
+        if data_source_inventory is not supplied_prepared.inventory:
+            raise ValueError("prepared Notion custody requires its exact verified inventory")
+        verified = supplied_prepared.inventory
+    else:
+        verified = NotionDataSourceCaptureInventoryV1.model_validate(
+            data_source_inventory.model_dump(mode="python"), strict=True
+        )
     trusted = _trusted(authority, verified.data_source_id)
     prepared: NotionPreparedDataSourceCaptureV1
-    if type(query_pages) is tuple:
+    if supplied_prepared is None:
+        query_page_tuple = cast(tuple[NotionResourcePageV1, ...], query_pages)
         prepared = prepare_notion_data_source_capture_v1(
-            query_pages, authority=trusted, data_source_id=verified.data_source_id
+            query_page_tuple, authority=trusted, data_source_id=verified.data_source_id
         )
     else:
-        prepared = cast(NotionPreparedDataSourceCaptureV1, query_pages)
+        prepared = supplied_prepared
         if (
-            prepared.inventory != verified
-            or verified.installation_generation != trusted.installation_generation
+            verified.installation_generation != trusted.installation_generation
             or verified.capture_authority_digest != _authority_digest(trusted)
         ):
             raise ValueError("Notion data-source inventory does not match supplied query custody")
-    if prepared.inventory != verified:
+    if supplied_prepared is None and prepared.inventory != verified:
         raise ValueError("Notion data-source inventory does not match supplied query custody")
     canonical_row_id = canonical_notion_object_id(row_page_id)
-    if canonical_row_id not in verified.row_page_ids or not 1 <= max_depth <= 100:
+    if not 1 <= max_depth <= 100:
         raise ValueError("Notion row is outside the complete data-source inventory")
     opening, opening_delivery_order = prepared.opening_row(canonical_row_id)
     if opening.get("archived") is not False or opening.get("in_trash") is not False:

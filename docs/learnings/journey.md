@@ -5009,9 +5009,11 @@ does not authorize another Codex CLI call.
   only explicit selected-parent row archive/trash metadata into an exact-predecessor tombstone.
   C16D2d1-local removes the measured quadratic row-query validation path: one immutable prepared
   context verifies a terminal query once, after which 1,000 rows retain independent revision,
-  block and closing-metadata checks and adapt in 2.73 seconds on the local reference host. Routes
-  remain pending; complex property families, remaining row lifecycle, representative company scale,
-  provider move/inherited-ACL facts and Think stay disabled.
+  block and closing-metadata checks and adapt in 2.73 seconds on the local reference host.
+  C16D2d2-local removes a second quadratic inventory-copy/membership path and streams 11,301 rows
+  through inventory plus canonical adaptation in 11.66 seconds with about 145 MiB peak RSS. Routes
+  remain pending; complex property families, durable parent membership/restriction, remaining row
+  lifecycle, provider move/inherited-ACL facts and Think stay disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19957,3 +19959,32 @@ Lifecycle accounting:
   Evidence/Object semantics, pending routes, downstream batching and disabled live/Think roles.
 - Deferred: a larger representative company corpus/resource envelope, live provider behavior,
   data-source authority restriction, complex properties, moves and deployment.
+
+## 2026-10-01 — C16D2d2-local passes representative Notion database-row scale
+
+The opt-in 11,301-row/114-query-page test first failed the predeclared 120-second local ceiling at
+135.23 seconds. C16D2d1 had removed repeated raw query decoding, but the prepared path still copied,
+digest-validated and linearly searched the full 11,301-ID durable inventory for every row in both
+inventory and adaptation.
+
+The correction requires callers using a prepared capture to pass that capture's exact immutable
+inventory object. This is an O(1) in-process trust handoff from the only factory that verified the
+query; an equivalent reconstructed contract is deliberately rejected. Current authority remains
+rechecked per row, as do closing metadata, exact revision/content equality, recursive blocks and
+delivery order. Callers supplying raw query tuples retain the original full-reverification path.
+The same frozen corpus then passed in 11.66 seconds; an isolated `/usr/bin/time -v` confirmation
+completed in 13.13 wall seconds with 147,988 KiB (about 145 MiB) maximum RSS.
+
+Lifecycle accounting:
+
+- Added: opt-in 11,301-row deterministic digest and fixed 120-second/768-MiB local ceilings, plus an
+  equivalent-but-not-identical prepared-inventory rejection regression.
+- Modified: only the prepared in-process row inventory/adapter path avoids repeated durable-contract
+  copying and validation. No durable or canonical bytes changed.
+- Superseded: per-row validation of the already verified full collection inside a prepared batch.
+  Raw tuple callers deliberately preserve complete reconstruction for isolated use.
+- Retired or deleted: nothing; no schema, migration, receipt or historical result changed.
+- Preserved: current authority and every per-row custody/revision/topology fence, Evidence/Object
+  semantics, pending routes, downstream batching and disabled live/Think roles.
+- Deferred: live/provider/deployed SLO qualification, complex property families, moves, inherited
+  access and safe data-source restriction backed by durable all-seen row membership.

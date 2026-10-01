@@ -544,9 +544,15 @@ def adapt_notion_data_source_row_capture_v1(
     trusted_entitlement = DocumentEntitlement.model_validate(
         entitlement.model_dump(mode="python"), strict=True
     )
-    verified_data_source = NotionDataSourceCaptureInventoryV1.model_validate(
-        data_source_inventory.model_dump(mode="python"), strict=True
-    )
+    prepared_query = query_pages if type(query_pages) is NotionPreparedDataSourceCaptureV1 else None
+    if prepared_query is not None:
+        if data_source_inventory is not prepared_query.inventory:
+            raise ValueError("prepared Notion custody requires its exact verified inventory")
+        verified_data_source = prepared_query.inventory
+    else:
+        verified_data_source = NotionDataSourceCaptureInventoryV1.model_validate(
+            data_source_inventory.model_dump(mode="python"), strict=True
+        )
     verified_row = NotionDataSourceRowCaptureInventoryV1.model_validate(
         row_inventory.model_dump(mode="python"), strict=True
     )
@@ -570,8 +576,12 @@ def adapt_notion_data_source_row_capture_v1(
             query_pages, authority=trusted, data_source_id=verified_row.data_source_id
         )
     else:
-        rebuilt_data_source = cast(NotionPreparedDataSourceCaptureV1, query_pages).inventory
-    if rebuilt_data_source != verified_data_source:
+        assert prepared_query is not None
+        rebuilt_data_source = prepared_query.inventory
+    if (type(query_pages) is tuple and rebuilt_data_source != verified_data_source) or (
+        type(query_pages) is NotionPreparedDataSourceCaptureV1
+        and rebuilt_data_source is not verified_data_source
+    ):
         raise ValueError("Notion data-source inventory does not match supplied custody")
     rebuilt_row = build_notion_data_source_row_capture_inventory_v1(
         verified_data_source,

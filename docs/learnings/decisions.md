@@ -10869,3 +10869,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: deterministic 1,000-row scale/replay/adaptation, constructor-forgery and changed-
   authority rejection, existing row conflict/topology/projection/lifecycle regressions, strict
   typing, architecture and contract checks.
+
+## DEC-20261001-389 — Use exact identity for a verified in-process inventory handoff
+
+- Status: accepted for local/provider-free C16D2d2; live/deployed resource behavior and production
+  SLOs remain unapproved.
+- Context: the immutable prepared capture already owns the durable inventory emitted by the full
+  query verifier. Strictly reconstructing and digest-validating an equivalent 11,301-ID contract,
+  then linearly checking tuple membership, for every row kept the representative path quadratic and
+  missed the 120-second gate at 135.23 seconds.
+- Decision: prepared callers must pass the exact inventory object owned by that immutable context.
+  Identity is only an in-process trust handoff; equivalent copies are rejected. Raw tuple callers
+  retain full reconstruction, and all current-authority and row-specific checks remain mandatory.
+- Consequences: 11,301 rows pass inventory and canonical adaptation in 11.66 seconds with about
+  145 MiB peak RSS on the local host. No persistent cache, schema or canonical digest is added.
+- Boundary: object identity never crosses a process or durable boundary and is not accepted as a
+  substitute for raw custody. Restarted work must rebuild the prepared capture through its verifier.
+- Evidence: fixed corpus digest, exact-inventory/copy/forgery/changed-authority tests, 120-second and
+  768-MiB gates, existing row conflict/topology/projection/lifecycle regressions.

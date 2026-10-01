@@ -6982,3 +6982,14 @@ Future guardrail: verify shared collection custody once into an immutable proces
 reuse only that verified value while retaining all item-specific revision, content, access and
 delivery checks. Keep durable contracts and canonical content independent of the optimization, and
 retain a fully verifying single-item path for callers that do not own the shared context.
+
+## LRN-20261001-INGESTION-117 — Revalidating a large immutable parse can recreate quadratic work
+
+Verifying raw custody once is insufficient for scale if every child operation serializes, parses,
+digest-checks and linearly searches the resulting large immutable contract again. On 11,301 rows,
+that secondary validation loop alone pushed the corrected query path past 120 seconds.
+
+Future guardrail: within one process, let an immutable verified aggregate own its exact parsed
+contract and require identity when handing it to child operations. Reject reconstructed copies and
+rebuild from raw custody after restart. Keep all current-authority and child-specific checks; the
+optimization applies only to repeated validation already proven by the same immutable owner.
