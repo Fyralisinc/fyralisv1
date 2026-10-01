@@ -1,5 +1,20 @@
 # Current implementation context
 
+## 2026-10-01 — V56 batch 150 Goal support read stop
+
+V56 completed batches 146–149 with exact route publication, then stopped inside
+its first batch-150 model call on `evidence_read_unavailable`, before repair or
+publication. Two requested Evidence handles came from Search cards; a third
+had just appeared as a Goal's `basis_evidence`. The native reader and shared
+session accepted only Evidence cards despite exposing that Goal support. Both
+now allow the original Evidence behind visible Goal definitions, with precise
+fresh hydration and access checks; arbitrary handles remain rejected. Focused
+provider and PostgreSQL tests pass. The broader assimilation gate passed 511
+tests plus typing, architecture and contract checks.
+V56 and all earlier bundles/databases remain preserved; no batch-150 proposal
+exists to replay. See the [plan](../plans/fyralis-v1-goal-support-evidence-read-20261001.md)
+and [investigation](../reports/alpen-batch150-goal-support-read-20261001.md).
+
 ## 2026-10-01 — V53 batch 141 Goal text limit stop
 
 V53 completed batches 139 and 140 in one model call each with exact 19/19 and

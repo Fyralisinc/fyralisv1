@@ -170,6 +170,7 @@ def test_native_goal_tool_delivers_definitions_once_across_repeated_scopes(monke
 
     import pytest
 
+    from fyralis.foundation import HandleKind, RunHandle
     from fyralis.providers import CodexCliConfig, CodexCliProvider
     from fyralis.semantic_loop.api import PreparedGoalLookupResult
     from fyralis.semantic_loop.goals import GoalContext
@@ -183,7 +184,14 @@ def test_native_goal_tool_delivers_definitions_once_across_repeated_scopes(monke
         desired_state="Unique new outcome to deliver exactly once",
         version=2,
     )
-    prior = goal.model_copy(update={"handle": GoalHandle(token="prior-pursuit"), "version": 1})
+    support = RunHandle(kind=HandleKind.EVIDENCE, token="h_goal_support")
+    prior = goal.model_copy(
+        update={
+            "handle": GoalHandle(token="prior-pursuit"),
+            "version": 1,
+            "basis_evidence": (support,),
+        }
+    )
     page = {
         "goals": [goal.model_dump(mode="json")],
         "history": [prior.model_dump(mode="json")],
@@ -199,11 +207,14 @@ def test_native_goal_tool_delivers_definitions_once_across_repeated_scopes(monke
     @contextmanager
     def runner(*args, **kwargs):
         lookup = kwargs["lookup_goals"]
+        navigation = kwargs["evidence_navigation"]
         first = lookup({"owner": owner.token})
         assert first["goals"] == [goal.handle.token]
         assert first["history"] == [prior.handle.token]
         assert json.dumps(first).count(goal.desired_state) == 2  # One per distinct version.
         assert "goal_lookup_definitions" in first["context_delta"]
+        read = navigation.read([{"evidence": support.token, "start": 0, "end": 100}])
+        assert read["reads"][0]["passages"][0]["text"] == "Older Goal support text."
         again = lookup({"objects": [owner.token]})
         assert again["goals"] == first["goals"]
         assert again["history"] == first["history"]
@@ -221,4 +232,7 @@ def test_native_goal_tool_delivers_definitions_once_across_repeated_scopes(monke
             lambda _: {},
             current,
             lookup_goals=lambda _: PreparedGoalLookupResult(result=page, turn=prepared),
+            read_evidence_contents=lambda handles: {
+                handle: "Older Goal support text." for handle in handles if handle == support.token
+            },
         )

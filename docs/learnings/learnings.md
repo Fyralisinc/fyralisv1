@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## 2026-10-01 — Test model-visible references across tool boundaries
+
+Goal lookup exposed a supporting Evidence handle, while Evidence reading
+recognized only handles from Evidence cards. Each tool's isolated tests passed,
+but the valid sequence between them failed. A model-visible reference needs
+the same read contract wherever the host issues it. Test the producer, wire,
+consumer, and fresh authorization together, including mixed-source batched
+reads and revocation.
+
 ## 2026-10-01 — A cumulative read cap must match valid catalog size
 
 Deduplicating text charges fixes overlapping pages, but an independent

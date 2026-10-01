@@ -87,6 +87,27 @@ def test_shared_goal_page_refreshes_from_one_preparation_and_replays_exactly(con
     assert len(reads) == 2  # A different tool operation always authorizes again.
 
 
+def test_visible_goal_support_can_be_read_without_broad_context_refresh(connection_factory):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    request, revoke = revocable_support(app, request)
+    session = _session(app, request)
+    turn = session.turn()
+    goal = next(item for item in turn.goals if "milestone 00" in item.desired_state)
+    support = goal.basis_evidence[0]
+    assert support not in session._issued_turn_evidence_handles
+    original = app.semantic_loop._preview_identity_state
+    app.semantic_loop._preview_identity_state = lambda _: pytest.fail("broad context prepared")
+    try:
+        assert "milestone 00" in session.read_evidence_contents((support.token,))[support.token]
+        with pytest.raises(ValueError, match="issued handles"):
+            session.read_evidence_contents(("h_unissued",))
+        revoke()
+        with pytest.raises(RetrievalStaleSnapshot):
+            session.read_evidence_contents((support.token,))
+    finally:
+        app.semantic_loop._preview_identity_state = original
+
+
 def test_replaced_preview_retains_committed_goal_reads(connection_factory):
     app, request = seeded(connection_factory, PagesThenWrite())
     owner = next(o.handle for o in request.context.resolved_objects if o.canonical_name == "Rook")

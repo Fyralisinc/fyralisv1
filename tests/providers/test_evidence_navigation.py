@@ -136,6 +136,45 @@ def test_narrow_public_reads_fetch_only_requested_issued_text_each_time():
     assert len(requests) == 3
 
 
+def test_narrow_read_accepts_visible_goal_support_and_still_rechecks_access():
+    support = "goal-support"
+    source = {"handle": "search-source", "content": "A Search-issued source. " * 120}
+    available = {
+        source["handle"]: source["content"],
+        support: "An independently issued Goal support document.",
+    }
+    requests = []
+
+    def narrow(handles):
+        requests.append(handles)
+        return {handle: available[handle] for handle in handles if handle in available}
+
+    navigation = EvidenceNavigation(
+        {}, lambda: pytest.fail("narrow read must not prepare context"), read_contents=narrow
+    )
+    prepared = {
+        "evidence": [source],
+        "goal_lookup_definitions": [{"handle": "goal-1", "basis_evidence": [support]}],
+    }
+    navigation.project({"evidence": {"upsert": [source]}}, prepared=prepared)
+    query = [{"evidence": support, "start": 0, "end": 100}]
+    mixed = [{"evidence": source["handle"], "start": 0, "end": 100}, *query]
+    result = navigation.read(mixed)["reads"]
+    assert [row["passages"][0]["text"] for row in result] == [
+        available[source["handle"]],
+        available[support],
+    ]
+    assert all(row["source_sha256"] for row in result)
+    assert requests == [(source["handle"], support)]
+    with pytest.raises(ValueError, match="not currently issued"):
+        navigation.read([{**query[0], "evidence": "unissued"}])
+    assert len(requests) == 1
+    del available[support]
+    with pytest.raises(ValueError, match="not currently issued"):
+        navigation.read(query)
+    assert len(requests) == 2
+
+
 def test_narrow_read_rechecks_even_full_source_revision():
     source = record()
     content = source["content"]

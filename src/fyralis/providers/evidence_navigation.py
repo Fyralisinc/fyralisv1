@@ -70,6 +70,18 @@ def _digest(content: str) -> str:
     return hashlib.sha256(content.encode()).hexdigest()
 
 
+def _goal_basis_handles(payload: dict[str, Any]) -> set[str]:
+    # Goal definitions, including history-only definitions, expose Evidence references.
+    # Lookup page membership contains only Goal handles, so it grants no further reads.
+    return {
+        handle
+        for field in ("goals", "goal_lookup_definitions")
+        for goal in payload.get(field, [])
+        for handle in goal.get("basis_evidence", [])
+        if isinstance(handle, str)
+    }
+
+
 class EvidenceReadError(ValueError):
     """Safe structured feedback, created only after the source is reauthorized."""
 
@@ -92,6 +104,7 @@ class EvidenceNavigation:
         self._passage_vectors = passage_vectors
         # Issuance and source metadata only. Every public read fetches fresh authorized text.
         self._issued = {item["handle"]: copy.deepcopy(item) for item in initial.get("evidence", [])}
+        self._goal_basis = _goal_basis_handles(initial)
         self._full = {item["handle"] for item in initial.get("evidence", [])}
         self._previewed: dict[str, str] = {}
         self._reads: dict[str, list[tuple[int, int]]] = {}
@@ -110,6 +123,7 @@ class EvidenceNavigation:
         self._issued = {
             item["handle"]: copy.deepcopy(item) for item in prepared.get("evidence", [])
         }
+        self._goal_basis = _goal_basis_handles(prepared)
         # A previously issued preview may be unchanged in the ordinary delta. An explicit
         # section read must still deliver its full text before treating it as read.
         upserts = result.get("evidence", {}).get("upsert", [])
@@ -183,7 +197,9 @@ class EvidenceNavigation:
                 if set(query) != {"evidence", "start", "end"}:
                     raise ValueError("each read requires evidence, start and end")
                 handle = query["evidence"]
-                if not isinstance(handle, str) or handle not in self._issued:
+                if not isinstance(handle, str) or (
+                    handle not in self._issued and handle not in self._goal_basis
+                ):
                     raise ValueError("Evidence is not currently issued and authorized")
                 handles.append(handle)
             unique = tuple(dict.fromkeys(handles))
@@ -191,13 +207,15 @@ class EvidenceNavigation:
             if set(contents) != set(unique):
                 raise ValueError("Evidence is not currently issued and authorized")
             if any(
-                _digest(contents[handle]) != _digest(self._issued[handle]["content"])
+                handle in self._issued
+                and _digest(contents[handle]) != _digest(self._issued[handle]["content"])
                 for handle in unique
             ):
                 raise ValueError("Evidence revision changed; refresh context")
             prepared = {
                 "evidence": [
-                    {**self._issued[handle], "content": contents[handle]} for handle in unique
+                    {**self._issued.get(handle, {"handle": handle}), "content": contents[handle]}
+                    for handle in unique
                 ]
             }
         return self._read_from_payload(reads, prepared)

@@ -1,5 +1,19 @@
 # Implementation journey
 
+## 2026-10-01 — Join Goal support issuance to original Evidence reading
+
+V56 stopped batch 150 before repair when a Goal lookup disclosed an original
+Evidence support handle that `read_evidence` refused to open. Search-issued
+Evidence and Goal support were handled by separate issuance checks. The model
+had requested them together, so the entire read failed. We updated the native
+navigation and shared-session reader to accept support from currently visible
+Goal definitions, then reauthorize the exact Evidence on each read. Unknown
+handles and revoked sources still fail. Focused provider and database tests
+and the 511-test assimilation gate pass with typing, architecture and
+contract checks; isolated live continuation is next. The stopped V56
+bundle and database are preserved. See the
+[batch-150 report](../reports/alpen-batch150-goal-support-read-20261001.md).
+
 ## 2026-10-01 — Retire the native Goal catalog text stop
 
 V53 completed batches 139 and 140 with exact route publication, then stopped

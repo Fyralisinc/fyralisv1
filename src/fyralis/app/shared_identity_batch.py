@@ -2433,9 +2433,22 @@ class _BatchSession:
 
     def read_evidence_contents(self, handles: tuple[str, ...]) -> dict[str, str]:
         with self.runner.measure("evidence_read"):
-            """Read only requested issued Evidence; no State or Goal context preparation."""
+            """Read issued Evidence and visible Goal support; authorize each requested source."""
             self.fence()
             issued = {handle.token: handle for handle in self._issued_turn_evidence_handles}
+            if self._delivered_turn is not None:
+                for goal in self._delivered_turn.goals:
+                    issued.update((handle.token, handle) for handle in goal.basis_evidence)
+                lookups = list(self._delivered_turn.goal_lookup_results)
+                while lookups:
+                    lookup = lookups.pop()
+                    lookups.extend(lookup.get("results", []))
+                    for field in ("goals", "history"):
+                        for goal in lookup.get(field, []):
+                            if isinstance(goal, dict):
+                                for value in goal.get("basis_evidence", []):
+                                    handle = RunHandle.model_validate(value)
+                                    issued[handle.token] = handle
             if (
                 not 1 <= len(handles) <= 8
                 or len(handles) != len(set(handles))

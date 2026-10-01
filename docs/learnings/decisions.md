@@ -1,5 +1,17 @@
 # Decision record
 
+## DEC-20261001-GOAL-SUPPORT-READ — Visible Goal support can open original Evidence
+
+An Evidence handle delivered as `basis_evidence` on a visible Goal definition,
+including a history-only definition, is issued for `read_evidence`. It does not
+make the Goal itself factual evidence or authorize a Goal mutation. The narrow
+read still checks the requested original Evidence against the frozen snapshot
+and current principal on every call; a handle absent from both the current
+Evidence cards and visible Goal definitions is rejected. This extends the
+existing exact-Evidence authority boundary without changing persistence,
+schema or model settings. See the
+[batch-150 report](../reports/alpen-batch150-goal-support-read-20261001.md).
+
 ## DEC-20261001-NATIVE-GOAL-TEXT-CAP — Let authorized pages finish
 
 Retire the native cumulative 64,000-character Goal text cap. At Alpen batch
