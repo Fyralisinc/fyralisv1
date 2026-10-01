@@ -9,8 +9,10 @@ inputs, tenant canonical row versions, identity results and snapshot; changed da
 recovery reconstructs normally. Independent candidate reads run concurrently on one
 exported snapshot. Dependent reads remain together with tentative writes.
 535 distinct tests and standard static gates pass. Three read-only Alpen stamp checks
-were stable (0.83/0.15/0.14 s). One isolated live batch 126 is pending; broad continuation
-remains paused. See [plan](../plans/fyralis-v1-batched-resolve-read-20261001.md) and
+were stable (0.83/0.15/0.14 s). Isolated live batch 126 at `29f0a86f` stopped after one call on an
+existing Evidence-read range rejection, before calling the new tool. All 17 routes
+remain pending; no repair executed. Live reuse and whole-batch speedup remain unproved.
+Worker exited; broad continuation remains paused. See [plan](../plans/fyralis-v1-batched-resolve-read-20261001.md) and
 [report](../reports/batched-resolve-read-20261001.md).
 
 ## Prepared native publication — 2026-10-01

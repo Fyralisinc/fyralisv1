@@ -35,3 +35,10 @@ static checks must pass before one isolated live Alpen batch 126 with gpt-6-sol/
 one physical call, stop on rejection/repair, no broad continuation. Preserve every
 prior database, receipt and failed experiment. Measure complete latency including the
 earlier tool work; moving work is not a demonstrated whole-batch speedup.
+
+## Gate outcome
+
+535 distinct tests and configured static checks passed. The one live batch 126 stopped
+on an Evidence-read range rejection before exercising provisional resolve-and-read;
+no repair ran, 17/17 routes remain pending, and the worker exited. Preserve the failed
+V36 bundle. Live reuse and total latency improvement are not established; see report.

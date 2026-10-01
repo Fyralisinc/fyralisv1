@@ -38,8 +38,44 @@ No source database data edits or model calls were needed for these checks.
 
 ## Live gate
 
-Pending: one isolated batch 126, unchanged gpt-6-sol/high, one physical call maximum,
-stop before repair and after the batch. Require actual tool-use and reuse timing before
-claiming the live path was exercised. No broad continuation or model answer review.
+Frozen runtime `29f0a86f78151afdef9d24e4963e709768b0603f` ran one isolated batch 126
+with unchanged gpt-6-sol/high. The gate **stopped**, and did not qualify the live fast
+path: two Searches succeeded, then the existing Evidence reader rejected a range before
+`resolve_and_read` was called. No final publication or preparation reuse took place.
+
+| Measurement | Result |
+| --- | ---: |
+| Runner until stop | 93.285 s |
+| Provider wall, including tools | 64.144 s |
+| Measured tool wall within provider | 36.613 s |
+| Host outside provider | 29.141 s |
+| Initial context preparation | 24.074 s |
+| Search calls | 2 (17.176 s + 19.368 s) |
+| Evidence read | 1 rejected (0.069 s) |
+| Physical calls / executed repairs | 1 / 0 |
+| Published routes / planned | 0 / 17 |
+| Remaining planned routes | 17 pending |
+
+The batch is retryable, worker exited, all 125 earlier completed batches retained.
+Original V35 counts and 17 pending selected routes are unchanged; frozen runtime hashes
+match. No second call, repair, broad continuation or semantic answer review occurred.
+
+Saved rejection: `evidence_read_rejected`, message `invalid original character range`.
+The existing validator raises this for noninteger offsets, a start outside the source,
+or end <= start; oversized ends alone are already capped. The rejected request's range
+was not preserved before qualification abort, so the exact offending field/value is
+unknown. Do not substitute a guessed explanation or relax an authorization boundary.
+This failure predates the new tool's execution; it does not establish a defect or live
+success in batched preparation. The range feedback/diagnostic gap is a remaining blocker
+for investigation before a later live qualification.
+
+Provider usage and billing were unavailable. Embedding metadata records 32 requests,
+355 texts and 60,217 locally estimated input tokens (16.513 s overlapping the measured
+host/tool work); this is not a cost receipt. The raw tool_call_rejected metric alone is
+zero because this rejection has an evidence_read_rejected event; the final summary
+correctly counts one rejection from the saved result.
+
+The new flow is implemented and integration-tested, but **live fast-path reuse and a
+whole-batch latency improvement remain unverified**.
 
 Receipts: `/Users/rachinkalakheti/fyralis-company-trial-alpen/batched-resolve-read-qualification-20261001-36`.

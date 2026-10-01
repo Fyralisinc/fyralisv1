@@ -11,6 +11,11 @@ canonical stamp. Export now uses the outer transaction and fingerprints sort tab
 mypy invocation beyond the configured scope exposed existing evaluation typing errors;
 that output is preserved separately. Live qualification is bounded to isolated batch
 126, one physical call, stop on rejection/repair; no semantic answer review.
+That live call stopped at the Evidence reader after 93.28 s: invalid original character
+range. Two Searches succeeded; the new resolution tool was never reached. Exact
+17/17 routes remain pending, batch retryable, no repair executed. Preserve V36 and
+all earlier runs. Saved feedback lacks the offending range, so no precise range-cause
+or live fast-path/speedup claim is made. The worker exited; no retry was launched.
 
 ## 2026-10-01 — Prepared publication fast path
 
