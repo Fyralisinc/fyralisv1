@@ -152,6 +152,7 @@ def test_lookup_uses_state_and_search_issued_catalog_not_only_bootstrap():
         )
 
     def search(*args, **kwargs):
+        assert kwargs["exclude_investigation_ids"] == ("expired-1",)
         captured.append(args[4])
         return SimpleNamespace(model_dump=lambda **kwargs: {"items": []})
 
@@ -159,6 +160,7 @@ def test_lookup_uses_state_and_search_issued_catalog_not_only_bootstrap():
         _investigation_store=SimpleNamespace(search_open=search),
         _exposure_resolver=SimpleNamespace(expose=expose),
         preview_identity_turn=lambda request: current,
+        _projected_expired_investigation_ids=lambda request: ("expired-1",),
     )
     request = SimpleNamespace(tenant_id=context.tenant_id, principal=None, context=context)
     query = {
@@ -173,3 +175,48 @@ def test_lookup_uses_state_and_search_issued_catalog_not_only_bootstrap():
     assert captured == [(ObjectId("Rook Systems"), ObjectId("Loom"), ObjectId("Juniper Fleet"))]
     with pytest.raises(ValueError, match="issued Object handles"):
         SemanticLoop.lookup_investigations(loop, request, {**query, "focus_objects": ["h_forged"]})
+
+
+@pytest.mark.parametrize("prepared_lookup", [False, True])
+def test_lookup_expiration_consistency_and_prepared_reuse(prepared_lookup):
+    from types import SimpleNamespace
+
+    from fyralis.semantic_loop.runtime import SemanticLoop
+    from tests.support.providers_native_belief_search import native_turn
+
+    turn = native_turn()
+    request = SimpleNamespace(
+        tenant_id=turn.context.tenant_id, principal=None, context=turn.context
+    )
+    checked = []
+
+    def search(*args, **kwargs):
+        assert kwargs["exclude_investigation_ids"] == ("expired",)
+        ids = [i for i in ("active", "expired") if i not in kwargs["exclude_investigation_ids"]]
+        return SimpleNamespace(model_dump=lambda **kw: {"items": ids})
+
+    def project(req):
+        assert not prepared_lookup, "prepared lookup must not repeat expiration reads"
+        return ("expired",)
+
+    prepared = SimpleNamespace(
+        turn=turn,
+        state=SimpleNamespace(
+            investigation_activation=SimpleNamespace(expired_investigation_ids=("expired",))
+        ),
+    )
+    loop = SimpleNamespace(
+        _investigation_store=SimpleNamespace(search_open=search),
+        _exposure_resolver=SimpleNamespace(expose=lambda *args: SimpleNamespace(objects=())),
+        preview_identity_turn=lambda req: turn,
+        _projected_expired_investigation_ids=project,
+        _check_prepared=lambda req, value: checked.append((req, value)),
+    )
+    result = SemanticLoop.lookup_investigations(
+        loop,
+        request,
+        {"question": "What remains unresolved?"},
+        prepared=prepared if prepared_lookup else None,
+    )
+    assert result["items"] == ["active"]
+    assert checked == ([(request, prepared)] if prepared_lookup else [])

@@ -45,13 +45,47 @@ def test_real_catalog_paging_and_admission_agree(connection_factory, tenant, ins
         max_open=100,
         inactivity_window=5000,
     )
+    # A physically open but logically expired row must be invisible in every read
+    # phase, even before canonical publication persists its expiration.
+    expired = app.investigations.apply_effects(
+        tenant,
+        RunId("catalog-seed"),
+        (
+            _open_effect(
+                question="What blocks Atlas obsolete launch?",
+                resolution_need="Atlas obsolete launch decision.",
+                focus_object_ids=(owner.object_id,),
+                seed_evidence_ids=(seed.evidence_id,),
+                effect_ordinal=count + 1,
+                novelty_reason="Historical distinct decision.",
+            ),
+        ),
+        (),
+        max_open=100,
+        inactivity_window=5000,
+    ).opened_investigation_ids
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE semantic_runs.investigations SET expires_after_evidence_sequence=1 "
+            "WHERE tenant_id=%s AND investigation_id=ANY(%s)",
+            (str(tenant), list(expired)),
+        )
+        connection.commit()
+    trigger = commit_evidence(
+        app.evidence,
+        tenant,
+        source="catalog",
+        item="current",
+        content="Atlas has current unresolved launch dependencies.",
+    )
+    bind_objects(app.objects, trigger, (owner,), viewer)
     context = app.retrieval.bootstrap(
         tenant,
         viewer,
         BootstrapRequest(
             mode=BootstrapMode.ASSIMILATION,
             scope_id=RunId("catalog-review"),
-            trigger_evidence_id=seed.evidence_id,
+            trigger_evidence_id=trigger.evidence_id,
         ),
     )
     request = SemanticRunRequest(
@@ -78,7 +112,7 @@ def test_real_catalog_paging_and_admission_agree(connection_factory, tenant, ins
     }
 
     def lookup(payload):
-        return app.semantic_loop.lookup_investigations(request, payload, before_run=True)
+        return app.semantic_loop.lookup_investigations(request, payload)
 
     # The default tool page stays small. The host's complete-catalog path must
     # deliberately request enough for the catalog it already delivered.
@@ -114,6 +148,7 @@ def test_real_catalog_paging_and_admission_agree(connection_factory, tenant, ins
         effect,
         evidence_cutoff_sequence=context.snapshot.evidence_cutoff_sequence,
         snapshot=context.snapshot,
+        exclude_investigation_ids=expired,
     )
     if count:
         with pytest.raises(ValueError, match="review"):
@@ -123,4 +158,5 @@ def test_real_catalog_paging_and_admission_agree(connection_factory, tenant, ins
                 effect.model_copy(update={"reviewed_investigation_ids": ()}),
                 evidence_cutoff_sequence=context.snapshot.evidence_cutoff_sequence,
                 snapshot=context.snapshot,
+                exclude_investigation_ids=expired,
             )

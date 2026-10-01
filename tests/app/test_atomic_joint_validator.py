@@ -136,7 +136,7 @@ def test_complete_first_call_inquiry_catalog_supplies_review_coverage() -> None:
     assert opening["reviewed_investigation_ids"] == []
     assert len(calls) == 1
 
-    with pytest.raises(SemanticHostDefect, match="investigation_catalog_changed"):
+    with pytest.raises(SemanticHostDefect, match=r"unissued_ids=.*not-issued-to-model"):
         _complete_investigation_review_ids(
             proposal,
             catalog,

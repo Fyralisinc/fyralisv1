@@ -457,13 +457,20 @@ def _complete_investigation_review_ids(
             }
         )
         if result.get("next_offset") is not None:
-            raise SemanticHostDefect("investigation_catalog_changed")
+            raise SemanticHostDefect(
+                "investigation_catalog_changed: scoped lookup exceeds complete issued catalog; "
+                f"next_offset={result['next_offset']}; issued_count={len(issued_ids)}"
+            )
         try:
             reviewed_ids = [item["investigation_id"] for item in result["items"]]
         except (KeyError, TypeError) as error:
             raise SemanticHostDefect("investigation_lookup_contract_invalid") from error
         if not set(reviewed_ids) <= issued_ids:
-            raise SemanticHostDefect("investigation_catalog_changed")
+            raise SemanticHostDefect(
+                "investigation_catalog_changed: scoped lookup returned unissued IDs; "
+                f"unissued_ids={sorted(set(reviewed_ids) - issued_ids)}; "
+                f"issued_count={len(issued_ids)}; lookup_count={len(reviewed_ids)}"
+            )
         opening["reviewed_investigation_ids"] = reviewed_ids
 
 
@@ -1348,7 +1355,7 @@ class SharedIdentityBatchRunner:
                             partial(
                                 self.app.semantic_loop.lookup_investigations,
                                 session._prepared_context.request,
-                                turn=turn,
+                                prepared=session._prepared_context,
                             ),
                         )
                         normalized.pop("identity_batch")
@@ -2786,9 +2793,7 @@ class _BatchSession:
             return result
 
     def lookup_investigations(self, payload: dict[str, Any]) -> dict[str, Any]:
-        return self.app.semantic_loop.lookup_investigations(
-            self.request(), payload, before_run=True
-        )
+        return self.app.semantic_loop.lookup_investigations(self.request(), payload)
 
     def search(self, value: InlineSearchQuestions) -> InlineSearchResult:
         with self.runner.measure("search"):

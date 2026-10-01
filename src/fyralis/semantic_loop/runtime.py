@@ -574,7 +574,7 @@ class SemanticLoop:
         payload: dict[str, Any],
         *,
         turn: SemanticTurnRequest | None = None,
-        before_run: bool = False,
+        prepared: PreparedIdentityContext | None = None,
     ) -> dict[str, Any]:
         """Lookup IDs authorize reuse only, never State or Investigation mutation."""
         if self._investigation_store is None:
@@ -586,7 +586,13 @@ class SemanticLoop:
             }
         # Validate against the same Object catalogue delivered to the model, including
         # State-discovered owners and exact hydrated Search results, not bootstrap alone.
-        current = turn if turn is not None else self.preview_identity_turn(request)
+        if prepared is not None:
+            self._check_prepared(request, prepared)
+            current = prepared.turn
+            expired_ids = prepared.state.investigation_activation.expired_investigation_ids
+        else:
+            current = turn if turn is not None else self.preview_identity_turn(request)
+            expired_ids = self._projected_expired_investigation_ids(request)
         issued = {item.handle: item for item in current.context.resolved_objects}
         for result in current.search_results:
             issued.update({item.handle: item for item in result.results.resolved_objects})
@@ -616,9 +622,7 @@ class SemanticLoop:
             offset=int(payload.get("offset", 0)),
             limit=int(payload.get("limit", 20)),
             snapshot=request.context.snapshot,
-            exclude_investigation_ids=(
-                self._projected_expired_investigation_ids(request) if before_run else ()
-            ),
+            exclude_investigation_ids=expired_ids,
         ).model_dump(mode="json")
 
     def _projected_expired_investigation_ids(self, request: SemanticRunRequest) -> tuple[str, ...]:

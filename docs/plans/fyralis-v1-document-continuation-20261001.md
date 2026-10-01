@@ -35,3 +35,15 @@ not resume the broad continuation. Unit tests alone do not establish live model 
 or whole-batch latency.
 Preserve V36 and prior bundles/databases. Update current/journey, decisions for the new
 navigation boundary and learnings for the diagnostic gap; no unrelated cleanup or deferral.
+
+## Live follow-up: consistent Investigation expiration
+
+V37 reached cached preparation reuse but final catalog completion included one logically
+expired Investigation excluded from the initial catalog. Retire the `before_run` switch:
+all lookup paths project expiration consistently. Final publication reuses its checked
+PreparedIdentityContext expiration list, avoiding another activation read. Modify runtime,
+app wiring, focused tests and safe catalog mismatch diagnostics. No schema, migrations,
+configuration or provider contract changes. Preserve canonical expiration writes, true
+catalog-change rejection, V37 and all earlier receipts. After focused tests, replay the saved
+proposal on a new isolated clone with provider calls forbidden; this is publication recovery
+proof and does not substitute for the measured V37 live latency.

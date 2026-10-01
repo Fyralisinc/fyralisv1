@@ -1,5 +1,20 @@
 # Implementation journey
 
+## Batch126 live follow-up and expiration consistency — 2026-10-01
+
+V37 used one live model call and nine successful tools with zero repair/rejection. Section
+continuation and prepared-context reuse worked (reuse 0.005 seconds), but publication
+stopped on an Investigation catalog mismatch: initial context excluded a logically expired
+row while final lookup included its still-open database row. Zero of 17 routes published.
+Live runner time was 336.86s, provider including tools 306.49s, observed tool-window union
+78.77s, and host outside provider 30.37s. No whole-batch speedup is established.
+Retired the lifecycle-dependent `before_run` lookup switch; all lookups now project expiry,
+and final publication reuses the checked preparation's expiration list. True unissued
+catalog results remain errors with explicit IDs/counts. 76 focused unit/database tests
+and static gates pass. V38 will replay the saved V37 proposal with provider calls forbidden.
+No migration/configuration change; all failed receipts preserved; broad run stays paused.
+
+
 ## Document continuation and request diagnostics — 2026-10-01
 
 Implemented native section ordinal/count metadata and bounded authorized adjacent-section

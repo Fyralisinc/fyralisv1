@@ -7391,3 +7391,10 @@ route publication. Capture the tool request at the server before SDK validation/
 execution; provider-completed events cannot preserve a request when qualification deliberately
 kills the provider before its tool response. Correlate private request and terminal records
 and verify all rejection shapes count once.
+
+## 2026-10-01 — Read-only preview and publication need one expiry policy
+
+A catalog can change without concurrent writes when preview filters projected expiration
+and a later read checks persisted status alone. Test a physically open but logically expired
+row across initial catalog, tool lookup and canonical admission. Reuse the transaction-checked
+preparation at final publication rather than paying for a second expiration projection.
