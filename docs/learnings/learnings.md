@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## 2026-10-01 — A cumulative read cap must match valid catalog size
+
+Deduplicating text charges fixes overlapping pages, but an independent
+lifetime cap can still reject a valid long catalog. Test a real continuation
+past the cap using distinct entries before declaring the boundary solved.
+For native Goal lookup, page size, issued scope, fresh access and total tool
+calls already bound the read; a separate 64,000-character cutoff interrupted
+normal pagination and discarded the model call.
+
+
 ## 2026-10-01 — Treat arbitrary model-tool count caps as a protocol cost
 
 A model may exceed a JSON Schema `maxItems` limit even when all individual

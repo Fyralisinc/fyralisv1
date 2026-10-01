@@ -2844,7 +2844,7 @@ def _atomic_joint_prompt(
         f"You have {NATIVE_TOOL_CALL_LIMIT} tool calls total across these tools; "
         "tool_budget in each "
         "result reports remaining calls. Batch independent Goal queries in "
-        "lookup_goals(query={queries:[...]}) with up to eight queries per call. A batch "
+        "lookup_goals(query={queries:[...]}) for independent queries. A batch "
         "spends one tool call. Use dependent follow-ups only after receiving the needed Goal "
         "or cursor. Continue a Goal page with {cursor:<returned token>} only; the host "
         "restores its scope and page size. Finish before the shared allowance runs out. "

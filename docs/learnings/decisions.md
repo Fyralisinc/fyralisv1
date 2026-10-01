@@ -1,5 +1,19 @@
 # Decision record
 
+## DEC-20261001-NATIVE-GOAL-TEXT-CAP — Let authorized pages finish
+
+Retire the native cumulative 64,000-character Goal text cap. At Alpen batch
+141, distinct authorized text from ordinary 32-item Goal pages crossed it
+before the catalog finished, aborting one model call without a repair or
+publication. The cap was independent of authority and pagination and was too
+small for an observed legitimate catalog. Keep the per-page limit, issued
+scope/cursor checks, fresh access and snapshot checks, atomic batch receipts,
+and the shared 32-call model-tool allowance. This supersedes the text-cap
+retention in DEC-20261001-NATIVE-GOAL-CARDINALITY and
+DEC-20261001-GOAL-LOOKUP-SCOPE. No schema, migration, configuration, flag or
+dual path is added. See the [batch-141 plan](../plans/fyralis-v1-goal-text-cap-20261001.md).
+
+
 ## DEC-20261001-NATIVE-GOAL-CARDINALITY — Bound pages and text, not independent query count
 
 The native Goal lookup accepts any nonempty list of independent queries in one

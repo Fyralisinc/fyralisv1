@@ -1,5 +1,17 @@
 # Implementation journey
 
+## 2026-10-01 — Retire the native Goal catalog text stop
+
+V53 completed batches 139 and 140 with exact route publication, then stopped
+batch 141 before repair when the seventh Goal lookup crossed the fixed 64,000-
+character session allowance. Unlike batch 132, pages contained new Goal text;
+duplicate charging was not the cause. We removed the lifetime cap and its dead
+feedback branch, kept page/access/cursor/tool-call boundaries, and corrected
+the prompt's stale eight-query instruction. The failed V53 bundle and database
+remain preserved. See the [plan](../plans/fyralis-v1-goal-text-cap-20261001.md)
+and [investigation](../reports/alpen-batch141-goal-text-limit-20261001.md).
+
+
 ## 2026-10-01 — Review five repair stops and remove the native Goal batch cap
 
 V52 passed batch 137 with exact 18/18 publication, then stopped batch 138

@@ -4,7 +4,6 @@ from dataclasses import replace
 
 import pytest
 
-import fyralis.semantic_loop.goal_lookup as goal_lookup_module
 from fyralis.semantic_loop import NoChangeCall, SemanticDisposition, SemanticTurnResponse
 from fyralis.semantic_loop.goal_lookup import lookup_goal_page, verify_goal_lookup
 from fyralis.semantic_loop.goals import (
@@ -221,7 +220,7 @@ def test_cursor_is_scoped_and_lookup_recheck_denies_changed_access(connection_fa
         verify_goal_lookup(RevokedPage(), request, first)
 
 
-def test_goal_text_budget_charges_overlapping_pages_once(connection_factory, monkeypatch):
+def test_goal_catalog_pages_can_exceed_old_session_text_cap(connection_factory):
     app, request = seeded(connection_factory, PagesThenWrite())
     exposure = app.retrieval.expose(request.tenant_id, request.principal, request.context)
     catalog = app.goals.load(
@@ -231,8 +230,25 @@ def test_goal_text_budget_charges_overlapping_pages_once(connection_factory, mon
         object_ids=tuple(item.object_id for item in exposure.objects),
     )
     handles = {item.canonical_name: item.handle for item in request.context.resolved_objects}
+
+    class LongTextStore:
+        def load_page(self, *args, **kwargs):
+            page = app.goals.load_page(*args, **kwargs)
+            snapshot = page.snapshot.model_copy(
+                update={
+                    "goals": tuple(
+                        version.model_copy(
+                            update={"desired_state": version.desired_state + " " + "x" * 2100}
+                        )
+                        for version in page.snapshot.goals
+                    )
+                }
+            )
+            return replace(page, snapshot=snapshot)
+
+    store = LongTextStore()
     first = lookup_goal_page(
-        app.goals,
+        store,
         request,
         exposure,
         catalog,
@@ -240,30 +256,23 @@ def test_goal_text_budget_charges_overlapping_pages_once(connection_factory, mon
         GoalLookupCall(owner=handles["Rook"], limit=20),
         1,
     )
-    first_characters = sum(len(version.desired_state) for version in first.snapshot.goals)
-    monkeypatch.setattr(goal_lookup_module, "MAX_GOAL_LOOKUP_CHARACTERS", first_characters)
-    overlapping = lookup_goal_page(
-        app.goals,
+    second = lookup_goal_page(
+        store,
         request,
         exposure,
         catalog,
         (first,),
-        GoalLookupCall(owner=handles["Rook"], objects=(handles["Atlas"],), limit=20),
+        GoalLookupCall(cursor=first.next_cursor),
         2,
     )
-    assert [v.version_id for v in overlapping.snapshot.goals] == [
-        v.version_id for v in first.snapshot.goals
-    ]
-    with pytest.raises(ValueError, match="goal_lookup_character_budget_exhausted"):
-        lookup_goal_page(
-            app.goals,
-            request,
-            exposure,
-            catalog,
-            (first, overlapping),
-            GoalLookupCall(cursor=first.next_cursor),
-            3,
-        )
+    assert second.complete
+    assert len(first.snapshot.goals) + len(second.snapshot.goals) == 35
+    total_characters = sum(
+        len(version.desired_state)
+        for receipt in (first, second)
+        for version in receipt.snapshot.goals
+    )
+    assert total_characters > 64000
 
 
 def revocable_support(app, request):

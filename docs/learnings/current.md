@@ -1,5 +1,20 @@
 # Current implementation context
 
+## 2026-10-01 — V53 batch 141 Goal text limit stop
+
+V53 completed batches 139 and 140 in one model call each with exact 19/19 and
+16/16 route publication. It stopped before repair at batch 141 after one call,
+zero repairs and 0/21 routes published. The model followed a Goal catalog through
+six successful lookups; the next authorized page crossed the fixed 64,000-
+character session cap on distinct Goal text. The earlier batch-132 duplicate
+charging fix was working, but this genuine lifetime cap interrupted normal
+pagination. The cumulative cap is retired; page, access, snapshot, cursor and
+shared tool-call limits remain. The native prompt also no longer states the
+retired eight-query limit. Focused regression and continuation evidence are in
+the [plan](../plans/fyralis-v1-goal-text-cap-20261001.md) and
+[investigation](../reports/alpen-batch141-goal-text-limit-20261001.md).
+
+
 ## 2026-10-01 — V52 batch 138 Goal cardinality stop and five-stop review
 
 V52 completed batch 137 in one call, zero repairs and exact 18/18 publication.

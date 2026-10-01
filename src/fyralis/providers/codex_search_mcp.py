@@ -1042,11 +1042,6 @@ class CodexSearchMcpServer:
                             "Copy a returned next_cursor and send only {cursor: token}; "
                             "or start a fresh owner/objects query without a cursor."
                         )
-                    elif reason == "goal_lookup_character_budget_exhausted":
-                        instruction = (
-                            "Goal text allowance is exhausted for this session. "
-                            "Finish using already issued context."
-                        )
                     elif reason == "goal_lookup_budget_exhausted":
                         instruction = (
                             "The staged Goal lookup allowance is exhausted. "

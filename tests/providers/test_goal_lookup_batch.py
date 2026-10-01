@@ -172,14 +172,7 @@ def test_native_shared_budget_counts_calls_not_goal_queries():
         asyncio.run(exercise(server))
 
 
-@pytest.mark.parametrize(
-    "reason,expected",
-    [
-        ("goal_lookup_character_budget_exhausted", "Finish using already issued context"),
-        ("goal_lookup_batch_requires_nonempty_queries", "Send at least one query"),
-    ],
-)
-def test_goal_budget_feedback_describes_the_actual_limit(reason, expected):
+def test_goal_lookup_feedback_describes_invalid_empty_batch():
     import asyncio
 
     import httpx2
@@ -188,6 +181,9 @@ def test_goal_budget_feedback_describes_the_actual_limit(reason, expected):
 
     from fyralis.providers.assimilation_handles import AssimilationHandles
     from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
+
+    reason = "goal_lookup_batch_requires_nonempty_queries"
+    expected = "Send at least one query"
 
     def lookup(_):
         raise ValueError(reason)

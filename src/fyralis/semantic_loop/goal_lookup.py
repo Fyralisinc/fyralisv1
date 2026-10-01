@@ -22,7 +22,6 @@ if TYPE_CHECKING:
 
 # The non-native staged protocol spends a model round on each Goal lookup.
 MAX_STAGED_GOAL_LOOKUPS = 8
-MAX_GOAL_LOOKUP_CHARACTERS = 64000
 
 
 class GoalLookupReceipt(Contract):
@@ -141,14 +140,6 @@ def lookup_goal_page(
             next_cursor=next_cursor,
             complete=page.next_goal_id is None and access_complete,
         )
-    # Overlapping owner/Object scopes can return the same immutable version on
-    # several pages. Charge its text once, as the issued context does.
-    versions = {
-        v.version_id: v for r in (*receipts, result) for v in (*r.snapshot.goals, *r.history)
-    }
-    characters = sum(len(v.desired_state) for v in versions.values())
-    if characters > MAX_GOAL_LOOKUP_CHARACTERS:
-        raise ValueError("goal_lookup_character_budget_exhausted")
     return result
 
 
