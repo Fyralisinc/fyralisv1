@@ -7,13 +7,25 @@ append-only Search/document updates retain prior State, support, coverage and ca
 scope; Goal-only updates do not copy vectors or rerank State. Canonical row/access
 changes still refresh, and cache delivery waits for transaction/receipt completion.
 Saved Alpen progression: identical requests/turns/receipts at all eight steps,
-54.497→4.070s preparation and6885→584SQL statements. Separate session Goal calls with
-freshness checks measured0.368–0.640s. These exclude provider and complete tool-sequence
-cost; no claim that total tool time is below20s. Offline gates also found and fixed
+54.497→4.070s preparation and 6,885→584 SQL statements. Separate session Goal calls with
+freshness checks measured 0.368–0.640s. These exclude provider and complete tool-sequence
+cost; no claim that total tool time is below 20s. Offline gates also found and fixed
 native schema patterns requiring long IDs despite issuing short references. Added
 regression coverage before live spending. Broad run/heartbeat stay paused; zero live
-model calls. See [report](../reports/incremental-tool-context-20261001.md) for final
+model calls in this latency work. See [report](../reports/incremental-tool-context-20261001.md) for final
 test receipts, limits and cleanup accounting.
+
+## 2026-10-01 — Goal continuation and short-reference fix pass one live Alpen batch
+
+Frozen runtime `65f51372` passed the 471-test assimilation gate, typing,
+architecture and contracts. Isolated V46 then completed batch 126 in one
+`gpt-6-sol`/high model call, with zero repairs/rejections and exact 17/17 route
+publication. Runner time was 369.555 seconds, including 334.933 seconds in the
+provider call and 83.136 seconds in observed tool windows. The source checkpoint
+and runtime remained unchanged; no answer contents were reviewed. This is one
+mechanical live qualification, not evidence of semantic quality or a controlled
+latency improvement. Broad Alpen continuation and heartbeat remain paused. See the
+[live report](../reports/goal-continuation-live-20261001.md).
 
 ## 2026-10-01 — Native short-reference output schema corrected
 

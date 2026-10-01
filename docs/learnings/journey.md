@@ -7,13 +7,28 @@ append-only Search/document updates retain prior State, support, coverage and ca
 scope; Goal-only updates do not copy vectors or rerank State. Canonical row/access
 changes still refresh, and cache delivery waits for transaction/receipt completion.
 Saved Alpen progression: identical requests/turns/receipts at all eight steps,
-54.497→4.070s preparation and6885→584SQL statements. Separate session Goal calls with
-freshness checks measured0.368–0.640s. These exclude provider and complete tool-sequence
-cost; no claim that total tool time is below20s. Offline gates also found and fixed
+54.497→4.070s preparation and 6,885→584 SQL statements. Separate session Goal calls with
+freshness checks measured 0.368–0.640s. These exclude provider and complete tool-sequence
+cost; no claim that total tool time is below 20s. Offline gates also found and fixed
 native schema patterns requiring long IDs despite issuing short references. Added
 regression coverage before live spending. Broad run/heartbeat stay paused; zero live
-model calls. See [report](../reports/incremental-tool-context-20261001.md) for final
+model calls in this latency work. See [report](../reports/incremental-tool-context-20261001.md) for final
 test receipts, limits and cleanup accounting.
+
+## 2026-10-01 — V46 completes the bounded Goal continuation qualification
+
+After the short-reference schema correction passed the complete assimilation gate
+(471 tests plus typing, architecture and contracts), a new isolated clone of the
+V35 checkpoint ran only Alpen batch 126. Frozen runtime `65f51372` and unchanged
+`gpt-6-sol`/high completed in one physical call, zero repairs and rejections, and
+exact 17/17 route publication. Twelve tools completed. Runner time was 369.555
+seconds, provider including tools 334.933 seconds, observed tool windows 83.136
+seconds and host outside provider 34.622 seconds. No cost was returned. The source
+database and frozen runtime were verified unchanged, and all prior receipts remain
+preserved. No model answers were reviewed; semantic quality and broad-run stability
+remain untested. Broad continuation and heartbeat stay paused. See the
+[live report](../reports/goal-continuation-live-20261001.md). No migration,
+configuration or model changed, and no further cleanup was deferred.
 
 ## 2026-10-01 — Correct short-reference schema before Goal continuation live gate
 
