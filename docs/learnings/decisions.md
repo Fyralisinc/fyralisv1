@@ -10111,3 +10111,13 @@ normal canonical validation. Local exit notification supplements periodic monito
 No external notification service, automatic semantic acceptance, new product schema
 or shortened silence timeout is introduced. Preserve historical worker copies as
 evidence; they are not retroactively modified or treated as updated runtimes.
+
+## 2026-10-01 — Freeze resources with code for Alpen recovery
+
+Replace the recovery freezer's Python/SQL suffix allowlist with all files under
+its runtime roots, excluding generated Python caches. Existing committed-file
+checks still reject untracked runtime inputs. Hash package data alongside code
+and smoke-load catalog/migrations from the copied tree before cloning. Preserve
+historical incomplete bundles as evidence. No alternate or compatibility freezer
+is retained. This closes the evidenced V62 deployment boundary without changing
+product admission, prompts or models.

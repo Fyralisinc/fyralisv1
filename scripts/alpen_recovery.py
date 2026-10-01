@@ -37,12 +37,38 @@ def hashes(repo):
         p
         for base in ("src", "migrations", "scripts")
         for p in (repo / base).rglob("*")
-        if p.is_file() and p.suffix in (".py", ".sql") and "__pycache__" not in p.parts
+        if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"
     ]
     files.append(repo / "pyproject.toml")
     if (repo / "uv.lock").exists():
         files.append(repo / "uv.lock")
     return {str(p.relative_to(repo)): digest(p) for p in sorted(files)}
+
+
+def freeze_runtime(repo, destination, expected):
+    for name in expected:
+        target = destination / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(repo / name, target)
+    if hashes(destination) != expected:
+        raise RuntimeError("runtime_changed_during_freeze")
+    # Exercise package data from the copied tree, before cloning or paying for inference.
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from pathlib import Path; import fyralis; "
+            "assert Path(fyralis.__file__).resolve().is_relative_to(Path.cwd() / 'src'); "
+            "from fyralis.evidence.signal_types import signal_type_catalog; "
+            "from fyralis.app.migrations import load_migration_bundle; "
+            "signal_type_catalog(); load_migration_bundle()",
+        ],
+        cwd=destination,
+        env={**os.environ, "PYTHONPATH": str(destination / "src") + os.pathsep + str(destination)},
+        check=True,
+        capture_output=True,
+        text=True,
+    )
 
 
 @contextlib.contextmanager
@@ -263,12 +289,7 @@ def prepare(
             destination.mkdir()
             write(destination / "preparation.json", preparation)
             try:
-                for name in current:
-                    target = destination / "runtime" / name
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(repo / name, target)
-                if hashes(destination / "runtime") != current:
-                    raise RuntimeError("runtime_changed_during_freeze")
+                freeze_runtime(repo, destination / "runtime", current)
                 if replay:
                     shutil.copy2(replay["response"], destination / "replay-response.json")
                     replay["response"] = str(destination / "replay-response.json")

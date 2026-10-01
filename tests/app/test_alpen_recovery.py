@@ -2,8 +2,10 @@
 
 import copy
 import os
+import shutil
 import subprocess
 import uuid
+from pathlib import Path
 from types import SimpleNamespace
 
 import psycopg
@@ -117,6 +119,15 @@ def test_prepare_disposable_clone_or_fail_before_clone(
     for directory in ("src", "migrations", "scripts"):
         (repo / directory).mkdir(parents=True)
     (repo / "pyproject.toml").write_text('[project]\nname="test"\n')
+    if fault is None:
+        actual = Path(__file__).resolve().parents[2]
+        for directory in ("src", "migrations"):
+            shutil.copytree(
+                actual / directory,
+                repo / directory,
+                dirs_exist_ok=True,
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+            )
     # Real committed fixture checkout; no user repository changes.
     subprocess.run(["git", "init", "-q", str(repo)], check=True)
     subprocess.run(["git", "add", "."], cwd=repo, check=True)
@@ -255,3 +266,22 @@ def test_process_detection_matches_arguments_not_shell_source(tmp_path):
         f"python3 -c 'from scripts.alpen_worker import read; print({str(tmp_path)!r})'", tmp_path
     )
     assert not recovery.is_worker_command(current, tmp_path / "other")
+
+
+@pytest.mark.parametrize(
+    "missing", [None, "src/fyralis/evidence/signal_types.md", "migrations/manifest.json"]
+)
+def test_frozen_runtime_loads_real_package_resources_before_spend(tmp_path, missing):
+    repo = Path(__file__).resolve().parents[2]
+    inventory = recovery.hashes(repo)
+    assert "src/fyralis/evidence/signal_types.md" in inventory
+    assert "migrations/manifest.json" in inventory
+    assert "src/fyralis/py.typed" in inventory
+    if missing:
+        # Reproduce an incomplete freezer inventory, not a developer-tree import.
+        del inventory[missing]
+        with pytest.raises(subprocess.CalledProcessError):
+            recovery.freeze_runtime(repo, tmp_path / "runtime", inventory)
+    else:
+        recovery.freeze_runtime(repo, tmp_path / "runtime", inventory)
+        assert recovery.hashes(tmp_path / "runtime") == inventory

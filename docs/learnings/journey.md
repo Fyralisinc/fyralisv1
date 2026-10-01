@@ -17954,3 +17954,15 @@ live speedup claim. See docs/runbooks/alpen-recovery.md for activation boundarie
 Closeout proof: 587 provider-free tests, typing, architecture, contracts and scoped
 lint/format passed. The accepted receipt binds the future worker to runtime hashes.
 No live call, Alpen clone or restart occurred.
+
+## 2026-10-01 — Qualify the copied runtime, not only the checkout
+
+Authorized V62 batch153 stopped in preparation after 25.313 seconds with zero
+semantic calls and 0/12 publication. The new inventory omitted the signal catalog
+Markdown and migration JSON manifest. Earlier worker tests imported checkout
+resources and the clone fixture had no package content, leaving this boundary
+untested. We include package resources and exercise the copied runtime in a fresh
+process before clone/spend; deletion tests require missing resources to fail.
+The grouped review of incidents11–15 records the recurring cross-boundary coverage
+gap and avoids inventing a shared semantic fix. V62 remains preserved and stopped;
+the conditional five subsequent batches were not run. See the grouped report.

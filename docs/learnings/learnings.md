@@ -7572,3 +7572,11 @@ Exercise the actual wrapper with fake inference and real disposable PostgreSQL,
 including constructor failures and process exits. Detect historical PID reuse by
 process identity instead of treating every live numeric PID as a running worker.
 Keep timed local patch replay distinct from full admission and live latency.
+
+## 2026-10-01 — Matching hashes cannot prove a complete deployment inventory
+
+V62's source/destination hash equality passed while both inventories excluded
+required non-code resources. Worker tests inside a checkout do not exercise
+frozen-package completeness. Include package data and run the actual resource
+consumers from the copied tree in a fresh process before database clone or live
+inference; deliberately omitted-resource regressions must fail that check.

@@ -52,3 +52,17 @@ Tests substitute HTTP/CLI boundaries and use disposable PostgreSQL databases.
 No product schemas, migrations, permissions, prompts, model or runtime recovery
 semantics change. Retire manual per-run worker editing for future runs; retain
 existing product admission, localized patching and transactional replay paths.
+
+## V62 frozen-resource regression: lifecycle before implementation
+
+The authorized batch-153 canary stopped in preparation with zero semantic calls:
+the freezer copied Python/SQL but omitted the signal catalog Markdown. It also
+omitted the migration JSON manifest. Change the inventory to include package and
+migration data, retire the Python/SQL-only filter, and add a subprocess resource
+smoke check against the copied runtime before any database clone or live spend.
+Change recovery tests to exercise the actual copied package in a fresh process,
+rather than relying on imports from the developer checkout. Preserve V62 and all
+earlier databases, frozen files, proof and receipts. No product contracts, schemas,
+migrations, model settings, prompts or canonical data change. No compatibility
+path or delayed cleanup is needed. Keep the run and monitor stopped after this
+qualification failure; the conditional five-batch run has not been reached.

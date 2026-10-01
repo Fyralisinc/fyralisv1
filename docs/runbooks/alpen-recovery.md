@@ -1,6 +1,6 @@
 # Alpen failure detection and recovery
 
-Alpen is paused at V61, after completed batch 152 and failed preparation at 153.
+Alpen is paused at V62, after completed batch 152 and failed preparation at 153.
 These commands do not imply permission to resume. Use the repository-owned worker
 for future runs; do not edit historical workers, databases, receipts or manifests.
 
@@ -79,3 +79,9 @@ request. Count `embedding_attempt_started` events (or read the cumulative
 `physical_calls`) for spend; do not count every JSONL line as a call. Started and
 completed events share their attempt number, and completed events contain safe
 error/retryability diagnostics. Historical receipt formats remain unchanged.
+
+The runtime inventory includes package resources, including the signal catalog and
+migration manifest. After copying, preparation loads those resources in a fresh
+process rooted at the frozen tree before creating a database or invoking providers.
+Hash equality alone does not establish that an inventory is complete. V62's failed
+incomplete copy remains preserved; use a new gate receipt for corrected code.

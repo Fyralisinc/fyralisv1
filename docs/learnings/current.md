@@ -1,5 +1,16 @@
 # Current implementation context
 
+## 2026-10-01 — V62 frozen-resource failure; live qualification stopped
+
+The batch-153 canary stopped after 25.3 seconds before a semantic call: the new
+freezer omitted package data. All 12 routes remain pending. The inventory now
+includes resource files and the copied runtime must load its signal catalog and
+migration manifest in a fresh process before cloning or paid inference. The
+worker and monitor remain stopped; the conditional five-batch run was not reached.
+The provider-free gate passed 590 tests plus static checks.
+Incidents 11–15 were reviewed together: repeated cross-boundary test gaps, not
+one shared semantic defect. See the [grouped review](../reports/alpen-repair-incidents-11-15-20261001.md).
+
 ## 2026-10-01 — Paused Alpen: cheaper detection and recovery tooling
 
 A repository-owned worker now covers physical embedding retry accounting, exact-input
