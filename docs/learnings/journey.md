@@ -5012,8 +5012,10 @@ does not authorize another Codex CLI call.
   block and closing-metadata checks and adapt in 2.73 seconds on the local reference host.
   C16D2d2-local removes a second quadratic inventory-copy/membership path and streams 11,301 rows
   through inventory plus canonical adaptation in 11.66 seconds with about 145 MiB peak RSS. Routes
-  remain pending; complex property families, durable parent membership/restriction, remaining row
-  lifecycle, provider move/inherited-ACL facts and Think stay disabled.
+  C16D2e1-local now renders strict self-contained formula results while rejecting unsupported or
+  malformed calculations. Routes remain pending; paginated relation/rollup/file properties,
+  durable parent membership/restriction, remaining row lifecycle, provider move/inherited-ACL facts
+  and Think stay disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -19988,3 +19990,29 @@ Lifecycle accounting:
   semantics, pending routes, downstream batching and disabled live/Think roles.
 - Deferred: live/provider/deployed SLO qualification, complex property families, moves, inherited
   access and safe data-source restriction backed by durable all-seen row membership.
+
+## 2026-10-01 — C16D2e1-local accepts only self-contained Notion formulas
+
+Official Notion `2025-09-03` property documentation distinguishes supported formula values from
+`unsupported` calculations, paginated relations and rollups that may be incomplete while pages or
+related access are missing. Tests therefore first required exact string, number, boolean, ISO date
+and null formula results while rejecting unsupported, type-conflicting, wrong-typed and malformed
+date shapes.
+
+The row renderer now admits only those closed formula result variants, requires exactly the declared
+type plus its matching value field, rejects non-finite numbers and validates date/date-time syntax.
+Relation and rollup remain unsupported because the query row alone cannot prove their complete
+property-item pagination or related-resource access.
+
+Lifecycle accounting:
+
+- Added: five supported formula fixtures and fail-closed unsupported/ambiguous/type/date cases.
+- Modified: the existing stable row-property renderer admits one newly qualified self-contained
+  family. Its sorted JSON block and semantic digest remain the only canonical row representation.
+- Superseded: rejecting every formula regardless of result shape. Unsupported calculations remain
+  rejected and no fallback string is emitted.
+- Retired or deleted: nothing; no contract, schema, migration, receipt or dependency changed.
+- Preserved: relation/rollup/file rejection, row/query/revision custody, Evidence/Object semantics,
+  pending routes, downstream batching and disabled live/Think roles.
+- Deferred: property-item acquisition/pagination for relation and rollup, related-resource access
+  qualification, file-property custody, live provider behavior and deployment.

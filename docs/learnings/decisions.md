@@ -10887,3 +10887,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   substitute for raw custody. Restarted work must rebuild the prepared capture through its verifier.
 - Evidence: fixed corpus digest, exact-inventory/copy/forgery/changed-authority tests, 120-second and
   768-MiB gates, existing row conflict/topology/projection/lifecycle regressions.
+
+## DEC-20261001-390 — Separate self-contained formula results from paginated computed properties
+
+- Status: accepted for local/provider-free C16D2e1; live provider behavior and relation/rollup/file
+  property custody remain unapproved.
+- Context: Notion documents formula results as string, number, boolean, date, null or unsupported.
+  It separately documents relations as potentially truncated after 25 references and rollups as
+  potentially incomplete during property-item pagination or missing related access.
+- Decision: render only strict supported formula result variants from the byte-equivalent fenced row.
+  Require one matching value field, finite numbers and valid ISO date/date-time syntax. Reject
+  `unsupported`, conflicting fields and malformed values. Keep relation and rollup rejected until
+  complete property-item custody and access semantics are implemented.
+- Consequences: useful computed scalar values enter the existing deterministic property JSON without
+  silently presenting partial relationships or calculations as complete.
+- Boundary: no expression/schema is evaluated by Fyralis, no related page is fetched and no empty
+  relation/rollup meaning is inferred. Files retain their separate custody requirement.
+- Evidence: supported scalar/date/null matrix, unsupported/ambiguous/type/date rejection and all
+  existing row inventory, scale, projection and lifecycle regressions. Provider contract reference:
+  `https://developers.notion.com/reference/page-property-values`.

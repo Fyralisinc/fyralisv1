@@ -69,8 +69,25 @@ def _row_tombstone(*, archived: bool = True):
     )
 
 
-def _adaptation():
+def _adaptation(row_override: dict[str, object] | None = None):
     query_pages, block_pages, closing = _capture()
+    if row_override is not None:
+        query_pages = (
+            _bound(
+                "data_source/data-source-atlas/query",
+                "notion_data_source_query",
+                _list([row_override], next_cursor="query-next"),
+                order=1,
+                next_cursor="query-next",
+            ),
+            query_pages[1],
+        )
+        closing = _bound(
+            "data_source/data-source-atlas/page/row-one/metadata",
+            "notion_data_source_page_metadata",
+            json.dumps(row_override, sort_keys=True, separators=(",", ":")).encode(),
+            order=5,
+        )
     data_source = build_notion_data_source_capture_inventory_v1(
         query_pages,
         authority=AUTHORITY,
@@ -230,6 +247,57 @@ def test_row_adapter_rejects_unaccepted_property_families_without_silent_loss() 
             authority=AUTHORITY,
             entitlement=_entitlement(),
         )
+
+
+@pytest.mark.parametrize(
+    ("formula", "expected"),
+    [
+        ({"type": "number", "number": 16}, '"number":16'),
+        ({"type": "string", "string": "Ready"}, '"string":"Ready"'),
+        ({"type": "boolean", "boolean": True}, '"boolean":true'),
+        (
+            {
+                "type": "date",
+                "date": {
+                    "start": "2026-09-15",
+                    "end": None,
+                    "time_zone": None,
+                },
+            },
+            '"start":"2026-09-15"',
+        ),
+        ({"type": "number", "number": None}, '"number":null'),
+    ],
+)
+def test_supported_formula_results_are_rendered_exactly(
+    formula: dict[str, object], expected: str
+) -> None:
+    row = _row()
+    properties = row["properties"]
+    assert isinstance(properties, dict)
+    properties["Computed"] = {"id": "calc", "type": "formula", "formula": formula}
+    adapted = _adaptation(row)
+
+    assert expected in adapted.occurrence.blocks[1].text
+
+
+def test_unsupported_or_malformed_formula_results_fail_closed() -> None:
+    for formula in (
+        {"type": "unsupported", "unsupported": {}},
+        {"type": "number", "number": 16, "string": "conflict"},
+        {"type": "boolean", "boolean": "true"},
+        {
+            "type": "date",
+            "date": {"start": "not-a-date", "end": None, "time_zone": None},
+        },
+    ):
+        row = _row()
+        properties = row["properties"]
+        assert isinstance(properties, dict)
+        properties["Computed"] = {"id": "calc", "type": "formula", "formula": formula}
+
+        with pytest.raises(ValueError, match="Notion formula result"):
+            _adaptation(row)
 
 
 def test_only_explicit_archived_or_trashed_row_metadata_becomes_a_tombstone() -> None:

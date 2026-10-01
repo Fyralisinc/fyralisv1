@@ -6993,3 +6993,15 @@ Future guardrail: within one process, let an immutable verified aggregate own it
 contract and require identity when handing it to child operations. Reject reconstructed copies and
 rebuild from raw custody after restart. Keep all current-authority and child-specific checks; the
 optimization applies only to repeated validation already proven by the same immutable owner.
+
+## LRN-20261001-INGESTION-118 — A computed provider field is not necessarily a complete value
+
+One API object may mix self-contained computed scalars with relationship-backed arrays that require
+another paginated endpoint and can be incomplete when related access is missing. Treating every
+computed-looking field as an ordinary JSON value silently turns transport truncation into company
+state.
+
+Future guardrail: classify each provider property by its completeness contract. Admit a closed
+variant only after strict shape validation; require separate terminal custody and access proof for
+paginated or relationship-backed variants. Preserve explicit unsupported/incomplete outcomes rather
+than flattening them into empty or partial canonical Evidence.
