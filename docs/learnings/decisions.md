@@ -10791,3 +10791,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: deterministic selected-resource tests, two-page query and recursive-block PostgreSQL
   custody, exact-version rejection, authority-change rejection, cross-data-source row rejection,
   existing page acquisition regressions, architecture and reviewed public-contract checks.
+
+## DEC-20261001-385 — Fence each Notion database row independently of query completeness
+
+- Status: accepted for local/provider-free C16D2c2a; row projection and live provider semantics
+  remain unapproved.
+- Decision: issue one data-source inventory only from a terminal cursor chain whose pages share the
+  selected authority, generation, partition and increasing delivery order. Treat that as captured
+  row-set completeness, not deletion truth. Issue a separate row inventory only when the complete
+  query precedes every terminal recursive block chain and a later row metadata response is
+  byte-equivalent to the query's row object at the same revision.
+- Consequences: a query can enumerate the candidate rows without pretending their independently
+  fetched blocks were a coherent snapshot. Each projected row can later cite one exact query cycle,
+  topology and closing metadata fence. Rows changing during traversal fail closed and can retry in a
+  later cycle.
+- Boundary: absence from a later query does not produce a tombstone or access revocation. Query
+  cycles are captured views, not provider transactions. Property rendering, canonical Evidence,
+  row Object binding, relations/rollups/formulas and live behavior remain later gates.
+- Evidence: terminal two-page query inventory; deterministic nested-row inventory; incomplete query,
+  same-revision/different-content, out-of-window and unrelated-resource rejection; metadata resource
+  acquisition plus existing selected-page regressions.

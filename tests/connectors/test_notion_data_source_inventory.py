@@ -1,0 +1,291 @@
+from __future__ import annotations
+
+import hashlib
+import json
+
+import pytest
+
+from fyralis.connectors.notion import (
+    NotionDataSourceAuthorityV1,
+    NotionResourcePageV1,
+    NotionTrustedDataSourceV1,
+    bind_notion_data_source_resource_delivery_v1,
+    build_notion_data_source_capture_inventory_v1,
+    build_notion_data_source_row_capture_inventory_v1,
+)
+from fyralis.connectors.runtime import RawCaptureMessageV2, RawDeliveryV1
+from fyralis.foundation import AccessLabel
+
+AUTHORITY = NotionDataSourceAuthorityV1(
+    enabled=True,
+    tenant_id="tenant-synthetic",
+    source_instance_id="notion:synthetic",
+    connector_installation_id="notion-installation-synthetic",
+    installation_generation=4,
+    workspace_id="notion-workspace-synthetic",
+    selected_data_sources=(
+        NotionTrustedDataSourceV1(
+            data_source_id="data-source-atlas",
+            display_name="Atlas tracker",
+            access=AccessLabel(
+                tenant_id="tenant-synthetic",
+                required_compartments=frozenset({"notion-atlas"}),
+            ),
+        ),
+    ),
+)
+
+
+def _row(*, title: str = "Ship Atlas") -> dict[str, object]:
+    return {
+        "object": "page",
+        "id": "row-one",
+        "parent": {
+            "type": "data_source_id",
+            "data_source_id": "data-source-atlas",
+        },
+        "created_time": "2026-09-01T00:00:00.000Z",
+        "last_edited_time": "2026-09-02T00:00:00.000Z",
+        "archived": False,
+        "in_trash": False,
+        "url": "https://notion.invalid/row-one",
+        "properties": {
+            "Name": {
+                "id": "title",
+                "type": "title",
+                "title": [{"plain_text": title, "type": "text", "text": {"content": title}}],
+            }
+        },
+    }
+
+
+def _list(results: list[dict[str, object]], *, next_cursor: str | None = None) -> bytes:
+    return json.dumps(
+        {
+            "object": "list",
+            "has_more": next_cursor is not None,
+            "next_cursor": next_cursor,
+            "results": results,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+
+
+def _bound(
+    resource_id: str,
+    resource_kind: str,
+    raw: bytes,
+    *,
+    order: int,
+    request_cursor: str | None = None,
+    next_cursor: str | None = None,
+) -> NotionResourcePageV1:
+    page = NotionResourcePageV1(
+        installation_generation=4,
+        resource_kind=resource_kind,
+        resource_id=resource_id,
+        request_cursor=request_cursor,
+        next_cursor=next_cursor,
+        complete=next_cursor is None,
+        raw_response=raw,
+        raw_digest=hashlib.sha256(raw).hexdigest(),
+    )
+    message = RawCaptureMessageV2(
+        schema_version="raw-capture-message-v2",
+        tenant_id=AUTHORITY.tenant_id,
+        source_instance_id=AUTHORITY.source_instance_id,
+        connector_installation_id=AUTHORITY.connector_installation_id,
+        installation_generation=AUTHORITY.installation_generation,
+        capture_id=hashlib.sha256(f"{resource_id}:{order}".encode()).hexdigest()[:32],
+        ingress_kind="notion_poll",
+        resource_kind=resource_kind,
+        resource_id=resource_id,
+        stream_name="fyralis.v1.raw.notion",
+        object_key=f"raw/v2/{page.raw_digest}",
+        object_content_digest=page.raw_digest,
+        object_content_length=len(raw),
+    )
+    delivery = RawDeliveryV1(
+        stream_name="fyralis.v1.raw.notion",
+        partition=0,
+        offset=order,
+        message=json.dumps(
+            message.model_dump(mode="json"), sort_keys=True, separators=(",", ":")
+        ).encode(),
+    )
+    return bind_notion_data_source_resource_delivery_v1(page, delivery, authority=AUTHORITY)
+
+
+def _capture() -> tuple[
+    tuple[NotionResourcePageV1, ...],
+    tuple[NotionResourcePageV1, ...],
+    NotionResourcePageV1,
+]:
+    query = (
+        _bound(
+            "data_source/data-source-atlas/query",
+            "notion_data_source_query",
+            _list([_row()], next_cursor="query-next"),
+            order=1,
+            next_cursor="query-next",
+        ),
+        _bound(
+            "data_source/data-source-atlas/query",
+            "notion_data_source_query",
+            _list([]),
+            order=2,
+            request_cursor="query-next",
+        ),
+    )
+    blocks = (
+        _bound(
+            "data_source/data-source-atlas/page/row-one/depth/1/block/row-one",
+            "notion_data_source_block_children",
+            _list(
+                [
+                    {
+                        "object": "block",
+                        "id": "block-parent",
+                        "type": "paragraph",
+                        "has_children": True,
+                        "paragraph": {"rich_text": []},
+                    }
+                ]
+            ),
+            order=3,
+        ),
+        _bound(
+            "data_source/data-source-atlas/page/row-one/depth/2/block/block-parent",
+            "notion_data_source_block_children",
+            _list(
+                [
+                    {
+                        "object": "block",
+                        "id": "block-child",
+                        "type": "paragraph",
+                        "has_children": False,
+                        "paragraph": {
+                            "rich_text": [
+                                {
+                                    "plain_text": "Dependency approved.",
+                                    "type": "text",
+                                    "text": {"content": "Dependency approved."},
+                                }
+                            ]
+                        },
+                    }
+                ]
+            ),
+            order=4,
+        ),
+    )
+    closing = _bound(
+        "data_source/data-source-atlas/page/row-one/metadata",
+        "notion_data_source_page_metadata",
+        json.dumps(_row(), sort_keys=True, separators=(",", ":")).encode(),
+        order=5,
+    )
+    return query, blocks, closing
+
+
+def test_complete_data_source_and_row_inventories_are_deterministic() -> None:
+    query_pages, block_pages, closing = _capture()
+
+    data_source = build_notion_data_source_capture_inventory_v1(
+        query_pages,
+        authority=AUTHORITY,
+        data_source_id="data-source-atlas",
+    )
+    row = build_notion_data_source_row_capture_inventory_v1(
+        data_source,
+        query_pages,
+        tuple(reversed(block_pages)),
+        closing,
+        authority=AUTHORITY,
+        row_page_id="row-one",
+    )
+
+    assert data_source.row_page_ids == ("row-one",)
+    assert data_source.query_page_digests == (
+        ("", 1, query_pages[0].raw_digest),
+        ("query-next", 2, query_pages[1].raw_digest),
+    )
+    assert row.revision_key == "2026-09-02T00:00:00.000000+00:00"
+    assert row.block_topology == (
+        ("block-child", "block-parent", 2),
+        ("block-parent", "", 1),
+    )
+    assert row == build_notion_data_source_row_capture_inventory_v1(
+        data_source,
+        query_pages,
+        block_pages,
+        closing,
+        authority=AUTHORITY,
+        row_page_id="row-one",
+    )
+
+
+def test_data_source_inventory_rejects_partial_query_and_row_revision_conflicts() -> None:
+    query_pages, block_pages, closing = _capture()
+    with pytest.raises(ValueError, match="terminal page chain"):
+        build_notion_data_source_capture_inventory_v1(
+            query_pages[:1],
+            authority=AUTHORITY,
+            data_source_id="data-source-atlas",
+        )
+
+    inventory = build_notion_data_source_capture_inventory_v1(
+        query_pages,
+        authority=AUTHORITY,
+        data_source_id="data-source-atlas",
+    )
+    changed_raw = json.dumps(
+        _row(title="Conflicting title"), sort_keys=True, separators=(",", ":")
+    ).encode()
+    changed = closing.model_copy(
+        update={"raw_response": changed_raw, "raw_digest": hashlib.sha256(changed_raw).hexdigest()}
+    )
+    with pytest.raises(ValueError, match="same-revision row conflict"):
+        build_notion_data_source_row_capture_inventory_v1(
+            inventory,
+            query_pages,
+            block_pages,
+            changed,
+            authority=AUTHORITY,
+            row_page_id="row-one",
+        )
+
+
+def test_row_inventory_rejects_unfenced_or_unrelated_blocks() -> None:
+    query_pages, block_pages, closing = _capture()
+    inventory = build_notion_data_source_capture_inventory_v1(
+        query_pages,
+        authority=AUTHORITY,
+        data_source_id="data-source-atlas",
+    )
+    with pytest.raises(ValueError, match="delivery order"):
+        build_notion_data_source_row_capture_inventory_v1(
+            inventory,
+            query_pages,
+            (block_pages[0].model_copy(update={"delivery_order": 5}), block_pages[1]),
+            closing,
+            authority=AUTHORITY,
+            row_page_id="row-one",
+        )
+    unrelated = block_pages[1].model_copy(
+        update={
+            "resource_id": (
+                "data_source/data-source-atlas/page/row-other/depth/2/block/block-parent"
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="unrelated block resource"):
+        build_notion_data_source_row_capture_inventory_v1(
+            inventory,
+            query_pages,
+            (block_pages[0], unrelated),
+            closing,
+            authority=AUTHORITY,
+            row_page_id="row-one",
+        )

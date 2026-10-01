@@ -3,6 +3,13 @@ from fyralis.connectors.notion.client import (
     NotionClientV1,
     notion_configuration_digest_v1,
 )
+from fyralis.connectors.notion.data_source_inventory import (
+    NotionDataSourceCaptureInventoryV1,
+    NotionDataSourceRowCaptureInventoryV1,
+    bind_notion_data_source_resource_delivery_v1,
+    build_notion_data_source_capture_inventory_v1,
+    build_notion_data_source_row_capture_inventory_v1,
+)
 from fyralis.connectors.notion.discovery import NotionDiscoveryClientV1
 from fyralis.connectors.notion.governed import (
     NotionDataSourceResourceClientV1,
@@ -54,7 +61,9 @@ __all__ = [
     "NotionCaptureSummaryV1",
     "NotionClientV1",
     "NotionDataSourceAuthorityV1",
+    "NotionDataSourceCaptureInventoryV1",
     "NotionDataSourceResourceClientV1",
+    "NotionDataSourceRowCaptureInventoryV1",
     "NotionDiscoveredPageV1",
     "NotionDiscoveryClientV1",
     "NotionDiscoveryConfigV1",
@@ -72,8 +81,11 @@ __all__ = [
     "NotionTrialLimitsV1",
     "NotionTrustedDataSourceV1",
     "NotionTrustedPageV1",
+    "bind_notion_data_source_resource_delivery_v1",
     "bind_notion_resource_delivery_v1",
     "build_notion_attachment_inventory_v1",
+    "build_notion_data_source_capture_inventory_v1",
+    "build_notion_data_source_row_capture_inventory_v1",
     "build_notion_document_capture_inventory_v1",
     "normalize_notion_capture_v1",
     "notion_acquisition_installation_v1",

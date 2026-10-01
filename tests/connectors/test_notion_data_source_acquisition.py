@@ -108,6 +108,22 @@ def _query_page(*, page_id: str, next_cursor: str | None) -> bytes:
     ).encode()
 
 
+def _row_metadata(page_id: str) -> bytes:
+    return json.dumps(
+        {
+            "object": "page",
+            "id": page_id,
+            "parent": {
+                "type": "data_source_id",
+                "data_source_id": "data-source-atlas",
+            },
+            "properties": {},
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+
+
 def _blocks(*, child: str | None = None) -> bytes:
     results: list[dict[str, object]] = []
     if child is not None:
@@ -176,9 +192,11 @@ def test_governed_data_source_custodies_query_rows_and_nested_blocks(
         (200, {}, _me()),
         (200, {}, _query_page(page_id="row-one", next_cursor="next-row")),
         (200, {}, _blocks(child="nested-one")),
+        (200, {}, _row_metadata("row-one")),
         (200, {}, _query_page(page_id="row-two", next_cursor=None)),
         (200, {}, _blocks()),
         (200, {}, _blocks()),
+        (200, {}, _row_metadata("row-two")),
     ]
     with mock_source(responses) as (base_url, requests):
         configuration = _config(base_url)
@@ -204,17 +222,19 @@ def test_governed_data_source_custodies_query_rows_and_nested_blocks(
             owner_id="notion-data-source",
         )
 
-        for step in range(5):
+        for step in range(7):
             assert worker.process_one(now=NOW + timedelta(microseconds=step)) is not None
-        assert worker.process_one(now=NOW + timedelta(microseconds=5)) is None
+        assert worker.process_one(now=NOW + timedelta(microseconds=7)) is None
 
     paths = [path for path, _authorization in requests]
     assert paths[0] == "/v1/users/me"
     assert paths[1] == "/v1/data_sources/data-source-atlas/query"
     assert paths[2].startswith("/v1/blocks/row-one/children?")
-    assert paths[3] == "/v1/data_sources/data-source-atlas/query"
-    assert paths[4].startswith("/v1/blocks/nested-one/children?")
-    assert paths[5].startswith("/v1/blocks/row-two/children?")
+    assert paths[3] == "/v1/pages/row-one"
+    assert paths[4] == "/v1/data_sources/data-source-atlas/query"
+    assert paths[5].startswith("/v1/blocks/nested-one/children?")
+    assert paths[6].startswith("/v1/blocks/row-two/children?")
+    assert paths[7] == "/v1/pages/row-two"
     assert query_payloads == [
         {"page_size": 2},
         {"page_size": 2, "start_cursor": "next-row"},
@@ -225,9 +245,11 @@ def test_governed_data_source_custodies_query_rows_and_nested_blocks(
     assert tuple(item.resource_kind for item in messages) == (
         "notion_data_source_query",
         "notion_data_source_block_children",
+        "notion_data_source_page_metadata",
         "notion_data_source_query",
         "notion_data_source_block_children",
         "notion_data_source_block_children",
+        "notion_data_source_page_metadata",
     )
     assert all(objects.read(item.object_key) for item in messages)
 

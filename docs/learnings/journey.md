@@ -5002,7 +5002,9 @@ does not authorize another Codex CLI call.
   C16D2b3-local proves exact-predecessor restoration through the ordinary complete document path.
   C16D2c1-local now adds a separate selected-data-source authority pinned to Notion `2025-09-03`,
   with bounded query pagination and recursively discovered row-block raw custody. Page V1 canonical
-  authority bytes remain unchanged. Routes remain pending; database row projection, provider
+  authority bytes remain unchanged. C16D2c2a-local now seals a terminal ordered query inventory and
+  separately fences each row's complete block tree with a later byte-equivalent metadata read.
+  Routes remain pending; database row projection, provider
   move/inherited-ACL facts and Think stay disabled.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
@@ -19842,3 +19844,31 @@ Lifecycle accounting:
   entitlements, pending routes, downstream batching and disabled Think/live roles.
 - Deferred: complete row inventory, property rendering, canonical document/Evidence projection,
   relations/rollups/formulas, row lifecycle, live provider behavior and deployment.
+
+## 2026-10-01 — C16D2c2a-local separates query completeness from row consistency
+
+Tests first captured a two-page selected data-source query, one nested row block tree and a later row
+metadata response. The data-source inventory now requires one terminal cursor chain with exact
+authority, generation, partition, increasing delivery order and unique row IDs. The row inventory
+rebuilds that query proof, requires all block chains after the query's terminal delivery and before
+the closing metadata, verifies recursive topology and accepts the row only when opening and closing
+objects are byte-equivalent at the same canonical revision.
+
+The acquisition worker now registers a restartable row metadata resource beside each discovered row
+block root. A metadata read validates both row ID and selected data-source parent. It may occur before
+a nested traversal completes; the inventory deliberately rejects that early fence and waits for a
+later polling cycle rather than claiming coherence.
+
+Lifecycle accounting:
+
+- Added: data-source and row inventory contracts, delivery binding, metadata resources, deterministic
+  completeness/revision tests and reviewed public snapshots.
+- Modified: data-source child discovery registers row metadata as well as block roots; the client
+  performs bounded selected-parent metadata reads. No schema or migration changed.
+- Superseded: raw query/block custody alone as sufficient row content proof. It remains preserved as
+  the input to the stricter inventory boundary.
+- Retired or deleted: nothing; historical captures, page inventories and receipts remain valid.
+- Preserved: page/attachment contracts and digests, canonical Evidence/Object paths, entitlements,
+  pending routes, downstream batching and disabled Think/live roles.
+- Deferred: deterministic property rendering, canonical row projection, relation expansion,
+  row lifecycle, live provider behavior, load and deployment.

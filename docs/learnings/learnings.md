@@ -6949,3 +6949,14 @@ provider introduces a non-backward-compatible resource model. Pin the exact qual
 validate parent identity on every discovered child and defer semantic projection until raw custody
 has independently proved complete pagination and traversal. Do not accept “or newer” API versions
 without qualifying their response contract.
+
+## LRN-20261001-INGESTION-114 — Database enumeration does not snapshot row content
+
+A terminal Notion data-source query proves which row objects were returned across that captured
+cursor chain. It does not prove that separately fetched row blocks stayed unchanged while the query
+was paginated or descendants were traversed.
+
+Future guardrail: separate collection completeness from item revision consistency. Bind all query
+pages first, then require every item's complete descendant chains and a later byte-equivalent
+metadata read at the same revision. Keep the delivery order and partition in the durable contract.
+Never translate a row missing from a later query into deletion without an explicit provider fact.

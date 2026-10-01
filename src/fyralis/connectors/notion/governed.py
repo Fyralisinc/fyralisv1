@@ -258,6 +258,33 @@ class NotionDataSourceResourceClientV1:
                     complete,
                     response.raw,
                 )
+            elif depth is None:
+                if cursor is not None:
+                    raise NotionAcquisitionError("Notion row metadata cannot be paginated")
+                response = self._http.get(f"/v1/pages/{page_id}")
+                if (
+                    response.payload.get("object") != "page"
+                    or _object_id(response.payload.get("id"), "row page ID") != page_id
+                ):
+                    raise NotionAcquisitionError("Notion returned a different row than requested")
+                parent = _object(response.payload.get("parent"), "row parent")
+                if (
+                    parent.get("type") != "data_source_id"
+                    or _object_id(parent.get("data_source_id"), "row data-source ID")
+                    != data_source_id
+                ):
+                    raise NotionAcquisitionError(
+                        "Notion returned row metadata from a different data source"
+                    )
+                result = _page(
+                    authority.installation_generation,
+                    "notion_data_source_page_metadata",
+                    resource.resource_id,
+                    None,
+                    None,
+                    True,
+                    response.raw,
+                )
             else:
                 assert depth is not None and block_id is not None
                 query: dict[str, str | int] = {"page_size": self._configuration.max_blocks_per_page}
@@ -601,6 +628,8 @@ class NotionGovernedAcquisitionWorker:
                 (
                     "notion_data_source_query"
                     if resource.resource_id.startswith("data_source/") and _page_id is None
+                    else "notion_data_source_page_metadata"
+                    if resource.resource_id.startswith("data_source/") and depth is None
                     else "notion_data_source_block_children"
                     if resource.resource_id.startswith("data_source/")
                     else "notion_page_metadata"
@@ -676,8 +705,20 @@ class NotionGovernedAcquisitionWorker:
                     ),
                     now=now + timedelta(microseconds=1),
                 )
+                self.state.register_resource(
+                    AcquisitionResourceV1(
+                        tenant_id=parent.tenant_id,
+                        source_instance_id=parent.source_instance_id,
+                        connector_installation_id=parent.connector_installation_id,
+                        installation_generation=parent.installation_generation,
+                        resource_id=(f"data_source/{data_source_id}/page/{row_id}/metadata"),
+                        lane=AcquisitionLaneV1.LIVE,
+                    ),
+                    now=now + timedelta(microseconds=1),
+                )
             return
-        assert depth is not None
+        if depth is None:
+            return
         for raw in _list(payload.get("results"), "block results"):
             block = _object(raw, "block")
             if block.get("has_children") is not True:
@@ -907,6 +948,18 @@ def _parse_data_source_resource(
     parts = value.split("/")
     if len(parts) == 3 and parts[0] == "data_source" and parts[2] == "query":
         return _object_id(parts[1], "data-source ID"), None, None, None
+    if (
+        len(parts) == 5
+        and parts[0] == "data_source"
+        and parts[2] == "page"
+        and parts[4] == "metadata"
+    ):
+        return (
+            _object_id(parts[1], "data-source ID"),
+            _object_id(parts[3], "row page ID"),
+            None,
+            None,
+        )
     if (
         len(parts) == 8
         and parts[0] == "data_source"

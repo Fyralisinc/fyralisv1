@@ -713,6 +713,12 @@ children use the shared lease/cursor and raw-custody V2 worker. Query rows must 
 data source, and workspace plus authority are rechecked around every read. This is raw acquisition
 only: row inventory, canonical document projection, relation/property expansion and lifecycle
 reconciliation remain later C16D2c boundaries.
+C16D2c2a-local earns two separate completeness facts. A terminal, ordered query chain inventories
+the row IDs returned by one captured data-source cycle without treating later absence as deletion.
+Each row then requires all query pages to precede its complete recursive block chains and a later
+byte-equivalent row metadata read at the same revision. Exact delivery partition/order, authority,
+topology and raw digests are sealed into separate data-source and row inventories. C16D2c2b still
+owns deterministic property rendering and canonical projection.
 
 ### Exit gate per capability row
 
@@ -849,7 +855,8 @@ fetchers or manifests alone do not meet this gate.
 | C16D2b2-local — locally complete | Notion trusted-authority restriction reconciliation | Installation/generation/page removal and restrictive compartment changes hide stored Evidence through entitlements without claiming source deletion |
 | C16D2b3-local — locally complete | Notion complete-revision restoration | Exact tombstone predecessor plus newer active entitlement reactivates through the ordinary complete document path and reuses the page Object |
 | C16D2c1-local — locally complete | Notion selected-data-source raw acquisition | Additive authority, exact `2025-09-03` API pin, bounded query pagination, row discovery and recursive block custody; no row Evidence |
-| C16D2c2…live | Remaining Notion database/lifecycle and provider qualification | Row inventory/projection, properties/relations, moves, inherited provider ACLs, retained-child reconciliation, representative company scale, external/file-upload/media attachments, load and approved live shadow |
+| C16D2c2a-local — locally complete | Notion complete query/row inventories | Terminal ordered query chain plus query-before-blocks-before-byte-equivalent-closing-metadata row fence; absence is not deletion |
+| C16D2c2b…live | Remaining Notion database/lifecycle and provider qualification | Deterministic row property/block projection, relations, moves, inherited provider ACLs, retained-child reconciliation, representative company scale, external/file-upload/media attachments, load and approved live shadow |
 | C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |
