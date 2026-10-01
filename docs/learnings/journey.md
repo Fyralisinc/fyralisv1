@@ -19382,3 +19382,29 @@ Lifecycle accounting: added trusted Slack authority/adapter/coordinator types an
 modified the closed capability type union; preserved wire/Evidence semantics and every Jira/GitHub,
 trial, private/DM and Think path. No schema, migration or old runtime was removed. Files, overlap,
 complete authority reconciliation, authorization/readiness and load remain C14B2b.
+
+## 2026-10-01 — C14B2b1 makes public Slack readiness fail closed under current authority
+
+Tests first added a Slack authority projector over the shared authorization heads and sole READY
+writer. A verified snapshot establishes current installation, channel, item and compartment facts;
+an explicit deletion retires the item. A complete reloaded authority view can narrow channel
+compartments, remove a channel, disconnect the workspace or advance the installation generation at
+one trusted monotonic authority version. Each transition fences an existing READY route and the
+same already-stored immutable Evidence. Malformed source-item identities are rejected.
+
+No polling absence is interpreted as deletion, no new readiness writer exists, and no provider
+inventory is claimed. The PostgreSQL proof covers promotion and every restrictive transition, then
+passes the shared Jira projection, grounding, authorization, architecture and contract regressions.
+
+Lifecycle accounting:
+
+- Added: the public Slack current-authority projector and focused PostgreSQL transition tests.
+- Modified: the execution plan splits current authority/readiness from remaining overlap/files/load;
+  no schema, migration, runtime configuration or public contract changed.
+- Superseded: C14B2a's deliberate no-READY stopping point for only this verified public-message
+  path; its adapter and grounding contracts remain active.
+- Retired or deleted: nothing.
+- Preserved: immutable Evidence bytes/digests, Jira/GitHub authority paths, trial tooling,
+  private/DM behavior, deployed switches and Think behavior.
+- Deferred: poll/event overlap reconciliation, files, complete provider inventory and load to
+  C14B2b2; actual Slack behavior to C14-live; private/DM scope to C15.

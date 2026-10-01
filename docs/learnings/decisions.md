@@ -10488,3 +10488,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   not merge Slack actors with identities from another source.
 - Evidence: pure access/attribute rejection tests plus disposable PostgreSQL pending-custody and
   exact channel/actor grounding tests; Jira/GitHub coordinator and grounding regressions.
+
+## DEC-20261001-371 — Project Slack restrictions through the shared sole READY writer
+
+- Status: accepted for local/provider-free C14B2b1; complete provider inventory, files, live Slack,
+  deployment and Think activation remain unapproved.
+- Decision: project a verified Slack snapshot into installation, channel, item and access heads only
+  after its source-item identity and channel access match current trusted authority. Apply explicit
+  deletion to the item head. Apply a reloaded complete authority view to installation and channel
+  heads at one caller-supplied monotonic authority version that must be newer than every affected
+  fact. Continue to use the shared authorization coordinator as the only READY writer.
+- Consequences: compartment narrowing, channel removal, workspace disconnect and installation
+  generation changes immediately fence both routes and already-stored Evidence. Poll absence does
+  not delete an item, and this projector neither infers a complete provider inventory nor bypasses
+  grounding. Operators must derive reconciliation versions from a trusted ordered authority feed;
+  stale/equal conflicting facts continue to fail closed in the shared stores.
+- Evidence: disposable PostgreSQL tests for snapshot promotion, explicit deletion, malformed item
+  rejection, compartment narrowing, channel removal, workspace disconnect and generation change;
+  shared Jira projection, grounding, authorization and architecture regressions.

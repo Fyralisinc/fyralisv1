@@ -6771,3 +6771,15 @@ current-authorization stage had any chance to fail closed.
 Future guardrail: the source adapter must replace asserted access with the exact reloaded channel
 label and reject any disagreement. Preserve the typed channel claim through pending grounding, and
 keep route readiness null until current installation, channel and item authority are all evaluated.
+
+## LRN-20261001-INGESTION-99 — Arrival access and current access need different authority facts
+
+A Slack message can be valid and durably stored under the channel access asserted at arrival while
+becoming unreadable later because membership requirements narrow, the channel leaves scope, the
+workspace disconnects or the installation generation changes. Rewriting or deleting the immutable
+Evidence would lose custody history; trusting only its arrival assertion would leak stale access.
+
+Future guardrail: preserve arrival access on Evidence, project newer provider restrictions into
+monotonic current-authority heads, and require every read and route preflight to satisfy both. Only
+an explicit signed lifecycle event deletes an item; complete authority reconciliation may remove a
+channel or installation, but ordinary poll absence remains non-authoritative.
