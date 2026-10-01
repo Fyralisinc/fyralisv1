@@ -9,8 +9,9 @@ cross the 64,000-character cap through duplicate charging, while distinct text
 remained below 20,000 characters. Goal lookup now charges each immutable version
 once. The native schema and guidance choose owner or objects, avoiding the broad
 OR combination; historical mixed-scope receipts still replay. Exact rejection
-codes are preserved. Focused provider-free tests passed; isolated live resumption
-is the next gate. See [investigation](../reports/alpen-batch132-goal-lookup-20261001.md).
+codes are preserved. Focused provider-free tests passed. V49 then completed
+batch 132 in one call, zero repairs and exact 12/12 publication; batch 133 is
+active. See [investigation](../reports/alpen-batch132-goal-lookup-20261001.md).
 
 ## 2026-10-01 — Incremental tool context passes bounded live Alpen batch
 

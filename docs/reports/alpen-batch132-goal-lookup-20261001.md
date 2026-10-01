@@ -41,7 +41,10 @@ The saved V45 mixed-scope fixture remains as historical compatibility evidence.
 Provider-free proof uses an overlapping-page database regression that passes at
 the exact unique-text cap and still rejects a new page over it. The Goal
 runtime, native Goal wire, and saved V45 MCP/database continuation suites pass.
-Read-only V48 snapshot replay confirms the observed counts above. This proof
-does not establish model answer quality or that the restarted batch will finish;
-the isolated continuation is the live gate. V48 and all preceding bundles and
-databases remain preserved.
+Read-only V48 snapshot replay confirms the observed counts above. V49 was the
+isolated live gate. It cloned V48 with no canonical edits and completed batch
+132 in one physical call, zero repair requests and
+exact 12/12 route publication. Runner time was 274.695 seconds, including
+259.669 seconds in the provider call. Batch 133 then started. This establishes
+mechanical recovery of this batch, not answer quality or broad-run stability.
+V48 and all preceding bundles and databases remain preserved.

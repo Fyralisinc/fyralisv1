@@ -10,7 +10,9 @@ the third continuation while distinct text was 19,635. Combined owner/Object
 queries also used OR and exposed hundreds of Goals per scope. Corrected unique
 version charging, narrowed the new native schema to one scope choice, and kept
 historical mixed calls readable. Focused database and MCP gates passed before
-any live retry. V48's failed bundle and database are preserved. See the
+any live retry. V49 cloned V48 without canonical edits and completed batch 132
+in one call, zero repairs and exact 12/12 routes, then started batch 133. V48's
+failed bundle and database are preserved. See the
 [batch-132 report](../reports/alpen-batch132-goal-lookup-20261001.md).
 
 ## 2026-10-01 — V47 measures the merged tool-context reuse live
