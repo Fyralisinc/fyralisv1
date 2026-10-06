@@ -7148,3 +7148,13 @@ Future guardrail: separate byte integrity from current authority. Rebuild source
 exact raw chain, bind every object identity to tenant/source/install generation and require a
 trusted current-receipt lookup before replay can authorize downstream work. Keep opaque cursor
 values inside raw custody and expose only hashes in operational receipts.
+
+## LRN-20261006-INGESTION-132 — Page delivery is not bundle completeness
+
+Object persistence and broker confirmation establish durable delivery for one exact provider page.
+A multi-page hierarchy can still stop after any confirmed page, so neither topic order nor the
+presence of a terminal-looking response independently selects a complete source snapshot.
+
+Future guardrail: reuse the shared per-page custody contract, but make complete-bundle selection a
+separate atomic control-plane transition over the exact ordered receipt set. Normalizers must begin
+from that selected bundle, not from whichever raw messages happen to be visible.

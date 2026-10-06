@@ -11189,3 +11189,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: fresh-client serialized-receipt replay, deterministic idempotent writes and partial-
   write retry, current-receipt absence/change, substituted bytes and installation-generation
   mismatch tests.
+
+## DEC-20261006-405 — Deliver every Drive crawl page through shared V2 custody
+
+- Status: accepted for local/provider-free C17A2f1; bundle selection, worker composition and
+  live/deployed behavior remain unapproved.
+- Context: object persistence alone permits restart verification but does not enter the governed raw
+  delivery path. Publishing a terminal bundle marker before every page is confirmed would instead
+  let partial acquisition masquerade as a complete root snapshot.
+- Decision: add Google Drive to the closed Kafka source catalog and replace each object-only page
+  receipt with the existing V2 object-plus-confirmed-broker custody receipt. Keep deterministic page
+  capture identity and idempotent retry. Do not publish or select a complete-root fact in this
+  boundary; C17A2f2 must make that transition atomically in trusted PostgreSQL control state.
+- Consequences: the local manifest now contains 20 explicit topics and raw Google Drive messages
+  use the same canonical contract as the four reference sources. A consumer still has no authority
+  to normalize an individual page or infer completeness from message presence/order alone.
+- Evidence: closed topic-catalog regression, five-page confirmed delivery and duplicate/partial
+  retry with one object and one broker publication per deterministic page identity.

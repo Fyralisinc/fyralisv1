@@ -3,9 +3,16 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import deque
+from dataclasses import dataclass
 from typing import Protocol
 
-from fyralis.connectors.runtime import RawCaptureCommandV2, RawObjectReceiptV2, raw_object_key_v2
+from fyralis.connectors.runtime import (
+    RawBroker,
+    RawCaptureCommandV2,
+    RawObjectStore,
+    capture_raw_page_v2,
+    raw_object_key_v2,
+)
 
 from .client import (
     _GOOGLE_FOLDER_MIME_TYPE,
@@ -29,12 +36,15 @@ from .types import (
 _RAW_STREAM = "fyralis.v1.raw.google_drive"
 
 
-class GoogleDriveRawCustody(Protocol):
-    def put_if_absent(
-        self, key: str, content: bytes, content_digest: str
-    ) -> RawObjectReceiptV2: ...
-
+class GoogleDriveRawCustody(RawObjectStore, Protocol):
     def read(self, key: str) -> bytes: ...
+
+
+@dataclass
+class _RawPage:
+    installation_generation: int
+    raw_response: bytes
+    raw_digest: str
 
 
 def custody_google_drive_root_capture_v1(
@@ -42,6 +52,7 @@ def custody_google_drive_root_capture_v1(
     authority: GoogleDriveInstallationAuthorityV1,
     *,
     objects: GoogleDriveRawCustody,
+    broker: RawBroker,
 ) -> GoogleDriveRootCustodyReceiptV1:
     stable = capture.stable_inventory
     if stable.authority_digest != _authority_digest(authority):
@@ -53,25 +64,16 @@ def custody_google_drive_root_capture_v1(
     for page in capture.pages:
         capture_id = _page_capture_id(authority, root_file_id, page)
         command = _command(authority, root_file_id, page, capture_id)
-        stored = objects.put_if_absent(
-            raw_object_key_v2(command), page.raw_response, page.raw_digest
+        custody_receipt = capture_raw_page_v2(
+            command,
+            _RawPage(
+                installation_generation=authority.installation_generation,
+                raw_response=page.raw_response,
+                raw_digest=page.raw_digest,
+            ),
+            objects=objects,
+            broker=broker,
         )
-        try:
-            object_receipt = RawObjectReceiptV2.model_validate(
-                stored.model_dump(mode="python"), strict=True
-            )
-        except (AttributeError, ValueError) as error:
-            raise GoogleDriveAcquisitionError(
-                "Google Drive raw custody returned a malformed receipt"
-            ) from error
-        if (
-            object_receipt.object_key != raw_object_key_v2(command)
-            or object_receipt.content_digest != page.raw_digest
-            or object_receipt.content_length != len(page.raw_response)
-        ):
-            raise GoogleDriveAcquisitionError(
-                "Google Drive raw custody failed integrity verification"
-            )
         pages.append(
             GoogleDriveCustodiedPageV1(
                 sequence=page.sequence,
@@ -79,7 +81,7 @@ def custody_google_drive_root_capture_v1(
                 scope_file_id=page.scope_file_id,
                 request_cursor_digest=page.request_cursor_digest,
                 capture_id=capture_id,
-                object_receipt=object_receipt,
+                custody_receipt=custody_receipt,
             )
         )
     return GoogleDriveRootCustodyReceiptV1(
@@ -127,6 +129,7 @@ def replay_google_drive_root_custody_v1(
         raise GoogleDriveAcquisitionError("Google Drive raw custody reader is unavailable")
     captured: list[GoogleDriveCapturedPageV1] = []
     for page in receipt.pages:
+        object_receipt = page.custody_receipt.object_receipt
         descriptor = GoogleDriveCapturedPageV1(
             sequence=page.sequence,
             kind=page.kind,
@@ -139,29 +142,53 @@ def replay_google_drive_root_custody_v1(
             authority,
             receipt.root_file_id,
             descriptor,
-            raw_digest=page.object_receipt.content_digest,
+            raw_digest=object_receipt.content_digest,
         )
         command = _command(authority, receipt.root_file_id, descriptor, expected_capture_id)
+        page_authority = (
+            page.custody_receipt.tenant_id,
+            page.custody_receipt.source_instance_id,
+            page.custody_receipt.connector_installation_id,
+            page.custody_receipt.installation_generation,
+            page.custody_receipt.capture_id,
+            page.custody_receipt.ingress_kind,
+            page.custody_receipt.resource_kind,
+            page.custody_receipt.resource_id,
+            page.custody_receipt.stream_name,
+        )
+        expected_page_authority = (
+            command.tenant_id,
+            command.source_instance_id,
+            command.connector_installation_id,
+            command.installation_generation,
+            command.capture_id,
+            command.ingress_kind,
+            command.resource_kind,
+            command.resource_id,
+            command.stream_name,
+        )
         if (
-            page.capture_id != expected_capture_id
-            or page.object_receipt.object_key != raw_object_key_v2(command)
+            page_authority != expected_page_authority
+            or page.custody_receipt.page_digest != object_receipt.content_digest
+            or page.capture_id != expected_capture_id
+            or object_receipt.object_key != raw_object_key_v2(command)
         ):
             raise GoogleDriveAcquisitionError("Google Drive custody page identity is invalid")
         try:
-            raw = reader(page.object_receipt.object_key)
+            raw = reader(object_receipt.object_key)
         except Exception as error:
             raise GoogleDriveAcquisitionError("Google Drive raw custody read failed") from error
         if (
             type(raw) is not bytes
-            or hashlib.sha256(raw).hexdigest() != page.object_receipt.content_digest
-            or len(raw) != page.object_receipt.content_length
+            or hashlib.sha256(raw).hexdigest() != object_receipt.content_digest
+            or len(raw) != object_receipt.content_length
         ):
             raise GoogleDriveAcquisitionError(
                 "Google Drive raw custody failed integrity verification"
             )
         captured.append(
             descriptor.model_copy(
-                update={"raw_response": raw, "raw_digest": page.object_receipt.content_digest}
+                update={"raw_response": raw, "raw_digest": object_receipt.content_digest}
             )
         )
     stable = _replay_capture(authority, receipt.root_file_id, tuple(captured))

@@ -10,7 +10,7 @@ from fyralis.connectors import (
     custody_google_drive_root_capture_v1,
 )
 from fyralis.connectors.http import SourceRuntimeCredentialV1
-from fyralis.connectors.runtime import InMemoryRawObjectStore
+from fyralis.connectors.runtime import InMemoryRawBroker, InMemoryRawObjectStore
 from tests.connectors.test_google_drive_inventory_document_read import (
     _drive_responses,
 )
@@ -36,6 +36,7 @@ def _docs_responses() -> list[tuple[int, dict[str, str], bytes]]:
 
 def test_exact_root_capture_restarts_into_descendant_read_authority() -> None:
     objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
     with (
         mock_source(_drive_responses()) as (drive_url, _),
         mock_source(_docs_responses()) as (docs_url, _),
@@ -48,8 +49,13 @@ def test_exact_root_capture_restarts_into_descendant_read_authority() -> None:
             current_authority=lambda: authority,
         )
         capture = first.capture_selected_root_consistently("folder-root")
-        receipt = custody_google_drive_root_capture_v1(capture, authority, objects=objects)
-        assert custody_google_drive_root_capture_v1(capture, authority, objects=objects) == receipt
+        receipt = custody_google_drive_root_capture_v1(
+            capture, authority, objects=objects, broker=broker
+        )
+        assert (
+            custody_google_drive_root_capture_v1(capture, authority, objects=objects, broker=broker)
+            == receipt
+        )
         reloaded = GoogleDriveRootCustodyReceiptV1.model_validate_json(
             receipt.model_dump_json(), strict=True
         )
@@ -65,6 +71,7 @@ def test_exact_root_capture_restarts_into_descendant_read_authority() -> None:
         result = restarted.read_custodied_google_doc(reloaded, objects, "doc-child")
 
     assert objects.write_count == len(capture.pages) == 5
+    assert broker.publish_count == len(capture.pages)
     assert result.file_id == "doc-child"
     assert result.inventory_digest is not None
     assert receipt.stable_inventory_digest == capture.stable_inventory_digest
@@ -72,6 +79,7 @@ def test_exact_root_capture_restarts_into_descendant_read_authority() -> None:
 
 def test_custody_replay_rejects_substituted_bytes_and_changed_authority() -> None:
     objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
     with mock_source(_drive_responses()[:5]) as (drive_url, _):
         authority = _authority()
         client = GoogleDriveProviderFreeClientV1(
@@ -80,7 +88,9 @@ def test_custody_replay_rejects_substituted_bytes_and_changed_authority() -> Non
             current_authority=lambda: authority,
         )
         capture = client.capture_selected_root_consistently("folder-root")
-        receipt = custody_google_drive_root_capture_v1(capture, authority, objects=objects)
+        receipt = custody_google_drive_root_capture_v1(
+            capture, authority, objects=objects, broker=broker
+        )
 
     class SubstitutedStore:
         def read(self, key: str) -> bytes:
@@ -119,6 +129,7 @@ def test_custody_replay_rejects_substituted_bytes_and_changed_authority() -> Non
 
 def test_custody_currentness_is_rechecked_after_the_document_read() -> None:
     objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
     with mock_source(_drive_responses()[:5]) as (capture_url, _):
         authority = _authority()
         capture = GoogleDriveProviderFreeClientV1(
@@ -126,7 +137,9 @@ def test_custody_currentness_is_rechecked_after_the_document_read() -> None:
             SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
             current_authority=lambda: authority,
         ).capture_selected_root_consistently("folder-root")
-        receipt = custody_google_drive_root_capture_v1(capture, authority, objects=objects)
+        receipt = custody_google_drive_root_capture_v1(
+            capture, authority, objects=objects, broker=broker
+        )
 
     calls = 0
 
@@ -152,6 +165,7 @@ def test_custody_currentness_is_rechecked_after_the_document_read() -> None:
 
 def test_partial_raw_writes_are_idempotent_on_retry() -> None:
     objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
     with mock_source(_drive_responses()[:5]) as (drive_url, _):
         authority = _authority()
         capture = GoogleDriveProviderFreeClientV1(
@@ -170,8 +184,14 @@ def test_partial_raw_writes_are_idempotent_on_retry() -> None:
             return objects.put_if_absent(key, content, content_digest)
 
     with pytest.raises(RuntimeError, match="synthetic interruption"):
-        custody_google_drive_root_capture_v1(capture, authority, objects=InterruptedStore())
+        custody_google_drive_root_capture_v1(
+            capture, authority, objects=InterruptedStore(), broker=broker
+        )
     assert objects.write_count == 2
+    assert broker.publish_count == 2
 
-    receipt = custody_google_drive_root_capture_v1(capture, authority, objects=objects)
+    receipt = custody_google_drive_root_capture_v1(
+        capture, authority, objects=objects, broker=broker
+    )
     assert objects.write_count == len(receipt.pages) == 5
+    assert broker.publish_count == len(receipt.pages)

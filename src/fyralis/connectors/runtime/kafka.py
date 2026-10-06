@@ -18,7 +18,7 @@ from fyralis.connectors.runtime.types import (
 )
 from fyralis.foundation import Contract
 
-_SOURCES = ("github", "jira", "notion", "slack")
+_SOURCES = ("github", "google_drive", "jira", "notion", "slack")
 _STAGES = ("raw", "normalized", "control", "dlq")
 _TOPIC_PREFIX = "fyralis.v1."
 

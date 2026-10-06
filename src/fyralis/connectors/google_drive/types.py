@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from pydantic import Field, field_validator, model_validator
 
 from fyralis.connectors.http import SourceHttpLimitsV1, validate_trial_base_url
-from fyralis.connectors.runtime import RawObjectReceiptV2
+from fyralis.connectors.runtime import RawCustodyReceiptV2
 from fyralis.foundation import AccessLabel, Contract, SourceInstanceId, TenantId
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=1024, pattern=r"\S")]
@@ -254,7 +254,7 @@ class GoogleDriveCustodiedPageV1(Contract):
     scope_file_id: GoogleDriveId
     request_cursor_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
     capture_id: Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
-    object_receipt: RawObjectReceiptV2
+    custody_receipt: RawCustodyReceiptV2
 
 
 class GoogleDriveRootCustodyReceiptV1(Contract):

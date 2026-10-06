@@ -5065,7 +5065,10 @@ does not authorize another Codex CLI call.
   shared conditional raw-object port and reconstructs the stable inventory on a fresh client from a
   serialized receipt. Replay requires an injected exact current-receipt lookup and revalidates
   authority, raw bytes, page/cursor/parent lineage and the terminal digest. PostgreSQL selection,
-  Kafka delivery, Docs-content custody, normalization and runtime composition remain absent.
+  Docs-content custody, normalization and runtime composition remain absent. C17A2f1-local now
+  replaces object-only page receipts with the shared V2 object-plus-confirmed-broker receipt and
+  adds Google Drive to the closed 20-topic catalog. Individual pages still cannot claim a complete
+  current bundle; PostgreSQL selection and a runnable worker remain absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20466,3 +20469,29 @@ Lifecycle accounting:
 - Deferred: durable PostgreSQL ownership of the current receipt, raw Kafka delivery and restart
   crash orchestration, Docs-content custody, incremental deletion/move recovery, permissions,
   normalization, canonical projection, live provider facts, load, deployment and activation.
+
+## 2026-10-06 — C17A2f1 confirms raw delivery for every Drive crawl page
+
+Tests first required the five-page synthetic root capture to produce one shared V2 custody receipt
+per page, with both conditional raw-object persistence and broker-confirmed publication. Google
+Drive joins the closed source topic catalog, expanding the explicit raw/normalized/control/DLQ set
+from 16 to 20. Duplicate capture and retry after two completed pages reuse both object and message
+identities and finish with exactly five of each.
+
+This boundary intentionally does not make a raw page—or the mere presence of all five messages—the
+current root inventory. The serializable root receipt nests the verified V2 page receipts, while the
+trusted current-receipt lookup remains injected. The next boundary must persist and atomically
+select that exact terminal bundle before a worker or normalizer is allowed to consume it.
+
+Lifecycle accounting:
+
+- Added: four explicit Google Drive stage topics and confirmed raw-delivery assertions.
+- Modified: root-custody pages replace object-only receipts with the existing V2 object-plus-broker
+  receipt; replay follows its verified object pointer. The unreleased local V1 root receipt moves
+  atomically with every producer, consumer, test and public snapshot.
+- Superseded and retired: the C17A2e object-only page receipt. No dual custody path remains.
+- Preserved: exact provider bytes, deterministic identities, current-receipt fencing, all existing
+  source topics and consumers, Evidence/Object/batching behavior and disabled Think.
+- Deferred: PostgreSQL terminal-bundle selection, runnable acquisition worker/crash orchestration,
+  Docs-content custody, normalization, permissions/lifecycle, live provider facts, load, deployment
+  and activation.
