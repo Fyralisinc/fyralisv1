@@ -809,6 +809,14 @@ sorted authority-bound hierarchy. Page, file and depth ceilings fail closed. The
 process-local metadata: it is not a complete change feed, durable raw custody, permission proof,
 deletion inference or authorization for arbitrary callers to read a descendant.
 
+C17A2c-local connects those two cores without turning a serializable inventory into authority. A
+Google Doc descendant may enter the existing metadata/content fence only when its exact inventory
+digest is the current value issued for that root by the same bounded client instance, its inventory
+authority still matches, its
+selected root remains selected and its recorded MIME type is Google Docs. The read receipt records
+selected root, actual file and inventory digest separately. This process-local capability is
+deliberate: restartable handoff waits for durable raw inventory custody and verification.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -942,6 +950,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A1-local — locally complete | Google Drive authority and selected-root contract | Exact provider principal, sorted unique My Drive/Shared Drive roots, tenant-bound access ceilings, disabled default and deterministic generation-bound root resources pass without provider or transport behavior |
 | C17A2a-local — locally complete | Google Drive selected-root Docs read fence | Loopback-only principal verification, explicit metadata/content fields, logical metadata-before/after equality, exact raw response digests, root selection and generation fencing pass without crawl, custody or provider claims |
 | C17A2b-local — locally complete | Google Drive bounded selected-root inventory | Deterministic parent-edge traversal, pagination, duplicate/escape rejection, explicit Shared Drive corpus scope and page/file/depth bounds produce one authority-bound process-local hierarchy; no descendant content or completeness claim |
+| C17A2c-local — locally complete | Inventory-bound descendant Docs reads | Only a same-client-issued inventory digest can authorize a recorded Google Doc descendant into the existing read fence; selected root/file/inventory lineage remains distinct and arbitrary or forged inventory reads fail before HTTP |
 | C17A2…live | Google Drive source certification | Mock acquisition, change-feed recovery, revision-consistent Docs content, effective-access limits, lifecycle, normalization, projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

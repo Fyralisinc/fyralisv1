@@ -45,6 +45,7 @@ class GoogleDriveProviderFreeClientV1:
     ) -> None:
         self._configuration = configuration
         self._current_authority = current_authority
+        self._issued_inventory_digests: dict[str, str] = {}
         self._drive = SourceHttpClient(
             base_url=configuration.drive_base_url,
             credential=credential,
@@ -70,24 +71,65 @@ class GoogleDriveProviderFreeClientV1:
         )
         if root is None:
             raise GoogleDriveAcquisitionError("Google Drive resource is outside selected roots")
+        return self._read_google_doc(expected, root, root_file_id, inventory_digest=None)
+
+    def read_inventory_google_doc(
+        self, inventory: GoogleDriveRootInventoryV1, file_id: str
+    ) -> GoogleDriveConsistentDocumentReadV1:
+        expected = self._configuration.authority
+        self._assert_current(expected)
+        if not expected.enabled:
+            raise GoogleDriveAcquisitionError("Google Drive connector is disabled")
+        if inventory.authority_digest != _authority_digest(expected):
+            raise GoogleDriveAcquisitionError("Google Drive inventory authority does not match")
+        inventory_digest = _contract_digest(inventory)
+        if self._issued_inventory_digests.get(inventory.root_file_id) != inventory_digest:
+            raise GoogleDriveAcquisitionError(
+                "Google Drive inventory was not issued by this client"
+            )
+        root = next(
+            (
+                item
+                for item in expected.selected_roots
+                if item.root_file_id == inventory.root_file_id
+            ),
+            None,
+        )
+        if root is None:
+            raise GoogleDriveAcquisitionError("Google Drive inventory root is no longer selected")
+        issued = next((item for item in inventory.files if item.file_id == file_id), None)
+        if issued is None:
+            raise GoogleDriveAcquisitionError("Google Drive file was not issued by the inventory")
+        if issued.mime_type != _GOOGLE_DOCUMENT_MIME_TYPE:
+            raise GoogleDriveAcquisitionError("Google Drive inventory file is not a Google Doc")
+        return self._read_google_doc(expected, root, file_id, inventory_digest=inventory_digest)
+
+    def _read_google_doc(
+        self,
+        expected: GoogleDriveInstallationAuthorityV1,
+        root: GoogleDriveTrustedRootV1,
+        file_id: str,
+        *,
+        inventory_digest: str | None,
+    ) -> GoogleDriveConsistentDocumentReadV1:
 
         try:
             self._verify_provider_principal(expected)
             before_response = self._drive.get(
-                f"/drive/v3/files/{root_file_id}",
+                f"/drive/v3/files/{file_id}",
                 query={"supportsAllDrives": "true", "fields": _FILE_FIELDS},
             )
-            before = _file_metadata(before_response.payload, root)
+            before = _document_metadata(before_response.payload, root, file_id)
             document_response = self._docs.get(
-                f"/v1/documents/{root_file_id}",
+                f"/v1/documents/{file_id}",
                 query={"includeTabsContent": "true", "fields": _DOCUMENT_FIELDS},
             )
-            _document(document_response.payload, root_file_id)
+            _document(document_response.payload, file_id)
             after_response = self._drive.get(
-                f"/drive/v3/files/{root_file_id}",
+                f"/drive/v3/files/{file_id}",
                 query={"supportsAllDrives": "true", "fields": _FILE_FIELDS},
             )
-            after = _file_metadata(after_response.payload, root)
+            after = _document_metadata(after_response.payload, root, file_id)
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise GoogleDriveAcquisitionError(str(error)) from error
 
@@ -97,7 +139,9 @@ class GoogleDriveProviderFreeClientV1:
         metadata_bytes = _canonical_json(before)
         return GoogleDriveConsistentDocumentReadV1(
             authority_digest=_authority_digest(expected),
-            root_file_id=root_file_id,
+            selected_root_file_id=root.root_file_id,
+            file_id=file_id,
+            inventory_digest=inventory_digest,
             metadata_before_raw=before_response.raw,
             document_raw=document_response.raw,
             metadata_after_raw=after_response.raw,
@@ -202,7 +246,7 @@ class GoogleDriveProviderFreeClientV1:
             raise GoogleDriveAcquisitionError(str(error)) from error
         self._assert_current(expected)
         ordered = tuple(records[file_id] for file_id in sorted(records))
-        return GoogleDriveRootInventoryV1(
+        inventory = GoogleDriveRootInventoryV1(
             authority_digest=_authority_digest(expected),
             root_file_id=root_file_id,
             files=ordered,
@@ -210,6 +254,8 @@ class GoogleDriveProviderFreeClientV1:
             file_count=len(ordered),
             folder_count=sum(item.mime_type == _GOOGLE_FOLDER_MIME_TYPE for item in ordered),
         )
+        self._issued_inventory_digests[root_file_id] = _contract_digest(inventory)
+        return inventory
 
     def _assert_current(self, expected: GoogleDriveInstallationAuthorityV1) -> None:
         if self._current_authority() != expected:
@@ -234,7 +280,11 @@ def _canonical_json(value: object) -> bytes:
 
 
 def _authority_digest(authority: GoogleDriveInstallationAuthorityV1) -> str:
-    return hashlib.sha256(_canonical_json(authority.model_dump(mode="json"))).hexdigest()
+    return _contract_digest(authority)
+
+
+def _contract_digest(value: GoogleDriveInstallationAuthorityV1 | GoogleDriveRootInventoryV1) -> str:
+    return hashlib.sha256(_canonical_json(value.model_dump(mode="json"))).hexdigest()
 
 
 def _discovered_file(
@@ -262,9 +312,11 @@ def _discovered_file(
     )
 
 
-def _file_metadata(payload: dict[str, object], root: GoogleDriveTrustedRootV1) -> dict[str, object]:
+def _document_metadata(
+    payload: dict[str, object], root: GoogleDriveTrustedRootV1, file_id: str
+) -> dict[str, object]:
     _base_file_metadata(payload, root)
-    if payload["id"] != root.root_file_id or payload["mimeType"] != _GOOGLE_DOCUMENT_MIME_TYPE:
+    if payload["id"] != file_id or payload["mimeType"] != _GOOGLE_DOCUMENT_MIME_TYPE:
         raise GoogleDriveAcquisitionError("Google Drive returned malformed file metadata")
     return payload
 

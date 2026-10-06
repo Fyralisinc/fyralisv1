@@ -7114,3 +7114,13 @@ Future guardrail: derive descendants only from exact provider parent edges, scop
 queries explicitly, reject duplicates and escapes, and emit one authority-bound inventory. Content
 readers may consume an issued identity only after the inventory itself has a complete revision and
 custody proof; absence in a partial crawl never means deletion.
+
+## LRN-20261006-INGESTION-129 — A valid contract is not an issued capability
+
+A caller can construct a schema-valid inventory with the right installation digest. Schema and
+authority validation therefore cannot prove that the provider crawl actually issued its file IDs.
+
+Future guardrail: until durable raw custody can reproduce an inventory, keep its authorization
+process-local and bind reads to a digest issued by the same bounded client. Persisted or cross-process
+consumers must reverify exact raw pages and completeness; never promote a public contract into a
+bearer capability merely because it is frozen and well formed.

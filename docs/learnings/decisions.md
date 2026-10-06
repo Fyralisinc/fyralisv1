@@ -11130,3 +11130,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   issued descendants into the Docs fence and surround full crawl with provider change tokens.
 - Evidence: paginated nested-tree mock, deterministic ordering/lineage, parent escape, duplicate ID,
   unselected root, Shared Drive query scope and global page-bound tests.
+
+## DEC-20261006-402 — Keep descendant-read authority process-local until custody exists
+
+- Status: accepted for local/provider-free C17A2c; durable inventory handoff and live/deployed use
+  remain unapproved.
+- Context: a strict inventory model and matching authority digest prove shape and installation, but
+  any caller can construct that public value. Treating it as a bearer capability would let forged
+  descendants bypass the selected-root boundary before raw inventory custody exists.
+- Decision: retain only the current exact inventory digest per selected root in the bounded client
+  instance. Permit a descendant Docs read only when that digest was issued locally, current
+  authority still matches,
+  the selected root remains configured, and the inventory record names a Google Doc. Record the
+  selected root ID, actual file ID and inventory digest separately in the read result. Replace the
+  former root-only result identity rather than keep an ambiguous compatibility field.
+- Consequences: provider-free crawl-to-read works safely in one process and forged or modified
+  inventories fail before HTTP. Restart/cross-process handoff intentionally fails until durable raw
+  custody can reverify the complete inventory and issue a durable capability.
+- Evidence: nested crawl-to-descendant-read mock, exact lineage assertions, arbitrary ID, folder,
+  wrong-authority and modified-inventory rejection before HTTP, plus unchanged selected-root reads.

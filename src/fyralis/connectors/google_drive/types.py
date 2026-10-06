@@ -190,7 +190,9 @@ class GoogleDriveConsistentDocumentReadV1(Contract):
     """One process-local selected-root read fenced by stable Drive metadata."""
 
     authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
-    root_file_id: GoogleDriveId
+    selected_root_file_id: GoogleDriveId
+    file_id: GoogleDriveId
+    inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
     metadata_before_raw: bytes
     document_raw: bytes
     metadata_after_raw: bytes
@@ -199,7 +201,7 @@ class GoogleDriveConsistentDocumentReadV1(Contract):
     document_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     metadata_after_raw_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
-    @field_validator("root_file_id")
+    @field_validator("selected_root_file_id", "file_id")
     @classmethod
     def root_id_is_opaque_and_path_safe(cls, value: str) -> str:
         return _drive_id(value)
@@ -211,7 +213,9 @@ class GoogleDriveConsistentDocumentReadV1(Contract):
         document = _strict_json_object(self.document_raw)
         if before != after:
             raise ValueError("Google Drive metadata changed during content read")
-        _validate_read_shape(before, document, self.root_file_id)
+        _validate_read_shape(before, document, self.file_id)
+        if self.file_id != self.selected_root_file_id and self.inventory_digest is None:
+            raise ValueError("Google descendant document read requires inventory lineage")
         expected = (
             sha256(self.metadata_before_raw).hexdigest(),
             sha256(

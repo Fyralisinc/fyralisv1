@@ -95,7 +95,8 @@ def test_selected_google_doc_read_verifies_principal_and_metadata_content_fence(
 
         result = client.read_selected_google_doc("doc-root")
 
-    assert result.root_file_id == "doc-root"
+    assert result.selected_root_file_id == "doc-root"
+    assert result.file_id == "doc-root"
     assert result.metadata == before
     assert result.document == document
     assert result.metadata_before_raw == _json(before)
@@ -262,7 +263,8 @@ def test_document_read_contract_rejects_raw_payload_substitution() -> None:
     document = _json({"documentId": "doc-root", "title": "Architecture brief", "tabs": []})
     payload = {
         "authority_digest": "a" * 64,
-        "root_file_id": "doc-root",
+        "selected_root_file_id": "doc-root",
+        "file_id": "doc-root",
         "metadata_before_raw": before,
         "document_raw": document,
         "metadata_after_raw": before,

@@ -4966,6 +4966,25 @@
         "title": "Document Raw",
         "type": "string"
       },
+      "file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "File Id",
+        "type": "string"
+      },
+      "inventory_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Inventory Digest"
+      },
       "metadata_after_raw": {
         "format": "binary",
         "title": "Metadata After Raw",
@@ -4991,16 +5010,17 @@
         "title": "Metadata Digest",
         "type": "string"
       },
-      "root_file_id": {
+      "selected_root_file_id": {
         "maxLength": 256,
         "minLength": 1,
-        "title": "Root File Id",
+        "title": "Selected Root File Id",
         "type": "string"
       }
     },
     "required": [
       "authority_digest",
-      "root_file_id",
+      "selected_root_file_id",
+      "file_id",
       "metadata_before_raw",
       "document_raw",
       "metadata_after_raw",

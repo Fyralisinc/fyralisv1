@@ -5054,6 +5054,10 @@ does not authorize another Codex CLI call.
   provider parent edges. Pagination, duplicate/escape rejection, explicit Shared Drive corpus scope
   and total page/file/depth ceilings pass against the mock. The hierarchy remains process-local and
   cannot yet authorize descendant content or claim provider completeness.
+  C17A2c-local now lets only an exact inventory digest issued by that same client authorize a
+  recorded Google Doc descendant into the C17A2a fence. The result separates selected root, file and
+  inventory lineage. Forged/modified inventories and arbitrary/non-Docs IDs fail before HTTP;
+  restartable authority remains blocked on durable custody.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20362,3 +20366,30 @@ Lifecycle accounting:
 - Deferred: inventory-issued descendant content, complete-crawl revision fencing, change tokens,
   permissions/groups, durable raw custody, normalization, canonical projection, live provider facts,
   load, deployment and activation.
+
+## 2026-10-06 — C17A2c binds descendant Docs reads to issued inventory
+
+Tests first crawl one selected folder and then read its issued child Google Doc through the existing
+metadata/content/metadata fence. Arbitrary IDs, folders, wrong-authority inventories and a modified
+otherwise-valid inventory all fail before another provider request. Root-only reads still use the
+same internal fence. The read contract now states selected root and actual file separately and
+requires inventory-digest lineage for a descendant.
+
+Self-review rejected trusting a serializable inventory merely because its authority digest and
+hierarchy validate: a caller could construct such a value. The client therefore retains only the
+current content-free issued inventory digest per root in process and accepts an exact match. This is
+deliberately not restart recovery; durable raw custody must own that later transition.
+
+Lifecycle accounting:
+
+- Added: one inventory-bound descendant read entry point, issued-digest tracking and positive/
+  negative mock tests.
+- Modified: the local read receipt replaces ambiguous `root_file_id` with selected-root/file IDs
+  and optional inventory lineage; the root-only method uses the same single fence.
+- Superseded and retired: the old ambiguous result field, with no compatibility alias or active
+  external consumer. Contract snapshot and all local callers move together.
+- Preserved: exact response bytes/digests, authority and principal checks, selected-root behavior,
+  every non-Drive source, schema, migration, custody, Evidence, batching and disabled Think state.
+- Deferred: restartable inventory authority, full-crawl change-token fencing, raw custody,
+  permissions/groups, structural normalization, canonical projection, live provider facts, load,
+  deployment and activation.
