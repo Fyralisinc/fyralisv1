@@ -7158,3 +7158,16 @@ presence of a terminal-looking response independently selects a complete source 
 Future guardrail: reuse the shared per-page custody contract, but make complete-bundle selection a
 separate atomic control-plane transition over the exact ordered receipt set. Normalizers must begin
 from that selected bundle, not from whichever raw messages happen to be visible.
+
+## LRN-20261006-INGESTION-133 — Immutable custody history needs a separate current pointer
+
+Putting mutable currentness on a complete custody row would either destroy history or allow two
+selectors to race around an absent row. Receipt shape and a matching digest also cannot substitute
+for replaying the exact stored source chain.
+
+Future guardrail: semantically replay raw custody before state mutation, retain complete bundles
+immutably, and choose one through a separately locked expected-predecessor pointer while holding the
+current installation lock. Include the exact receipt digest in the database relationship from the
+pointer to immutable history; do not rely on an application-only equality check. Scope predecessor
+comparison to the current installation generation so a fenced older generation cannot block the
+new generation's first selection.

@@ -5068,7 +5068,10 @@ does not authorize another Codex CLI call.
   Docs-content custody, normalization and runtime composition remain absent. C17A2f1-local now
   replaces object-only page receipts with the shared V2 object-plus-confirmed-broker receipt and
   adds Google Drive to the closed 20-topic catalog. Individual pages still cannot claim a complete
-  current bundle; PostgreSQL selection and a runnable worker remain absent.
+  current bundle. C17A2f2-local now retains semantically replayed complete bundles immutably and
+  atomically selects one through a separately locked expected-predecessor pointer under current
+  installation authority. A runnable worker, Docs-content custody, normalization and runtime
+  composition remain absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20495,3 +20498,43 @@ Lifecycle accounting:
 - Deferred: PostgreSQL terminal-bundle selection, runnable acquisition worker/crash orchestration,
   Docs-content custody, normalization, permissions/lifecycle, live provider facts, load, deployment
   and activation.
+
+## 2026-10-06 — C17A2f2 selects only a verified complete Drive root bundle
+
+Tests first required an exact root-custody receipt to replay every stored raw page before becoming
+current. A fresh disposable PostgreSQL database proves that substituted bytes and a truncated
+change chain leave no current pointer. The valid bundle is retained immutably and selected through
+an expected-predecessor compare-and-set; exact replay is idempotent, a stale predecessor fails, and
+an installation-generation change makes the prior selection unreadable while allowing the new
+generation to establish its own first verified bundle without naming the fenced predecessor.
+
+Self-review strengthened the pointer-to-history relationship with a composite foreign key that
+includes the receipt digest, rather than depending only on application reads to detect a mismatched
+digest. The current installation row is locked before history or pointer writes, so concurrent
+selectors for one installation serialize even when no pointer row exists yet. Raw semantic replay
+happens before database mutation.
+
+Validation passed the focused fresh-PostgreSQL proof, the full connector suite, the Google Drive
+subset after the generation fix, migration/release bundle gates, architecture and contract checks,
+full strict typing and repository lint. A later expanded combined `tests/db tests/deployment` run is
+explicitly non-green because the host exhausted disk space and pytest terminated with `Errno 28`;
+it does not replace the earlier passing focused database/release gate. The whole-tree formatter also
+retains its unrelated baseline of 92 files that would be reformatted; every touched file passes its
+format check.
+
+Lifecycle accounting:
+
+- Added: one additive connector-runtime migration, immutable complete-root history, a separate
+  current pointer, the PostgreSQL state adapter and a disposable-database rejection/replay proof.
+- Modified: the migration manifest and pinned release migration digest, connector exports, the
+  completion plan and repository records.
+- Superseded: injected current-receipt lookup is no longer limited to an in-memory test authority;
+  it can be backed by the new durable state reader. The injected interface remains deliberately
+  preserved and no alternate selection path was added.
+- Retired or deleted: nothing. Historical migrations, raw receipts and provider-free proofs remain
+  immutable evidence.
+- Preserved: Google provider acquisition semantics, shared S3/Kafka custody, all other connectors,
+  canonical Evidence, grounding, batching, retrieval, Think and disabled deployment composition.
+- Deferred: the runnable acquisition owner, normalization from only the selected bundle, complete
+  revision-consistent Docs-content custody, incremental recovery, permissions, live provider
+  qualification, load, deployment and activation.

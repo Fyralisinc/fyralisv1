@@ -11206,3 +11206,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   to normalize an individual page or infer completeness from message presence/order alone.
 - Evidence: closed topic-catalog regression, five-page confirmed delivery and duplicate/partial
   retry with one object and one broker publication per deterministic page identity.
+
+## DEC-20261006-406 — Select complete Drive root custody with a locked CAS pointer
+
+- Status: accepted for local/provider-free C17A2f2; worker/normalizer composition and live/deployed
+  behavior remain unapproved.
+- Context: confirmed pages can arrive partially or be replayed, while a mutable “current” flag on
+  immutable receipts would permit races and destroy history. Selection must also prove the stored
+  raw chain before granting authority, not merely validate receipt JSON.
+- Decision: retain every complete bundle immutably and keep current selection in a separate row
+  locked behind the current installation row and expected predecessor digest. Before either write,
+  semantically replay all exact raw objects. Require current source type, installation generation,
+  authority digest and enabled state in the same transaction.
+- Consequences: failed raw verification and CAS conflicts roll back without a current pointer;
+  replay of the selected bundle is idempotent when its exact digest is named. The pointer is not yet
+  a runnable acquisition schedule or normalization trigger.
+- Evidence: fresh disposable PostgreSQL migration and tests for substituted bytes, truncated chain,
+  first selection, exact replay, wrong predecessor, generation-fenced lookup and a clean first
+  selection after generation advancement.

@@ -11,6 +11,7 @@ from fyralis.connectors.google_drive.governed import (
     google_drive_acquisition_installation_v1,
     google_drive_selected_root_resources_v1,
 )
+from fyralis.connectors.google_drive.state import PostgresGoogleDriveRootCustody
 from fyralis.connectors.google_drive.types import (
     GoogleDriveCapturedPageV1,
     GoogleDriveConsistentDocumentReadV1,
@@ -44,6 +45,7 @@ __all__ = [
     "GoogleDriveStableRootCaptureV1",
     "GoogleDriveStableRootInventoryV1",
     "GoogleDriveTrustedRootV1",
+    "PostgresGoogleDriveRootCustody",
     "custody_google_drive_root_capture_v1",
     "google_drive_acquisition_installation_v1",
     "google_drive_selected_root_resources_v1",

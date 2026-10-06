@@ -61,7 +61,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 69
+        assert count is not None and count[0] == 70
         pull_overlay_table = connection.execute(
             "SELECT to_regclass('retrieval.code_pull_overlays')"
         ).fetchone()
@@ -315,6 +315,16 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
             "connector_runtime.ingestion_resources",
             "connector_runtime.raw_capture_attempts",
             "connector_runtime.ingestion_operator_events",
+        )
+        drive_custody_tables = connection.execute(
+            """
+            SELECT to_regclass('connector_runtime.google_drive_root_custody'),
+                   to_regclass('connector_runtime.current_google_drive_root_custody')
+            """
+        ).fetchone()
+        assert drive_custody_tables == (
+            "connector_runtime.google_drive_root_custody",
+            "connector_runtime.current_google_drive_root_custody",
         )
         settlement = connection.execute(
             """

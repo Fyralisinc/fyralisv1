@@ -845,6 +845,13 @@ topics with auto-create still forbidden. Partial page publication still does not
 root capture: PostgreSQL must atomically choose the exact terminal bundle in C17A2f2 before any
 worker or normalizer can consume it as current.
 
+C17A2f2-local adds that single trusted transition. An additive PostgreSQL ledger retains immutable
+complete root receipts and a separately locked current pointer. Selection first semantically replays
+every exact raw object, then locks the current installation, verifies source/generation/authority and
+performs an expected-predecessor CAS. Substituted bytes, truncated bundles, stale generations and
+competing initial selections cannot become current. This is control-state composition only: no
+acquisition worker or normalizer consumes the pointer yet.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -982,6 +989,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2d-local — locally complete | Change-fenced complete root crawl | An authenticated My Drive or exact Shared Drive start token surrounds the bounded hierarchy crawl; any intervening scoped change or incomplete/bounded change pagination rejects the inventory, while a terminal token issues only a process-local stable capability |
 | C17A2e-local — locally complete | Restart-verifiable raw root custody | Exact validated crawl/change bytes use deterministic conditional raw-object identities; a serialized receipt plus injected trusted current-receipt lookup reconstructs the stable hierarchy on a fresh client and rejects forged authority or substituted bytes before provider HTTP |
 | C17A2f1-local — locally complete | Confirmed Google Drive raw delivery | Every exact root-capture page receives the shared V2 object-plus-broker custody receipt on the closed Google Drive raw topic; duplicate and partial-write retry are idempotent, while no partial bundle becomes current |
+| C17A2f2-local — locally complete | Atomic complete-root selection | Immutable PostgreSQL bundle history plus a locked expected-predecessor current pointer selects only a semantically replayed exact raw bundle under current installation authority; partial/tampered/stale bundles remain unselected |
 | C17A2…live | Google Drive source certification | Restartable/incremental change-feed recovery, revision-consistent Docs content, effective-access limits, lifecycle, normalization, projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
