@@ -1,15 +1,25 @@
+from fyralis.connectors.google_drive.client import (
+    GoogleDriveAcquisitionError,
+    GoogleDriveProviderFreeClientV1,
+)
 from fyralis.connectors.google_drive.governed import (
     google_drive_acquisition_installation_v1,
     google_drive_selected_root_resources_v1,
 )
 from fyralis.connectors.google_drive.types import (
+    GoogleDriveConsistentDocumentReadV1,
     GoogleDriveInstallationAuthorityV1,
+    GoogleDriveProviderFreeConfigV1,
     GoogleDriveSecretReferenceV1,
     GoogleDriveTrustedRootV1,
 )
 
 __all__ = [
+    "GoogleDriveAcquisitionError",
+    "GoogleDriveConsistentDocumentReadV1",
     "GoogleDriveInstallationAuthorityV1",
+    "GoogleDriveProviderFreeClientV1",
+    "GoogleDriveProviderFreeConfigV1",
     "GoogleDriveSecretReferenceV1",
     "GoogleDriveTrustedRootV1",
     "google_drive_acquisition_installation_v1",

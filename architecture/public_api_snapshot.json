@@ -4948,6 +4948,68 @@
       "source_attributes"
     ]
   },
+  "fyralis.connectors.google_drive.types.GoogleDriveConsistentDocumentReadV1": {
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "document_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Document Digest",
+        "type": "string"
+      },
+      "document_raw": {
+        "format": "binary",
+        "title": "Document Raw",
+        "type": "string"
+      },
+      "metadata_after_raw": {
+        "format": "binary",
+        "title": "Metadata After Raw",
+        "type": "string"
+      },
+      "metadata_after_raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Metadata After Raw Digest",
+        "type": "string"
+      },
+      "metadata_before_raw": {
+        "format": "binary",
+        "title": "Metadata Before Raw",
+        "type": "string"
+      },
+      "metadata_before_raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Metadata Before Raw Digest",
+        "type": "string"
+      },
+      "metadata_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Metadata Digest",
+        "type": "string"
+      },
+      "root_file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "Root File Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "authority_digest",
+      "root_file_id",
+      "metadata_before_raw",
+      "document_raw",
+      "metadata_after_raw",
+      "metadata_before_raw_digest",
+      "metadata_digest",
+      "document_digest",
+      "metadata_after_raw_digest"
+    ]
+  },
   "fyralis.connectors.google_drive.types.GoogleDriveInstallationAuthorityV1": {
     "$defs": {
       "AccessLabel": {
@@ -5067,6 +5129,202 @@
       "installation_generation",
       "provider_principal_id",
       "selected_roots"
+    ]
+  },
+  "fyralis.connectors.google_drive.types.GoogleDriveProviderFreeConfigV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "GoogleDriveInstallationAuthorityV1": {
+        "additionalProperties": false,
+        "properties": {
+          "connector_installation_id": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "provider_principal_id": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Provider Principal Id",
+            "type": "string"
+          },
+          "selected_roots": {
+            "items": {
+              "$ref": "#/$defs/GoogleDriveTrustedRootV1"
+            },
+            "maxItems": 100000,
+            "minItems": 1,
+            "title": "Selected Roots",
+            "type": "array"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "provider_principal_id",
+          "selected_roots"
+        ],
+        "title": "GoogleDriveInstallationAuthorityV1",
+        "type": "object"
+      },
+      "GoogleDriveTrustedRootV1": {
+        "additionalProperties": false,
+        "description": "One explicitly selected Drive tree and its maximum configured visibility.",
+        "properties": {
+          "access_ceiling": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "display_name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          },
+          "root_file_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Root File Id",
+            "type": "string"
+          },
+          "shared_drive_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Shared Drive Id"
+          }
+        },
+        "required": [
+          "root_file_id",
+          "display_name",
+          "access_ceiling"
+        ],
+        "title": "GoogleDriveTrustedRootV1",
+        "type": "object"
+      },
+      "SourceHttpLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_attempts": {
+            "default": 3,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "default": 8388608,
+            "maximum": 67108864,
+            "minimum": 1024,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retry_after_seconds": {
+            "default": 60,
+            "maximum": 300,
+            "minimum": 0,
+            "title": "Max Retry After Seconds",
+            "type": "integer"
+          },
+          "minimum_request_interval_milliseconds": {
+            "default": 0,
+            "maximum": 60000,
+            "minimum": 0,
+            "title": "Minimum Request Interval Milliseconds",
+            "type": "integer"
+          },
+          "request_timeout_seconds": {
+            "default": 30,
+            "maximum": 120,
+            "minimum": 1,
+            "title": "Request Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "title": "SourceHttpLimitsV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority": {
+        "$ref": "#/$defs/GoogleDriveInstallationAuthorityV1"
+      },
+      "docs_base_url": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Docs Base Url",
+        "type": "string"
+      },
+      "drive_base_url": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Drive Base Url",
+        "type": "string"
+      },
+      "http_limits": {
+        "$ref": "#/$defs/SourceHttpLimitsV1"
+      }
+    },
+    "required": [
+      "authority",
+      "drive_base_url",
+      "docs_base_url",
+      "http_limits"
     ]
   },
   "fyralis.connectors.google_drive.types.GoogleDriveSecretReferenceV1": {

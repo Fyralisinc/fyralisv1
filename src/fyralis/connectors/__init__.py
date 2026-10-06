@@ -26,7 +26,11 @@ from fyralis.connectors.github import (
     replay_github_pull_code_context_v1,
 )
 from fyralis.connectors.google_drive import (
+    GoogleDriveAcquisitionError,
+    GoogleDriveConsistentDocumentReadV1,
     GoogleDriveInstallationAuthorityV1,
+    GoogleDriveProviderFreeClientV1,
+    GoogleDriveProviderFreeConfigV1,
     GoogleDriveSecretReferenceV1,
     GoogleDriveTrustedRootV1,
     google_drive_acquisition_installation_v1,
@@ -178,7 +182,11 @@ __all__ = [
     "GitHubPullFileStatusV1",
     "GitHubSecretReferenceV1",
     "GitHubWorkRecordV1",
+    "GoogleDriveAcquisitionError",
+    "GoogleDriveConsistentDocumentReadV1",
     "GoogleDriveInstallationAuthorityV1",
+    "GoogleDriveProviderFreeClientV1",
+    "GoogleDriveProviderFreeConfigV1",
     "GoogleDriveSecretReferenceV1",
     "GoogleDriveTrustedRootV1",
     "JiraAcquisitionError",

@@ -11087,3 +11087,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: sorted/unique root contracts, tenant mismatch, malformed opaque IDs, disabled default,
   literal-secret rejection, deterministic resource selection and installation-generation mismatch
   tests; official Drive v3 change-feed, files and permissions references reviewed on 2026-10-06.
+
+## DEC-20261006-400 — Fence a read-only Docs response with logical Drive metadata
+
+- Status: accepted for local/provider-free C17A2a; no live provider, descendant crawl, durable
+  custody, Evidence, deployment or Think approval is implied.
+- Context: a read-only principal cannot rely on the Docs `revisionId`. Comparing exact metadata
+  bytes would also reject harmless JSON key-order or whitespace changes, while reading Docs content
+  without a surrounding provider fact could mix revisions. The first executable core needs proof
+  before a broad crawler exists.
+- Decision: permit only loopback origins and only a selected root that is itself a Google Doc.
+  Verify the Drive `about.user.permissionId` against trusted authority, request one explicit stable
+  metadata field set with Shared Drive support, read structural Docs tabs, then request that metadata
+  again. Require logical equality, preserve and digest all exact response bytes, and recheck the
+  complete authority after the read. Do not use `revisionId`, Drive binary `version`, or caller-
+  supplied descendant IDs as consistency authority.
+- Consequences: the component detects a metadata-visible concurrent edit and authority-generation
+  change without edit permission. It deliberately proves neither that Google always exposes every
+  content race through these fields nor that any descendant is selected or effectively readable;
+  those remain mock/live crawl and permission gates. Later discovery must issue trusted descendant
+  identities into the same fence.
+- Evidence: controlled dual-origin mock tests for exact request fields and principal, raw JSON
+  volatility, metadata race, document-ID mismatch, unselected roots, generation change, secret
+  redaction, loopback confinement and raw-payload substitution.

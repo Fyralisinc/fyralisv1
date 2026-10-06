@@ -1,10 +1,15 @@
 from __future__ import annotations
 
+import ipaddress
+import json
 import unicodedata
+from hashlib import sha256
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator, model_validator
 
+from fyralis.connectors.http import SourceHttpLimitsV1, validate_trial_base_url
 from fyralis.foundation import AccessLabel, Contract, SourceInstanceId, TenantId
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=1024, pattern=r"\S")]
@@ -92,3 +97,132 @@ class GoogleDriveInstallationAuthorityV1(Contract):
         if any(root.access_ceiling.tenant_id != self.tenant_id for root in self.selected_roots):
             raise ValueError("Google Drive root access must match the installation tenant")
         return self
+
+
+def _provider_free_origin(value: str) -> str:
+    normalized = validate_trial_base_url(value)
+    parsed = urlsplit(normalized)
+    try:
+        address = ipaddress.ip_address(parsed.hostname or "")
+    except ValueError as error:
+        raise ValueError(
+            "provider-free Google base URL must be a literal loopback HTTP origin"
+        ) from error
+    if parsed.scheme != "http" or not address.is_loopback or parsed.port is None:
+        raise ValueError("provider-free Google base URL must be a literal loopback HTTP origin")
+    return normalized
+
+
+class GoogleDriveProviderFreeConfigV1(Contract):
+    """Loopback-only Drive/Docs read configuration for provider-free qualification."""
+
+    authority: GoogleDriveInstallationAuthorityV1
+    drive_base_url: NonBlank
+    docs_base_url: NonBlank
+    http_limits: SourceHttpLimitsV1
+
+    @field_validator("drive_base_url", "docs_base_url")
+    @classmethod
+    def bases_are_loopback_only(cls, value: str) -> str:
+        return _provider_free_origin(value)
+
+
+class GoogleDriveConsistentDocumentReadV1(Contract):
+    """One process-local selected-root read fenced by stable Drive metadata."""
+
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    root_file_id: GoogleDriveId
+    metadata_before_raw: bytes
+    document_raw: bytes
+    metadata_after_raw: bytes
+    metadata_before_raw_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    metadata_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    document_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    metadata_after_raw_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @field_validator("root_file_id")
+    @classmethod
+    def root_id_is_opaque_and_path_safe(cls, value: str) -> str:
+        return _drive_id(value)
+
+    @model_validator(mode="after")
+    def raw_responses_and_digests_match(self) -> GoogleDriveConsistentDocumentReadV1:
+        before = _strict_json_object(self.metadata_before_raw)
+        after = _strict_json_object(self.metadata_after_raw)
+        document = _strict_json_object(self.document_raw)
+        if before != after:
+            raise ValueError("Google Drive metadata changed during content read")
+        _validate_read_shape(before, document, self.root_file_id)
+        expected = (
+            sha256(self.metadata_before_raw).hexdigest(),
+            sha256(
+                json.dumps(
+                    before, ensure_ascii=True, sort_keys=True, separators=(",", ":")
+                ).encode()
+            ).hexdigest(),
+            sha256(self.document_raw).hexdigest(),
+            sha256(self.metadata_after_raw).hexdigest(),
+        )
+        actual = (
+            self.metadata_before_raw_digest,
+            self.metadata_digest,
+            self.document_digest,
+            self.metadata_after_raw_digest,
+        )
+        if actual != expected:
+            raise ValueError("Google Drive document-read digest does not match its raw response")
+        return self
+
+    @property
+    def metadata(self) -> dict[str, object]:
+        return _strict_json_object(self.metadata_before_raw)
+
+    @property
+    def document(self) -> dict[str, object]:
+        return _strict_json_object(self.document_raw)
+
+
+def _strict_json_object(raw: bytes) -> dict[str, object]:
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON field")
+            result[key] = value
+        return result
+
+    try:
+        value = json.loads(raw, object_pairs_hook=reject_duplicates)
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+        raise ValueError("Google Drive document read contains malformed JSON") from error
+    if type(value) is not dict:
+        raise ValueError("Google Drive document read contains non-object JSON")
+    return value
+
+
+def _validate_read_shape(
+    metadata: dict[str, object], document: dict[str, object], root_file_id: str
+) -> None:
+    required_metadata = {
+        "kind",
+        "id",
+        "name",
+        "mimeType",
+        "createdTime",
+        "modifiedTime",
+        "trashed",
+    }
+    if (
+        not required_metadata <= set(metadata)
+        or not set(metadata) <= required_metadata | {"parents", "driveId"}
+        or metadata.get("kind") != "drive#file"
+        or metadata.get("id") != root_file_id
+        or metadata.get("mimeType") != "application/vnd.google-apps.document"
+    ):
+        raise ValueError("Google Drive document read contains malformed metadata")
+    if set(document) != {"documentId", "title", "tabs"}:
+        raise ValueError("Google Drive document read contains malformed document content")
+    if document.get("documentId") != root_file_id:
+        raise ValueError("Google document identity does not match its selected root")
+    if type(document.get("title")) is not str or type(document.get("tabs")) is not list:
+        raise ValueError("Google Drive document read contains malformed document content")

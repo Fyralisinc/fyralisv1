@@ -7092,3 +7092,14 @@ Future guardrail: bind the exact provider principal and root before acquisition,
 root access a ceiling, and preserve per-file permission capability as a later explicit fact. Never
 promote root selection or principal visibility into fine-grained Evidence authorization. Do not
 require edit privilege merely to obtain a Docs revision token; prove a read-only consistency fence.
+
+## LRN-20261006-INGESTION-127 — Consistency compares provider facts, not JSON formatting
+
+A metadata-before/content/metadata-after fence must detect a changed provider fact without treating
+JSON key order or whitespace as a revision. Conversely, retaining only parsed equality would lose
+the exact bytes needed for later custody and replay verification.
+
+Future guardrail: compare one explicit stable metadata field set logically, while preserving and
+digesting each exact response independently. Recheck trusted authority after the fence. Call this a
+provider-free read fence until live behavior proves that the selected metadata changes for every
+relevant Docs content change; do not silently substitute an edit-only revision token.

@@ -5045,7 +5045,11 @@ does not authorize another Codex CLI call.
   principal to sorted explicit My Drive/Shared Drive roots, calls configured access a ceiling rather
   than effective ACL proof, and emits only deterministic generation-bound root metadata resources.
   No Google credential, HTTP request, transport topic, content, permission, Evidence or Think path
-  exists yet.
+  exists in that boundary. C17A2a-local now adds the loopback-only selected-root Google Doc read
+  core. It verifies the exact provider permission principal, fences structural Docs content between
+  logically equal explicit Drive metadata reads, preserves and verifies exact bytes and rechecks
+  complete authority. Descendant crawl, effective ACLs, custody, canonical projection, live Google
+  access and activation remain absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20300,3 +20304,34 @@ Lifecycle accounting:
 - Deferred: authentication mode, credentials, Drive/Docs HTTP clients, full crawl/change tokens,
   revision fencing, structural content, permissions/groups, lifecycle, raw custody, Kafka,
   normalization, canonical projection, load, live shadow, deployment and activation.
+
+## 2026-10-06 — C17A2a proves the selected-root read-only Docs fence
+
+Tests first required one selected root Google Doc to verify the configured provider permission
+principal, request only explicit Drive/Docs fields, surround structural content with two stable
+metadata reads and recheck complete authority. The controlled mock deliberately returns the same
+metadata with different key order and whitespace, proving that formatting volatility is not a
+revision. Changed `modifiedTime`, a mismatched document ID, an unselected ID and a changed
+installation generation all fail closed.
+
+The result is process-local but self-verifying: it retains all exact response bytes, raw digests,
+one logical metadata digest and the authority digest. Its contract rejects substituted bytes. Both
+origins are literal loopback HTTP addresses, credentials remain only in authorization headers, and
+the client exposes no arbitrary descendant read. This proves component logic only, not actual Google
+consistency semantics or provider compatibility.
+
+Lifecycle accounting:
+
+- Added: loopback-only Drive/Docs configuration, safe acquisition error, selected-root read client,
+  self-verifying response contract, public snapshot entries and focused mock tests.
+- Modified: the Google Drive connector export and C17 records only; no active runtime composition,
+  schema, migration, source scheduler, Evidence or model contract changed.
+- Superseded: the C17A1 placeholder for a future read-only fence is satisfied by this exact local
+  component; no runtime path was replaced.
+- Retired or deleted: no product code. Reproducible local cache files were removed only to recover
+  workspace disk capacity after the filesystem reached zero free bytes.
+- Preserved: all reference-source behavior, root authority/access ceilings, disabled roles,
+  pending routes, downstream batching and Think state.
+- Deferred: trusted descendant discovery, bounded crawl, change tokens, effective file permissions,
+  structural normalization, durable raw custody, Kafka, canonical Evidence, load, live shadow,
+  deployment and activation.
