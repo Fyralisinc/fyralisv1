@@ -16,6 +16,7 @@ NonBlank = Annotated[str, Field(min_length=1, max_length=1024, pattern=r"\S")]
 Identity = Annotated[str, Field(min_length=1, max_length=1024)]
 GoogleDriveId = Annotated[str, Field(min_length=1, max_length=256)]
 PositiveInteger = Annotated[int, Field(ge=1)]
+_FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
 
 
 def _drive_id(value: str) -> str:
@@ -113,6 +114,13 @@ def _provider_free_origin(value: str) -> str:
     return normalized
 
 
+class GoogleDriveCrawlLimitsV1(Contract):
+    max_pages: Annotated[int, Field(ge=1, le=100_000)] = 10_000
+    max_files: Annotated[int, Field(ge=1, le=1_000_000)] = 100_000
+    max_depth: Annotated[int, Field(ge=1, le=1_000)] = 100
+    page_size: Annotated[int, Field(ge=1, le=1_000)] = 100
+
+
 class GoogleDriveProviderFreeConfigV1(Contract):
     """Loopback-only Drive/Docs read configuration for provider-free qualification."""
 
@@ -120,11 +128,62 @@ class GoogleDriveProviderFreeConfigV1(Contract):
     drive_base_url: NonBlank
     docs_base_url: NonBlank
     http_limits: SourceHttpLimitsV1
+    crawl_limits: GoogleDriveCrawlLimitsV1 = Field(default_factory=GoogleDriveCrawlLimitsV1)
 
     @field_validator("drive_base_url", "docs_base_url")
     @classmethod
     def bases_are_loopback_only(cls, value: str) -> str:
         return _provider_free_origin(value)
+
+
+class GoogleDriveDiscoveredFileV1(Contract):
+    file_id: GoogleDriveId
+    parent_file_id: GoogleDriveId | None
+    shared_drive_id: GoogleDriveId | None
+    name: NonBlank
+    mime_type: NonBlank
+    created_time: NonBlank
+    modified_time: NonBlank
+    depth: Annotated[int, Field(ge=0, le=1_000)]
+
+    @field_validator("file_id", "parent_file_id", "shared_drive_id")
+    @classmethod
+    def file_ids_are_opaque_and_path_safe(cls, value: str | None) -> str | None:
+        return None if value is None else _drive_id(value)
+
+
+class GoogleDriveRootInventoryV1(Contract):
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    root_file_id: GoogleDriveId
+    files: Annotated[tuple[GoogleDriveDiscoveredFileV1, ...], Field(min_length=1)]
+    page_count: Annotated[int, Field(ge=0)]
+    file_count: Annotated[int, Field(ge=1)]
+    folder_count: Annotated[int, Field(ge=0)]
+
+    @model_validator(mode="after")
+    def hierarchy_and_counts_match(self) -> GoogleDriveRootInventoryV1:
+        identifiers = tuple(item.file_id for item in self.files)
+        if identifiers != tuple(sorted(identifiers)) or len(set(identifiers)) != len(identifiers):
+            raise ValueError("Google Drive inventory files must be unique and sorted")
+        by_id = {item.file_id: item for item in self.files}
+        root = by_id.get(self.root_file_id)
+        if root is None or root.parent_file_id is not None or root.depth != 0:
+            raise ValueError("Google Drive inventory root is malformed")
+        for item in self.files:
+            if item.file_id == self.root_file_id:
+                continue
+            parent = by_id.get(item.parent_file_id or "")
+            if (
+                parent is None
+                or parent.mime_type != _FOLDER_MIME_TYPE
+                or item.depth != parent.depth + 1
+            ):
+                raise ValueError("Google Drive inventory hierarchy is malformed")
+        if self.file_count != len(self.files) or self.folder_count != sum(
+            item.mime_type == _FOLDER_MIME_TYPE for item in self.files
+        ):
+            raise ValueError("Google Drive inventory counts are malformed")
+        return self
 
 
 class GoogleDriveConsistentDocumentReadV1(Contract):

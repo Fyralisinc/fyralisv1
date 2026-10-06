@@ -5010,6 +5010,121 @@
       "metadata_after_raw_digest"
     ]
   },
+  "fyralis.connectors.google_drive.types.GoogleDriveCrawlLimitsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "max_depth": {
+        "default": 100,
+        "maximum": 1000,
+        "minimum": 1,
+        "title": "Max Depth",
+        "type": "integer"
+      },
+      "max_files": {
+        "default": 100000,
+        "maximum": 1000000,
+        "minimum": 1,
+        "title": "Max Files",
+        "type": "integer"
+      },
+      "max_pages": {
+        "default": 10000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Pages",
+        "type": "integer"
+      },
+      "page_size": {
+        "default": 100,
+        "maximum": 1000,
+        "minimum": 1,
+        "title": "Page Size",
+        "type": "integer"
+      }
+    },
+    "required": []
+  },
+  "fyralis.connectors.google_drive.types.GoogleDriveDiscoveredFileV1": {
+    "additionalProperties": false,
+    "properties": {
+      "created_time": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Created Time",
+        "type": "string"
+      },
+      "depth": {
+        "maximum": 1000,
+        "minimum": 0,
+        "title": "Depth",
+        "type": "integer"
+      },
+      "file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "File Id",
+        "type": "string"
+      },
+      "mime_type": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Mime Type",
+        "type": "string"
+      },
+      "modified_time": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Modified Time",
+        "type": "string"
+      },
+      "name": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Name",
+        "type": "string"
+      },
+      "parent_file_id": {
+        "anyOf": [
+          {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Parent File Id"
+      },
+      "shared_drive_id": {
+        "anyOf": [
+          {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Shared Drive Id"
+      }
+    },
+    "required": [
+      "file_id",
+      "parent_file_id",
+      "shared_drive_id",
+      "name",
+      "mime_type",
+      "created_time",
+      "modified_time",
+      "depth"
+    ]
+  },
   "fyralis.connectors.google_drive.types.GoogleDriveInstallationAuthorityV1": {
     "$defs": {
       "AccessLabel": {
@@ -5154,6 +5269,41 @@
           "tenant_id"
         ],
         "title": "AccessLabel",
+        "type": "object"
+      },
+      "GoogleDriveCrawlLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_depth": {
+            "default": 100,
+            "maximum": 1000,
+            "minimum": 1,
+            "title": "Max Depth",
+            "type": "integer"
+          },
+          "max_files": {
+            "default": 100000,
+            "maximum": 1000000,
+            "minimum": 1,
+            "title": "Max Files",
+            "type": "integer"
+          },
+          "max_pages": {
+            "default": 10000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "page_size": {
+            "default": 100,
+            "maximum": 1000,
+            "minimum": 1,
+            "title": "Page Size",
+            "type": "integer"
+          }
+        },
+        "title": "GoogleDriveCrawlLimitsV1",
         "type": "object"
       },
       "GoogleDriveInstallationAuthorityV1": {
@@ -5302,6 +5452,9 @@
       "authority": {
         "$ref": "#/$defs/GoogleDriveInstallationAuthorityV1"
       },
+      "crawl_limits": {
+        "$ref": "#/$defs/GoogleDriveCrawlLimitsV1"
+      },
       "docs_base_url": {
         "maxLength": 1024,
         "minLength": 1,
@@ -5325,6 +5478,138 @@
       "drive_base_url",
       "docs_base_url",
       "http_limits"
+    ]
+  },
+  "fyralis.connectors.google_drive.types.GoogleDriveRootInventoryV1": {
+    "$defs": {
+      "GoogleDriveDiscoveredFileV1": {
+        "additionalProperties": false,
+        "properties": {
+          "created_time": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Created Time",
+            "type": "string"
+          },
+          "depth": {
+            "maximum": 1000,
+            "minimum": 0,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "file_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "File Id",
+            "type": "string"
+          },
+          "mime_type": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "modified_time": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Modified Time",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_file_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent File Id"
+          },
+          "shared_drive_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared Drive Id"
+          }
+        },
+        "required": [
+          "file_id",
+          "parent_file_id",
+          "shared_drive_id",
+          "name",
+          "mime_type",
+          "created_time",
+          "modified_time",
+          "depth"
+        ],
+        "title": "GoogleDriveDiscoveredFileV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "file_count": {
+        "minimum": 1,
+        "title": "File Count",
+        "type": "integer"
+      },
+      "files": {
+        "items": {
+          "$ref": "#/$defs/GoogleDriveDiscoveredFileV1"
+        },
+        "minItems": 1,
+        "title": "Files",
+        "type": "array"
+      },
+      "folder_count": {
+        "minimum": 0,
+        "title": "Folder Count",
+        "type": "integer"
+      },
+      "page_count": {
+        "minimum": 0,
+        "title": "Page Count",
+        "type": "integer"
+      },
+      "root_file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "Root File Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "authority_digest",
+      "root_file_id",
+      "files",
+      "page_count",
+      "file_count",
+      "folder_count"
     ]
   },
   "fyralis.connectors.google_drive.types.GoogleDriveSecretReferenceV1": {

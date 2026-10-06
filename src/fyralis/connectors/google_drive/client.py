@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import deque
 from collections.abc import Callable
 from datetime import datetime
 
@@ -14,14 +15,18 @@ from fyralis.connectors.http import (
 
 from .types import (
     GoogleDriveConsistentDocumentReadV1,
+    GoogleDriveDiscoveredFileV1,
     GoogleDriveInstallationAuthorityV1,
     GoogleDriveProviderFreeConfigV1,
+    GoogleDriveRootInventoryV1,
     GoogleDriveTrustedRootV1,
 )
 
 _FILE_FIELDS = "kind,id,name,mimeType,createdTime,modifiedTime,trashed,parents,driveId"
 _DOCUMENT_FIELDS = "documentId,title,tabs"
 _GOOGLE_DOCUMENT_MIME_TYPE = "application/vnd.google-apps.document"
+_GOOGLE_FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
+_LIST_FIELDS = f"nextPageToken,files({_FILE_FIELDS})"
 
 
 class GoogleDriveAcquisitionError(Exception):
@@ -91,9 +96,7 @@ class GoogleDriveProviderFreeClientV1:
         self._assert_current(expected)
         metadata_bytes = _canonical_json(before)
         return GoogleDriveConsistentDocumentReadV1(
-            authority_digest=hashlib.sha256(
-                _canonical_json(expected.model_dump(mode="json"))
-            ).hexdigest(),
+            authority_digest=_authority_digest(expected),
             root_file_id=root_file_id,
             metadata_before_raw=before_response.raw,
             document_raw=document_response.raw,
@@ -102,6 +105,110 @@ class GoogleDriveProviderFreeClientV1:
             metadata_digest=hashlib.sha256(metadata_bytes).hexdigest(),
             document_digest=hashlib.sha256(document_response.raw).hexdigest(),
             metadata_after_raw_digest=hashlib.sha256(after_response.raw).hexdigest(),
+        )
+
+    def crawl_selected_root(self, root_file_id: str) -> GoogleDriveRootInventoryV1:
+        expected = self._configuration.authority
+        self._assert_current(expected)
+        if not expected.enabled:
+            raise GoogleDriveAcquisitionError("Google Drive connector is disabled")
+        root = next(
+            (item for item in expected.selected_roots if item.root_file_id == root_file_id),
+            None,
+        )
+        if root is None:
+            raise GoogleDriveAcquisitionError("Google Drive resource is outside selected roots")
+        limits = self._configuration.crawl_limits
+        try:
+            self._verify_provider_principal(expected)
+            root_payload = self._drive.get(
+                f"/drive/v3/files/{root_file_id}",
+                query={"supportsAllDrives": "true", "fields": _FILE_FIELDS},
+            ).payload
+            root_record = _discovered_file(root_payload, root, parent_file_id=None, depth=0)
+            records = {root_file_id: root_record}
+            folders: deque[GoogleDriveDiscoveredFileV1] = deque()
+            if root_record.mime_type == _GOOGLE_FOLDER_MIME_TYPE:
+                folders.append(root_record)
+            page_count = 0
+            while folders:
+                parent = folders.popleft()
+                if parent.depth >= limits.max_depth:
+                    raise GoogleDriveAcquisitionError("Google Drive crawl depth bound exceeded")
+                cursor: str | None = None
+                seen_cursors: set[str] = set()
+                child_folders: list[GoogleDriveDiscoveredFileV1] = []
+                while True:
+                    if page_count >= limits.max_pages:
+                        raise GoogleDriveAcquisitionError("Google Drive crawl page bound exceeded")
+                    query: dict[str, str | int] = {
+                        "q": f"'{parent.file_id}' in parents and trashed = false",
+                        "spaces": "drive",
+                        "pageSize": limits.page_size,
+                        "supportsAllDrives": "true",
+                        "includeItemsFromAllDrives": "true",
+                        "fields": _LIST_FIELDS,
+                    }
+                    if root.shared_drive_id is not None:
+                        query["corpora"] = "drive"
+                        query["driveId"] = root.shared_drive_id
+                    if cursor is not None:
+                        query["pageToken"] = cursor
+                    payload = self._drive.get("/drive/v3/files", query=query).payload
+                    page_count += 1
+                    if (
+                        not set(payload) <= {"files", "nextPageToken"}
+                        or type(payload.get("files")) is not list
+                    ):
+                        raise GoogleDriveAcquisitionError(
+                            "Google Drive returned malformed file pagination"
+                        )
+                    files = payload["files"]
+                    assert isinstance(files, list)
+                    for raw in files:
+                        if type(raw) is not dict:
+                            raise GoogleDriveAcquisitionError(
+                                "Google Drive returned malformed file metadata"
+                            )
+                        item = _discovered_file(
+                            raw, root, parent_file_id=parent.file_id, depth=parent.depth + 1
+                        )
+                        if item.file_id in records:
+                            raise GoogleDriveAcquisitionError(
+                                "Google Drive repeated a file identity"
+                            )
+                        records[item.file_id] = item
+                        if len(records) > limits.max_files:
+                            raise GoogleDriveAcquisitionError(
+                                "Google Drive crawl file bound exceeded"
+                            )
+                        if item.mime_type == _GOOGLE_FOLDER_MIME_TYPE:
+                            child_folders.append(item)
+                    raw_cursor = payload.get("nextPageToken")
+                    if raw_cursor is None:
+                        break
+                    if type(raw_cursor) is not str or not raw_cursor:
+                        raise GoogleDriveAcquisitionError(
+                            "Google Drive returned malformed file pagination"
+                        )
+                    if raw_cursor in seen_cursors:
+                        raise GoogleDriveAcquisitionError(
+                            "Google Drive repeated a pagination cursor"
+                        )
+                    seen_cursors.add(raw_cursor)
+                    cursor = raw_cursor
+                folders.extend(sorted(child_folders, key=lambda item: item.file_id))
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise GoogleDriveAcquisitionError(str(error)) from error
+        self._assert_current(expected)
+        ordered = tuple(records[file_id] for file_id in sorted(records))
+        return GoogleDriveRootInventoryV1(
+            authority_digest=_authority_digest(expected),
+            root_file_id=root_file_id,
+            files=ordered,
+            page_count=page_count,
+            file_count=len(ordered),
+            folder_count=sum(item.mime_type == _GOOGLE_FOLDER_MIME_TYPE for item in ordered),
         )
 
     def _assert_current(self, expected: GoogleDriveInstallationAuthorityV1) -> None:
@@ -126,7 +233,43 @@ def _canonical_json(value: object) -> bytes:
     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode()
 
 
+def _authority_digest(authority: GoogleDriveInstallationAuthorityV1) -> str:
+    return hashlib.sha256(_canonical_json(authority.model_dump(mode="json"))).hexdigest()
+
+
+def _discovered_file(
+    payload: dict[str, object],
+    root: GoogleDriveTrustedRootV1,
+    *,
+    parent_file_id: str | None,
+    depth: int,
+) -> GoogleDriveDiscoveredFileV1:
+    _base_file_metadata(payload, root)
+    parents = payload.get("parents", [])
+    if parent_file_id is None and payload["id"] != root.root_file_id:
+        raise GoogleDriveAcquisitionError("Google Drive root identity does not match authority")
+    if parent_file_id is not None and parents != [parent_file_id]:
+        raise GoogleDriveAcquisitionError("Google Drive file escaped its requested parent")
+    return GoogleDriveDiscoveredFileV1(
+        file_id=str(payload["id"]),
+        parent_file_id=parent_file_id,
+        shared_drive_id=root.shared_drive_id,
+        name=str(payload["name"]),
+        mime_type=str(payload["mimeType"]),
+        created_time=str(payload["createdTime"]),
+        modified_time=str(payload["modifiedTime"]),
+        depth=depth,
+    )
+
+
 def _file_metadata(payload: dict[str, object], root: GoogleDriveTrustedRootV1) -> dict[str, object]:
+    _base_file_metadata(payload, root)
+    if payload["id"] != root.root_file_id or payload["mimeType"] != _GOOGLE_DOCUMENT_MIME_TYPE:
+        raise GoogleDriveAcquisitionError("Google Drive returned malformed file metadata")
+    return payload
+
+
+def _base_file_metadata(payload: dict[str, object], root: GoogleDriveTrustedRootV1) -> None:
     required = {
         "kind",
         "id",
@@ -141,10 +284,14 @@ def _file_metadata(payload: dict[str, object], root: GoogleDriveTrustedRootV1) -
         raise GoogleDriveAcquisitionError("Google Drive returned malformed file metadata")
     if (
         payload["kind"] != "drive#file"
-        or payload["id"] != root.root_file_id
+        or type(payload["id"]) is not str
+        or not payload["id"]
+        or not payload["id"].isascii()
+        or not all(character.isalnum() or character in "_-" for character in payload["id"])
         or type(payload["name"]) is not str
         or not payload["name"]
-        or payload["mimeType"] != _GOOGLE_DOCUMENT_MIME_TYPE
+        or type(payload["mimeType"]) is not str
+        or not payload["mimeType"]
         or type(payload["trashed"]) is not bool
     ):
         raise GoogleDriveAcquisitionError("Google Drive returned malformed file metadata")
@@ -167,7 +314,6 @@ def _file_metadata(payload: dict[str, object], root: GoogleDriveTrustedRootV1) -
             raise GoogleDriveAcquisitionError("Google Drive file escaped its selected root scope")
     elif drive_id != root.shared_drive_id:
         raise GoogleDriveAcquisitionError("Google Drive file escaped its selected Shared Drive")
-    return payload
 
 
 def _aware_rfc3339(value: str) -> bool:

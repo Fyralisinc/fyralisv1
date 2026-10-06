@@ -11110,3 +11110,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: controlled dual-origin mock tests for exact request fields and principal, raw JSON
   volatility, metadata race, document-ID mismatch, unselected roots, generation change, secret
   redaction, loopback confinement and raw-payload substitution.
+
+## DEC-20261006-401 — Discover Drive descendants only through bounded parent edges
+
+- Status: accepted for local/provider-free C17A2b; provider completeness, descendant content and
+  live/deployed use remain unapproved.
+- Context: a selected folder authorizes a tree boundary, not arbitrary file IDs. Descendants must
+  be derived from provider-returned parent relationships, but one unbounded recursive crawl could
+  exhaust requests or memory and a Shared Drive query without corpus scope could observe the wrong
+  population.
+- Decision: fetch the selected root, then traverse direct `parents` edges breadth-first. Fully page
+  one folder before scheduling its child folders in sorted ID order. Enforce global page/file/depth
+  ceilings; exact parent, unique ID, non-trashed metadata and selected Shared Drive identity; and
+  final complete-authority equality. Set `corpora=drive`, `driveId` and all-drives flags for Shared
+  Drive roots. Return a sorted process-local hierarchy, not content authority.
+- Consequences: traversal is deterministic and bounded despite provider page order. It does not
+  prove that a list operation is a revision-consistent complete snapshot, that absent files were
+  deleted, or that root access is each file's effective ACL. A later boundary must bind only these
+  issued descendants into the Docs fence and surround full crawl with provider change tokens.
+- Evidence: paginated nested-tree mock, deterministic ordering/lineage, parent escape, duplicate ID,
+  unselected root, Shared Drive query scope and global page-bound tests.

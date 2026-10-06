@@ -802,6 +802,13 @@ a descendant crawl, revision-token claim, effective ACL, durable custody or prov
 The bounded crawl must later issue trusted descendant identities into this same fence rather than
 letting callers select arbitrary file IDs.
 
+C17A2b-local adds that trusted discovery step without admitting descendant content. It reads the
+selected root, traverses only direct `parents` edges with bounded Drive pagination, uses explicit
+Shared Drive corpus parameters when applicable, rejects duplicate/escaped identities and emits one
+sorted authority-bound hierarchy. Page, file and depth ceilings fail closed. The inventory is still
+process-local metadata: it is not a complete change feed, durable raw custody, permission proof,
+deletion inference or authorization for arbitrary callers to read a descendant.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -934,6 +941,7 @@ fetchers or manifests alone do not meet this gate.
 | C16D2c3b…live | Remaining Notion database/lifecycle and provider qualification | Pre-009 recapture/fencing, dependency/access-qualified formula/relation/rollup/file semantics, provider-derived moves and inherited ACLs, retained-child reconciliation, external/file-upload/media attachments, approved live shadow and deployed load/SLO qualification |
 | C17A1-local — locally complete | Google Drive authority and selected-root contract | Exact provider principal, sorted unique My Drive/Shared Drive roots, tenant-bound access ceilings, disabled default and deterministic generation-bound root resources pass without provider or transport behavior |
 | C17A2a-local — locally complete | Google Drive selected-root Docs read fence | Loopback-only principal verification, explicit metadata/content fields, logical metadata-before/after equality, exact raw response digests, root selection and generation fencing pass without crawl, custody or provider claims |
+| C17A2b-local — locally complete | Google Drive bounded selected-root inventory | Deterministic parent-edge traversal, pagination, duplicate/escape rejection, explicit Shared Drive corpus scope and page/file/depth bounds produce one authority-bound process-local hierarchy; no descendant content or completeness claim |
 | C17A2…live | Google Drive source certification | Mock acquisition, change-feed recovery, revision-consistent Docs content, effective-access limits, lifecycle, normalization, projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

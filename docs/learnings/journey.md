@@ -5050,6 +5050,10 @@ does not authorize another Codex CLI call.
   logically equal explicit Drive metadata reads, preserves and verifies exact bytes and rechecks
   complete authority. Descendant crawl, effective ACLs, custody, canonical projection, live Google
   access and activation remain absent.
+  C17A2b-local now derives a deterministic bounded hierarchy beneath one selected root through exact
+  provider parent edges. Pagination, duplicate/escape rejection, explicit Shared Drive corpus scope
+  and total page/file/depth ceilings pass against the mock. The hierarchy remains process-local and
+  cannot yet authorize descendant content or claim provider completeness.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20335,3 +20339,26 @@ Lifecycle accounting:
 - Deferred: trusted descendant discovery, bounded crawl, change tokens, effective file permissions,
   structural normalization, durable raw custody, Kafka, canonical Evidence, load, live shadow,
   deployment and activation.
+
+## 2026-10-06 — C17A2b bounds selected-root Drive discovery
+
+Tests first modeled a selected folder with two root-list pages and one nested folder. The client
+verifies the configured permission principal, reads the exact selected root, traverses only returned
+direct-parent edges and produces a stable file-ID-sorted hierarchy independent of provider page
+order. A Shared Drive root adds explicit drive corpus parameters. Parent escape, duplicate identity,
+unselected root and page ceiling fail closed; file and depth ceilings are encoded in the same strict
+configuration.
+
+Lifecycle accounting:
+
+- Added: crawl limits, discovered-file and root-inventory contracts, bounded traversal and focused
+  nested/pagination/Shared Drive/failure tests.
+- Modified: provider-free Drive config gains strict default crawl bounds; public exports and contract
+  snapshots gain the inventory contracts.
+- Superseded: no active provider or runtime path.
+- Retired or deleted: nothing.
+- Preserved: C17A2a selected-root content fence, exact authority/principal checks, all existing
+  sources, schemas, migrations, custody, Evidence, batching and disabled Think behavior.
+- Deferred: inventory-issued descendant content, complete-crawl revision fencing, change tokens,
+  permissions/groups, durable raw custody, normalization, canonical projection, live provider facts,
+  load, deployment and activation.

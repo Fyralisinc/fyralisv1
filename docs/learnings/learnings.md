@@ -7103,3 +7103,14 @@ Future guardrail: compare one explicit stable metadata field set logically, whil
 digesting each exact response independently. Recheck trusted authority after the fence. Call this a
 provider-free read fence until live behavior proves that the selected metadata changes for every
 relevant Docs content change; do not silently substitute an edit-only revision token.
+
+## LRN-20261006-INGESTION-128 — A selected tree must issue descendant identities
+
+Accepting an arbitrary file ID merely because the installation has some selected root would erase
+the root boundary. Conversely, recursive provider listing without total page, file and depth bounds
+turns one selected folder into unbounded work.
+
+Future guardrail: derive descendants only from exact provider parent edges, scope Shared Drive
+queries explicitly, reject duplicates and escapes, and emit one authority-bound inventory. Content
+readers may consume an issued identity only after the inventory itself has a complete revision and
+custody proof; absence in a partial crawl never means deletion.
