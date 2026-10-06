@@ -7171,3 +7171,14 @@ current installation lock. Include the exact receipt digest in the database rela
 pointer to immutable history; do not rely on an application-only equality check. Scope predecessor
 comparison to the current installation generation so a fenced older generation cannot block the
 new generation's first selection.
+
+## LRN-20261006-INGESTION-134 — Durable scheduling follows source-specific completion
+
+An acquisition lease proves exclusive work ownership, but it does not define when a multi-page
+source snapshot is complete. Conversely, a complete source receipt does not pace its next poll.
+Inventing a synthetic provider page merely to reuse a single-page cursor would blur those meanings.
+
+Future guardrail: let the source-specific ledger establish durable completeness, then defer the
+still-leased resource. If the process stops between those transitions, prefer an immediate
+idempotent retry over scheduling unselected work. Recheck both provider authority and lease fencing
+after network and custody work.

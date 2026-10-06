@@ -119,6 +119,9 @@ class GoogleDriveProviderFreeClientV1:
     ) -> GoogleDriveStableRootInventoryV1:
         return self._stable_selected_root(root_file_id, pages=None)
 
+    def assert_current_authority(self) -> None:
+        self._assert_current(self._configuration.authority)
+
     def capture_selected_root_consistently(
         self, root_file_id: str
     ) -> GoogleDriveStableRootCaptureV1:

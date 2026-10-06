@@ -8,6 +8,7 @@ from fyralis.connectors.google_drive.custody import (
     replay_google_drive_root_custody_v1,
 )
 from fyralis.connectors.google_drive.governed import (
+    GoogleDriveGovernedAcquisitionWorker,
     google_drive_acquisition_installation_v1,
     google_drive_selected_root_resources_v1,
 )
@@ -35,6 +36,7 @@ __all__ = [
     "GoogleDriveCrawlLimitsV1",
     "GoogleDriveCustodiedPageV1",
     "GoogleDriveDiscoveredFileV1",
+    "GoogleDriveGovernedAcquisitionWorker",
     "GoogleDriveInstallationAuthorityV1",
     "GoogleDriveProviderFreeClientV1",
     "GoogleDriveProviderFreeConfigV1",

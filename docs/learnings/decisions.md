@@ -11224,3 +11224,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: fresh disposable PostgreSQL migration and tests for substituted bytes, truncated chain,
   first selection, exact replay, wrong predecessor, generation-fenced lookup and a clean first
   selection after generation advancement.
+
+## DEC-20261006-407 — Schedule Drive roots only after complete-bundle selection
+
+- Status: accepted for local/provider-free C17A2g1; normalization, deployed process composition and
+  live behavior remain unapproved.
+- Context: the shared acquisition state owns leases and scheduling, while Drive completeness belongs
+  to the multi-page custody ledger. Treating a synthetic bundle marker as a provider page would
+  pollute the raw topic; scheduling before selection could instead hide an incomplete run.
+- Decision: acquire the existing selected-root resource lease, perform bounded capture and shared
+  per-page custody, recheck provider and lease authority, select the complete bundle, and only then
+  defer the same leased resource. Keep selection and deferral as ordered idempotent transitions: a
+  crash between them causes an immediate retry rather than lost work.
+- Consequences: the runnable local core has durable ownership and pacing without inventing a new raw
+  message. It may repeat one complete provider crawl after a crash, but CAS selection and conditional
+  custody prevent conflicting current state or duplicate durable delivery.
+- Evidence: disposable PostgreSQL worker tests for success, interruption after custody,
+  interruption after selection and post-custody authority change, plus unchanged Google Drive and
+  connector regressions.

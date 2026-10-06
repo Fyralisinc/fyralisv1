@@ -489,6 +489,40 @@ class PostgresAcquisitionState:
             )
         return lease.model_copy(update={"expires_at": expires_at})
 
+    def defer_leased_resource(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        *,
+        next_eligible_at: datetime,
+        now: datetime,
+    ) -> None:
+        """Schedule a leased resource after its source-specific durable completion."""
+
+        _require_aware(now, "resource deferral clock")
+        _require_aware(next_eligible_at, "next eligibility")
+        if next_eligible_at <= now:
+            raise ValueError("next eligibility must be after the deferral clock")
+        _validate_authority(installation, lease)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, installation, now=now, require_ready=True)
+            row = self._lease_row(cursor, lease, for_update=True)
+            self._assert_lease_row(row, lease, now=now)
+            cursor.execute(
+                """
+                UPDATE connector_runtime.ingestion_resources
+                SET next_eligible_at = %s, updated_at = %s
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s
+                """,
+                (next_eligible_at, now, *_lease_key(lease)),
+            )
+
     def set_paused(
         self,
         installation: AcquisitionInstallationV1,

@@ -5070,8 +5070,9 @@ does not authorize another Codex CLI call.
   adds Google Drive to the closed 20-topic catalog. Individual pages still cannot claim a complete
   current bundle. C17A2f2-local now retains semantically replayed complete bundles immutably and
   atomically selects one through a separately locked expected-predecessor pointer under current
-  installation authority. A runnable worker, Docs-content custody, normalization and runtime
-  composition remain absent.
+  installation authority. C17A2g1-local now composes bounded capture, confirmed page custody,
+  complete-bundle selection and post-selection poll deferral under one shared acquisition lease.
+  Docs-content custody, normalization and deployed runtime composition remain absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20538,3 +20539,39 @@ Lifecycle accounting:
 - Deferred: the runnable acquisition owner, normalization from only the selected bundle, complete
   revision-consistent Docs-content custody, incremental recovery, permissions, live provider
   qualification, load, deployment and activation.
+
+## 2026-10-06 — C17A2g1 composes bounded Drive root acquisition
+
+Tests first required one shared acquisition lease to own a complete selected-root run. The worker
+performs the existing zero-change capture, confirms all five synthetic raw pages, rechecks provider
+and lease authority, atomically selects the root receipt, and only then moves that root's next poll
+time. An immediate second call sees no eligible work.
+
+Two crash seams pass against disposable PostgreSQL. An interruption after page custody leaves no
+current bundle and retries the conditional objects/messages; an interruption after bundle selection
+leaves the root immediately eligible, then replays selection and completes scheduling. Both cases
+finish with one object and one broker publication per exact page. The implementation deliberately
+does not put a synthetic bundle marker on the raw Google Drive topic. A provider-authority change
+after custody also fails before selection.
+
+Validation passed the complete Google Drive connector slice and full connector suite against the
+local disposable-database fixture, full strict typing, repository lint, architecture tests and
+dependency check, and the contract snapshot check. Every touched file passes the formatter. The
+host remains at critical disk capacity, and the previously recorded whole-tree formatter baseline
+and expanded database/deployment `Errno 28` limitation are unchanged.
+
+Lifecycle accounting:
+
+- Added: the provider-free governed Drive acquisition worker, an authority recheck on the existing
+  client, a lease-fenced durable resource deferral operation and success/crash integration tests.
+- Modified: Google Drive/root connector exports, the completion plan and repository records.
+- Superseded: component-only manual ordering is replaced for local execution by one explicit
+  capture→custody→select→defer composition. The individual components remain the sole
+  implementations and are not duplicated.
+- Retired or deleted: nothing. No compatibility path, schema or migration was introduced.
+- Preserved: exact provider bytes, existing root resources, Kafka/S3 contracts, immutable custody
+  history, all other connectors, Evidence, grounding, batching, retrieval, Think and disabled
+  deployment composition.
+- Deferred: complete revision-consistent Docs-content custody, normalization from trusted selected
+  bundles, incremental change recovery, effective permissions, live provider facts, load, deployed
+  process ownership and activation.
