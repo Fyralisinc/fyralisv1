@@ -12,8 +12,10 @@ from fyralis.connectors import adapt_notion_data_source_row_capture_v1
 from fyralis.connectors.notion import (
     NotionDataSourceCaptureInventoryV1,
     NotionPreparedDataSourceCaptureV1,
+    build_notion_data_source_property_capture_inventory_v1,
     build_notion_data_source_row_capture_inventory_v1,
     prepare_notion_data_source_capture_v1,
+    prepare_notion_data_source_property_capture_v1,
 )
 from fyralis.evidence import DocumentEntitlement, EntitlementCapability
 from tests.connectors.test_notion_data_source_inventory import AUTHORITY, _bound, _list
@@ -52,6 +54,42 @@ def _row(ordinal: int) -> dict[str, object]:
     }
 
 
+def _property_page(row: dict[str, object], *, order: int):
+    row_id = str(row["id"])
+    raw = row["properties"]
+    assert isinstance(raw, dict)
+    title = raw["Name"]
+    assert isinstance(title, dict)
+    values = title["title"]
+    assert isinstance(values, list)
+    payload = {
+        "object": "list",
+        "has_more": False,
+        "next_cursor": None,
+        "results": [
+            {
+                "object": "property_item",
+                "id": "title",
+                "type": "title",
+                "title": value,
+            }
+            for value in values
+        ],
+        "property_item": {
+            "id": "title",
+            "type": "title",
+            "title": {},
+            "next_url": None,
+        },
+    }
+    return _bound(
+        f"data_source/data-source-atlas/page/{row_id}/item/title/title",
+        "notion_data_source_property_items",
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode(),
+        order=order,
+    )
+
+
 def _representative_capture(row_count: int = ROW_COUNT):
     rows = tuple(_row(ordinal) for ordinal in range(row_count))
     query_pages = []
@@ -74,7 +112,7 @@ def _representative_capture(row_count: int = ROW_COUNT):
     row_custody = []
     for ordinal, row in enumerate(rows):
         row_id = str(row["id"])
-        block_order = terminal_query_order + (ordinal * 2) + 1
+        block_order = terminal_query_order + (ordinal * 3) + 1
         block = _bound(
             f"data_source/data-source-atlas/page/{row_id}/depth/1/block/{row_id}",
             "notion_data_source_block_children",
@@ -85,9 +123,11 @@ def _representative_capture(row_count: int = ROW_COUNT):
             f"data_source/data-source-atlas/page/{row_id}/metadata",
             "notion_data_source_page_metadata",
             json.dumps(row, sort_keys=True, separators=(",", ":")).encode(),
-            order=block_order + 1,
+            order=block_order + 2,
         )
-        row_custody.append((row_id, (block,), closing))
+        row_custody.append(
+            (row_id, (block,), (_property_page(row, order=block_order + 1),), closing)
+        )
     return tuple(query_pages), tuple(row_custody)
 
 
@@ -108,7 +148,7 @@ def test_prepared_query_custody_scales_across_one_thousand_rows() -> None:
             authority=AUTHORITY,
             row_page_id=row_id,
         )
-        for row_id, block_pages, closing in row_custody
+        for row_id, block_pages, _property_pages, closing in row_custody
     )
     replay = tuple(
         build_notion_data_source_row_capture_inventory_v1(
@@ -119,7 +159,7 @@ def test_prepared_query_custody_scales_across_one_thousand_rows() -> None:
             authority=AUTHORITY,
             row_page_id=row_id,
         )
-        for row_id, block_pages, closing in reversed(row_custody)
+        for row_id, block_pages, _property_pages, closing in reversed(row_custody)
     )
 
     assert len(first) == ROW_COUNT
@@ -144,8 +184,25 @@ def test_prepared_query_custody_scales_across_one_thousand_rows() -> None:
             closing,
             authority=AUTHORITY,
             entitlement=entitlement,
+            property_capture=prepare_notion_data_source_property_capture_v1(
+                build_notion_data_source_property_capture_inventory_v1(
+                    prepared.inventory,
+                    prepared,
+                    property_pages,
+                    closing,
+                    authority=AUTHORITY,
+                    row_page_id=row_id,
+                ),
+                prepared.inventory,
+                prepared,
+                property_pages,
+                closing,
+                authority=AUTHORITY,
+            ),
         )
-        for inventory, (_row_id, block_pages, closing) in zip(first, row_custody, strict=True)
+        for inventory, (row_id, block_pages, property_pages, closing) in zip(
+            first, row_custody, strict=True
+        )
     )
     assert len(adaptations) == ROW_COUNT
     assert adaptations[0].occurrence.document_key == "notion:page:row-00000"
@@ -175,7 +232,7 @@ def test_representative_11301_rows_stream_within_local_resource_ceiling() -> Non
         data_source_id="data-source-atlas",
     )
     digest = hashlib.sha256()
-    for row_id, block_pages, closing in row_custody:
+    for row_id, block_pages, property_pages, closing in row_custody:
         inventory = build_notion_data_source_row_capture_inventory_v1(
             prepared.inventory,
             prepared,
@@ -192,6 +249,21 @@ def test_representative_11301_rows_stream_within_local_resource_ceiling() -> Non
             closing,
             authority=AUTHORITY,
             entitlement=entitlement,
+            property_capture=prepare_notion_data_source_property_capture_v1(
+                build_notion_data_source_property_capture_inventory_v1(
+                    prepared.inventory,
+                    prepared,
+                    property_pages,
+                    closing,
+                    authority=AUTHORITY,
+                    row_page_id=row_id,
+                ),
+                prepared.inventory,
+                prepared,
+                property_pages,
+                closing,
+                authority=AUTHORITY,
+            ),
         )
         digest.update(adapted.occurrence.raw_content_digest.encode())
     elapsed = monotonic() - started
@@ -218,7 +290,7 @@ def test_prepared_query_custody_cannot_be_forged_or_reused_under_changed_authori
     copied_inventory = NotionDataSourceCaptureInventoryV1.model_validate(
         prepared.inventory.model_dump(mode="python"), strict=True
     )
-    row_id, block_pages, closing = row_custody[0]
+    row_id, block_pages, _property_pages, closing = row_custody[0]
     with pytest.raises(ValueError, match="requires its exact verified inventory"):
         build_notion_data_source_row_capture_inventory_v1(
             copied_inventory,

@@ -13,6 +13,7 @@ from fyralis.connectors.notion.data_source_inventory import (
     NotionDataSourceCaptureInventoryV1,
     NotionDataSourceRowCaptureInventoryV1,
     NotionPreparedDataSourceCaptureV1,
+    NotionPreparedDataSourcePropertyCaptureV1,
     build_notion_data_source_capture_inventory_v1,
     build_notion_data_source_row_capture_inventory_v1,
 )
@@ -50,14 +51,22 @@ class NotionDocumentAdaptationV1(Contract):
     primary_object_claim: SourceGroundedPrimaryObjectClaimV1
     capture_inventory_digest: Sha256Hex
     data_source_inventory_digest: Sha256Hex | None = None
+    property_inventory_digest: Sha256Hex | None = None
     attachment_inventory_digest: Sha256Hex | None = None
 
     @model_validator(mode="after")
     def claim_matches_document(self) -> NotionDocumentAdaptationV1:
         expected = f"notion:page:{self.primary_object_claim.reference_value}"
         is_data_source_row = self.occurrence.mime_type == "application/vnd.notion.database-row"
-        if self.occurrence.document_key != expected or is_data_source_row != (
+        has_data_source_receipts = (
             self.data_source_inventory_digest is not None
+            and self.property_inventory_digest is not None
+        )
+        if (
+            self.occurrence.document_key != expected
+            or is_data_source_row != has_data_source_receipts
+            or (self.data_source_inventory_digest is None)
+            != (self.property_inventory_digest is None)
         ):
             raise ValueError("Notion document occurrence and primary claim do not match")
         return self
@@ -522,6 +531,7 @@ def adapt_notion_data_source_row_capture_v1(
     *,
     authority: NotionDataSourceAuthorityV1,
     entitlement: DocumentEntitlement,
+    property_capture: NotionPreparedDataSourcePropertyCaptureV1,
     predecessor_revision_key: str | None = None,
 ) -> NotionDocumentAdaptationV1:
     """Adapt one revision-fenced data-source row through the canonical document contract."""
@@ -538,6 +548,8 @@ def adapt_notion_data_source_row_capture_v1(
         raise TypeError("Notion row adapter requires trusted data-source authority")
     if type(entitlement) is not DocumentEntitlement:
         raise TypeError("Notion row adapter requires trusted document entitlement")
+    if type(property_capture) is not NotionPreparedDataSourcePropertyCaptureV1:
+        raise TypeError("Notion row adapter requires verified property custody")
     trusted = NotionDataSourceAuthorityV1.model_validate(
         authority.model_dump(mode="python"), strict=True
     )
@@ -594,6 +606,30 @@ def adapt_notion_data_source_row_capture_v1(
     )
     if rebuilt_row != verified_row:
         raise ValueError("Notion row inventory does not match supplied custody")
+    property_inventory = property_capture.inventory
+    if (
+        property_inventory.installation_generation != verified_row.installation_generation
+        or property_inventory.data_source_id != verified_row.data_source_id
+        or property_inventory.row_page_id != verified_row.row_page_id
+        or property_inventory.revision_key != verified_row.revision_key
+        or property_inventory.data_source_inventory_digest
+        != verified_row.data_source_inventory_digest
+        or property_inventory.capture_authority_digest != verified_row.capture_authority_digest
+        or property_inventory.delivery_partition != verified_row.delivery_partition
+        or property_inventory.opening_query_delivery_order
+        != verified_row.opening_query_delivery_order
+        or property_inventory.query_terminal_delivery_order
+        != verified_row.query_terminal_delivery_order
+        or property_inventory.opening_row_digest != verified_row.opening_row_digest
+        or property_inventory.closing_metadata_delivery_order
+        != verified_row.closing_metadata_delivery_order
+        or property_inventory.closing_metadata_digest != verified_row.closing_metadata_digest
+    ):
+        raise ValueError("Notion property custody does not match the row inventory")
+    block_orders = {value[2] for value in verified_row.block_page_digests}
+    property_orders = {value[4] for value in property_inventory.property_page_digests}
+    if block_orders & property_orders:
+        raise ValueError("Notion descendant delivery offsets overlap")
     row = _query_row(
         query_pages,
         data_source_id=verified_row.data_source_id,
@@ -607,11 +643,13 @@ def adapt_notion_data_source_row_capture_v1(
         or trusted_entitlement.observed_at < updated_at
     ):
         raise ValueError("Notion row requires a current trusted entitlement")
-    title = unicodedata.normalize("NFC", _title(row) or selected.display_name).strip()
+    properties = _stable_row_properties(row, property_capture=property_capture)
+    title = unicodedata.normalize(
+        "NFC", _stable_row_title(properties) or selected.display_name
+    ).strip()
     locator = row.get("url")
     if type(locator) is not str or not locator.strip():
         locator = f"notion://{trusted.workspace_id}/{verified_row.row_page_id}"
-    properties = _stable_row_properties(row)
     blocks = (
         DocumentBlock(
             kind=DocumentBlockKind.HEADING,
@@ -699,6 +737,7 @@ def adapt_notion_data_source_row_capture_v1(
         primary_object_claim=claim,
         capture_inventory_digest=verified_row.inventory_digest,
         data_source_inventory_digest=verified_data_source.inventory_digest,
+        property_inventory_digest=property_inventory.inventory_digest,
     )
 
 
@@ -803,7 +842,9 @@ def _query_row(
     return found
 
 
-def _stable_row_properties(row: dict[str, object]) -> dict[str, object]:
+def _stable_row_properties(
+    row: dict[str, object], *, property_capture: NotionPreparedDataSourcePropertyCaptureV1
+) -> dict[str, object]:
     properties = row.get("properties")
     if type(properties) is not dict or not properties:
         raise ValueError("Notion row properties are malformed")
@@ -814,13 +855,31 @@ def _stable_row_properties(row: dict[str, object]) -> dict[str, object]:
         property_type = raw.get("type")
         if type(property_type) is not str or property_type not in _SUPPORTED_ROW_PROPERTY_TYPES:
             raise ValueError(f"unsupported Notion row property type: {property_type}")
-        if property_type not in raw:
-            raise ValueError("Notion row property value is missing")
+        if property_type in {"people", "rich_text", "title"}:
+            property_id = raw.get("id")
+            if type(property_id) is not str:
+                raise ValueError("Notion row property identity is malformed")
+            value: object = list(property_capture.property_value(property_id, property_type))
+        else:
+            if property_type not in raw:
+                raise ValueError("Notion row property value is missing")
+            value = raw[property_type]
         stable[unicodedata.normalize("NFC", name)] = {
             "type": property_type,
-            "value": _without_transport_volatility(raw[property_type]),
+            "value": _without_transport_volatility(value),
         }
     return stable
+
+
+def _stable_row_title(properties: dict[str, object]) -> str | None:
+    for name in sorted(properties):
+        raw = properties[name]
+        if type(raw) is not dict or raw.get("type") != "title":
+            continue
+        title = unicodedata.normalize("NFC", _rich_text(raw.get("value"))).strip()
+        if title:
+            return title
+    return None
 
 
 def _without_transport_volatility(value: object) -> object:

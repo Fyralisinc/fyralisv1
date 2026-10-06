@@ -11050,3 +11050,19 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   the replacement and consumer effects.
 - Evidence: deterministic fixtures for each admitted family, substituted-byte rejection, volatile
   avatar removal and relation fail-closed behavior.
+
+## DEC-20261006-398 — Replace, do not supplement, query-row paginated values
+
+- Status: accepted for local/provider-free C16D2g5; runtime composition and live/deployed behavior
+  remain unapproved.
+- Context: keeping an optional prepared-property argument would leave two canonical renderers and
+  allow a caller to keep using provider-truncated arrays. Once complete custody is semantically used,
+  its receipt must remain traceable through projection.
+- Decision: require the verified property capture for every data-source row adaptation. Render
+  title, rich-text and people only from it, reject mismatched or overlapping custody, and propagate
+  its inventory digest. Remove the old query-array fallback rather than feature-flagging it.
+- Consequences: callers must collect and verify property pages before canonical adaptation. Existing
+  complete values retain their canonical bytes, while truncated values become complete. Runtime
+  composition is a separate gate and cannot silently bypass the requirement.
+- Evidence: truncated/full replacement fixture, complete-value compatibility regression, projection
+  receipt lineage, distinct-offset rejection, 1,000-row regression and opt-in 11,301-row gate.

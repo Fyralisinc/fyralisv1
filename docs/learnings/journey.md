@@ -5037,7 +5037,9 @@ does not authorize another Codex CLI call.
   remain unproven. C16D2g4-local adds only a process-local verifier/materializer for title,
   rich-text and people values whose exact pages reproduce that inventory. Relation and rollup
   semantics still fail closed, and no canonical Evidence or runtime path consumes the prepared
-  values.
+  values. C16D2g5-local now makes that prepared capture mandatory for canonical database-row
+  adaptation, replaces only those three query-row arrays and carries the property receipt through
+  projection. Complete query values remain byte-compatible; runtime composition is still absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20233,3 +20235,31 @@ Lifecycle accounting:
   behavior, pending routes, downstream batching and disabled Think roles.
 - Deferred: canonical adapter consumption, relation/rollup/formula/file semantics, dependency and
   related-resource access, provider truth, deployment and activation.
+
+## 2026-10-06 — C16D2g5 replaces truncated row arrays in the sole canonical adapter
+
+Tests first supplied a truncated query-row title and a complete property-item title, requiring the
+canonical heading and property JSON to use only the latter. The adapter now requires the guarded
+C16D2g4 capture, proves all shared authority, revision, partition, opening and closing facts against
+the row inventory, rejects overlapping descendant offsets, and renders title, rich-text and people
+from complete property pages. The property-inventory digest is retained on both adaptation and
+projection receipts.
+
+The existing complete-query fixture and the fixed 11,301-row semantic digest remain unchanged, so
+this is a replacement rather than a parallel rendering mode. The opt-in 11,301-row local resource
+gate passed under its existing 120-second / 768-MiB ceilings with property verification active.
+
+Lifecycle accounting:
+
+- Added: one additive property-inventory receipt field, truncated-query replacement proof,
+  descendant-offset collision/serialized-lineage rejection and updated representative property
+  custody.
+- Modified: the sole data-source row adapter and projection receipt now require/retain verified
+  property custody; scale fixtures model distinct block/property delivery offsets.
+- Superseded: query-row arrays are no longer semantic authority for title, rich-text or people.
+- Retired or deleted: the old fallback rendering path for those three families. No compatibility
+  flag or dual-read path remains.
+- Preserved: canonical bytes for complete query values, scalar property and block rendering,
+  tenant/source/install/access fences, pending routes, downstream batching and disabled Think.
+- Deferred: coordinator/runtime construction of the property receipt, relation/rollup/formula/file
+  semantics, dependency access, provider truth, deployment and activation.

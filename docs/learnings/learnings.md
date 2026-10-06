@@ -7071,3 +7071,13 @@ families without their access proof.
 Future guardrail: first build a pure materializer that replays the exact completeness receipt and
 admits only self-contained value families. Change canonical Evidence in a separate boundary with
 explicit old/new compatibility assertions and a complete consumer scan.
+
+## LRN-20261006-INGESTION-125 — A complete semantic source must replace its incomplete fallback
+
+Making complete property custody optional at the canonical adapter would preserve a caller-selected
+path to truncated state and create two valid digests for the same source revision. It would also
+lose the custody fact that justifies the newly admitted bytes.
+
+Future guardrail: once compatibility is proven, make the complete input mandatory, delete the old
+fallback and propagate its immutable receipt through projection. Keep runtime composition separate
+until it can satisfy the stronger adapter contract end to end.

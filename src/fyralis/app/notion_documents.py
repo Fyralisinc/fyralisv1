@@ -4,7 +4,7 @@ import hashlib
 import json
 from typing import Annotated
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from fyralis.connectors import (
     NotionAuthorityRestrictionV1,
@@ -39,7 +39,14 @@ class NotionDocumentProjectionReceiptV1(Contract):
     binding_ids: tuple[str, ...]
     capture_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     data_source_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+    property_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
     attachment_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+
+    @model_validator(mode="after")
+    def data_source_receipts_are_consistent(self) -> NotionDocumentProjectionReceiptV1:
+        if (self.data_source_inventory_digest is None) != (self.property_inventory_digest is None):
+            raise ValueError("Notion data-source receipt lineage is inconsistent")
+        return self
 
 
 class NotionDocumentLifecycleReceiptV1(Contract):
@@ -301,6 +308,7 @@ class NotionDocumentProjectionService:
             binding_ids=tuple(binding_ids),
             capture_inventory_digest=value.capture_inventory_digest,
             data_source_inventory_digest=value.data_source_inventory_digest,
+            property_inventory_digest=value.property_inventory_digest,
             attachment_inventory_digest=value.attachment_inventory_digest,
         )
 

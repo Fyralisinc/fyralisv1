@@ -8,6 +8,7 @@ import pytest
 
 from fyralis.app.notion_documents import (
     NotionDocumentLifecycleService,
+    NotionDocumentProjectionReceiptV1,
     NotionDocumentProjectionService,
 )
 from fyralis.connectors import (
@@ -17,7 +18,9 @@ from fyralis.connectors import (
 )
 from fyralis.connectors.notion import (
     build_notion_data_source_capture_inventory_v1,
+    build_notion_data_source_property_capture_inventory_v1,
     build_notion_data_source_row_capture_inventory_v1,
+    prepare_notion_data_source_property_capture_v1,
 )
 from fyralis.evidence import (
     DocumentBlockKind,
@@ -47,6 +50,74 @@ def _entitlement() -> DocumentEntitlement:
     )
 
 
+def _property_pages(row: dict[str, object], *, first_order: int):
+    properties = row["properties"]
+    assert isinstance(properties, dict)
+    pages = []
+    for raw in properties.values():
+        assert isinstance(raw, dict)
+        property_type = raw["type"]
+        if property_type not in {"people", "rich_text", "title"}:
+            continue
+        property_id = raw["id"]
+        values = raw[property_type]
+        assert isinstance(property_id, str)
+        assert isinstance(values, list)
+        payload = {
+            "object": "list",
+            "has_more": False,
+            "next_cursor": None,
+            "results": [
+                {
+                    "object": "property_item",
+                    "id": property_id,
+                    "type": property_type,
+                    property_type: value,
+                }
+                for value in values
+            ],
+            "property_item": {
+                "id": property_id,
+                "type": property_type,
+                property_type: {},
+                "next_url": None,
+            },
+        }
+        pages.append(
+            _bound(
+                (f"data_source/data-source-atlas/page/row-one/item/{property_type}/{property_id}"),
+                "notion_data_source_property_items",
+                json.dumps(payload, sort_keys=True, separators=(",", ":")).encode(),
+                order=first_order + len(pages),
+            )
+        )
+    return tuple(pages)
+
+
+def _prepared_properties(
+    data_source,
+    query_pages,
+    property_pages,
+    closing,
+):
+    inventory = build_notion_data_source_property_capture_inventory_v1(
+        data_source,
+        query_pages,
+        property_pages,
+        closing,
+        authority=AUTHORITY,
+        row_page_id="row-one",
+    )
+    return prepare_notion_data_source_property_capture_v1(
+        inventory,
+        data_source,
+        query_pages,
+        property_pages,
+        closing,
+        authority=AUTHORITY,
+    )
+
+
 def _row_tombstone(*, archived: bool = True):
     row = _row()
     row["archived"] = archived
@@ -70,7 +141,8 @@ def _row_tombstone(*, archived: bool = True):
 
 
 def _adaptation(row_override: dict[str, object] | None = None):
-    query_pages, block_pages, closing = _capture()
+    query_pages, block_pages, _closing = _capture()
+    captured_row = _row() if row_override is None else row_override
     if row_override is not None:
         query_pages = (
             _bound(
@@ -82,12 +154,13 @@ def _adaptation(row_override: dict[str, object] | None = None):
             ),
             query_pages[1],
         )
-        closing = _bound(
-            "data_source/data-source-atlas/page/row-one/metadata",
-            "notion_data_source_page_metadata",
-            json.dumps(row_override, sort_keys=True, separators=(",", ":")).encode(),
-            order=5,
-        )
+    property_pages = _property_pages(captured_row, first_order=5)
+    closing = _bound(
+        "data_source/data-source-atlas/page/row-one/metadata",
+        "notion_data_source_page_metadata",
+        json.dumps(captured_row, sort_keys=True, separators=(",", ":")).encode(),
+        order=5 + len(property_pages),
+    )
     data_source = build_notion_data_source_capture_inventory_v1(
         query_pages,
         authority=AUTHORITY,
@@ -101,6 +174,7 @@ def _adaptation(row_override: dict[str, object] | None = None):
         authority=AUTHORITY,
         row_page_id="row-one",
     )
+    prepared_properties = _prepared_properties(data_source, query_pages, property_pages, closing)
     return adapt_notion_data_source_row_capture_v1(
         row,
         data_source,
@@ -109,6 +183,7 @@ def _adaptation(row_override: dict[str, object] | None = None):
         closing,
         authority=AUTHORITY,
         entitlement=_entitlement(),
+        property_capture=prepared_properties,
     )
 
 
@@ -120,6 +195,7 @@ def test_complete_row_becomes_deterministic_canonical_document() -> None:
     assert adapted.occurrence.mime_type == "application/vnd.notion.database-row"
     assert adapted.occurrence.access == AUTHORITY.selected_data_sources[0].access
     assert adapted.data_source_inventory_digest is not None
+    assert adapted.property_inventory_digest is not None
     assert adapted.primary_object_claim.reference_namespace == "notion.page.id"
     assert adapted.primary_object_claim.reference_value == "row-one"
     assert tuple(block.kind for block in adapted.occurrence.blocks) == (
@@ -133,6 +209,84 @@ def test_complete_row_becomes_deterministic_canonical_document() -> None:
     normalized = normalize_notion_document_v1(adapted.occurrence)
     assert normalized.sections
     assert "Ship Atlas" in normalized.sections[0].content
+
+
+def test_complete_property_capture_replaces_truncated_query_values() -> None:
+    query_pages, block_pages, _closing = _capture()
+    row = _row(title="Ship…")
+    query_pages = (
+        _bound(
+            "data_source/data-source-atlas/query",
+            "notion_data_source_query",
+            _list([row], next_cursor="query-next"),
+            order=1,
+            next_cursor="query-next",
+        ),
+        query_pages[1],
+    )
+    property_pages = _property_pages(_row(title="Ship Atlas"), first_order=5)
+    closing = _bound(
+        "data_source/data-source-atlas/page/row-one/metadata",
+        "notion_data_source_page_metadata",
+        json.dumps(row, sort_keys=True, separators=(",", ":")).encode(),
+        order=6,
+    )
+    data_source = build_notion_data_source_capture_inventory_v1(
+        query_pages, authority=AUTHORITY, data_source_id="data-source-atlas"
+    )
+    row_inventory = build_notion_data_source_row_capture_inventory_v1(
+        data_source,
+        query_pages,
+        block_pages,
+        closing,
+        authority=AUTHORITY,
+        row_page_id="row-one",
+    )
+    prepared_properties = _prepared_properties(data_source, query_pages, property_pages, closing)
+
+    adapted = adapt_notion_data_source_row_capture_v1(
+        row_inventory,
+        data_source,
+        query_pages,
+        block_pages,
+        closing,
+        authority=AUTHORITY,
+        entitlement=_entitlement(),
+        property_capture=prepared_properties,
+    )
+
+    assert adapted.occurrence.title == "Ship Atlas"
+    assert '"plain_text":"Ship Atlas"' in adapted.occurrence.blocks[1].text
+    assert "Ship…" not in adapted.occurrence.blocks[1].text
+
+
+def test_row_adapter_rejects_overlapping_descendant_delivery_offsets() -> None:
+    query_pages, block_pages, closing = _capture()
+    property_pages = _property_pages(_row(), first_order=3)
+    data_source = build_notion_data_source_capture_inventory_v1(
+        query_pages, authority=AUTHORITY, data_source_id="data-source-atlas"
+    )
+    row_inventory = build_notion_data_source_row_capture_inventory_v1(
+        data_source,
+        query_pages,
+        block_pages,
+        closing,
+        authority=AUTHORITY,
+        row_page_id="row-one",
+    )
+    prepared_properties = _prepared_properties(data_source, query_pages, property_pages, closing)
+
+    with pytest.raises(ValueError, match="delivery offsets overlap"):
+        adapt_notion_data_source_row_capture_v1(
+            row_inventory,
+            data_source,
+            query_pages,
+            block_pages,
+            closing,
+            authority=AUTHORITY,
+            entitlement=_entitlement(),
+            property_capture=prepared_properties,
+        )
 
 
 def test_row_recapture_delivery_volatility_does_not_change_canonical_occurrence() -> None:
@@ -159,11 +313,12 @@ def test_row_recapture_delivery_volatility_does_not_change_canonical_occurrence(
         )
         for page in block_pages
     )
+    shifted_properties = _property_pages(_row(), first_order=15)
     shifted_closing = _bound(
         closing.resource_id,
         closing.resource_kind,
         closing.raw_response,
-        order=closing.delivery_order + 10,
+        order=16,
     )
     data_source = build_notion_data_source_capture_inventory_v1(
         shifted_query,
@@ -178,6 +333,9 @@ def test_row_recapture_delivery_volatility_does_not_change_canonical_occurrence(
         authority=AUTHORITY,
         row_page_id="row-one",
     )
+    prepared_properties = _prepared_properties(
+        data_source, shifted_query, shifted_properties, shifted_closing
+    )
     recaptured = adapt_notion_data_source_row_capture_v1(
         row,
         data_source,
@@ -186,6 +344,7 @@ def test_row_recapture_delivery_volatility_does_not_change_canonical_occurrence(
         shifted_closing,
         authority=AUTHORITY,
         entitlement=_entitlement(),
+        property_capture=prepared_properties,
     )
 
     original = _adaptation()
@@ -217,11 +376,12 @@ def test_row_adapter_rejects_unaccepted_property_families_without_silent_loss() 
         next_cursor="query-next",
     )
     query_pages = (first, query_pages[1])
+    property_pages = _property_pages(row, first_order=5)
     closing = _bound(
         "data_source/data-source-atlas/page/row-one/metadata",
         "notion_data_source_page_metadata",
         json.dumps(row, sort_keys=True, separators=(",", ":")).encode(),
-        order=5,
+        order=5 + len(property_pages),
     )
     data_source = build_notion_data_source_capture_inventory_v1(
         query_pages,
@@ -236,6 +396,7 @@ def test_row_adapter_rejects_unaccepted_property_families_without_silent_loss() 
         authority=AUTHORITY,
         row_page_id="row-one",
     )
+    prepared_properties = _prepared_properties(data_source, query_pages, property_pages, closing)
 
     with pytest.raises(ValueError, match="unsupported Notion row property type: files"):
         adapt_notion_data_source_row_capture_v1(
@@ -246,6 +407,7 @@ def test_row_adapter_rejects_unaccepted_property_families_without_silent_loss() 
             closing,
             authority=AUTHORITY,
             entitlement=_entitlement(),
+            property_capture=prepared_properties,
         )
 
 
@@ -326,6 +488,11 @@ def test_row_projection_reuses_document_evidence_object_path(
 
     assert replay == first
     assert first.data_source_inventory_digest == adapted.data_source_inventory_digest
+    assert first.property_inventory_digest == adapted.property_inventory_digest
+    inconsistent = first.model_dump(mode="python")
+    inconsistent["property_inventory_digest"] = None
+    with pytest.raises(ValueError, match="data-source receipt lineage is inconsistent"):
+        NotionDocumentProjectionReceiptV1.model_validate(inconsistent, strict=True)
     assert first.document.section_count >= 1
     assert first.binding_ids
     resolved = objects.resolve_source_reference(

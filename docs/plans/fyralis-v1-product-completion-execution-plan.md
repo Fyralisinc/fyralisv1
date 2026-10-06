@@ -757,6 +757,10 @@ C16D2g4-local replays that exact receipt into a guarded process-local view for t
 self-contained paginated families: title, rich-text and people. It removes only avatar URL transport
 volatility and rejects relation/rollup semantics. The active canonical adapter remains unchanged so
 this semantic proof does not create an accidental second Evidence architecture.
+C16D2g5-local replaces the old query-array renderer rather than adding an optional second path.
+Canonical row adaptation requires the guarded property capture, proves it matches the block/row
+revision fence, renders only title/rich-text/people from complete pages and propagates the property
+receipt. Complete query values remain byte-compatible; runtime composition remains a later gate.
 
 ### Exit gate per capability row
 
@@ -905,6 +909,7 @@ fetchers or manifests alone do not meet this gate.
 | C16D2g2-local — locally complete | Notion paginated property-item custody | Encoded property IDs, five documented paginated families, opaque-cursor terminal chains and exact raw receipts pass; values remain semantically inert and concurrent closing-read order is unproven |
 | C16D2g3-local — locally complete | Notion revision-fenced property inventory | Every declared paginated property requires a terminal same-partition chain strictly inside the query/closing-metadata fence; partial, racing and extra custody fails closed without semantic use |
 | C16D2g4-local — locally complete | Notion safe property-value materialization | Exact receipt replay yields complete process-local title/rich-text/people values; byte substitution and relation/rollup semantics fail closed, with no canonical Evidence consumer |
+| C16D2g5-local — locally complete | Notion complete-property canonical replacement | The sole row adapter requires matching property custody, replaces truncated title/rich-text/people arrays, rejects offset overlap and retains the receipt; complete-value canonical bytes and the 11,301-row gate pass |
 | C16D2c3b…live | Remaining Notion database/lifecycle and provider qualification | Pre-009 recapture/fencing, dependency/access-qualified formula/relation/rollup/file semantics, provider-derived moves and inherited ACLs, retained-child reconciliation, external/file-upload/media attachments, approved live shadow and deployed load/SLO qualification |
 | C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

@@ -7620,6 +7620,19 @@
       },
       "primary_object_claim": {
         "$ref": "#/$defs/SourceGroundedPrimaryObjectClaimV1"
+      },
+      "property_inventory_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Property Inventory Digest"
       }
     },
     "required": [
