@@ -1,0 +1,352 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from collections import deque
+from typing import Protocol
+
+from fyralis.connectors.runtime import RawCaptureCommandV2, RawObjectReceiptV2, raw_object_key_v2
+
+from .client import (
+    _GOOGLE_FOLDER_MIME_TYPE,
+    GoogleDriveAcquisitionError,
+    _authority_digest,
+    _contract_digest,
+    _discovered_file,
+)
+from .types import (
+    GoogleDriveCapturedPageV1,
+    GoogleDriveCustodiedPageV1,
+    GoogleDriveDiscoveredFileV1,
+    GoogleDriveInstallationAuthorityV1,
+    GoogleDriveRootCustodyReceiptV1,
+    GoogleDriveRootInventoryV1,
+    GoogleDriveStableRootCaptureV1,
+    GoogleDriveStableRootInventoryV1,
+    _strict_json_object,
+)
+
+_RAW_STREAM = "fyralis.v1.raw.google_drive"
+
+
+class GoogleDriveRawCustody(Protocol):
+    def put_if_absent(
+        self, key: str, content: bytes, content_digest: str
+    ) -> RawObjectReceiptV2: ...
+
+    def read(self, key: str) -> bytes: ...
+
+
+def custody_google_drive_root_capture_v1(
+    capture: GoogleDriveStableRootCaptureV1,
+    authority: GoogleDriveInstallationAuthorityV1,
+    *,
+    objects: GoogleDriveRawCustody,
+) -> GoogleDriveRootCustodyReceiptV1:
+    stable = capture.stable_inventory
+    if stable.authority_digest != _authority_digest(authority):
+        raise GoogleDriveAcquisitionError("Google Drive capture authority does not match")
+    root_file_id = stable.inventory.root_file_id
+    if not any(root.root_file_id == root_file_id for root in authority.selected_roots):
+        raise GoogleDriveAcquisitionError("Google Drive capture root is no longer selected")
+    pages: list[GoogleDriveCustodiedPageV1] = []
+    for page in capture.pages:
+        capture_id = _page_capture_id(authority, root_file_id, page)
+        command = _command(authority, root_file_id, page, capture_id)
+        stored = objects.put_if_absent(
+            raw_object_key_v2(command), page.raw_response, page.raw_digest
+        )
+        try:
+            object_receipt = RawObjectReceiptV2.model_validate(
+                stored.model_dump(mode="python"), strict=True
+            )
+        except (AttributeError, ValueError) as error:
+            raise GoogleDriveAcquisitionError(
+                "Google Drive raw custody returned a malformed receipt"
+            ) from error
+        if (
+            object_receipt.object_key != raw_object_key_v2(command)
+            or object_receipt.content_digest != page.raw_digest
+            or object_receipt.content_length != len(page.raw_response)
+        ):
+            raise GoogleDriveAcquisitionError(
+                "Google Drive raw custody failed integrity verification"
+            )
+        pages.append(
+            GoogleDriveCustodiedPageV1(
+                sequence=page.sequence,
+                kind=page.kind,
+                scope_file_id=page.scope_file_id,
+                request_cursor_digest=page.request_cursor_digest,
+                capture_id=capture_id,
+                object_receipt=object_receipt,
+            )
+        )
+    return GoogleDriveRootCustodyReceiptV1(
+        authority_digest=_authority_digest(authority),
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        root_file_id=root_file_id,
+        stable_inventory_digest=capture.stable_inventory_digest,
+        pages=tuple(pages),
+    )
+
+
+def replay_google_drive_root_custody_v1(
+    receipt: GoogleDriveRootCustodyReceiptV1,
+    authority: GoogleDriveInstallationAuthorityV1,
+    *,
+    objects: object,
+) -> GoogleDriveStableRootInventoryV1:
+    expected = (
+        _authority_digest(authority),
+        authority.tenant_id,
+        authority.source_instance_id,
+        authority.connector_installation_id,
+        authority.installation_generation,
+    )
+    actual = (
+        receipt.authority_digest,
+        receipt.tenant_id,
+        receipt.source_instance_id,
+        receipt.connector_installation_id,
+        receipt.installation_generation,
+    )
+    if actual != expected or not authority.enabled:
+        raise GoogleDriveAcquisitionError("Google Drive custody authority does not match")
+    root = next(
+        (item for item in authority.selected_roots if item.root_file_id == receipt.root_file_id),
+        None,
+    )
+    if root is None:
+        raise GoogleDriveAcquisitionError("Google Drive custody root is no longer selected")
+    reader = getattr(objects, "read", None)
+    if not callable(reader):
+        raise GoogleDriveAcquisitionError("Google Drive raw custody reader is unavailable")
+    captured: list[GoogleDriveCapturedPageV1] = []
+    for page in receipt.pages:
+        descriptor = GoogleDriveCapturedPageV1(
+            sequence=page.sequence,
+            kind=page.kind,
+            scope_file_id=page.scope_file_id,
+            request_cursor_digest=page.request_cursor_digest,
+            raw_response=b"placeholder",
+            raw_digest=hashlib.sha256(b"placeholder").hexdigest(),
+        )
+        expected_capture_id = _page_capture_id(
+            authority,
+            receipt.root_file_id,
+            descriptor,
+            raw_digest=page.object_receipt.content_digest,
+        )
+        command = _command(authority, receipt.root_file_id, descriptor, expected_capture_id)
+        if (
+            page.capture_id != expected_capture_id
+            or page.object_receipt.object_key != raw_object_key_v2(command)
+        ):
+            raise GoogleDriveAcquisitionError("Google Drive custody page identity is invalid")
+        try:
+            raw = reader(page.object_receipt.object_key)
+        except Exception as error:
+            raise GoogleDriveAcquisitionError("Google Drive raw custody read failed") from error
+        if (
+            type(raw) is not bytes
+            or hashlib.sha256(raw).hexdigest() != page.object_receipt.content_digest
+            or len(raw) != page.object_receipt.content_length
+        ):
+            raise GoogleDriveAcquisitionError(
+                "Google Drive raw custody failed integrity verification"
+            )
+        captured.append(
+            descriptor.model_copy(
+                update={"raw_response": raw, "raw_digest": page.object_receipt.content_digest}
+            )
+        )
+    stable = _replay_capture(authority, receipt.root_file_id, tuple(captured))
+    if _contract_digest(stable) != receipt.stable_inventory_digest:
+        raise GoogleDriveAcquisitionError("Google Drive custody stable inventory is invalid")
+    return stable
+
+
+def _replay_capture(
+    authority: GoogleDriveInstallationAuthorityV1,
+    root_file_id: str,
+    pages: tuple[GoogleDriveCapturedPageV1, ...],
+) -> GoogleDriveStableRootInventoryV1:
+    root = next(item for item in authority.selected_roots if item.root_file_id == root_file_id)
+    if len(pages) < 4 or tuple(page.sequence for page in pages) != tuple(range(len(pages))):
+        raise GoogleDriveAcquisitionError("Google Drive custody page sequence is invalid")
+    principal, start, root_page = pages[:3]
+    if (
+        principal.kind != "provider_principal"
+        or start.kind != "start_page_token"
+        or root_page.kind != "root_metadata"
+        or any(page.scope_file_id != root_file_id for page in (principal, start, root_page))
+        or any(page.request_cursor_digest is not None for page in (principal, start, root_page))
+    ):
+        raise GoogleDriveAcquisitionError("Google Drive custody page order is invalid")
+    principal_payload = _strict_json_object(principal.raw_response)
+    if principal_payload != {"user": {"permissionId": authority.provider_principal_id}}:
+        raise GoogleDriveAcquisitionError("Google Drive custody principal is invalid")
+    start_payload = _strict_json_object(start.raw_response)
+    if (
+        set(start_payload) != {"kind", "startPageToken"}
+        or start_payload.get("kind") != "drive#startPageToken"
+    ):
+        raise GoogleDriveAcquisitionError("Google Drive custody start token is invalid")
+    start_token = start_payload.get("startPageToken")
+    if type(start_token) is not str or not start_token:
+        raise GoogleDriveAcquisitionError("Google Drive custody start token is invalid")
+    root_record = _discovered_file(
+        _strict_json_object(root_page.raw_response), root, parent_file_id=None, depth=0
+    )
+    records = {root_file_id: root_record}
+    folders: deque[GoogleDriveDiscoveredFileV1] = deque()
+    if root_record.mime_type == _GOOGLE_FOLDER_MIME_TYPE:
+        folders.append(root_record)
+    index = 3
+    page_count = 0
+    while folders:
+        parent = folders.popleft()
+        cursor: str | None = None
+        seen_child_cursors: set[str] = set()
+        child_folders: list[GoogleDriveDiscoveredFileV1] = []
+        while True:
+            if index >= len(pages):
+                raise GoogleDriveAcquisitionError("Google Drive custody children are incomplete")
+            page = pages[index]
+            index += 1
+            if (
+                page.kind != "children_page"
+                or page.scope_file_id != parent.file_id
+                or page.request_cursor_digest != _cursor_digest(cursor)
+            ):
+                raise GoogleDriveAcquisitionError("Google Drive custody child page is invalid")
+            payload = _strict_json_object(page.raw_response)
+            if (
+                not set(payload) <= {"files", "nextPageToken"}
+                or type(payload.get("files")) is not list
+            ):
+                raise GoogleDriveAcquisitionError("Google Drive custody child page is malformed")
+            page_count += 1
+            files = payload["files"]
+            assert isinstance(files, list)
+            for raw_file in files:
+                if type(raw_file) is not dict:
+                    raise GoogleDriveAcquisitionError("Google Drive custody file is malformed")
+                item = _discovered_file(
+                    raw_file, root, parent_file_id=parent.file_id, depth=parent.depth + 1
+                )
+                if item.file_id in records:
+                    raise GoogleDriveAcquisitionError("Google Drive custody repeated a file")
+                records[item.file_id] = item
+                if item.mime_type == _GOOGLE_FOLDER_MIME_TYPE:
+                    child_folders.append(item)
+            cursor_value = payload.get("nextPageToken")
+            if cursor_value is None:
+                break
+            if type(cursor_value) is not str or not cursor_value:
+                raise GoogleDriveAcquisitionError("Google Drive custody child cursor is malformed")
+            if cursor_value in seen_child_cursors:
+                raise GoogleDriveAcquisitionError("Google Drive custody repeated a child cursor")
+            seen_child_cursors.add(cursor_value)
+            cursor = cursor_value
+        folders.extend(sorted(child_folders, key=lambda item: item.file_id))
+    change_count = 0
+    cursor = start_token
+    seen_change_cursors = {start_token}
+    new_token: str | None = None
+    while index < len(pages):
+        page = pages[index]
+        index += 1
+        if (
+            page.kind != "change_page"
+            or page.scope_file_id != root_file_id
+            or page.request_cursor_digest != _cursor_digest(cursor)
+        ):
+            raise GoogleDriveAcquisitionError("Google Drive custody change page is invalid")
+        payload = _strict_json_object(page.raw_response)
+        if (
+            not set(payload) <= {"kind", "changes", "nextPageToken", "newStartPageToken"}
+            or payload.get("kind") != "drive#changeList"
+            or payload.get("changes") != []
+        ):
+            raise GoogleDriveAcquisitionError("Google Drive custody change page is malformed")
+        change_count += 1
+        next_token = payload.get("nextPageToken")
+        terminal = payload.get("newStartPageToken")
+        if next_token is None:
+            if type(terminal) is not str or not terminal:
+                raise GoogleDriveAcquisitionError("Google Drive custody change chain is incomplete")
+            new_token = terminal
+            break
+        if terminal is not None or type(next_token) is not str or not next_token:
+            raise GoogleDriveAcquisitionError("Google Drive custody change cursor is malformed")
+        if next_token in seen_change_cursors:
+            raise GoogleDriveAcquisitionError("Google Drive custody repeated a change cursor")
+        seen_change_cursors.add(next_token)
+        cursor = next_token
+    if new_token is None or index != len(pages):
+        raise GoogleDriveAcquisitionError("Google Drive custody change chain is incomplete")
+    ordered = tuple(records[file_id] for file_id in sorted(records))
+    inventory = GoogleDriveRootInventoryV1(
+        authority_digest=_authority_digest(authority),
+        root_file_id=root_file_id,
+        files=ordered,
+        page_count=page_count,
+        file_count=len(ordered),
+        folder_count=sum(item.mime_type == _GOOGLE_FOLDER_MIME_TYPE for item in ordered),
+    )
+    return GoogleDriveStableRootInventoryV1(
+        authority_digest=_authority_digest(authority),
+        inventory=inventory,
+        start_page_token=start_token,
+        new_start_page_token=new_token,
+        change_page_count=change_count,
+    )
+
+
+def _page_capture_id(
+    authority: GoogleDriveInstallationAuthorityV1,
+    root_file_id: str,
+    page: GoogleDriveCapturedPageV1,
+    *,
+    raw_digest: str | None = None,
+) -> str:
+    value = {
+        "authority_digest": _authority_digest(authority),
+        "root_file_id": root_file_id,
+        "sequence": page.sequence,
+        "kind": page.kind,
+        "scope_file_id": page.scope_file_id,
+        "request_cursor_digest": page.request_cursor_digest,
+        "raw_digest": raw_digest or page.raw_digest,
+    }
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()[:32]
+
+
+def _command(
+    authority: GoogleDriveInstallationAuthorityV1,
+    root_file_id: str,
+    page: GoogleDriveCapturedPageV1,
+    capture_id: str,
+) -> RawCaptureCommandV2:
+    return RawCaptureCommandV2(
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        capture_id=capture_id,
+        ingress_kind="google_drive_root_crawl",
+        resource_kind=f"google_drive_{page.kind}",
+        resource_id=f"{root_file_id}:{page.sequence}",
+        stream_name=_RAW_STREAM,
+    )
+
+
+def _cursor_digest(cursor: str | None) -> str | None:
+    return None if cursor is None else hashlib.sha256(cursor.encode()).hexdigest()

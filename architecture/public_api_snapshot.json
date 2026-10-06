@@ -4948,6 +4948,63 @@
       "source_attributes"
     ]
   },
+  "fyralis.connectors.google_drive.types.GoogleDriveCapturedPageV1": {
+    "additionalProperties": false,
+    "properties": {
+      "kind": {
+        "enum": [
+          "provider_principal",
+          "start_page_token",
+          "root_metadata",
+          "children_page",
+          "change_page"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Digest",
+        "type": "string"
+      },
+      "raw_response": {
+        "format": "binary",
+        "title": "Raw Response",
+        "type": "string"
+      },
+      "request_cursor_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Request Cursor Digest"
+      },
+      "scope_file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "Scope File Id",
+        "type": "string"
+      },
+      "sequence": {
+        "minimum": 0,
+        "title": "Sequence",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "sequence",
+      "kind",
+      "scope_file_id",
+      "raw_response",
+      "raw_digest"
+    ]
+  },
   "fyralis.connectors.google_drive.types.GoogleDriveConsistentDocumentReadV1": {
     "additionalProperties": false,
     "properties": {
@@ -5070,6 +5127,90 @@
       }
     },
     "required": []
+  },
+  "fyralis.connectors.google_drive.types.GoogleDriveCustodiedPageV1": {
+    "$defs": {
+      "RawObjectReceiptV2": {
+        "additionalProperties": false,
+        "properties": {
+          "content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Digest",
+            "type": "string"
+          },
+          "content_length": {
+            "minimum": 0,
+            "title": "Content Length",
+            "type": "integer"
+          },
+          "object_key": {
+            "pattern": "^raw/v2/[a-f0-9]{64}$",
+            "title": "Object Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_key",
+          "content_digest",
+          "content_length"
+        ],
+        "title": "RawObjectReceiptV2",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "capture_id": {
+        "pattern": "^[a-f0-9]{32}$",
+        "title": "Capture Id",
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "provider_principal",
+          "start_page_token",
+          "root_metadata",
+          "children_page",
+          "change_page"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "object_receipt": {
+        "$ref": "#/$defs/RawObjectReceiptV2"
+      },
+      "request_cursor_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Request Cursor Digest"
+      },
+      "scope_file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "Scope File Id",
+        "type": "string"
+      },
+      "sequence": {
+        "minimum": 0,
+        "title": "Sequence",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "sequence",
+      "kind",
+      "scope_file_id",
+      "capture_id",
+      "object_receipt"
+    ]
   },
   "fyralis.connectors.google_drive.types.GoogleDriveDiscoveredFileV1": {
     "additionalProperties": false,
@@ -5514,6 +5655,157 @@
       "http_limits"
     ]
   },
+  "fyralis.connectors.google_drive.types.GoogleDriveRootCustodyReceiptV1": {
+    "$defs": {
+      "GoogleDriveCustodiedPageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "capture_id": {
+            "pattern": "^[a-f0-9]{32}$",
+            "title": "Capture Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "provider_principal",
+              "start_page_token",
+              "root_metadata",
+              "children_page",
+              "change_page"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "object_receipt": {
+            "$ref": "#/$defs/RawObjectReceiptV2"
+          },
+          "request_cursor_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Request Cursor Digest"
+          },
+          "scope_file_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Scope File Id",
+            "type": "string"
+          },
+          "sequence": {
+            "minimum": 0,
+            "title": "Sequence",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sequence",
+          "kind",
+          "scope_file_id",
+          "capture_id",
+          "object_receipt"
+        ],
+        "title": "GoogleDriveCustodiedPageV1",
+        "type": "object"
+      },
+      "RawObjectReceiptV2": {
+        "additionalProperties": false,
+        "properties": {
+          "content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Digest",
+            "type": "string"
+          },
+          "content_length": {
+            "minimum": 0,
+            "title": "Content Length",
+            "type": "integer"
+          },
+          "object_key": {
+            "pattern": "^raw/v2/[a-f0-9]{64}$",
+            "title": "Object Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_key",
+          "content_digest",
+          "content_length"
+        ],
+        "title": "RawObjectReceiptV2",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "pages": {
+        "items": {
+          "$ref": "#/$defs/GoogleDriveCustodiedPageV1"
+        },
+        "minItems": 4,
+        "title": "Pages",
+        "type": "array"
+      },
+      "root_file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "Root File Id",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "google-drive-root-custody-v1",
+        "default": "google-drive-root-custody-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "stable_inventory_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Stable Inventory Digest",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "authority_digest",
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "root_file_id",
+      "stable_inventory_digest",
+      "pages"
+    ]
+  },
   "fyralis.connectors.google_drive.types.GoogleDriveRootInventoryV1": {
     "$defs": {
       "GoogleDriveDiscoveredFileV1": {
@@ -5657,6 +5949,266 @@
     },
     "required": [
       "secret_id"
+    ]
+  },
+  "fyralis.connectors.google_drive.types.GoogleDriveStableRootCaptureV1": {
+    "$defs": {
+      "GoogleDriveCapturedPageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "provider_principal",
+              "start_page_token",
+              "root_metadata",
+              "children_page",
+              "change_page"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "raw_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Digest",
+            "type": "string"
+          },
+          "raw_response": {
+            "format": "binary",
+            "title": "Raw Response",
+            "type": "string"
+          },
+          "request_cursor_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Request Cursor Digest"
+          },
+          "scope_file_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Scope File Id",
+            "type": "string"
+          },
+          "sequence": {
+            "minimum": 0,
+            "title": "Sequence",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sequence",
+          "kind",
+          "scope_file_id",
+          "raw_response",
+          "raw_digest"
+        ],
+        "title": "GoogleDriveCapturedPageV1",
+        "type": "object"
+      },
+      "GoogleDriveDiscoveredFileV1": {
+        "additionalProperties": false,
+        "properties": {
+          "created_time": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Created Time",
+            "type": "string"
+          },
+          "depth": {
+            "maximum": 1000,
+            "minimum": 0,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "file_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "File Id",
+            "type": "string"
+          },
+          "mime_type": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "modified_time": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Modified Time",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_file_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent File Id"
+          },
+          "shared_drive_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared Drive Id"
+          }
+        },
+        "required": [
+          "file_id",
+          "parent_file_id",
+          "shared_drive_id",
+          "name",
+          "mime_type",
+          "created_time",
+          "modified_time",
+          "depth"
+        ],
+        "title": "GoogleDriveDiscoveredFileV1",
+        "type": "object"
+      },
+      "GoogleDriveRootInventoryV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Authority Digest",
+            "type": "string"
+          },
+          "file_count": {
+            "minimum": 1,
+            "title": "File Count",
+            "type": "integer"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/$defs/GoogleDriveDiscoveredFileV1"
+            },
+            "minItems": 1,
+            "title": "Files",
+            "type": "array"
+          },
+          "folder_count": {
+            "minimum": 0,
+            "title": "Folder Count",
+            "type": "integer"
+          },
+          "page_count": {
+            "minimum": 0,
+            "title": "Page Count",
+            "type": "integer"
+          },
+          "root_file_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Root File Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "authority_digest",
+          "root_file_id",
+          "files",
+          "page_count",
+          "file_count",
+          "folder_count"
+        ],
+        "title": "GoogleDriveRootInventoryV1",
+        "type": "object"
+      },
+      "GoogleDriveStableRootInventoryV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Authority Digest",
+            "type": "string"
+          },
+          "change_page_count": {
+            "minimum": 1,
+            "title": "Change Page Count",
+            "type": "integer"
+          },
+          "inventory": {
+            "$ref": "#/$defs/GoogleDriveRootInventoryV1"
+          },
+          "new_start_page_token": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "New Start Page Token",
+            "type": "string"
+          },
+          "start_page_token": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Start Page Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "authority_digest",
+          "inventory",
+          "start_page_token",
+          "new_start_page_token",
+          "change_page_count"
+        ],
+        "title": "GoogleDriveStableRootInventoryV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "pages": {
+        "items": {
+          "$ref": "#/$defs/GoogleDriveCapturedPageV1"
+        },
+        "minItems": 4,
+        "title": "Pages",
+        "type": "array"
+      },
+      "stable_inventory": {
+        "$ref": "#/$defs/GoogleDriveStableRootInventoryV1"
+      },
+      "stable_inventory_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Stable Inventory Digest",
+        "type": "string"
+      }
+    },
+    "required": [
+      "stable_inventory",
+      "pages",
+      "stable_inventory_digest"
     ]
   },
   "fyralis.connectors.google_drive.types.GoogleDriveStableRootInventoryV1": {

@@ -5061,8 +5061,11 @@ does not authorize another Codex CLI call.
   principal before obtaining a start token, surrounds the bounded hierarchy crawl with a bounded
   zero-change drain and issues descendant-read authority only from that stable process-local
   receipt. My Drive and Shared Drive token scopes are explicit; any observed scoped change rejects
-  the crawl. Raw custody, restart/incremental use, effective permissions, live Google and activation
-  remain absent.
+  the crawl. C17A2e-local now sends every exact validated crawl/change response through the
+  shared conditional raw-object port and reconstructs the stable inventory on a fresh client from a
+  serialized receipt. Replay requires an injected exact current-receipt lookup and revalidates
+  authority, raw bytes, page/cursor/parent lineage and the terminal digest. PostgreSQL selection,
+  Kafka delivery, Docs-content custody, normalization and runtime composition remain absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20428,3 +20431,38 @@ Lifecycle accounting:
 - Deferred: serialized raw inventory/change custody, restartable and incremental consumption,
   deletion/move semantics, effective permissions/groups, structural normalization, canonical
   projection, live provider facts, load, deployment and activation.
+
+## 2026-10-06 — C17A2e makes stable root inventory restart-verifiable
+
+Tests first captured the exact principal, start-token, root, child-list and change-list responses,
+wrote each through the existing conditional raw-object port and serialized the resulting receipt.
+A fresh client with an injected trusted current-receipt lookup rebuilt the same stable hierarchy and
+used it to authorize the existing descendant Docs read. Repeated custody was idempotent. Missing
+current-receipt authority, substituted stored bytes and a changed installation generation all failed
+before provider HTTP; changing the trusted current receipt during the later Docs read also failed
+closed after its content fence. An interruption after two object writes returned no receipt; retry
+reused those objects and completed exactly one five-page receipt.
+
+Self-review rejected treating a structurally valid raw receipt as authority. The implementation
+therefore keeps byte integrity and current selection separate: deterministic object identities bind
+tenant/source/install/root/page metadata, opaque cursors remain only in raw bytes with hashes in the
+receipt, and replay revalidates the complete parent/cursor/zero-change chain plus final stable digest.
+The ordinary non-custody crawl does not retain raw pages in memory; only explicit capture does.
+
+Lifecycle accounting:
+
+- Added: exact crawl-page and serialized custody-receipt contracts, deterministic V2 raw-object
+  identities, semantic replay and fresh-client/idempotence/tamper/authority tests.
+- Modified: the stable crawl has an explicit capture variant; the ordinary path shares validation
+  but deliberately avoids retaining all raw responses. Provider-principal verification is performed
+  once before token acquisition rather than repeated inside the same crawl.
+- Superseded: same-process issuance is no longer the only possible descendant-read authority. A
+  restart may use the exact receipt selected by an injected trusted control lookup after full raw
+  replay. Shape-only and raw-store-only paths remain rejected.
+- Retired or deleted: no runtime path, schema or migration. No compatibility flag or second raw
+  store was added.
+- Preserved: C17A2a document fence, C17A2d zero-change semantics, all other connectors, existing
+  Kafka/S3 adapters, Evidence/Object/batching behavior and disabled Think.
+- Deferred: durable PostgreSQL ownership of the current receipt, raw Kafka delivery and restart
+  crash orchestration, Docs-content custody, incremental deletion/move recovery, permissions,
+  normalization, canonical projection, live provider facts, load, deployment and activation.

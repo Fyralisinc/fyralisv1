@@ -827,6 +827,16 @@ change within that scope, but it cannot turn a racing crawl into apparent comple
 process-local: durable raw custody and restart verification remain the next boundary, and absence
 still never proves deletion.
 
+C17A2e-local preserves every validated principal, start-token, root, child-list and closing-change
+response as exact bytes through the shared conditional raw-object port. A serializable receipt
+retains only authority, page kind/scope, hashed request cursor and object integrity metadata. A new
+client can reconstruct the exact stable hierarchy after restart only when an injected trusted
+control-plane lookup returns that exact current receipt; contract shape alone is not authority.
+Replay revalidates provider principal, parent/cursor chains, zero-change closure, raw identities and
+the final stable-inventory digest before issuing descendant-read authority. This component gate
+does not yet persist the current receipt in PostgreSQL, publish raw Kafka deliveries, custody Docs
+content, normalize structure or compose a worker.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -962,6 +972,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2b-local — locally complete | Google Drive bounded selected-root inventory | Deterministic parent-edge traversal, pagination, duplicate/escape rejection, explicit Shared Drive corpus scope and page/file/depth bounds produce one authority-bound process-local hierarchy; no descendant content or completeness claim |
 | C17A2c-local — locally complete | Inventory-bound descendant Docs reads | Only a same-client-issued inventory digest can authorize a recorded Google Doc descendant into the existing read fence; selected root/file/inventory lineage remains distinct and arbitrary or forged inventory reads fail before HTTP |
 | C17A2d-local — locally complete | Change-fenced complete root crawl | An authenticated My Drive or exact Shared Drive start token surrounds the bounded hierarchy crawl; any intervening scoped change or incomplete/bounded change pagination rejects the inventory, while a terminal token issues only a process-local stable capability |
+| C17A2e-local — locally complete | Restart-verifiable raw root custody | Exact validated crawl/change bytes use deterministic conditional raw-object identities; a serialized receipt plus injected trusted current-receipt lookup reconstructs the stable hierarchy on a fresh client and rejects forged authority or substituted bytes before provider HTTP |
 | C17A2…live | Google Drive source certification | Restartable/incremental change-feed recovery, revision-consistent Docs content, effective-access limits, lifecycle, normalization, projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

@@ -11168,3 +11168,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   persisted or consumed by an incremental worker. Absence from a crawl remains non-authoritative.
 - Evidence: controlled zero-change My Drive and Shared Drive token windows, exact query assertions,
   observed-change rejection, bounded pagination and the existing forged-inventory/read regressions.
+
+## DEC-20261006-404 — Reissue Drive inventory authority only from current verified raw custody
+
+- Status: accepted for local/provider-free C17A2e; control-plane persistence, Kafka delivery and
+  live/deployed behavior remain unapproved.
+- Context: process-local inventory issuance cannot survive restart, but a schema-valid custody
+  receipt is still caller-constructible. Raw object bytes prove integrity only when their request
+  lineage and the receipt selected by trusted control state are also reverified.
+- Decision: capture each validated crawl response with deterministic sequence, kind, scope and a
+  hash of any opaque request cursor. Store the exact bytes conditionally through the shared V2 raw-
+  object identity. On restart, require an injected trusted lookup to return the exact current
+  serialized receipt, then re-read every object, rebuild parent and cursor chains, revalidate the
+  principal and zero-change terminal token, and reproduce the stable-inventory digest before a
+  descendant read. Recheck that exact current receipt after the content fence. Do not treat receipt
+  shape or raw-store presence alone as authority.
+- Consequences: the core can prove restart replay without adding a second custody implementation or
+  exposing opaque tokens in receipt metadata. Actual PostgreSQL receipt ownership, raw Kafka
+  publication, crash orchestration and Docs-content custody remain separate composition gates.
+- Evidence: fresh-client serialized-receipt replay, deterministic idempotent writes and partial-
+  write retry, current-receipt absence/change, substituted bytes and installation-generation
+  mismatch tests.

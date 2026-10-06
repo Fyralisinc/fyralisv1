@@ -27,7 +27,6 @@ def test_change_observed_after_crawl_rejects_the_inventory() -> None:
     responses = [
         (200, {}, _raw({"user": {"permissionId": "provider-user-1042"}})),
         (200, {}, _raw({"kind": "drive#startPageToken", "startPageToken": "token-10"})),
-        (200, {}, _raw({"user": {"permissionId": "provider-user-1042"}})),
         (
             200,
             {},
@@ -74,7 +73,6 @@ def test_change_pagination_is_bounded() -> None:
     responses = [
         (200, {}, _raw({"user": {"permissionId": "provider-user-1042"}})),
         (200, {}, _raw({"kind": "drive#startPageToken", "startPageToken": "token-10"})),
-        (200, {}, _raw({"user": {"permissionId": "provider-user-1042"}})),
         (
             200,
             {},
@@ -145,7 +143,6 @@ def test_shared_drive_change_fence_uses_the_selected_drive_scope() -> None:
     responses = [
         (200, {}, _raw({"user": {"permissionId": "provider-user-1042"}})),
         (200, {}, _raw({"kind": "drive#startPageToken", "startPageToken": "token-20"})),
-        (200, {}, _raw({"user": {"permissionId": "provider-user-1042"}})),
         (200, {}, _raw(root_payload)),
         (200, {}, _raw({"files": []})),
         (
@@ -175,5 +172,5 @@ def test_shared_drive_change_fence_uses_the_selected_drive_scope() -> None:
 
     assert stable.new_start_page_token == "token-21"
     assert "driveId=shared-root" in requests[1][0]
-    assert "driveId=shared-root" in requests[5][0]
-    assert "restrictToMyDrive" not in requests[5][0]
+    assert "driveId=shared-root" in requests[4][0]
+    assert "restrictToMyDrive" not in requests[4][0]

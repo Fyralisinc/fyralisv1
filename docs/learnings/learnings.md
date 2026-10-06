@@ -7136,3 +7136,15 @@ Future guardrail: acquire a provider start token before the crawl and require a 
 zero-change drain afterward before issuing completeness. Prefer conservative retry when the feed's
 scope is broader than the selected subtree. Persist the exact raw crawl and token chain before using
 the closing token across a restart, and never infer deletion from a missing item or partial feed.
+
+## LRN-20261006-INGESTION-131 — Durable bytes do not select the current source fact
+
+An immutable raw object and its matching digest prove that bytes were retained unchanged. They do
+not prove that those bytes came from the current installation, form a complete request chain or are
+the control plane's selected inventory. A caller can construct schema-valid receipts just as it can
+construct schema-valid inventories.
+
+Future guardrail: separate byte integrity from current authority. Rebuild source semantics from the
+exact raw chain, bind every object identity to tenant/source/install generation and require a
+trusted current-receipt lookup before replay can authorize downstream work. Keep opaque cursor
+values inside raw custody and expose only hashes in operational receipts.

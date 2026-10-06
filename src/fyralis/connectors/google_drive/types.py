@@ -4,12 +4,13 @@ import ipaddress
 import json
 import unicodedata
 from hashlib import sha256
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator, model_validator
 
 from fyralis.connectors.http import SourceHttpLimitsV1, validate_trial_base_url
+from fyralis.connectors.runtime import RawObjectReceiptV2
 from fyralis.foundation import AccessLabel, Contract, SourceInstanceId, TenantId
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=1024, pattern=r"\S")]
@@ -198,6 +199,79 @@ class GoogleDriveStableRootInventoryV1(Contract):
     def authority_matches_inventory(self) -> GoogleDriveStableRootInventoryV1:
         if self.authority_digest != self.inventory.authority_digest:
             raise ValueError("Google Drive stable inventory authority does not match")
+        return self
+
+
+GoogleDriveCapturedPageKindV1 = Literal[
+    "provider_principal",
+    "start_page_token",
+    "root_metadata",
+    "children_page",
+    "change_page",
+]
+
+
+class GoogleDriveCapturedPageV1(Contract):
+    sequence: Annotated[int, Field(ge=0)]
+    kind: GoogleDriveCapturedPageKindV1
+    scope_file_id: GoogleDriveId
+    request_cursor_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+    raw_response: bytes
+    raw_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @model_validator(mode="after")
+    def bytes_match_digest(self) -> GoogleDriveCapturedPageV1:
+        if sha256(self.raw_response).hexdigest() != self.raw_digest:
+            raise ValueError("Google Drive captured page digest does not match bytes")
+        return self
+
+
+class GoogleDriveStableRootCaptureV1(Contract):
+    stable_inventory: GoogleDriveStableRootInventoryV1
+    pages: Annotated[tuple[GoogleDriveCapturedPageV1, ...], Field(min_length=4)]
+    stable_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @model_validator(mode="after")
+    def page_sequence_and_inventory_digest_match(self) -> GoogleDriveStableRootCaptureV1:
+        if tuple(page.sequence for page in self.pages) != tuple(range(len(self.pages))):
+            raise ValueError("Google Drive captured page sequence is malformed")
+        digest = sha256(
+            json.dumps(
+                self.stable_inventory.model_dump(mode="json"),
+                ensure_ascii=True,
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+        ).hexdigest()
+        if digest != self.stable_inventory_digest:
+            raise ValueError("Google Drive stable inventory digest does not match")
+        return self
+
+
+class GoogleDriveCustodiedPageV1(Contract):
+    sequence: Annotated[int, Field(ge=0)]
+    kind: GoogleDriveCapturedPageKindV1
+    scope_file_id: GoogleDriveId
+    request_cursor_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+    capture_id: Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
+    object_receipt: RawObjectReceiptV2
+
+
+class GoogleDriveRootCustodyReceiptV1(Contract):
+    schema_version: Literal["google-drive-root-custody-v1"] = "google-drive-root-custody-v1"
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    root_file_id: GoogleDriveId
+    stable_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    pages: Annotated[tuple[GoogleDriveCustodiedPageV1, ...], Field(min_length=4)]
+
+    @model_validator(mode="after")
+    def pages_are_contiguous(self) -> GoogleDriveRootCustodyReceiptV1:
+        if tuple(page.sequence for page in self.pages) != tuple(range(len(self.pages))):
+            raise ValueError("Google Drive custody page sequence is malformed")
         return self
 
 

@@ -14,11 +14,15 @@ from fyralis.connectors.http import (
 )
 
 from .types import (
+    GoogleDriveCapturedPageKindV1,
+    GoogleDriveCapturedPageV1,
     GoogleDriveConsistentDocumentReadV1,
     GoogleDriveDiscoveredFileV1,
     GoogleDriveInstallationAuthorityV1,
     GoogleDriveProviderFreeConfigV1,
+    GoogleDriveRootCustodyReceiptV1,
     GoogleDriveRootInventoryV1,
+    GoogleDriveStableRootCaptureV1,
     GoogleDriveStableRootInventoryV1,
     GoogleDriveTrustedRootV1,
 )
@@ -43,9 +47,11 @@ class GoogleDriveProviderFreeClientV1:
         credential: SourceRuntimeCredentialV1,
         *,
         current_authority: Callable[[], GoogleDriveInstallationAuthorityV1],
+        current_custody: Callable[[str], GoogleDriveRootCustodyReceiptV1 | None] | None = None,
     ) -> None:
         self._configuration = configuration
         self._current_authority = current_authority
+        self._current_custody = current_custody
         self._issued_inventory_digests: dict[str, str] = {}
         self._drive = SourceHttpClient(
             base_url=configuration.drive_base_url,
@@ -111,6 +117,25 @@ class GoogleDriveProviderFreeClientV1:
     def crawl_selected_root_consistently(
         self, root_file_id: str
     ) -> GoogleDriveStableRootInventoryV1:
+        return self._stable_selected_root(root_file_id, pages=None)
+
+    def capture_selected_root_consistently(
+        self, root_file_id: str
+    ) -> GoogleDriveStableRootCaptureV1:
+        pages: list[GoogleDriveCapturedPageV1] = []
+        stable = self._stable_selected_root(root_file_id, pages=pages)
+        return GoogleDriveStableRootCaptureV1(
+            stable_inventory=stable,
+            pages=tuple(pages),
+            stable_inventory_digest=_contract_digest(stable),
+        )
+
+    def _stable_selected_root(
+        self,
+        root_file_id: str,
+        *,
+        pages: list[GoogleDriveCapturedPageV1] | None,
+    ) -> GoogleDriveStableRootInventoryV1:
         expected = self._configuration.authority
         self._assert_current(expected)
         if not expected.enabled:
@@ -122,10 +147,12 @@ class GoogleDriveProviderFreeClientV1:
         if root is None:
             raise GoogleDriveAcquisitionError("Google Drive resource is outside selected roots")
         try:
-            self._verify_provider_principal(expected)
-            start_page_token = self._start_page_token(root)
-            inventory = self.crawl_selected_root(root_file_id)
-            new_start_page_token, change_page_count = self._unchanged_since(root, start_page_token)
+            self._verify_provider_principal(expected, pages=pages, root=root)
+            start_page_token = self._start_page_token(root, pages=pages)
+            inventory = self._crawl_selected_root(expected, root, pages=pages)
+            new_start_page_token, change_page_count = self._unchanged_since(
+                root, start_page_token, pages=pages
+            )
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise GoogleDriveAcquisitionError(str(error)) from error
         self._assert_current(expected)
@@ -138,6 +165,23 @@ class GoogleDriveProviderFreeClientV1:
         )
         self._issued_inventory_digests[root_file_id] = _contract_digest(stable)
         return stable
+
+    def read_custodied_google_doc(
+        self, receipt: GoogleDriveRootCustodyReceiptV1, objects: object, file_id: str
+    ) -> GoogleDriveConsistentDocumentReadV1:
+        from .custody import replay_google_drive_root_custody_v1
+
+        current_custody = self._current_custody
+        if current_custody is None or current_custody(receipt.root_file_id) != receipt:
+            raise GoogleDriveAcquisitionError("Google Drive custody receipt is not current")
+        stable = replay_google_drive_root_custody_v1(
+            receipt, self._configuration.authority, objects=objects
+        )
+        self._issued_inventory_digests[stable.inventory.root_file_id] = _contract_digest(stable)
+        result = self.read_inventory_google_doc(stable, file_id)
+        if current_custody(receipt.root_file_id) != receipt:
+            raise GoogleDriveAcquisitionError("Google Drive custody changed during read")
+        return result
 
     def _read_google_doc(
         self,
@@ -197,15 +241,29 @@ class GoogleDriveProviderFreeClientV1:
         )
         if root is None:
             raise GoogleDriveAcquisitionError("Google Drive resource is outside selected roots")
-        limits = self._configuration.crawl_limits
         try:
             self._verify_provider_principal(expected)
-            root_payload = self._drive.get(
-                f"/drive/v3/files/{root_file_id}",
+            return self._crawl_selected_root(expected, root, pages=None)
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise GoogleDriveAcquisitionError(str(error)) from error
+
+    def _crawl_selected_root(
+        self,
+        expected: GoogleDriveInstallationAuthorityV1,
+        root: GoogleDriveTrustedRootV1,
+        *,
+        pages: list[GoogleDriveCapturedPageV1] | None,
+    ) -> GoogleDriveRootInventoryV1:
+        limits = self._configuration.crawl_limits
+        try:
+            root_response = self._drive.get(
+                f"/drive/v3/files/{root.root_file_id}",
                 query={"supportsAllDrives": "true", "fields": _FILE_FIELDS},
-            ).payload
+            )
+            _append_page(pages, "root_metadata", root.root_file_id, None, root_response.raw)
+            root_payload = root_response.payload
             root_record = _discovered_file(root_payload, root, parent_file_id=None, depth=0)
-            records = {root_file_id: root_record}
+            records = {root.root_file_id: root_record}
             folders: deque[GoogleDriveDiscoveredFileV1] = deque()
             if root_record.mime_type == _GOOGLE_FOLDER_MIME_TYPE:
                 folders.append(root_record)
@@ -233,7 +291,9 @@ class GoogleDriveProviderFreeClientV1:
                         query["driveId"] = root.shared_drive_id
                     if cursor is not None:
                         query["pageToken"] = cursor
-                    payload = self._drive.get("/drive/v3/files", query=query).payload
+                    response = self._drive.get("/drive/v3/files", query=query)
+                    _append_page(pages, "children_page", parent.file_id, cursor, response.raw)
+                    payload = response.payload
                     page_count += 1
                     if (
                         not set(payload) <= {"files", "nextPageToken"}
@@ -283,7 +343,7 @@ class GoogleDriveProviderFreeClientV1:
         ordered = tuple(records[file_id] for file_id in sorted(records))
         inventory = GoogleDriveRootInventoryV1(
             authority_digest=_authority_digest(expected),
-            root_file_id=root_file_id,
+            root_file_id=root.root_file_id,
             files=ordered,
             page_count=page_count,
             file_count=len(ordered),
@@ -291,11 +351,18 @@ class GoogleDriveProviderFreeClientV1:
         )
         return inventory
 
-    def _start_page_token(self, root: GoogleDriveTrustedRootV1) -> str:
+    def _start_page_token(
+        self,
+        root: GoogleDriveTrustedRootV1,
+        *,
+        pages: list[GoogleDriveCapturedPageV1] | None = None,
+    ) -> str:
         query: dict[str, str] = {"supportsAllDrives": "true", "fields": "kind,startPageToken"}
         if root.shared_drive_id is not None:
             query["driveId"] = root.shared_drive_id
-        payload = self._drive.get("/drive/v3/changes/startPageToken", query=query).payload
+        response = self._drive.get("/drive/v3/changes/startPageToken", query=query)
+        _append_page(pages, "start_page_token", root.root_file_id, None, response.raw)
+        payload = response.payload
         if (
             set(payload) != {"kind", "startPageToken"}
             or payload.get("kind") != "drive#startPageToken"
@@ -307,7 +374,11 @@ class GoogleDriveProviderFreeClientV1:
         return token
 
     def _unchanged_since(
-        self, root: GoogleDriveTrustedRootV1, start_page_token: str
+        self,
+        root: GoogleDriveTrustedRootV1,
+        start_page_token: str,
+        *,
+        pages: list[GoogleDriveCapturedPageV1] | None = None,
     ) -> tuple[str, int]:
         cursor = start_page_token
         seen = {start_page_token}
@@ -329,7 +400,9 @@ class GoogleDriveProviderFreeClientV1:
                 query["restrictToMyDrive"] = "true"
             else:
                 query["driveId"] = root.shared_drive_id
-            payload = self._drive.get("/drive/v3/changes", query=query).payload
+            response = self._drive.get("/drive/v3/changes", query=query)
+            _append_page(pages, "change_page", root.root_file_id, cursor, response.raw)
+            payload = response.payload
             if (
                 not set(payload) <= {"kind", "changes", "nextPageToken", "newStartPageToken"}
                 or payload.get("kind") != "drive#changeList"
@@ -360,8 +433,17 @@ class GoogleDriveProviderFreeClientV1:
         if self._current_authority() != expected:
             raise GoogleDriveAcquisitionError("Google Drive authority changed during read")
 
-    def _verify_provider_principal(self, authority: GoogleDriveInstallationAuthorityV1) -> None:
-        payload = self._drive.get("/drive/v3/about", query={"fields": "user(permissionId)"}).payload
+    def _verify_provider_principal(
+        self,
+        authority: GoogleDriveInstallationAuthorityV1,
+        *,
+        pages: list[GoogleDriveCapturedPageV1] | None = None,
+        root: GoogleDriveTrustedRootV1 | None = None,
+    ) -> None:
+        response = self._drive.get("/drive/v3/about", query={"fields": "user(permissionId)"})
+        if root is not None:
+            _append_page(pages, "provider_principal", root.root_file_id, None, response.raw)
+        payload = response.payload
         if set(payload) != {"user"} or type(payload["user"]) is not dict:
             raise GoogleDriveAcquisitionError("Google Drive returned malformed provider identity")
         user = payload["user"]
@@ -376,6 +458,31 @@ class GoogleDriveProviderFreeClientV1:
 
 def _canonical_json(value: object) -> bytes:
     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode()
+
+
+def _append_page(
+    pages: list[GoogleDriveCapturedPageV1] | None,
+    kind: GoogleDriveCapturedPageKindV1,
+    scope_file_id: str,
+    request_cursor: str | None,
+    raw: bytes,
+) -> None:
+    if pages is None:
+        return
+    pages.append(
+        GoogleDriveCapturedPageV1(
+            sequence=len(pages),
+            kind=kind,
+            scope_file_id=scope_file_id,
+            request_cursor_digest=(
+                None
+                if request_cursor is None
+                else hashlib.sha256(request_cursor.encode()).hexdigest()
+            ),
+            raw_response=raw,
+            raw_digest=hashlib.sha256(raw).hexdigest(),
+        )
+    )
 
 
 def _authority_digest(authority: GoogleDriveInstallationAuthorityV1) -> str:

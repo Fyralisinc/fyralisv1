@@ -23,7 +23,6 @@ def _drive_responses() -> list[tuple[int, dict[str, str], bytes]]:
     return [
         (200, {}, _raw({"user": {"permissionId": "provider-user-1042"}})),
         (200, {}, _raw({"kind": "drive#startPageToken", "startPageToken": "token-10"})),
-        (200, {}, _raw({"user": {"permissionId": "provider-user-1042"}})),
         (200, {}, _raw(_file("folder-root", "Root", folder, parent=None))),
         (
             200,
@@ -74,16 +73,16 @@ def test_inventory_issued_document_enters_the_existing_read_fence() -> None:
     assert stable.start_page_token == "token-10"
     assert stable.new_start_page_token == "token-11"
     assert stable.change_page_count == 1
-    assert len(drive_requests) == 9
+    assert len(drive_requests) == 8
     assert drive_requests[1][0].startswith("/drive/v3/changes/startPageToken?")
-    assert "pageToken=token-10" in drive_requests[5][0]
-    assert "restrictToMyDrive=true" in drive_requests[5][0]
+    assert "pageToken=token-10" in drive_requests[4][0]
+    assert "restrictToMyDrive=true" in drive_requests[4][0]
     assert docs_requests[0][0].startswith("/v1/documents/doc-child?")
 
 
 def test_inventory_read_rejects_unissued_wrong_type_and_wrong_authority_before_http() -> None:
     with (
-        mock_source(_drive_responses()[:6]) as (drive_url, drive_requests),
+        mock_source(_drive_responses()[:5]) as (drive_url, drive_requests),
         mock_source([]) as (docs_url, docs_requests),
     ):
         authority = _authority()
