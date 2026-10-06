@@ -21,6 +21,7 @@ from fyralis.connectors.notion import (
 from fyralis.connectors.runtime import (
     AcquisitionLaneV1,
     AcquisitionResourceV1,
+    AcquisitionStateConflict,
     InMemoryRawBroker,
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
@@ -87,7 +88,12 @@ def _me() -> bytes:
     ).encode()
 
 
-def _query_page(*, page_id: str, next_cursor: str | None) -> bytes:
+def _query_page(
+    *,
+    page_id: str,
+    next_cursor: str | None,
+    properties: dict[str, object] | None = None,
+) -> bytes:
     return json.dumps(
         {
             "object": "list",
@@ -101,7 +107,7 @@ def _query_page(*, page_id: str, next_cursor: str | None) -> bytes:
                         "type": "data_source_id",
                         "data_source_id": "data-source-atlas",
                     },
-                    "properties": {},
+                    "properties": properties or {},
                 }
             ],
         },
@@ -140,6 +146,41 @@ def _blocks(*, child: str | None = None) -> bytes:
         )
     return json.dumps(
         {"object": "list", "has_more": False, "next_cursor": None, "results": results},
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+
+
+def _property_items_page(
+    *,
+    property_id: str,
+    property_type: str,
+    next_cursor: str | None,
+) -> bytes:
+    return json.dumps(
+        {
+            "object": "list",
+            "results": [
+                {
+                    "object": "property_item",
+                    "id": property_id,
+                    "type": property_type,
+                    property_type: {"id": "related-page"} if property_type == "relation" else {},
+                }
+            ],
+            "has_more": next_cursor is not None,
+            "next_cursor": next_cursor,
+            "property_item": {
+                "id": property_id,
+                "type": property_type,
+                property_type: {},
+                "next_url": (
+                    "https://untrusted-next-url.invalid/property-page"
+                    if next_cursor is not None
+                    else None
+                ),
+            },
+        },
         sort_keys=True,
         separators=(",", ":"),
     ).encode()
@@ -378,6 +419,200 @@ def test_governed_worker_resumes_schema_after_durable_custody_without_refetch(
     message = RawCaptureMessageV2.model_validate_json(broker.messages[0], strict=True)
     assert message.resource_kind == "notion_data_source_schema"
     assert objects.read(message.object_key) == schema
+
+
+def test_data_source_property_items_follow_opaque_cursor_and_preserve_encoded_id() -> None:
+    first = _property_items_page(
+        property_id="proj%3Aid", property_type="relation", next_cursor="opaque-next"
+    )
+    second = _property_items_page(
+        property_id="proj%3Aid", property_type="relation", next_cursor=None
+    )
+    with mock_source([(200, {}, _me()), (200, {}, first), (200, {}, second)]) as (
+        base_url,
+        requests,
+    ):
+        authority = _authority()
+        client = NotionDataSourceResourceClientV1(
+            _config(base_url),
+            _credential(),
+            current_authority=lambda: authority,
+            sleep=lambda _: None,
+        )
+        resource = AcquisitionResourceV1(
+            tenant_id=authority.tenant_id,
+            source_instance_id=authority.source_instance_id,
+            connector_installation_id=authority.connector_installation_id,
+            installation_generation=authority.installation_generation,
+            resource_id=("data_source/data-source-atlas/page/row-one/item/relation/proj%3Aid"),
+            lane=AcquisitionLaneV1.LIVE,
+        )
+
+        page_one = client.fetch(resource, cursor=None)
+        page_two = client.fetch(resource, cursor=page_one.next_cursor)
+
+    assert [path for path, _authorization in requests] == [
+        "/v1/users/me",
+        "/v1/pages/row-one/properties/proj%3Aid?page_size=2",
+        "/v1/pages/row-one/properties/proj%3Aid?page_size=2&start_cursor=opaque-next",
+    ]
+    assert page_one.resource_kind == "notion_data_source_property_items"
+    assert page_one.next_cursor == "opaque-next"
+    assert not page_one.complete
+    assert page_one.raw_response == first
+    assert page_two.next_cursor is None
+    assert page_two.complete
+    assert page_two.raw_response == second
+
+
+def test_query_registers_only_paginated_property_item_resources(
+    connection_factory,
+) -> None:
+    query = _query_page(
+        page_id="row-one",
+        next_cursor=None,
+        properties={
+            "Relation": {"id": "proj%3Aid", "type": "relation", "relation": []},
+            "Notes": {"id": "notes", "type": "rich_text", "rich_text": []},
+            "Status": {"id": "status", "type": "status", "status": {"name": "Open"}},
+        },
+    )
+    with mock_source([(200, {}, _me()), (200, {}, query)]) as (base_url, _requests):
+        configuration = _config(base_url)
+        authority = configuration.authority
+        installation = _installation(authority)
+        state = PostgresAcquisitionState(connection_factory)
+        state.register_installation(installation, now=NOW)
+        query_resource = notion_selected_data_source_resources_v1(
+            installation, authority=authority
+        )[0]
+        state.register_resource(query_resource, now=NOW)
+        worker = NotionGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=NotionDataSourceResourceClientV1(
+                configuration,
+                _credential(),
+                current_authority=lambda: authority,
+                sleep=lambda _: None,
+            ),
+            objects=InMemoryRawObjectStore(),
+            broker=InMemoryRawBroker(),
+            owner_id="notion-property-discovery",
+        )
+
+        assert worker.process_one(now=NOW) is not None
+
+    for property_type, property_id in (("relation", "proj%3Aid"), ("rich_text", "notes")):
+        resource = query_resource.model_copy(
+            update={
+                "resource_id": (
+                    f"data_source/data-source-atlas/page/row-one/item/{property_type}/{property_id}"
+                )
+            }
+        )
+        assert state.cursor(installation, resource).cursor_version == 0
+    status = query_resource.model_copy(
+        update={"resource_id": "data_source/data-source-atlas/page/row-one/item/status/status"}
+    )
+    with pytest.raises(AcquisitionStateConflict, match="not registered"):
+        state.cursor(installation, status)
+
+
+def test_governed_worker_custodies_complete_property_item_chain(
+    connection_factory,
+) -> None:
+    first = _property_items_page(
+        property_id="proj%3Aid", property_type="relation", next_cursor="opaque-next"
+    )
+    second = _property_items_page(
+        property_id="proj%3Aid", property_type="relation", next_cursor=None
+    )
+    with mock_source([(200, {}, _me()), (200, {}, first), (200, {}, second)]) as (
+        base_url,
+        requests,
+    ):
+        configuration = _config(base_url)
+        authority = configuration.authority
+        installation = _installation(authority)
+        state = PostgresAcquisitionState(connection_factory)
+        state.register_installation(installation, now=NOW)
+        resource = AcquisitionResourceV1(
+            tenant_id=authority.tenant_id,
+            source_instance_id=authority.source_instance_id,
+            connector_installation_id=authority.connector_installation_id,
+            installation_generation=authority.installation_generation,
+            resource_id=("data_source/data-source-atlas/page/row-one/item/relation/proj%3Aid"),
+            lane=AcquisitionLaneV1.LIVE,
+        )
+        state.register_resource(resource, now=NOW)
+        objects = InMemoryRawObjectStore()
+        broker = InMemoryRawBroker()
+        worker = NotionGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=NotionDataSourceResourceClientV1(
+                configuration,
+                _credential(),
+                current_authority=lambda: authority,
+                sleep=lambda _: None,
+            ),
+            objects=objects,
+            broker=broker,
+            owner_id="notion-property-items",
+        )
+
+        assert worker.process_one(now=NOW) is not None
+        assert worker.process_one(now=NOW + timedelta(microseconds=1)) is not None
+        assert worker.process_one(now=NOW + timedelta(microseconds=2)) is None
+
+    assert [path for path, _authorization in requests] == [
+        "/v1/users/me",
+        "/v1/pages/row-one/properties/proj%3Aid?page_size=2",
+        "/v1/pages/row-one/properties/proj%3Aid?page_size=2&start_cursor=opaque-next",
+    ]
+    messages = tuple(
+        RawCaptureMessageV2.model_validate_json(value, strict=True) for value in broker.messages
+    )
+    assert tuple(message.resource_kind for message in messages) == (
+        "notion_data_source_property_items",
+        "notion_data_source_property_items",
+    )
+    assert tuple(objects.read(message.object_key) for message in messages) == (first, second)
+    cursor = state.cursor(installation, resource)
+    assert cursor.cursor_version == 2
+    assert cursor.cursor_value is None
+    assert cursor.cycle_complete
+
+
+@pytest.mark.parametrize(
+    "resource_id",
+    (
+        "data_source/data-source-atlas/page/row-one/item/status/status",
+        "data_source/data-source-atlas/page/row-one/item/relation/unencoded/property",
+        "data_source/data-source-atlas/page/row-one/item/relation/bad%ZZ",
+    ),
+)
+def test_property_item_resource_identity_fails_closed_before_http(resource_id: str) -> None:
+    with mock_source([]) as (base_url, requests):
+        authority = _authority()
+        client = NotionDataSourceResourceClientV1(
+            _config(base_url),
+            _credential(),
+            current_authority=lambda: authority,
+            sleep=lambda _: None,
+        )
+        resource = AcquisitionResourceV1(
+            tenant_id=authority.tenant_id,
+            source_instance_id=authority.source_instance_id,
+            connector_installation_id=authority.connector_installation_id,
+            installation_generation=authority.installation_generation,
+            resource_id=resource_id,
+            lane=AcquisitionLaneV1.LIVE,
+        )
+        with pytest.raises(NotionAcquisitionError, match="malformed"):
+            client.fetch(resource, cursor=None)
+    assert requests == []
 
 
 def test_governed_data_source_custodies_query_rows_and_nested_blocks(

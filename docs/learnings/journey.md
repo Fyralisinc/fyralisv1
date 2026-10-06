@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-10-01
+- Last updated: 2026-10-06
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -5026,7 +5026,11 @@ does not authorize another Codex CLI call.
   provider deletion, route release or Think behavior is introduced. C16D2g1-local now adds each
   selected data source's exact schema response as a separate restart-safe raw-custody resource.
   Exact object/ID/properties shape is checked, but the permission-filtered response is not treated as
-  complete dependency authority and has no canonical Evidence or readiness consumer.
+  complete dependency authority and has no canonical Evidence or readiness consumer. C16D2g2-local
+  now discovers the five provider-documented paginated property families from query rows and
+  custodies every property-item page as a separate row child. It preserves returned URL-encoded
+  property IDs, follows only opaque cursors and leaves all values semantically inert. Concurrent
+  revision ordering remains explicitly unproven until the next inventory gate.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20134,3 +20138,37 @@ Lifecycle accounting:
   canonical property policy, pending routes, downstream batching and disabled live/Think roles.
 - Deferred: property-item pagination, schema/dependency/access completeness, relation/rollup/file
   semantics, formulas, live provider facts and deployed activation.
+
+## 2026-10-06 — C16D2g2 custodies complete paginated property-item chains
+
+Official Notion documentation identifies `title`, `rich_text`, `people`, `relation` and `rollup` as
+paginated property-item responses. It also states that returned property IDs are already URL-encoded
+and must be passed through without encoding them again. Tests first required exact encoded-ID
+preservation, opaque-cursor pagination, bounded page/result counts, strict wrapper and identity
+checks, and rejection of unsafe or unsupported resource identities before HTTP.
+
+Query custody now discovers only those five families and registers stable row child resources. The
+worker stores every exact response page and resumes cursor-last. It validates but never follows
+`property_item.next_url`, preventing provider response data from changing the configured HTTP
+origin. Resource naming gives a deterministic single-worker lexical preference, but the current
+two-lease installation does not make that a concurrency fence. A later inventory must prove or
+enforce query → descendants → byte-equivalent closing-read order before semantic use.
+
+The first 2026-10-06 database rerun was non-green because a disposable plain PostgreSQL image lacked
+the repository's required pgvector extension. Replacing only that disposable container with the
+pgvector-enabled PostgreSQL 16 image restored the declared environment; the full Notion family then
+passed with only the explicit representative-load and absent-local-spammer skips.
+
+Lifecycle accounting:
+
+- Added: paginated property child discovery, exact client pagination/custody, encoded-ID validation,
+  ordering, unsupported-identity and untrusted-next-URL regressions.
+- Modified: selected-row query validation and the existing data-source worker/parser/resume kind;
+  no database schema, migration or canonical contract changed.
+- Superseded: nothing. Row query, block, metadata and schema custody remain the active paths.
+- Retired or deleted: nothing; historical custody, Evidence, receipts and migrations are preserved.
+- Preserved: tenant/source/install authority, workspace checks, page bounds, exact raw bytes,
+  canonical row policy, pending routes, downstream batching and disabled live/Think roles.
+- Deferred: a durable property-item inventory with an explicit concurrency-safe schema/delivery/
+  closing-revision fence, semantic rendering, related-resource access, formulas, files, live
+  provider facts and deployment.

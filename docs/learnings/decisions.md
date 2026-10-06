@@ -10992,3 +10992,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   enabled. Provider and deployment qualification remain open.
 - Evidence: deterministic root scheduling, exact-byte custody, strict identity/properties rejection,
   cursor rejection and durable-receipt resume without provider refetch, plus the full Notion suite.
+
+## DEC-20261006-395 — Preserve provider property IDs and cursor authority during raw custody
+
+- Status: accepted for local/provider-free C16D2g2; property semantics and live/deployed use remain
+  unapproved.
+- Context: Notion's paginated property endpoint returns already URL-encoded property IDs and a
+  nested `next_url`. Re-encoding an ID changes the requested property, while following a returned
+  absolute URL would let response data choose the request origin. Property pages also need to fall
+  inside the row's later opening/closing revision fence.
+- Decision: discover only the documented paginated `title`, `rich_text`, `people`, `relation` and
+  `rollup` families from each authorized query row. Preserve a strictly validated encoded ID as-is,
+  request through the configured client origin, and advance only with opaque `next_cursor`.
+- Consequences: raw custody can collect terminal property chains without double encoding or open
+  redirects. The current two-lease worker does not guarantee child completion before a concurrent
+  closing read; the bytes remain untrusted semantic input until a later inventory verifies or
+  enforces schema, delivery order, terminal pagination, closing revision and access.
+- Boundary: no returned value or `next_url` is normalized, followed, embedded or made canonical.
+  No formula, relation, rollup, file, Object, readiness, route or Think behavior is enabled.
+- Evidence: encoded-ID two-page client proof, malicious-next-URL non-following, discovery allowlist,
+  exact two-page raw custody and terminal cursor, malformed identity and the full Notion regression
+  family. Concurrent revision ordering is deliberately not claimed by this evidence.

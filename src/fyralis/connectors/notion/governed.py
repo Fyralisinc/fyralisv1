@@ -46,6 +46,8 @@ from .types import (
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=512, pattern=r"\S")]
 _NOTION_VERSION = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+_NOTION_PROPERTY_ID = re.compile(r"(?:[A-Za-z0-9._~-]|%[0-9A-Fa-f]{2})+")
+_PAGINATED_PROPERTY_TYPES = frozenset({"people", "relation", "rich_text", "rollup", "title"})
 
 
 class NotionRawCustody(RawObjectStore, Protocol):
@@ -214,9 +216,15 @@ class NotionDataSourceResourceClientV1:
             or resource.range_end is not None
         ):
             raise NotionAcquisitionError("Notion resource authority does not match configuration")
-        data_source_id, page_id, depth, block_id, action = _parse_data_source_resource(
-            resource.resource_id
-        )
+        (
+            data_source_id,
+            page_id,
+            depth,
+            block_id,
+            action,
+            property_type,
+            property_id,
+        ) = _parse_data_source_resource(resource.resource_id)
         if data_source_id not in {item.data_source_id for item in authority.selected_data_sources}:
             raise NotionAcquisitionError(
                 "Notion resource is outside selected data-source authority"
@@ -248,6 +256,7 @@ class NotionDataSourceResourceClientV1:
                         raise NotionAcquisitionError(
                             "Notion returned a row from a different data source"
                         )
+                    _paginated_property_items(row)
                 next_cursor, complete = _pagination(response.payload)
                 if next_cursor is not None and next_cursor == cursor:
                     raise NotionAcquisitionError("Notion pagination made no progress")
@@ -279,6 +288,58 @@ class NotionDataSourceResourceClientV1:
                     None,
                     None,
                     True,
+                    response.raw,
+                )
+            elif action == "property":
+                assert page_id is not None and property_type is not None and property_id is not None
+                property_query: dict[str, str | int] = {"page_size": self._configuration.page_size}
+                if cursor is not None:
+                    property_query["start_cursor"] = cursor
+                response = self._http.get(
+                    f"/v1/pages/{page_id}/properties/{property_id}", query=property_query
+                )
+                if response.payload.get("object") != "list":
+                    raise NotionAcquisitionError(
+                        "Notion returned malformed paginated property items"
+                    )
+                results = _list(response.payload.get("results"), "property-item results")
+                if len(results) > self._configuration.page_size:
+                    raise NotionAcquisitionError("Notion returned an oversized property-item page")
+                for raw in results:
+                    item = _object(raw, "property item")
+                    if item.get("object") != "property_item":
+                        raise NotionAcquisitionError("Notion returned a non-property item")
+                    item_id = _property_id(item.get("id"), "property-item ID")
+                    item_type = _string(item.get("type"), "property-item type")
+                    if property_type != "rollup" and (
+                        item_id != property_id or item_type != property_type
+                    ):
+                        raise NotionAcquisitionError(
+                            "Notion returned a different property item than requested"
+                        )
+                metadata = _object(response.payload.get("property_item"), "property metadata")
+                if (
+                    _property_id(metadata.get("id"), "property metadata ID") != property_id
+                    or _string(metadata.get("type"), "property metadata type") != property_type
+                ):
+                    raise NotionAcquisitionError(
+                        "Notion returned different property metadata than requested"
+                    )
+                next_cursor, complete = _pagination(response.payload)
+                if next_cursor is not None and next_cursor == cursor:
+                    raise NotionAcquisitionError("Notion pagination made no progress")
+                next_url = metadata.get("next_url")
+                if next_cursor is None and next_url is not None:
+                    raise NotionAcquisitionError("Notion returned inconsistent property pagination")
+                if next_cursor is not None:
+                    _string(next_url, "property next URL")
+                result = _page(
+                    authority.installation_generation,
+                    "notion_data_source_property_items",
+                    resource.resource_id,
+                    cursor,
+                    next_cursor,
+                    complete,
                     response.raw,
                 )
             elif action == "metadata":
@@ -641,12 +702,19 @@ class NotionGovernedAcquisitionWorker:
         ):
             raise NotionAcquisitionError("durable Notion raw custody failed integrity verification")
         if resource.resource_id.startswith("data_source/"):
-            _data_source_id, _page_id, depth, _block_id, action = _parse_data_source_resource(
-                resource.resource_id
-            )
+            (
+                _data_source_id,
+                _page_id,
+                depth,
+                _block_id,
+                action,
+                _property_type,
+                _property_id_value,
+            ) = _parse_data_source_resource(resource.resource_id)
             resource_kind = {
                 "query": "notion_data_source_query",
                 "schema": "notion_data_source_schema",
+                "property": "notion_data_source_property_items",
                 "metadata": "notion_data_source_page_metadata",
                 "blocks": "notion_data_source_block_children",
             }[action]
@@ -711,10 +779,16 @@ class NotionGovernedAcquisitionWorker:
     def _register_data_source_children(
         self, parent: AcquisitionResourceV1, raw_page: bytes, *, now: datetime
     ) -> None:
-        data_source_id, page_id, depth, _block_id, action = _parse_data_source_resource(
-            parent.resource_id
-        )
-        if action == "schema":
+        (
+            data_source_id,
+            page_id,
+            depth,
+            _block_id,
+            action,
+            _property_type,
+            _property_id_value,
+        ) = _parse_data_source_resource(parent.resource_id)
+        if action in {"schema", "property"}:
             return
         payload = _closed_object(raw_page)
         if action == "query":
@@ -745,6 +819,21 @@ class NotionGovernedAcquisitionWorker:
                     ),
                     now=now + timedelta(microseconds=1),
                 )
+                for property_type, property_id in _paginated_property_items(row):
+                    self.state.register_resource(
+                        AcquisitionResourceV1(
+                            tenant_id=parent.tenant_id,
+                            source_instance_id=parent.source_instance_id,
+                            connector_installation_id=parent.connector_installation_id,
+                            installation_generation=parent.installation_generation,
+                            resource_id=(
+                                f"data_source/{data_source_id}/page/{row_id}/item/"
+                                f"{property_type}/{property_id}"
+                            ),
+                            lane=AcquisitionLaneV1.LIVE,
+                        ),
+                        now=now + timedelta(microseconds=1),
+                    )
             return
         if action == "metadata":
             return
@@ -980,13 +1069,15 @@ def _parse_data_source_resource(
     str | None,
     int | None,
     str | None,
-    Literal["query", "schema", "metadata", "blocks"],
+    Literal["query", "schema", "property", "metadata", "blocks"],
+    str | None,
+    str | None,
 ]:
     parts = value.split("/")
     if len(parts) == 3 and parts[0] == "data_source" and parts[2] == "query":
-        return _object_id(parts[1], "data-source ID"), None, None, None, "query"
+        return _object_id(parts[1], "data-source ID"), None, None, None, "query", None, None
     if len(parts) == 3 and parts[0] == "data_source" and parts[2] == "schema":
-        return _object_id(parts[1], "data-source ID"), None, None, None, "schema"
+        return _object_id(parts[1], "data-source ID"), None, None, None, "schema", None, None
     if (
         len(parts) == 5
         and parts[0] == "data_source"
@@ -999,6 +1090,24 @@ def _parse_data_source_resource(
             None,
             None,
             "metadata",
+            None,
+            None,
+        )
+    if (
+        len(parts) == 7
+        and parts[0] == "data_source"
+        and parts[2] == "page"
+        and parts[4] == "item"
+        and parts[5] in _PAGINATED_PROPERTY_TYPES
+    ):
+        return (
+            _object_id(parts[1], "data-source ID"),
+            _object_id(parts[3], "row page ID"),
+            None,
+            None,
+            "property",
+            parts[5],
+            _property_id(parts[6], "property ID"),
         )
     if (
         len(parts) == 8
@@ -1016,6 +1125,8 @@ def _parse_data_source_resource(
             int(parts[5]),
             _object_id(parts[7], "block ID"),
             "blocks",
+            None,
+            None,
         )
     raise NotionAcquisitionError("malformed Notion data-source resource identity")
 
@@ -1077,3 +1188,30 @@ def _object_id(value: object, label: str) -> str:
     ):
         raise NotionAcquisitionError(f"Notion returned malformed {label}")
     return canonical_notion_object_id(rendered)
+
+
+def _property_id(value: object, label: str) -> str:
+    rendered = _string(value, label)
+    if (
+        len(rendered) > 256
+        or not rendered.isascii()
+        or _NOTION_PROPERTY_ID.fullmatch(rendered) is None
+    ):
+        raise NotionAcquisitionError(f"Notion returned malformed {label}")
+    return rendered
+
+
+def _paginated_property_items(row: dict[str, object]) -> tuple[tuple[str, str], ...]:
+    properties = _object(row.get("properties"), "row properties")
+    discovered: dict[str, str] = {}
+    for raw in properties.values():
+        property_value = _object(raw, "row property")
+        property_type = _string(property_value.get("type"), "row property type")
+        if property_type in _PAGINATED_PROPERTY_TYPES:
+            property_id = _property_id(property_value.get("id"), "row property ID")
+            previous = discovered.setdefault(property_id, property_type)
+            if previous != property_type:
+                raise NotionAcquisitionError("Notion returned conflicting row property identity")
+    return tuple(
+        sorted((property_type, property_id) for property_id, property_type in discovered.items())
+    )

@@ -7038,3 +7038,14 @@ Future guardrail: retain provider schema as an independently versioned raw fact 
 complex properties. Require explicit dependency enumeration plus current access and terminal item
 pagination before admitting relationship-backed or computed values into canonical Evidence. Never
 use a successful schema read by itself to enable readiness.
+
+## LRN-20261006-INGESTION-122 — Provider pagination URLs are data, not request authority
+
+A provider response can include both the opaque cursor needed for continuation and a complete next
+URL. Following that URL would move origin/path authority from reviewed configuration into mutable
+response content, and re-encoding an already encoded provider ID can silently select the wrong item.
+
+Future guardrail: retain returned URLs only inside exact raw custody. Continue through the configured
+client and reviewed endpoint using the opaque cursor, preserving provider-documented encoded IDs
+exactly once. Reject malformed IDs before HTTP and prove child ordering separately when terminal
+pagination must fall inside a revision fence.
