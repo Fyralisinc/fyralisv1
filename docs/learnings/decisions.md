@@ -11013,3 +11013,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: encoded-ID two-page client proof, malicious-next-URL non-following, discovery allowlist,
   exact two-page raw custody and terminal cursor, malformed identity and the full Notion regression
   family. Concurrent revision ordering is deliberately not claimed by this evidence.
+
+## DEC-20261006-396 — Prove property completeness against the row fence, not scheduler order
+
+- Status: accepted for local/provider-free C16D2g3; property semantics and live/deployed use remain
+  unapproved.
+- Context: C16D2g2 can custody terminal property chains, but two concurrent leases can deliver
+  closing metadata before one chain completes. Lexical resource order is not a concurrency fence.
+  Separately custodied schema also has no provider revision token tying it to a row revision.
+- Decision: issue a separate immutable property inventory only when every paginated property
+  declared by the verified opening query row has one exact terminal chain on the same partition and
+  every page delivery is strictly after the complete query and before byte-equivalent closing
+  metadata. Reject extras, gaps, races, identity drift and same-revision row conflicts. Do not claim
+  schema contemporaneity.
+- Consequences: concurrent acquisition may produce a rejected attempt instead of partial company
+  state; a later runtime can retry from fresh custody. The receipt proves bounded property-chain
+  completeness for one exact row revision, not meaning, related access or dependency completeness.
+- Boundary: no scheduler, database, schema, canonical adapter, Object, authorization, readiness,
+  route or Think behavior changes. Formula/file and schema/dependency semantics remain unsupported.
+- Evidence: deterministic two-page replay, partial-chain and closing-offset race rejection,
+  unrelated-resource rejection, serialized cursor/digest invariants and existing row conflict/
+  authority binding regressions.

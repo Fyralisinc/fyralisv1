@@ -748,6 +748,11 @@ cursors through the configured provider origin, and custodies every bounded resp
 current two-lease worker does not prove descendants finish before a concurrent closing metadata read.
 No property bytes enter canonical Evidence until a later inventory proves or enforces schema,
 delivery, revision and access completeness.
+C16D2g3-local issues a separate immutable property inventory only when every paginated property
+declared by the opening query row has one terminal same-partition chain delivered after the complete
+query and before byte-equivalent closing metadata. Partial chains, extra resources and two-lease
+closing races fail closed. Separately custodied schema has no provider revision token and is not
+claimed contemporaneous; property values remain outside canonical Evidence.
 
 ### Exit gate per capability row
 
@@ -894,6 +899,7 @@ fetchers or manifests alone do not meet this gate.
 | C16D2f2-local — locally complete | Notion data-source authority restriction | Digest-bound deselect/disable/generation/narrowing deltas restrict every matching current row through locked conditional entitlements; moved rows, replay, empty lineage and stored-Evidence hiding pass without deletion inference |
 | C16D2g1-local — locally complete | Notion selected data-source schema custody | Separate strict non-paginated schema resources preserve exact provider bytes through restart-safe raw custody; permission-filtered schema is not treated as dependency completeness or canonical semantics |
 | C16D2g2-local — locally complete | Notion paginated property-item custody | Encoded property IDs, five documented paginated families, opaque-cursor terminal chains and exact raw receipts pass; values remain semantically inert and concurrent closing-read order is unproven |
+| C16D2g3-local — locally complete | Notion revision-fenced property inventory | Every declared paginated property requires a terminal same-partition chain strictly inside the query/closing-metadata fence; partial, racing and extra custody fails closed without semantic use |
 | C16D2c3b…live | Remaining Notion database/lifecycle and provider qualification | Pre-009 recapture/fencing, dependency/access-qualified formula/relation/rollup/file semantics, provider-derived moves and inherited ACLs, retained-child reconciliation, external/file-upload/media attachments, approved live shadow and deployed load/SLO qualification |
 | C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

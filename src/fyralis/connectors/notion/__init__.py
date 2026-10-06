@@ -5,10 +5,12 @@ from fyralis.connectors.notion.client import (
 )
 from fyralis.connectors.notion.data_source_inventory import (
     NotionDataSourceCaptureInventoryV1,
+    NotionDataSourcePropertyCaptureInventoryV1,
     NotionDataSourceRowCaptureInventoryV1,
     NotionPreparedDataSourceCaptureV1,
     bind_notion_data_source_resource_delivery_v1,
     build_notion_data_source_capture_inventory_v1,
+    build_notion_data_source_property_capture_inventory_v1,
     build_notion_data_source_row_capture_inventory_v1,
     prepare_notion_data_source_capture_v1,
 )
@@ -67,6 +69,7 @@ __all__ = [
     "NotionDataSourceAuthorityRestrictionV1",
     "NotionDataSourceAuthorityV1",
     "NotionDataSourceCaptureInventoryV1",
+    "NotionDataSourcePropertyCaptureInventoryV1",
     "NotionDataSourceResourceClientV1",
     "NotionDataSourceRowCaptureInventoryV1",
     "NotionDiscoveredPageV1",
@@ -91,6 +94,7 @@ __all__ = [
     "bind_notion_resource_delivery_v1",
     "build_notion_attachment_inventory_v1",
     "build_notion_data_source_capture_inventory_v1",
+    "build_notion_data_source_property_capture_inventory_v1",
     "build_notion_data_source_row_capture_inventory_v1",
     "build_notion_document_capture_inventory_v1",
     "normalize_notion_capture_v1",

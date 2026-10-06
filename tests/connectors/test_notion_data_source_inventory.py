@@ -7,10 +7,12 @@ import pytest
 
 from fyralis.connectors.notion import (
     NotionDataSourceAuthorityV1,
+    NotionDataSourcePropertyCaptureInventoryV1,
     NotionResourcePageV1,
     NotionTrustedDataSourceV1,
     bind_notion_data_source_resource_delivery_v1,
     build_notion_data_source_capture_inventory_v1,
+    build_notion_data_source_property_capture_inventory_v1,
     build_notion_data_source_row_capture_inventory_v1,
 )
 from fyralis.connectors.runtime import RawCaptureMessageV2, RawDeliveryV1
@@ -66,6 +68,34 @@ def _list(results: list[dict[str, object]], *, next_cursor: str | None = None) -
             "has_more": next_cursor is not None,
             "next_cursor": next_cursor,
             "results": results,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+
+
+def _property_list(*, text: str, next_cursor: str | None = None) -> bytes:
+    return json.dumps(
+        {
+            "object": "list",
+            "has_more": next_cursor is not None,
+            "next_cursor": next_cursor,
+            "results": [
+                {
+                    "object": "property_item",
+                    "id": "title",
+                    "type": "title",
+                    "title": {"plain_text": text},
+                }
+            ],
+            "property_item": {
+                "id": "title",
+                "type": "title",
+                "title": {},
+                "next_url": (
+                    "https://untrusted-next-url.invalid/page" if next_cursor is not None else None
+                ),
+            },
         },
         sort_keys=True,
         separators=(",", ":"),
@@ -288,4 +318,141 @@ def test_row_inventory_rejects_unfenced_or_unrelated_blocks() -> None:
             closing,
             authority=AUTHORITY,
             row_page_id="row-one",
+        )
+
+
+def test_property_inventory_requires_terminal_revision_fenced_chains() -> None:
+    query_pages, _block_pages, closing = _capture()
+    data_source = build_notion_data_source_capture_inventory_v1(
+        query_pages,
+        authority=AUTHORITY,
+        data_source_id="data-source-atlas",
+    )
+    resource_id = "data_source/data-source-atlas/page/row-one/item/title/title"
+    property_pages = (
+        _bound(
+            resource_id,
+            "notion_data_source_property_items",
+            _property_list(text="Ship ", next_cursor="title-next"),
+            order=3,
+            next_cursor="title-next",
+        ),
+        _bound(
+            resource_id,
+            "notion_data_source_property_items",
+            _property_list(text="Atlas"),
+            order=4,
+            request_cursor="title-next",
+        ),
+    )
+
+    inventory = build_notion_data_source_property_capture_inventory_v1(
+        data_source,
+        query_pages,
+        tuple(reversed(property_pages)),
+        closing,
+        authority=AUTHORITY,
+        row_page_id="row-one",
+    )
+
+    assert isinstance(inventory, NotionDataSourcePropertyCaptureInventoryV1)
+    assert inventory.revision_key == "2026-09-02T00:00:00.000000+00:00"
+    assert inventory.property_declarations == (("title", "title"),)
+    assert inventory.property_page_digests == (
+        ("title", "title", 0, "", 3, property_pages[0].raw_digest),
+        ("title", "title", 1, "title-next", 4, property_pages[1].raw_digest),
+    )
+    assert inventory == build_notion_data_source_property_capture_inventory_v1(
+        data_source,
+        query_pages,
+        property_pages,
+        closing,
+        authority=AUTHORITY,
+        row_page_id="row-one",
+    )
+    tampered = inventory.model_dump(mode="python")
+    page_digests = inventory.property_page_digests
+    tampered["property_page_digests"] = tuple(
+        (property_id, property_type, index, "forged", order, digest)
+        for property_id, property_type, index, _cursor, order, digest in page_digests
+    )
+    with pytest.raises(ValueError, match="page cursors are inconsistent"):
+        NotionDataSourcePropertyCaptureInventoryV1.model_validate(tampered, strict=True)
+    tampered = inventory.model_dump(mode="python")
+    tampered["property_page_digests"] = (
+        inventory.property_page_digests[0],
+        (
+            inventory.property_page_digests[1][0],
+            inventory.property_page_digests[1][1],
+            2,
+            *inventory.property_page_digests[1][3:],
+        ),
+    )
+    tampered["inventory_digest"] = hashlib.sha256(
+        json.dumps(
+            {key: value for key, value in tampered.items() if key != "inventory_digest"},
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest()
+    with pytest.raises(ValueError, match="page chain positions are inconsistent"):
+        NotionDataSourcePropertyCaptureInventoryV1.model_validate(tampered, strict=True)
+
+
+def test_property_inventory_rejects_partial_concurrent_and_unrelated_chains() -> None:
+    query_pages, _block_pages, closing = _capture()
+    data_source = build_notion_data_source_capture_inventory_v1(
+        query_pages,
+        authority=AUTHORITY,
+        data_source_id="data-source-atlas",
+    )
+    resource_id = "data_source/data-source-atlas/page/row-one/item/title/title"
+    first = _bound(
+        resource_id,
+        "notion_data_source_property_items",
+        _property_list(text="Ship ", next_cursor="title-next"),
+        order=3,
+        next_cursor="title-next",
+    )
+    terminal = _bound(
+        resource_id,
+        "notion_data_source_property_items",
+        _property_list(text="Atlas"),
+        order=4,
+        request_cursor="title-next",
+    )
+    arguments = {
+        "authority": AUTHORITY,
+        "row_page_id": "row-one",
+    }
+
+    with pytest.raises(ValueError, match="terminal page chain"):
+        build_notion_data_source_property_capture_inventory_v1(
+            data_source, query_pages, (first,), closing, **arguments
+        )
+    with pytest.raises(ValueError, match="delivery order"):
+        build_notion_data_source_property_capture_inventory_v1(
+            data_source,
+            query_pages,
+            (first, terminal.model_copy(update={"delivery_order": 5})),
+            closing,
+            **arguments,
+        )
+    with pytest.raises(ValueError, match="delivery order"):
+        build_notion_data_source_property_capture_inventory_v1(
+            data_source,
+            query_pages,
+            (
+                first.model_copy(update={"delivery_order": 4}),
+                terminal.model_copy(update={"delivery_order": 3}),
+            ),
+            closing,
+            **arguments,
+        )
+    unrelated = terminal.model_copy(
+        update={"resource_id": ("data_source/data-source-atlas/page/row-one/item/rich_text/notes")}
+    )
+    with pytest.raises(ValueError, match="unrelated property resource"):
+        build_notion_data_source_property_capture_inventory_v1(
+            data_source, query_pages, (first, unrelated), closing, **arguments
         )

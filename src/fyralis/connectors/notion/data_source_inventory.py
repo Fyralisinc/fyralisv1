@@ -5,6 +5,7 @@ import json
 from collections.abc import Mapping
 from dataclasses import InitVar, dataclass
 from datetime import UTC, datetime
+from itertools import pairwise
 from types import MappingProxyType
 from typing import Annotated, Literal, cast
 
@@ -18,7 +19,12 @@ from .types import NotionDataSourceAuthorityV1, canonical_notion_object_id
 
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 NotionId = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,128}$")]
+NotionPropertyId = Annotated[
+    str, Field(min_length=1, max_length=256, pattern=r"^(?:[A-Za-z0-9._~-]|%[0-9A-Fa-f]{2})+$")
+]
 NonBlank = Annotated[str, Field(min_length=1, max_length=4096, pattern=r"\S")]
+PaginatedPropertyType = Literal["people", "relation", "rich_text", "rollup", "title"]
+_PAGINATED_PROPERTY_TYPES = frozenset({"people", "relation", "rich_text", "rollup", "title"})
 
 
 class NotionDataSourceCaptureInventoryV1(Contract):
@@ -138,6 +144,90 @@ class NotionDataSourceRowCaptureInventoryV1(Contract):
                 raise ValueError("Notion row parent topology is inconsistent")
         if self.inventory_digest != _digest(self, "inventory_digest"):
             raise ValueError("Notion row inventory digest does not match its content")
+        return self
+
+
+class NotionDataSourcePropertyCaptureInventoryV1(Contract):
+    schema_version: Literal["notion-data-source-property-capture-inventory-v1"] = (
+        "notion-data-source-property-capture-inventory-v1"
+    )
+    installation_generation: int = Field(ge=1)
+    data_source_id: NotionId
+    row_page_id: NotionId
+    revision_key: NonBlank
+    complete: Literal[True] = True
+    data_source_inventory_digest: Sha256Hex
+    capture_authority_digest: Sha256Hex
+    delivery_partition: int = Field(ge=0)
+    opening_query_delivery_order: int = Field(ge=0)
+    query_terminal_delivery_order: int = Field(ge=0)
+    opening_row_digest: Sha256Hex
+    closing_metadata_delivery_order: int = Field(ge=0)
+    closing_metadata_digest: Sha256Hex
+    property_declarations: Annotated[
+        tuple[tuple[NotionPropertyId, PaginatedPropertyType], ...], Field(min_length=1)
+    ]
+    property_page_digests: Annotated[
+        tuple[tuple[NotionPropertyId, PaginatedPropertyType, int, str, int, Sha256Hex], ...],
+        Field(min_length=1),
+    ]
+    inventory_digest: Sha256Hex
+
+    @model_validator(mode="after")
+    def content_is_valid(self) -> NotionDataSourcePropertyCaptureInventoryV1:
+        if tuple(sorted(self.property_declarations)) != self.property_declarations:
+            raise ValueError("Notion row property declarations must be sorted")
+        declared_ids = [value[0] for value in self.property_declarations]
+        if len(declared_ids) != len(set(declared_ids)):
+            raise ValueError("Notion row property declarations must be unique")
+        if tuple(sorted(self.property_page_digests)) != self.property_page_digests:
+            raise ValueError("Notion row property pages must be sorted")
+        orders = [value[4] for value in self.property_page_digests]
+        if (
+            self.opening_query_delivery_order > self.query_terminal_delivery_order
+            or self.query_terminal_delivery_order >= self.closing_metadata_delivery_order
+            or len(orders) != len(set(orders))
+            or any(
+                order <= self.query_terminal_delivery_order
+                or order >= self.closing_metadata_delivery_order
+                for order in orders
+            )
+        ):
+            raise ValueError("Notion row property inventory delivery order is inconsistent")
+        paged = {(value[0], value[1]) for value in self.property_page_digests}
+        if paged != set(self.property_declarations):
+            raise ValueError("Notion row property pages do not match declarations")
+        chains: dict[tuple[str, str], list[tuple[int, str, int]]] = {}
+        for (
+            property_id,
+            property_type,
+            index,
+            cursor,
+            order,
+            _digest_value,
+        ) in self.property_page_digests:
+            chains.setdefault((property_id, property_type), []).append((index, cursor, order))
+        if any(
+            [value[0] for value in values] != list(range(len(values))) for values in chains.values()
+        ):
+            raise ValueError("Notion row property page chain positions are inconsistent")
+        if any(
+            values[0][1] != "" or len({value[1] for value in values}) != len(values)
+            for values in chains.values()
+        ):
+            raise ValueError("Notion row property page cursors are inconsistent")
+        if any(
+            any(current[2] >= following[2] for current, following in pairwise(values))
+            for values in chains.values()
+        ):
+            raise ValueError("Notion row property page delivery order is inconsistent")
+        if (
+            _instant(self.revision_key, "revision").isoformat(timespec="microseconds")
+            != self.revision_key
+        ):
+            raise ValueError("Notion row revision must use canonical UTC microseconds")
+        if self.inventory_digest != _digest(self, "inventory_digest"):
+            raise ValueError("Notion row property inventory digest does not match its content")
         return self
 
 
@@ -472,6 +562,181 @@ def build_notion_data_source_row_capture_inventory_v1(
     )
 
 
+def build_notion_data_source_property_capture_inventory_v1(
+    data_source_inventory: NotionDataSourceCaptureInventoryV1,
+    query_pages: tuple[NotionResourcePageV1, ...] | NotionPreparedDataSourceCaptureV1,
+    property_pages: tuple[NotionResourcePageV1, ...],
+    closing_metadata: NotionResourcePageV1,
+    *,
+    authority: NotionDataSourceAuthorityV1,
+    row_page_id: str,
+) -> NotionDataSourcePropertyCaptureInventoryV1:
+    if (
+        type(query_pages) not in (tuple, NotionPreparedDataSourceCaptureV1)
+        or type(property_pages) is not tuple
+    ):
+        raise TypeError("Notion row property inventory pages must be exact tuples")
+    supplied_prepared = (
+        query_pages if type(query_pages) is NotionPreparedDataSourceCaptureV1 else None
+    )
+    if supplied_prepared is not None:
+        if data_source_inventory is not supplied_prepared.inventory:
+            raise ValueError("prepared Notion custody requires its exact verified inventory")
+        verified = supplied_prepared.inventory
+    else:
+        verified = NotionDataSourceCaptureInventoryV1.model_validate(
+            data_source_inventory.model_dump(mode="python"), strict=True
+        )
+    trusted = _trusted(authority, verified.data_source_id)
+    if supplied_prepared is None:
+        prepared = prepare_notion_data_source_capture_v1(
+            cast(tuple[NotionResourcePageV1, ...], query_pages),
+            authority=trusted,
+            data_source_id=verified.data_source_id,
+        )
+        if prepared.inventory != verified:
+            raise ValueError("Notion data-source inventory does not match supplied query custody")
+    else:
+        prepared = supplied_prepared
+        if (
+            verified.installation_generation != trusted.installation_generation
+            or verified.capture_authority_digest != _authority_digest(trusted)
+        ):
+            raise ValueError("Notion data-source inventory does not match supplied query custody")
+
+    canonical_row_id = canonical_notion_object_id(row_page_id)
+    opening, opening_delivery_order = prepared.opening_row(canonical_row_id)
+    if opening.get("archived") is not False or opening.get("in_trash") is not False:
+        raise ValueError("Notion row property inventory cannot complete an archived or trashed row")
+    declarations = _property_declarations(opening)
+    if not declarations:
+        raise ValueError("Notion row has no paginated property declarations")
+    expected_metadata = f"data_source/{verified.data_source_id}/page/{canonical_row_id}/metadata"
+    if (
+        closing_metadata.installation_generation != trusted.installation_generation
+        or closing_metadata.resource_kind != "notion_data_source_page_metadata"
+        or closing_metadata.resource_id != expected_metadata
+        or closing_metadata.request_cursor is not None
+        or closing_metadata.next_cursor is not None
+        or not closing_metadata.complete
+        or closing_metadata.delivery_authority_digest != verified.capture_authority_digest
+        or closing_metadata.delivery_partition != verified.delivery_partition
+        or closing_metadata.delivery_order is None
+        or hashlib.sha256(closing_metadata.raw_response).hexdigest() != closing_metadata.raw_digest
+    ):
+        raise ValueError("Notion row closing metadata custody is inconsistent")
+    closing = _decode(closing_metadata.raw_response)
+    _row(closing, verified.data_source_id)
+    if _identifier(closing.get("id"), "row page ID") != canonical_row_id:
+        raise ValueError("Notion row closing metadata identity does not match")
+    opening_revision = _revision(opening)
+    if _revision(closing) != opening_revision:
+        raise ValueError("Notion row revision changed during property capture")
+    if _canonical(opening) != _canonical(closing):
+        raise ValueError("Notion same-revision row conflict")
+
+    query_terminal_order = max(value[1] for value in verified.query_page_digests)
+    assert closing_metadata.delivery_order is not None
+    if closing_metadata.delivery_order <= query_terminal_order:
+        raise ValueError("Notion row closing metadata delivery order is invalid")
+    expected_resources: dict[str, tuple[str, PaginatedPropertyType]] = {
+        (
+            f"data_source/{verified.data_source_id}/page/{canonical_row_id}/item/"
+            f"{property_type}/{property_id}"
+        ): (property_id, property_type)
+        for property_id, property_type in declarations
+    }
+    grouped: dict[str, list[NotionResourcePageV1]] = {}
+    for page in property_pages:
+        try:
+            data_source_id, parsed_row_id, property_type, property_id = _property_resource(
+                page.resource_id
+            )
+        except ValueError as error:
+            raise ValueError(
+                "Notion row inventory contains an unrelated property resource"
+            ) from error
+        if (
+            data_source_id != verified.data_source_id
+            or parsed_row_id != canonical_row_id
+            or expected_resources.get(page.resource_id) != (property_id, property_type)
+        ):
+            raise ValueError("Notion row inventory contains an unrelated property resource")
+        if (
+            page.installation_generation != trusted.installation_generation
+            or page.resource_kind != "notion_data_source_property_items"
+            or page.delivery_authority_digest != verified.capture_authority_digest
+            or page.delivery_partition != verified.delivery_partition
+            or page.delivery_order is None
+            or page.delivery_order <= query_terminal_order
+            or page.delivery_order >= closing_metadata.delivery_order
+            or hashlib.sha256(page.raw_response).hexdigest() != page.raw_digest
+        ):
+            raise ValueError("Notion row property delivery order or custody is inconsistent")
+        grouped.setdefault(page.resource_id, []).append(page)
+
+    if set(grouped) != set(expected_resources):
+        raise ValueError("Notion row property inventory lacks a declared property resource")
+    page_digests: list[tuple[str, PaginatedPropertyType, int, str, int, str]] = []
+    for resource_id, (property_id, property_type) in sorted(expected_resources.items()):
+        chain = _complete_chain(
+            grouped.get(resource_id), resource_kind="notion_data_source_property_items"
+        )
+        previous_order = query_terminal_order
+        for chain_index, page in enumerate(chain):
+            assert page.delivery_order is not None
+            if page.delivery_order <= previous_order:
+                raise ValueError("Notion row property delivery order or custody is inconsistent")
+            previous_order = page.delivery_order
+            _validate_property_page(page.raw_response, property_id, property_type)
+            page_digests.append(
+                (
+                    property_id,
+                    property_type,
+                    chain_index,
+                    page.request_cursor or "",
+                    page.delivery_order,
+                    page.raw_digest,
+                )
+            )
+
+    values = {
+        "schema_version": "notion-data-source-property-capture-inventory-v1",
+        "installation_generation": trusted.installation_generation,
+        "data_source_id": verified.data_source_id,
+        "row_page_id": canonical_row_id,
+        "revision_key": opening_revision,
+        "complete": True,
+        "data_source_inventory_digest": verified.inventory_digest,
+        "capture_authority_digest": verified.capture_authority_digest,
+        "delivery_partition": verified.delivery_partition,
+        "opening_query_delivery_order": opening_delivery_order,
+        "query_terminal_delivery_order": query_terminal_order,
+        "opening_row_digest": hashlib.sha256(_canonical(opening)).hexdigest(),
+        "closing_metadata_delivery_order": closing_metadata.delivery_order,
+        "closing_metadata_digest": closing_metadata.raw_digest,
+        "property_declarations": declarations,
+        "property_page_digests": tuple(sorted(page_digests)),
+    }
+    return NotionDataSourcePropertyCaptureInventoryV1(
+        installation_generation=trusted.installation_generation,
+        data_source_id=verified.data_source_id,
+        row_page_id=canonical_row_id,
+        revision_key=opening_revision,
+        data_source_inventory_digest=verified.inventory_digest,
+        capture_authority_digest=verified.capture_authority_digest,
+        delivery_partition=verified.delivery_partition,
+        opening_query_delivery_order=opening_delivery_order,
+        query_terminal_delivery_order=query_terminal_order,
+        opening_row_digest=hashlib.sha256(_canonical(opening)).hexdigest(),
+        closing_metadata_delivery_order=closing_metadata.delivery_order,
+        closing_metadata_digest=closing_metadata.raw_digest,
+        property_declarations=declarations,
+        property_page_digests=tuple(sorted(page_digests)),
+        inventory_digest=hashlib.sha256(_canonical(values)).hexdigest(),
+    )
+
+
 def _trusted(
     authority: NotionDataSourceAuthorityV1, data_source_id: str
 ) -> NotionDataSourceAuthorityV1:
@@ -526,6 +791,74 @@ def _row(value: object, data_source_id: str) -> dict[str, object]:
     return value
 
 
+def _property_declarations(
+    row: dict[str, object],
+) -> tuple[tuple[str, PaginatedPropertyType], ...]:
+    properties = row.get("properties")
+    if type(properties) is not dict:
+        raise ValueError("Notion row properties are malformed")
+    discovered: dict[str, PaginatedPropertyType] = {}
+    for raw in properties.values():
+        if type(raw) is not dict or type(raw.get("type")) is not str:
+            raise ValueError("Notion row property is malformed")
+        property_type = raw["type"]
+        if property_type not in _PAGINATED_PROPERTY_TYPES:
+            continue
+        typed_property = cast(PaginatedPropertyType, property_type)
+        property_id = _property_identifier(raw.get("id"), "row property ID")
+        previous = discovered.setdefault(property_id, typed_property)
+        if previous != typed_property:
+            raise ValueError("Notion row property identity is conflicting")
+    return tuple(sorted(discovered.items()))
+
+
+def _validate_property_page(
+    raw: bytes, property_id: str, property_type: PaginatedPropertyType
+) -> None:
+    payload = _decode(raw)
+    if payload.get("object") != "list" or type(payload.get("results")) is not list:
+        raise ValueError("Notion property-item page is malformed")
+    metadata = payload.get("property_item")
+    if (
+        type(metadata) is not dict
+        or _property_identifier(metadata.get("id"), "property metadata ID") != property_id
+        or metadata.get("type") != property_type
+    ):
+        raise ValueError("Notion property-item metadata is inconsistent")
+    next_cursor, _complete = _pagination(payload)
+    next_url = metadata.get("next_url")
+    if (next_cursor is None and next_url is not None) or (
+        next_cursor is not None and (type(next_url) is not str or not next_url)
+    ):
+        raise ValueError("Notion property-item pagination is inconsistent")
+    results = cast(list[object], payload["results"])
+    for raw_item in results:
+        if type(raw_item) is not dict or raw_item.get("object") != "property_item":
+            raise ValueError("Notion property item is malformed")
+        item_id = _property_identifier(raw_item.get("id"), "property-item ID")
+        item_type = raw_item.get("type")
+        if property_type != "rollup" and (item_id != property_id or item_type != property_type):
+            raise ValueError("Notion property item is inconsistent")
+
+
+def _property_resource(value: str) -> tuple[str, str, PaginatedPropertyType, str]:
+    parts = value.split("/")
+    if (
+        len(parts) != 7
+        or parts[0] != "data_source"
+        or parts[2] != "page"
+        or parts[4] != "item"
+        or parts[5] not in _PAGINATED_PROPERTY_TYPES
+    ):
+        raise ValueError("Notion property resource identity is malformed")
+    return (
+        _identifier(parts[1], "data-source ID"),
+        _identifier(parts[3], "row page ID"),
+        cast(PaginatedPropertyType, parts[5]),
+        _property_identifier(parts[6], "property ID"),
+    )
+
+
 def _resource(value: str) -> tuple[str, str | None, int | None, str | None]:
     parts = value.split("/")
     if len(parts) == 3 and parts[0] == "data_source" and parts[2] == "query":
@@ -535,6 +868,19 @@ def _resource(value: str) -> tuple[str, str | None, int | None, str | None]:
         and parts[0] == "data_source"
         and parts[2] == "page"
         and parts[4] == "metadata"
+    ):
+        return (
+            _identifier(parts[1], "data-source ID"),
+            _identifier(parts[3], "row page ID"),
+            None,
+            None,
+        )
+    if (
+        len(parts) == 7
+        and parts[0] == "data_source"
+        and parts[2] == "page"
+        and parts[4] == "item"
+        and parts[5] in _PAGINATED_PROPERTY_TYPES
     ):
         return (
             _identifier(parts[1], "data-source ID"),
@@ -614,6 +960,25 @@ def _identifier(value: object, label: str) -> str:
     ):
         raise ValueError(f"Notion {label} is malformed")
     return canonical
+
+
+def _property_identifier(value: object, label: str) -> str:
+    if type(value) is not str or not 1 <= len(value) <= 256 or not value.isascii():
+        raise ValueError(f"Notion {label} is malformed")
+    index = 0
+    while index < len(value):
+        character = value[index]
+        if character.isalnum() or character in "._~-":
+            index += 1
+            continue
+        if (
+            character != "%"
+            or index + 2 >= len(value)
+            or any(item not in "0123456789abcdefABCDEF" for item in value[index + 1 : index + 3])
+        ):
+            raise ValueError(f"Notion {label} is malformed")
+        index += 3
+    return value
 
 
 def _digest(value: Contract, excluded: str) -> str:

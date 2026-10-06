@@ -5030,7 +5030,11 @@ does not authorize another Codex CLI call.
   now discovers the five provider-documented paginated property families from query rows and
   custodies every property-item page as a separate row child. It preserves returned URL-encoded
   property IDs, follows only opaque cursors and leaves all values semantically inert. Concurrent
-  revision ordering remains explicitly unproven until the next inventory gate.
+  revision ordering remains explicitly unproven until the next inventory gate. C16D2g3-local now
+  issues a deterministic property inventory only when every declared paginated family has a
+  terminal same-partition chain strictly between the complete query and byte-equivalent closing
+  metadata. Racing or incomplete captures fail closed; schema contemporaneity and property semantics
+  remain unproven.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20172,3 +20176,35 @@ Lifecycle accounting:
 - Deferred: a durable property-item inventory with an explicit concurrency-safe schema/delivery/
   closing-revision fence, semantic rendering, related-resource access, formulas, files, live
   provider facts and deployment.
+
+## 2026-10-06 — C16D2g3 issues a revision-fenced property custody inventory
+
+Tests first described one two-page title chain from a complete data-source query and required it to
+remain deterministic when supplied in reverse order. Partial pagination, a terminal page delivered
+at the concurrent closing-metadata offset and a different property resource all fail closed. The
+new immutable inventory records the exact query inventory, row revision, opening and closing
+digests/orders, authority digest, partition, paginated property declarations and every raw page
+digest with its contiguous chain position. Its serialized contract rejects missing start cursors,
+chain gaps, nonmonotonic delivery, duplicate cursors/orders, declaration mismatch, noncanonical
+revision and digest tampering.
+
+The verifier replays each raw list wrapper and property metadata/result identity, requires every
+paginated property declared by the byte-fenced opening row, and accepts no extras. It does not bind
+the separately custodied data-source schema: Notion exposes no schema revision token that proves a
+schema response was contemporaneous with this row revision. Same-generation custody is not silently
+promoted into that stronger claim.
+
+Lifecycle accounting:
+
+- Added: one additive property-capture inventory contract/builder, public connector exports and
+  deterministic/partial/race/unrelated/serialized-tamper tests.
+- Modified: the shared raw-delivery binder recognizes property child identities so the existing
+  tenant/source/install authority and exact-byte binding applies; no acquisition behavior changed.
+- Superseded: no runtime. C16D2g2 raw custody remains the only producer-side path.
+- Retired or deleted: nothing; row/block inventories, canonical Evidence and historical receipts are
+  preserved unchanged.
+- Preserved: exact authority, generation, partition and delivery fences, same-revision conflict
+  rejection, pending routes, downstream batching and disabled live/Think roles.
+- Deferred: schema/dependency contemporaneity, canonical use of title/rich-text/people/relation/
+  rollup values, formulas, files, related-resource access, runtime retry/reconciliation, provider
+  truth and deployment.

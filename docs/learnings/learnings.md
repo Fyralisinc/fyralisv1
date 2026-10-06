@@ -7049,3 +7049,14 @@ Future guardrail: retain returned URLs only inside exact raw custody. Continue t
 client and reviewed endpoint using the opaque cursor, preserving provider-documented encoded IDs
 exactly once. Reject malformed IDs before HTTP and prove child ordering separately when terminal
 pagination must fall inside a revision fence.
+
+## LRN-20261006-INGESTION-123 — Scheduling preference is not a revision fence
+
+Lexical resource order can make a single worker usually read descendants before closing metadata,
+but concurrent leases can invert completion order. A complete page chain can therefore still belong
+outside the row revision window even though every individual request succeeded.
+
+Future guardrail: establish completeness from immutable delivery evidence, not expected scheduler
+order. Require every declared descendant's terminal same-partition chain strictly inside verified
+opening and byte-equivalent closing facts, and reject the whole inventory on a race. Do not bind an
+unversioned collection schema to a row revision merely because both share an installation generation.
