@@ -116,6 +116,7 @@ def _provider_free_origin(value: str) -> str:
 
 class GoogleDriveCrawlLimitsV1(Contract):
     max_pages: Annotated[int, Field(ge=1, le=100_000)] = 10_000
+    max_change_pages: Annotated[int, Field(ge=1, le=100_000)] = 10_000
     max_files: Annotated[int, Field(ge=1, le=1_000_000)] = 100_000
     max_depth: Annotated[int, Field(ge=1, le=1_000)] = 100
     page_size: Annotated[int, Field(ge=1, le=1_000)] = 100
@@ -183,6 +184,20 @@ class GoogleDriveRootInventoryV1(Contract):
             item.mime_type == _FOLDER_MIME_TYPE for item in self.files
         ):
             raise ValueError("Google Drive inventory counts are malformed")
+        return self
+
+
+class GoogleDriveStableRootInventoryV1(Contract):
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    inventory: GoogleDriveRootInventoryV1
+    start_page_token: NonBlank
+    new_start_page_token: NonBlank
+    change_page_count: Annotated[int, Field(ge=1)]
+
+    @model_validator(mode="after")
+    def authority_matches_inventory(self) -> GoogleDriveStableRootInventoryV1:
+        if self.authority_digest != self.inventory.authority_digest:
+            raise ValueError("Google Drive stable inventory authority does not match")
         return self
 
 

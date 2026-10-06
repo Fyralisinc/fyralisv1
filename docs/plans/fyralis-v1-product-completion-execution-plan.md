@@ -817,6 +817,16 @@ selected root remains selected and its recorded MIME type is Google Docs. The re
 selected root, actual file and inventory digest separately. This process-local capability is
 deliberate: restartable handoff waits for durable raw inventory custody and verification.
 
+C17A2d-local makes that process-local inventory usable only when the complete crawl observed no
+concurrent provider change. After verifying the configured provider principal, it obtains a Drive
+start page token, performs the bounded hierarchy crawl, and drains bounded `changes.list` pages
+from that token. Any returned change rejects the inventory; only a terminal `newStartPageToken`
+issues the stable inventory capability. My Drive uses the authenticated user's My Drive change
+scope and a Shared Drive uses its exact `driveId`. This conservative fence can reject an unrelated
+change within that scope, but it cannot turn a racing crawl into apparent completeness. It is still
+process-local: durable raw custody and restart verification remain the next boundary, and absence
+still never proves deletion.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -951,7 +961,8 @@ fetchers or manifests alone do not meet this gate.
 | C17A2a-local — locally complete | Google Drive selected-root Docs read fence | Loopback-only principal verification, explicit metadata/content fields, logical metadata-before/after equality, exact raw response digests, root selection and generation fencing pass without crawl, custody or provider claims |
 | C17A2b-local — locally complete | Google Drive bounded selected-root inventory | Deterministic parent-edge traversal, pagination, duplicate/escape rejection, explicit Shared Drive corpus scope and page/file/depth bounds produce one authority-bound process-local hierarchy; no descendant content or completeness claim |
 | C17A2c-local — locally complete | Inventory-bound descendant Docs reads | Only a same-client-issued inventory digest can authorize a recorded Google Doc descendant into the existing read fence; selected root/file/inventory lineage remains distinct and arbitrary or forged inventory reads fail before HTTP |
-| C17A2…live | Google Drive source certification | Mock acquisition, change-feed recovery, revision-consistent Docs content, effective-access limits, lifecycle, normalization, projection, load and an approved live shadow remain required |
+| C17A2d-local — locally complete | Change-fenced complete root crawl | An authenticated My Drive or exact Shared Drive start token surrounds the bounded hierarchy crawl; any intervening scoped change or incomplete/bounded change pagination rejects the inventory, while a terminal token issues only a process-local stable capability |
+| C17A2…live | Google Drive source certification | Restartable/incremental change-feed recovery, revision-consistent Docs content, effective-access limits, lifecycle, normalization, projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |

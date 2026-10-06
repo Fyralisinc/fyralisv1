@@ -7124,3 +7124,15 @@ Future guardrail: until durable raw custody can reproduce an inventory, keep its
 process-local and bind reads to a digest issued by the same bounded client. Persisted or cross-process
 consumers must reverify exact raw pages and completeness; never promote a public contract into a
 bearer capability merely because it is frozen and well formed.
+
+## LRN-20261006-INGESTION-130 — Complete crawling needs a provider change window
+
+A fully paginated hierarchy is not one provider snapshot when mutations can occur between pages.
+Comparing only the opening and closing root metadata misses descendant additions, moves and
+removals. Conversely, interpreting individual change records correctly requires ancestry and
+lifecycle facts that a first crawler may not yet own.
+
+Future guardrail: acquire a provider start token before the crawl and require a bounded terminal
+zero-change drain afterward before issuing completeness. Prefer conservative retry when the feed's
+scope is broader than the selected subtree. Persist the exact raw crawl and token chain before using
+the closing token across a restart, and never infer deletion from a missing item or partial feed.

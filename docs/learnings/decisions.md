@@ -11149,3 +11149,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   custody can reverify the complete inventory and issue a durable capability.
 - Evidence: nested crawl-to-descendant-read mock, exact lineage assertions, arbitrary ID, folder,
   wrong-authority and modified-inventory rejection before HTTP, plus unchanged selected-root reads.
+
+## DEC-20261006-403 — Issue a complete Drive inventory only across a zero-change token window
+
+- Status: accepted for local/provider-free C17A2d; durable custody, incremental operation and
+  live/deployed behavior remain unapproved.
+- Context: a terminal folder traversal can still combine provider states when files change while
+  its pages are read. Google Drive supplies a start page token and a bounded change-list drain, but
+  the My Drive feed can cover more than one selected root. Filtering returned changes after the
+  fact would require complete ancestry and move semantics that this boundary has not proved.
+- Decision: verify the configured provider principal before accepting a start token, perform the
+  existing bounded crawl, and drain the exact scoped change feed from that token. Reject on any
+  returned change, malformed or repeated pagination, missing terminal token, limit exhaustion or
+  authority change. Scope My Drive with `restrictToMyDrive`; scope Shared Drive with its trusted
+  `driveId`. Issue descendant-read authority only from the resulting process-local stable receipt.
+- Consequences: an unrelated in-scope change may force a retry, favoring false rejection over a
+  false completeness claim. The terminal token is a later incremental starting point but is not yet
+  persisted or consumed by an incremental worker. Absence from a crawl remains non-authoritative.
+- Evidence: controlled zero-change My Drive and Shared Drive token windows, exact query assertions,
+  observed-change rejection, bounded pagination and the existing forged-inventory/read regressions.

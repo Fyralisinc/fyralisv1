@@ -5057,7 +5057,12 @@ does not authorize another Codex CLI call.
   C17A2c-local now lets only an exact inventory digest issued by that same client authorize a
   recorded Google Doc descendant into the C17A2a fence. The result separates selected root, file and
   inventory lineage. Forged/modified inventories and arbitrary/non-Docs IDs fail before HTTP;
-  restartable authority remains blocked on durable custody.
+  restartable authority remains blocked on durable custody. C17A2d-local now verifies the provider
+  principal before obtaining a start token, surrounds the bounded hierarchy crawl with a bounded
+  zero-change drain and issues descendant-read authority only from that stable process-local
+  receipt. My Drive and Shared Drive token scopes are explicit; any observed scoped change rejects
+  the crawl. Raw custody, restart/incremental use, effective permissions, live Google and activation
+  remain absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20393,3 +20398,33 @@ Lifecycle accounting:
 - Deferred: restartable inventory authority, full-crawl change-token fencing, raw custody,
   permissions/groups, structural normalization, canonical projection, live provider facts, load,
   deployment and activation.
+
+## 2026-10-06 — C17A2d rejects root crawls that cross provider changes
+
+Tests first surrounded a selected-root crawl with a Drive start token and terminal change-list
+token. A zero-change My Drive window issues a stable process-local inventory and permits the
+existing descendant Docs fence. Any returned change and a change-page ceiling reject the crawl;
+Shared Drive requests carry the exact trusted `driveId` instead of My Drive restriction. Final
+self-review moved provider-principal verification ahead of token acquisition and made change-page
+shape strict, so no provider cursor is accepted before source authority is established.
+
+The implementation deliberately rejects every change within the selected feed scope rather than
+guessing whether a move or inaccessible ancestor affected the selected subtree. This can cause a
+retry under unrelated My Drive activity, but it prevents a racing traversal from becoming a false
+complete inventory. The closing token is retained in the stable receipt but has no restart or
+incremental consumer until exact raw custody exists.
+
+Lifecycle accounting:
+
+- Added: a stable-root-inventory contract, bounded change-page limit, authenticated start-token and
+  zero-change drain, My Drive/Shared Drive scope tests and change-race/bound regressions.
+- Modified: descendant reads now require the exact stable receipt issued by the same client, rather
+  than the earlier unfenced inventory digest; public exports and snapshots move with the contract.
+- Superseded and retired: plain process-local inventories no longer authorize descendant content.
+  They remain the bounded crawl result nested inside the stable receipt, with no dual authorization
+  path or compatibility flag.
+- Preserved: root-only document reads, exact content metadata fence, source authority, every other
+  connector, schema/migration/custody/Evidence behavior, downstream batching and disabled Think.
+- Deferred: serialized raw inventory/change custody, restartable and incremental consumption,
+  deletion/move semantics, effective permissions/groups, structural normalization, canonical
+  projection, live provider facts, load, deployment and activation.

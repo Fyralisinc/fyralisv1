@@ -14,6 +14,7 @@ from fyralis.connectors.google_drive.types import (
     GoogleDriveProviderFreeConfigV1,
     GoogleDriveRootInventoryV1,
     GoogleDriveSecretReferenceV1,
+    GoogleDriveStableRootInventoryV1,
     GoogleDriveTrustedRootV1,
 )
 
@@ -27,6 +28,7 @@ __all__ = [
     "GoogleDriveProviderFreeConfigV1",
     "GoogleDriveRootInventoryV1",
     "GoogleDriveSecretReferenceV1",
+    "GoogleDriveStableRootInventoryV1",
     "GoogleDriveTrustedRootV1",
     "google_drive_acquisition_installation_v1",
     "google_drive_selected_root_resources_v1",

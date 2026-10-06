@@ -19,6 +19,7 @@ from .types import (
     GoogleDriveInstallationAuthorityV1,
     GoogleDriveProviderFreeConfigV1,
     GoogleDriveRootInventoryV1,
+    GoogleDriveStableRootInventoryV1,
     GoogleDriveTrustedRootV1,
 )
 
@@ -74,16 +75,17 @@ class GoogleDriveProviderFreeClientV1:
         return self._read_google_doc(expected, root, root_file_id, inventory_digest=None)
 
     def read_inventory_google_doc(
-        self, inventory: GoogleDriveRootInventoryV1, file_id: str
+        self, stable: GoogleDriveStableRootInventoryV1, file_id: str
     ) -> GoogleDriveConsistentDocumentReadV1:
         expected = self._configuration.authority
         self._assert_current(expected)
         if not expected.enabled:
             raise GoogleDriveAcquisitionError("Google Drive connector is disabled")
+        inventory = stable.inventory
         if inventory.authority_digest != _authority_digest(expected):
             raise GoogleDriveAcquisitionError("Google Drive inventory authority does not match")
-        inventory_digest = _contract_digest(inventory)
-        if self._issued_inventory_digests.get(inventory.root_file_id) != inventory_digest:
+        stable_digest = _contract_digest(stable)
+        if self._issued_inventory_digests.get(inventory.root_file_id) != stable_digest:
             raise GoogleDriveAcquisitionError(
                 "Google Drive inventory was not issued by this client"
             )
@@ -102,7 +104,40 @@ class GoogleDriveProviderFreeClientV1:
             raise GoogleDriveAcquisitionError("Google Drive file was not issued by the inventory")
         if issued.mime_type != _GOOGLE_DOCUMENT_MIME_TYPE:
             raise GoogleDriveAcquisitionError("Google Drive inventory file is not a Google Doc")
-        return self._read_google_doc(expected, root, file_id, inventory_digest=inventory_digest)
+        return self._read_google_doc(
+            expected, root, file_id, inventory_digest=_contract_digest(inventory)
+        )
+
+    def crawl_selected_root_consistently(
+        self, root_file_id: str
+    ) -> GoogleDriveStableRootInventoryV1:
+        expected = self._configuration.authority
+        self._assert_current(expected)
+        if not expected.enabled:
+            raise GoogleDriveAcquisitionError("Google Drive connector is disabled")
+        root = next(
+            (item for item in expected.selected_roots if item.root_file_id == root_file_id),
+            None,
+        )
+        if root is None:
+            raise GoogleDriveAcquisitionError("Google Drive resource is outside selected roots")
+        try:
+            self._verify_provider_principal(expected)
+            start_page_token = self._start_page_token(root)
+            inventory = self.crawl_selected_root(root_file_id)
+            new_start_page_token, change_page_count = self._unchanged_since(root, start_page_token)
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise GoogleDriveAcquisitionError(str(error)) from error
+        self._assert_current(expected)
+        stable = GoogleDriveStableRootInventoryV1(
+            authority_digest=_authority_digest(expected),
+            inventory=inventory,
+            start_page_token=start_page_token,
+            new_start_page_token=new_start_page_token,
+            change_page_count=change_page_count,
+        )
+        self._issued_inventory_digests[root_file_id] = _contract_digest(stable)
+        return stable
 
     def _read_google_doc(
         self,
@@ -254,8 +289,72 @@ class GoogleDriveProviderFreeClientV1:
             file_count=len(ordered),
             folder_count=sum(item.mime_type == _GOOGLE_FOLDER_MIME_TYPE for item in ordered),
         )
-        self._issued_inventory_digests[root_file_id] = _contract_digest(inventory)
         return inventory
+
+    def _start_page_token(self, root: GoogleDriveTrustedRootV1) -> str:
+        query: dict[str, str] = {"supportsAllDrives": "true", "fields": "kind,startPageToken"}
+        if root.shared_drive_id is not None:
+            query["driveId"] = root.shared_drive_id
+        payload = self._drive.get("/drive/v3/changes/startPageToken", query=query).payload
+        if (
+            set(payload) != {"kind", "startPageToken"}
+            or payload.get("kind") != "drive#startPageToken"
+        ):
+            raise GoogleDriveAcquisitionError("Google Drive returned malformed start page token")
+        token = payload.get("startPageToken")
+        if type(token) is not str or not token:
+            raise GoogleDriveAcquisitionError("Google Drive returned malformed start page token")
+        return token
+
+    def _unchanged_since(
+        self, root: GoogleDriveTrustedRootV1, start_page_token: str
+    ) -> tuple[str, int]:
+        cursor = start_page_token
+        seen = {start_page_token}
+        limits = self._configuration.crawl_limits
+        for page_count in range(1, limits.max_change_pages + 1):
+            query: dict[str, str | int] = {
+                "pageToken": cursor,
+                "pageSize": min(limits.page_size, 1_000),
+                "spaces": "drive",
+                "supportsAllDrives": "true",
+                "includeItemsFromAllDrives": "true",
+                "includeRemoved": "true",
+                "fields": (
+                    "kind,nextPageToken,newStartPageToken,"
+                    "changes(changeType,fileId,removed,driveId)"
+                ),
+            }
+            if root.shared_drive_id is None:
+                query["restrictToMyDrive"] = "true"
+            else:
+                query["driveId"] = root.shared_drive_id
+            payload = self._drive.get("/drive/v3/changes", query=query).payload
+            if (
+                not set(payload) <= {"kind", "changes", "nextPageToken", "newStartPageToken"}
+                or payload.get("kind") != "drive#changeList"
+                or type(payload.get("changes")) is not list
+            ):
+                raise GoogleDriveAcquisitionError("Google Drive returned malformed change list")
+            if payload["changes"]:
+                raise GoogleDriveAcquisitionError("Google Drive changed during selected-root crawl")
+            next_token = payload.get("nextPageToken")
+            new_token = payload.get("newStartPageToken")
+            if next_token is None:
+                if type(new_token) is not str or not new_token:
+                    raise GoogleDriveAcquisitionError(
+                        "Google Drive returned incomplete terminal change list"
+                    )
+                return new_token, page_count
+            if new_token is not None or type(next_token) is not str or not next_token:
+                raise GoogleDriveAcquisitionError(
+                    "Google Drive returned malformed change pagination"
+                )
+            if next_token in seen:
+                raise GoogleDriveAcquisitionError("Google Drive repeated a change cursor")
+            seen.add(next_token)
+            cursor = next_token
+        raise GoogleDriveAcquisitionError("Google Drive change page bound exceeded")
 
     def _assert_current(self, expected: GoogleDriveInstallationAuthorityV1) -> None:
         if self._current_authority() != expected:
@@ -283,7 +382,13 @@ def _authority_digest(authority: GoogleDriveInstallationAuthorityV1) -> str:
     return _contract_digest(authority)
 
 
-def _contract_digest(value: GoogleDriveInstallationAuthorityV1 | GoogleDriveRootInventoryV1) -> str:
+def _contract_digest(
+    value: (
+        GoogleDriveInstallationAuthorityV1
+        | GoogleDriveRootInventoryV1
+        | GoogleDriveStableRootInventoryV1
+    ),
+) -> str:
     return hashlib.sha256(_canonical_json(value.model_dump(mode="json"))).hexdigest()
 
 
