@@ -232,6 +232,7 @@ class NotionDataSourcePropertyCaptureInventoryV1(Contract):
 
 
 _PREPARED_CAPTURE_TOKEN = object()
+_PREPARED_PROPERTY_CAPTURE_TOKEN = object()
 
 
 @dataclass(frozen=True, slots=True, repr=False, eq=False)
@@ -253,6 +254,32 @@ class NotionPreparedDataSourceCaptureV1:
         except KeyError as error:
             raise ValueError("Notion row is outside the complete data-source inventory") from error
         return _decode(raw), delivery_order
+
+
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
+class NotionPreparedDataSourcePropertyCaptureV1:
+    """Process-local stable values from one verified property-capture inventory."""
+
+    inventory: NotionDataSourcePropertyCaptureInventoryV1
+    _values: Mapping[tuple[str, str], bytes]
+    _token: InitVar[object]
+
+    def __post_init__(self, _token: object) -> None:
+        if _token is not _PREPARED_PROPERTY_CAPTURE_TOKEN:
+            raise TypeError("prepared Notion property capture must be created by its verifier")
+        object.__setattr__(self, "_values", MappingProxyType(dict(self._values)))
+
+    def property_value(self, property_id: str, property_type: str) -> tuple[dict[str, object], ...]:
+        try:
+            raw = self._values[(property_id, property_type)]
+        except KeyError as error:
+            raise ValueError(
+                "Notion property is outside the verified property inventory"
+            ) from error
+        value = json.loads(raw, object_pairs_hook=_reject_duplicates)
+        if type(value) is not list or any(type(item) is not dict for item in value):
+            raise AssertionError("verified Notion property value is internally malformed")
+        return tuple(cast(dict[str, object], item) for item in value)
 
 
 def bind_notion_data_source_resource_delivery_v1(
@@ -737,6 +764,71 @@ def build_notion_data_source_property_capture_inventory_v1(
     )
 
 
+def prepare_notion_data_source_property_capture_v1(
+    inventory: NotionDataSourcePropertyCaptureInventoryV1,
+    data_source_inventory: NotionDataSourceCaptureInventoryV1,
+    query_pages: tuple[NotionResourcePageV1, ...] | NotionPreparedDataSourceCaptureV1,
+    property_pages: tuple[NotionResourcePageV1, ...],
+    closing_metadata: NotionResourcePageV1,
+    *,
+    authority: NotionDataSourceAuthorityV1,
+) -> NotionPreparedDataSourcePropertyCaptureV1:
+    verified = NotionDataSourcePropertyCaptureInventoryV1.model_validate(
+        inventory.model_dump(mode="python"), strict=True
+    )
+    rebuilt = build_notion_data_source_property_capture_inventory_v1(
+        data_source_inventory,
+        query_pages,
+        property_pages,
+        closing_metadata,
+        authority=authority,
+        row_page_id=verified.row_page_id,
+    )
+    if rebuilt != verified:
+        raise ValueError("Notion property inventory does not match supplied custody")
+
+    unsupported = sorted(
+        property_type
+        for _property_id, property_type in verified.property_declarations
+        if property_type not in {"people", "rich_text", "title"}
+    )
+    if unsupported:
+        raise ValueError(f"unsupported Notion paginated property semantics: {unsupported[0]}")
+
+    grouped: dict[str, list[NotionResourcePageV1]] = {}
+    for page in property_pages:
+        grouped.setdefault(page.resource_id, []).append(page)
+    values: dict[tuple[str, str], bytes] = {}
+    for property_id, property_type in verified.property_declarations:
+        resource_id = (
+            f"data_source/{verified.data_source_id}/page/{verified.row_page_id}/item/"
+            f"{property_type}/{property_id}"
+        )
+        items: list[dict[str, object]] = []
+        for page in _complete_chain(
+            grouped.get(resource_id), resource_kind="notion_data_source_property_items"
+        ):
+            payload = _decode(page.raw_response)
+            raw_items = payload.get("results")
+            if type(raw_items) is not list:
+                raise AssertionError("verified Notion property page is internally malformed")
+            for raw_item in raw_items:
+                if type(raw_item) is not dict or type(raw_item.get(property_type)) is not dict:
+                    raise ValueError("Notion property item value is malformed")
+                items.append(
+                    cast(
+                        dict[str, object],
+                        _without_transport_volatility(raw_item[property_type]),
+                    )
+                )
+        values[(property_id, property_type)] = _canonical(items)
+    return NotionPreparedDataSourcePropertyCaptureV1(
+        inventory=verified,
+        _values=values,
+        _token=_PREPARED_PROPERTY_CAPTURE_TOKEN,
+    )
+
+
 def _trusted(
     authority: NotionDataSourceAuthorityV1, data_source_id: str
 ) -> NotionDataSourceAuthorityV1:
@@ -978,6 +1070,18 @@ def _property_identifier(value: object, label: str) -> str:
         ):
             raise ValueError(f"Notion {label} is malformed")
         index += 3
+    return value
+
+
+def _without_transport_volatility(value: object) -> object:
+    if type(value) is dict:
+        return {
+            key: _without_transport_volatility(item)
+            for key, item in sorted(value.items())
+            if key != "avatar_url"
+        }
+    if type(value) is list:
+        return [_without_transport_volatility(item) for item in value]
     return value
 
 

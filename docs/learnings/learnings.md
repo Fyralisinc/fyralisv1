@@ -7060,3 +7060,14 @@ Future guardrail: establish completeness from immutable delivery evidence, not e
 order. Require every declared descendant's terminal same-partition chain strictly inside verified
 opening and byte-equivalent closing facts, and reject the whole inventory on a race. Do not bind an
 unversioned collection schema to a row revision merely because both share an installation generation.
+
+## LRN-20261006-INGESTION-124 — Prove complete values before replacing a truncated projection
+
+A provider's collection/query representation can carry a convenient but truncated property array,
+while a separate paginated endpoint supplies the complete value. Replacing the projection as soon as
+the extra pages exist would silently create two semantic paths and could admit dependency-bearing
+families without their access proof.
+
+Future guardrail: first build a pure materializer that replays the exact completeness receipt and
+admits only self-contained value families. Change canonical Evidence in a separate boundary with
+explicit old/new compatibility assertions and a complete consumer scan.

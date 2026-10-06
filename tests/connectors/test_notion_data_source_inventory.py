@@ -8,12 +8,14 @@ import pytest
 from fyralis.connectors.notion import (
     NotionDataSourceAuthorityV1,
     NotionDataSourcePropertyCaptureInventoryV1,
+    NotionPreparedDataSourcePropertyCaptureV1,
     NotionResourcePageV1,
     NotionTrustedDataSourceV1,
     bind_notion_data_source_resource_delivery_v1,
     build_notion_data_source_capture_inventory_v1,
     build_notion_data_source_property_capture_inventory_v1,
     build_notion_data_source_row_capture_inventory_v1,
+    prepare_notion_data_source_property_capture_v1,
 )
 from fyralis.connectors.runtime import RawCaptureMessageV2, RawDeliveryV1
 from fyralis.foundation import AccessLabel
@@ -455,4 +457,216 @@ def test_property_inventory_rejects_partial_concurrent_and_unrelated_chains() ->
     with pytest.raises(ValueError, match="unrelated property resource"):
         build_notion_data_source_property_capture_inventory_v1(
             data_source, query_pages, (first, unrelated), closing, **arguments
+        )
+
+
+@pytest.mark.parametrize(
+    ("property_type", "property_id", "item_value"),
+    [
+        ("title", "title", {"plain_text": "Ship Atlas", "type": "text"}),
+        ("rich_text", "notes", {"plain_text": "Approved", "type": "text"}),
+        (
+            "people",
+            "owners",
+            {
+                "avatar_url": "https://volatile.invalid/avatar.png",
+                "id": "user-one",
+                "name": "Ada",
+                "object": "user",
+                "type": "person",
+            },
+        ),
+    ],
+)
+def test_prepared_property_capture_materializes_only_stable_complete_values(
+    property_type: str,
+    property_id: str,
+    item_value: dict[str, object],
+) -> None:
+    row = _row(title="query-row-may-be-truncated")
+    row["properties"] = {
+        "Value": {
+            "id": property_id,
+            "type": property_type,
+            property_type: [],
+        }
+    }
+    query = (
+        _bound(
+            "data_source/data-source-atlas/query",
+            "notion_data_source_query",
+            _list([row]),
+            order=1,
+        ),
+    )
+    raw_property = json.dumps(
+        {
+            "object": "list",
+            "has_more": False,
+            "next_cursor": None,
+            "results": [
+                {
+                    "object": "property_item",
+                    "id": property_id,
+                    "type": property_type,
+                    property_type: item_value,
+                }
+            ],
+            "property_item": {
+                "id": property_id,
+                "type": property_type,
+                property_type: {},
+                "next_url": None,
+            },
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    resource = f"data_source/data-source-atlas/page/row-one/item/{property_type}/{property_id}"
+    property_pages = (_bound(resource, "notion_data_source_property_items", raw_property, order=2),)
+    closing = _bound(
+        "data_source/data-source-atlas/page/row-one/metadata",
+        "notion_data_source_page_metadata",
+        json.dumps(row, sort_keys=True, separators=(",", ":")).encode(),
+        order=3,
+    )
+    data_source = build_notion_data_source_capture_inventory_v1(
+        query, authority=AUTHORITY, data_source_id="data-source-atlas"
+    )
+    inventory = build_notion_data_source_property_capture_inventory_v1(
+        data_source,
+        query,
+        property_pages,
+        closing,
+        authority=AUTHORITY,
+        row_page_id="row-one",
+    )
+
+    prepared = prepare_notion_data_source_property_capture_v1(
+        inventory,
+        data_source,
+        query,
+        property_pages,
+        closing,
+        authority=AUTHORITY,
+    )
+
+    assert isinstance(prepared, NotionPreparedDataSourcePropertyCaptureV1)
+    expected = dict(item_value)
+    expected.pop("avatar_url", None)
+    assert prepared.property_value(property_id, property_type) == (expected,)
+
+
+def test_prepared_property_capture_rejects_unqualified_relation_semantics() -> None:
+    row = _row()
+    row["properties"] = {"Dependency": {"id": "relation", "type": "relation", "relation": []}}
+    query = (
+        _bound(
+            "data_source/data-source-atlas/query",
+            "notion_data_source_query",
+            _list([row]),
+            order=1,
+        ),
+    )
+    raw_property = json.dumps(
+        {
+            "object": "list",
+            "has_more": False,
+            "next_cursor": None,
+            "results": [
+                {
+                    "object": "property_item",
+                    "id": "relation",
+                    "type": "relation",
+                    "relation": {"id": "related-page"},
+                }
+            ],
+            "property_item": {
+                "id": "relation",
+                "type": "relation",
+                "relation": {},
+                "next_url": None,
+            },
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    property_pages = (
+        _bound(
+            "data_source/data-source-atlas/page/row-one/item/relation/relation",
+            "notion_data_source_property_items",
+            raw_property,
+            order=2,
+        ),
+    )
+    closing = _bound(
+        "data_source/data-source-atlas/page/row-one/metadata",
+        "notion_data_source_page_metadata",
+        json.dumps(row, sort_keys=True, separators=(",", ":")).encode(),
+        order=3,
+    )
+    data_source = build_notion_data_source_capture_inventory_v1(
+        query, authority=AUTHORITY, data_source_id="data-source-atlas"
+    )
+    inventory = build_notion_data_source_property_capture_inventory_v1(
+        data_source,
+        query,
+        property_pages,
+        closing,
+        authority=AUTHORITY,
+        row_page_id="row-one",
+    )
+
+    with pytest.raises(
+        ValueError, match="unsupported Notion paginated property semantics: relation"
+    ):
+        prepare_notion_data_source_property_capture_v1(
+            inventory,
+            data_source,
+            query,
+            property_pages,
+            closing,
+            authority=AUTHORITY,
+        )
+
+
+def test_prepared_property_capture_rejects_bytes_outside_its_receipt() -> None:
+    query, _blocks, closing = _capture()
+    data_source = build_notion_data_source_capture_inventory_v1(
+        query, authority=AUTHORITY, data_source_id="data-source-atlas"
+    )
+    resource = "data_source/data-source-atlas/page/row-one/item/title/title"
+    original = (
+        _bound(
+            resource,
+            "notion_data_source_property_items",
+            _property_list(text="Ship Atlas"),
+            order=3,
+        ),
+    )
+    inventory = build_notion_data_source_property_capture_inventory_v1(
+        data_source,
+        query,
+        original,
+        closing,
+        authority=AUTHORITY,
+        row_page_id="row-one",
+    )
+    substituted = (
+        _bound(
+            resource,
+            "notion_data_source_property_items",
+            _property_list(text="Substituted"),
+            order=3,
+        ),
+    )
+
+    with pytest.raises(ValueError, match="does not match supplied custody"):
+        prepare_notion_data_source_property_capture_v1(
+            inventory,
+            data_source,
+            query,
+            substituted,
+            closing,
+            authority=AUTHORITY,
         )

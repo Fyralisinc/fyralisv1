@@ -11034,3 +11034,19 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: deterministic two-page replay, partial-chain and closing-offset race rejection,
   unrelated-resource rejection, serialized cursor/digest invariants and existing row conflict/
   authority binding regressions.
+
+## DEC-20261006-397 — Materialize only self-contained paginated property families first
+
+- Status: accepted for local/provider-free C16D2g4; canonical use and live/deployed behavior remain
+  unapproved.
+- Context: C16D2g3 proves exact complete property custody, but relation and rollup values depend on
+  other resources and access facts. Title, rich-text and people item pages are self-contained once
+  their receipt is reverified. Query-row arrays can be provider-truncated.
+- Decision: expose a guarded process-local value view only after rebuilding the exact property
+  inventory. Admit title, rich-text and people, remove only avatar URL transport volatility, and
+  reject relation and rollup semantics. Do not wire the view into canonical Evidence yet.
+- Consequences: the smallest semantic core can be tested independently without creating a second
+  active adapter. Canonical output remains unchanged until a separate compatibility boundary proves
+  the replacement and consumer effects.
+- Evidence: deterministic fixtures for each admitted family, substituted-byte rejection, volatile
+  avatar removal and relation fail-closed behavior.

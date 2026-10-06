@@ -5034,7 +5034,10 @@ does not authorize another Codex CLI call.
   issues a deterministic property inventory only when every declared paginated family has a
   terminal same-partition chain strictly between the complete query and byte-equivalent closing
   metadata. Racing or incomplete captures fail closed; schema contemporaneity and property semantics
-  remain unproven.
+  remain unproven. C16D2g4-local adds only a process-local verifier/materializer for title,
+  rich-text and people values whose exact pages reproduce that inventory. Relation and rollup
+  semantics still fail closed, and no canonical Evidence or runtime path consumes the prepared
+  values.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20208,3 +20211,25 @@ Lifecycle accounting:
 - Deferred: schema/dependency contemporaneity, canonical use of title/rich-text/people/relation/
   rollup values, formulas, files, related-resource access, runtime retry/reconciliation, provider
   truth and deployment.
+
+## 2026-10-06 — C16D2g4 verifies safe property values without changing Evidence
+
+Tests first required complete paginated title, rich-text and people pages to materialize from the
+property receipt rather than the possibly truncated query-row arrays. The verifier rebuilds the
+entire C16D2g3 receipt from the supplied authority and raw custody before returning process-local
+values. Exact-byte substitution is rejected. Avatar URLs are removed as transport volatility while
+the remaining provider value object is preserved; relation and rollup values remain unsupported.
+
+Lifecycle accounting:
+
+- Added: one guarded process-local prepared-property value type, one verifier/materializer, public
+  connector exports and tests for all three accepted families, volatility removal, receipt mismatch
+  and unqualified relation rejection.
+- Modified: no producer, adapter, persistence, schema, migration, configuration or runtime path.
+- Superseded: no contract or runtime; query-row rendering remains the active canonical adapter.
+- Retired or deleted: nothing. Exact raw custody, immutable inventories and historical Evidence are
+  preserved.
+- Preserved: authority/generation/partition/revision fences, unsupported-property fail-closed
+  behavior, pending routes, downstream batching and disabled Think roles.
+- Deferred: canonical adapter consumption, relation/rollup/formula/file semantics, dependency and
+  related-resource access, provider truth, deployment and activation.
