@@ -5040,6 +5040,12 @@ does not authorize another Codex CLI call.
   values. C16D2g5-local now makes that prepared capture mandatory for canonical database-row
   adaptation, replaces only those three query-row arrays and carries the property receipt through
   projection. Complete query values remain byte-compatible; runtime composition is still absent.
+- The requesting project/change owner continued with the recommended first additional source, so
+  C17A1-local selects Google Drive. Its disabled-by-default authority binds one exact provider
+  principal to sorted explicit My Drive/Shared Drive roots, calls configured access a ceiling rather
+  than effective ACL proof, and emits only deterministic generation-bound root metadata resources.
+  No Google credential, HTTP request, transport topic, content, permission, Evidence or Think path
+  exists yet.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20263,3 +20269,34 @@ Lifecycle accounting:
   tenant/source/install/access fences, pending routes, downstream batching and disabled Think.
 - Deferred: coordinator/runtime construction of the property receipt, relation/rollup/formula/file
   semantics, dependency access, provider truth, deployment and activation.
+
+## 2026-10-06 — C17A1 selects Google Drive and fixes its authority boundary
+
+Tests first required sorted unique roots, tenant-bound access ceilings, explicit My Drive versus
+Shared Drive identity, disabled default behavior, deterministic root resources and installation-
+generation rejection. The implementation adds three contracts—including an opaque URI-style secret
+reference—and two pure acquisition mapping functions under `fyralis.connectors.google_drive`,
+exported through the existing connector surface.
+
+The contract binds the exact authenticated provider principal because official Drive change feeds
+represent that principal's visible changes, or one specified Shared Drive. It deliberately does not
+choose OAuth or domain-wide delegation and does not treat root selection as effective descendant
+access. It also does not rely on the Docs `revisionId`, which is unavailable to read-only principals;
+the later mock gate must establish a read-only consistency fence. Provider URLs, scopes, secret
+resolution and API clients do not exist in this boundary.
+
+Lifecycle accounting:
+
+- Added: Google Drive installation authority, trusted selected-root and opaque secret-reference
+  contracts, shared acquisition installation/root-resource mappings, public exports, snapshot
+  entries and four focused tests.
+- Modified: only the connector public export and product-completion records; no existing runtime,
+  schema, migration, configuration or Evidence contract changed.
+- Superseded: the unselected `C17A…N` placeholder is now the concrete C17A Google Drive track.
+- Retired or deleted: nothing. The representative evaluation-only Google Docs profile remains
+  historical test data and is not reused as a provider connector.
+- Preserved: all four reference-source paths, tenant/source/install generation boundaries, disabled
+  runtime roles, pending routes, downstream batching and Think state.
+- Deferred: authentication mode, credentials, Drive/Docs HTTP clients, full crawl/change tokens,
+  revision fencing, structural content, permissions/groups, lifecycle, raw custody, Kafka,
+  normalization, canonical projection, load, live shadow, deployment and activation.

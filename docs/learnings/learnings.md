@@ -7081,3 +7081,14 @@ lose the custody fact that justifies the newly admitted bytes.
 Future guardrail: once compatibility is proven, make the complete input mandatory, delete the old
 fallback and propagate its immutable receipt through projection. Keep runtime composition separate
 until it can satisfy the stronger adapter contract end to end.
+
+## LRN-20261006-INGESTION-126 — A selected Drive root is not an effective ACL
+
+Google Drive discovery authority answers which tree Fyralis may inspect. It does not prove who can
+read each descendant: files can carry direct, inherited, group, domain or public permissions, and
+the observed change feed is scoped to the authenticated principal or Shared Drive.
+
+Future guardrail: bind the exact provider principal and root before acquisition, call configured
+root access a ceiling, and preserve per-file permission capability as a later explicit fact. Never
+promote root selection or principal visibility into fine-grained Evidence authorization. Do not
+require edit privilege merely to obtain a Docs revision token; prove a read-only consistency fence.

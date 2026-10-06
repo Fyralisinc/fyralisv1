@@ -25,6 +25,13 @@ from fyralis.connectors.github import (
     GitHubWorkRecordV1,
     replay_github_pull_code_context_v1,
 )
+from fyralis.connectors.google_drive import (
+    GoogleDriveInstallationAuthorityV1,
+    GoogleDriveSecretReferenceV1,
+    GoogleDriveTrustedRootV1,
+    google_drive_acquisition_installation_v1,
+    google_drive_selected_root_resources_v1,
+)
 from fyralis.connectors.http import (
     EnvironmentSecretReferenceV1,
     SourceHttpLimitsV1,
@@ -171,6 +178,9 @@ __all__ = [
     "GitHubPullFileStatusV1",
     "GitHubSecretReferenceV1",
     "GitHubWorkRecordV1",
+    "GoogleDriveInstallationAuthorityV1",
+    "GoogleDriveSecretReferenceV1",
+    "GoogleDriveTrustedRootV1",
     "JiraAcquisitionError",
     "JiraCloudCaptureClientV1",
     "JiraCloudCaptureLimitsV1",
@@ -264,6 +274,8 @@ __all__ = [
     "deserialize_raw_capture_message",
     "deserialize_raw_capture_message_v1",
     "deserialize_raw_capture_message_v2",
+    "google_drive_acquisition_installation_v1",
+    "google_drive_selected_root_resources_v1",
     "ingestion_topic_v1",
     "normalize_document",
     "normalize_jira_trial_capture_v2",

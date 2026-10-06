@@ -781,6 +781,17 @@ approved live shadow, and local commit. A donor connector or generic REST fetche
 not evidence that the source is complete. Full-system P8 tests use the selected expanded set, not
 only the four reference sources.
 
+C17A1-local selects Google Drive as the first additional family and defines only its authority
+root. One installation is bound to the exact authenticated provider principal and an explicit set
+of My Drive or Shared Drive roots. Configured root access is a ceiling, not proof of any file's
+effective permission. Deterministic root-metadata resources reuse the shared acquisition contract;
+Google transport, change feeds, Docs content, permissions, Evidence and activation remain later
+C17A boundaries. This reflects the official Drive change-feed limitation that changes are observed
+for the authenticated user or one Shared Drive, rather than claiming an organization-global feed.
+It also does not assume a Docs `revisionId`: the official resource exposes that field only to a
+principal with edit access, while Fyralis intends to operate read-only. C17A must prove a read-only
+metadata/content consistency fence before canonical projection.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -911,7 +922,9 @@ fetchers or manifests alone do not meet this gate.
 | C16D2g4-local — locally complete | Notion safe property-value materialization | Exact receipt replay yields complete process-local title/rich-text/people values; byte substitution and relation/rollup semantics fail closed, with no canonical Evidence consumer |
 | C16D2g5-local — locally complete | Notion complete-property canonical replacement | The sole row adapter requires matching property custody, replaces truncated title/rich-text/people arrays, rejects offset overlap and retains the receipt; complete-value canonical bytes and the 11,301-row gate pass |
 | C16D2c3b…live | Remaining Notion database/lifecycle and provider qualification | Pre-009 recapture/fencing, dependency/access-qualified formula/relation/rollup/file semantics, provider-derived moves and inherited ACLs, retained-child reconciliation, external/file-upload/media attachments, approved live shadow and deployed load/SLO qualification |
-| C17A…N | Multiple owner-selected additional V1 source rows, one boundary each | Same complete source certification factory; expanded set fixed before P8 |
+| C17A1-local — locally complete | Google Drive authority and selected-root contract | Exact provider principal, sorted unique My Drive/Shared Drive roots, tenant-bound access ceilings, disabled default and deterministic generation-bound root resources pass without provider or transport behavior |
+| C17A2…live | Google Drive source certification | Mock acquisition, change-feed recovery, revision-consistent Docs content, effective-access limits, lifecycle, normalization, projection, load and an approved live shadow remain required |
+| C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |
 | C20 | Signed target-cluster release | Publication, IAM/network/admission/recovery |

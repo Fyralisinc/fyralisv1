@@ -11066,3 +11066,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   composition is a separate gate and cannot silently bypass the requirement.
 - Evidence: truncated/full replacement fixture, complete-value compatibility regression, projection
   receipt lineage, distinct-offset rejection, 1,000-row regression and opt-in 11,301-row gate.
+
+## DEC-20261006-399 — Start additional sources with selected Google Drive roots
+
+- Status: accepted for local/provider-free C17A1 by the requesting project/change owner; no live,
+  credential, deployment, Evidence or Think approval is implied.
+- Context: the owner continued with the recommended first additional source after the four reference
+  families. Official Drive documentation defines change feeds for the authenticated user and for a
+  selected Shared Drive; it does not establish one organization-global feed. File permissions can
+  also be user, group, domain, anyone or inherited scope. The Docs `revisionId` is exposed only when
+  that principal has edit access, so a read-only connector cannot depend on it.
+- Decision: bind authority to the exact provider principal and explicit selected roots. Represent a
+  My Drive root with no Shared Drive ID and a Shared Drive scope with its Drive ID. Treat the trusted
+  root AccessLabel as a maximum configured ceiling only. Begin with deterministic root-metadata
+  acquisition resources and keep the installation disabled by default.
+- Consequences: later crawling and change-feed logic has an unambiguous authority boundary without
+  prematurely selecting OAuth versus domain delegation. Per-file permissions, inherited access,
+  group expansion and a read-only metadata/content consistency fence must be separately proven
+  before canonical use.
+- Evidence: sorted/unique root contracts, tenant mismatch, malformed opaque IDs, disabled default,
+  literal-secret rejection, deterministic resource selection and installation-generation mismatch
+  tests; official Drive v3 change-feed, files and permissions references reviewed on 2026-10-06.

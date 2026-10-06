@@ -4948,6 +4948,205 @@
       "source_attributes"
     ]
   },
+  "fyralis.connectors.google_drive.types.GoogleDriveInstallationAuthorityV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "GoogleDriveTrustedRootV1": {
+        "additionalProperties": false,
+        "description": "One explicitly selected Drive tree and its maximum configured visibility.",
+        "properties": {
+          "access_ceiling": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "display_name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          },
+          "root_file_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Root File Id",
+            "type": "string"
+          },
+          "shared_drive_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Shared Drive Id"
+          }
+        },
+        "required": [
+          "root_file_id",
+          "display_name",
+          "access_ceiling"
+        ],
+        "title": "GoogleDriveTrustedRootV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "provider_principal_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "title": "Provider Principal Id",
+        "type": "string"
+      },
+      "selected_roots": {
+        "items": {
+          "$ref": "#/$defs/GoogleDriveTrustedRootV1"
+        },
+        "maxItems": 100000,
+        "minItems": 1,
+        "title": "Selected Roots",
+        "type": "array"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "provider_principal_id",
+      "selected_roots"
+    ]
+  },
+  "fyralis.connectors.google_drive.types.GoogleDriveSecretReferenceV1": {
+    "additionalProperties": false,
+    "properties": {
+      "secret_id": {
+        "pattern": "^[a-z][a-z0-9+.-]*://[^\\s]{1,240}$",
+        "title": "Secret Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "secret_id"
+    ]
+  },
+  "fyralis.connectors.google_drive.types.GoogleDriveTrustedRootV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access_ceiling": {
+        "$ref": "#/$defs/AccessLabel"
+      },
+      "display_name": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Display Name",
+        "type": "string"
+      },
+      "root_file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "Root File Id",
+        "type": "string"
+      },
+      "shared_drive_id": {
+        "anyOf": [
+          {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Shared Drive Id"
+      }
+    },
+    "required": [
+      "root_file_id",
+      "display_name",
+      "access_ceiling"
+    ]
+  },
   "fyralis.connectors.http.EnvironmentSecretReferenceV1": {
     "additionalProperties": false,
     "properties": {
