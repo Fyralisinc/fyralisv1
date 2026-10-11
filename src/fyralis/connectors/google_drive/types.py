@@ -334,6 +334,29 @@ class GoogleDriveConsistentDocumentReadV1(Contract):
         return _strict_json_object(self.document_raw)
 
 
+class GoogleDriveDocumentCustodyReceiptV1(Contract):
+    schema_version: Literal["google-drive-document-custody-v1"] = "google-drive-document-custody-v1"
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    selected_root_file_id: GoogleDriveId
+    stable_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    root_receipt_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    file_id: GoogleDriveId
+    inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    metadata_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    metadata_before: RawCustodyReceiptV2
+    document: RawCustodyReceiptV2
+    metadata_after: RawCustodyReceiptV2
+
+    @field_validator("selected_root_file_id", "file_id")
+    @classmethod
+    def drive_ids_are_opaque_and_path_safe(cls, value: str) -> str:
+        return _drive_id(value)
+
+
 def _strict_json_object(raw: bytes) -> dict[str, object]:
     def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
         result: dict[str, object] = {}

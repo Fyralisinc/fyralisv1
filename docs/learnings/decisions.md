@@ -11242,3 +11242,17 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable PostgreSQL worker tests for success, interruption after custody,
   interruption after selection and post-custody authority change, plus unchanged Google Drive and
   connector regressions.
+
+## DEC-20261011-408 — Bind Docs content custody to the selected root receipt
+
+- Status: accepted for local/provider-free C17A2g2; normalization and live/deployed behavior remain
+  unapproved.
+- Context: a valid three-response document fence proves content consistency but is process-local;
+  three durable objects alone would not prove which selected hierarchy issued the document.
+- Decision: custody metadata-before, document and metadata-after separately through raw V2, and bind
+  their aggregate receipt to the exact root-receipt digest, stable inventory digest, replayed file
+  inventory and installation authority. Replay the root chain before reading document objects.
+- Consequences: restart replay reproduces the same typed document read and rejects unrelated roots
+  or substituted bytes. No structural interpretation or Evidence claim follows from custody.
+- Evidence: deterministic duplicate delivery/replay, substituted-document rejection and unrelated-
+  root rejection before document writes.

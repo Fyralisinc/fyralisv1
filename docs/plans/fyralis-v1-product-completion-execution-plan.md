@@ -859,6 +859,12 @@ before selection leaves no current bundle; a failure after selection leaves the 
 eligible for an idempotent recovery run. It does not inject a synthetic bundle marker into the raw
 provider topic. No normalizer, Docs-content custody or deployed process is added.
 
+C17A2g2-local gives each already-fenced Google Doc a complete raw custody receipt. The exact
+metadata-before, structural document and metadata-after bytes each receive shared object-plus-broker
+custody. Their receipt is bound to the exact selected root receipt, replayed inventory digest and
+file identity; replay verifies the root chain before reading document objects and reconstructs the
+same typed consistency result. Structural normalization and canonical projection remain absent.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -998,6 +1004,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2f1-local — locally complete | Confirmed Google Drive raw delivery | Every exact root-capture page receives the shared V2 object-plus-broker custody receipt on the closed Google Drive raw topic; duplicate and partial-write retry are idempotent, while no partial bundle becomes current |
 | C17A2f2-local — locally complete | Atomic complete-root selection | Immutable PostgreSQL bundle history plus a locked expected-predecessor current pointer selects only a semantically replayed exact raw bundle under current installation authority; partial/tampered/stale bundles remain unselected |
 | C17A2g1-local — locally complete | Bounded governed root acquisition | One shared acquisition lease composes zero-change capture, confirmed page custody, complete-bundle selection and post-selection durable poll deferral; interruption before/after selection retries safely without a synthetic raw marker |
+| C17A2g2-local — locally complete | Complete Google Docs content custody | Exact metadata-before/document/metadata-after bytes receive shared V2 custody under the selected root receipt and replayed inventory identity; tampered bytes and unrelated roots fail closed before semantic use |
 | C17A2…live | Google Drive source certification | Restartable/incremental change-feed recovery, revision-consistent Docs content, effective-access limits, lifecycle, normalization, projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

@@ -4,7 +4,9 @@ from fyralis.connectors.google_drive.client import (
 )
 from fyralis.connectors.google_drive.custody import (
     GoogleDriveRawCustody,
+    custody_google_drive_document_read_v1,
     custody_google_drive_root_capture_v1,
+    replay_google_drive_document_custody_v1,
     replay_google_drive_root_custody_v1,
 )
 from fyralis.connectors.google_drive.governed import (
@@ -19,6 +21,7 @@ from fyralis.connectors.google_drive.types import (
     GoogleDriveCrawlLimitsV1,
     GoogleDriveCustodiedPageV1,
     GoogleDriveDiscoveredFileV1,
+    GoogleDriveDocumentCustodyReceiptV1,
     GoogleDriveInstallationAuthorityV1,
     GoogleDriveProviderFreeConfigV1,
     GoogleDriveRootCustodyReceiptV1,
@@ -36,6 +39,7 @@ __all__ = [
     "GoogleDriveCrawlLimitsV1",
     "GoogleDriveCustodiedPageV1",
     "GoogleDriveDiscoveredFileV1",
+    "GoogleDriveDocumentCustodyReceiptV1",
     "GoogleDriveGovernedAcquisitionWorker",
     "GoogleDriveInstallationAuthorityV1",
     "GoogleDriveProviderFreeClientV1",
@@ -48,8 +52,10 @@ __all__ = [
     "GoogleDriveStableRootInventoryV1",
     "GoogleDriveTrustedRootV1",
     "PostgresGoogleDriveRootCustody",
+    "custody_google_drive_document_read_v1",
     "custody_google_drive_root_capture_v1",
     "google_drive_acquisition_installation_v1",
     "google_drive_selected_root_resources_v1",
+    "replay_google_drive_document_custody_v1",
     "replay_google_drive_root_custody_v1",
 ]

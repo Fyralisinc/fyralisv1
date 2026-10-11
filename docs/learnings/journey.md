@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-10-06
+- Last updated: 2026-10-11
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -5072,7 +5072,8 @@ does not authorize another Codex CLI call.
   atomically selects one through a separately locked expected-predecessor pointer under current
   installation authority. C17A2g1-local now composes bounded capture, confirmed page custody,
   complete-bundle selection and post-selection poll deferral under one shared acquisition lease.
-  Docs-content custody, normalization and deployed runtime composition remain absent.
+  C17A2g2-local now binds exact metadata-before/document/metadata-after custody to the selected root
+  receipt and replayed file inventory. Normalization and deployed runtime composition remain absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20575,3 +20576,32 @@ Lifecycle accounting:
 - Deferred: complete revision-consistent Docs-content custody, normalization from trusted selected
   bundles, incremental change recovery, effective permissions, live provider facts, load, deployed
   process ownership and activation.
+
+## 2026-10-11 — C17A2g2 preserves the complete Google Docs content fence
+
+Tests first required an already-authorized descendant document read to preserve all three exact
+fence responses through shared V2 object and broker custody. The new receipt names the immutable
+selected-root receipt digest, stable hierarchy digest, replayed inventory digest and file identity.
+Fresh replay verifies the root chain before touching document objects and reconstructs the exact
+typed read. Duplicate delivery writes and publishes nothing twice; substituted document bytes and
+an unrelated root fail closed.
+
+Validation passed the focused custody/root regressions, full connector suite, full strict typing,
+repository lint, architecture tests and dependency check, and the regenerated then rechecked public
+contract snapshot. All touched Python and Markdown files pass formatting; the generated JSON
+snapshot remains generator-owned. The pre-existing whole-tree formatter and host disk limitations
+recorded in C17A2f2 remain unchanged.
+
+Lifecycle accounting:
+
+- Added: one strict public document-custody receipt, deterministic three-part custody/replay and
+  focused lineage, idempotence and integrity tests.
+- Modified: Google Drive/root exports, the public API snapshot, plan, ADR, TODO and learning records.
+- Superseded: process-local fenced reads are no longer the only representation available for later
+  downstream use; the original read contract remains the replay result and no parallel semantics
+  were introduced.
+- Retired or deleted: nothing. No schema, migration, feature flag or deployed composition changed.
+- Preserved: root acquisition/selection, all other connectors, Evidence, grounding, batching,
+  retrieval, Think and disabled live/deployed behavior.
+- Deferred: structural Docs normalization, canonical projection/readiness, incremental changes,
+  permissions, live provider qualification, load, deployment and activation.

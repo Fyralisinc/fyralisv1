@@ -7182,3 +7182,13 @@ Future guardrail: let the source-specific ledger establish durable completeness,
 still-leased resource. If the process stops between those transitions, prefer an immediate
 idempotent retry over scheduling unselected work. Recheck both provider authority and lease fencing
 after network and custody work.
+
+## LRN-20261011-INGESTION-135 — Content custody must retain discovery lineage
+
+A metadata/content/metadata fence can be internally consistent while still lacking proof that the
+file belonged to an approved source hierarchy. Conversely, a selected inventory does not preserve
+the document bytes needed for deterministic downstream replay.
+
+Future guardrail: bind content custody to the exact selected root receipt and replayed inventory,
+then verify that lineage before reading content objects. Preserve each exact fence response rather
+than collapsing it into parsed content before custody.
