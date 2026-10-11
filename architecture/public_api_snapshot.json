@@ -4948,6 +4948,277 @@
       "source_attributes"
     ]
   },
+  "fyralis.connectors.google_drive.normalization.GoogleDocsStructuralNormalizationV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "DocumentBlock": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "heading_level": {
+            "anyOf": [
+              {
+                "maximum": 6,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Heading Level"
+          },
+          "kind": {
+            "$ref": "#/$defs/DocumentBlockKind"
+          },
+          "native_block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Native Block Id"
+          },
+          "parent_native_block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Native Block Id"
+          },
+          "source_locator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Locator"
+          },
+          "text": {
+            "default": "",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "DocumentBlock",
+        "type": "object"
+      },
+      "DocumentBlockKind": {
+        "enum": [
+          "heading",
+          "paragraph",
+          "list_item",
+          "table",
+          "code",
+          "quote",
+          "callout",
+          "separator"
+        ],
+        "title": "DocumentBlockKind",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "blocks": {
+        "items": {
+          "$ref": "#/$defs/DocumentBlock"
+        },
+        "minItems": 1,
+        "title": "Blocks",
+        "type": "array"
+      },
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "document_custody_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Document Custody Digest",
+        "type": "string"
+      },
+      "document_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Document Digest",
+        "type": "string"
+      },
+      "file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "File Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "inventory_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Inventory Digest",
+        "type": "string"
+      },
+      "metadata_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Metadata Digest",
+        "type": "string"
+      },
+      "normalization_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Normalization Digest",
+        "type": "string"
+      },
+      "root_access_ceiling": {
+        "$ref": "#/$defs/AccessLabel"
+      },
+      "root_receipt_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Root Receipt Digest",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "google-docs-structural-normalization-v1",
+        "default": "google-docs-structural-normalization-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "selected_root_file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "Selected Root File Id",
+        "type": "string"
+      },
+      "source_created_at": {
+        "format": "date-time",
+        "title": "Source Created At",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "source_locator": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Source Locator",
+        "type": "string"
+      },
+      "source_updated_at": {
+        "format": "date-time",
+        "title": "Source Updated At",
+        "type": "string"
+      },
+      "stable_inventory_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Stable Inventory Digest",
+        "type": "string"
+      },
+      "structural_content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Structural Content Digest",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Title",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "authority_digest",
+      "selected_root_file_id",
+      "file_id",
+      "stable_inventory_digest",
+      "inventory_digest",
+      "root_receipt_digest",
+      "document_custody_digest",
+      "metadata_digest",
+      "document_digest",
+      "title",
+      "source_locator",
+      "source_created_at",
+      "source_updated_at",
+      "root_access_ceiling",
+      "blocks",
+      "structural_content_digest",
+      "normalization_digest"
+    ]
+  },
   "fyralis.connectors.google_drive.types.GoogleDriveCapturedPageV1": {
     "additionalProperties": false,
     "properties": {

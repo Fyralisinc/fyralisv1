@@ -26,6 +26,7 @@ from fyralis.connectors.github import (
     replay_github_pull_code_context_v1,
 )
 from fyralis.connectors.google_drive import (
+    GoogleDocsStructuralNormalizationV1,
     GoogleDriveAcquisitionError,
     GoogleDriveCapturedPageV1,
     GoogleDriveConsistentDocumentReadV1,
@@ -33,6 +34,7 @@ from fyralis.connectors.google_drive import (
     GoogleDriveCustodiedPageV1,
     GoogleDriveDiscoveredFileV1,
     GoogleDriveDocumentCustodyReceiptV1,
+    GoogleDriveDocumentNormalizationError,
     GoogleDriveGovernedAcquisitionWorker,
     GoogleDriveInstallationAuthorityV1,
     GoogleDriveProviderFreeClientV1,
@@ -49,6 +51,7 @@ from fyralis.connectors.google_drive import (
     custody_google_drive_root_capture_v1,
     google_drive_acquisition_installation_v1,
     google_drive_selected_root_resources_v1,
+    normalize_google_drive_document_custody_v1,
     replay_google_drive_document_custody_v1,
     replay_google_drive_root_custody_v1,
 )
@@ -198,6 +201,7 @@ __all__ = [
     "GitHubPullFileStatusV1",
     "GitHubSecretReferenceV1",
     "GitHubWorkRecordV1",
+    "GoogleDocsStructuralNormalizationV1",
     "GoogleDriveAcquisitionError",
     "GoogleDriveCapturedPageV1",
     "GoogleDriveConsistentDocumentReadV1",
@@ -205,6 +209,7 @@ __all__ = [
     "GoogleDriveCustodiedPageV1",
     "GoogleDriveDiscoveredFileV1",
     "GoogleDriveDocumentCustodyReceiptV1",
+    "GoogleDriveDocumentNormalizationError",
     "GoogleDriveGovernedAcquisitionWorker",
     "GoogleDriveInstallationAuthorityV1",
     "GoogleDriveProviderFreeClientV1",
@@ -316,6 +321,7 @@ __all__ = [
     "google_drive_selected_root_resources_v1",
     "ingestion_topic_v1",
     "normalize_document",
+    "normalize_google_drive_document_custody_v1",
     "normalize_jira_trial_capture_v2",
     "normalize_notion_document_v1",
     "normalize_slack_message_event_v1",

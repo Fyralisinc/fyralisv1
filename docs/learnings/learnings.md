@@ -7192,3 +7192,15 @@ the document bytes needed for deterministic downstream replay.
 Future guardrail: bind content custody to the exact selected root receipt and replayed inventory,
 then verify that lineage before reading content objects. Preserve each exact fence response rather
 than collapsing it into parsed content before custody.
+
+## LRN-20261011-INGESTION-136 — Structural completeness does not imply access completeness
+
+A deterministically parsed document can still lack any trustworthy statement about which users and
+groups may read it. Reusing a selected-root access ceiling as the file entitlement would turn source
+selection into fabricated authorization. Conversely, binding semantic content identity to raw JSON
+formatting would create false revisions without improving custody integrity.
+
+Future guardrail: retain structural normalization as an entitlement-free intermediate until the
+provider's effective file-access capability is proved. Keep semantic structure, exact source bytes
+and aggregate custody identity as distinct digests, and fail closed on unsupported semantic content
+rather than silently producing an incomplete canonical document.

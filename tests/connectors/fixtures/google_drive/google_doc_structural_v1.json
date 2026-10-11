@@ -1,0 +1,191 @@
+{
+  "documentId": "doc-child",
+  "title": "Cafe\u0301 launch plan",
+  "tabs": [
+    {
+      "tabProperties": {
+        "tabId": "t.0",
+        "title": "Plan"
+      },
+      "documentTab": {
+        "body": {
+          "content": [
+            {
+              "startIndex": 1,
+              "endIndex": 10,
+              "paragraph": {
+                "paragraphStyle": {
+                  "namedStyleType": "HEADING_1"
+                },
+                "elements": [
+                  {
+                    "startIndex": 1,
+                    "endIndex": 10,
+                    "textRun": {
+                      "content": "Launch\n"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "startIndex": 10,
+              "endIndex": 43,
+              "paragraph": {
+                "paragraphStyle": {
+                  "namedStyleType": "NORMAL_TEXT"
+                },
+                "elements": [
+                  {
+                    "startIndex": 10,
+                    "endIndex": 27,
+                    "textRun": {
+                      "content": "Ship the trusted "
+                    }
+                  },
+                  {
+                    "startIndex": 27,
+                    "endIndex": 43,
+                    "textRun": {
+                      "content": "ingestion path.\n"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "startIndex": 43,
+              "endIndex": 61,
+              "paragraph": {
+                "bullet": {
+                  "listId": "list-a",
+                  "nestingLevel": 1
+                },
+                "elements": [
+                  {
+                    "startIndex": 43,
+                    "endIndex": 61,
+                    "textRun": {
+                      "content": "Verify replay.\n"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "startIndex": 61,
+              "endIndex": 95,
+              "table": {
+                "tableRows": [
+                  {
+                    "tableCells": [
+                      {
+                        "content": [
+                          {
+                            "startIndex": 62,
+                            "endIndex": 70,
+                            "paragraph": {
+                              "elements": [
+                                {
+                                  "textRun": {
+                                    "content": "Owner\n"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "content": [
+                          {
+                            "startIndex": 70,
+                            "endIndex": 78,
+                            "paragraph": {
+                              "elements": [
+                                {
+                                  "textRun": {
+                                    "content": "Status\n"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tableCells": [
+                      {
+                        "content": [
+                          {
+                            "startIndex": 78,
+                            "endIndex": 86,
+                            "paragraph": {
+                              "elements": [
+                                {
+                                  "textRun": {
+                                    "content": "Platform\n"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "content": [
+                          {
+                            "startIndex": 86,
+                            "endIndex": 95,
+                            "paragraph": {
+                              "elements": [
+                                {
+                                  "textRun": {
+                                    "content": "Ready \u2705\n"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "childTabs": [
+        {
+          "tabProperties": {
+            "tabId": "t.1",
+            "title": "Risks"
+          },
+          "documentTab": {
+            "body": {
+              "content": [
+                {
+                  "startIndex": 1,
+                  "endIndex": 25,
+                  "paragraph": {
+                    "elements": [
+                      {
+                        "textRun": {
+                          "content": "Rate limits need proof.\n"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

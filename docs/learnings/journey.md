@@ -5073,7 +5073,12 @@ does not authorize another Codex CLI call.
   installation authority. C17A2g1-local now composes bounded capture, confirmed page custody,
   complete-bundle selection and post-selection poll deferral under one shared acquisition lease.
   C17A2g2-local now binds exact metadata-before/document/metadata-after custody to the selected root
-  receipt and replayed file inventory. Normalization and deployed runtime composition remain absent.
+  receipt and replayed file inventory. C17A2g3-local now replays only that complete receipt into a
+  deterministic intermediate Google Docs structure with ordered tabs, headings, paragraphs, lists,
+  tables and source ranges. Raw custody and semantic-content digests remain separate, unsupported
+  semantic elements fail closed, and the configured root access remains explicitly only a ceiling.
+  Effective permissions, canonical Evidence, route release and deployed runtime composition remain
+  absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20605,3 +20610,29 @@ Lifecycle accounting:
   retrieval, Think and disabled live/deployed behavior.
 - Deferred: structural Docs normalization, canonical projection/readiness, incremental changes,
   permissions, live provider qualification, load, deployment and activation.
+
+## 2026-10-11 — C17A2g3 normalizes only verified Google Docs custody
+
+Tests first required a complete C17A2g2 receipt to replay before any structural interpretation. The
+normalizer deterministically walks ordered and nested tabs, emits the existing provider-neutral
+document blocks for headings, paragraphs, lists and tables, preserves provider ranges in stable
+locators, normalizes Unicode to NFC and rejects unsupported semantic elements rather than dropping
+them. Equivalent parsed content under different raw JSON formatting has one structural-content
+digest while retaining different exact custody and normalization digests.
+
+Self-review kept this result intentionally before canonical adaptation. The configured selected-root
+label is named `root_access_ceiling`; the contract has no entitlement and cannot become a
+`DocumentOccurrence` or Evidence. Exact per-file permission capability remains a separate gate.
+
+Lifecycle accounting:
+
+- Added: one strict structural intermediate contract, one receipt-only normalizer, an immutable
+  multi-tab fixture, public exports/snapshot and custody/Unicode/ordering/volatility/failure tests.
+- Modified: Google Drive/root connector exports, the completion plan and repository records.
+- Superseded: no contract or runtime path; C17A2g2 remains the sole trusted content input.
+- Retired or deleted: nothing. No schema, migration, configuration, worker or compatibility path
+  changed.
+- Preserved: exact raw custody, root selection/acquisition, every other connector, canonical
+  Evidence, grounding, batching, retrieval, Think and disabled live/deployed behavior.
+- Deferred: effective file permissions, canonical document projection/readiness, lifecycle and
+  incremental recovery, live Google qualification, load, deployment and activation.

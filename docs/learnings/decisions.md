@@ -11256,3 +11256,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   or substituted bytes. No structural interpretation or Evidence claim follows from custody.
 - Evidence: deterministic duplicate delivery/replay, substituted-document rejection and unrelated-
   root rejection before document writes.
+
+## DEC-20261011-409 — Keep Google Docs structure separate from effective access
+
+- Status: accepted for local/provider-free C17A2g3; canonical projection and live/deployed behavior
+  remain unapproved.
+- Context: a verified Docs response can be normalized deterministically, but selected-root access is
+  only a configured ceiling and does not establish the file's effective principals or groups.
+  Producing a `DocumentOccurrence` now would silently manufacture an entitlement.
+- Decision: replay the exact C17A2g2 receipt and emit a source-specific intermediate containing
+  provider-neutral document blocks plus immutable source/custody lineage. Name the configured label
+  `root_access_ceiling`, expose no entitlement, and keep exact custody/normalization identity
+  separate from the semantic structural-content digest. Reject unsupported semantic elements.
+- Consequences: structure can be tested and replayed before permission work without making stored
+  Evidence visible too broadly. A later adapter must require independently verified effective file
+  access before it can create a complete `DocumentOccurrence`, canonical Evidence or route.
+- Evidence: multi-tab Unicode/list/table fixture, deterministic replay, raw-JSON volatility,
+  substituted custody, generation mismatch, duplicate ranges and unsupported-element regressions.

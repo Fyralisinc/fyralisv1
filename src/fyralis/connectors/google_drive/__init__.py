@@ -14,6 +14,11 @@ from fyralis.connectors.google_drive.governed import (
     google_drive_acquisition_installation_v1,
     google_drive_selected_root_resources_v1,
 )
+from fyralis.connectors.google_drive.normalization import (
+    GoogleDocsStructuralNormalizationV1,
+    GoogleDriveDocumentNormalizationError,
+    normalize_google_drive_document_custody_v1,
+)
 from fyralis.connectors.google_drive.state import PostgresGoogleDriveRootCustody
 from fyralis.connectors.google_drive.types import (
     GoogleDriveCapturedPageV1,
@@ -33,6 +38,7 @@ from fyralis.connectors.google_drive.types import (
 )
 
 __all__ = [
+    "GoogleDocsStructuralNormalizationV1",
     "GoogleDriveAcquisitionError",
     "GoogleDriveCapturedPageV1",
     "GoogleDriveConsistentDocumentReadV1",
@@ -40,6 +46,7 @@ __all__ = [
     "GoogleDriveCustodiedPageV1",
     "GoogleDriveDiscoveredFileV1",
     "GoogleDriveDocumentCustodyReceiptV1",
+    "GoogleDriveDocumentNormalizationError",
     "GoogleDriveGovernedAcquisitionWorker",
     "GoogleDriveInstallationAuthorityV1",
     "GoogleDriveProviderFreeClientV1",
@@ -56,6 +63,7 @@ __all__ = [
     "custody_google_drive_root_capture_v1",
     "google_drive_acquisition_installation_v1",
     "google_drive_selected_root_resources_v1",
+    "normalize_google_drive_document_custody_v1",
     "replay_google_drive_document_custody_v1",
     "replay_google_drive_root_custody_v1",
 ]
