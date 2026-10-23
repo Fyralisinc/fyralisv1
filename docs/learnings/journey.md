@@ -3,12 +3,17 @@
 ## Current position — 2026-10-23 — Integrated company harness implementation in progress
 
 The new branch combines the current Ask/founder journey with main history and incremental
-first-class capability/inquiry work. Exact tool contracts, native source reads, durable external
-intents and initial Jira/Slack operations are implemented and qualified at controlled boundaries.
+first-class capability/inquiry work. Durable work/controls, scoped tools, demonstrations, canonical
+execution bindings, native Ask/Goal launch, checker construction and maintenance mechanics are
+implemented and qualified at controlled boundaries. A fresh live model generated a checker and
+produced an independently checked R3 review packet; decision-shape failures remain preserved.
 The [implementation specification](../plans/fyralis-company-harness-implementation-spec-20261023.md)
 tracks the remaining packets. The previous planning hold is superseded for this implementation;
-company-account actions, model spending, deployment and historical pauses retain their actual
-boundaries. Overall system delivery is incomplete; no production activation is claimed.
+fresh model spending and necessary resources were subsequently authorized in this chat. Existing
+closed ledgers and pauses remain separate. Connected company operation, remaining tool coverage,
+live canonical learning, general host-code isolation and actual adoption/value gates remain open.
+Overall system delivery is incomplete; no production activation is claimed. See the
+[runtime proof record](../reports/company-harness-runtime-20261023.md).
 
 ## Current position — 2026-10-23 — Company harness scope expanded; implementation held
 
@@ -24437,3 +24442,17 @@ Ask records. Fixed post-acknowledgment revocation semantics and bounded fixture 
 waiting without FORCE. Retired the exact retained synthetic fixture after preserving its receipt.
 Updated current position, material source/lineage decision, implementation-resumption TODO and the
 reusable recovery lesson. No deployment, live account effect, paid call or historical pause change.
+
+## 2026-10-23 — Execute company work, preserve demonstrations and maintain current evidence
+
+Implemented durable bounded work and native Ask/Goal launch on the integrated branch, explicit
+demonstration custody/corrections, canonical capability execution bindings, host-issued authority,
+workspace/MCP extensions, declarative and Wasm tool building and maintained-outcome mechanics.
+Controlled live execution produced the correct R3 packet, corrected a rejected write and malformed
+decision, then regenerated the packet for R4. A live model generated executable WAT that qualified
+and ran through the shared dispatcher before withdrawal.108 native checks and the separate28-case
+generated-tool gate pass; browser fixture and normal Vitest limits remain distinct. All four owned
+pilot DBs are retired after durable receipts; no company data, old ledger, host or pause changed.
+See [requirements, paths, proof and remaining work](../reports/company-harness-runtime-20261023.md).
+Connected provider breadth, real canonical demonstration learning/transfer, general host-code
+isolation, actual Alpen handoff and adopted business improvement remain active requirements.

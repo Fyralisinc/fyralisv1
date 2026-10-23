@@ -34,6 +34,7 @@ from fyralis.answering import (
     gap_principal_digest,
 )
 from fyralis.answering.goal_next_types import GoalNextOwnerChoice
+from fyralis.app.capability_execution import CapabilityExecutionService
 from fyralis.app.decisions import DecisionService, DecisionWriteRequest
 from fyralis.app.goal_declarations import CreateGoalRequest, GoalDeclarationService
 from fyralis.app.goal_feedback import load_feedback, load_feedback_sources, lock_feedback
@@ -45,7 +46,8 @@ from fyralis.app.goal_next_acceptance import (
     next_inputs,
     preserve_next_scope,
 )
-from fyralis.foundation import Clock, HandleKind, PrincipalContext, RunId, SystemClock
+from fyralis.execution import WorkFrame, WorkInput, WorkRequest
+from fyralis.foundation import AccessLabel, Clock, HandleKind, PrincipalContext, RunId, SystemClock
 from fyralis.retrieval import (
     PostgresRetrieval,
     RetrievalError,
@@ -56,6 +58,8 @@ from fyralis.semantic_loop import (
     GoalNextAction,
     GoalNextConditionCandidate,
     GoalNextContext,
+    GoalNextDecisionAuthority,
+    GoalNextExecutionRef,
     GoalNextGoal,
     GoalNextGoalCandidate,
     GoalNextQuestion,
@@ -66,7 +70,6 @@ from fyralis.semantic_loop import (
     SemanticExecutionConfig,
     goal_digest,
 )
-from fyralis.semantic_loop.goal_next import GoalNextDecisionAuthority
 
 
 class GoalNextService:
@@ -86,8 +89,10 @@ class GoalNextService:
         decisions: DecisionService | None = None,
         clock: Clock | None = None,
         reasoner: Callable[..., GoalNextRun] | None = None,
+        execution_options: Callable[[PrincipalContext, GoalVersion], tuple[GoalNextExecutionRef, ...]] | None = None,
     ) -> None:
         self._reasoner = reasoner
+        self._execution_options = execution_options
         self._connect, self._answering, self._retrieval = connect, answering, retrieval
         self._goals, self._gaps, self._gap_store = goals, gaps, gap_store
         self._config, self._authorizer = config, authorizer
@@ -373,6 +378,31 @@ class GoalNextService:
             status="missing_requirements" if missing else "ready",
             missing_requirements=tuple(missing),
         )
+
+    def launch_work(self, principal: PrincipalContext, goal_id: str, run_id: str,
+                    request: WorkRequest, *, proposal_digest: str,
+                    execution: CapabilityExecutionService) -> WorkFrame:
+        visible = self.read(principal, goal_id, run_id)
+        if (visible.status != "completed" or visible.freshness != "current"
+                or visible.proposal_digest != proposal_digest):
+            raise GoalNextConflict("Launch requires the exact current released Next")
+        row = self._store.get(principal, run_id=run_id)
+        assert row is not None
+        result = self._store.released(row)
+        proposal = result.released.answer.goal_next
+        item = proposal.recommendation if proposal else None
+        if not isinstance(item, GoalNextAction) or item.execution is None:
+            raise GoalNextConflict("This recommendation has no issued execution binding")
+        if (request.goal_id != goal_id or request.goal_version != visible.goal_version_id
+                or request.goal_next_run_id != run_id or request.outcome != item.statement):
+            raise GoalNextConflict("Work must preserve the released Goal, Next and outcome")
+        self.reauthorize(principal, result.frozen, current=True)
+        goal = self._gaps.get(principal, goal_id, include_connections=False).goal
+        context = WorkInput(key="goal", kind="goal", reference=goal_id,
+            version=goal.version_id, content_json=goal.model_dump_json(),
+            access=AccessLabel(tenant_id=principal.tenant_id, required_compartments=principal.compartments))
+        return execution.submit(principal, item.execution.capability, item.execution.binding_version,
+                                request, extra_inputs=(context,))
 
     def accept(
         self,
@@ -707,7 +737,7 @@ class GoalNextService:
         )
         related = tuple(g for g in catalog.goals if g.goal_id != goal_id)
         next_context = GoalNextContext(
-            goal_version_id=current.goal.version_id,
+            execution_bindings=self._execution_options(principal, current.goal) if self._execution_options is not None else (),            goal_version_id=current.goal.version_id,
             gap_assessment_id=assessment.assessment_id,
             gap_text=assessment.released.answer.rendered_text,
             gap_conditions=tuple(

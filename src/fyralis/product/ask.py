@@ -14,6 +14,7 @@ from pydantic import Field, ValidationError, model_validator
 
 from fyralis.answering import QuestionAnsweringError, QuestionAnsweringService, QuestionRequest
 from fyralis.answering.service import render_citation
+from fyralis.execution import WorkConflict, WorkRequest, WorkService
 from fyralis.foundation import Contract, ObjectId, PrincipalContext, RunId
 from fyralis.objects import ObjectReader
 from fyralis.semantic_loop import SemanticExecutionConfig, strip_citations
@@ -37,19 +38,24 @@ class ProductAskRequest(Contract):
     message_text: str | None = Field(default=None, min_length=1, max_length=4000, exclude_if=lambda v: v is None)
     message_context: str | None = Field(default=None, max_length=2200, exclude_if=lambda v: v is None)
     goal_version_id: str | None = Field(default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None)
+    work: WorkRequest | None = None
     saved_record: Literal["goal", "gap", "next", "inquiries"] | None = None
     request_id: str | None = Field(
         default=None, min_length=1, max_length=160, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
     )
     question: str = Field(min_length=1, max_length=4000)
     goal_id: str | None = Field(default=None, min_length=1, max_length=200)
-    mode: Literal["auto", "quick_answer", "visual_query", "navigate", "action"] = "auto"
+    mode: Literal["auto", "quick_answer", "visual_query", "navigate", "action", "work"] = "auto"
     visual_type: Literal["model_diff", "goal_attention"] | None = None
     action: ProductAskAction | None = None
     state_entry_version_id: str | None = Field(default=None, min_length=1, max_length=200)
 
     @model_validator(mode="after")
     def coherent(self) -> "ProductAskRequest":
+        if (self.mode == "work") != (self.work is not None):
+            raise ValueError("Work mode requires a bounded native work request")
+        if self.work is not None and self.work.outcome != self.question:
+            raise ValueError("Work outcome must match the submitted instruction")
         if self.goal_version_id is not None and self.goal_id is None:
             raise ValueError("A Goal version requires its Goal")
         if self.message_text is not None and not (
@@ -146,6 +152,7 @@ class ProductAskHttpApp:
         changes_reader: Callable[[PrincipalContext, str | None], dict[str, Any]] | None = None,
         record_reader: Callable[[PrincipalContext, str | None, str], dict[str, Any]] | None = None,
         conversation: Any = None,
+        work: WorkService | None = None,
     ) -> None:
         self._answering, self._authenticate, self._goal_reader = (
             answering,
@@ -160,6 +167,7 @@ class ProductAskHttpApp:
         self._changes_reader = changes_reader
         self._record_reader = record_reader
         self._conversation = conversation
+        self._work = work
         self._tasks: dict[str, asyncio.Task[Any]] = {}
         self._run_slots = asyncio.Semaphore(4)
 
@@ -232,6 +240,15 @@ class ProductAskHttpApp:
                 await self._send(send, 413, {"error": "request_too_large"})
                 return
             ask = ProductAskRequest.model_validate_json(body).resolved()
+            if ask.mode == "work":
+                if self._work is None or ask.work is None:
+                    await self._send(send, 503, {"error": "work_unavailable"})
+                    return
+                frame = await asyncio.to_thread(self._work.submit, principal, ask.work)
+                await self._send(send, 202, {"conversation_id": "work:" + frame.request.command_id,
+                    "mode": "work", "query": ask.question, "goal_id": ask.goal_id,
+                    "work": frame.model_dump(mode="json"), "semantic_calls": 0})
+                return
             if ask.message_text is not None and self._conversation is None:
                 await self._send(send, 422, {"error": "conversation_unavailable"})
                 return
@@ -373,8 +390,7 @@ class ProductAskHttpApp:
                         provider_id=self._answering.product_config.provider_id,
                         model_version=self._answering.product_config.model_version,
                     product_question=True,
-                    prompt_version=("product-ask-v23-unified-message" if ask.message_text is not None
-                                    else "product-ask-v22-state-first-complete-basis"),
+                    prompt_version="product-ask-v24-clear-conversation",
                     bootstrap_max_characters=36_000,
                     search_max_results=12,
                     search_max_characters=8_000,
@@ -433,6 +449,8 @@ class ProductAskHttpApp:
                     "elapsed_ms": round((time.perf_counter() - started) * 1000, 1),
                 },
             )
+        except WorkConflict:
+            await self._send(send, 409, {"error": "work_version_conflict"})
         except ValidationError:
             await self._send(send, 400, {"error": "invalid_ask_request"})
         except QuestionAnsweringError:

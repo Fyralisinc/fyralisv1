@@ -79,6 +79,18 @@ class PostgresCapabilityStore:
     def _scope(self, principal: PrincipalContext) -> tuple[str, str]:
         return str(principal.tenant_id), _access_scope_digest(principal)
 
+    def current(self, principal: PrincipalContext, capability_id: str) -> CapabilityView:
+        """Resolve current meaning before execution while retaining historical reads."""
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT max(version) FROM semantic_runs.capability_versions "
+                "WHERE tenant_id=%s AND scope_digest=%s AND capability_id=%s",
+                (*self._scope(principal), capability_id),
+            ).fetchone()
+        if row is None or row[0] is None:
+            raise PermissionError("Current capability is absent or inaccessible")
+        return self.get(principal, CapabilityReference(capability_id=capability_id, version=row[0]))
+
     def get(
         self,
         principal: PrincipalContext,

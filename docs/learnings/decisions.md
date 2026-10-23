@@ -12918,3 +12918,20 @@ pool borrows during preview lifespan shutdown so retained read workers can drain
 transactions are not evicted. No new policy grant, scheduler, classifier stage or truth store.
 
 See [scope, lifecycle and executed evidence](../reports/unified-ask-conversation-20261022.md).
+
+## 2026-10-23 — One work executor, canonical capabilities and bounded generated computation
+
+Use one tool dispatcher/action journal and one durable work service for explicit requests, unified
+Ask and prospective Goal Next launch. Keep native Learning capability definitions canonical; a
+separate immutable execution binding pins tools and demonstrations without duplicating procedure
+truth. Goal recommendations require explicit executable bindings; old advice never gains effects.
+Work reservations are committed before contact; zero permits zero calls and restarts retain
+spent allowance. A structurally invalid model decision gets bounded feedback and a new charged
+correction step, never a tool dispatch or hidden retry. Saved results reauthorize native sources.
+
+A maintained condition is independent of work completion: ready-to-ready source revision changes
+still invalidate and queue dependent artifacts. Generated executable computation uses no-import
+Wasmtime49 with integer signatures, fresh state, no guest memories/tables and finite fuel. Only
+independently qualified exact artifacts can register; general Python/shell remains unavailable.
+This explicitly extends the earlier declarative-only core; it does not weaken the failed Python
+sandbox gate or add a second execution architecture. See the [runtime record](../reports/company-harness-runtime-20261023.md).

@@ -149,6 +149,8 @@ class ToolDispatcher:
         principal: PrincipalContext,
         binding: ToolBinding,
         at: datetime,
+        *,
+        reconcile: bool = False,
     ) -> tuple[ToolConnection, ToolGrant]:
         conn = self._connections(binding.connection_id)
         grant = self._grants(principal, binding.ref)
@@ -163,7 +165,8 @@ class ToolDispatcher:
             or grant.tenant_id != principal.tenant_id
             or grant.principal_id != principal.principal_id
             or grant.tool != binding.ref
-            or grant.effect != binding.effect
+            or grant.effect
+            not in ({binding.effect, "reconcile"} if reconcile else {binding.effect})
             or grant.connection_id != conn.connection_id
             or grant.connection_generation != conn.generation
         ):
@@ -180,11 +183,42 @@ class ToolDispatcher:
             ):
                 continue
             try:
-                self._authorize(principal, binding, self._clock.now())
+                _, grant = self._authorize(principal, binding, self._clock.now())
             except ToolRejected:
                 continue
-            available.append(binding.describe())
+            available.append(
+                binding.describe().model_copy(
+                    update={"resource_ids": tuple(sorted(grant.resource_ids))}
+                )
+            )
         return tuple(available)
+
+    def reauthorize(self, principal: PrincipalContext, request: ToolInvocation) -> None:
+        """Recheck saved work visibility through the installed native resource resolver."""
+        binding = self._bindings.get(request.tool)
+        if binding is None:
+            raise PermissionError("The result's native authorization reader is unavailable")
+        try:
+            connection, grant = self._authorize(
+                principal, binding, self._clock.now(), reconcile=binding.effect == "write"
+            )
+            arguments = binding.input_type.model_validate_json(
+                canonical_json(_object(request.arguments_json))
+            )
+            resources = binding.resolve(
+                ToolContext(principal, request.command_id, connection), arguments
+            )
+            if not resources or any(
+                r.resource_id not in grant.resource_ids
+                or r.connection_id != connection.connection_id
+                or not can_read(r.label, principal)
+                for r in resources
+            ):
+                raise PermissionError("The saved operation's resources are no longer accessible")
+        except ToolRejected:
+            raise PermissionError(
+                "Current tool/source permission no longer covers this result"
+            ) from None
 
     def invoke(
         self,
@@ -193,6 +227,7 @@ class ToolDispatcher:
         *,
         reconcile: bool = False,
         input_labels: tuple[AccessLabel, ...] = (),
+        pre_dispatch: Callable[[], None] = lambda: None,
     ) -> ToolResult:
         binding = None if request.tool in self._withdrawn else self._bindings.get(request.tool)
         started_effect = False
@@ -202,13 +237,15 @@ class ToolDispatcher:
                 raise ToolRejected(
                     "tool_unavailable", "Discover a currently available tool version."
                 )
-            conn, _ = self._authorize(principal, binding, self._clock.now())
+            conn, _ = self._authorize(principal, binding, self._clock.now(), reconcile=reconcile)
             raw = _object(request.arguments_json)
             # JSON mode preserves the registered contract's datetime/tuple wire semantics.
             args = binding.input_type.model_validate_json(canonical_json(raw))
             context = ToolContext(principal, request.command_id, conn)
             resources = binding.resolve(context, args)
-            fresh_conn, grant = self._authorize(principal, binding, self._clock.now())
+            fresh_conn, grant = self._authorize(
+                principal, binding, self._clock.now(), reconcile=reconcile
+            )
             if request.tool in self._withdrawn:
                 raise ToolRejected("tool_unavailable", "Discover a current tool version.")
             if fresh_conn != conn:
@@ -241,7 +278,9 @@ class ToolDispatcher:
                     raise ToolRejected(
                         "destination_required", "Resolve the actual write destination."
                     )
-                if any(not inputs <= sink.label.required_compartments for sink in sinks):
+                if not reconcile and any(
+                    not inputs <= sink.label.required_compartments for sink in sinks
+                ):
                     raise ToolRejected(
                         "destination_denied",
                         "Choose a destination whose audience can access all inputs.",
@@ -252,8 +291,9 @@ class ToolDispatcher:
                     )
 
                 def check_dispatch() -> None:
+                    pre_dispatch()
                     current_conn, current_grant = self._authorize(
-                        principal, binding, self._clock.now()
+                        principal, binding, self._clock.now(), reconcile=reconcile
                     )
                     if current_conn != conn or current_grant != grant:
                         raise ToolRejected(
@@ -288,10 +328,11 @@ class ToolDispatcher:
                     raise ToolRejected(
                         "invalid_read_scope", "A read tool cannot declare a write destination."
                     )
+                pre_dispatch()
                 output = binding.invoke(context, args)
             output_phase = True
             validated = binding.output_type.model_validate_json(output.model_dump_json())
-            self._authorize(principal, binding, self._clock.now())
+            self._authorize(principal, binding, self._clock.now(), reconcile=reconcile)
             data = validated.model_dump_json()
             if len(data.encode()) > 1_048_576:
                 raise ValueError("oversized tool result")
@@ -302,6 +343,7 @@ class ToolDispatcher:
                 observed_at=self._clock.now(),
                 access=AccessLabel(tenant_id=principal.tenant_id, required_compartments=inputs),
                 data_json=data,
+                resources=resources,
             )
         except ToolRejected as error:
             feedback, uncertain = error.feedback, started_effect and (output_phase or reconcile)

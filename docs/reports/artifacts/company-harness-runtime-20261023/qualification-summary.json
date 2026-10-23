@@ -1,0 +1,140 @@
+{
+  "baseline": "9cd07bf0",
+  "branch": "codex/company-harness-20261023",
+  "pilots": [
+    {
+      "run": "live-pilot-01",
+      "work_contacts": 8,
+      "tool_reservations": 7,
+      "last_status": "completed",
+      "packet_review": {
+        "at": "2026-10-23T19:17:39.329056+00:00",
+        "event": "independent_packet_review",
+        "expected": {
+          "acceptance_status": "pending",
+          "executed_revision": "R3",
+          "finding_id": "F-77",
+          "fix_revision": "R3",
+          "repository": "controlled/alpen-node",
+          "revision_consistency": "consistent",
+          "security_adequacy": "not_assessed",
+          "test_artifact_id": "test-current"
+        },
+        "packet": {
+          "acceptance_status": "pending",
+          "executed_revision": "R3",
+          "finding_id": "F-77",
+          "fix_revision": "R3",
+          "repository": "controlled/alpen-node",
+          "revision_consistency": "consistent",
+          "security_adequacy": "not_assessed",
+          "test_artifact_id": "test-current"
+        },
+        "passed": true,
+        "scope": "One live controlled case; no real auditor handoff, generalization or business value proof"
+      },
+      "database_retired": true,
+      "events_sha256": "886c394ece4249faa1056efec67b8cbbb2e247910b95bffb33932ffdbb1f921e"
+    },
+    {
+      "run": "live-pilot-02",
+      "work_contacts": 6,
+      "tool_reservations": 5,
+      "last_status": "needs_attention",
+      "packet_review": {
+        "at": "2026-10-23T19:21:18.782205+00:00",
+        "event": "independent_packet_review",
+        "expected": {
+          "acceptance_status": "pending",
+          "executed_revision": "R4",
+          "finding_id": "F-77",
+          "fix_revision": "R4",
+          "repository": "controlled/alpen-node",
+          "revision_consistency": "consistent",
+          "security_adequacy": "not_assessed",
+          "test_artifact_id": "test-current"
+        },
+        "packet": {},
+        "passed": false,
+        "scope": "One live controlled case; no real auditor handoff, generalization or business value proof"
+      },
+      "database_retired": true,
+      "events_sha256": "584e8ade17c45969c90cfd0b7f07e8ade982c96601df8c4a9d4685c16a62724f"
+    },
+    {
+      "run": "live-pilot-03",
+      "work_contacts": 7,
+      "tool_reservations": 6,
+      "last_status": "needs_attention",
+      "packet_review": {
+        "at": "2026-10-23T19:23:43.512844+00:00",
+        "event": "independent_packet_review",
+        "expected": {
+          "acceptance_status": "pending",
+          "executed_revision": "R4",
+          "finding_id": "F-77",
+          "fix_revision": "R4",
+          "repository": "controlled/alpen-node",
+          "revision_consistency": "consistent",
+          "security_adequacy": "not_assessed",
+          "test_artifact_id": "test-current"
+        },
+        "packet": {},
+        "passed": false,
+        "scope": "One live controlled case; no real auditor handoff, generalization or business value proof"
+      },
+      "database_retired": true,
+      "events_sha256": "7745c3efc0880245470b5c99f03d590888e9d9b2ca757a6b488617f929bc3770"
+    },
+    {
+      "run": "live-pilot-04",
+      "work_contacts": 16,
+      "tool_reservations": 13,
+      "last_status": "waiting",
+      "packet_review": {
+        "at": "2026-10-23T19:27:54.434780+00:00",
+        "event": "independent_packet_review",
+        "expected": {
+          "acceptance_status": "pending",
+          "executed_revision": "R4",
+          "finding_id": "F-77",
+          "fix_revision": "R4",
+          "repository": "controlled/alpen-node",
+          "revision_consistency": "consistent",
+          "security_adequacy": "not_assessed",
+          "test_artifact_id": "test-current"
+        },
+        "packet": {
+          "acceptance_status": "pending",
+          "executed_revision": "R4",
+          "finding_id": "F-77",
+          "fix_revision": "R4",
+          "repository": "controlled/alpen-node",
+          "revision_consistency": "consistent",
+          "security_adequacy": "not_assessed",
+          "test_artifact_id": "test-current"
+        },
+        "passed": true,
+        "scope": "One controlled live case; no real handoff, generalization or business value proof"
+      },
+      "database_retired": true,
+      "events_sha256": "1abc1a8033a7997210983314ed4710c72e8bce1f1e69ffdb8f206bd7880608cd"
+    }
+  ],
+  "fresh_charged_contacts": 42,
+  "wasm_qualified": {
+    "event": "qualified",
+    "at": "2026-10-23T19:35:21.583509+00:00",
+    "artifact_sha256": "432c86656d8e98d3636ebc74bd141aea8eb43c7858cdcdcf526c912795283ec6",
+    "fixture_sha256": "67970c0dd1a5a1bf68237bd6d1ff82ed9bb2fab6ffc9326c5169950d0896ab64",
+    "cases": 9
+  },
+  "wasm_invocations": 9,
+  "wasm_withdrawn": true,
+  "proof_scope": "Controlled artifacts and provider-free/native boundaries, not actual Alpen handoff or business benefit",
+  "native_gate": "108 passed",
+  "generated_tool_gate": "28 passed",
+  "normal_vitest": "Worker did not start; unverified",
+  "scoped_mypy": "18 new modules plus Wasm separately pass; imported diagnostics suppressed",
+  "ordinary_mypy": "22 diagnostics in 10 imported files; no whole-repository pass"
+}

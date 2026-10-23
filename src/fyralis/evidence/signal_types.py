@@ -57,6 +57,7 @@ class SignalTypeCatalog(Contract):
 
 
 _BUILTIN_SIGNAL_TYPES = {
+    "fyralis:human-company-demonstrations:v1": "human_demonstration.event.content",
     "fyralis:human-feedback:v1": "human_feedback.event.content",
     "fyralis:human-goal-declarations:v1": "human_goal_declaration.event.content",
     "fyralis:human-goal-clarifications:v1": "human_goal_clarification.event.content",

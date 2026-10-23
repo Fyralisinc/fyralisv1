@@ -17,6 +17,7 @@ from fyralis.providers.identity_wire import compact_identity_context
 from fyralis.providers.openai_embeddings import OpenAIEmbeddingError, OpenAIEmbeddingTransport
 
 __all__ = [
+    "CodexWorkModel",
     "BudgetedModelAdapter",
     "CodexCliConfig",
     "CodexCliExecutionError",
@@ -49,3 +50,4 @@ from fyralis.providers.model_budget import (
     PromptComponentSizes,
     RenderedPromptLimitExceeded,
 )
+from fyralis.providers.work import CodexWorkModel

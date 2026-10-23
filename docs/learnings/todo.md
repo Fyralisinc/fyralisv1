@@ -6,8 +6,13 @@ The human's subsequent instruction supersedes the earlier “Don't implement yet
 company-harness implementation on `codex/company-harness-20261023`. Work packages are tracked in
 the [implementation specification](../plans/fyralis-company-harness-implementation-spec-20261023.md).
 This does not resume older campaigns, reset ledgers or activate unattended operation. Required
-provider choices/test destinations and later real Alpen demonstrations/reviewer participation
-remain external dependencies; local code and controlled proof may proceed within their stage gates.
+provider accounts and later real Alpen demonstrations/reviewer participation remain external
+dependencies. The human subsequently authorized necessary resources and fresh live calls; the
+new work uses separate finite reservations/receipts and controlled destinations where current
+company accounts are unavailable. Durable work, product/native launch, demonstrations/bindings,
+checker construction and maintenance cores are implemented; remaining provider, isolation,
+semantic, connected and adoption gates stay active work, not a new agreed postponement. See
+[runtime proof and remaining requirements](../reports/company-harness-runtime-20261023.md).
 No temporary compatibility flag, second ability store or owned company-data copy is introduced.
 
 ## 2026-10-23 — Company harness implementation held after planning

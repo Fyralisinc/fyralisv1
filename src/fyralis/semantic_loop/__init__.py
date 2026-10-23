@@ -308,6 +308,7 @@ from .capability_inquiries import (
 from .capability_store import PostgresCapabilityStore
 
 __all__ = [
+    "GoalNextExecutionRef",
     "GOAL_READING_GUIDANCE",
     "IDENTITY_REVIEW_PROMPT",
     "IDENTITY_REVIEW_TOOL_LIMIT",
@@ -697,3 +698,5 @@ __all__ += [
     "CapabilityView",
     "PostgresCapabilityStore",
 ]
+
+from fyralis.semantic_loop.goal_next import GoalNextExecutionRef

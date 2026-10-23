@@ -14,7 +14,7 @@ from fyralis.answering import (
 )
 from fyralis.app.goal_declarations import GoalDeclarationAuthorizer, GoalDeclarationGrant
 from fyralis.app.goal_gap_inquiries import read_inquiry_admission
-from fyralis.app.human_goal_evidence import append_goal_report, read_goal_replies
+from fyralis.app.human_goal_evidence import append_human_report, read_goal_replies
 from fyralis.evidence import (
     EvidenceCommandConflict,
     EvidenceLedger,
@@ -221,7 +221,7 @@ class GoalClarificationService:
                         "\n\nQuoted reading context (not independently verified):\n"
                         + request.context
                     )
-                appended = append_goal_report(
+                appended = append_human_report(
                     connect,
                     connection,
                     principal,
@@ -397,7 +397,7 @@ class GoalClarificationService:
                         raise GoalClarificationConflict(
                             "Request context changed. Reopen the current question before replying."
                         )
-                appended = append_goal_report(
+                appended = append_human_report(
                     connect,
                     connection,
                     principal,

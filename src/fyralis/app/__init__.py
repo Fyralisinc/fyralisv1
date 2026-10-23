@@ -102,6 +102,7 @@ from fyralis.app.scenarios import (
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 
 __all__ = [
+    "DemoArtifact", "DemonstrationImport", "DemonstrationService", "DemoStep", "CapabilityExecutionBinding", "CapabilityExecutionService", "StepTool",
     "AuthorityBindingAuthorizer",
     "AuthorityBindingDenied",
     "AuthorityBindingHttpApp",
@@ -185,3 +186,15 @@ __all__ = [
     "WaitingOnUserQueue",
     "compose_runtime",
 ]
+
+from fyralis.app.capability_execution import (
+    CapabilityExecutionBinding,
+    CapabilityExecutionService,
+    StepTool,
+)
+from fyralis.app.demonstrations import (
+    DemoArtifact,
+    DemonstrationImport,
+    DemonstrationService,
+    DemoStep,
+)

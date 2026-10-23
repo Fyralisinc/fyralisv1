@@ -2131,6 +2131,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -2343,6 +2354,15 @@
             "title": "Decision Authorities",
             "type": "array"
           },
+          "execution_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalNextExecutionRef"
+            },
+            "maxItems": 16,
+            "title": "Execution Bindings",
+            "type": "array"
+          },
           "gap_assessment_id": {
             "title": "Gap Assessment Id",
             "type": "string"
@@ -2463,6 +2483,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -3617,6 +3656,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -6413,6 +6498,15 @@
             "title": "Decision Authorities",
             "type": "array"
           },
+          "execution_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalNextExecutionRef"
+            },
+            "maxItems": 16,
+            "title": "Execution Bindings",
+            "type": "array"
+          },
           "gap_assessment_id": {
             "title": "Gap Assessment Id",
             "type": "string"
@@ -6486,6 +6580,25 @@
           "required_scope"
         ],
         "title": "GoalNextDecisionAuthority",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoalCandidate": {
@@ -9895,6 +10008,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -10107,6 +10231,15 @@
             "title": "Decision Authorities",
             "type": "array"
           },
+          "execution_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalNextExecutionRef"
+            },
+            "maxItems": 16,
+            "title": "Execution Bindings",
+            "type": "array"
+          },
           "gap_assessment_id": {
             "title": "Gap Assessment Id",
             "type": "string"
@@ -10227,6 +10360,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -11381,6 +11533,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -14201,6 +14399,15 @@
             "title": "Decision Authorities",
             "type": "array"
           },
+          "execution_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalNextExecutionRef"
+            },
+            "maxItems": 16,
+            "title": "Execution Bindings",
+            "type": "array"
+          },
           "gap_assessment_id": {
             "title": "Gap Assessment Id",
             "type": "string"
@@ -14274,6 +14481,25 @@
           "required_scope"
         ],
         "title": "GoalNextDecisionAuthority",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoalCandidate": {
@@ -17853,6 +18079,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -18065,6 +18302,15 @@
             "title": "Decision Authorities",
             "type": "array"
           },
+          "execution_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalNextExecutionRef"
+            },
+            "maxItems": 16,
+            "title": "Execution Bindings",
+            "type": "array"
+          },
           "gap_assessment_id": {
             "title": "Gap Assessment Id",
             "type": "string"
@@ -18185,6 +18431,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -19368,6 +19633,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -21225,6 +21536,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -21437,6 +21759,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -22087,6 +22428,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -24760,6 +25147,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -24972,6 +25370,15 @@
             "title": "Decision Authorities",
             "type": "array"
           },
+          "execution_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalNextExecutionRef"
+            },
+            "maxItems": 16,
+            "title": "Execution Bindings",
+            "type": "array"
+          },
           "gap_assessment_id": {
             "title": "Gap Assessment Id",
             "type": "string"
@@ -25092,6 +25499,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -26275,6 +26701,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -28979,6 +29451,15 @@
             "title": "Decision Authorities",
             "type": "array"
           },
+          "execution_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalNextExecutionRef"
+            },
+            "maxItems": 16,
+            "title": "Execution Bindings",
+            "type": "array"
+          },
           "gap_assessment_id": {
             "title": "Gap Assessment Id",
             "type": "string"
@@ -29052,6 +29533,25 @@
           "required_scope"
         ],
         "title": "GoalNextDecisionAuthority",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoalCandidate": {
@@ -30957,6 +31457,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -31169,6 +31680,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -31936,6 +32466,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -32869,6 +33445,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -33081,6 +33668,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -33692,6 +34298,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -36660,6 +37312,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -36872,6 +37535,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -37247,6 +37929,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -39512,6 +40240,15 @@
             "title": "Decision Authorities",
             "type": "array"
           },
+          "execution_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalNextExecutionRef"
+            },
+            "maxItems": 16,
+            "title": "Execution Bindings",
+            "type": "array"
+          },
           "gap_assessment_id": {
             "title": "Gap Assessment Id",
             "type": "string"
@@ -39585,6 +40322,25 @@
           "required_scope"
         ],
         "title": "GoalNextDecisionAuthority",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoalCandidate": {
@@ -42659,6 +43415,15 @@
             "title": "Decision Authorities",
             "type": "array"
           },
+          "execution_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalNextExecutionRef"
+            },
+            "maxItems": 16,
+            "title": "Execution Bindings",
+            "type": "array"
+          },
           "gap_assessment_id": {
             "title": "Gap Assessment Id",
             "type": "string"
@@ -42732,6 +43497,25 @@
           "required_scope"
         ],
         "title": "GoalNextDecisionAuthority",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoalCandidate": {
@@ -46303,6 +47087,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -46515,6 +47310,15 @@
             "title": "Decision Authorities",
             "type": "array"
           },
+          "execution_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalNextExecutionRef"
+            },
+            "maxItems": 16,
+            "title": "Execution Bindings",
+            "type": "array"
+          },
           "gap_assessment_id": {
             "title": "Gap Assessment Id",
             "type": "string"
@@ -46635,6 +47439,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -47789,6 +48612,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -48970,6 +49839,151 @@
       "command_id",
       "expected_version",
       "binding"
+    ]
+  },
+  "fyralis.app.capability_execution.CapabilityExecutionBinding": {
+    "$defs": {
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
+      "StepTool": {
+        "additionalProperties": false,
+        "properties": {
+          "step_key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Step Key",
+            "type": "string"
+          },
+          "tool": {
+            "$ref": "#/$defs/ToolRef"
+          }
+        },
+        "required": [
+          "step_key",
+          "tool"
+        ],
+        "title": "StepTool",
+        "type": "object"
+      },
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "capability": {
+        "$ref": "#/$defs/CapabilityReference"
+      },
+      "demonstrations": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 32,
+        "minItems": 1,
+        "title": "Demonstrations",
+        "type": "array"
+      },
+      "step_tools": {
+        "items": {
+          "$ref": "#/$defs/StepTool"
+        },
+        "maxItems": 100,
+        "minItems": 1,
+        "title": "Step Tools",
+        "type": "array"
+      },
+      "version": {
+        "minimum": 1,
+        "title": "Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "capability",
+      "version",
+      "step_tools",
+      "demonstrations"
+    ]
+  },
+  "fyralis.app.capability_execution.StepTool": {
+    "$defs": {
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "step_key": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Step Key",
+        "type": "string"
+      },
+      "tool": {
+        "$ref": "#/$defs/ToolRef"
+      }
+    },
+    "required": [
+      "step_key",
+      "tool"
     ]
   },
   "fyralis.app.capability_inquiries.CapabilityAnswerReceipt": {
@@ -50351,6 +51365,263 @@
     "required": [
       "command_id",
       "expected_version"
+    ]
+  },
+  "fyralis.app.demonstrations.DemoArtifact": {
+    "additionalProperties": false,
+    "properties": {
+      "evidence_id": {
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "revision": {
+        "title": "Revision",
+        "type": "string"
+      }
+    },
+    "required": [
+      "evidence_id",
+      "revision"
+    ]
+  },
+  "fyralis.app.demonstrations.DemoStep": {
+    "$defs": {
+      "DemoArtifact": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "revision"
+        ],
+        "title": "DemoArtifact",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Action",
+        "type": "string"
+      },
+      "artifacts": {
+        "items": {
+          "$ref": "#/$defs/DemoArtifact"
+        },
+        "maxItems": 12,
+        "minItems": 1,
+        "title": "Artifacts",
+        "type": "array"
+      },
+      "key": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Key",
+        "type": "string"
+      },
+      "meaning": {
+        "enum": [
+          "observed_practice",
+          "preference",
+          "workaround",
+          "inference",
+          "reported_policy"
+        ],
+        "title": "Meaning",
+        "type": "string"
+      },
+      "omissions": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 12,
+        "title": "Omissions",
+        "type": "array"
+      },
+      "rationale": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Rationale",
+        "type": "string"
+      }
+    },
+    "required": [
+      "key",
+      "action",
+      "artifacts",
+      "rationale",
+      "meaning"
+    ]
+  },
+  "fyralis.app.demonstrations.DemonstrationImport": {
+    "$defs": {
+      "DemoArtifact": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "revision"
+        ],
+        "title": "DemoArtifact",
+        "type": "object"
+      },
+      "DemoStep": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Action",
+            "type": "string"
+          },
+          "artifacts": {
+            "items": {
+              "$ref": "#/$defs/DemoArtifact"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Artifacts",
+            "type": "array"
+          },
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "meaning": {
+            "enum": [
+              "observed_practice",
+              "preference",
+              "workaround",
+              "inference",
+              "reported_policy"
+            ],
+            "title": "Meaning",
+            "type": "string"
+          },
+          "omissions": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Omissions",
+            "type": "array"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "action",
+          "artifacts",
+          "rationale",
+          "meaning"
+        ],
+        "title": "DemoStep",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "correction": {
+        "anyOf": [
+          {
+            "maxLength": 4000,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Correction"
+      },
+      "corrects_evidence_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Corrects Evidence Id"
+      },
+      "demonstrator_object_id": {
+        "title": "Demonstrator Object Id",
+        "type": "string"
+      },
+      "provider_object_id": {
+        "title": "Provider Object Id",
+        "type": "string"
+      },
+      "raw_evidence_id": {
+        "title": "Raw Evidence Id",
+        "type": "string"
+      },
+      "raw_payload_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Payload Digest",
+        "type": "string"
+      },
+      "scope": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Scope",
+        "type": "string"
+      },
+      "steps": {
+        "items": {
+          "$ref": "#/$defs/DemoStep"
+        },
+        "maxItems": 64,
+        "minItems": 1,
+        "title": "Steps",
+        "type": "array"
+      }
+    },
+    "required": [
+      "command_id",
+      "provider_object_id",
+      "demonstrator_object_id",
+      "scope",
+      "raw_evidence_id",
+      "raw_payload_digest",
+      "steps"
     ]
   },
   "fyralis.app.goal_briefs.GoalBriefRefreshRequest": {
@@ -52283,6 +53554,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -52495,6 +53777,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -53106,6 +54407,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -54222,6 +55569,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -54434,6 +55792,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -55045,6 +56422,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -56530,6 +57953,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -56742,6 +58176,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -57570,6 +59023,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -59213,6 +60712,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -59425,6 +60935,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -60162,6 +61691,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -61626,6 +63201,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -61838,6 +63424,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -62449,6 +64054,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -68641,6 +70292,3121 @@
       "evidence_id",
       "revision_key",
       "revision_capability"
+    ]
+  },
+  "fyralis.execution.contracts.CompletionCheck": {
+    "$defs": {
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "depends_on_resource_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Depends On Resource Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "description": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Description",
+        "type": "string"
+      },
+      "equals_json": {
+        "maxLength": 4000,
+        "title": "Equals Json",
+        "type": "string"
+      },
+      "key": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Key",
+        "type": "string"
+      },
+      "pointer": {
+        "maxLength": 500,
+        "pattern": "^(/[^/]*)*$",
+        "title": "Pointer",
+        "type": "string"
+      },
+      "resource_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Resource Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "tool": {
+        "$ref": "#/$defs/ToolRef"
+      }
+    },
+    "required": [
+      "key",
+      "description",
+      "tool",
+      "pointer",
+      "equals_json"
+    ]
+  },
+  "fyralis.execution.contracts.WorkContext": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "CompletionCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "depends_on_resource_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Depends On Resource Ids",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "equals_json": {
+            "maxLength": 4000,
+            "title": "Equals Json",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "pointer": {
+            "maxLength": 500,
+            "pattern": "^(/[^/]*)*$",
+            "title": "Pointer",
+            "type": "string"
+          },
+          "resource_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Resource Ids",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tool": {
+            "$ref": "#/$defs/ToolRef"
+          }
+        },
+        "required": [
+          "key",
+          "description",
+          "tool",
+          "pointer",
+          "equals_json"
+        ],
+        "title": "CompletionCheck",
+        "type": "object"
+      },
+      "MaintainedOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "desired": {
+            "enum": [
+              "review_ready",
+              "review_accepted"
+            ],
+            "title": "Desired",
+            "type": "string"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "finding_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Finding Ids",
+            "type": "array"
+          },
+          "fresh_for_seconds": {
+            "maximum": 2678400,
+            "minimum": 1,
+            "title": "Fresh For Seconds",
+            "type": "integer"
+          },
+          "max_repairs": {
+            "maximum": 1000,
+            "minimum": 0,
+            "title": "Max Repairs",
+            "type": "integer"
+          },
+          "release": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Release",
+            "type": "string"
+          }
+        },
+        "required": [
+          "release",
+          "finding_ids",
+          "desired",
+          "fresh_for_seconds",
+          "ends_at",
+          "max_repairs"
+        ],
+        "title": "MaintainedOutcome",
+        "type": "object"
+      },
+      "OutcomeAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "enum": [
+              "ready",
+              "needs_work",
+              "unknown",
+              "ended"
+            ],
+            "title": "Condition",
+            "type": "string"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/ReviewObservation"
+            },
+            "title": "Observations",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "repair_findings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Repair Findings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "condition",
+          "observations",
+          "repair_findings",
+          "reasons"
+        ],
+        "title": "OutcomeAssessment",
+        "type": "object"
+      },
+      "ReviewObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance_source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Acceptance Source Id"
+          },
+          "accepted_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Accepted Revision"
+          },
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "cursor": {
+            "minimum": 1,
+            "title": "Cursor",
+            "type": "integer"
+          },
+          "executed_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Executed Revision"
+          },
+          "finding_id": {
+            "title": "Finding Id",
+            "type": "string"
+          },
+          "fix_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Fix Revision"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "repository": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Repository"
+          },
+          "test_artifact_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Test Artifact Id"
+          }
+        },
+        "required": [
+          "finding_id",
+          "cursor",
+          "observed_at",
+          "complete"
+        ],
+        "title": "ReviewObservation",
+        "type": "object"
+      },
+      "ToolDescription": {
+        "additionalProperties": false,
+        "properties": {
+          "connection_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "effect": {
+            "enum": [
+              "read",
+              "write"
+            ],
+            "title": "Effect",
+            "type": "string"
+          },
+          "input_schema_json": {
+            "title": "Input Schema Json",
+            "type": "string"
+          },
+          "output_schema_json": {
+            "title": "Output Schema Json",
+            "type": "string"
+          },
+          "resource_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Resource Ids",
+            "type": "array"
+          },
+          "tool": {
+            "$ref": "#/$defs/ToolRef"
+          }
+        },
+        "required": [
+          "tool",
+          "description",
+          "effect",
+          "connection_id",
+          "input_schema_json",
+          "output_schema_json"
+        ],
+        "title": "ToolDescription",
+        "type": "object"
+      },
+      "ToolFeedback": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "fields": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "message": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ToolFeedback",
+        "type": "object"
+      },
+      "ToolInvocation": {
+        "additionalProperties": false,
+        "properties": {
+          "arguments_json": {
+            "maxLength": 1048576,
+            "title": "Arguments Json",
+            "type": "string"
+          },
+          "command_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Command Id",
+            "type": "string"
+          },
+          "corrects_command_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Corrects Command Id"
+          },
+          "tool": {
+            "$ref": "#/$defs/ToolRef"
+          }
+        },
+        "required": [
+          "command_id",
+          "tool",
+          "arguments_json"
+        ],
+        "title": "ToolInvocation",
+        "type": "object"
+      },
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      },
+      "ToolResource": {
+        "additionalProperties": false,
+        "properties": {
+          "connection_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "label": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision"
+          },
+          "role": {
+            "enum": [
+              "input",
+              "target",
+              "destination"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_id",
+          "resource_id",
+          "role",
+          "label"
+        ],
+        "title": "ToolResource",
+        "type": "object"
+      },
+      "ToolResult": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "command_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Command Id",
+            "type": "string"
+          },
+          "data_json": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Data Json"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolFeedback"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "resources": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ToolResource"
+            },
+            "title": "Resources",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "rejected",
+              "uncertain"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tool": {
+            "$ref": "#/$defs/ToolRef"
+          }
+        },
+        "required": [
+          "command_id",
+          "tool",
+          "status",
+          "observed_at",
+          "access"
+        ],
+        "title": "ToolResult",
+        "type": "object"
+      },
+      "WorkFrame": {
+        "additionalProperties": false,
+        "properties": {
+          "completion_commands": {
+            "default": [],
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Completion Commands",
+            "type": "array"
+          },
+          "inputs": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/WorkInput"
+            },
+            "title": "Inputs",
+            "type": "array"
+          },
+          "invalidated_commands": {
+            "default": [],
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Invalidated Commands",
+            "type": "array"
+          },
+          "invocations": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ToolInvocation"
+            },
+            "title": "Invocations",
+            "type": "array"
+          },
+          "labels": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/AccessLabel"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "messages": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "model_calls": {
+            "default": 0,
+            "title": "Model Calls",
+            "type": "integer"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/OutcomeAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolInvocation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "phase": {
+            "default": "idle",
+            "enum": [
+              "idle",
+              "model_reserved",
+              "tool_reserved"
+            ],
+            "title": "Phase",
+            "type": "string"
+          },
+          "repairs": {
+            "default": 0,
+            "title": "Repairs",
+            "type": "integer"
+          },
+          "request": {
+            "$ref": "#/$defs/WorkRequest"
+          },
+          "results": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ToolResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "status": {
+            "default": "queued",
+            "enum": [
+              "queued",
+              "running",
+              "waiting",
+              "needs_attention",
+              "completed",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tool_calls": {
+            "default": 0,
+            "title": "Tool Calls",
+            "type": "integer"
+          },
+          "version": {
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "wait": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WorkWait"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "WorkFrame",
+        "type": "object"
+      },
+      "WorkInput": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "content_json": {
+            "maxLength": 64000,
+            "title": "Content Json",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "capability",
+              "evidence",
+              "goal"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reference": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reference",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "reference",
+          "version",
+          "content_json",
+          "access"
+        ],
+        "title": "WorkInput",
+        "type": "object"
+      },
+      "WorkRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Capability Id"
+          },
+          "capability_version": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Capability Version"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/$defs/CompletionCheck"
+            },
+            "maxItems": 24,
+            "minItems": 1,
+            "title": "Checks",
+            "type": "array"
+          },
+          "command_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Command Id",
+            "type": "string"
+          },
+          "deadline": {
+            "format": "date-time",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "execution_binding_version": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Execution Binding Version"
+          },
+          "goal_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Goal Id"
+          },
+          "goal_next_run_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Goal Next Run Id"
+          },
+          "goal_version": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Goal Version"
+          },
+          "maintenance": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MaintainedOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "max_model_calls": {
+            "maximum": 1000,
+            "minimum": 0,
+            "title": "Max Model Calls",
+            "type": "integer"
+          },
+          "max_tool_calls": {
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Max Tool Calls",
+            "type": "integer"
+          },
+          "outcome": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Outcome",
+            "type": "string"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/$defs/ToolRef"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Tools",
+            "type": "array"
+          }
+        },
+        "required": [
+          "command_id",
+          "outcome",
+          "checks",
+          "tools",
+          "max_model_calls",
+          "max_tool_calls",
+          "deadline"
+        ],
+        "title": "WorkRequest",
+        "type": "object"
+      },
+      "WorkWait": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "human_decision",
+              "external_event"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "reason",
+          "question",
+          "expires_at"
+        ],
+        "title": "WorkWait",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "frame": {
+        "$ref": "#/$defs/WorkFrame"
+      },
+      "tools": {
+        "items": {
+          "$ref": "#/$defs/ToolDescription"
+        },
+        "title": "Tools",
+        "type": "array"
+      }
+    },
+    "required": [
+      "frame",
+      "tools"
+    ]
+  },
+  "fyralis.execution.contracts.WorkDecision": {
+    "$defs": {
+      "ToolInvocation": {
+        "additionalProperties": false,
+        "properties": {
+          "arguments_json": {
+            "maxLength": 1048576,
+            "title": "Arguments Json",
+            "type": "string"
+          },
+          "command_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Command Id",
+            "type": "string"
+          },
+          "corrects_command_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Corrects Command Id"
+          },
+          "tool": {
+            "$ref": "#/$defs/ToolRef"
+          }
+        },
+        "required": [
+          "command_id",
+          "tool",
+          "arguments_json"
+        ],
+        "title": "ToolInvocation",
+        "type": "object"
+      },
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      },
+      "WorkWait": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "human_decision",
+              "external_event"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "reason",
+          "question",
+          "expires_at"
+        ],
+        "title": "WorkWait",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "evidence_commands": {
+        "default": [],
+        "items": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": "Evidence Commands",
+        "type": "array"
+      },
+      "invocation": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ToolInvocation"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "kind": {
+        "enum": [
+          "invoke",
+          "wait",
+          "complete"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "wait": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/WorkWait"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      }
+    },
+    "required": [
+      "kind"
+    ]
+  },
+  "fyralis.execution.contracts.WorkFrame": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "CompletionCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "depends_on_resource_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Depends On Resource Ids",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "equals_json": {
+            "maxLength": 4000,
+            "title": "Equals Json",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "pointer": {
+            "maxLength": 500,
+            "pattern": "^(/[^/]*)*$",
+            "title": "Pointer",
+            "type": "string"
+          },
+          "resource_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Resource Ids",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tool": {
+            "$ref": "#/$defs/ToolRef"
+          }
+        },
+        "required": [
+          "key",
+          "description",
+          "tool",
+          "pointer",
+          "equals_json"
+        ],
+        "title": "CompletionCheck",
+        "type": "object"
+      },
+      "MaintainedOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "desired": {
+            "enum": [
+              "review_ready",
+              "review_accepted"
+            ],
+            "title": "Desired",
+            "type": "string"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "finding_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Finding Ids",
+            "type": "array"
+          },
+          "fresh_for_seconds": {
+            "maximum": 2678400,
+            "minimum": 1,
+            "title": "Fresh For Seconds",
+            "type": "integer"
+          },
+          "max_repairs": {
+            "maximum": 1000,
+            "minimum": 0,
+            "title": "Max Repairs",
+            "type": "integer"
+          },
+          "release": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Release",
+            "type": "string"
+          }
+        },
+        "required": [
+          "release",
+          "finding_ids",
+          "desired",
+          "fresh_for_seconds",
+          "ends_at",
+          "max_repairs"
+        ],
+        "title": "MaintainedOutcome",
+        "type": "object"
+      },
+      "OutcomeAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "enum": [
+              "ready",
+              "needs_work",
+              "unknown",
+              "ended"
+            ],
+            "title": "Condition",
+            "type": "string"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/ReviewObservation"
+            },
+            "title": "Observations",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "repair_findings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Repair Findings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "condition",
+          "observations",
+          "repair_findings",
+          "reasons"
+        ],
+        "title": "OutcomeAssessment",
+        "type": "object"
+      },
+      "ReviewObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance_source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Acceptance Source Id"
+          },
+          "accepted_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Accepted Revision"
+          },
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "cursor": {
+            "minimum": 1,
+            "title": "Cursor",
+            "type": "integer"
+          },
+          "executed_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Executed Revision"
+          },
+          "finding_id": {
+            "title": "Finding Id",
+            "type": "string"
+          },
+          "fix_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Fix Revision"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "repository": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Repository"
+          },
+          "test_artifact_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Test Artifact Id"
+          }
+        },
+        "required": [
+          "finding_id",
+          "cursor",
+          "observed_at",
+          "complete"
+        ],
+        "title": "ReviewObservation",
+        "type": "object"
+      },
+      "ToolFeedback": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "fields": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "message": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ToolFeedback",
+        "type": "object"
+      },
+      "ToolInvocation": {
+        "additionalProperties": false,
+        "properties": {
+          "arguments_json": {
+            "maxLength": 1048576,
+            "title": "Arguments Json",
+            "type": "string"
+          },
+          "command_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Command Id",
+            "type": "string"
+          },
+          "corrects_command_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Corrects Command Id"
+          },
+          "tool": {
+            "$ref": "#/$defs/ToolRef"
+          }
+        },
+        "required": [
+          "command_id",
+          "tool",
+          "arguments_json"
+        ],
+        "title": "ToolInvocation",
+        "type": "object"
+      },
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      },
+      "ToolResource": {
+        "additionalProperties": false,
+        "properties": {
+          "connection_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "label": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision"
+          },
+          "role": {
+            "enum": [
+              "input",
+              "target",
+              "destination"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_id",
+          "resource_id",
+          "role",
+          "label"
+        ],
+        "title": "ToolResource",
+        "type": "object"
+      },
+      "ToolResult": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "command_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Command Id",
+            "type": "string"
+          },
+          "data_json": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Data Json"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolFeedback"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "resources": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ToolResource"
+            },
+            "title": "Resources",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "rejected",
+              "uncertain"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tool": {
+            "$ref": "#/$defs/ToolRef"
+          }
+        },
+        "required": [
+          "command_id",
+          "tool",
+          "status",
+          "observed_at",
+          "access"
+        ],
+        "title": "ToolResult",
+        "type": "object"
+      },
+      "WorkInput": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "content_json": {
+            "maxLength": 64000,
+            "title": "Content Json",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "capability",
+              "evidence",
+              "goal"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reference": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reference",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "reference",
+          "version",
+          "content_json",
+          "access"
+        ],
+        "title": "WorkInput",
+        "type": "object"
+      },
+      "WorkRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Capability Id"
+          },
+          "capability_version": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Capability Version"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/$defs/CompletionCheck"
+            },
+            "maxItems": 24,
+            "minItems": 1,
+            "title": "Checks",
+            "type": "array"
+          },
+          "command_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Command Id",
+            "type": "string"
+          },
+          "deadline": {
+            "format": "date-time",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "execution_binding_version": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Execution Binding Version"
+          },
+          "goal_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Goal Id"
+          },
+          "goal_next_run_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Goal Next Run Id"
+          },
+          "goal_version": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Goal Version"
+          },
+          "maintenance": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MaintainedOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "max_model_calls": {
+            "maximum": 1000,
+            "minimum": 0,
+            "title": "Max Model Calls",
+            "type": "integer"
+          },
+          "max_tool_calls": {
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Max Tool Calls",
+            "type": "integer"
+          },
+          "outcome": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Outcome",
+            "type": "string"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/$defs/ToolRef"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Tools",
+            "type": "array"
+          }
+        },
+        "required": [
+          "command_id",
+          "outcome",
+          "checks",
+          "tools",
+          "max_model_calls",
+          "max_tool_calls",
+          "deadline"
+        ],
+        "title": "WorkRequest",
+        "type": "object"
+      },
+      "WorkWait": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "human_decision",
+              "external_event"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "reason",
+          "question",
+          "expires_at"
+        ],
+        "title": "WorkWait",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "completion_commands": {
+        "default": [],
+        "items": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": "Completion Commands",
+        "type": "array"
+      },
+      "inputs": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/WorkInput"
+        },
+        "title": "Inputs",
+        "type": "array"
+      },
+      "invalidated_commands": {
+        "default": [],
+        "items": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": "Invalidated Commands",
+        "type": "array"
+      },
+      "invocations": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ToolInvocation"
+        },
+        "title": "Invocations",
+        "type": "array"
+      },
+      "labels": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/AccessLabel"
+        },
+        "title": "Labels",
+        "type": "array"
+      },
+      "messages": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Messages",
+        "type": "array"
+      },
+      "model_calls": {
+        "default": 0,
+        "title": "Model Calls",
+        "type": "integer"
+      },
+      "outcome": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/OutcomeAssessment"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "pending": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ToolInvocation"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "phase": {
+        "default": "idle",
+        "enum": [
+          "idle",
+          "model_reserved",
+          "tool_reserved"
+        ],
+        "title": "Phase",
+        "type": "string"
+      },
+      "repairs": {
+        "default": 0,
+        "title": "Repairs",
+        "type": "integer"
+      },
+      "request": {
+        "$ref": "#/$defs/WorkRequest"
+      },
+      "results": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ToolResult"
+        },
+        "title": "Results",
+        "type": "array"
+      },
+      "status": {
+        "default": "queued",
+        "enum": [
+          "queued",
+          "running",
+          "waiting",
+          "needs_attention",
+          "completed",
+          "failed",
+          "cancelled"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "tool_calls": {
+        "default": 0,
+        "title": "Tool Calls",
+        "type": "integer"
+      },
+      "version": {
+        "default": 1,
+        "title": "Version",
+        "type": "integer"
+      },
+      "wait": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/WorkWait"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      }
+    },
+    "required": [
+      "request"
+    ]
+  },
+  "fyralis.execution.contracts.WorkInput": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access": {
+        "$ref": "#/$defs/AccessLabel"
+      },
+      "content_json": {
+        "maxLength": 64000,
+        "title": "Content Json",
+        "type": "string"
+      },
+      "key": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Key",
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "capability",
+          "evidence",
+          "goal"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "reference": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Reference",
+        "type": "string"
+      },
+      "version": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "key",
+      "kind",
+      "reference",
+      "version",
+      "content_json",
+      "access"
+    ]
+  },
+  "fyralis.execution.contracts.WorkRequest": {
+    "$defs": {
+      "CompletionCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "depends_on_resource_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Depends On Resource Ids",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "equals_json": {
+            "maxLength": 4000,
+            "title": "Equals Json",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "pointer": {
+            "maxLength": 500,
+            "pattern": "^(/[^/]*)*$",
+            "title": "Pointer",
+            "type": "string"
+          },
+          "resource_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Resource Ids",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tool": {
+            "$ref": "#/$defs/ToolRef"
+          }
+        },
+        "required": [
+          "key",
+          "description",
+          "tool",
+          "pointer",
+          "equals_json"
+        ],
+        "title": "CompletionCheck",
+        "type": "object"
+      },
+      "MaintainedOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "desired": {
+            "enum": [
+              "review_ready",
+              "review_accepted"
+            ],
+            "title": "Desired",
+            "type": "string"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "finding_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Finding Ids",
+            "type": "array"
+          },
+          "fresh_for_seconds": {
+            "maximum": 2678400,
+            "minimum": 1,
+            "title": "Fresh For Seconds",
+            "type": "integer"
+          },
+          "max_repairs": {
+            "maximum": 1000,
+            "minimum": 0,
+            "title": "Max Repairs",
+            "type": "integer"
+          },
+          "release": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Release",
+            "type": "string"
+          }
+        },
+        "required": [
+          "release",
+          "finding_ids",
+          "desired",
+          "fresh_for_seconds",
+          "ends_at",
+          "max_repairs"
+        ],
+        "title": "MaintainedOutcome",
+        "type": "object"
+      },
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "capability_id": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Capability Id"
+      },
+      "capability_version": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Capability Version"
+      },
+      "checks": {
+        "items": {
+          "$ref": "#/$defs/CompletionCheck"
+        },
+        "maxItems": 24,
+        "minItems": 1,
+        "title": "Checks",
+        "type": "array"
+      },
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "deadline": {
+        "format": "date-time",
+        "title": "Deadline",
+        "type": "string"
+      },
+      "execution_binding_version": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Execution Binding Version"
+      },
+      "goal_id": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Goal Id"
+      },
+      "goal_next_run_id": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Goal Next Run Id"
+      },
+      "goal_version": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Goal Version"
+      },
+      "maintenance": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/MaintainedOutcome"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "max_model_calls": {
+        "maximum": 1000,
+        "minimum": 0,
+        "title": "Max Model Calls",
+        "type": "integer"
+      },
+      "max_tool_calls": {
+        "maximum": 10000,
+        "minimum": 0,
+        "title": "Max Tool Calls",
+        "type": "integer"
+      },
+      "outcome": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Outcome",
+        "type": "string"
+      },
+      "tools": {
+        "items": {
+          "$ref": "#/$defs/ToolRef"
+        },
+        "maxItems": 100,
+        "minItems": 1,
+        "title": "Tools",
+        "type": "array"
+      }
+    },
+    "required": [
+      "command_id",
+      "outcome",
+      "checks",
+      "tools",
+      "max_model_calls",
+      "max_tool_calls",
+      "deadline"
+    ]
+  },
+  "fyralis.execution.contracts.WorkWait": {
+    "additionalProperties": false,
+    "properties": {
+      "expires_at": {
+        "format": "date-time",
+        "title": "Expires At",
+        "type": "string"
+      },
+      "key": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Key",
+        "type": "string"
+      },
+      "question": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Question",
+        "type": "string"
+      },
+      "reason": {
+        "enum": [
+          "human_decision",
+          "external_event"
+        ],
+        "title": "Reason",
+        "type": "string"
+      }
+    },
+    "required": [
+      "key",
+      "reason",
+      "question",
+      "expires_at"
+    ]
+  },
+  "fyralis.execution.improvement.CaseMeasurement": {
+    "additionalProperties": false,
+    "properties": {
+      "case_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Case Id",
+        "type": "string"
+      },
+      "correct": {
+        "title": "Correct",
+        "type": "boolean"
+      },
+      "elapsed_seconds": {
+        "minimum": 0,
+        "title": "Elapsed Seconds",
+        "type": "number"
+      },
+      "manual_actions": {
+        "minimum": 0,
+        "title": "Manual Actions",
+        "type": "integer"
+      },
+      "source_receipt": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Source Receipt",
+        "type": "string"
+      }
+    },
+    "required": [
+      "case_id",
+      "correct",
+      "manual_actions",
+      "elapsed_seconds",
+      "source_receipt"
+    ]
+  },
+  "fyralis.execution.improvement.ImprovementComparison": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "CaseMeasurement": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Case Id",
+            "type": "string"
+          },
+          "correct": {
+            "title": "Correct",
+            "type": "boolean"
+          },
+          "elapsed_seconds": {
+            "minimum": 0,
+            "title": "Elapsed Seconds",
+            "type": "number"
+          },
+          "manual_actions": {
+            "minimum": 0,
+            "title": "Manual Actions",
+            "type": "integer"
+          },
+          "source_receipt": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Source Receipt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id",
+          "correct",
+          "manual_actions",
+          "elapsed_seconds",
+          "source_receipt"
+        ],
+        "title": "CaseMeasurement",
+        "type": "object"
+      },
+      "ToolFeedback": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "fields": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "message": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ToolFeedback",
+        "type": "object"
+      },
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      },
+      "ToolResource": {
+        "additionalProperties": false,
+        "properties": {
+          "connection_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "label": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision"
+          },
+          "role": {
+            "enum": [
+              "input",
+              "target",
+              "destination"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_id",
+          "resource_id",
+          "role",
+          "label"
+        ],
+        "title": "ToolResource",
+        "type": "object"
+      },
+      "ToolResult": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "command_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Command Id",
+            "type": "string"
+          },
+          "data_json": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Data Json"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolFeedback"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "resources": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ToolResource"
+            },
+            "title": "Resources",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "rejected",
+              "uncertain"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tool": {
+            "$ref": "#/$defs/ToolRef"
+          }
+        },
+        "required": [
+          "command_id",
+          "tool",
+          "status",
+          "observed_at",
+          "access"
+        ],
+        "title": "ToolResult",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "adoption_receipt": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ToolResult"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "adoption_tool": {
+        "$ref": "#/$defs/ToolRef"
+      },
+      "after": {
+        "items": {
+          "$ref": "#/$defs/CaseMeasurement"
+        },
+        "title": "After",
+        "type": "array"
+      },
+      "before": {
+        "items": {
+          "$ref": "#/$defs/CaseMeasurement"
+        },
+        "title": "Before",
+        "type": "array"
+      },
+      "excluded_case_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Excluded Case Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "proposal_reference": {
+        "title": "Proposal Reference",
+        "type": "string"
+      }
+    },
+    "required": [
+      "proposal_reference",
+      "adoption_tool",
+      "adoption_receipt",
+      "excluded_case_ids",
+      "before",
+      "after"
+    ]
+  },
+  "fyralis.execution.outcomes.MaintainedOutcome": {
+    "additionalProperties": false,
+    "properties": {
+      "desired": {
+        "enum": [
+          "review_ready",
+          "review_accepted"
+        ],
+        "title": "Desired",
+        "type": "string"
+      },
+      "ends_at": {
+        "format": "date-time",
+        "title": "Ends At",
+        "type": "string"
+      },
+      "finding_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 100,
+        "minItems": 1,
+        "title": "Finding Ids",
+        "type": "array"
+      },
+      "fresh_for_seconds": {
+        "maximum": 2678400,
+        "minimum": 1,
+        "title": "Fresh For Seconds",
+        "type": "integer"
+      },
+      "max_repairs": {
+        "maximum": 1000,
+        "minimum": 0,
+        "title": "Max Repairs",
+        "type": "integer"
+      },
+      "release": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Release",
+        "type": "string"
+      }
+    },
+    "required": [
+      "release",
+      "finding_ids",
+      "desired",
+      "fresh_for_seconds",
+      "ends_at",
+      "max_repairs"
+    ]
+  },
+  "fyralis.execution.outcomes.OutcomeAssessment": {
+    "$defs": {
+      "ReviewObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance_source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Acceptance Source Id"
+          },
+          "accepted_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Accepted Revision"
+          },
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "cursor": {
+            "minimum": 1,
+            "title": "Cursor",
+            "type": "integer"
+          },
+          "executed_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Executed Revision"
+          },
+          "finding_id": {
+            "title": "Finding Id",
+            "type": "string"
+          },
+          "fix_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Fix Revision"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "repository": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Repository"
+          },
+          "test_artifact_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Test Artifact Id"
+          }
+        },
+        "required": [
+          "finding_id",
+          "cursor",
+          "observed_at",
+          "complete"
+        ],
+        "title": "ReviewObservation",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "condition": {
+        "enum": [
+          "ready",
+          "needs_work",
+          "unknown",
+          "ended"
+        ],
+        "title": "Condition",
+        "type": "string"
+      },
+      "observations": {
+        "items": {
+          "$ref": "#/$defs/ReviewObservation"
+        },
+        "title": "Observations",
+        "type": "array"
+      },
+      "reasons": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Reasons",
+        "type": "array"
+      },
+      "repair_findings": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Repair Findings",
+        "type": "array"
+      }
+    },
+    "required": [
+      "condition",
+      "observations",
+      "repair_findings",
+      "reasons"
+    ]
+  },
+  "fyralis.execution.outcomes.ReviewObservation": {
+    "additionalProperties": false,
+    "properties": {
+      "acceptance_source_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Acceptance Source Id"
+      },
+      "accepted_revision": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Accepted Revision"
+      },
+      "complete": {
+        "title": "Complete",
+        "type": "boolean"
+      },
+      "cursor": {
+        "minimum": 1,
+        "title": "Cursor",
+        "type": "integer"
+      },
+      "executed_revision": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Executed Revision"
+      },
+      "finding_id": {
+        "title": "Finding Id",
+        "type": "string"
+      },
+      "fix_revision": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Fix Revision"
+      },
+      "observed_at": {
+        "format": "date-time",
+        "title": "Observed At",
+        "type": "string"
+      },
+      "repository": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Repository"
+      },
+      "test_artifact_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Test Artifact Id"
+      }
+    },
+    "required": [
+      "finding_id",
+      "cursor",
+      "observed_at",
+      "complete"
     ]
   },
   "fyralis.foundation.access.AccessLabel": {
@@ -97804,6 +102570,28 @@
   },
   "fyralis.semantic_loop.goal_next.GoalNextAction": {
     "$defs": {
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
       "GoalExpectationDraft": {
         "additionalProperties": false,
         "properties": {
@@ -97839,6 +102627,25 @@
           "observation_basis"
         ],
         "title": "GoalExpectationDraft",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "HandleKind": {
@@ -97897,6 +102704,17 @@
         "minLength": 1,
         "title": "Constraints",
         "type": "string"
+      },
+      "execution": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/GoalNextExecutionRef"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "existing_work_state_version_id": {
         "anyOf": [
@@ -98016,6 +102834,28 @@
   },
   "fyralis.semantic_loop.goal_next.GoalNextAnswer": {
     "$defs": {
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
       "DecisionOption": {
         "additionalProperties": false,
         "properties": {
@@ -98101,6 +102941,17 @@
             "minLength": 1,
             "title": "Constraints",
             "type": "string"
+          },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "existing_work_state_version_id": {
             "anyOf": [
@@ -98265,6 +103116,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -98584,6 +103454,28 @@
   },
   "fyralis.semantic_loop.goal_next.GoalNextContext": {
     "$defs": {
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
       "GoalNextConditionCandidate": {
         "additionalProperties": false,
         "properties": {
@@ -98645,6 +103537,25 @@
         "title": "GoalNextDecisionAuthority",
         "type": "object"
       },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
+        "type": "object"
+      },
       "GoalNextGoalCandidate": {
         "additionalProperties": false,
         "properties": {
@@ -98690,6 +103601,15 @@
         },
         "maxItems": 16,
         "title": "Decision Authorities",
+        "type": "array"
+      },
+      "execution_bindings": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GoalNextExecutionRef"
+        },
+        "maxItems": 16,
+        "title": "Execution Bindings",
         "type": "array"
       },
       "gap_assessment_id": {
@@ -98831,6 +103751,47 @@
       "authority_binding_id",
       "required_scope",
       "options"
+    ]
+  },
+  "fyralis.semantic_loop.goal_next.GoalNextExecutionRef": {
+    "$defs": {
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "binding_version": {
+        "minimum": 1,
+        "title": "Binding Version",
+        "type": "integer"
+      },
+      "capability": {
+        "$ref": "#/$defs/CapabilityReference"
+      }
+    },
+    "required": [
+      "capability",
+      "binding_version"
     ]
   },
   "fyralis.semantic_loop.goal_next.GoalNextGoal": {
@@ -118616,6 +123577,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -118828,6 +123800,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -119203,6 +124194,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -119838,6 +124875,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -120050,6 +125098,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -120425,6 +125492,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -125170,6 +130283,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -125382,6 +130506,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -126002,6 +131145,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -128560,6 +133749,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -128772,6 +133972,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -129628,6 +134847,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -131988,6 +137253,15 @@
             "title": "Decision Authorities",
             "type": "array"
           },
+          "execution_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalNextExecutionRef"
+            },
+            "maxItems": 16,
+            "title": "Execution Bindings",
+            "type": "array"
+          },
           "gap_assessment_id": {
             "title": "Gap Assessment Id",
             "type": "string"
@@ -132061,6 +137335,25 @@
           "required_scope"
         ],
         "title": "GoalNextDecisionAuthority",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoalCandidate": {
@@ -136903,6 +142196,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -137115,6 +142419,15 @@
             "title": "Decision Authorities",
             "type": "array"
           },
+          "execution_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalNextExecutionRef"
+            },
+            "maxItems": 16,
+            "title": "Execution Bindings",
+            "type": "array"
+          },
           "gap_assessment_id": {
             "title": "Gap Assessment Id",
             "type": "string"
@@ -137235,6 +142548,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -138151,6 +143483,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -141181,6 +146559,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -141393,6 +146782,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -142034,6 +147442,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -142992,6 +148446,243 @@
       "disposition"
     ]
   },
+  "fyralis.tools.building.CheckerCandidate": {
+    "$defs": {
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "equalities": {
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "enum": [
+                "finding_id",
+                "repository",
+                "fix_revision",
+                "executed_revision",
+                "test_artifact_id"
+              ],
+              "type": "string"
+            },
+            {
+              "enum": [
+                "finding_id",
+                "repository",
+                "fix_revision",
+                "executed_revision",
+                "test_artifact_id"
+              ],
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Equalities",
+        "type": "array"
+      },
+      "required": {
+        "items": {
+          "enum": [
+            "finding_id",
+            "repository",
+            "fix_revision",
+            "executed_revision",
+            "test_artifact_id"
+          ],
+          "type": "string"
+        },
+        "maxItems": 5,
+        "minItems": 1,
+        "title": "Required",
+        "type": "array"
+      },
+      "tool": {
+        "$ref": "#/$defs/ToolRef"
+      }
+    },
+    "required": [
+      "tool",
+      "required",
+      "equalities"
+    ]
+  },
+  "fyralis.tools.building.ConsistencyResult": {
+    "additionalProperties": false,
+    "properties": {
+      "establishes": {
+        "const": "revision_consistency_only",
+        "default": "revision_consistency_only",
+        "title": "Establishes",
+        "type": "string"
+      },
+      "executed_revision": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Executed Revision"
+      },
+      "finding_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Finding Id"
+      },
+      "fix_revision": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Fix Revision"
+      },
+      "reasons": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Reasons",
+        "type": "array"
+      },
+      "status": {
+        "enum": [
+          "consistent",
+          "mismatch",
+          "unknown"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "test_artifact_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Test Artifact Id"
+      }
+    },
+    "required": [
+      "status",
+      "finding_id",
+      "fix_revision",
+      "executed_revision",
+      "test_artifact_id",
+      "reasons"
+    ]
+  },
+  "fyralis.tools.building.ReviewEvidence": {
+    "additionalProperties": false,
+    "properties": {
+      "executed_revision": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Executed Revision"
+      },
+      "finding_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Finding Id"
+      },
+      "fix_revision": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Fix Revision"
+      },
+      "repository": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Repository"
+      },
+      "resource_id": {
+        "title": "Resource Id",
+        "type": "string"
+      },
+      "test_artifact_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Test Artifact Id"
+      }
+    },
+    "required": [
+      "resource_id"
+    ]
+  },
   "fyralis.tools.contracts.ToolConnection": {
     "additionalProperties": false,
     "properties": {
@@ -143091,6 +148782,14 @@
         "title": "Output Schema Json",
         "type": "string"
       },
+      "resource_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Resource Ids",
+        "type": "array"
+      },
       "tool": {
         "$ref": "#/$defs/ToolRef"
       }
@@ -143174,7 +148873,8 @@
       "effect": {
         "enum": [
           "read",
-          "write"
+          "write",
+          "reconcile"
         ],
         "title": "Effect",
         "type": "string"
@@ -143465,6 +149165,55 @@
         ],
         "title": "ToolRef",
         "type": "object"
+      },
+      "ToolResource": {
+        "additionalProperties": false,
+        "properties": {
+          "connection_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "label": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision"
+          },
+          "role": {
+            "enum": [
+              "input",
+              "target",
+              "destination"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_id",
+          "resource_id",
+          "role",
+          "label"
+        ],
+        "title": "ToolResource",
+        "type": "object"
       }
     },
     "additionalProperties": false,
@@ -143506,6 +149255,14 @@
         "title": "Observed At",
         "type": "string"
       },
+      "resources": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ToolResource"
+        },
+        "title": "Resources",
+        "type": "array"
+      },
       "status": {
         "enum": [
           "completed",
@@ -143525,6 +149282,102 @@
       "status",
       "observed_at",
       "access"
+    ]
+  },
+  "fyralis.tools.wasm.IntegerInput": {
+    "additionalProperties": false,
+    "properties": {
+      "resource_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Resource Id",
+        "type": "string"
+      },
+      "values": {
+        "items": {
+          "maximum": 9223372036854775807,
+          "minimum": -9223372036854775808,
+          "type": "integer"
+        },
+        "maxItems": 16,
+        "minItems": 1,
+        "title": "Values",
+        "type": "array"
+      }
+    },
+    "required": [
+      "resource_id",
+      "values"
+    ]
+  },
+  "fyralis.tools.wasm.IntegerResult": {
+    "additionalProperties": false,
+    "properties": {
+      "value": {
+        "maximum": 9223372036854775807,
+        "minimum": -9223372036854775808,
+        "title": "Value",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "value"
+    ]
+  },
+  "fyralis.tools.wasm.WasmCandidate": {
+    "$defs": {
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "arity": {
+        "maximum": 16,
+        "minimum": 1,
+        "title": "Arity",
+        "type": "integer"
+      },
+      "description": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Description",
+        "type": "string"
+      },
+      "source_wat": {
+        "maxLength": 16000,
+        "minLength": 1,
+        "title": "Source Wat",
+        "type": "string"
+      },
+      "tool": {
+        "$ref": "#/$defs/ToolRef"
+      }
+    },
+    "required": [
+      "tool",
+      "description",
+      "source_wat",
+      "arity"
     ]
   },
   "fyralis.workflows.batching.BatchClaim": {
@@ -145234,6 +151087,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -145446,6 +151310,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -146302,6 +152185,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -148920,6 +154849,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -149132,6 +155072,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -149988,6 +155947,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -152823,6 +158828,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -153035,6 +159051,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -153891,6 +159926,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -156423,6 +162504,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -156635,6 +162727,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -157491,6 +163602,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -160222,6 +166379,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -160434,6 +166602,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -161290,6 +167477,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -163735,6 +169968,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -163947,6 +170191,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -164803,6 +171066,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -167318,6 +173627,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -167530,6 +173850,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -168386,6 +174725,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -171072,6 +177457,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -171284,6 +177680,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -172140,6 +178555,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",
@@ -174716,6 +181177,17 @@
             "title": "Constraints",
             "type": "string"
           },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalNextExecutionRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "existing_work_state_version_id": {
             "anyOf": [
               {
@@ -174928,6 +181400,25 @@
           "options"
         ],
         "title": "GoalNextDecisionRequest",
+        "type": "object"
+      },
+      "GoalNextExecutionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          }
+        },
+        "required": [
+          "capability",
+          "binding_version"
+        ],
+        "title": "GoalNextExecutionRef",
         "type": "object"
       },
       "GoalNextGoal": {
@@ -175784,6 +182275,52 @@
             "maxItems": 4,
             "title": "Report Passages",
             "type": "array"
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "execute",
+                  "build_tool",
+                  "learn_demonstration",
+                  "maintain_outcome"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Kind"
+          },
+          "work_outcome": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Outcome"
+          },
+          "work_passage": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Work Passage"
           }
         },
         "title": "MessageInterpretation",

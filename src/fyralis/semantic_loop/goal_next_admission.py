@@ -88,6 +88,8 @@ def validate_goal_next(details: GoalNextAnswer | None, turn: SemanticTurnRequest
         ):
             raise ValueError("goal_next_inquiry_not_issued")
     elif isinstance(item, GoalNextAction):
+        if item.execution is not None and item.execution not in turn.goal_next_context.execution_bindings:
+            raise ValueError("goal_next_execution_not_issued")
         if _action_is_read_only_inquiry(item):
             raise ValueError("goal_next_action_is_read_only_inquiry")
         entries = {

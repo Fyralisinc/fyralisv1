@@ -1,6 +1,6 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v13`
+Catalog-Version: `signal-types-v14`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
@@ -407,3 +407,14 @@ person's exact report, date, quantity, conditions and uncertainty. It may establ
 operating description or a remaining evidence need. It does not verify performance, reserve
 capacity, authorize execution, or change Goal intent. Reassess against the original requested
 outcome and retain unresolved conditions; an answer is not automatic inquiry resolution.
+
+## `human_demonstration.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An explicitly shared scoped walkthrough, attributed to an authenticated Person, with the raw
+source custody, observed steps and artifact versions, narrated rationale and correction lineage.
+One demonstration remains one case. Preserve whether a statement describes observed practice,
+personal preference, workaround, inference or authorized policy; narration alone does not establish
+that policy was authorized. A captured action is not independent confirmation of its effect.
+Corrections revise applicability without erasing the earlier trace or becoming universal rules.

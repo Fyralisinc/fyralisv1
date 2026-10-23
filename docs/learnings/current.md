@@ -1,5 +1,21 @@
 # Current implementation context
 
+## 2026-10-23 — Durable company work and controlled live execution
+
+The integrated harness branch now includes durable bounded work, native Ask/Goal launch and
+controls, server-owned grants, native demonstrations, canonical capability execution bindings,
+qualified checker construction and maintained-outcome mechanics. One fresh live controlled case
+generated a checker and produced the correct current-revision review packet; later decision-shape
+failures are preserved and yielded bounded correction feedback. Ready-to-ready revision changes
+now invalidate/wake stale packet evidence. This is not yet real Alpen operation or full tool breadth.
+See [runtime, proof and cleanup](../reports/company-harness-runtime-20261023.md).
+
+The human authorized necessary resources and fresh live calls for this work. New finite work
+receipts remain separate from historical Ask/Learning ledgers and human pauses. No existing
+company DB, serving host or current company account is activated or changed. Real provider/reviewer
+handoff, autonomous canonical demonstration learning, general Python/shell isolation, sustained
+operation and adopted business improvement remain open requirements, not agreed deferrals.
+
 ## 2026-10-23 — Company harness implementation begun on integrated branch
 
 `codex/company-harness-20261023` preserves the latest consolidated source (`b28a5203`), main

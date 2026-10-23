@@ -34,8 +34,11 @@ from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext,
 from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.availability import product_availability
 from fyralis.product.changes import ProductChangeReader
+from fyralis.product.demonstrations import ProductDemonstrationHttpApp
 from fyralis.product.feedback import ProductFeedbackHttpApp
+from fyralis.product.goal_work import ProductGoalWorkHttpApp
 from fyralis.product.session import ProductBrowserSessionApp
+from fyralis.product.work import ProductWorkHttpApp
 from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot
 from fyralis.semantic_loop import (
     GoalGraphSnapshot,
@@ -241,7 +244,7 @@ class ProductPersonalCore(Contract):
 
 
 class ProductCompanyContext(Contract):
-    """An explicit bounded page of authorized State targets, separate from cheap cards."""
+    """An explicit bounded page of authorized context entries, separate from cheap cards."""
 
     snapshot: RetrievalSnapshot
     goal_id: str | None = None
@@ -688,17 +691,28 @@ class ProductGoalService:
         )
         answer = None if record is None else record.answer
         freshness = "unavailable" if record is None else record.freshness
-        note = (f"Saved {kind}: {freshness}. Reading the existing record; "
+        label = "assessment" if kind == "gap" else "next step"
+        note = (f"Saved {label}: {freshness}. Reading the existing record; "
                 "no new assessment or recommendation was generated.")
         text = note if answer is None else answer.rendered_text + "\n" + note
+        summary = None
+        if kind == "gap" and answer is not None and current.current_gap.brief is not None:
+            brief = current.current_gap.brief
+            citations = {c.evidence_id: c for segment in answer.segments for c in segment.citations}
+            if brief.evidence_ids and all(evidence_id in citations for evidence_id in brief.evidence_ids):
+                summary = {
+                    "text": brief.position, "factual": True,
+                    "citations": [citations[evidence_id].model_dump(mode="json")
+                                  for evidence_id in brief.evidence_ids],
+                }
         return {
+            **({"summary_segment": summary} if summary is not None else {}),
             "answer": text,
             "freshness": freshness,
-            "coverage_statement": note,
+            "coverage_statement": note if answer is None else answer.coverage_statement + "\n" + note,
             "segments": [
-                {"text": note, "factual": False, "citations": []},
                 *(
-                    []
+                    [{"text": note, "factual": False, "citations": []}]
                     if answer is None
                     else [segment.model_dump(mode="json") for segment in answer.segments]
                 ),
@@ -1677,8 +1691,10 @@ class ProductGoalService:
         state: Any,
         *,
         limit: int | None = 24,
+        impacts: dict[str, tuple[ProductGoalImpact, ...]] | None = None,
     ) -> tuple[ProductStateChange, ...]:
-        impacts = self._state_goal_impacts(principal, index, state)
+        if impacts is None:
+            impacts = self._state_goal_impacts(principal, index, state)
         changes: list[ProductStateChange] = []
         for target in state.targets:
             if target.current is None:
@@ -1724,16 +1740,18 @@ class ProductGoalService:
         cursor: str | None = None,
         limit: int = 20,
     ) -> ProductCompanyContext:
-        """Read at most `limit` State targets; each continuation remains authorized.
+        """Read at most `limit` entries, with authorized, frozen continuation.
 
-        Cards do not fetch State. This explicit read carries all returned targets' entries
-        so a capability or change is not silently dropped by a second independent cap.
+        A shared company owner is discovery scope, not proof of relevance to a Goal.
+        Only current assessed impacts enter Goal context. Broader context stays available
+        through the company endpoint. Object batches bound reads; entry cursors bound output.
         """
         if not owner_object_ids:
             raise GoalGapDenied("Product company reading is not configured")
         if not 1 <= limit <= 20:
-            raise ValueError("Context target limit must be between 1 and 20")
+            raise ValueError("Context entry limit must be between 1 and 20")
         after: str | None = None
+        after_entry: str | None = None
         expected_version: str | None = None
         snapshot = None
         if cursor is not None:
@@ -1743,9 +1761,12 @@ class ProductGoalService:
                     raise ValueError("Context scope changed")
                 snapshot = RetrievalSnapshot.model_validate_json(json.dumps(payload["snapshot"]))
                 after = payload["after_object_id"]
+                after_entry = payload.get("after_entry")
                 expected_version = payload["goal_version_id"]
-                if not isinstance(after, str):
+                if after is not None and not isinstance(after, str):
                     raise ValueError("Invalid context target")
+                if after_entry is not None and not isinstance(after_entry, str):
+                    raise ValueError("Invalid context entry")
             except (KeyError, TypeError, ValueError, UnicodeError) as error:
                 raise ValueError("Invalid company context cursor") from error
         snapshot = self._bootstrap(principal, snapshot)
@@ -1780,7 +1801,7 @@ class ProductGoalService:
             },
             key=str,
         )
-        selected_objects = tuple(objects[:limit])
+        selected_objects = tuple(objects[:20])
         state = self._states.load(principal.tenant_id, principal, snapshot, selected_objects)
         methods = self._creation_methods(principal, tuple(goal.goal_id for goal in goals))
         index = ProductGoalIndex(
@@ -1788,8 +1809,47 @@ class ProductGoalService:
             publication_sequence=0,
             goals=tuple(self._summary(goal, methods[goal.goal_id]) for goal in goals),
         )
+        impacts = self._state_goal_impacts(principal, index, state)
+        changes = self._state_changes(principal, index, state, limit=None, impacts=impacts)
+        if goal_id is not None:
+            changes = tuple(
+                change for change in changes
+                if any(impact.goal_id == goal_id for impact in change.goal_impacts)
+            )
+        entries = {
+            entry.entry_version_id: (target, entry)
+            for target in state.targets
+            for entry in (target.current.active_entries if target.current else ())
+        }
+        # One continuation orders both kinds of cards. No entry is silently lost to a cap.
+        cards: list[tuple[str, str, Any]] = [
+            (f"{change.occurred_at}|{change.change_id}|change", "change", change)
+            for change in changes
+        ]
+        cards.extend(
+            (
+                f"{entry.created_at.isoformat()}|state-entry:{entry_id}|capability",
+                "capability",
+                ProductCapability(
+                    object_id=target.object_id, statement=entry.statement,
+                    strength=entry.capability.strength, confidence=entry.capability.confidence,
+                    evidence_ids=tuple(str(value) for value in entry.full_support_evidence_ids),
+                ),
+            )
+            for entry_id, (target, entry) in entries.items()
+            if entry.capability is not None and (
+                goal_id is None or any(
+                    impact.goal_id == goal_id for impact in impacts.get(entry_id, ())
+                )
+            )
+        )
+        cards.sort(key=lambda card: card[0], reverse=True)
+        if after_entry is not None:
+            cards = [card for card in cards if card[0] < after_entry]
+        page = cards[:limit]
+        more_entries = len(cards) > limit
         next_cursor = None
-        if len(objects) > limit:
+        if more_entries or len(objects) > len(selected_objects):
             next_cursor = (
                 base64.urlsafe_b64encode(
                     json.dumps(
@@ -1797,7 +1857,8 @@ class ProductGoalService:
                             "snapshot": snapshot.model_dump(mode="json"),
                             "goal_id": goal_id,
                             "goal_version_id": version_id,
-                            "after_object_id": str(selected_objects[-1]),
+                            "after_object_id": after if more_entries else str(selected_objects[-1]),
+                            "after_entry": page[-1][0] if more_entries else None,
                         },
                         separators=(",", ":"),
                     ).encode()
@@ -1809,24 +1870,8 @@ class ProductGoalService:
             snapshot=snapshot,
             goal_id=goal_id,
             goal_version_id=version_id,
-            state_changes=self._state_changes(principal, index, state, limit=None),
-            capabilities=tuple(
-                ProductCapability(
-                    object_id=target.object_id,
-                    statement=entry.statement,
-                    strength=entry.capability.strength,
-                    confidence=entry.capability.confidence,
-                    evidence_ids=tuple(str(value) for value in entry.full_support_evidence_ids),
-                )
-                for target in state.targets
-                for entry in (target.current.active_entries if target.current else ())
-                if entry.capability is not None
-            ),
-            trajectory=(
-                self._trajectory(principal, snapshot, goals[0], (goals[0],), state=state)
-                if goal_id is not None
-                else None
-            ),
+            state_changes=tuple(card for _, kind, card in page if kind == "change"),
+            capabilities=tuple(card for _, kind, card in page if kind == "capability"),
             next_cursor=next_cursor,
             complete=next_cursor is None,
         )
@@ -2554,6 +2599,9 @@ class ProductGoalApiHttpApp:
         policy: GoalHostPolicy,
     ) -> None:
         self._legacy = GoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy)
+        self._work = ProductWorkHttpApp(runtime.work, authenticate=self._legacy.authenticate)
+        self._goal_work = ProductGoalWorkHttpApp(runtime.goal_next, runtime.capability_execution, authenticate=self._legacy.authenticate)
+        self._demonstrations = ProductDemonstrationHttpApp(runtime.demonstrations, authenticate=self._legacy.authenticate)
         goal_service = ProductGoalService(
             retrieval=runtime.retrieval,
             goals=runtime.goals,
@@ -2612,8 +2660,10 @@ class ProductGoalApiHttpApp:
         from fyralis.product.conversation import ProductConversation
         self._ask = ProductAskHttpApp(
             runtime.answering,
+            work=runtime.work,
             conversation=ProductConversation(
                 runtime.goal_clarifications,
+                work=runtime.work,
                 owners=policy.clarification_owner_object_ids,
                 goal_reader=lambda principal, goal_id: goal_service.focus(
                     principal, goal_id, include_state=False
@@ -2650,6 +2700,16 @@ class ProductGoalApiHttpApp:
         send: Callable[[dict[str, Any]], Awaitable[None]],
     ) -> None:
         path = str(scope.get("path", ""))
+        parts = path.strip("/").split("/")
+        if scope["type"] == "http" and len(parts) == 5 and parts[0] == "goals" and parts[2] == "next" and parts[4] == "work":
+            await self._goal_work(scope, receive, send)
+            return
+        if scope["type"] == "http" and (path == "/demonstrations" or path.startswith("/demonstrations/")):
+            await self._demonstrations(scope, receive, send)
+            return
+        if scope["type"] == "http" and (path == "/work" or path.startswith("/work/")):
+            await self._work(scope, receive, send)
+            return
         if scope["type"] == "http" and path == "/ask/feedback":
             await self._feedback(scope, receive, send)
             return

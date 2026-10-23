@@ -32,6 +32,7 @@ def product_availability(
     operations = {
         "company_write": bool(policy.product_goal_owner_object_ids),
         "ask": True,
+        "work": getattr(runtime, "work", None) is not None,
         "assessment_refresh": configured("goal_gaps") and bool(policy.refresh_owner_object_ids),
         "next_resolve": configured("goal_next") and bool(policy.next_owner_object_ids),
         "next_accept": configured("goal_next") and bool(policy.next_owner_object_ids),

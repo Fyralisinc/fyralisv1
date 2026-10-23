@@ -6,4 +6,15 @@ from fyralis.connectors.operations.company import (
     slack_bindings,
 )
 
-__all__ = ["OperationalHttpClient", "jira_bindings", "slack_bindings"]
+__all__ = [
+    "McpOperation",
+    "McpSessionTransport",
+    "OperationalHttpClient",
+    "jira_bindings",
+    "mcp_bindings",
+    "slack_bindings",
+    "workspace_bindings",
+]
+
+from fyralis.connectors.operations.mcp import McpOperation, McpSessionTransport, mcp_bindings
+from fyralis.connectors.operations.workspace import workspace_bindings

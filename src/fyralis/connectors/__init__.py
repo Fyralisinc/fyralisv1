@@ -57,6 +57,7 @@ from fyralis.connectors.slack import (
 )
 
 __all__ = [
+    "workspace_bindings", "McpOperation", "McpSessionTransport", "mcp_bindings",
     "DocumentCheckpoint",
     "DocumentConnector",
     "DocumentConnectorRunner",
@@ -106,4 +107,12 @@ __all__ = [
     "validate_trial_base_url",
 ]
 
-from fyralis.connectors.operations import OperationalHttpClient, jira_bindings, slack_bindings
+from fyralis.connectors.operations import (
+    McpOperation,
+    McpSessionTransport,
+    OperationalHttpClient,
+    jira_bindings,
+    mcp_bindings,
+    slack_bindings,
+    workspace_bindings,
+)

@@ -5,6 +5,7 @@ from typing import Annotated, Any, Literal, cast
 from pydantic import Field, SerializerFunctionWrapHandler, model_serializer, model_validator
 
 from fyralis.foundation import Contract, HandleKind, RunHandle
+from fyralis.semantic_loop.capabilities import CapabilityReference
 from fyralis.semantic_loop.decisions import DecisionOption, DecisionScope
 from fyralis.semantic_loop.goal_gap import GoalGapInquiryProposal
 from fyralis.semantic_loop.goal_outcomes import GoalExpectationDraft
@@ -46,6 +47,11 @@ class GoalNextDecisionRequest(Contract):
         return self
 
 
+class GoalNextExecutionRef(Contract):
+    capability: CapabilityReference
+    binding_version: Annotated[int, Field(ge=1)]
+
+
 class GoalNextContext(Contract):
     """Server-issued orientation, frozen with the question; never original Evidence."""
 
@@ -55,6 +61,9 @@ class GoalNextContext(Contract):
     gap_conditions: Annotated[tuple[GoalNextConditionCandidate, ...], Field(max_length=8)] = ()
     related_goals: Annotated[tuple[GoalNextGoalCandidate, ...], Field(max_length=16)] = ()
     related_goals_complete: bool = False
+    execution_bindings: tuple[GoalNextExecutionRef, ...] = Field(
+        default=(), max_length=16, exclude_if=lambda v: not v
+    )
     decision_authorities: Annotated[
         tuple[GoalNextDecisionAuthority, ...], Field(max_length=16)
     ] = ()
@@ -76,6 +85,7 @@ class GoalNextQuestion(GoalGapInquiryProposal):
 
 
 class GoalNextAction(Contract):
+    execution: GoalNextExecutionRef | None = Field(default=None, exclude_if=lambda v: v is None)
     expectation: GoalExpectationDraft | None = Field(default=None, exclude_if=lambda v: v is None)
     no_expectation_reason: Text | None = Field(default=None, exclude_if=lambda v: v is None)
     type: Literal["action"] = "action"
@@ -157,8 +167,7 @@ class GoalNextAnswer(Contract):
                 raise ValueError("Next subjects require unique Object handles")
         if isinstance(item, GoalNextAction) and (
             "existing_work_status" in item.model_fields_set
-            and
-            (item.existing_work_state_version_id is None) != (item.existing_work_status is None)
+            and (item.existing_work_state_version_id is None) != (item.existing_work_status is None)
         ):
             raise ValueError("Existing work reference and status must be supplied together")
         return self

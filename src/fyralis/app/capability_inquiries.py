@@ -9,7 +9,7 @@ from psycopg import Connection
 from pydantic import Field
 
 from fyralis.app.goal_declarations import GoalDeclarationAuthorizer
-from fyralis.app.human_goal_evidence import append_goal_report
+from fyralis.app.human_goal_evidence import append_human_report
 from fyralis.evidence import EvidenceCommandConflict, EvidenceLedger
 from fyralis.foundation import Clock, Contract, EvidenceId, PrincipalContext, RunId, SystemClock
 from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot
@@ -412,7 +412,7 @@ class CapabilityInquiryService:
                     "SELECT 1 FROM evidence.append_receipts WHERE tenant_id=%s AND command_id=%s",
                     (str(principal.tenant_id), command),
                 ).fetchone()
-                appended = append_goal_report(
+                appended = append_human_report(
                     cast(Any, borrowed),
                     connection,
                     principal,

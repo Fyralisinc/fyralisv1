@@ -34,14 +34,14 @@ from fyralis.objects import (
 from fyralis.retrieval import RetrievalSnapshot
 
 
-def append_goal_report(
+def append_human_report(
     connect: Callable[[], Connection[Any]],
     connection: Connection[Any],
     principal: PrincipalContext,
     grant: GoalDeclarationGrant,
     *,
     clock: Clock,
-    kind: Literal["clarification", "outcome", "feedback", "capability_clarification"],
+    kind: Literal["clarification", "outcome", "feedback", "capability_clarification", "demonstration"],
     command: str,
     text: str,
     attributes: tuple[tuple[str, str], ...],
@@ -80,8 +80,8 @@ def append_goal_report(
     ).fetchone():
         raise PermissionError("Named-document source access cannot be preserved")
     suffix = {"clarification": "clarifications", "outcome": "outcomes",
-              "feedback": "feedback", "capability_clarification": "clarifications"}[kind]
-    domain = "capability" if kind == "capability_clarification" else "goal"
+              "feedback": "feedback", "capability_clarification": "clarifications", "demonstration": "demonstrations"}[kind]
+    domain = "company" if kind == "demonstration" else "capability" if kind == "capability_clarification" else "goal"
     source = SourceInstanceId("fyralis:human-feedback:v1" if kind == "feedback"
                               else f"fyralis:human-{domain}-{suffix}:v1")
     ledger.register_source(
@@ -89,7 +89,7 @@ def append_goal_report(
             tenant_id=principal.tenant_id,
             source_instance_id=source,
             descriptor_version=1,
-            source_type="human_feedback" if kind == "feedback"
+            source_type="human_demonstration" if kind == "demonstration" else "human_feedback" if kind == "feedback"
             else f"human_{domain}_clarification"
             if kind in {"clarification", "capability_clarification"}
             else "human_goal_outcome",
@@ -99,6 +99,8 @@ def append_goal_report(
                 "truth or revised intent."
             ),
             freshness_notes=(
+                "Immutable scoped demonstration; raw source and correction lineage remain attributed."
+                if kind == "demonstration" else
                 "Immutable human report; quoted reading context is not verified truth."
                 if kind == "feedback" else "Immutable reply tied to an issued capability inquiry."
                 if kind == "capability_clarification"

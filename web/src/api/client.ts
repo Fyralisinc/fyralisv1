@@ -1,5 +1,6 @@
 import type {
   AskResponse,
+  WorkFrame,
   AssessmentCoverage,
   CompanyProjection,
   DecisionVersion,
@@ -194,6 +195,13 @@ export function mergeCompanyPages(
 }
 
 export const api = {
+  readWork: (id: string) => request<{work: WorkFrame}>(`/work/${encodeURIComponent(id)}`),
+  controlWork: (id: string, command: {command_id: string; expected_version: number;
+    kind: "cancel" | "resume" | "reply" | "steer" | "reconcile"; message: string; wait_key: string | null}) =>
+    request<{work: WorkFrame}>(`/work/${encodeURIComponent(id)}/control`, {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(command),
+    }),
+
   personalGoals: (signal?: AbortSignal) =>
     request<PersonalGoals>("/company/personal-goals", { signal }),
   assessmentCoverage: () =>

@@ -10543,3 +10543,20 @@ physical failed calls separately from the completed semantic-call count. Finally
 pool borrows before joining read workers at shutdown; waiting for full portfolio traversals can
 otherwise retain a stopped listener. Keep low-load copy timings separate from original bulk-read
 contention and finite model quality from production readiness.
+
+## 2026-10-23 — Work correction, current evidence and generated-tool proof
+
+- A model can return schema-shaped but semantically incoherent decisions, such as invoke with
+  completion evidence. Preserve its charge, return bounded contract feedback and require a new
+  reserved step. A rejection-only test misses this successful correction path.
+- A derived condition staying ready does not make old evidence current. A new matching fix/test
+  pair must invalidate saved packet/check receipts and queue their bounded regeneration.
+- Tool schemas without issued resource IDs make the model guess scope. Discovery now supplies
+  current granted IDs, while native resolution still checks actual source access on each call.
+- A failed macOS Python sandbox probe does not justify ordinary subprocess fallback. A restricted
+  Wasm integer function can instead qualify actual generated execution with no imports/host IO,
+  finite fuel, state isolation and independent semantic cases. That proves the named computation,
+  not general host-code safety or security adequacy.
+- Preserve failed live output and physical-call receipts before a corrected run. The controlled
+  success, real company operation, canonical semantic learning and adopted business value remain
+  distinct gates. See [evidence and limits](../reports/company-harness-runtime-20261023.md).

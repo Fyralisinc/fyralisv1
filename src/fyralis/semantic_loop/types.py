@@ -422,9 +422,15 @@ class MessageInterpretation(Contract):
     report_kind: Literal["none", "update", "correction", "suggestion"] = "none"
     report_passages: Annotated[tuple[Annotated[str, Field(min_length=1, max_length=4000)], ...], Field(max_length=4)] = ()
     action: Literal["pin", "unpin", "refresh_next", "open_goal"] | None = None
+    work_outcome: Annotated[str, Field(min_length=1, max_length=2000)] | None = Field(default=None, exclude_if=lambda v: v is None)
+    work_passage: Annotated[str, Field(min_length=1, max_length=4000)] | None = Field(default=None, exclude_if=lambda v: v is None)
+    work_kind: Literal["execute", "build_tool", "learn_demonstration", "maintain_outcome"] | None = Field(default=None, exclude_if=lambda v: v is None)
+
 
     @model_validator(mode="after")
     def coherent(self) -> "MessageInterpretation":
+        if len([v for v in (self.work_outcome, self.work_passage, self.work_kind) if v is not None]) not in {0, 3}:
+            raise ValueError("A work proposal requires outcome, verbatim command and kind")
         if (self.report_kind != "none") != bool(self.report_passages):
             raise ValueError("Only a report has verbatim current-message passages")
         return self

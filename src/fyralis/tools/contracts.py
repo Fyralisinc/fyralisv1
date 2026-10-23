@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_serializer, model_validator
 
 from fyralis.foundation import AccessLabel, Contract, PrincipalId, TenantId
 
@@ -48,10 +48,14 @@ class ToolGrant(Contract):
     tool: ToolRef
     connection_id: Name
     connection_generation: Annotated[int, Field(ge=1)]
-    effect: Effect
+    effect: Literal["read", "write", "reconcile"]
     resource_ids: frozenset[str]
     valid_until: datetime
     revoked: bool = False
+
+    @field_serializer("resource_ids", when_used="json")
+    def sorted_resources(self, value: frozenset[str]) -> tuple[str, ...]:
+        return tuple(sorted(value))
 
     @model_validator(mode="after")
     def aware_expiry(self) -> "ToolGrant":
@@ -67,6 +71,7 @@ class ToolDescription(Contract):
     connection_id: Name
     input_schema_json: str
     output_schema_json: str
+    resource_ids: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
 
 
 class ToolFeedback(Contract):
@@ -83,6 +88,7 @@ class ToolResult(Contract):
     access: AccessLabel
     data_json: str | None = None
     feedback: ToolFeedback | None = None
+    resources: tuple[ToolResource, ...] = Field(default=(), exclude_if=lambda value: not value)
 
     @model_validator(mode="after")
     def consistent(self) -> "ToolResult":

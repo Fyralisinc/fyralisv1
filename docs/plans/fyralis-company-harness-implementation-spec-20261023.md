@@ -6,6 +6,11 @@ tests, migrations, scripts, web and Markdown records. Original untracked proof/d
 remain in place. The previous implementation hold is superseded for this work; it does not
 resume historical campaigns or grant company-account effects or new model spending.
 
+Subsequent authorization: “go for all of it” and “use anything necessary. you have all the live
+call allowance” authorize this implementation and fresh live qualification. New work receives its
+own finite request/physical-call receipts. Historical closed ledgers and human-paused campaigns
+remain untouched. Connected accounts and current company recipients must still actually exist.
+
 ## Requirement and integration inventory
 
 A requested outcome must reach permitted tools, recover correctly, and yield independently
@@ -121,6 +126,17 @@ settlement; do not transfer or reset an Ask ledger.
 
 ## Generated code, demonstration and maintenance invariants
 
+2026-10-23 executable-code core gate: add `tools/wasm.py` and Wasmtime49 as a constrained
+integer-only generated computation runner. Candidate WAT is bounded, validated and compiled;
+no native precompiled artifact is deserialized. Reject every import (including WASI), restrict
+the exported signature, provide no host callbacks and allow no guest memories/tables. Each call
+gets fresh state and finite instruction fuel, including module start. Independent host fixtures
+must qualify the exact artifact before common-registry activation. Prove infinite-loop/start,
+memory/import/signature and artifact-tampering rejection alongside successful corrected code.
+No schemas/migrations/config/background jobs change for this core. Retire temporary registrations
+after qualification; preserve source/digests/failure receipts. This adds constrained executable
+tools; it does not supersede provider adapters or qualify generated Python/shell/host access.
+
 Generated code first receives no network/secrets and only a controlled artifact workspace. Name
 and test the actual isolation mechanism before executing untrusted generated code; Python AST
 filters and ordinary subprocess execution do not establish isolation. A registered trusted pure
@@ -178,10 +194,67 @@ allocated only after inspecting the merged manifest at their storage gate.
 | --- | --- | --- |
 | I0 | Current source snapshot plus main/capability integration; capability and unified Ask native checks pass | Full system and production qualification remain separate |
 | C1 | Typed dispatcher, native original read, authorization/correction and exposure-label controls implemented | No current host activation; full planned operation inventory remains open |
-| C2 | Initial native original read, Jira issue/comment and Slack history/post adapters; real controlled HTTP verification | Other required operations/families and actual provider/account inventory; do not call four operations broad coverage |
-| C3 | PostgreSQL intent/CAS/events/acknowledgment/reconciliation; controlled concurrency and positive restart recovery; baseline upgrade/rollback/replay | Connected provider failure semantics, server-owned grants and native operator command surface |
-| R1–V1 | Ordered contracts, dependencies and golden cases specified at their current level | Implementation and later semantic/business gates remain open; no fabricated generation/demonstration/adoption proof |
+| C2 | Native original read, five Jira and five Slack operations, four workspace/repository operations, qualified checker and approved MCP bridge; controlled HTTP and actual MCP SDK transport | Remaining operation matrix and real provider accounts; bridge support does not qualify every provider family |
+| C3 | PostgreSQL intent/CAS/events/acknowledgment/reconciliation; server-owned grants/connections, native operator reconciliation; controlled restart/upgrade/replay | Real provider failure/credential behavior and current account installation |
+| R1/R2 | One bounded runner and durable store/worker, charged reservations, wait/reply/steer/cancel, fenced dispatch, exact completion and saved-input authorization | Host activation and sustained operational load; no automatic worker starts |
+| B1 | Declarative checker and real generated WAT, independent qualification, immutable activation/invocation/withdrawal; no-import/fuel/memory/start and positive live code gates | General Python/shell and provider wrappers remain open; local Python sandbox probe aborted |
+| P1 | Authenticated work APIs, unified Ask proposal/submission, Goal Next pinned launch, shared work receipt and dedicated model lane | Matched activated host/user journey; full normal frontend test gate remains unverified |
+| L1/L2 | Native attributed demonstration import/correction and canonical Learning capability execution binding; native publication-to-dispatch/revocation proof | Real Alpen walkthrough, autonomous live canonical discovery and independent unseen transfer |
+| A1 | Live model executes a controlled Alpen-shaped artifact case and generates an independently inspected packet | Current real finding/reviewer/provider handoff and actual response remain open |
+| O1 | Exact population/cursors/freshness, targeted invalidation, bounded repair, expiry and observation hook; live R3→R4 repair with known rejection and contract correction | Connected observation adapter and ongoing real operation |
+| V1 | Matched held-out measurement core distinguishes proposal, adoption and observed results | Real adopted process/CI improvement, verified measurement provenance and business effect |
 
-The work remains active implementation. The connected provider/destination question is pending;
-absence of an answer supplies neither account choice nor company-action permission. Later gated
-packets must not be reported complete merely because the early contracts and journal work.
+The work remains active implementation. The human authorized fresh live calls and necessary
+resources; the current connected inventory does not provide verified Alpen Jira/Slack credentials.
+See the [runtime proof record](../reports/company-harness-runtime-20261023.md). Later connected,
+semantic and business gates must not be reported complete from component or controlled proof.
+
+## R2 exact implementation contract — 2026-10-23 continuation
+
+The R1 component gate now passes a native dispatcher correction, human wait, fixed completion
+check and zero-allowance stop. B1's first executable core is a generated declarative equality
+checker, independently qualified across consistent/mismatch/unknown cases. No arbitrary generated
+Python runs: the local sandbox probe aborted; no sandbox fallback is authorized by that failure.
+
+R2 adds one operational `tool_execution.work` row and append-only version events. The immutable
+request includes requester-scoped command, outcome, checks, allowed tool versions, pinned Goal/
+capability references, absolute deadline and finite model/tool limits. Zero permits zero calls.
+The host authorizer caps and admits requests; browser/model input cannot install grants or limits.
+No existing Ask/campaign usage ledger changes. The frame's charged call counts and pending phase
+are committed before contact. A lost model reservation is attention, never an automatic retry;
+explicit resume retains the charge. Tool recovery reuses the exact pending command/action journal.
+
+| Event | Guard | Result |
+| --- | --- | --- |
+| submit/replay | same requester/command and byte-canonical request | one queued work; conflicting body rejected |
+| claim | queued/running with expired/no lease; current visibility | running, new monotonic fence, bounded lease |
+| reserve model/tool | current fence/version/lease, allowance and deadline | charged durable reservation before contact |
+| model crash | abandoned model reservation | needs_attention; original charge retained |
+| tool crash | pending tool reservation | same command replay/read reconciliation, never new write identity |
+| wait | exact wait identity, expiry inside work deadline | waiting; release lease |
+| reply/wakeup | exact current wait key/version and requester; duplicate command replay | queued, preserve attributed response |
+| steer | expected version, nonterminal; pending action absent | append steering, queue; preserve original request/effects |
+| resume | attention, current admission, limits unchanged | queued; retain uncertain tool for reconciliation |
+| cancel | expected version, nonterminal | cancelled; fence worker; retain all pending/confirmed effects |
+| deadline/wait expiry | native read/claim observes expiry | needs_attention; no dispatch |
+| finish | all original deterministic checks match confirmed command outputs | completed operational work, not business benefit |
+
+Locks cover only row transitions. No transaction spans model/tool calls. The dispatch guard checks
+current fence/cancellation/deadline again at the shared tool boundary. Cancellation fences future
+steps; an already sent remote effect remains in the action journal and requires reconciliation.
+Post-cancel reconciliation is an explicit read-only operator operation, never a resumed work loop.
+New schema/migration affects only operational work; preserve historical migrations, semantic
+writers, existing source capture, frozen ledgers, human pauses and concurrent founder-journey edits.
+No compatibility flag, alternate executor, default worker, scheduler or connected account is added.
+
+### Goal Next execution contract
+
+An optional execution reference pins a canonical capability version and execution-binding version.
+Only host-issued available bindings enter the Next context; native and wire admission reject any
+other reference. Existing recommendations serialize without that new optional field and stay
+recommendation-only. A new explicit launch command pins the exact Next proposal digest, Goal
+version and work outcome, then submits to the same work service through the capability binding.
+The work stores the Next run ID and native Goal/capability context, reauthorized on reads and at
+dispatch. Work creation is the durable launch receipt; no old recommendation is backfilled and
+no remote effect runs in the Next acceptance transaction. Existing acceptance/expectation behavior
+remains native and distinct from confirmed work effects and later Goal-outcome assessment.

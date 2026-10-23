@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { WorkReceipt } from "./WorkReceipt";
 import { api } from "../api/client";
 import type { AskResponse, GapRead, GoalSummary } from "../model";
 import { useUI } from "../state/ui";
@@ -44,7 +45,9 @@ export function ConversationReceipt({
   const current = recovered ?? answer;
   const report = current.message_receipt?.report;
   const action = showActions ? current.proposed_action : undefined;
-  const actionMessage = showActions ? current.message_receipt?.action_message : undefined;
+  const actionMessage = showActions
+    ? current.message_receipt?.action_message
+    : undefined;
   const navigation =
     current.visual_result?.type === "goal_focus"
       ? current.visual_result
@@ -66,6 +69,9 @@ export function ConversationReceipt({
     }
   };
   if (
+    !current.work &&
+    !current.message_receipt?.work &&
+    !current.message_receipt?.work_proposal &&
     !report &&
     !action &&
     !actionMessage &&
@@ -74,6 +80,17 @@ export function ConversationReceipt({
     return null;
   return (
     <div className="conversation-receipt">
+      {(current.work ?? current.message_receipt?.work) && (
+        <WorkReceipt
+          initial={(current.work ?? current.message_receipt?.work)!}
+        />
+      )}
+      {current.message_receipt?.work_proposal && (
+        <section aria-label="Prepared work">
+          <p>{current.message_receipt.work_proposal.outcome}</p>
+          <p>{current.message_receipt.work_proposal.message}</p>
+        </section>
+      )}
       {report && (
         <div aria-label="Your contribution">
           {report.status === "saved_for_processing" ? (

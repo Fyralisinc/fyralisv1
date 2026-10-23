@@ -157,6 +157,40 @@ def schema(
     action = obj(
         {
             "type": {"const": "action", "type": "string"},
+            "execution": {
+                "anyOf": [
+                    {"type": "null"},
+                    *[
+                        {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "properties": {
+                                "capability": {
+                                    "type": "object",
+                                    "additionalProperties": False,
+                                    "properties": {
+                                        "capability_id": {
+                                            "type": "string",
+                                            "const": ref.capability.capability_id,
+                                        },
+                                        "version": {
+                                            "type": "integer",
+                                            "const": ref.capability.version,
+                                        },
+                                    },
+                                    "required": ["capability_id", "version"],
+                                },
+                                "binding_version": {
+                                    "type": "integer",
+                                    "const": ref.binding_version,
+                                },
+                            },
+                            "required": ["capability", "binding_version"],
+                        }
+                        for ref in context.execution_bindings
+                    ],
+                ]
+            },
             "expectation": expectation,
             "no_expectation_reason": nullable(text),
             "statement": text,

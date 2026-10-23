@@ -9,6 +9,7 @@
     "semantic_loop",
     "workflows",
     "answering",
+    "execution",
     "app",
     "product"
   ],
@@ -26,7 +27,8 @@
     "providers": [
       "foundation",
       "objects",
-      "semantic_loop"
+      "semantic_loop",
+      "execution"
     ]
   },
   "forbidden_runtime_import_prefixes": [

@@ -215,8 +215,17 @@ class PostgresActionExecutor:
                 "corrects_command_id": context.corrects_command_id,
             }
         )
-        if row["intent_json"] != expected:
-            raise ActionConflict("Reconciliation must use the original action intent")
+        original = json.loads(row["intent_json"])
+        current = json.loads(expected)
+        original_connection = original.pop("connection")
+        current_connection = current.pop("connection")
+        identity = ("connection_id", "tenant_id", "provider", "actor_id")
+        if original != current or any(
+            original_connection[k] != current_connection[k] for k in identity
+        ):
+            raise ActionConflict(
+                "Reconciliation must retain the original intent and provider account"
+            )
         context.check_dispatch()
         if row["status"] == "confirmed":
             return binding.output_type.model_validate_json(row["output_json"])

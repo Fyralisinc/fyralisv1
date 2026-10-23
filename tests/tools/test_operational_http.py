@@ -128,7 +128,11 @@ def test_remote_503_never_blindly_retries_a_post(remote, action_database):
         credential=SourceRuntimeCredentialV1(secret=SecretStr("fixture-only")),
         limits=SourceHttpLimitsV1(max_attempts=5),
     )
-    binding = jira_bindings("jira", client, {"100": AccessLabel(tenant_id=P.tenant_id)})[1]
+    binding = next(
+        b
+        for b in jira_bindings("jira", client, {"100": AccessLabel(tenant_id=P.tenant_id)})
+        if b.ref.tool_id == "jira.comment.create"
+    )
     _, authority, _ = setup("write")
     grant = authority["grant"].model_copy(
         update={"tool": binding.ref, "resource_ids": frozenset({"100"})}

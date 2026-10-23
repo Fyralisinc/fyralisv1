@@ -8,19 +8,35 @@ from fyralis.app.goal_clarifications import (
     GoalClarificationConflict, GoalClarificationService, HumanFeedbackRequest,
 )
 from fyralis.evidence import EvidenceLedger
+from fyralis.execution import WorkService
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
 
 
 class ProductConversation:
     def __init__(self, feedback: GoalClarificationService, *,
-                 owners: frozenset[ObjectId], goal_reader: Callable[..., Any]):
+                 owners: frozenset[ObjectId], goal_reader: Callable[..., Any],
+                 work: WorkService | None = None):
         self.feedback, self.owners, self.goal_reader = feedback, owners, goal_reader
+        self.work = work
 
     def apply(self, request: QuestionRequest, answer: GroundedAnswer) -> dict[str, Any]:
         interpretation = answer.message_interpretation
         if interpretation is None:
             return {}
         result: dict[str, Any] = {}
+        if interpretation.work_outcome is not None:
+            if (not request.user_message or not interpretation.work_passage
+                    or interpretation.work_passage not in request.user_message):
+                raise ValueError("Work proposals require a verbatim current instruction")
+            result["work_proposal"] = {"outcome": interpretation.work_outcome,
+                "kind": interpretation.work_kind, "status": "needs_scope",
+                "message": "Prepared work needs its exact inputs, completion checks and permitted scope."}
+            if self.work is not None:
+                work = self.work.prepare_intent(request.principal, str(request.question_run_id),
+                    request.user_message, interpretation.work_outcome, str(interpretation.work_kind))
+                if work is not None:
+                    result["work"] = work.model_dump(mode="json")
+                    del result["work_proposal"]
         if interpretation.report_kind != "none":
             if not request.user_message or any(
                 p not in request.user_message for p in interpretation.report_passages
@@ -80,6 +96,13 @@ class ProductConversation:
         return result
 
     def read(self, principal: PrincipalContext, receipt: dict[str, Any]) -> dict[str, Any]:
+        if receipt.get("work"):
+            if self.work is None:
+                receipt = {k: v for k, v in receipt.items() if k != "work"}
+                receipt["action_message"] = "Work is currently unavailable."
+            else:
+                saved = receipt["work"]
+                receipt = {**receipt, "work": self.work.read(principal, saved["request"]["command_id"]).model_dump(mode="json")}
         report = receipt.get("report")
         if report and report.get("evidence_id"):
             item = EvidenceLedger(self.feedback._connect).get(

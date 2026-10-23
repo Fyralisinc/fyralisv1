@@ -116,6 +116,7 @@ def request(raw='{"resource_id":"F-1","count":1}', command="cmd1"):
 def test_discovery_typed_invocation_and_successful_correction():
     d, s, _ = setup()
     schema = json.loads(d.discover(P)[0].input_schema_json)
+    assert d.discover(P)[0].resource_ids == ("F-1", "private", "public")
     assert schema["additionalProperties"] is False
     invalid = d.invoke(P, request('{"resource_id":"F-1","count":0}'))
     assert invalid.status == "rejected" and invalid.feedback.code == "invalid_arguments"

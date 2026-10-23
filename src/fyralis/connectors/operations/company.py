@@ -44,6 +44,20 @@ class IssueInput(Contract):
     resource_id: Annotated[str, Field(pattern=r"^[0-9]{1,30}$")]
 
 
+class IssuePageInput(IssueInput):
+    start_at: Annotated[int, Field(ge=0, le=1_000_000)] = 0
+
+
+class ThreadInput(Contract):
+    resource_id: Annotated[str, Field(pattern=r"^[CGD][A-Z0-9]{1,40}$")]
+    thread_ts: Annotated[str, Field(pattern=r"^[0-9]+\.[0-9]+$")]
+    cursor: Annotated[str, Field(max_length=2000)] | None = None
+
+
+class UserInput(Contract):
+    resource_id: Annotated[str, Field(pattern=r"^[UW][A-Z0-9]{1,40}$")]
+
+
 class JiraCommentInput(IssueInput):
     text: Annotated[str, Field(min_length=1, max_length=20_000)]
 
@@ -158,6 +172,45 @@ def jira_bindings(
             complete=True,
         )
 
+    def page(context: ToolContext, value: Contract, *, history: bool = False) -> ProviderRecord:
+        args = cast(IssuePageInput, value)
+        payload = client.get(
+            "/rest/api/3/issue/"
+            + quote(args.resource_id, safe="")
+            + ("/changelog" if history else "/comment"),
+            query={"startAt": args.start_at, "maxResults": 100},
+        ).payload
+        items = payload.get("values" if history else "comments")
+        total = payload.get("total")
+        start = payload.get("startAt")
+        if not isinstance(items, list) or type(total) is not int or start != args.start_at:
+            raise ValueError("Jira page completeness cannot be established")
+        next_offset = args.start_at + len(items)
+        complete = next_offset >= total
+        if not complete and not items:
+            raise ValueError("Jira pagination made no progress")
+        return ProviderRecord(
+            resource_id=args.resource_id,
+            native_id=args.resource_id,
+            content_json=canonical_json(payload),
+            complete=complete,
+            next_cursor=None if complete else str(next_offset),
+        )
+
+    def transitions(context: ToolContext, value: Contract) -> ProviderRecord:
+        args = cast(IssueInput, value)
+        payload = client.get(
+            "/rest/api/3/issue/" + quote(args.resource_id, safe="") + "/transitions"
+        ).payload
+        if not isinstance(payload.get("transitions"), list):
+            raise ValueError("Available transitions were not returned")
+        return ProviderRecord(
+            resource_id=args.resource_id,
+            native_id=args.resource_id,
+            content_json=canonical_json(payload),
+            complete=True,
+        )
+
     return (
         ToolBinding(
             ToolRef(tool_id="jira.issue.read", version=1),
@@ -179,6 +232,36 @@ def jira_bindings(
             _resolver(connection_id, labels, write=True),
             comment,
             reconcile_comment,
+        ),
+        ToolBinding(
+            ToolRef(tool_id="jira.comments.read", version=1),
+            "Read a page of issue comments",
+            "read",
+            connection_id,
+            IssuePageInput,
+            ProviderRecord,
+            _resolver(connection_id, labels, write=False),
+            page,
+        ),
+        ToolBinding(
+            ToolRef(tool_id="jira.history.read", version=1),
+            "Read a page of issue history",
+            "read",
+            connection_id,
+            IssuePageInput,
+            ProviderRecord,
+            _resolver(connection_id, labels, write=False),
+            lambda c, a: page(c, a, history=True),
+        ),
+        ToolBinding(
+            ToolRef(tool_id="jira.transitions.read", version=1),
+            "Read currently available transitions",
+            "read",
+            connection_id,
+            IssueInput,
+            ProviderRecord,
+            _resolver(connection_id, labels, write=False),
+            transitions,
         ),
     )
 
@@ -210,7 +293,7 @@ def slack_bindings(
             resource_id=args.resource_id,
             native_id=args.resource_id,
             content_json=canonical_json(payload),
-            complete=not bool(payload.get("has_more")),
+            complete=not bool(payload.get("has_more") or cursor),
             next_cursor=cursor,
         )
 
@@ -288,6 +371,48 @@ def slack_bindings(
             complete=True,
         )
 
+    def thread(context: ToolContext, value: Contract) -> ProviderRecord:
+        args = cast(ThreadInput, value)
+        query: dict[str, str | int] = {
+            "channel": args.resource_id,
+            "ts": args.thread_ts,
+            "limit": 100,
+        }
+        if args.cursor:
+            query["cursor"] = args.cursor
+        payload = result(client.get("/api/conversations.replies", query=query).payload)
+        metadata = payload.get("response_metadata")
+        cursor = metadata.get("next_cursor") or None if isinstance(metadata, dict) else None
+        if cursor is not None and not isinstance(cursor, str):
+            raise ValueError("Invalid thread cursor")
+        if not isinstance(payload.get("messages"), list):
+            raise ValueError("Thread page has no messages")
+        return ProviderRecord(
+            resource_id=args.resource_id,
+            native_id=args.thread_ts,
+            content_json=canonical_json(payload),
+            complete=not bool(payload.get("has_more") or cursor),
+            next_cursor=cursor,
+        )
+
+    def entity(context: ToolContext, value: Contract, *, user: bool = False) -> ProviderRecord:
+        resource = cast(UserInput | ChannelInput, value).resource_id
+        kind = "user" if user else "channel"
+        payload = result(
+            client.get(
+                "/api/users.info" if user else "/api/conversations.info", query={kind: resource}
+            ).payload
+        )
+        record = payload.get(kind)
+        if not isinstance(record, dict) or record.get("id") != resource:
+            raise ValueError("Slack entity identity mismatch")
+        return ProviderRecord(
+            resource_id=resource,
+            native_id=resource,
+            content_json=canonical_json(record),
+            complete=True,
+        )
+
     return (
         ToolBinding(
             ToolRef(tool_id="slack.history.read", version=1),
@@ -309,5 +434,35 @@ def slack_bindings(
             _resolver(connection_id, labels, write=True),
             post,
             reconcile_message,
+        ),
+        ToolBinding(
+            ToolRef(tool_id="slack.thread.read", version=1),
+            "Read a page of thread replies",
+            "read",
+            connection_id,
+            ThreadInput,
+            ProviderRecord,
+            _resolver(connection_id, labels, write=False),
+            thread,
+        ),
+        ToolBinding(
+            ToolRef(tool_id="slack.channel.read", version=1),
+            "Inspect an installed channel",
+            "read",
+            connection_id,
+            ChannelInput,
+            ProviderRecord,
+            _resolver(connection_id, labels, write=False),
+            entity,
+        ),
+        ToolBinding(
+            ToolRef(tool_id="slack.user.read", version=1),
+            "Inspect an installed user",
+            "read",
+            connection_id,
+            UserInput,
+            ProviderRecord,
+            _resolver(connection_id, labels, write=False),
+            lambda c, a: entity(c, a, user=True),
         ),
     )

@@ -9,10 +9,12 @@ from fyralis.answering import PostgresGoalGapStore, QuestionAnsweringService
 from fyralis.answering.product_requests import PostgresProductRequests
 from fyralis.answering.question_index import QuestionIndex
 from fyralis.app.authority_bindings import AuthorityBindingAuthorizer, AuthorityBindingService
+from fyralis.app.capability_execution import CapabilityExecutionService
 from fyralis.app.capability_inquiries import CapabilityInquiryService
 from fyralis.app.database_scope import RuntimeDatabaseScope
 from fyralis.app.decisions import DecisionAuthorizer, DecisionService
 from fyralis.app.delegations import DelegationAuthorizer, DelegationService
+from fyralis.app.demonstrations import DemonstrationService
 from fyralis.app.goal_clarifications import GoalClarificationService
 from fyralis.app.goal_declarations import GoalDeclarationAuthorizer, GoalDeclarationService
 from fyralis.app.goal_gap_worker import GoalGapWorker, GoalGapWorkerAuthorizer
@@ -28,6 +30,7 @@ from fyralis.app.person_goals import PersonGoalModel, PersonGoalService
 from fyralis.app.scenarios import ScenarioAuthorizer, ScenarioService
 from fyralis.connectors import PostgresDocumentCheckpoints
 from fyralis.evidence import EvidenceLedger
+from fyralis.execution import WorkService
 from fyralis.foundation import Clock, ObjectId, PrincipalContext
 from fyralis.memory import MemoryLedger
 from fyralis.objects import IdentityModel, IdentityReviewReader, IdentityService, ObjectRegistry
@@ -129,6 +132,9 @@ class RuntimeApplication:
     reconciliation: ReconciliationWorker
     answering: QuestionAnsweringService
     identities: IdentityService | None = None
+    work: WorkService | None = None
+    demonstrations: DemonstrationService | None = None
+    capability_execution: CapabilityExecutionService | None = None
 
 
 def compose_runtime(
@@ -176,12 +182,24 @@ def compose_runtime(
     goal_clarification_authorizer: GoalDeclarationAuthorizer | None = None,
     capability_inquiry_authorizer: GoalDeclarationAuthorizer | None = None,
     goal_gap_worker_authorizer: GoalGapWorkerAuthorizer | None = None,
+    work: WorkService | None = None,
+    demonstration_authorizer: GoalDeclarationAuthorizer | None = None,
+    capability_execution: CapabilityExecutionService | None = None,
 ) -> RuntimeApplication:
     """Wire every implemented runtime component through its public contract.
 
     Provider and optional vector selection remain caller-owned. This function never chooses or
     contacts an external model and is the only non-test composition root for the current runtime.
     """
+
+    if capability_execution is not None and (
+        work is None
+        or capability_execution.work is not work
+        or capability_execution.tools is not work.runner.dispatcher
+    ):
+        raise ValueError(
+            "Capability execution and product work must share one work service and dispatcher"
+        )
 
     write_capabilities = (
         frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE})
@@ -438,6 +456,9 @@ def compose_runtime(
     )
     goal_next = GoalNextService(
         connect,
+        execution_options=capability_execution.options
+        if capability_execution is not None
+        else None,
         reasoner=(
             lambda principal, goal_id, command: cast(
                 GoalReasoningCoordinator, goal_reasoning
@@ -475,6 +496,17 @@ def compose_runtime(
         clock=clock,
     )
     return RuntimeApplication(
+        work=work,
+        capability_execution=capability_execution,
+        demonstrations=DemonstrationService(
+            connect,
+            retrieval=retrieval,
+            evidence=evidence,
+            authorize=demonstration_authorizer,
+            clock=clock,
+        )
+        if demonstration_authorizer is not None
+        else None,
         capability_inquiries=CapabilityInquiryService(
             connect,
             loop=scientific_learning_reader,

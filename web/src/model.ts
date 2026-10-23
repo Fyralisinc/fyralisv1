@@ -617,8 +617,21 @@ export interface ScenarioComparison {
 }
 
 export interface AskResponse {
+  summary_segment?: {
+    text: string;
+    factual: boolean;
+    citations: NonNullable<AskResponse["segments"]>[number]["citations"];
+  };
+  work?: WorkFrame;
   answer_as_of?: string;
   message_receipt?: {
+    work?: WorkFrame;
+    work_proposal?: {
+      outcome: string;
+      kind: string;
+      status: string;
+      message: string;
+    };
     report?: {
       status:
         | "saved_for_processing"
@@ -650,7 +663,7 @@ export interface AskResponse {
   searches?: number;
   elapsed_ms?: number;
   conversation_id: string;
-  mode: "quick_answer" | "visual_query" | "navigate" | "action";
+  mode: "quick_answer" | "visual_query" | "navigate" | "action" | "work";
   query: string;
   answer?: string;
   goal_id: string | null;
@@ -703,5 +716,28 @@ export interface AskResponse {
       source_locator?: string | null;
       document_title?: string | null;
     }[];
+  }[];
+}
+
+export interface WorkFrame {
+  request: { command_id: string; outcome: string };
+  status:
+    | "queued"
+    | "running"
+    | "waiting"
+    | "needs_attention"
+    | "completed"
+    | "failed"
+    | "cancelled";
+  version: number;
+  wait: { key: string; question: string } | null;
+  pending: unknown | null;
+  messages: string[];
+  results: {
+    command_id: string;
+    tool: { tool_id: string; version: number };
+    status: string;
+    feedback: { code: string; message: string } | null;
+    data_json?: string | null;
   }[];
 }

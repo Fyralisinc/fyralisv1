@@ -196,3 +196,26 @@ def test_revocation_after_acknowledgment_preserves_uncertainty_until_readback(ac
     state["grant"] = state["grant"].model_copy(update={"revoked": False})
     assert d.invoke(P, req, reconcile=True).status == "completed"
     assert state["calls"] == ["revoked-after-ack"]
+
+
+def test_read_only_reconciliation_after_rotation_keeps_original_provider_identity(action_database):
+    _, state, binding = setup("write")
+    remote = {}
+
+    def lost(context, args):
+        remote[args.resource_id] = Output(text="fixed")
+        state["calls"].append(context.command_id)
+        raise TimeoutError("lost acknowledgment")
+
+    binding = replace(binding, invoke=lost, reconcile=lambda c, a: remote.get(a.resource_id))
+    d = dispatcher(state, binding, PostgresActionExecutor(action_database))
+    original = request(command="rotate-uncertain")
+    assert d.invoke(P, original).status == "uncertain"
+    state["connection"] = state["connection"].model_copy(update={"generation": 2})
+    state["grant"] = state["grant"].model_copy(
+        update={"connection_generation": 2, "effect": "reconcile"}
+    )
+    assert not d.discover(P)
+    assert d.invoke(P, request(command="cannot-post")).feedback.code == "not_authorized"
+    assert d.invoke(P, original, reconcile=True).status == "completed"
+    assert state["calls"] == ["rotate-uncertain"]

@@ -1,0 +1,256 @@
+"""Small execution core. The caller persists reservations before contacting a provider."""
+
+import hashlib
+import json
+from collections.abc import Callable
+from datetime import timedelta
+from typing import Protocol
+
+from pydantic import ValidationError
+
+from fyralis.execution.contracts import WorkContext, WorkDecision, WorkFrame, WorkWait
+from fyralis.foundation import Clock, PrincipalContext, SystemClock, can_read
+from fyralis.tools import ToolDispatcher, ToolRejected, canonical_json
+
+
+class WorkModel(Protocol):
+    def next(self, context: WorkContext) -> WorkDecision: ...
+
+
+def pointer(value: object, path: str) -> object:
+    for part in path.split("/")[1:]:
+        part = part.replace("~1", "/").replace("~0", "~")
+        if isinstance(value, dict):
+            value = value[part]
+        elif isinstance(value, list):
+            value = value[int(part)]
+        else:
+            raise ValueError("Completion path is absent")
+    return value
+
+
+def operation_id(work_id: str, command: str) -> str:
+    prefix = "work:" + hashlib.sha256(work_id.encode()).hexdigest()[:20] + ":"
+    return (
+        command
+        if command.startswith(prefix)
+        else prefix + hashlib.sha256(command.encode()).hexdigest()
+    )
+
+
+def completion_satisfied(frame: WorkFrame, commands: tuple[str, ...]) -> bool:
+    if len(set(commands)) != len(commands):
+        return False
+    selected = [
+        r
+        for r in frame.results
+        if r.command_id in commands
+        and r.status == "completed"
+        and r.command_id not in frame.invalidated_commands
+    ]
+    if len(selected) != len(commands):
+        return False
+    for check in frame.request.checks:
+        matches = []
+        for result in selected:
+            if (
+                result.tool != check.tool
+                or result.data_json is None
+                or not check.resource_ids <= {r.resource_id for r in result.resources}
+            ):
+                continue
+            try:
+                actual = pointer(json.loads(result.data_json), check.pointer)
+                expected = json.loads(check.equals_json)
+                # JSON true must not match integer 1.
+                matches.append(canonical_json(actual) == canonical_json(expected))
+            except (KeyError, IndexError, TypeError, ValueError):
+                continue
+        if not any(matches):
+            return False
+    return True
+
+
+class WorkRunner:
+    def __init__(self, dispatcher: ToolDispatcher, model: WorkModel, *, clock: Clock | None = None):
+        self.dispatcher, self.model, self.clock = dispatcher, model, clock or SystemClock()
+
+    def _check(self, principal: PrincipalContext, frame: WorkFrame) -> None:
+        if frame.status not in {"queued", "running"} or frame.request.deadline <= self.clock.now():
+            raise ToolRejected("work_stopped", "Resume eligible work under its current limits.")
+        if any(not can_read(label, principal) for label in frame.labels):
+            raise ToolRejected("work_access_changed", "Restore access to the work inputs.")
+
+    def reserve_model(self, principal: PrincipalContext, frame: WorkFrame) -> WorkFrame:
+        self._check(principal, frame)
+        if frame.phase != "idle" or frame.pending is not None:
+            raise ValueError("Resolve the existing reservation first")
+        if frame.model_calls >= frame.request.max_model_calls:
+            return frame.model_copy(
+                update={
+                    "status": "needs_attention",
+                    "messages": (
+                        *frame.messages,
+                        "Model allowance exhausted; no further contact was made.",
+                    ),
+                }
+            )
+        return frame.model_copy(
+            update={
+                "status": "running",
+                "phase": "model_reserved",
+                "model_calls": frame.model_calls + 1,
+            }
+        )
+
+    def decide(self, principal: PrincipalContext, frame: WorkFrame) -> WorkFrame:
+        self._check(principal, frame)
+        if frame.phase != "model_reserved":
+            raise ValueError("Persist a model reservation before deciding")
+        catalog = tuple(
+            t for t in self.dispatcher.discover(principal) if t.tool in frame.request.tools
+        )
+        context = WorkContext(frame=frame, tools=catalog)
+        if len(context.model_dump_json().encode()) > 262_144:
+            return frame.model_copy(
+                update={
+                    "status": "needs_attention",
+                    "phase": "idle",
+                    "messages": (*frame.messages, "Work context exceeds the model input boundary."),
+                }
+            )
+        try:
+            decision = self.model.next(context)
+            decision = WorkDecision.model_validate_json(decision.model_dump_json())
+        except ValidationError:
+            # Correction is a new, durably charged model step under the original allowance.
+            # Never echo raw output, which may contain restricted source text or credentials.
+            return frame.model_copy(
+                update={
+                    "phase": "idle",
+                    "messages": (
+                        *frame.messages,
+                        "Invalid work decision. Return exactly one kind: invoke carries invocation "
+                        "and null wait; wait carries wait and null invocation; complete carries "
+                        "null invocation and null wait. evidence_commands must be empty unless "
+                        "kind is complete. Follow the issued schema and preserve "
+                        "the original request.",
+                    ),
+                }
+            )
+        changes: dict[str, object] = {"phase": "idle"}
+        if decision.kind == "invoke":
+            assert decision.invocation is not None
+            invocation = decision.invocation.model_copy(
+                update={
+                    "command_id": operation_id(
+                        frame.request.command_id, decision.invocation.command_id
+                    ),
+                    "corrects_command_id": operation_id(
+                        frame.request.command_id, decision.invocation.corrects_command_id
+                    )
+                    if decision.invocation.corrects_command_id
+                    else None,
+                }
+            )
+            if invocation.tool not in {t.tool for t in catalog}:
+                changes["messages"] = (*frame.messages, "Discover a permitted work tool.")
+            elif any(r.command_id == invocation.command_id for r in frame.results):
+                changes["messages"] = (
+                    *frame.messages,
+                    "Use a new command for a corrected request.",
+                )
+            elif frame.tool_calls >= frame.request.max_tool_calls:
+                changes.update(
+                    status="needs_attention",
+                    messages=(*frame.messages, "Tool allowance exhausted; no dispatch was made."),
+                )
+            else:
+                changes.update(
+                    pending=invocation,
+                    phase="tool_reserved",
+                    tool_calls=frame.tool_calls + 1,
+                    invocations=(*frame.invocations, invocation),
+                )
+        elif decision.kind == "wait":
+            assert decision.wait is not None
+            if not self.clock.now() < decision.wait.expires_at <= frame.request.deadline:
+                changes["messages"] = (*frame.messages, "Choose a wait inside the work deadline.")
+            else:
+                changes.update(status="waiting", wait=decision.wait)
+        elif completion_satisfied(
+            frame,
+            tuple(operation_id(frame.request.command_id, c) for c in decision.evidence_commands),
+        ):
+            changes.update(
+                status="completed",
+                completion_commands=tuple(
+                    operation_id(frame.request.command_id, c) for c in decision.evidence_commands
+                ),
+            )
+        else:
+            changes["messages"] = (
+                *frame.messages,
+                "Completion evidence does not meet every check.",
+            )
+        if changes.get("status") == "completed" and frame.request.maintenance is not None:
+            mandate = frame.request.maintenance
+            if frame.outcome is None or frame.outcome.condition != "ready":
+                changes.update(
+                    status="needs_attention",
+                    messages=(
+                        *frame.messages,
+                        "Current complete observations do not establish the maintained condition.",
+                    ),
+                )
+            else:
+                changes.update(
+                    status="waiting",
+                    wait=WorkWait(
+                        key="maintained:" + str(frame.version),
+                        reason="external_event",
+                        question="Maintaining the condition until the mandate ends.",
+                        expires_at=min(
+                            mandate.ends_at,
+                            *(
+                                o.observed_at + timedelta(seconds=mandate.fresh_for_seconds)
+                                for o in frame.outcome.observations
+                            ),
+                        ),
+                    ),
+                )
+        return frame.model_copy(update=changes)
+
+    def dispatch(
+        self,
+        principal: PrincipalContext,
+        frame: WorkFrame,
+        guard: Callable[[], None] = lambda: None,
+    ) -> WorkFrame:
+        self._check(principal, frame)
+        if frame.phase != "tool_reserved" or frame.pending is None:
+            raise ValueError("Persist the tool reservation before dispatch")
+        uncertain = any(
+            r.command_id == frame.pending.command_id and r.status == "uncertain"
+            for r in frame.results
+        )
+        result = self.dispatcher.invoke(
+            principal,
+            frame.pending,
+            reconcile=uncertain,
+            input_labels=frame.labels,
+            pre_dispatch=guard,
+        )
+        results = (*[r for r in frame.results if r.command_id != result.command_id], result)
+        labels = (
+            tuple(dict.fromkeys((*frame.labels, result.access)))
+            if result.status == "completed"
+            else frame.labels
+        )
+        if result.status == "uncertain":
+            return frame.model_copy(
+                update={"status": "needs_attention", "results": results, "labels": labels}
+            )
+        return frame.model_copy(
+            update={"phase": "idle", "pending": None, "results": results, "labels": labels}
+        )

@@ -2738,6 +2738,8 @@ class SemanticLoop:
             if request.question_user_message is not None:
                 if interpretation is None:
                     raise _repair_needed(calls, (1,), "message_interpretation_required", repair_tools)
+                if interpretation.work_passage is not None and interpretation.work_passage not in request.question_user_message:
+                    raise _repair_needed(calls, (1,), "work_passage_not_verbatim", repair_tools)
                 if any(p not in request.question_user_message for p in interpretation.report_passages):
                     raise _repair_needed(calls, (1,), "message_passage_not_verbatim", repair_tools)
             elif interpretation is not None:
