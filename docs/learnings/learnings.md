@@ -1,5 +1,20 @@
 # Engineering learnings
 
+## LRN-20261023-PARTIAL-ADMISSION — Separate descriptive mapping from explanatory admission
+
+The actual Alpen model never attempted capability publication: research-oriented selection and
+an explicit scientific multi-case/falsification requirement led it to withhold capabilities along
+with an unresolved explanatory claim. The timeout happened after Learning settled, so it was not
+the cause of zero writes. Repeated structural fixture success had concealed the admission mismatch
+because authored positives supplied scientific cases by construction.
+
+Make that lesson executable: accept an exact single-episode partial program while rejecting the
+same single-case scientific claim; publish partial programs alongside an inquiry; require a
+separate evidence-backed judgment; prove bounded native correction and saved-result recovery.
+Use the original packet and retain its negative/unknown qualifications. A later hotfix report is
+not proof that an earlier branch request was executed. Exact quotes and scripted success cannot
+certify semantic entailment, autonomous selection, reliable execution or comparative usefulness.
+
 ## LRN-20261022-CAPABILITY-AUTONOMY — Available tools do not establish an autonomous output
 
 The frozen native provider offered capability guidance/tools, but the live model completed an

@@ -19,6 +19,7 @@ from fyralis.semantic_loop.capabilities import (
     CapabilityReference,
     CapabilityView,
     apply_capability_changes,
+    capability_observations,
 )
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.object_states import (
@@ -150,8 +151,7 @@ class PostgresCapabilityStore:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             basis = {
                 ref.entry_version_id
-                for case in record.assessment.cases
-                for ref in case.observations
+                for ref in capability_observations(record.assessment)
             }
             basis.update(
                 ref.entry_version_id for step in record.definition.steps for ref in step.support
@@ -282,7 +282,7 @@ class PostgresCapabilityStore:
             ref.entry_version_id
             for view in views
             for ref in (
-                *(ref for case in view.record.assessment.cases for ref in case.observations),
+                *capability_observations(view.record.assessment),
                 *(ref for step in view.record.definition.steps for ref in step.support),
                 *(ref for edge in view.record.definition.handoffs for ref in edge.support),
                 *(ref for episode in view.record.episodes for ref in episode.support),
@@ -435,14 +435,14 @@ class PostgresCapabilityStore:
                     "USING(tenant_id,learning_run_id) WHERE s.tenant_id=%s AND "
                     "s.seed_id=%s AND s.status='testing' AND p.status='inflight' "
                     "AND p.budget_checkpoint IS NULL AND "
-                    "b.contract_version='scientific-learning-v48' AND "
+                    "b.contract_version='scientific-learning-v49' AND "
                     "c.issued_context=%s::jsonb FOR UPDATE OF s,c,p"
                 ),
                 (str(principal.tenant_id), context.seed_id, context.model_dump_json()),
             ).fetchone()
             if active is None:
                 raise PermissionError(
-                    "Capability publication requires the exact active v48 Learning question"
+                    "Capability publication requires the exact active v49 Learning question"
                 )
             batch = cursor.execute(
                 (

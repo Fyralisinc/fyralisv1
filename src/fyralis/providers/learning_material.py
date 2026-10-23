@@ -38,6 +38,7 @@ class MaterialEntry(MaterialIndexEntry):
 
 class MaterialContext(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+    capability_review_required: bool = Field(default=False, exclude_if=lambda v: not v)
     selected_entries: tuple[MaterialEntry, ...] = Field(default=(), exclude_if=lambda v: not v)
     remaining_selected_entry_version_ids: tuple[str, ...] = Field(
         default=(), exclude_if=lambda v: not v
@@ -139,6 +140,7 @@ def material_context(
     )
     return MaterialContext(
         capability_context=request.capability_context,
+        capability_review_required=request.capability_review_required,
         goal_context=request.goal_context.orientation() if request.goal_context else None,
         search_rationales=tuple(r.rationale for r in request.search_rounds if r.rationale),
         working_explanation=request.working_explanation,

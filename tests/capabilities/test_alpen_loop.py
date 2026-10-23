@@ -30,6 +30,7 @@ from fyralis.semantic_loop.capabilities import (
     CapabilityChange,
     CapabilityDefinition,
     CapabilityEpisode,
+    CapabilityGrounding,
     CapabilityHandoff,
     CapabilityPublication,
     CapabilityReference,
@@ -38,8 +39,6 @@ from fyralis.semantic_loop.capabilities import (
 )
 from fyralis.semantic_loop.goals import GoalOperation
 from fyralis.semantic_loop.learning_assessment import (
-    LearningAssessedCase,
-    LearningMeaningAssessment,
     LearningObservation,
 )
 from fyralis.semantic_loop.scientific_learning import (
@@ -50,6 +49,7 @@ from fyralis.semantic_loop.scientific_learning import (
     ScientificLearningSeedRequest,
 )
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
+from tests.support.semantic_loop_native_learning_effect import capability_review
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures/alpen.json").read_text())
 INITIAL = (
@@ -99,49 +99,11 @@ def observations(context):
 
 
 def assessment(context, owner, change="new"):
-    refs = observations(context)
-    cases = []
-    for _, statement in INITIAL[:2]:
-        reference = refs[statement]
-        cases.append(
-            LearningAssessedCase(
-                scope="July 7 report of the first Testnet 3 deployment"
-                if "July 7," in statement
-                else "July 17 deployment reported September 4",
-                observations=(reference,),
-                grounding=True,
-                falsification_test="September 4" in statement,
-                counterexample=False,
-            )
-        )
-    if LATER[1] in refs:
-        cases.append(
-            LearningAssessedCase(
-                scope="Later hotfix: branch consistency is not guaranteed",
-                observations=(refs[LATER[1]],),
-                grounding=False,
-                falsification_test=True,
-                counterexample=True,
-            )
-        )
-    return LearningMeaningAssessment(
-        claim_change=change,
-        comparison_unit="A reported deployment episode, not each transcript/Slack message",
-        cases=tuple(cases),
-        case_separation=(
-            "A first Testnet 3 deployment reported July 7 precedes the separately "
-            "dated July 17 deployed commit. No general reliability or complete "
-            "release policy is established."
-        ),
-        contribution="additional_understanding",
-        contribution_explanation=(
-            "Compose the existing deployment ability with its concrete "
-            "preparation, staging and deployment interfaces; preserve the "
-            "difference from desired mainnet policy."
-        ),
-        related_entry_version_ids=(),
-        owner_object_id=owner,
-        owner_reason="Alpen's bounded Testnet release ability",
+    return CapabilityGrounding(
+        basis="reported_action",
+        scope="Reported Testnet release mechanics, not reliable mainnet promotion",
+        observations=tuple(observations(context).values()),
+        limits=("No universal branch parity or completed mainnet release is established",),
     )
 
 
@@ -451,6 +413,7 @@ class AuthoredLearning:
         outcome = question.submit(
             LearningHypothesisOutput(
                 decision="no_candidate",
+                capability_review=capability_review(question.current()),
                 reason=(
                     "Capability map published through its native domain; no "
                     "duplicate synthesized-State belief is needed."
@@ -480,7 +443,7 @@ class AuthoredLearning:
             return question
 
         def runner(command, prompt, workspace, timeout, environment, abort=None):
-            assert "Capabilities are demonstrated" in prompt
+            assert "CAPABILITY MAPPING IS INDEPENDENT OF SCIENTIFIC CLAIM ADMISSION" in prompt
             for name in ("read_learning_capabilities", "publish_learning_capabilities"):
                 assert any(name in item for item in command)
             prefix = "mcp_servers.fyralis_search.url="
@@ -585,7 +548,7 @@ class AuthoredLearning:
                         },
                     )
                     assert bad["status"] == "rejected" and bad["remaining_corrections"] == 2
-                    assert "meaning assessment" in json.dumps(bad)
+                    assert "descriptive grounding" in json.dumps(bad)
                     accepted = await call(
                         "publish_learning_capabilities",
                         {
@@ -622,12 +585,20 @@ class AuthoredLearning:
                         for view in question.current().capability_context
                     ]
                     ordinary_bad = await call(
-                        "submit_learning_result", {"seed_id": seed_id, "result": {}}
+                        "submit_learning_result",
+                        {
+                            "seed_id": seed_id,
+                            "result": {
+                                "decision": "no_candidate",
+                                "reason": "No scientific belief",
+                            },
+                        },
                     )
                     assert (
                         ordinary_bad["status"] == "rejected"
                         and ordinary_bad["remaining_corrections"] == 1
                     )
+                    assert "independently" in json.dumps(ordinary_bad)
 
                     settled = await call(
                         "submit_learning_result",
@@ -635,6 +606,9 @@ class AuthoredLearning:
                             "seed_id": seed_id,
                             "result": {
                                 "decision": "no_candidate",
+                                "capability_review": handles.display(
+                                    capability_review(question.current()).model_dump(mode="json")
+                                ),
                                 "reason": (
                                     "Capability program map published; do not "
                                     "duplicate it as synthesized State."
@@ -1131,7 +1105,7 @@ def test_alpen_goal_capability_program_later_update_and_restart(
     closed_publication = initial_publication(closed_context).model_copy(
         update={"command_id": "closed-write"}
     )
-    with pytest.raises(PermissionError, match="exact active v48 Learning question"):
+    with pytest.raises(PermissionError, match="exact active v49 Learning question"):
         app.capabilities.publish(
             viewer,
             ScientificLearningSeedRequest(

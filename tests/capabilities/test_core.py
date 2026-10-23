@@ -5,15 +5,20 @@ from fyralis.semantic_loop.capabilities import (
     CapabilityChange,
     CapabilityDefinition,
     CapabilityEpisode,
+    CapabilityGrounding,
     CapabilityPublication,
     CapabilityReference,
+    CapabilityReview,
     CapabilityStep,
+    CapabilityView,
     apply_capability_changes,
+    validate_capability_review,
 )
 from fyralis.semantic_loop.learning_assessment import (
     LearningAssessedCase,
     LearningMeaningAssessment,
     LearningObservation,
+    assess_learning_meaning,
 )
 
 OWNER = ObjectId("object:alpen")
@@ -28,25 +33,11 @@ def observation(key="s1"):
 
 
 def assessment(change="new"):
-    return LearningMeaningAssessment(
-        claim_change=change,
-        comparison_unit="A reported deployment episode, not each source record",
-        cases=tuple(
-            LearningAssessedCase(
-                scope=key,
-                observations=(observation(key),),
-                grounding=True,
-                falsification_test=key == "s2",
-                counterexample=False,
-            )
-            for key in STATEMENTS
-        ),
-        case_separation="Two separate deployment reports; reliability beyond them is unknown.",
-        contribution="additional_understanding",
-        contribution_explanation="Connect preparation and deployment.",
-        related_entry_version_ids=(),
-        owner_object_id=OWNER,
-        owner_reason="Alpen's bounded ability",
+    return CapabilityGrounding(
+        basis="reported_action",
+        scope="Describe the reported deployment, not general reliability",
+        observations=(observation(),),
+        limits=("No repeated performance or unreported test result is established",),
     )
 
 
@@ -168,9 +159,81 @@ def test_atomic_rejection_of_unsupported_component_and_quotes():
 
 
 def test_existing_scientific_gate_is_not_bypassed():
-    weak = assessment().model_copy(update={"cases": assessment().cases[:1]})
-    with pytest.raises(ValueError, match="insufficient_assessed_grounding_cases"):
-        apply((create().model_copy(update={"assessment": weak}),))
+    from fyralis.semantic_loop.capabilities import CapabilityRecord, capability_observations
+
+    weak = LearningMeaningAssessment(
+        claim_change="new",
+        comparison_unit="One deployment",
+        cases=(
+            LearningAssessedCase(
+                scope="One event",
+                observations=(observation(),),
+                grounding=True,
+                falsification_test=False,
+                counterexample=False,
+            ),
+        ),
+        case_separation="Only one event",
+        contribution="additional_understanding",
+        contribution_explanation="Reported deployment",
+        related_entry_version_ids=(),
+        owner_object_id=OWNER,
+        owner_reason="Issued owner",
+    )
+    result = assess_learning_meaning(
+        weak,
+        observed_statements=STATEMENTS,
+        related_entry_ids=frozenset(),
+        owner_ids=frozenset({OWNER}),
+        operation="add",
+    )
+    assert "insufficient_assessed_grounding_cases" in result.rejection_reasons
+    assert "learning_assessment_requires_falsification_test" in result.rejection_reasons
+    (record,) = apply((create(),))  # One reported case supports descriptive grounding.
+    legacy = record.model_copy(update={"assessment": weak})
+    assert (
+        CapabilityRecord.model_validate_json(legacy.model_dump_json()).model_dump_json()
+        == legacy.model_dump_json()
+    )
+    assert capability_observations(legacy.assessment) == (observation(),)
+
+
+def test_partial_grounding_requires_exact_issued_support_then_corrects():
+    bad = assessment().model_copy(
+        update={
+            "observations": (
+                LearningObservation(entry_version_id="s1", quote="Unreported deployment"),
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="grounding requires exact issued"):
+        apply((create().model_copy(update={"assessment": bad}),))
+    assert apply((create(),))[0].assessment == assessment()
+
+
+def test_independent_review_checks_actual_publication_exact_reads_and_honest_absence():
+    (record,) = apply((create(),))
+    reference = CapabilityReference(capability_id=record.capability_id, version=1)
+    review = CapabilityReview(
+        disposition="published",
+        reason="A bounded partial program was recorded",
+        observations=(observation(),),
+    )
+    arguments = dict(statements=STATEMENTS, views=(CapabilityView(record=record),), writes=())
+    with pytest.raises(ValueError, match="Publish capabilities before"):
+        validate_capability_review(review, **arguments)
+    validate_capability_review(review, **{**arguments, "writes": (reference,)})
+    retained = review.model_copy(update={"disposition": "retained"})
+    with pytest.raises(ValueError, match="Retained review must name"):
+        validate_capability_review(retained, **arguments)
+    retained = retained.model_copy(update={"capabilities": (reference,)})
+    validate_capability_review(retained, **arguments)
+    with pytest.raises(ValueError, match="exact issued active"):
+        validate_capability_review(retained, **{**arguments, "views": ()})
+    absent = review.model_copy(update={"disposition": "not_supported"})
+    validate_capability_review(absent, **arguments)
+    with pytest.raises(ValueError, match="not_supported review cannot"):
+        validate_capability_review(absent, **{**arguments, "writes": (reference,)})
 
 
 def test_partial_program_does_not_need_invented_inputs_or_outputs():

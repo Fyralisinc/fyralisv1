@@ -4,6 +4,7 @@ import pytest
 
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.learning import LearningRunIndeterminate
+from tests.goals.test_unified_goal_reasoning import postgres_database_url as postgres_database_url
 from tests.support.semantic_loop_native_learning_effect import native_effect
 from tests.support.semantic_loop_native_learning_pass import PassModel
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
@@ -157,6 +158,8 @@ def test_actual_mcp_whole_pass_uses_one_session(
                 assert {tool.name for tool in (await session.list_tools()).tools} == {
                     "lookup_investigations",
                     "select_learning_questions",
+                    "read_learning_capabilities",
+                    "publish_learning_capabilities",
                     "prepare_learning_question",
                     "read_learning_material",
                     "read_learning_history",

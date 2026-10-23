@@ -10,6 +10,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliProvider
 from fyralis.semantic_loop import LearningHypothesisOutput
+from tests.goals.test_unified_goal_reasoning import postgres_database_url as postgres_database_url
 from tests.providers.unified_learning_fixture import LearningFixture
 
 

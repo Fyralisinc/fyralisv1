@@ -1,5 +1,24 @@
 # Current implementation context
 
+## 2026-10-23 — Partial capability admission repaired; autonomous result unproved
+
+On `codex/learning-first-class-capabilities`, v49/promptv61 separates descriptive capabilities
+from scientific State-belief admission. A supported reported action/practice can yield a bounded
+partial program with exact quotes and explicit limits. Current whole-pass settlement requires an
+independent capability review, including when its research effect opens an investigation. No
+quota or extra model/tool budget; standalone hypothesis paths without capability tools remain
+unchanged. Old immutable assessments retain read compatibility; migration095 adds v49 only.
+
+The new provider-disabled replay uses the exact failed-canary Alpen packet, publishes baseline
+assessment + isolated-branch request micro programs and their supported partial macro alongside
+an inquiry, and preserves missing execution/long-term policy. Later hotfix evidence updates an
+episode without asserting it fulfilled the earlier request. Native MCP correction/publication,
+Goal use and fresh recovery remain qualified separately from the exact-input proof. The v1 live
+run, frozen experiments and closed budgets remain unchanged. No new model/embedding calls,
+serving-data writes, full company copy or human-pause changes. Autonomous discovery, semantic
+quality and comparative value remain unproved; the separate Goal timeout conflict remains open.
+See [audit, repair, proof and limitations](../reports/learning-partial-capabilities-20261023.md).
+
 ## 2026-10-22 — First autonomous capability canary stopped at discovery
 
 Frozen `b045123a` passed the provider-disabled two-conversation wrapper on actual Alpen State,

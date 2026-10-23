@@ -1,6 +1,17 @@
 # Implementation journey
 
-## Current position — 2026-10-22 — First autonomous capability canary stopped at discovery
+## Current position — 2026-10-23 — Partial operating descriptions separated from scientific claims
+
+The failed v48 Alpen canary revealed an admission/objective mismatch: useful single-episode work
+mechanics were held to recurring scientific-claim requirements, and ordinary inquiry settlement
+silently omitted the capability judgment. v49/promptv61 now admits descriptive bounded grounding
+and requires a separate evidence-backed capability review in current whole-pass settlement.
+Scientific State admission, exact support, scope, correction budgets, publication and recovery
+remain intact. The exact failed-canary packet now has a new authored provider-disabled proof;
+its earlier live result and all old receipts/allowances are unchanged. No new model calls.
+See [the root-cause report](../reports/learning-partial-capabilities-20261023.md).
+
+## Previous checkpoint — 2026-10-22 — First autonomous capability canary stopped at discovery
 
 Frozen `b045123a` passed the provider-disabled two-conversation wrapper on actual Alpen State,
 Goal and complete original support. One authorized GPT-6.1 Sol/high launch then completed an
@@ -24303,3 +24314,19 @@ checkpoint already completed Learning while Goal work was active. Preserve that 
 prefix; no mid-study runtime change or model retry. Fresh blocked-model composition replays the
 completed investigation. Goal remains failed, all seven empty owned databases are retired after
 receipts/OID/client checks, and no original experiment is changed. See the canary report.
+
+## 2026-10-23 — Repaired partial capability admission against the actual failed Alpen inputs
+
+Audited original incident messages, full saved v48 prompt, exact accepted model output and tool
+trace. The investigation was reasonable; neither its unresolved mechanism nor the later Goal
+transport timeout justified discarding supported descriptive work. Added descriptive grounding,
+independent native review, current schema/prompt/version admission and historical read compatibility.
+Replaced the current scientific capability-writer instruction; preserved scientific State rules,
+all prior experiments and paused/closed budgets. New source-matched provider-disabled proof covers
+partial micro/macro publication with an inquiry, later update without invented linkage and restart;
+dependent native MCP/Goal checks cover correction, source authorization and publication fences.
+No extra model/embedding calls, full copy, serving mutation, new subsystem or deployment.
+
+Current, plan, decision, reusable lesson, compatibility TODO and report records are updated.
+The v48 canary and earlier provider-free experiments remain historical evidence. Live autonomous
+behavior, broader company understanding and comparative usefulness remain unproved.

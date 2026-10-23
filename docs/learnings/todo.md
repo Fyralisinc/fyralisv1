@@ -1,5 +1,16 @@
 # Explicitly deferred work
 
+## 2026-10-23 — Preserve immutable capability assessment decoding
+
+Owner: Learning capability feature/root. New writes use `CapabilityGrounding`; retain the v48
+`LearningMeaningAssessment` record reader and its observation expansion for historical publication
+receipts. There is no second current writer or automatic data conversion. Cleanup gate: inventory
+all persisted capability/publication/Goal dependencies, establish that no retained receipt requires
+the old codec, and qualify historical reads/recovery before removal. Old experiments and migrations
+remain evidence. The user still forbids further model calls; this repair opens no allowance and
+claims no autonomous discovery/value. The separate closed-Learning Goal timeout issue remains open.
+See [scope and proof](../reports/learning-partial-capabilities-20261023.md).
+
 ## 2026-10-22 — Capability autonomy canary attempted; discovery gate failed and budget closed
 
 The newly authorized up-to-two-call canary used one GPT-6.1 Sol/high launch after frozen

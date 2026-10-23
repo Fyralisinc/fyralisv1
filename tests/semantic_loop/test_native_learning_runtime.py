@@ -4,6 +4,7 @@ import pytest
 
 from fyralis.semantic_loop.errors import SemanticJournalError, SemanticRunConflict
 from fyralis.semantic_loop.learning import LearningRunIndeterminate
+from tests.goals.test_unified_goal_reasoning import postgres_database_url as postgres_database_url
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 
@@ -33,6 +34,7 @@ class NativeModel(ScientificModel):
     def test_learning_hypothesis_with_tools(
         self, request, search, submit, current, *, reject_result=None
     ):
+        assert not request.capability_review_required  # This path has no capability tools.
         self.conversations += 1
         if self.search_first:
             questions = ("Which releases had assigned rollback ownership?",)

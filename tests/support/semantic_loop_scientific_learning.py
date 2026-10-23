@@ -94,6 +94,14 @@ class ScientificModel:
     def test_learning_hypothesis(
         self, request: LearningHypothesisRequest
     ) -> LearningHypothesisOutput:
+        from tests.support.semantic_loop_native_learning_effect import capability_review
+
+        output = self._scientific_output(request)
+        if request.capability_review_required and output.decision != "search":
+            output = output.model_copy(update={"capability_review": capability_review(request)})
+        return output
+
+    def _scientific_output(self, request: LearningHypothesisRequest) -> LearningHypothesisOutput:
         self.hypothesis_requests.append(request)
         if self.search_first and not request.search_rounds:
             return fixture_output(

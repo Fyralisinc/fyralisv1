@@ -425,6 +425,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -476,7 +524,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,
@@ -4939,6 +4995,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -4990,7 +5094,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,
@@ -7837,6 +7949,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -7888,7 +8048,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,
@@ -12430,6 +12598,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -12481,7 +12697,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,
@@ -15552,6 +15776,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -15603,7 +15875,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,
@@ -22215,6 +22495,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -22266,7 +22594,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,
@@ -26809,6 +27145,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -26860,7 +27244,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,
@@ -33302,6 +33694,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -33353,7 +33793,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,
@@ -37017,6 +37465,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -37068,7 +37564,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,
@@ -40072,6 +40576,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -40123,7 +40675,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,
@@ -43241,6 +43801,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -43292,7 +43900,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,
@@ -90005,6 +90621,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -90147,136 +90811,6 @@
         "title": "CapabilityStep",
         "type": "object"
       },
-      "LearningAssessedCase": {
-        "additionalProperties": false,
-        "properties": {
-          "counterexample": {
-            "title": "Counterexample",
-            "type": "boolean"
-          },
-          "falsification_test": {
-            "title": "Falsification Test",
-            "type": "boolean"
-          },
-          "grounding": {
-            "title": "Grounding",
-            "type": "boolean"
-          },
-          "observations": {
-            "items": {
-              "$ref": "#/$defs/LearningObservation"
-            },
-            "maxItems": 64,
-            "minItems": 1,
-            "title": "Observations",
-            "type": "array"
-          },
-          "scope": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Scope",
-            "type": "string"
-          }
-        },
-        "required": [
-          "scope",
-          "observations",
-          "grounding",
-          "falsification_test",
-          "counterexample"
-        ],
-        "title": "LearningAssessedCase",
-        "type": "object"
-      },
-      "LearningMeaningAssessment": {
-        "additionalProperties": false,
-        "properties": {
-          "case_separation": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Case Separation",
-            "type": "string"
-          },
-          "cases": {
-            "items": {
-              "$ref": "#/$defs/LearningAssessedCase"
-            },
-            "title": "Cases",
-            "type": "array"
-          },
-          "claim_change": {
-            "enum": [
-              "new",
-              "retained",
-              "narrowed",
-              "strengthened",
-              "retired"
-            ],
-            "title": "Claim Change",
-            "type": "string"
-          },
-          "comparison_unit": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Comparison Unit",
-            "type": "string"
-          },
-          "contribution": {
-            "enum": [
-              "additional_understanding",
-              "already_represented"
-            ],
-            "title": "Contribution",
-            "type": "string"
-          },
-          "contribution_explanation": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Contribution Explanation",
-            "type": "string"
-          },
-          "owner_object_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Owner Object Id"
-          },
-          "owner_reason": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Owner Reason",
-            "type": "string"
-          },
-          "related_entry_version_ids": {
-            "items": {
-              "maxLength": 500,
-              "minLength": 1,
-              "type": "string"
-            },
-            "maxItems": 64,
-            "title": "Related Entry Version Ids",
-            "type": "array"
-          }
-        },
-        "required": [
-          "claim_change",
-          "comparison_unit",
-          "cases",
-          "case_separation",
-          "contribution",
-          "contribution_explanation",
-          "related_entry_version_ids",
-          "owner_object_id",
-          "owner_reason"
-        ],
-        "title": "LearningMeaningAssessment",
-        "type": "object"
-      },
       "LearningObservation": {
         "additionalProperties": false,
         "properties": {
@@ -90306,7 +90840,7 @@
       "assessment": {
         "anyOf": [
           {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "$ref": "#/$defs/CapabilityGrounding"
           },
           {
             "type": "null"
@@ -90725,6 +91259,76 @@
       "support"
     ]
   },
+  "fyralis.semantic_loop.capabilities.CapabilityGrounding": {
+    "$defs": {
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "basis": {
+        "enum": [
+          "reported_action",
+          "reported_practice"
+        ],
+        "title": "Basis",
+        "type": "string"
+      },
+      "limits": {
+        "items": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 12,
+        "minItems": 1,
+        "title": "Limits",
+        "type": "array"
+      },
+      "observations": {
+        "items": {
+          "$ref": "#/$defs/LearningObservation"
+        },
+        "maxItems": 64,
+        "minItems": 1,
+        "title": "Observations",
+        "type": "array"
+      },
+      "scope": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Scope",
+        "type": "string"
+      }
+    },
+    "required": [
+      "basis",
+      "scope",
+      "observations",
+      "limits"
+    ]
+  },
   "fyralis.semantic_loop.capabilities.CapabilityHandoff": {
     "$defs": {
       "LearningObservation": {
@@ -90803,7 +91407,7 @@
           "assessment": {
             "anyOf": [
               {
-                "$ref": "#/$defs/LearningMeaningAssessment"
+                "$ref": "#/$defs/CapabilityGrounding"
               },
               {
                 "type": "null"
@@ -91036,6 +91640,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -91176,136 +91828,6 @@
           "support"
         ],
         "title": "CapabilityStep",
-        "type": "object"
-      },
-      "LearningAssessedCase": {
-        "additionalProperties": false,
-        "properties": {
-          "counterexample": {
-            "title": "Counterexample",
-            "type": "boolean"
-          },
-          "falsification_test": {
-            "title": "Falsification Test",
-            "type": "boolean"
-          },
-          "grounding": {
-            "title": "Grounding",
-            "type": "boolean"
-          },
-          "observations": {
-            "items": {
-              "$ref": "#/$defs/LearningObservation"
-            },
-            "maxItems": 64,
-            "minItems": 1,
-            "title": "Observations",
-            "type": "array"
-          },
-          "scope": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Scope",
-            "type": "string"
-          }
-        },
-        "required": [
-          "scope",
-          "observations",
-          "grounding",
-          "falsification_test",
-          "counterexample"
-        ],
-        "title": "LearningAssessedCase",
-        "type": "object"
-      },
-      "LearningMeaningAssessment": {
-        "additionalProperties": false,
-        "properties": {
-          "case_separation": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Case Separation",
-            "type": "string"
-          },
-          "cases": {
-            "items": {
-              "$ref": "#/$defs/LearningAssessedCase"
-            },
-            "title": "Cases",
-            "type": "array"
-          },
-          "claim_change": {
-            "enum": [
-              "new",
-              "retained",
-              "narrowed",
-              "strengthened",
-              "retired"
-            ],
-            "title": "Claim Change",
-            "type": "string"
-          },
-          "comparison_unit": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Comparison Unit",
-            "type": "string"
-          },
-          "contribution": {
-            "enum": [
-              "additional_understanding",
-              "already_represented"
-            ],
-            "title": "Contribution",
-            "type": "string"
-          },
-          "contribution_explanation": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Contribution Explanation",
-            "type": "string"
-          },
-          "owner_object_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Owner Object Id"
-          },
-          "owner_reason": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Owner Reason",
-            "type": "string"
-          },
-          "related_entry_version_ids": {
-            "items": {
-              "maxLength": 500,
-              "minLength": 1,
-              "type": "string"
-            },
-            "maxItems": 64,
-            "title": "Related Entry Version Ids",
-            "type": "array"
-          }
-        },
-        "required": [
-          "claim_change",
-          "comparison_unit",
-          "cases",
-          "case_separation",
-          "contribution",
-          "contribution_explanation",
-          "related_entry_version_ids",
-          "owner_object_id",
-          "owner_reason"
-        ],
-        "title": "LearningMeaningAssessment",
         "type": "object"
       },
       "LearningObservation": {
@@ -91502,6 +92024,54 @@
           "support"
         ],
         "title": "CapabilityEpisode",
+        "type": "object"
+      },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
         "type": "object"
       },
       "CapabilityHandoff": {
@@ -91803,7 +92373,15 @@
     "additionalProperties": false,
     "properties": {
       "assessment": {
-        "$ref": "#/$defs/LearningMeaningAssessment"
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityGrounding"
+          },
+          {
+            "$ref": "#/$defs/LearningMeaningAssessment"
+          }
+        ],
+        "title": "Assessment"
       },
       "capability_id": {
         "maxLength": 200,
@@ -91874,6 +92452,95 @@
     "required": [
       "capability_id",
       "version"
+    ]
+  },
+  "fyralis.semantic_loop.capabilities.CapabilityReview": {
+    "$defs": {
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "capabilities": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/CapabilityReference"
+        },
+        "title": "Capabilities",
+        "type": "array"
+      },
+      "disposition": {
+        "enum": [
+          "published",
+          "retained",
+          "not_supported"
+        ],
+        "title": "Disposition",
+        "type": "string"
+      },
+      "observations": {
+        "items": {
+          "$ref": "#/$defs/LearningObservation"
+        },
+        "maxItems": 64,
+        "minItems": 1,
+        "title": "Observations",
+        "type": "array"
+      },
+      "reason": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Reason",
+        "type": "string"
+      }
+    },
+    "required": [
+      "disposition",
+      "reason",
+      "observations"
     ]
   },
   "fyralis.semantic_loop.capabilities.CapabilityStep": {
@@ -92197,6 +92864,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -92248,7 +92963,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,
@@ -102458,6 +103181,73 @@
         "title": "CapabilityAssessment",
         "type": "object"
       },
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
+      "CapabilityReview": {
+        "additionalProperties": false,
+        "description": "Operating-understanding judgment, independent of the question's research effect.",
+        "properties": {
+          "capabilities": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/CapabilityReference"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "disposition": {
+            "enum": [
+              "published",
+              "retained",
+              "not_supported"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "disposition",
+          "reason",
+          "observations"
+        ],
+        "title": "CapabilityReview",
+        "type": "object"
+      },
       "LearningAssessedCase": {
         "additionalProperties": false,
         "properties": {
@@ -102542,6 +103332,17 @@
             "maxItems": 64,
             "title": "Basis Entry Version Ids",
             "type": "array"
+          },
+          "capability_review": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityReview"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "counterexample_trajectory_ids": {
             "default": [],
@@ -105163,6 +105964,73 @@
         "title": "CapabilityAssessment",
         "type": "object"
       },
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
+      "CapabilityReview": {
+        "additionalProperties": false,
+        "description": "Operating-understanding judgment, independent of the question's research effect.",
+        "properties": {
+          "capabilities": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/CapabilityReference"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "disposition": {
+            "enum": [
+              "published",
+              "retained",
+              "not_supported"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "disposition",
+          "reason",
+          "observations"
+        ],
+        "title": "CapabilityReview",
+        "type": "object"
+      },
       "LearningAssessedCase": {
         "additionalProperties": false,
         "properties": {
@@ -105446,6 +106314,17 @@
         "maxItems": 64,
         "title": "Basis Entry Version Ids",
         "type": "array"
+      },
+      "capability_review": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityReview"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "counterexample_trajectory_ids": {
         "default": [],
@@ -105862,6 +106741,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -105913,7 +106840,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,
@@ -108494,6 +109429,11 @@
         },
         "title": "Capability Context",
         "type": "array"
+      },
+      "capability_review_required": {
+        "default": false,
+        "title": "Capability Review Required",
+        "type": "boolean"
       },
       "capability_writes": {
         "default": [],
@@ -125753,6 +126693,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -125804,7 +126792,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,
@@ -130093,6 +131089,54 @@
         "title": "CapabilityEpisode",
         "type": "object"
       },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
       "CapabilityHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -130144,7 +131188,15 @@
         "additionalProperties": false,
         "properties": {
           "assessment": {
-            "$ref": "#/$defs/LearningMeaningAssessment"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
           },
           "capability_id": {
             "maxLength": 200,

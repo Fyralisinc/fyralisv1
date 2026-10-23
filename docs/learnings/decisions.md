@@ -1,5 +1,21 @@
 # Decision record
 
+## DEC-20261023-PARTIAL-CAPABILITIES — Description is independent of a scientific claim
+
+Use exact observed grounding with reported-action/practice basis, bounded scope and explicit
+limits for capability definitions/lifecycle. One episode can support a partial work description;
+it does not establish recurrence, reliability, broad effectiveness or requested downstream
+completion. Preserve ordinary scientific admission for synthesized State/rated ability.
+
+Current whole-pass Learning separately records its capability judgment before settling research:
+publish supported partial programs, retain exact issued records, or explain observed absence of
+support. An unresolved inquiry does not invalidate known work mechanics. Use the same tools,
+correction counter, authority and journals; do not add a second Learning subsystem or publication
+quota. Standalone hypothesis paths without capability tools keep their old settlement contract.
+Keep immutable v48 assessment decoding, but make new writes use descriptive grounding only.
+Migration095 and v49/promptv61 explicitly version this change. Old canary manifests/closed budgets
+cannot be reused for live dispatch. No autonomous or production claim follows from authored proof.
+
 ## DEC-20261022-LEARNING-CAPABILITIES — Existing ability has a first-class Learning identity
 
 Keep Goal intent, demonstrated capability and observed State distinct. A capability is a Learning

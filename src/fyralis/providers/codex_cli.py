@@ -3251,7 +3251,13 @@ treat an existing Object as new.
             }
             if not publication_delivered:
                 result["publication_instructions"] = learning_effect_instructions()
-                result["submission_schema"] = handles.schema(learning_effect_schema())
+                result["submission_schema"] = handles.schema(
+                    learning_effect_schema(
+                        capability_review_required=(
+                            prepared[seed_id].current().capability_review_required
+                        )
+                    )
+                )
                 publication_delivered = True
             return result
 

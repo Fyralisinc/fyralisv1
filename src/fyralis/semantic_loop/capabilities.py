@@ -13,7 +13,6 @@ from fyralis.foundation import Contract, ObjectId
 from fyralis.semantic_loop.learning_assessment import (
     LearningMeaningAssessment,
     LearningObservation,
-    assess_learning_meaning,
     resolve_learning_quote,
 )
 
@@ -76,6 +75,15 @@ class CapabilityEpisode(Contract):
     support: Annotated[tuple[LearningObservation, ...], Field(min_length=1, max_length=16)]
 
 
+class CapabilityGrounding(Contract):
+    """Descriptive evidence, not a scientific claim of recurrence or reliability."""
+
+    basis: Literal["reported_action", "reported_practice"]
+    scope: Text
+    observations: Annotated[tuple[LearningObservation, ...], Field(min_length=1, max_length=64)]
+    limits: Annotated[tuple[Text, ...], Field(min_length=1, max_length=12)]
+
+
 class CapabilityRecord(Contract):
     capability_id: Key
     version: Annotated[int, Field(ge=1)]
@@ -83,7 +91,8 @@ class CapabilityRecord(Contract):
     provider_object_id: ObjectId
     status: Literal["active", "retired"]
     definition: CapabilityDefinition
-    assessment: LearningMeaningAssessment
+    # Read immutable v48 receipts unchanged. New writes accept descriptive grounding only.
+    assessment: CapabilityGrounding | LearningMeaningAssessment
     episodes: Annotated[tuple[CapabilityEpisode, ...], Field(max_length=32)] = ()
 
 
@@ -95,7 +104,7 @@ class CapabilityChange(Contract):
     expected_version: Annotated[int, Field(ge=1)] | None = None
     provider_object_id: ObjectId
     definition: CapabilityDefinition | None = None
-    assessment: LearningMeaningAssessment | None = None
+    assessment: CapabilityGrounding | None = None
     episode: CapabilityEpisode | None = None
 
 
@@ -116,6 +125,55 @@ class CapabilityView(Contract):
     review_reasons: tuple[str, ...] = ()
 
 
+class CapabilityReview(Contract):
+    """Operating-understanding judgment, independent of the question's research effect."""
+
+    disposition: Literal["published", "retained", "not_supported"]
+    reason: Text
+    observations: Annotated[tuple[LearningObservation, ...], Field(min_length=1, max_length=64)]
+    capabilities: tuple[CapabilityReference, ...] = ()
+
+
+def capability_observations(
+    assessment: CapabilityGrounding | LearningMeaningAssessment,
+) -> tuple[LearningObservation, ...]:
+    if isinstance(assessment, CapabilityGrounding):
+        return assessment.observations
+    return tuple(ref for case in assessment.cases for ref in case.observations)
+
+
+def validate_capability_review(
+    review: CapabilityReview | None,
+    *,
+    statements: Mapping[str, str],
+    views: tuple[CapabilityView, ...],
+    writes: tuple[CapabilityReference, ...],
+) -> None:
+    if review is None:
+        raise ValueError(
+            "Review supported partial capabilities independently of the research effect: "
+            "publish them, retain exact issued records, or explain why none is supported"
+        )
+    for ref in review.observations:
+        if resolve_learning_quote(ref.quote, statements.get(ref.entry_version_id, "")) is None:
+            raise ValueError("Capability review requires exact issued observed-State quotes")
+    issued = {
+        CapabilityReference(capability_id=v.record.capability_id, version=v.record.version)
+        for v in views
+        if v.record.status == "active" and not v.needs_review
+    }
+    if review.disposition == "published" and not writes:
+        raise ValueError("Publish capabilities before claiming a published capability review")
+    if review.disposition == "retained" and not review.capabilities:
+        raise ValueError("Retained review must name exact issued capabilities")
+    if not set(review.capabilities) <= issued:
+        raise ValueError("Review only exact issued active capabilities without outstanding review")
+    if review.disposition == "not_supported" and (review.capabilities or writes):
+        raise ValueError(
+            "A not_supported review cannot accompany retained or published capabilities"
+        )
+
+
 def apply_capability_changes(
     publication: CapabilityPublication,
     *,
@@ -127,8 +185,8 @@ def apply_capability_changes(
 ) -> tuple[CapabilityRecord, ...]:
     """Validate a whole batch before publishing any record. Order permits micro -> macro.
 
-    Scientific assessments retain the existing case/falsification gate. Valid quotes and
-    declared cases do not certify the model's semantic judgment or case independence.
+    A reported action/practice may support a partial description. Exact quotes cannot
+    certify semantic entailment; scope, limits and distinction from desired work matter.
     """
     keys = [change.key for change in publication.changes]
     if len(keys) != len(set(keys)):
@@ -176,7 +234,7 @@ def apply_capability_changes(
             definition, assessment = old.definition, old.assessment
         else:
             if change.assessment is None:
-                raise ValueError("Capability definition/lifecycle requires a meaning assessment")
+                raise ValueError("Capability definition/lifecycle requires descriptive grounding")
             candidate_definition = change.definition or (
                 old.definition if old is not None else None
             )
@@ -186,29 +244,14 @@ def apply_capability_changes(
             if change.operation == "retire" and change.definition is not None:
                 raise ValueError("Retirement preserves the historical definition")
             assessment = change.assessment
-            operation: Literal["add", "revise", "close"] = (
-                "add"
-                if change.operation == "create"
-                else "close"
-                if change.operation == "retire"
-                else "revise"
-            )
-            assessed = assess_learning_meaning(
-                assessment,
-                observed_statements=statements,
-                related_entry_ids=frozenset(statements),
-                owner_ids=owner_ids,
-                operation=operation,
-                target_entry_version_id=identifier if old is not None else None,
-                target_owner_id=old.provider_object_id if old is not None else None,
-            )
-            if assessed.rejection_reasons:
-                raise ValueError("Capability assessment: " + ", ".join(assessed.rejection_reasons))
-            if (
-                change.operation == "create"
-                and assessment.owner_object_id != change.provider_object_id
-            ):
-                raise ValueError("Capability assessment owner must be its provider")
+            for ref in assessment.observations:
+                if (
+                    resolve_learning_quote(ref.quote, statements.get(ref.entry_version_id, ""))
+                    is None
+                ):
+                    raise ValueError(
+                        "Capability grounding requires exact issued observed-State quotes"
+                    )
         if change.operation in {"create", "revise"}:
             steps = []
             for step in definition.steps:
@@ -291,21 +334,28 @@ def apply_capability_changes(
     return tuple(result)
 
 
-CAPABILITY_GUIDANCE = (
-    "Capabilities are demonstrated, bounded things the company can already "
-    "do;\nGoals are desired outcomes. Use Learning to compose evidence into "
-    "reusable operating understanding,\nnot to relabel a roadmap as an existing "
-    "ability. Read existing capabilities before creating or\nchanging one. A "
-    "capability's program records concrete inputs, outputs, actors, steps, "
-    "supported\nconditional handoffs, limits and unknowns. Macro steps reference "
-    "exact micro capabilities; do not\ninvent links because two topics sound "
-    "related. Publication requires the ordinary scientific\nmeaning assessment, "
-    "including real grounding cases and falsification; multiple records about "
-    "one\nincident are not multiple cases. Incomplete programs are allowed when "
-    "their demonstrated scope is\nexplicit. Missing evidence is unknown, never "
-    "failure or success. Publish episode progress separately\nfrom changes to the "
-    "reusable program. Capability records convey knowledge, not current "
-    "availability,\nauthority, accepted intent, a commitment or permission to "
-    "execute. Use existing inquiry tools for\nmaterial unknowns. Never create a "
-    "parallel list of questions or promote a Goal into demonstrated ability.\n"
-)
+CAPABILITY_GUIDANCE = """CAPABILITY MAPPING IS INDEPENDENT OF SCIENTIFIC CLAIM ADMISSION
+Capabilities describe bounded work the company has performed or reports as existing practice;
+Goals describe desired change. Before settling a selected question, review what supported work
+mechanics can already be made legible, even when the question still needs an investigation or no
+scientific belief is warranted. Record this judgment in capability_review. Read existing
+capabilities before creating or changing one. Do not create duplicates or select a quota.
+A program records concrete inputs, outputs, actors, steps, supported decision conditions and
+handoffs, limits and unknowns. Compose macro steps from exact micro capabilities only where the
+evidence supports their relationship. Partial programs are useful: one reported action or
+explicitly described practice can support a bounded description. Use descriptive assessment
+basis, scope, observations and limits. This does NOT require multiple independent cases,
+falsification, novelty or proof of reliability. Those scientific gates still apply to learned
+State conclusions, including rated ability and claims of recurrence or general effectiveness.
+Do not turn a request into its fulfillment, a proposal into adopted practice, or an episode into
+reliable end-to-end execution. For example, a confirmed purchasing decision and a request sent
+to a supplier support a decision-to-request handoff, not receipt of goods or a reliable procurement
+policy. Keep unsupported downstream work in unknowns/exclusions; never
+invent a component or handoff to complete a diagram. Use existing inquiries for consequential gaps.
+An inquiry and partial capabilities may be published in the SAME question. Publish episode progress
+separately from reusable-definition changes. Knowledge conveys no current availability, authority,
+accepted intent, commitment or permission to execute. A not_supported review is legitimate when
+the observed material supports no bounded work description; cite its exact observations and explain
+the limitation rather than treating unresolved scientific causality as a reason to discard
+known work.
+"""

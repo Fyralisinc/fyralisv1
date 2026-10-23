@@ -94,7 +94,13 @@ from fyralis.semantic_loop.types import (
     InvestigationDurability,
 )
 
-from .capabilities import CapabilityPublication, CapabilityReference, CapabilityView
+from .capabilities import (
+    CapabilityPublication,
+    CapabilityReference,
+    CapabilityReview,
+    CapabilityView,
+    validate_capability_review,
+)
 from .capability_store import PostgresCapabilityStore
 from .inquiry_lookup import InquiryLookupDelivery, InvestigationLookupItem
 from .learning_assessment import (
@@ -128,9 +134,9 @@ NonEmpty = Annotated[str, Field(min_length=1)]
 ConnectionFactory = Callable[[], Connection[Any]]
 
 
-SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v48"] = "scientific-learning-v48"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v60"] = (
-    "scientific-learning-prompt-v60"
+SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v49"] = "scientific-learning-v49"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v61"] = (
+    "scientific-learning-prompt-v61"
 )
 
 
@@ -303,6 +309,7 @@ class LearningHistoryReadReceipt(Contract):
 
 
 class LearningHypothesisRequest(Contract):
+    capability_review_required: bool = Field(default=False, exclude_if=lambda v: not v)
     capability_writes: tuple[CapabilityReference, ...] = Field(
         default=(), exclude_if=lambda v: not v
     )
@@ -385,6 +392,9 @@ class LearningProposal(Contract):
 class LearningHypothesisOutput(Contract):
     """One compact scientific judgment over issued Object-State histories."""
 
+    capability_review: CapabilityReview | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     assessment: LearningMeaningAssessment | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -1891,6 +1901,7 @@ class PostgresScientificLearningLoop:
                     "scientific-learning-v45",
                     "scientific-learning-v46",
                     "scientific-learning-v47",
+                    "scientific-learning-v48",
                     SCIENTIFIC_LEARNING_VERSION,
                 }:
                     initial = initial.model_copy(update={"complete_reads_enabled": True})
@@ -1911,12 +1922,13 @@ class PostgresScientificLearningLoop:
             ):
                 initial = initial.model_copy(
                     update={
+                        "capability_review_required": shared_pass,
                         "capability_context": self.capabilities.catalog(
                             request.principal,
                             tuple(owner.object_id for owner in initial.owner_candidates),
                             query=initial.hypothesis,
                             cutoff=request.snapshot.evidence_cutoff_sequence,
-                        )
+                        ),
                     }
                 )
             context = initial
@@ -2148,6 +2160,20 @@ class PostgresScientificLearningLoop:
             else:
                 if output.decision == "search":
                     raise ValueError("Use the Search tool before final submission")
+                if context.capability_review_required:
+                    validate_capability_review(
+                        output.capability_review,
+                        statements={
+                            e.entry_version_id: e.statement
+                            for t in (
+                                *context.trajectories,
+                                *(t for r in context.search_rounds for t in r.trajectories),
+                            )
+                            for e in t.entries
+                        },
+                        views=context.capability_context,
+                        writes=context.capability_writes,
+                    )
                 validate_learning_assessment_references(context, output)
                 if output.decision == "investigation" and context.investigation is None:
                     opening = self._new_inquiry_effect(request, context, output)
@@ -2666,6 +2692,7 @@ class PostgresScientificLearningLoop:
                     "scientific-learning-v45",
                     "scientific-learning-v46",
                     "scientific-learning-v47",
+                    "scientific-learning-v48",
                     SCIENTIFIC_LEARNING_VERSION,
                 }:
                     raise SemanticRunConflict(
@@ -3547,6 +3574,7 @@ class PostgresScientificLearningLoop:
                     "scientific-learning-v45",
                     "scientific-learning-v46",
                     "scientific-learning-v47",
+                    "scientific-learning-v48",
                     SCIENTIFIC_LEARNING_VERSION,
                 }
                 for b in batches
@@ -3681,6 +3709,7 @@ class PostgresScientificLearningLoop:
                             "scientific-learning-v45",
                             "scientific-learning-v46",
                             "scientific-learning-v47",
+                            "scientific-learning-v48",
                             SCIENTIFIC_LEARNING_VERSION,
                         ]
                         if request.seed_id is not None
@@ -3861,6 +3890,7 @@ class PostgresScientificLearningLoop:
             "scientific-learning-v45",
             "scientific-learning-v46",
             "scientific-learning-v47",
+            "scientific-learning-v48",
             SCIENTIFIC_LEARNING_VERSION,
         }
 
@@ -3903,6 +3933,7 @@ class PostgresScientificLearningLoop:
                 "scientific-learning-v45",
                 "scientific-learning-v46",
                 "scientific-learning-v47",
+                "scientific-learning-v48",
                 SCIENTIFIC_LEARNING_VERSION,
             }
             else 1
@@ -6214,7 +6245,20 @@ def learning_discovery_instructions() -> str:
     return (
         GOAL_LEARNING_GUIDANCE
         + INQUIRY_SELECTION_GUIDANCE
-        + """Discover at most four useful questions about relationships, changes, constraints or
+        + """Consider two independent contributions: (1) making supported company work legible
+as partial capabilities and operating programs, and (2) investigating consequential uncertainties
+or establishing scientific conclusions. A question may do either or both. For operating
+understanding, connect actual actions, inputs, outputs, roles, decision conditions and handoffs;
+one reported episode or described existing practice can support a bounded partial program.
+Do not wait for a complete Goal, repeated success or a causal explanation. Do not mistake
+requested downstream work for demonstrated completion. Read existing capabilities during the
+selected question, retain or improve them, and record the independent capability review even
+when the research effect is an investigation or no_candidate. The scientific novelty, comparison
+and case requirements below govern learned conclusions, not descriptive capability mapping.
+Select a useful work-mapping question when supported mechanics are not yet legible, even if
+the sources state individual actions directly. Do not merely duplicate existing descriptions.
+
+Discover at most four useful questions about company work, relationships, changes, constraints or
 recurring patterns supported by the observed Object State. Start with concrete observations:
 identify what connects them and what additional understanding their comparison could establish.
 Use hypothesis for this provisional question; identify the relationship worth investigating,
@@ -6234,7 +6278,8 @@ themselves. Do not invent an important use for an easy pattern.
 A collection of administrative labels or completion counts without grounded outcome meaning is not
 itself evidence of success, failure or a consequential mystery. Investigate its meaning only when
 that uncertainty affects an established concern; otherwise acknowledge the review without a seed.
-Prefer a question that distinguishes competing explanations over another description of a pattern.
+For explanatory research, prefer a question that distinguishes competing explanations over another
+description of a pattern. This preference does not displace useful operating-program mapping.
 In why_useful, briefly explain why this uncertainty matters more than the strongest other visible
 opportunity, using grounded consequences or explanatory potential. Do not select a quota or rank
 by how much evidence is already easy to compare. Scope the question around the uncertainty itself;
@@ -6293,8 +6338,10 @@ subject, but do not manufacture a finding or let that review displace a stronger
 Relationships, decisions and recurring patterns can connect subjects without
 inventing Objects for them. Subject metadata is orientation, not additional evidence; every seed
 still cites issued frontier State and routes only through Objects grounded in those cited entries.
-Do not propose a copied operational status or source-stated rule as new Learning. Seek a material
-comparison or relationship that adds understanding, and preserve all source qualifications,
+Do not propose a copied operational status or source-stated rule as a new scientific conclusion.
+Capability mapping can compose source-stated actions into supported operating understanding without
+pretending that description establishes a novel empirical rule. Seek a material comparison or
+relationship for scientific conclusions, and preserve all source qualifications,
 including whether a notification was public rather than whether it occurred.
 
 Each seed may reference up to 64 issued trigger State versions; select the relevant subset
@@ -6759,6 +6806,7 @@ def _settled_seed_retry(cursor: Any, tenant_id: TenantId, seed: dict[str, Any]) 
             "scientific-learning-v45",
             "scientific-learning-v46",
             "scientific-learning-v47",
+            "scientific-learning-v48",
             SCIENTIFIC_LEARNING_VERSION,
         }
         else 2

@@ -9,6 +9,7 @@ from typing import Any, cast
 from pydantic import ValidationError
 
 from fyralis.semantic_loop import LearningHypothesisOutput
+from fyralis.semantic_loop.capabilities import CapabilityReview, validate_capability_review
 from fyralis.semantic_loop.learning_assessment import (
     LearningMeaningAssessment,
     assess_learning_meaning,
@@ -130,7 +131,14 @@ def decode_learning_submission(
     if not isinstance(envelope, dict) or set(envelope) != {"result"}:
         return None, [{"path": "/", "message": "Provide exactly one result object."}]
     value = envelope["result"]
-    allowed = {"decision", "reason", "assessment", "proposal", "search_questions"}
+    allowed = {
+        "decision",
+        "reason",
+        "assessment",
+        "proposal",
+        "search_questions",
+        "capability_review",
+    }
     if isinstance(value, dict) and (extra := set(value) - allowed):
         return None, [
             {
@@ -166,7 +174,7 @@ def decode_learning_submission(
     return output, []
 
 
-def learning_effect_schema() -> dict[str, object]:
+def learning_effect_schema(*, capability_review_required: bool = False) -> dict[str, object]:
     """Native effects quote support once and leave inapplicable scientific fields absent."""
     text = {"type": "string", "minLength": 1}
     clause = {**text, "maxLength": 2_000}
@@ -180,11 +188,17 @@ def learning_effect_schema() -> dict[str, object]:
     branches = []
 
     def branch(decisions: list[str], properties: dict[str, object]) -> None:
-        branches.append(
-            _object_schema(
-                {"decision": {"type": "string", "enum": decisions}, **properties, "reason": text}
-            )
+        from fyralis.providers.capability_wire import capability_schema
+
+        schema = _object_schema(
+            {"decision": {"type": "string", "enum": decisions}, **properties, "reason": text}
         )
+        cast(dict[str, object], schema["properties"])["capability_review"] = capability_schema(
+            CapabilityReview
+        )
+        if capability_review_required:
+            cast(list[str], schema["required"]).append("capability_review")
+        branches.append(schema)
 
     branch(["no_candidate"], {})
     branch(
@@ -245,7 +259,7 @@ def learning_effect_schema() -> dict[str, object]:
         if new:
             proposal["dimension"] = {"type": "string", "minLength": 1, "maxLength": 200}
         branch(["learned_belief"], {"assessment": assessment, "proposal": _object_schema(proposal)})
-    return {"title": "learning-effect-wire-v7", "anyOf": branches}
+    return {"title": "learning-effect-wire-v8", "anyOf": branches}
 
 
 def learning_effect_instructions(*, exploratory: bool = False) -> str:
@@ -354,7 +368,11 @@ def learning_effect_instructions(*, exploratory: bool = False) -> str:
     for canonical, native in translations:
         instructions = instructions.replace(canonical, native)
     return (
-        "NATIVE LEARNING EFFECTS — wire7\n"
+        "NATIVE LEARNING EFFECTS — wire8\n"
+        "When capability_review_required is issued, include capability_review independently "
+        "of this research effect. Publish supported partial programs first, retain exact issued "
+        "capabilities, or cite observations explaining why none is supported. An unresolved "
+        "scientific explanation does not invalidate supported descriptive work mechanics. "
         "Save the complete source-grounded account once using explanation. The host binds "
         "that exact saved account to the effect; never copy it into an assessment. "
         "Case, comparison and positive-publication requirements below apply to learned_belief "
@@ -398,7 +416,7 @@ def decode_learning_effect(
         return None, [{"path": "/", "message": "Provide exactly one result object."}]
     value = envelope["result"]
     decision = value.get("decision")
-    common = {"decision", "reason"}
+    common = {"decision", "reason", "capability_review"}
     allowed = {
         "no_candidate": common,
         "investigation": common
@@ -451,6 +469,30 @@ def decode_learning_effect(
         else None
     )
     canonical: dict[str, Any] = {"decision": decision, "reason": value.get("reason")}
+    if "capability_review" in value:
+        canonical["capability_review"] = value["capability_review"]
+    if context.capability_review_required:
+        try:
+            review = (
+                CapabilityReview.model_validate_json(json.dumps(value["capability_review"]))
+                if value.get("capability_review") is not None
+                else None
+            )
+            validate_capability_review(
+                review,
+                statements={
+                    e.entry_version_id: e.statement
+                    for t in (
+                        *context.trajectories,
+                        *(t for r in context.search_rounds for t in r.trajectories),
+                    )
+                    for e in t.entries
+                },
+                views=context.capability_context,
+                writes=context.capability_writes,
+            )
+        except ValueError as error:
+            return None, [{"path": "/result/capability_review", "message": str(error)}]
     if decision == "learned_belief":
         if context.target_entry_version_id is not None and target is None:
             return None, [
