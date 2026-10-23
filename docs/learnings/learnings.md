@@ -1,5 +1,21 @@
 # Engineering learnings
 
+
+## 2026-10-23 — Reauthorize a new review before releasing its operational result
+
+A provider role and a readable old request do not authorize every source a new model review
+might acquire. Recheck the new native review's complete original input before saving or returning
+it to an operational recipient. The executable gate revokes a newly acquired source after native
+completion but before release, denies publication, then restores access and reuses the saved native
+result without another model call. Keep the same check on current reads, historical reads and
+exact-command replay; protecting only cited evidence or the old capability basis misses this path.
+
+Keep attributed context, prospective feasibility, explicit commitment, reported delivery and human
+acceptance separate. A paper note can close a current information gap without becoming execution
+proof. Reassessment after commitment requires explicit reconfirmation; outcome learning after
+execution preserves the operational history. Actual resource conflict correction and native human
+intake exercise more than rejection-only guards. See the capability-operations plan and report.
+
 ## 2026-10-23 — Closing a human evidence loop crosses more than reply storage
 
 A saved human answer is not yet learned capability knowledge. The complete interaction must cross

@@ -1,11 +1,16 @@
 # Implementation journey
 
-## Current position — 2026-10-23 — Integrated capability operations under implementation
+## Current position — 2026-10-23 — Capability request software qualified; actual company pilot pending
 
-The inquiry and composition/deadline branches are now combined as v50/promptv64. The operational
-request milestone is authorized and follows the gated capability-operations plan. Existing proof
-claims remain tied to their historical builds; combined qualification is being executed before
-request persistence or product changes. No serving deployment or old paused-run continuation.
+Concrete requests now connect maintained capabilities, native gap/question/answer/reassessment,
+explicit human commitment, declared resource booking, reporting, acceptance/rework and outcome
+learning. The existing Evidence/State/Learning and authenticated session boundaries remain core.
+Full provider-disabled native/HTTP and browser proof passes; three bounded live Alpen calls also
+qualify empty-catalog macro/micro discovery, named routing and held-evidence reassessment. The
+live request stays unknown/uncommitted. Real employee participation and fulfillment remain G5.
+No serving deployment or old paused-run continuation. All owned empty databases and new unused
+allowance are retired/closed. [Plan](../plans/capability-operations-milestone-20261023.md),
+[proof and limits](../reports/capability-operations-milestone-20261023.md).
 
 ## Previous checkpoint — 2026-10-23 — Real Alpen inquiry and reassessment pass
 
@@ -24425,3 +24430,22 @@ hashes. Retired all owned empty fixtures, with final catalog/free-space receipt 
 copies. No model calls or live speedup/autonomy claim. Updated current position, plan/report,
 material decision and reusable lesson. TODO is unchanged because no newly agreed deferral or
 compatibility cleanup was introduced; the report lists explicit unproved live requirements.
+
+## 2026-10-23 — Human-operated capability requests implemented and qualified
+
+The integrated v50/promptv64 capability branch now supports concrete request terms, native gap/
+named-person review, human/paper evidence intake, explicit commitments and resource bookings,
+reported delivery, acceptance/rework and outcome learning. One additive immutable-version table,
+existing Evidence/State/Learning and the existing session/CSRF boundary supply the implementation;
+there is no Goal per order, actuator, external messaging or background worker.
+
+Provider-disabled native/HTTP and browser qualification traverses the full human workflow,
+including capability revision, conflicting booking correction, stale-input reconfirmation and
+complete-source revocation/restoration. Three live Sol/high calls separately discovered six
+bounded Alpen capabilities with four component references and reassessed the same request/inquiry
+after held archived evidence. The live request remains unknown/uncommitted and its QA capability
+is correctly retained; it does not demonstrate a real employee reply or physical fulfillment.
+Vitest worker startup remains unverified; frontend build/typecheck and a standalone retry gate pass.
+All owned empty databases and unused model allowance are retired/closed. The real company pilot
+still needs a company/request, named people and actual work/acceptance evidence.
+See [implementation, proof, failures and remaining gate](../reports/capability-operations-milestone-20261023.md).

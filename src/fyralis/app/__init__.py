@@ -12,6 +12,14 @@ from fyralis.app.capability_inquiries import (
     CapabilityInquiryService,
     CapabilityIssuedQuestion,
 )
+from fyralis.app.capability_request_http import CapabilityRequestHttpApp
+from fyralis.app.capability_requests import (
+    CapabilityOperationGrant,
+    CapabilityReplyCommand,
+    CapabilityRequestReceipt,
+    CapabilityRequestService,
+    CapabilityReviewCommand,
+)
 from fyralis.app.compose import (
     RuntimeApplication,
     compose_runtime,
@@ -112,6 +120,12 @@ __all__ = [
     "CapabilityInquiryReview",
     "CapabilityInquiryService",
     "CapabilityIssuedQuestion",
+    "CapabilityOperationGrant",
+    "CapabilityReplyCommand",
+    "CapabilityRequestHttpApp",
+    "CapabilityRequestReceipt",
+    "CapabilityRequestService",
+    "CapabilityReviewCommand",
     "CreateGoalRequest",
     "DecisionAuthorizer",
     "DecisionCommitRequest",

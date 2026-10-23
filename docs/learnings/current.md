@@ -1,5 +1,24 @@
 # Current implementation context
 
+## 2026-10-23 — Human-operated capability requests implemented and qualified
+
+The integrated v50/promptv64 capability branch now supports concrete request terms, native gap/
+named-person review, human/paper evidence intake, explicit commitments and resource bookings,
+reported delivery, acceptance/rework and outcome learning. One additive immutable-version table,
+existing Evidence/State/Learning and the existing session/CSRF boundary supply the implementation;
+there is no Goal per order, actuator, external messaging or background worker.
+
+Provider-disabled native/HTTP and browser qualification traverses the full human workflow,
+including capability revision, conflicting booking correction, stale-input reconfirmation and
+complete-source revocation/restoration. Three live Sol/high calls separately discovered six
+bounded Alpen capabilities with four component references and reassessed the same request/inquiry
+after held archived evidence. The live request remains unknown/uncommitted and its QA capability
+is correctly retained; it does not demonstrate a real employee reply or physical fulfillment.
+Vitest worker startup remains unverified; frontend build/typecheck and a standalone retry gate pass.
+All owned empty databases and unused model allowance are retired/closed. The real company pilot
+still needs a company/request, named people and actual work/acceptance evidence.
+See [implementation, proof, failures and remaining gate](../reports/capability-operations-milestone-20261023.md).
+
 ## 2026-10-23 — Real Alpen inquiry behavior qualified in two live passes
 
 On frozen v50/promptv62, two fresh Sol/high conversations selected a consequential hotfix-delivery

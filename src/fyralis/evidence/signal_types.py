@@ -60,6 +60,7 @@ _BUILTIN_SIGNAL_TYPES = {
     "fyralis:human-goal-declarations:v1": "human_goal_declaration.event.content",
     "fyralis:human-goal-clarifications:v1": "human_goal_clarification.event.content",
     "fyralis:human-capability-clarifications:v1": "human_capability_clarification.event.content",
+    "fyralis:human-capability-operations:v1": "human_capability_operation.event.content",
 }
 
 

@@ -24,12 +24,13 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     public code: string,
+    detail?: string,
   ) {
-    super(code);
+    super(detail ?? code);
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const method = (init?.method ?? "GET").toUpperCase();
   const headers = new Headers(init?.headers);
   headers.set("Accept", "application/json");
@@ -44,7 +45,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     .json()
     .catch(() => ({ error: "invalid_response" }));
   if (!response.ok)
-    throw new ApiError(response.status, body.error ?? "request_failed");
+    throw new ApiError(
+      response.status,
+      body.error ?? "request_failed",
+      body.message ??
+        body.issues
+          ?.map(
+            (issue: { path: string[]; message: string }) =>
+              `${issue.path.join(".")}: ${issue.message}`,
+          )
+          .join("; "),
+    );
   return body as T;
 }
 
@@ -96,8 +107,11 @@ async function waitForAsk(id: string): Promise<AskResponse> {
       while ((end = buffer.indexOf("\n\n")) !== -1) {
         const event = buffer.slice(0, end);
         buffer = buffer.slice(end + 2);
-        const data = event.split("\n").filter((line) => line.startsWith("data: "))
-          .map((line) => line.slice(6)).join("\n");
+        const data = event
+          .split("\n")
+          .filter((line) => line.startsWith("data: "))
+          .map((line) => line.slice(6))
+          .join("\n");
         if (data) return JSON.parse(data) as AskResponse;
       }
     }
@@ -203,6 +217,9 @@ export const api = {
   logout: async () => {
     await request<{ authenticated: false }>("/session", { method: "DELETE" });
     csrfToken = undefined;
+    Object.keys(sessionStorage)
+      .filter((key) => key.startsWith("fyralis.operation."))
+      .forEach((key) => sessionStorage.removeItem(key));
   },
   ask: async (
     question: string,

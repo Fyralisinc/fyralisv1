@@ -1,6 +1,6 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v13`
+Catalog-Version: `signal-types-v14`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
@@ -400,3 +400,17 @@ person's exact report, date, quantity, conditions and uncertainty. It may establ
 operating description or a remaining evidence need. It does not verify performance, reserve
 capacity, authorize execution, or change Goal intent. Reassess against the original requested
 outcome and retain unresolved conditions; an answer is not automatic inquiry resolution.
+
+
+## `human_capability_operation.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An authenticated human work-request declaration, scoped commitment, progress/correction report,
+or delivery acceptance/rejection tied to exact request terms. Preserve the actor, quantity/unit,
+observed versus reported time, reservation references and original evidence. The requester’s
+intent applies to this work order, not standing company Goal intent. A planner commitment is
+not execution; reported completion is not verification; authorized acceptance is the named
+person’s acceptance under the recorded criteria, not independent measurement or causal benefit.
+Explicit corrected reports supersede their named report without erasing history. Model
+assessments and generated capability descriptions are not original human operational evidence.

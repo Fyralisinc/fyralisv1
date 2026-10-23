@@ -166,7 +166,8 @@
         "semantic_runs/093_learning_cycle_progress.sql",
         "semantic_runs/094_learning_capabilities.sql",
         "semantic_runs/095_learning_partial_capabilities.sql",
-        "semantic_runs/096_capability_inquiry_loop.sql"
+        "semantic_runs/096_capability_inquiry_loop.sql",
+        "semantic_runs/097_capability_requests.sql"
       ]
     },
     {

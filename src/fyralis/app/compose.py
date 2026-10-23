@@ -10,6 +10,7 @@ from fyralis.answering.product_requests import PostgresProductRequests
 from fyralis.answering.question_index import QuestionIndex
 from fyralis.app.authority_bindings import AuthorityBindingAuthorizer, AuthorityBindingService
 from fyralis.app.capability_inquiries import CapabilityInquiryService
+from fyralis.app.capability_requests import CapabilityRequestService, OperationAuthorizer
 from fyralis.app.database_scope import RuntimeDatabaseScope
 from fyralis.app.decisions import DecisionAuthorizer, DecisionService
 from fyralis.app.delegations import DelegationAuthorizer, DelegationService
@@ -107,6 +108,7 @@ class RuntimeApplication:
     goal_graphs: GoalGraphService
     goal_declarations: GoalDeclarationService
     capability_inquiries: CapabilityInquiryService
+    capability_requests: CapabilityRequestService
     goal_clarifications: GoalClarificationService
     goal_gaps: GoalGapService
     goal_outcomes: GoalOutcomeService
@@ -175,6 +177,8 @@ def compose_runtime(
     goal_next_inquiry_authorizer: GoalGapAuthorizer | None = None,
     goal_clarification_authorizer: GoalDeclarationAuthorizer | None = None,
     capability_inquiry_authorizer: GoalDeclarationAuthorizer | None = None,
+    capability_operation_authorizer: OperationAuthorizer | None = None,
+    capability_operation_learning_principal: PrincipalContext | None = None,
     goal_gap_worker_authorizer: GoalGapWorkerAuthorizer | None = None,
 ) -> RuntimeApplication:
     """Wire every implemented runtime component through its public contract.
@@ -474,13 +478,24 @@ def compose_runtime(
         observation_authorizer=goal_outcome_observation_authorizer,
         clock=clock,
     )
+    capability_inquiries = CapabilityInquiryService(
+        connect,
+        loop=scientific_learning_reader,
+        retrieval=retrieval,
+        evidence=evidence,
+        authorizer=capability_inquiry_authorizer or capability_operation_authorizer,
+        clock=clock,
+    )
     return RuntimeApplication(
-        capability_inquiries=CapabilityInquiryService(
+        capability_inquiries=capability_inquiries,
+        capability_requests=CapabilityRequestService(
             connect,
-            loop=scientific_learning_reader,
+            inquiries=capability_inquiries,
             retrieval=retrieval,
             evidence=evidence,
-            authorizer=capability_inquiry_authorizer,
+            objects=objects,
+            authorizer=capability_operation_authorizer,
+            learning_principal=capability_operation_learning_principal,
             clock=clock,
         ),
         capabilities=scientific_learning_reader.capabilities,

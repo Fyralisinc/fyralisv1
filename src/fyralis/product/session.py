@@ -24,6 +24,7 @@ class ProductBrowserSessionApp:
         actor_object_id: str | None = None,
         operation_availability: Mapping[str, bool] | None = None,
         goal_owner_options: tuple[Mapping[str, str], ...] = (),
+        capability_provider_options: tuple[Mapping[str, str], ...] = (),
     ) -> None:
         self._app = app
         self._bearer = bearer_secret
@@ -36,6 +37,15 @@ class ProductBrowserSessionApp:
                 "actor_object_id": actor_object_id,
                 "operations": dict(operation_availability or {}),
                 "goal_owner_options": [dict(item) for item in goal_owner_options],
+                **(
+                    {
+                        "capability_provider_options": [
+                            dict(item) for item in capability_provider_options
+                        ]
+                    }
+                    if capability_provider_options
+                    else {}
+                ),
             }
             if actor_object_id is not None or operation_availability is not None
             else {}
@@ -179,3 +189,50 @@ class ProductBrowserSessionApp:
 
 
 __all__ = ["ProductBrowserSessionApp"]
+
+
+class ProductOperatorRouter:
+    """Several explicitly configured operators, reusing the existing session boundary.
+
+    Credentials select a server-owned profile only at login. Subsequent requests select the
+    profile by its opaque cookie; client Authorization/body fields cannot switch the actor.
+    No account database, inferred roles or alternative CSRF implementation is introduced.
+    """
+
+    def __init__(self, operators: tuple[tuple[SecretStr, ProductBrowserSessionApp], ...]) -> None:
+        if not operators:
+            raise ValueError("Configure at least one operator")
+        secrets_ = [secret.get_secret_value() for secret, _app in operators]
+        if len(set(secrets_)) != len(secrets_):
+            raise ValueError("Operator access secrets must be distinct")
+        self._operators = operators
+
+    async def __call__(
+        self, scope: Mapping[str, Any], receive: Callable[..., Any], send: Callable[..., Any]
+    ) -> None:
+        if scope.get("type") != "http":
+            await self._operators[0][1](scope, receive, send)
+            return
+        headers = ProductBrowserSessionApp._headers(scope)
+        if scope.get("path") == "/session" and scope.get("method") == "POST":
+            from fyralis.app.goal_host import _AUTHORIZATION
+
+            supplied = [
+                v.decode("latin-1")
+                for k, v in scope.get("headers", ())
+                if k.lower() == b"authorization"
+            ]
+            match = _AUTHORIZATION.fullmatch(supplied[0]) if len(supplied) == 1 else None
+            if match:
+                for secret, app in self._operators:
+                    if secrets.compare_digest(
+                        match[1].encode("ascii"), secret.get_secret_value().encode("ascii")
+                    ):
+                        await app(scope, receive, send)
+                        return
+        else:
+            matches = [app for _secret, app in self._operators if app._session(headers) is not None]
+            if len(matches) == 1:
+                await matches[0](scope, receive, send)
+                return
+        await ProductBrowserSessionApp._json(send, 401, {"error": "authentication_required"})

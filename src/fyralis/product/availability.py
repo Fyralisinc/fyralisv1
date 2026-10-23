@@ -15,6 +15,7 @@ def product_availability(
     An outer read-only host intersects these permissions with its own restrictions.
     Owner options never come from browser input or an unfiltered company catalog.
     """
+
     def configured(service: str, authorizer: str = "_authorizer") -> bool:
         return getattr(getattr(runtime, service, None), authorizer, None) is not None
 
@@ -39,16 +40,24 @@ def product_availability(
         and bool(policy.next_inquiry_owner_object_ids),
         "goal_create": bool(owner_options),
         "goal_revise": bool(owner_options),
-        "clarification": human and configured("goal_clarifications")
+        "clarification": human
+        and configured("goal_clarifications")
         and bool(policy.clarification_owner_object_ids),
-        "outcome_observation": human and configured("goal_outcomes", "_observation_authorizer")
+        "outcome_observation": human
+        and configured("goal_outcomes", "_observation_authorizer")
         and bool(policy.outcome_observation_owner_object_ids),
         "outcome_evaluate": configured("goal_outcomes") and bool(policy.outcome_owner_object_ids),
-        "decision_commit": human and configured("decision_service")
+        "decision_commit": human
+        and configured("decision_service")
         and bool(policy.decision_owner_object_ids),
-        "route_transition": human and configured("scenario_service")
+        "route_transition": human
+        and configured("scenario_service")
         and bool(policy.scenario_owner_object_ids),
-        "delegation_transition": human and configured("delegation_service")
+        "delegation_transition": human
+        and configured("delegation_service")
         and bool(policy.delegation_owner_object_ids),
+        "capability_requests": human
+        and configured("capability_requests")
+        and policy.capability_provider_object_id is not None,
     }
     return operations, tuple(owner_options)

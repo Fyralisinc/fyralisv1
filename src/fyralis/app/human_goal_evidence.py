@@ -41,7 +41,7 @@ def append_goal_report(
     grant: GoalDeclarationGrant,
     *,
     clock: Clock,
-    kind: Literal["clarification", "outcome", "capability_clarification"],
+    kind: Literal["clarification", "outcome", "capability_clarification", "capability_operation"],
     command: str,
     text: str,
     attributes: tuple[tuple[str, str], ...],
@@ -80,24 +80,41 @@ def append_goal_report(
     ).fetchone():
         raise PermissionError("Named-document source access cannot be preserved")
     suffix = (
-        "clarifications" if kind in {"clarification", "capability_clarification"} else "outcomes"
+        "operations"
+        if kind == "capability_operation"
+        else (
+            "clarifications"
+            if kind in {"clarification", "capability_clarification"}
+            else "outcomes"
+        )
     )
-    domain = "capability" if kind == "capability_clarification" else "goal"
+    domain = (
+        "capability" if kind in {"capability_clarification", "capability_operation"} else "goal"
+    )
     source = SourceInstanceId(f"fyralis:human-{domain}-{suffix}:v1")
     ledger.register_source(
         SourceDescriptor(
             tenant_id=principal.tenant_id,
             source_instance_id=source,
             descriptor_version=1,
-            source_type=f"human_{domain}_clarification"
+            source_type="human_capability_operation"
+            if kind == "capability_operation"
+            else f"human_{domain}_clarification"
             if kind in {"clarification", "capability_clarification"}
             else "human_goal_outcome",
             semantic_role="human factual response",
-            authority_notes=(
+            authority_notes="Authenticated work-order declaration/control act; reported "
+            "delivery is not "
+            "independent measurement or standing company Goal intent."
+            if kind == "capability_operation"
+            else (
                 "Authenticated human response; a source claim, not verified "
                 "truth or revised intent."
             ),
-            freshness_notes="Immutable reply tied to an issued capability inquiry."
+            freshness_notes="Immutable operational declaration tied to exact request "
+            "terms; not verified performance."
+            if kind == "capability_operation"
+            else "Immutable reply tied to an issued capability inquiry."
             if kind == "capability_clarification"
             else "Immutable reply tied to one assessment and Goal version."
             if kind == "clarification"

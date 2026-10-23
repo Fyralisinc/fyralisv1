@@ -1,5 +1,16 @@
 # Explicitly deferred work
 
+## 2026-10-23 — Completed: capability request software and bounded integrated qualification
+
+The authorized operations software work is implemented on the capability branch and qualified
+through native services, authenticated HTTP, browser interaction and three live Alpen reasoning
+calls. Existing inquiry, source custody, State and Learning machinery are reused. No owned test
+database or unused new model allowance remains open. This completes the software work; G5 actual
+company acceptance remains unfulfilled because company/request/people and genuine work evidence
+are still needed. This record does not infer agreement to postpone the real pilot or authorize
+production deployment. Existing broader composition/value/production items keep their scope.
+[Full implementation and boundaries](../reports/capability-operations-milestone-20261023.md).
+
 ## 2026-10-23 — Completed: bounded real Alpen inquiry qualification
 
 Two authorized live calls now demonstrate consequential gap selection, a source-supported named
