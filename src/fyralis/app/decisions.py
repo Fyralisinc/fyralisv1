@@ -1,14 +1,17 @@
 """Authorized Decision commands and the actor-specific Waiting-on-You projection."""
 
-from collections.abc import Callable
-from typing import Annotated
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from typing import Annotated, Any
 from uuid import uuid4
 
+from psycopg import Connection
 from pydantic import Field
 
 from fyralis.foundation import Clock, Contract, ObjectId, PrincipalContext, RunId, SystemClock
-from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval, RetrievalSnapshot
+from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot
 from fyralis.semantic_loop import (
+    AuthorityBindingVersion,
     Decision,
     DecisionVersion,
     GoalVersion,
@@ -17,6 +20,7 @@ from fyralis.semantic_loop import (
     PostgresDelegationStore,
     PostgresGoalStore,
     WaitingOnUserItem,
+    decision_scope,
     waiting_on_user,
 )
 
@@ -86,13 +90,90 @@ class DecisionService:
             expected_version=request.expected_version,
         )
 
+    def create_in_transaction(
+        self,
+        connection: Connection[Any],
+        principal: PrincipalContext,
+        request: DecisionWriteRequest,
+        *,
+        expected_authority_version: int,
+    ) -> DecisionVersion:
+        """Next acceptance and its governed request commit or roll back together."""
+
+        @contextmanager
+        def borrowed() -> Iterator[Connection[Any]]:
+            yield connection
+
+        service = DecisionService(
+            retrieval=PostgresRetrieval(borrowed, in_write_transaction=lambda: True),
+            goals=PostgresGoalStore(borrowed),
+            authorities=PostgresAuthorityBindingStore(borrowed),
+            decisions=PostgresDecisionStore(borrowed),
+            delegations=PostgresDelegationStore(borrowed),
+            authorizer=self._authorizer,
+            clock=self._clock,
+        )
+        authorities = service.available_authorities(principal, request.decision.related_goal_ids[0])
+        if not any(
+            a.binding_id == request.decision.authority_binding_id
+            and a.version == expected_authority_version
+            for a in authorities
+        ):
+            raise DecisionDenied("Decision authority changed since the recommendation")
+        return service.create(principal, request)
+
+    def available_authorities(
+        self, principal: PrincipalContext, goal_id: str
+    ) -> tuple[AuthorityBindingVersion, ...]:
+        snapshot = self._snapshot(principal)
+        if not self._goals_authorized(principal, snapshot, (goal_id,)):
+            return ()
+        return tuple(
+            authority
+            for authority in self._authorities.active_for_goal(
+                principal.tenant_id, principal, snapshot, goal_id=goal_id, at=self._clock.now()
+            )
+            if decision_scope(authority.scope) is not None
+        )
+
+    def committed_for_goal(
+        self, principal: PrincipalContext, goal_id: str
+    ) -> tuple[DecisionVersion, ...]:
+        snapshot = self._retrieval.freeze_snapshot(
+            principal.tenant_id, principal, RunId("decision-read:" + uuid4().hex)
+        )
+        if not self._goals_authorized(principal, snapshot, (goal_id,), require_active=False):
+            return ()
+        return self._decisions.committed_for_goal(
+            principal.tenant_id, principal, snapshot, goal_id=goal_id
+        )
+
+    def committed_updates_for_goal(
+        self, principal: PrincipalContext, goal_id: str
+    ) -> tuple[dict[str, Any], ...]:
+        return tuple(
+            {
+                "decision_id": item.decision_id,
+                "question": item.question,
+                "chosen_option_id": item.chosen_option_id,
+                "choice": next(
+                    option.description
+                    for option in item.options
+                    if option.option_id == item.chosen_option_id
+                ),
+                "committed_at": item.committed_at.isoformat() if item.committed_at else None,
+                "evidence_id": self._decisions.feedback_evidence_id(principal, item),
+            }
+            for item in self.committed_for_goal(principal, goal_id)
+        )
+
     def get(self, principal: PrincipalContext, decision_id: str) -> DecisionVersion:
         snapshot = self._snapshot(principal)
         decision = self._decisions.current(
             principal.tenant_id, principal, snapshot, decision_id=decision_id
         )
         if decision is None or not self._goals_authorized(
-            principal, snapshot, decision.related_goal_ids
+            principal, snapshot, decision.related_goal_ids, require_active=False
         ):
             raise DecisionDenied("Decision is absent or inaccessible")
         return decision
@@ -189,15 +270,12 @@ class DecisionService:
         return WaitingOnUserQueue(items=tuple(items))
 
     def _snapshot(self, principal: PrincipalContext) -> RetrievalSnapshot:
-        return self._retrieval.bootstrap(
-            principal.tenant_id,
-            principal,
-            BootstrapRequest(
-                mode=BootstrapMode.ANSWER,
-                scope_id=RunId("decision:" + uuid4().hex),
-                question="Read or update an explicit Decision.",
-            ),
-        ).snapshot
+        # Decision commands already name their exact goals, authority and source closure.
+        # Freeze authorization cutoffs without acquiring unrelated company context or starting
+        # parallel reads on a borrowed acceptance transaction.
+        return self._retrieval.freeze_snapshot(
+            principal.tenant_id, principal, RunId("decision:" + uuid4().hex)
+        )
 
     def _authorize_goals(
         self, principal: PrincipalContext, snapshot: RetrievalSnapshot, goal_ids: tuple[str, ...]
@@ -206,14 +284,25 @@ class DecisionService:
             raise DecisionDenied("Decision Goals are absent, inaccessible, or unauthorized")
 
     def _goals_authorized(
-        self, principal: PrincipalContext, snapshot: RetrievalSnapshot, goal_ids: tuple[str, ...]
+        self,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        goal_ids: tuple[str, ...],
+        *,
+        require_active: bool = True,
     ) -> bool:
         selected = self._goals.load(
             principal.tenant_id, principal, snapshot, goal_ids=goal_ids, limit=len(goal_ids)
         )
         return (
             {item.goal_id for item in selected.goals} == set(goal_ids)
-            and all(item.status == "active" for item in selected.goals)
+            and (
+                not require_active
+                or all(
+                    item.status == "active" and item.standing == "declared"
+                    for item in selected.goals
+                )
+            )
             and self._authorizer is not None
             and all(self._authorizer(principal, item) for item in selected.goals)
         )

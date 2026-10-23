@@ -348,7 +348,7 @@ def test_compile_investigation_only_without_terminal_no_change_call() -> None:
     assert [call.tool for call in response.calls] == ["open_investigation"]
 
 
-def test_compile_requires_explicit_investigation_assessment_when_opening_is_allowed() -> None:
+def test_compile_does_not_require_investigation_assessment_when_opening_is_allowed() -> None:
     request = _request(with_belief=False).model_copy(
         update={
             "allowed_tools": (
@@ -359,11 +359,8 @@ def test_compile_requires_explicit_investigation_assessment_when_opening_is_allo
         }
     )
 
-    with pytest.raises(ValueError, match="requires an Investigation assessment"):
-        compile_reconciliation(
-            request,
-            BeliefReconciliationOutput(no_change_evidence_handles=(E2,)),
-        )
+    response = compile_reconciliation(request, BeliefReconciliationOutput())
+    assert [call.tool for call in response.calls] == ["no_change"]
 
 
 def test_compile_rejects_incoherent_open_and_none_assessments() -> None:
@@ -445,9 +442,7 @@ def test_compile_accepts_covered_existing_without_mutating_it() -> None:
         ),
     )
 
-    assert response.calls == (
-        NoChangeCall(reason="Trigger Evidence changes no current Object belief."),
-    )
+    assert response.calls == (NoChangeCall(reason="No cited State or Goal change was proposed."),)
 
 
 def test_compile_search_is_exclusive_and_bounded() -> None:
@@ -549,22 +544,13 @@ def test_compile_orders_state_opening_and_activated_decision_deterministically()
     ]
 
 
-@pytest.mark.parametrize(
-    ("output", "message"),
-    [
-        (BeliefReconciliationOutput(), "every trigger Evidence"),
-        (
-            BeliefReconciliationOutput(no_change_evidence_handles=(E1,)),
-            "only trigger Evidence",
-        ),
-    ],
-)
-def test_compile_rejects_incomplete_or_foreign_trigger_accounting(
-    output: BeliefReconciliationOutput,
-    message: str,
-) -> None:
-    with pytest.raises(ValueError, match=message):
-        compile_reconciliation(_request(), output)
+def test_compile_accepts_uncited_trigger_but_rejects_foreign_legacy_handle() -> None:
+    response = compile_reconciliation(_request(), BeliefReconciliationOutput())
+    assert [call.tool for call in response.calls] == ["no_change"]
+    with pytest.raises(ValueError, match="only trigger Evidence"):
+        compile_reconciliation(
+            _request(), BeliefReconciliationOutput(no_change_evidence_handles=(E1,))
+        )
 
 
 def test_compile_rejects_duplicate_new_topic() -> None:

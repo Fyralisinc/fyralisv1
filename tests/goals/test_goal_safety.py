@@ -6,7 +6,7 @@ from fyralis.semantic_loop.goal_admission import admit_goal_group
 from tests.goals.test_goal_admission import issued  # noqa: F401
 
 
-def test_direct_goal_admission_requires_current_trigger_support(issued):  # noqa: F811
+def test_direct_goal_admission_accepts_issued_nontrigger_support_only(issued):  # noqa: F811
     context, snapshot, call = issued
     historical = RunHandle(kind=HandleKind.EVIDENCE, token="historical")
     context = context.model_copy(
@@ -27,10 +27,15 @@ def test_direct_goal_admission_requires_current_trigger_support(issued):  # noqa
         context,
         snapshot,
         (),
-        True,
     )
-    assert disposition.rejection is not None
-    assert not disposition.operations
+    assert disposition.rejection is None
+    assert disposition.operations[0].operation_evidence_ids == ("old-source",)
+    unissued = call.model_copy(
+        update={
+            "basis_evidence": (RunHandle(kind=HandleKind.EVIDENCE, token="unissued"),)
+        }
+    )
+    assert admit_goal_group((unissued,), context, snapshot, ()).rejection is not None
 
 
 def test_search_expands_goal_scope_and_recovery_pins_catalog_before_later_publication(

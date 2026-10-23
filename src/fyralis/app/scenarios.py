@@ -121,6 +121,23 @@ class ScenarioService:
         comparison = self._scenarios.compare(
             principal.tenant_id, principal, snapshot, scenario_id=scenario_id
         )
+        affected = tuple(
+            dict.fromkeys(
+                (
+                    *comparison.affected_goal_ids,
+                    *(
+                        goal_id
+                        for change in comparison.routes
+                        if change.current is not None
+                        for goal_id in (
+                            change.current.parent_goal_id,
+                            *change.current.requirement_goal_ids,
+                        )
+                    ),
+                )
+            )
+        )
+        comparison = comparison.model_copy(update={"affected_goal_ids": affected})
         self._authorize(principal, snapshot, comparison.affected_goal_ids)
         return ScenarioComparisonView(
             comparison=comparison,
@@ -131,6 +148,51 @@ class ScenarioService:
                 for goal_id in comparison.affected_goal_ids
             ),
         )
+
+    def allowed_actions(
+        self,
+        principal: PrincipalContext,
+        scenario: ScenarioVersion,
+        *,
+        actor_object_id: ObjectId | None,
+    ) -> tuple[str, ...]:
+        """Describe current commands using the same ownership and base-version rules."""
+        if scenario.status != "draft" or scenario.creator_object_id != actor_object_id:
+            return ()
+        snapshot = self._snapshot(principal)
+        if not self._authorized(principal, snapshot, self._goal_ids(scenario)):
+            return ()
+        comparison = self._scenarios.compare(
+            principal.tenant_id, principal, snapshot, scenario_id=scenario.scenario_id
+        )
+        fresh = comparison.scenario.version == scenario.version and all(
+            item.expected_version == (item.current.version if item.current is not None else 0)
+            for item in comparison.routes
+        )
+        return ("accept", "reject") if fresh else ("reject",)
+
+    def display_metadata(
+        self,
+        principal: PrincipalContext,
+        scenario: ScenarioVersion,
+        *,
+        additional_goal_ids: tuple[str, ...] = (),
+    ) -> dict[str, Any]:
+        snapshot = self._retrieval.freeze_snapshot(
+            principal.tenant_id, principal, RunId("scenario-labels:" + uuid4().hex)
+        )
+        goal_ids = tuple(dict.fromkeys((*self._goal_ids(scenario), *additional_goal_ids)))
+        self._authorize(principal, snapshot, goal_ids)
+        titles = {}
+        for start in range(0, len(goal_ids), 32):
+            page = goal_ids[start : start + 32]
+            selected = self._goals.load(
+                principal.tenant_id, principal, snapshot, goal_ids=page, limit=len(page)
+            )
+            titles.update({goal.goal_id: goal.desired_state for goal in selected.goals})
+        if set(titles) != set(goal_ids):
+            raise ScenarioDenied("Scenario Goals are absent or inaccessible")
+        return {"target_goals": [{"goal_id": gid, "title": titles[gid]} for gid in goal_ids]}
 
     def accept(
         self,

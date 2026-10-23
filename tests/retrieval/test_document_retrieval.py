@@ -94,6 +94,116 @@ def _prior_sections(manifest: object) -> tuple[PriorDocumentSection, ...]:
     )
 
 
+def test_exact_document_read_returns_all_frozen_sections_without_topical_padding(
+    connection_factory, tenant
+):
+    from fyralis.retrieval import RetrievalNotFound
+
+    ledger = _ledger(connection_factory, tenant)
+    manifest = ledger.append_document_revision(
+        normalize_document(
+            _occurrence(
+                tenant,
+                _entitlement("reader"),
+                document_key="meeting-23",
+                blocks=_section_blocks(
+                    ("Stipends", "The wellness stipend starts July 1."),
+                    ("Migration", "Move approved vacation dates into Vacation Tracker."),
+                    ("Product", "Launch images remain unfinished."),
+                    ("Closing", "Thanks everyone."),
+                ),
+            )
+        ),
+        "meeting-r1",
+    )
+    ledger.append_document_revision(
+        normalize_document(
+            _occurrence(
+                tenant,
+                _entitlement("reader"),
+                document_key="unrelated",
+                blocks=_section_blocks(
+                    ("Stipends", "Bond-market stipend commentary unrelated to HR.")
+                ),
+            )
+        ),
+        "unrelated-r1",
+    )
+    retrieval = PostgresRetrieval(connection_factory)
+    reader = _principal(tenant, "reader")
+    context = retrieval.bootstrap(
+        tenant,
+        reader,
+        BootstrapRequest(
+            mode=BootstrapMode.ANSWER,
+            scope_id=RunId("exact-meeting"),
+            question="stipends",
+        ),
+    )
+    request = SearchRequest(
+        questions=("read https://docs.example/meeting-23",),
+        snapshot=context.snapshot,
+        anchors=anchors_from_contexts(context),
+    )
+    found = retrieval.search(tenant, reader, request)
+    expected = {item.evidence_id for item in manifest.inserted_evidence}
+    exposure = retrieval.expose(tenant, reader, found.results)
+    assert {item.evidence_id for item in exposure.evidence} == expected
+    from fyralis.retrieval import RetrievalBudget
+
+    bounded = retrieval.search(
+        tenant,
+        reader,
+        request.model_copy(
+            update={
+                "questions": ("read https://docs.example/meeting-23 about Vacation Tracker",),
+                "budget": RetrievalBudget(max_results=1, max_characters=1000),
+            }
+        ),
+    )
+    bounded_exposure = retrieval.expose(tenant, reader, bounded.results)
+    assert len(bounded_exposure.evidence) == 1
+    assert "Vacation Tracker" in bounded.results.visible_evidence[0].content
+    assert bounded.results.budget_report.consumed_characters <= 1000
+    assert bounded.results.budget_report.truncated
+    section = manifest.inserted_evidence[0]
+    section_only = retrieval.search(
+        tenant,
+        reader,
+        request.model_copy(
+            update={
+                "questions": (f"read {section.candidate.source_locator}",),
+            }
+        ),
+    )
+    assert {
+        e.evidence_id for e in retrieval.expose(tenant, reader, section_only.results).evidence
+    } == {
+        section.evidence_id,
+    }
+    outsider = _principal(tenant, "outsider")
+    hidden = retrieval.bootstrap(
+        tenant,
+        outsider,
+        BootstrapRequest(
+            mode=BootstrapMode.ANSWER,
+            scope_id=RunId("hidden-meeting"),
+            question="stipends",
+        ),
+    )
+    with pytest.raises(RetrievalNotFound):
+        retrieval.search(
+            tenant,
+            outsider,
+            request.model_copy(
+                update={
+                    "snapshot": hidden.snapshot,
+                    "anchors": anchors_from_contexts(hidden),
+                }
+            ),
+        )
+
+
 def test_document_retrieval_is_active_acl_bound_and_hydrates_section_metadata(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     tenant: TenantId,

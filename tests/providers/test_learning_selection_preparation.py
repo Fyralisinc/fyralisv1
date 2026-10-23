@@ -12,7 +12,9 @@ from fyralis.semantic_loop.scientific_learning import (
 from tests.support.providers_learning_material import request_with_entries
 
 
-def _drive(invoke, select, prepare):
+def _drive(
+    invoke, select, prepare, *, resume_seed_ids=None, inspect_prompt=None, goal_reasoning=None
+):
     class BoundaryChecked(Exception):
         pass
 
@@ -40,14 +42,21 @@ def _drive(invoke, select, prepare):
         endpoint.token_environment_variable = "TEST_LEARNING_TOKEN"
         endpoint.token = "test-token"
 
-        def inspect(**_):
+        def inspect(**kwargs):
+            expected = (3 if goal_reasoning is not None else 1) * provider.config.timeout_seconds
+            assert kwargs["timeout_seconds"] == expected
+            if inspect_prompt is not None:
+                inspect_prompt(kwargs["prompt"])
             invoke(server.call_args.kwargs["learning_pass_tools"])
             # These boundary tests deliberately stop before publication/final settlement.
             raise BoundaryChecked
 
         stage.side_effect = inspect
         with pytest.raises(BoundaryChecked):
-            provider.run_learning_pass_with_tools(request, select, prepare)
+            provider.run_learning_pass_with_tools(
+                request, select, prepare, resume_seed_ids=resume_seed_ids,
+                goal_reasoning=goal_reasoning
+            )
 
 
 def _question():
@@ -58,6 +67,7 @@ def _question():
         search=Mock(),
         submit=Mock(),
         reject=Mock(),
+        trigger_entry_version_ids=(),
     )
 
 
@@ -197,7 +207,13 @@ def test_cross_question_reuse_preserves_scoped_reads_and_search_expansion():
             "target_entry_version_id": None,
         }
     )
-    later = SimpleNamespace(initial=current, current=lambda: current, submit=Mock(), reject=Mock())
+    later = SimpleNamespace(
+        initial=current,
+        current=lambda: current,
+        submit=Mock(),
+        reject=Mock(),
+        trigger_entry_version_ids=(),
+    )
 
     def search(_questions):
         nonlocal current
@@ -232,3 +248,43 @@ def test_cross_question_reuse_preserves_scoped_reads_and_search_expansion():
         assert read["entries"][0]["statement"] == history.entries[1].statement
 
     _drive(invoke, select, prepare)
+
+
+def test_provider_reissues_checkpointed_research_without_selection_or_sibling_work():
+    question = _question()
+    context = question.initial.model_copy(
+        update={
+            "search_round_limit": None,
+            "working_explanation": "A saved partial explanation.",
+            "budget_checkpoint": {"reason": "tool_budget", "pending_tool": {"tool": "Search"}},
+        }
+    )
+    question.initial = context
+    question.current = lambda: context
+    select = Mock(side_effect=AssertionError("Resumption cannot rediscover"))
+    prepare = Mock(return_value=question)
+
+    def invoke(tools):
+        with pytest.raises(ValueError, match="selection is frozen"):
+            tools["select_learning_questions"]({"result": {"seeds": []}})
+        with pytest.raises(ValueError, match="only a selected question"):
+            tools["prepare_learning_question"]({"seed_id": "accepted-sibling"})
+        material = tools["prepare_learning_question"]({"seed_id": "seed"})
+        assert material["remaining_search_rounds"] is None
+        assert material["working_explanation"] == context.working_explanation
+        assert material["budget_checkpoint"] == context.budget_checkpoint
+        assert material["index"]
+
+    def inspect_prompt(prompt):
+        assert "RESUME CHECKPOINTED RESEARCH" in prompt
+        assert "Do not call select_learning_questions" in prompt
+        assert "Ownership remains temporary through August 7" not in prompt
+
+    _drive(invoke, select, prepare, resume_seed_ids=("seed",), inspect_prompt=inspect_prompt)
+    select.assert_not_called()
+    prepare.assert_called_once_with("seed")
+
+
+def test_combined_session_uses_bounded_aggregate_deadline():
+    session = SimpleNamespace(completed=False)
+    _drive(lambda tools: None, Mock(), Mock(), goal_reasoning=session)

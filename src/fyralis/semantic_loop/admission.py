@@ -1,19 +1,10 @@
 import unicodedata
-from collections.abc import Callable, Sequence
-from datetime import datetime
-from functools import partial
+from collections.abc import Sequence
 from typing import Annotated, cast
 
 from pydantic import Field, model_validator
 
-from fyralis.evidence import (
-    Evidence,
-    EvidenceReader,
-    SignalTypeCatalogError,
-    SignalTypeEpistemicCeiling,
-    resolve_native_signal_type,
-    signal_type_epistemic_ceiling,
-)
+from fyralis.evidence import Evidence, EvidenceReader
 from fyralis.foundation import (
     AdmissionAccess,
     Contract,
@@ -35,7 +26,7 @@ from fyralis.memory import (
     Retire,
     Support,
 )
-from fyralis.objects import ObjectGrounder, ObjectKind, ResolutionKind, is_grammatical_reference
+from fyralis.objects import ObjectGrounder, ObjectKind, ResolutionKind
 from fyralis.retrieval import ContextReference
 from fyralis.semantic_loop.citations import citation_tokens, strip_citations
 from fyralis.semantic_loop.errors import (
@@ -45,7 +36,6 @@ from fyralis.semantic_loop.errors import (
     HandleAdmissionError,
     LifecycleAuthorityAdmissionError,
     ReferenceAdmissionError,
-    StateLanguageAdmissionErrors,
     TargetAdmissionError,
 )
 from fyralis.semantic_loop.investigations import (
@@ -53,7 +43,6 @@ from fyralis.semantic_loop.investigations import (
     normalize_investigation_question,
 )
 from fyralis.semantic_loop.object_states import (
-    MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     ObjectLocalStateEffect,
     ObjectLocalStateEntryMutation,
     ObjectLocalStateFormationContext,
@@ -104,6 +93,7 @@ class IssuedObject(Contract):
     handle: RunHandle
     object_id: ObjectId
     kind: ObjectKind
+    canonical_name: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def object_handle(self) -> "IssuedObject":
@@ -489,17 +479,19 @@ class TrustedAdmission:
         self,
         context: AdmissionContext,
         candidate_handles: tuple[RunHandle, ...],
-        object_by_handle: dict[RunHandle, IssuedObject],
-        object_by_id: dict[ObjectId, IssuedObject],
         language: str,
         basis_handles: tuple[RunHandle, ...],
         *,
         issued_evidence_by_handle: dict[RunHandle, IssuedEvidence],
-        retained_authorized_object_ids: tuple[ObjectId, ...] = (),
-        predecessor_authorized_object_ids: tuple[ObjectId, ...] = (),
-        closure_prior_statement: str | None = None,
-        is_company_fallback: bool,
+        retained_bound_object_ids: tuple[ObjectId, ...] = (),
     ) -> tuple[str, tuple[IssuedEvidence, ...], set[ObjectId]]:
+        """Bind citations; lexical matches can add only source-bound links, never veto prose.
+
+        A word in a State answer can be a literal, a common noun, or an Object
+        name. The selected owner and issued Evidence are explicit. A mention is
+        only a link hint when exactly one matching Object is already bound to
+        the cited source; ambiguity or an unrelated name has no effect.
+        """
         cleaned = _clean_language(language, "Object-local State entry")
         try:
             basis = tuple(issued_evidence_by_handle[handle] for handle in basis_handles)
@@ -507,160 +499,36 @@ class TrustedAdmission:
             raise HandleAdmissionError(
                 "State-entry basis Evidence handle was not issued to this run"
             ) from error
-        language_errors: list[GroundingAdmissionError | ReferenceAdmissionError] = []
-        authorized = {
-            *retained_authorized_object_ids,
-            *(object_id for item in basis for object_id in item.bound_object_ids),
-        }
-        source_authors = {
+        source_bound = {object_id for item in basis for object_id in item.bound_object_ids}
+        source_bound.update(retained_bound_object_ids)
+        source_bound.update(
             item.author_object_id for item in basis if item.author_object_id is not None
-        }
-        language_grounding = self._object_grounder.ground(
+        )
+        if (
+            self._object_grounder.object_registry_version(context.tenant_id)
+            != context.object_registry_version
+        ):
+            raise GroundingAdmissionError("object_registry_changed")
+        bound_handles = tuple(
+            handle for handle in candidate_handles if ObjectId(handle.token) in source_bound
+        )
+        if not bound_handles:
+            return cleaned, basis, set()
+        grounding = self._object_grounder.ground(
             context.tenant_id,
             cleaned,
-            candidate_handles,
+            bound_handles,
             principal=context.principal,
         )
-        if language_grounding.object_registry_version != context.object_registry_version:
+        if grounding.object_registry_version != context.object_registry_version:
             raise GroundingAdmissionError("object_registry_changed")
-        language_grounded: set[ObjectId] = set()
-        ambiguous: list[str] = []
-        unresolved: list[str] = []
-        uncertain_references = tuple(
-            reference for item in basis for reference in item.uncertain_references
-        )
-        uncertain_candidates = {
-            frozenset(object_by_handle[handle].object_id for handle in reference.object_handles)
-            for reference in uncertain_references
-            if reference.resolution_kind == ResolutionKind.AMBIGUOUS
-            and all(handle in object_by_handle for handle in reference.object_handles)
-        }
-        uncertain_texts = {reference.text.casefold() for reference in uncertain_references}
-        # Apply the same lexical extraction to source and generated language. Source
-        # offsets remain intact; articles and surrounding syntax are not identity.
-        for reference in uncertain_references:
-            if reference.resolution_kind != ResolutionKind.UNRESOLVED:
-                continue
-            source_grounding = self._object_grounder.ground(
-                context.tenant_id,
-                reference.text,
-                candidate_handles,
-                principal=context.principal,
-            )
-            if source_grounding.object_registry_version != context.object_registry_version:
-                raise GroundingAdmissionError("object_registry_changed")
-            uncertain_texts.update(
-                item.mention.text.casefold()
-                for item in source_grounding.resolutions
-                if item.kind == ResolutionKind.UNRESOLVED
-            )
-        closure_context_ids = set(authorized)
-        if closure_prior_statement is not None:
-            prior_grounding = self._object_grounder.ground(
-                context.tenant_id,
-                closure_prior_statement,
-                candidate_handles,
-                principal=context.principal,
-            )
-            if prior_grounding.object_registry_version != context.object_registry_version:
-                raise GroundingAdmissionError("object_registry_changed")
-            closure_context_ids.update(
-                ObjectId(handle.token)
-                for item in prior_grounding.resolutions
-                for handle in item.object_handles
-            )
-        for resolution in language_grounding.resolutions:
-            if resolution.kind == ResolutionKind.UNRESOLVED and is_grammatical_reference(
-                resolution.mention.text
-            ):
-                # Observed State language: grammar does not create Object identity.
-                # Canonical names (including names like IT) still follow authorization.
-                continue
-            if closure_prior_statement is not None:
-                if resolution.kind == ResolutionKind.UNRESOLVED:
-                    continue  # Explanatory reference grants no new identity authority.
-                if (
-                    resolution.kind == ResolutionKind.AMBIGUOUS
-                    and {ObjectId(handle.token) for handle in resolution.object_handles}
-                    <= closure_context_ids
-                ):
-                    continue  # Describe prior uncertainty without resolving it lexically.
-            if (
-                resolution.kind == ResolutionKind.AMBIGUOUS
-                and frozenset(ObjectId(handle.token) for handle in resolution.object_handles)
-                in uncertain_candidates
-            ):
-                continue  # Candidate alternatives do not become resolved membership.
-            if (
-                resolution.kind == ResolutionKind.UNRESOLVED
-                and resolution.mention.text.casefold() in uncertain_texts
-            ):
-                continue
+        linked: set[ObjectId] = set()
+        for resolution in grounding.resolutions:
             candidates = {ObjectId(handle.token) for handle in resolution.object_handles}
-            if resolution.kind == ResolutionKind.RESOLVED:
-                language_grounded.update(candidates)
-            elif resolution.kind == ResolutionKind.AMBIGUOUS:
-                basis_candidates = candidates & authorized
-                if len(basis_candidates) == 1:
-                    language_grounded.update(basis_candidates)
-                else:
-                    ambiguous.append(resolution.mention.text)
-            else:
-                unresolved.append(resolution.mention.text)
-        if ambiguous:
-            language_errors.append(
-                GroundingAdmissionError(
-                    "state_uncertainty_not_supported_by_basis"
-                    if is_company_fallback
-                    else "ambiguous_object",
-                    tuple(ambiguous),
-                )
-            )
-        if unresolved:
-            language_errors.append(ReferenceAdmissionError(tuple(unresolved)))
-        if not language_grounded <= set(object_by_id):
-            language_errors.append(GroundingAdmissionError("object_outside_issued_context"))
-        unauthorized_people = tuple(
-            sorted(
-                object_by_id[object_id].handle.token
-                for object_id in language_grounded
-                if object_id in object_by_id
-                and object_by_id[object_id].kind == ObjectKind.PERSON
-                and object_id not in authorized
-                and object_id not in source_authors
-            )
-        )
-        if unauthorized_people:
-            predecessor_people = tuple(
-                sorted(
-                    object_by_id[object_id].handle.token
-                    for object_id in language_grounded
-                    if object_id in object_by_id
-                    and object_by_id[object_id].kind == ObjectKind.PERSON
-                    and object_id in predecessor_authorized_object_ids
-                    and object_id not in authorized
-                )
-            )
-            if predecessor_people:
-                language_errors.append(
-                    GroundingAdmissionError(
-                        "object_state_revision_requires_extend",
-                        predecessor_people,
-                    )
-                )
-            new_unauthorized = tuple(p for p in unauthorized_people if p not in predecessor_people)
-            if new_unauthorized:
-                language_errors.append(
-                    GroundingAdmissionError(
-                        "person_identity_not_authorized",
-                        new_unauthorized,
-                    )
-                )
-        if len(language_errors) == 1:
-            raise language_errors[0]
-        if language_errors:
-            raise StateLanguageAdmissionErrors(tuple(language_errors))
-        return cleaned, basis, language_grounded
+            already_bound = candidates & source_bound
+            if len(already_bound) == 1:
+                linked.update(already_bound)
+        return cleaned, basis, linked
 
     def bind_object_states(
         self,
@@ -690,8 +558,6 @@ class TrustedAdmission:
             visible_state_evidence[evidence_id] = item
             return item
 
-        validate_current_basis = partial(_validate_current_state_basis, state_evidence)
-        admit_epistemic_form = partial(_admit_state_epistemic_form, state_evidence)
         if set(formation_context.model_evidence_ids) != {
             item.evidence_id for item in context.evidence
         }:
@@ -726,7 +592,14 @@ class TrustedAdmission:
                 "Object-state formation synthesized inputs must match the frozen State snapshot"
             )
         object_by_handle = {item.handle: item for item in context.objects}
-        object_by_id = {item.object_id: item for item in context.objects}
+        def contextual_ids(handles: tuple[RunHandle, ...]) -> tuple[ObjectId, ...]:
+            try:
+                return tuple(sorted((object_by_handle[h].object_id for h in handles), key=str))
+            except KeyError as error:
+                raise HandleAdmissionError(
+                    "State contextual participant was not an issued visible Object"
+                ) from error
+
         targets_by_id = {item.object_id: item for item in state_snapshot.targets}
         trigger_handles = set(context.trigger_evidence_handles)
         trigger_object_ids = {
@@ -830,57 +703,33 @@ class TrustedAdmission:
             effect_grounded: set[ObjectId] = {target.object_id}
             evidence_by_handle = {item.handle: item for item in context.evidence}
 
-            company_fallback = target.object_id == context.company_state_owner_object_id
-
-            admit_language = partial(
-                self._admit_state_language,
-                context,
-                candidate_handles,
-                object_by_handle,
-                object_by_id,
-                is_company_fallback=company_fallback,
-            )
-
-            admitted_additions: list[tuple[str, tuple[IssuedEvidence, ...], set[ObjectId]]] = []
-            grounding_errors: list[
-                tuple[int, GroundingAdmissionError | ReferenceAdmissionError]
-            ] = []
-            for index, addition in enumerate(call.add, start=1):
-                try:
-                    admitted_additions.append(
-                        admit_language(
-                            addition.statement,
-                            addition.basis_evidence_handles,
-                            issued_evidence_by_handle=evidence_by_handle,
-                        )
-                    )
-                except (GroundingAdmissionError, ReferenceAdmissionError) as grounding_error:
-                    if (
-                        isinstance(grounding_error, GroundingAdmissionError)
-                        and grounding_error.code == "object_registry_changed"
-                    ):
-                        raise
-                    grounding_errors.append((index, grounding_error))
-            if grounding_errors:
-                if len(grounding_errors) == 1:
-                    raise grounding_errors[0][1]
-                raise GroundingAdmissionError(
-                    "object_state_entry_grounding_failed",
-                    tuple(
-                        f"add_{index}:"
-                        + (
-                            issue.code
-                            if isinstance(issue, GroundingAdmissionError)
-                            else "unresolved_reference"
-                        )
-                        for index, grounding_error in grounding_errors
-                        for issue in (
-                            grounding_error.errors
-                            if isinstance(grounding_error, StateLanguageAdmissionErrors)
-                            else (grounding_error,)
-                        )
-                    ),
+            def admit_language(
+                language: str,
+                basis_handles: tuple[RunHandle, ...],
+                *,
+                issued_evidence_by_handle: dict[RunHandle, IssuedEvidence],
+                retained_bound_object_ids: tuple[ObjectId, ...] = (),
+            ) -> tuple[str, tuple[IssuedEvidence, ...], set[ObjectId]]:
+                admitted = self._admit_state_language(
+                    context,
+                    candidate_handles,
+                    language,
+                    basis_handles,
+                    issued_evidence_by_handle=issued_evidence_by_handle,
+                    retained_bound_object_ids=retained_bound_object_ids,
                 )
+                for item in admitted[1]:
+                    state_evidence(item.evidence_id)
+                return admitted
+
+            admitted_additions = [
+                admit_language(
+                    addition.statement,
+                    addition.basis_evidence_handles,
+                    issued_evidence_by_handle=evidence_by_handle,
+                )
+                for addition in call.add
+            ]
             operation_ordinal = 0
             for addition, admitted in zip(call.add, admitted_additions, strict=True):
                 operation_ordinal += 1
@@ -901,12 +750,7 @@ class TrustedAdmission:
                 ):
                     raise GroundingAdmissionError("object_registry_changed")
                 statement, basis, entry_grounded = admitted
-                statement = admit_epistemic_form(
-                    addition.epistemic_form,
-                    basis,
-                    statement,
-                )
-                validate_current_basis(basis)
+                statement = _admit_state_epistemic_form(addition.epistemic_form, statement)
                 normalized = " ".join(statement.casefold().split())
                 if normalized in active_statements:
                     raise ValueError(
@@ -935,6 +779,7 @@ class TrustedAdmission:
                     statement=statement,
                     basis_evidence_ids=tuple(item.evidence_id for item in basis),
                     grounded_object_ids=tuple(sorted(entry_grounded, key=str)),
+                    contextual_object_ids=contextual_ids(addition.contextual_objects),
                     predecessor_version_id=None,
                     close_disposition=None,
                     close_reason=None,
@@ -968,32 +813,24 @@ class TrustedAdmission:
                     revision.statement,
                     revision.basis_evidence_handles,
                     issued_evidence_by_handle=evidence_by_handle,
-                    retained_authorized_object_ids=(
+                    retained_bound_object_ids=(
                         predecessor.full_support_grounded_object_ids
                         if revision.support_mode == ObjectLocalStateRevisionSupportMode.EXTEND
                         else ()
                     ),
-                    predecessor_authorized_object_ids=(
-                        predecessor.full_support_grounded_object_ids
-                    ),
                 )
-                statement = admit_epistemic_form(
-                    revision.epistemic_form,
-                    basis,
-                    statement,
-                    retained_evidence_ids=(
-                        predecessor.full_support_evidence_ids
-                        if revision.support_mode == ObjectLocalStateRevisionSupportMode.EXTEND
-                        else ()
-                    ),
-                )
-                validate_current_basis(basis, predecessor.full_support_evidence_ids)
+                statement = _admit_state_epistemic_form(revision.epistemic_form, statement)
                 normalized = " ".join(statement.casefold().split())
                 prior_normalized = " ".join(predecessor.statement.casefold().split())
-                if normalized == prior_normalized:
+                revised_contextual = set(contextual_ids(revision.contextual_objects))
+                if revision.support_mode == ObjectLocalStateRevisionSupportMode.EXTEND:
+                    revised_contextual.update(predecessor.contextual_object_ids)
+                if normalized == prior_normalized and revised_contextual == set(
+                    predecessor.contextual_object_ids
+                ):
                     raise ValueError(
                         f"revise[{revision.entry.token}].statement: "
-                        "State-entry revision does not change its statement"
+                        "State-entry revision changes neither statement nor participants"
                     )
                 duplicate_id = active_statements.get(normalized)
                 if duplicate_id is not None and duplicate_id != predecessor.entry_version_id:
@@ -1019,6 +856,7 @@ class TrustedAdmission:
                     statement=statement,
                     basis_evidence_ids=tuple(item.evidence_id for item in basis),
                     grounded_object_ids=tuple(sorted(entry_grounded, key=str)),
+                    contextual_object_ids=tuple(sorted(revised_contextual, key=str)),
                     predecessor_version_id=predecessor.entry_version_id,
                     close_disposition=None,
                     close_reason=None,
@@ -1068,11 +906,9 @@ class TrustedAdmission:
                 reason, basis, reason_grounded = admit_language(
                     closure.reason,
                     closure.basis_evidence_handles,
-                    closure_prior_statement=predecessor.statement,
                     issued_evidence_by_handle=evidence_by_handle,
-                    retained_authorized_object_ids=(predecessor.full_support_grounded_object_ids),
+                    retained_bound_object_ids=predecessor.full_support_grounded_object_ids,
                 )
-                validate_current_basis(basis, predecessor.full_support_evidence_ids)
                 closure_grounded = {
                     *(
                         set()
@@ -1152,12 +988,11 @@ class TrustedAdmission:
         context: AdmissionContext,
         state_snapshot: ObjectLocalStateSnapshot,
     ) -> tuple[ObjectLocalStateSupportMutation, ...]:
-        """Bind independent trigger Evidence as optional support of exact active entries."""
+        """Bind independent issued Evidence as optional support of exact active entries."""
 
         evidence_by_handle = {item.handle: item for item in context.evidence}
         object_by_handle = {item.handle: item for item in context.objects}
         targets_by_id = {item.object_id: item for item in state_snapshot.targets}
-        trigger_handles = set(context.trigger_evidence_handles)
         result: list[ObjectLocalStateSupportMutation] = []
         for call in calls:
             if not call.support:
@@ -1186,8 +1021,6 @@ class TrustedAdmission:
                     raise HandleAdmissionError(
                         "State-entry support Evidence handle was not issued to this run"
                     )
-                if item.evidence_handle not in trigger_handles:
-                    raise GroundingAdmissionError("object_state_support_requires_trigger")
                 if evidence.evidence_id in {
                     *entry.full_support_evidence_ids,
                     *entry.corroborating_evidence_ids,
@@ -1202,13 +1035,6 @@ class TrustedAdmission:
                 )
                 if candidate is None or any(value is None for value in prior):
                     raise GroundingAdmissionError("object_state_basis_unavailable")
-                candidate_flags = {
-                    key.removeprefix("quality.")
-                    for key, value in candidate.candidate.attributes
-                    if key.startswith("quality.") and value.casefold() in {"1", "true", "yes"}
-                }
-                if "stale_replica" in candidate_flags:
-                    raise GroundingAdmissionError("object_state_stale_basis")
                 candidate_lineage = (
                     candidate.candidate.source_instance_id,
                     candidate.candidate.source_item_key,
@@ -1248,14 +1074,7 @@ class TrustedAdmission:
         if not calls:
             return ()
         evidence_by_handle = {item.handle: item for item in context.evidence}
-        evidence_by_id = {item.evidence_id: item for item in context.evidence}
         object_by_handle = {item.handle: item for item in context.objects}
-        object_by_id = {item.object_id: item for item in context.objects}
-        trigger_handles = set(context.trigger_evidence_handles)
-        candidate_handles = tuple(
-            RunHandle(kind=HandleKind.OBJECT, token=str(item.object_id))
-            for item in sorted(context.objects, key=lambda issued: str(issued.object_id))
-        )
         effects: list[InvestigationOpenEffect] = []
         identities: set[tuple[str, tuple[str, ...]]] = set()
         for ordinal, call in enumerate(calls, start=1):
@@ -1268,10 +1087,6 @@ class TrustedAdmission:
                     missing_focus,
                 )
             seed_handles = set(call.seed_evidence_handles)
-            if not seed_handles & trigger_handles:
-                raise HandleAdmissionError(
-                    "investigation requires at least one current trigger Evidence seed"
-                )
             if not seed_handles <= set(evidence_by_handle):
                 raise HandleAdmissionError(
                     "investigation seed Evidence handle was not issued to this run"
@@ -1300,25 +1115,11 @@ class TrustedAdmission:
                     )
                 return clean
 
-            def ground_investigation_field(value: str) -> set[ObjectId]:
-                grounding = self._object_grounder.ground(
-                    context.tenant_id,
-                    value,
-                    candidate_handles,
-                    principal=context.principal,
-                )
-                if grounding.object_registry_version != context.object_registry_version:
-                    raise GroundingAdmissionError("object_registry_changed")
-                # An investigation asks for missing knowledge; unresolved language is not
-                # an identity assignment. Only resolved names contribute identity checks.
-                resolved = {
-                    ObjectId(item.object_handles[0].token)
-                    for item in grounding.resolutions
-                    if item.kind == ResolutionKind.RESOLVED
-                }
-                if not resolved <= set(object_by_id):
-                    raise GroundingAdmissionError("object_outside_issued_context")
-                return resolved
+            if (
+                self._object_grounder.object_registry_version(context.tenant_id)
+                != context.object_registry_version
+            ):
+                raise GroundingAdmissionError("object_registry_changed")
 
             question = clean_investigation_field(call.question, "question")
             materiality = clean_investigation_field(call.materiality, "materiality")
@@ -1326,34 +1127,7 @@ class TrustedAdmission:
                 call.resolution_need,
                 "resolution need",
             )
-            question_ids = ground_investigation_field(question)
-            materiality_ids = ground_investigation_field(materiality)
-            resolution_need_ids = ground_investigation_field(resolution_need)
             focus_ids = {object_by_handle[handle].object_id for handle in call.focus_objects}
-            grounded_ids = question_ids | materiality_ids | resolution_need_ids | focus_ids
-            authorized = {
-                object_id
-                for evidence_id in seed_ids
-                for object_id in evidence_by_id[evidence_id].bound_object_ids
-            }
-            authorized.update(
-                author_id
-                for evidence_id in seed_ids
-                if (author_id := evidence_by_id[evidence_id].author_object_id) is not None
-            )
-            unauthorized_people = tuple(
-                sorted(
-                    object_by_id[object_id].handle.token
-                    for object_id in grounded_ids
-                    if object_by_id[object_id].kind == ObjectKind.PERSON
-                    and object_id not in authorized
-                )
-            )
-            if unauthorized_people:
-                raise GroundingAdmissionError(
-                    "person_identity_not_authorized",
-                    unauthorized_people,
-                )
             access = AdmissionAccess(
                 labels=tuple(item.candidate.access for item in visible_evidence)
             ).derived_label()
@@ -1424,116 +1198,13 @@ def _canonical_id(item: IssuedBinding) -> str:
     return str(item.proposition_id)
 
 
-def _state_quality_flags(item: Evidence) -> frozenset[str]:
-    return frozenset(
-        key.removeprefix("quality.")
-        for key, value in item.candidate.attributes
-        if key.startswith("quality.") and value.casefold() in {"1", "true", "yes"}
-    )
-
-
-def _state_effective_at(items: tuple[Evidence, ...]) -> datetime | None:
-    return max(
-        (
-            effective_at
-            for item in items
-            if "ambiguous_event_time" not in _state_quality_flags(item)
-            and (
-                effective_at := item.candidate.source_updated_at or item.candidate.source_created_at
-            )
-            is not None
-        ),
-        default=None,
-    )
-
-
-def _validate_current_state_basis(
-    state_evidence: Callable[[EvidenceId], Evidence],
-    basis: tuple[IssuedEvidence, ...],
-    predecessor_evidence_ids: tuple[EvidenceId, ...] = (),
-) -> None:
-    candidate = tuple(state_evidence(item.evidence_id) for item in basis)
-    candidate_flags = tuple(_state_quality_flags(item) for item in candidate)
-    if all("stale_replica" in flags for flags in candidate_flags):
-        raise GroundingAdmissionError("object_state_stale_basis")
-    if not predecessor_evidence_ids:
-        if all("ambiguous_event_time" in flags for flags in candidate_flags):
-            raise GroundingAdmissionError("object_state_ambiguous_time")
-        return
-    predecessor = tuple(state_evidence(item) for item in predecessor_evidence_ids)
-    direct_revision = any(
-        current.candidate.source_instance_id == prior.candidate.source_instance_id
-        and current.candidate.source_item_key == prior.candidate.source_item_key
-        and current.candidate.predecessor_revision_key == prior.candidate.revision_key
-        for current in candidate
-        for prior in predecessor
-    )
-    predecessor_effective_at = _state_effective_at(predecessor)
-    if direct_revision or predecessor_effective_at is None:
-        return
-    candidate_effective_at = _state_effective_at(candidate)
-    if candidate_effective_at is None:
-        raise GroundingAdmissionError("object_state_ambiguous_time")
-    if candidate_effective_at < predecessor_effective_at:
-        raise GroundingAdmissionError("object_state_temporal_regression")
-
-
-def _native_signal_type(item: Evidence) -> str | None:
-    values = tuple(value for key, value in item.candidate.attributes if key == "native_signal_type")
-    if len(values) > 1:
-        raise GroundingAdmissionError("object_state_duplicate_signal_type")
-    return resolve_native_signal_type(item.candidate.source_instance_id, item.candidate.attributes)
-
-
-def _admit_state_epistemic_form(
-    state_evidence: Callable[[EvidenceId], Evidence],
-    form: StateEntryEpistemicForm,
-    basis: tuple[IssuedEvidence, ...],
-    statement: str,
-    *,
-    retained_evidence_ids: tuple[EvidenceId, ...] = (),
-) -> str:
-    evidence_ids = tuple(
-        dict.fromkeys(
-            (
-                *retained_evidence_ids,
-                *(item.evidence_id for item in basis),
-            )
-        )
-    )
-    evidence = tuple(state_evidence(evidence_id) for evidence_id in evidence_ids)
-    signal_types = tuple(_native_signal_type(item) for item in evidence)
-    # Claim strength is checked for every supporting item, for ADD and REVISE alike.
-    # Attribution is not a bypass for missing or unrecognized source semantics.
-    if not any(signal_types):
-        raise GroundingAdmissionError("object_state_signal_type_missing")
-    if any(signal_type is None for signal_type in signal_types):
-        raise GroundingAdmissionError("object_state_signal_type_incomplete")
-    try:
-        ceilings = tuple(
-            signal_type_epistemic_ceiling(cast(str, signal_type)) for signal_type in signal_types
-        )
-    except SignalTypeCatalogError:
-        raise GroundingAdmissionError("object_state_signal_type_unknown") from None
+def _admit_state_epistemic_form(form: StateEntryEpistemicForm, statement: str) -> str:
+    """Store the model's chosen qualification without source-type guesswork."""
     if form == StateEntryEpistemicForm.GOVERNING_FACT:
-        if any(ceiling != SignalTypeEpistemicCeiling.GOVERNING_FACT for ceiling in ceilings):
-            raise GroundingAdmissionError("object_state_epistemic_overclaim")
         return statement
-    if form == StateEntryEpistemicForm.QUALIFIED_SYNTHESIS:
-        source_ids = {item.candidate.source_instance_id for item in evidence}
-        if len(source_ids) < 2:
-            raise GroundingAdmissionError("object_state_synthesis_requires_independent_sources")
-        prefix = "Qualified synthesis: "
-    elif form == StateEntryEpistemicForm.ATTRIBUTED_REPORT:
-        prefix = "Attributed report: "
-    else:
-        return statement
-    if statement.casefold().startswith(prefix.casefold()):
-        return statement
-    qualified = prefix + statement
-    if len(qualified) > MAX_OBJECT_STATE_ENTRY_CHARACTERS:
-        raise ValueError(
-            f"statement after epistemic qualification has {len(qualified)} characters; "
-            f"entry limit is {MAX_OBJECT_STATE_ENTRY_CHARACTERS}"
-        )
-    return qualified
+    prefix = (
+        "Qualified synthesis: "
+        if form == StateEntryEpistemicForm.QUALIFIED_SYNTHESIS
+        else "Attributed report: "
+    )
+    return statement if statement.casefold().startswith(prefix.casefold()) else prefix + statement

@@ -11,7 +11,9 @@
         "evidence/006_document_indexes.sql",
         "evidence/007_document_integrity.sql",
         "evidence/008_identity_route_hold.sql",
-        "evidence/008_ingestion_route_readiness.sql"
+        "evidence/008_ingestion_route_readiness.sql",
+        "evidence/009_explicit_reassessment_routes.sql",
+        "evidence/010_current_document_visibility.sql"
       ]
     },
     {
@@ -29,7 +31,8 @@
         "objects/010_identity_invalidation_receipts.sql",
         "objects/011_identity_correction_support.sql",
         "objects/012_attributed_bindings.sql",
-        "objects/013_identity_label_search.sql"
+        "objects/013_identity_label_search.sql",
+        "objects/014_source_decision_bindings.sql"
       ]
     },
     {
@@ -59,7 +62,8 @@
       "migrations": [
         "retrieval/001_embeddings.sql",
         "retrieval/002_evidence_embeddings.sql",
-        "retrieval/003_state_discovery.sql"
+        "retrieval/003_state_discovery.sql",
+        "retrieval/004_bounded_state_cache.sql"
       ]
     },
     {
@@ -122,7 +126,44 @@
         "semantic_runs/054_decisions.sql",
         "semantic_runs/055_scenarios.sql",
         "semantic_runs/056_delegations.sql",
-        "semantic_runs/057_product_notifications.sql"
+        "semantic_runs/057_product_notifications.sql",
+        "semantic_runs/058_learning_goal_context.sql",
+        "semantic_runs/059_learning_expandable_context.sql",
+        "semantic_runs/060_product_goal_pins.sql",
+        "semantic_runs/061_learning_explanatory_depth.sql",
+        "semantic_runs/062_learning_consequence_selection.sql",
+        "semantic_runs/063_learning_future_evidence.sql",
+        "semantic_runs/064_learning_inquiry_review.sql",
+        "semantic_runs/065_unbounded_state_statements.sql",
+        "semantic_runs/066_learning_source_search.sql",
+        "semantic_runs/067_learning_explanation_continuity.sql",
+        "semantic_runs/068_learning_explanation_revision.sql",
+        "semantic_runs/069_learning_exploration.sql",
+        "semantic_runs/070_learning_working_explanation_capacity.sql",
+        "semantic_runs/071_learning_source_chronology.sql",
+        "semantic_runs/072_learning_explanation_selection.sql",
+        "semantic_runs/073_learning_retrieval_handoffs.sql",
+        "semantic_runs/074_learning_native_adoption.sql",
+        "semantic_runs/075_contextual_object_participants.sql",
+        "semantic_runs/076_journal_vacuum.sql",
+        "semantic_runs/076_learning_depth_budget.sql",
+        "semantic_runs/077_learning_complete_reads.sql",
+        "semantic_runs/078_learning_publication_pending.sql",
+        "semantic_runs/079_learning_local_settlement.sql",
+        "semantic_runs/080_learning_backlog_maintenance.sql",
+        "semantic_runs/081_learning_partial_novelty_review.sql",
+        "semantic_runs/082_learning_cross_owner_resumption.sql",
+        "semantic_runs/083_learning_explicit_search_breadth.sql",
+        "semantic_runs/084_learning_incremental_delivery.sql",
+        "semantic_runs/085_learning_investigation_sessions.sql",
+        "semantic_runs/086_learning_restore_continuous_pass.sql",
+        "semantic_runs/087_learning_mechanical_reuse.sql",
+        "semantic_runs/088_learning_account_effect.sql",
+        "semantic_runs/089_goal_reconciliation.sql",
+        "semantic_runs/090_person_goal_views.sql",
+        "semantic_runs/091_investigation_input_provenance.sql",
+        "semantic_runs/092_product_ask_requests.sql",
+        "semantic_runs/093_learning_cycle_progress.sql"
       ]
     },
     {
@@ -133,7 +174,9 @@
         "workflow_assimilation/003_reconciliation_fence_indexes.sql",
         "workflow_assimilation/004_shared_identity.sql",
         "workflow_assimilation/005_identity_recovery.sql",
-        "workflow_assimilation/006_gap_processing_changes.sql"
+        "workflow_assimilation/006_gap_processing_changes.sql",
+        "workflow_assimilation/007_recovery_accounting.sql",
+        "workflow_assimilation/008_recovery_vacuum.sql"
       ]
     },
     {

@@ -1,34 +1,55 @@
 """Product-facing projections built only from public Fyralis application contracts."""
 
-from fyralis.product.ask import ProductAskHttpApp, ProductAskRequest
+from fyralis.product.ask import ProductAskAction, ProductAskHttpApp, ProductAskRequest
 from fyralis.product.goals import (
+    ProductCompanyContext,
     ProductCompanyProjection,
+    ProductEvidenceSource,
     ProductGoalApiHttpApp,
     ProductGoalAttention,
     ProductGoalBrowserHttpApp,
+    ProductGoalConditionCoverage,
     ProductGoalFocus,
+    ProductGoalGap,
     ProductGoalHttpApp,
     ProductGoalIndex,
+    ProductGoalPreference,
     ProductGoalReviewItem,
     ProductGoalReviewQueue,
     ProductGoalService,
     ProductGoalSummary,
+    ProductGoalTrajectory,
+    ProductGoalWorkstream,
+    ProductStateChange,
+    ProductTrajectoryState,
+    ProductWorkstreamEvolution,
 )
 from fyralis.product.session import ProductBrowserSessionApp
 
 __all__ = [
+    "ProductAskAction",
     "ProductAskHttpApp",
     "ProductAskRequest",
     "ProductBrowserSessionApp",
+    "ProductCompanyContext",
     "ProductCompanyProjection",
+    "ProductEvidenceSource",
     "ProductGoalApiHttpApp",
     "ProductGoalAttention",
     "ProductGoalBrowserHttpApp",
+    "ProductGoalConditionCoverage",
     "ProductGoalFocus",
+    "ProductGoalGap",
     "ProductGoalHttpApp",
     "ProductGoalIndex",
+    "ProductGoalPreference",
     "ProductGoalReviewItem",
     "ProductGoalReviewQueue",
     "ProductGoalService",
     "ProductGoalSummary",
+    "ProductGoalTrajectory",
+    "ProductGoalWorkstream",
+    "ProductStateChange",
+    "ProductTrajectoryState",
+    "ProductWorkstreamEvolution",
 ]

@@ -1,0 +1,94 @@
+.draft-recovery-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+
+  background: #15271e42;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  backdrop-filter: blur(6px);
+}
+.draft-recovery {
+  width: min(680px, 100%);
+  max-height: 100%;
+  overflow: auto;
+
+  background: var(--surface);
+  color: var(--ink);
+
+  border-radius: 20px;
+
+  padding: 28px;
+
+  box-shadow: var(--shadow-dialog);
+}
+.draft-recovery > header {
+  display: flex;
+  align-items: start;
+  gap: 24px;
+  justify-content: space-between;
+}
+.draft-recovery h2,
+.draft-recovery h3 {
+  margin: 0 0 12px;
+}
+.draft-recovery p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.draft-recovery article {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.draft-recovery textarea {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #bdc9c0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.draft-recovery button {
+  background: #f4f7f3;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 10px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+.draft-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.draft-recovery button:focus-visible {
+  outline: 2px solid #34694d;
+  outline-offset: 3px;
+}
+.draft-discard-confirmation {
+  margin-top: 12px;
+  padding: 12px;
+  background: #fff7e5;
+  border-radius: 8px;
+}
+.draft-discard-confirmation button + button {
+  margin-left: 8px;
+}
+@media (max-width: 600px) {
+  .draft-recovery-backdrop {
+    padding: 12px;
+  }
+  .draft-recovery {
+    padding: 18px;
+  }
+  .drafts-entry {
+    display: inline-flex !important;
+  }
+}

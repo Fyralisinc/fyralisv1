@@ -26,6 +26,7 @@ from fyralis.retrieval import (
 )
 from fyralis.semantic_loop.types import QuestionInputClosure
 from tests.goals.test_goal_store import scenario as scenario
+from tests.retrieval.conftest import register_object
 
 
 @pytest.fixture
@@ -108,6 +109,30 @@ def gap(scenario, connection_factory, instant):
         return refresh, lease, frozen, ReleasedQuestionAnswer(answer=answer, receipt=receipt)
 
     return store, goal, principal, freeze, scenario
+
+
+def test_contextual_goal_participant_is_watched_without_becoming_grounding(
+    scenario, connection_factory, instant
+):
+    tenant, principal, _, _, goals, _, op, _, registry, _ = scenario
+    partner = register_object(registry, tenant, "OL", "gap-context")
+    goal = goals.apply(
+        tenant,
+        RunId("first"),
+        principal,
+        (op(contextual_object_ids=(partner.object_id,)),),
+        expected_publication_sequence=0,
+    ).versions[0]
+    store = PostgresGoalGapStore(connection_factory, clock=FrozenClock(instant))
+    view = store.ensure_view(principal, goal)
+    with connection_factory() as connection:
+        rows = connection.execute(
+            """SELECT kind, key FROM semantic_runs.goal_gap_watches
+            WHERE tenant_id=%s AND view_id=%s""",
+            (str(tenant), view.view_id),
+        ).fetchall()
+    assert ("object", str(partner.object_id)) in rows
+    assert partner.object_id not in goal.grounded_object_ids
 
 
 def test_scope_command_alias_and_changed_target_conflict(gap):

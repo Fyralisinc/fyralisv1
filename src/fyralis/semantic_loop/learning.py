@@ -30,7 +30,6 @@ from fyralis.foundation import (
 )
 from fyralis.semantic_loop.errors import SemanticJournalError, SemanticRunConflict
 from fyralis.semantic_loop.object_states import (
-    MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     CapabilityAssessment,
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateConflict,
@@ -60,6 +59,15 @@ LEARNING_PROMPT_VERSION: Literal["learning-prompt-v2"] = "learning-prompt-v2"
 ConnectionFactory = Callable[[], Connection[Any]]
 
 
+class LearningSourceMetadata(Contract):
+    """Original record dates and locator; never an inferred business effective date."""
+
+    evidence_id: NonEmpty
+    source_created_at: datetime | None = None
+    source_updated_at: datetime | None = None
+    source_locator: NonEmpty
+
+
 class LearningStateEntryVersion(Contract):
     """One immutable State-entry version inside a selected trajectory."""
 
@@ -68,8 +76,11 @@ class LearningStateEntryVersion(Contract):
     state_effect_digest: Digest
     entry_version_id: NonEmpty
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
-    statement: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)]
+    statement: Annotated[str, Field(min_length=1)]
     source_lineage_ids: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
+    source_metadata: tuple[LearningSourceMetadata, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
 
 class LearningTrajectory(Contract):
@@ -79,8 +90,8 @@ class LearningTrajectory(Contract):
     episode_id: NonEmpty
     access_scope_digest: Digest
     context_truncated: bool = False
-    # Selection bounds neighborhood entries; explicit source versions and the one
-    # Search expansion must not be discarded by a presentation-container ceiling.
+    # Selection bounds neighborhood entries; explicit source versions and explicit
+    # Search expansions must not be discarded by a presentation-container ceiling.
     entries: Annotated[tuple[LearningStateEntryVersion, ...], Field(min_length=1)]
 
     @model_serializer(mode="wrap")
@@ -106,9 +117,9 @@ class LearningTrajectory(Contract):
 class LearningCounterexampleReview(Contract):
     """Trusted record of which bounded trajectories were checked against a candidate structure."""
 
-    reviewed_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field(min_length=1, max_length=12)]
-    counterexample_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field(max_length=12)] = ()
-    falsification_test_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field(max_length=12)] = ()
+    reviewed_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field(min_length=1)]
+    counterexample_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field()] = ()
+    falsification_test_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field()] = ()
     alternative_explanations_considered: Annotated[
         tuple[Annotated[str, Field(min_length=1, max_length=500)], ...], Field(max_length=8)
     ] = ()
@@ -138,7 +149,7 @@ class ActiveSynthesizedEntry(Contract):
         default=None, exclude_if=lambda value: value is None
     )
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
-    statement: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)]
+    statement: Annotated[str, Field(min_length=1)]
 
 
 class ShadowLearningContext(Contract):
@@ -154,7 +165,7 @@ class ShadowLearningContext(Contract):
     assessment_operation: Literal["add", "revise", "close"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
-    trajectories: Annotated[tuple[LearningTrajectory, ...], Field(min_length=1, max_length=12)]
+    trajectories: Annotated[tuple[LearningTrajectory, ...], Field(min_length=1)]
     eligible_owner_ids_nearest_first: Annotated[
         tuple[ObjectId, ...], Field(min_length=1, max_length=8)
     ]
@@ -195,16 +206,14 @@ class ShadowLearningProposal(Contract):
         default=None, exclude_if=lambda value: value is None
     )
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
-    statement: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)]
+    statement: Annotated[str, Field(min_length=1)]
     owner_object_id: ObjectId
     target_entry_version_id: str | None = None
-    basis_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field(min_length=1, max_length=12)]
+    basis_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field(min_length=1)]
     basis_entry_version_ids: Annotated[tuple[NonEmpty, ...], Field(min_length=1, max_length=64)]
     counterexample_review_digest: Digest
-    addressed_counterexample_trajectory_ids: Annotated[
-        tuple[NonEmpty, ...], Field(max_length=12)
-    ] = ()
-    falsification_test_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field(max_length=12)] = ()
+    addressed_counterexample_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field()] = ()
+    falsification_test_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field()] = ()
 
     @model_validator(mode="after")
     def ordered_references(self) -> ShadowLearningProposal:
@@ -249,10 +258,10 @@ class ShadowLearningReceipt(Contract):
     disposition: Literal["candidate", "rejected"]
     rejection_reasons: tuple[str, ...]
     natural_owner_id: ObjectId
-    independent_episode_count: Annotated[int, Field(ge=0, le=12)] | None = Field(
+    independent_episode_count: Annotated[int, Field(ge=0)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
-    assessed_grounding_case_count: Annotated[int, Field(ge=0, le=12)] | None = Field(
+    assessed_grounding_case_count: Annotated[int, Field(ge=0)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     basis_trajectory_ids: tuple[NonEmpty, ...]
@@ -368,7 +377,7 @@ class LearningModelRequest(Contract):
     )
     prompt_version: Literal["learning-prompt-v1", "learning-prompt-v2"] = LEARNING_PROMPT_VERSION
     learning_run_id: RunId
-    trajectories: Annotated[tuple[LearningTrajectory, ...], Field(min_length=1, max_length=12)]
+    trajectories: Annotated[tuple[LearningTrajectory, ...], Field(min_length=1)]
     eligible_owner_ids_nearest_first: Annotated[
         tuple[ObjectId, ...], Field(min_length=1, max_length=8)
     ]
@@ -403,17 +412,15 @@ class LearningModelOutput(Contract):
         default=None, exclude_if=lambda value: value is None
     )
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
-    statement: (
-        Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)] | None
-    ) = None
+    statement: Annotated[str, Field(min_length=1)] | None = None
     owner_object_id: ObjectId | None = None
     target_entry_version_id: str | None = None
-    basis_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field(max_length=12)] = ()
+    basis_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field()] = ()
     basis_entry_version_ids: Annotated[tuple[NonEmpty, ...], Field(max_length=64)] = ()
-    counterexample_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field(max_length=12)] = ()
+    counterexample_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field()] = ()
     close_disposition: ObjectLocalStateCloseDisposition | None = None
-    close_reason: Annotated[str, Field(min_length=1, max_length=1_000)] | None = None
-    reason: Annotated[str, Field(min_length=1, max_length=1_000)]
+    close_reason: Annotated[str, Field(min_length=1)] | None = None
+    reason: Annotated[str, Field(min_length=1)]
 
     @field_validator(
         "basis_trajectory_ids",

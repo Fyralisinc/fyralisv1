@@ -28,6 +28,7 @@ from fyralis.answering import (
 from fyralis.app.goal_declarations import GoalDeclarationAuthorizer
 from fyralis.app.goal_feedback import (
     authorize_inputs,
+    load_feedback_sources,
     lock_feedback,
     next_inputs,
     release_inputs,
@@ -35,7 +36,15 @@ from fyralis.app.goal_feedback import (
 )
 from fyralis.app.goal_gaps import GoalGapAuthorizer, GoalGapService
 from fyralis.app.goal_next_acceptance import check_next_changes, lock_next_inputs
-from fyralis.foundation import Clock, FyralisError, PrincipalContext, RunId, SystemClock
+from fyralis.foundation import (
+    Clock,
+    EvidenceId,
+    FyralisError,
+    ObjectId,
+    PrincipalContext,
+    RunId,
+    SystemClock,
+)
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import SemanticExecutionConfig, goal_digest
 
@@ -74,6 +83,14 @@ class GoalOutcomeService:
         except (FyralisError, PermissionError) as error:
             raise GoalOutcomeDenied("Expectation original inputs are inaccessible") from error
         return row, baseline
+
+    def maintain(
+        self, principal: PrincipalContext, *, limit: int = 1, goal_ids: tuple[str, ...] = ()
+    ) -> tuple[int, int]:
+        """Evaluate changed observations/review timers and recover exact saved receipts."""
+        from fyralis.app.goal_outcome_maintenance import maintain_outcomes
+
+        return maintain_outcomes(self, principal, limit=limit, goal_ids=goal_ids)
 
     def read(
         self, principal: PrincipalContext, goal_id: str, expectation_id: str
@@ -153,6 +170,82 @@ class GoalOutcomeService:
             "complete": False,
         }
 
+    def observations(
+        self,
+        principal: PrincipalContext,
+        goal_id: str,
+        expectation_id: str,
+        *,
+        cursor: str = "",
+        limit: int = 20,
+    ) -> dict[str, Any]:
+        """Read bounded original reports so a person can select an explicit correction."""
+        from fyralis.evidence import EvidenceLedger
+        from fyralis.objects import ObjectRegistry
+
+        if not 1 <= limit <= 50 or (cursor and (not cursor.isdecimal() or int(cursor) < 1)):
+            raise ValueError("Observation pagination is invalid")
+        self._load(principal, goal_id, expectation_id)
+        goal = self._gaps.get(principal, goal_id).goal
+        grant = (
+            None
+            if self._observation_authorizer is None
+            else self._observation_authorizer(principal, goal.owner_object_id)
+        )
+        can_correct = grant is not None and grant.required_compartments <= principal.compartments
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT evidence_id,evidence_sequence FROM evidence.items "
+                "WHERE tenant_id=%s AND source_instance_id='fyralis:human-goal-outcomes:v1' "
+                "AND attributes @> %s AND access_compartments <@ %s "
+                + ("AND evidence_sequence < %s " if cursor else "")
+                + "ORDER BY evidence_sequence DESC LIMIT %s",
+                (
+                    str(principal.tenant_id),
+                    Jsonb([["goal_id", goal_id], ["expectation_id", expectation_id]]),
+                    sorted(principal.compartments),
+                    *((int(cursor),) if cursor else ()),
+                    limit + 1,
+                ),
+            ).fetchall()
+        ledger = EvidenceLedger(self._connect)
+        objects = ObjectRegistry(self._connect, ledger)
+        reports = {
+            str(report.evidence_id): report
+            for report in ledger.get_many(
+                principal.tenant_id, tuple(row[0] for row in rows), principal
+            )
+        }
+        items = []
+        for evidence_id, _sequence in rows[:limit]:
+            report = reports.get(str(evidence_id))
+            if report is None:
+                continue
+            attributes = dict(report.candidate.attributes)
+            actor_id = attributes.get("actor_object_id")
+            actor = (
+                objects.get(principal.tenant_id, ObjectId(actor_id), principal)
+                if actor_id
+                else None
+            )
+            items.append(
+                {
+                    "evidence_id": str(report.evidence_id),
+                    "text": report.candidate.content,
+                    "reported_at": (
+                        report.candidate.source_created_at or report.recorded_at
+                    ).isoformat(),
+                    "author_name": actor.canonical_name if actor is not None else None,
+                    "corrects_evidence_id": attributes.get("corrects_evidence_id") or None,
+                    "can_correct": can_correct,
+                }
+            )
+        return {
+            "items": items,
+            "next_cursor": str(rows[limit - 1][1]) if len(rows) > limit and items else None,
+            "complete": len(rows) <= limit and len(reports) == len(rows),
+        }
+
     def evaluate(
         self,
         principal: PrincipalContext,
@@ -178,6 +271,7 @@ class GoalOutcomeService:
             expectation = self._store.payload(expectation_row)
             inputs = next_inputs(baseline)
             context = expectation.context
+            prior_sources: tuple[EvidenceId, ...] = ()
             if command.expected_assessment_id:
                 prior = self.read_evaluation(
                     principal, goal_id, expectation_id, command.expected_assessment_id
@@ -186,6 +280,11 @@ class GoalOutcomeService:
                 assert prior_row is not None and prior_row["released"] is not None
                 prior_release = ReleasedQuestionAnswer.model_validate_json(
                     json.dumps(prior_row["released"])
+                )
+                prior_sources = tuple(
+                    citation.evidence_id
+                    for segment in prior_release.answer.segments
+                    for citation in segment.citations
                 )
                 inputs = unique_inputs((*inputs, *release_inputs(prior_release)))
                 context = context.model_copy(
@@ -218,6 +317,16 @@ class GoalOutcomeService:
                 goal_id=goal_id,
                 goal_outcome_context=context,
                 goal_feedback_inputs=inputs,
+                context_evidence_ids=tuple(dict.fromkeys((
+                    *load_feedback_sources(
+                        self._connect, principal, goal_id, boot.snapshot,
+                        expectation_id=expectation_id,
+                    ),
+                    *prior_sources,
+                    *(citation.evidence_id
+                      for segment in baseline.released.answer.segments
+                      for citation in segment.citations),
+                ))),
                 config=self._config.model_copy(
                     update={
                         "goal_gap": False,

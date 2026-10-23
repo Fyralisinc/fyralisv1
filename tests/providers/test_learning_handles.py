@@ -140,3 +140,23 @@ def test_pass_known_handle_does_not_grant_question_read_authority():
     decoded = handles.decode(other_question)
     with pytest.raises(ValueError, match="issued to this question"):
         read_material(question, tuple(decoded["entry_version_ids"]))
+
+
+def test_tuple_read_feedback_uses_existing_handles_without_issuing_rejected_references():
+    handles = LearningHandles()
+    handles.issue({"entry_version_id": "cursor-version"})
+    receipt = {
+        "status": "needs_material",
+        "pending_reads": (
+            {"kind": "history", "entry_version_id": "cursor-version", "after_sequence": 12},
+        ),
+        "issues": ({"entry_version_ids": ("unknown-rejected-version",)},),
+    }
+    view = handles.display(receipt)
+    assert view["pending_reads"][0]["entry_version_id"] == "S1"
+    assert handles.decode({"entry_version_id": view["pending_reads"][0]["entry_version_id"]}) == {
+        "entry_version_id": "cursor-version"
+    }
+    assert view["issues"][0]["entry_version_ids"] == ["unknown-rejected-version"]
+    with pytest.raises(ValueError, match="Unknown S reference handle"):
+        handles.decode({"entry_version_id": "unknown-rejected-version"})

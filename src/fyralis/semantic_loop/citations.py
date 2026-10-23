@@ -15,10 +15,21 @@ def require_citations(value: str, field: str) -> None:
         raise ValueError(f"{field} requires at least one issued Evidence citation")
 
 
-def strip_citations(value: str) -> str:
+def strip_citations(value: str, *, issued_references: tuple[str, ...] = ()) -> str:
     """Remove trusted citation markers from model-authored language."""
 
     stripped = _CITATION.sub("", value)
+    if issued_references:
+        stripped = re.sub(r"\s*\[citations?\](?=[.!?]?$)", "", stripped, flags=re.I)
+        reference = "(?:" + "|".join(re.escape(item) for item in issued_references) + ")"
+        # Remove only a trailing annotation made entirely of issued references.
+        # Keep unknown tokens, substantive parentheticals and quoted source text.
+        for opening, closing in (("(", ")"), ("[", "]")):
+            stripped = re.sub(
+                r"\s*" + re.escape(opening) + r"(?:(?:State|Citations):\s*)?" + reference
+                + r"(?:\s*[,;]\s*" + reference + r")*" + re.escape(closing)
+                + r"(?=[.!?]?$)", "", stripped,
+            )
     stripped = re.sub(r"[ \t]+([,.;:!?])", r"\1", stripped)
     return " ".join(stripped.split())
 

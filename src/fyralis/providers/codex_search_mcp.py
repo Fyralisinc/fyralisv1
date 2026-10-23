@@ -11,29 +11,101 @@ from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from datetime import UTC, datetime
 from threading import Event, Lock, Thread
-from typing import Annotated, Any, NoReturn, cast
+from typing import Annotated, Any, Literal, NoReturn, cast
 
 from mcp.server import MCPServer
 from mcp.server.context import CallNext, HandlerResult, ServerRequestContext
 from mcp.server.extension import Extension
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import CallToolRequestParams, CallToolResult, TextContent
-from pydantic import BeforeValidator, Field
+from pydantic import BeforeValidator, Field, WithJsonSchema
 from uvicorn import Config, Server
 
 from fyralis.foundation import FyralisError
 from fyralis.objects import IdentityModelOutput, IdentityValidationError
-from fyralis.providers.identity_batch import IdentityBatchDecisions, IdentityBatchLookup
-from fyralis.providers.learning_material import MaterialContext, MaterialRead
-from fyralis.providers.learning_wire import learning_hypothesis_schema
+from fyralis.providers.evidence_navigation import EvidenceNavigation
+from fyralis.providers.identity_batch import IdentityBatchLookup, IdentityWireBatchDecisions
+from fyralis.providers.learning_material import MaterialContext, MaterialHistoryRead, MaterialRead
+from fyralis.providers.learning_wire import learning_effect_schema, learning_hypothesis_schema
+from fyralis.retrieval import RetrievalNotFound, SourceReadPage
 from fyralis.semantic_loop import (
+    GOAL_REVIEW_TOOL_LIMIT,
+    IDENTITY_REVIEW_TOOL_LIMIT,
+    GoalReviewSession,
+    IdentityReviewSession,
     InlineSearchExecutor,
     InlineSearchQuestions,
+    LearningBudgetPaused,
     SemanticHostDefect,
+)
+from fyralis.semantic_loop.person_goals import (
+    PersonGoalCoverageReview,
+    PersonGoalSession,
+    PersonGoalUnderstanding,
+    person_goal_schema,
 )
 
 _HOST = "127.0.0.1"
+_LEARNING_PASS_TOOL_LIMIT = 128  # One shared resource allowance, independent of Search depth.
 McpEventSink = Callable[[dict[str, object]], None]
+
+_AMENDMENT_INPUT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "description": "Use exactly one returned digest. Keep edits inside replacements.",
+    "properties": {
+        "digest": {"type": "string", "description": "Digest of a settled draft."},
+        "repair_digest": {"type": "string", "description": "Digest of a rejected proposal."},
+        "replacements": {
+            "type": "array",
+            "items": {
+                "anyOf": [
+                    {
+                        "type": "object",
+                        "properties": {
+                            "path": {
+                                "type": "array",
+                                "items": {"anyOf": [{"type": "string"}, {"type": "integer"}]},
+                                "minItems": 1,
+                                "maxItems": 8,
+                                "description": (
+                                    "Path segments, not a dotted string. Start with response, "
+                                    "source_reviews, or identity_batch."
+                                ),
+                            },
+                            "value": {},
+                            "remove": {"type": "boolean", "const": True},
+                        },
+                        "required": ["path"],
+                        "oneOf": [{"required": ["value"]}, {"required": ["remove"]}],
+                        "additionalProperties": False,
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "object": {"type": "string"},
+                            "belief_index": {"type": "integer", "minimum": 0},
+                            "belief": {},
+                        },
+                        "required": ["object", "belief_index", "belief"],
+                        "additionalProperties": False,
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "evidence": {"type": "string"},
+                            "candidate_index": {"type": "integer", "minimum": 0},
+                            "candidate": {},
+                        },
+                        "required": ["evidence", "candidate_index", "candidate"],
+                        "additionalProperties": False,
+                    },
+                ]
+            },
+        },
+    },
+    "oneOf": [{"required": ["digest"]}, {"required": ["repair_digest"]}],
+    "additionalProperties": False,
+}
 
 
 def _identity_json_input(value: object) -> IdentityModelOutput:
@@ -44,8 +116,8 @@ def _identity_json_input(value: object) -> IdentityModelOutput:
     return IdentityModelOutput.model_validate_json(json.dumps(value))
 
 
-def _batch_input(value: Any) -> IdentityBatchDecisions:
-    return IdentityBatchDecisions.model_validate_json(json.dumps(value))
+def _batch_input(value: Any) -> IdentityWireBatchDecisions:
+    return IdentityWireBatchDecisions.model_validate_json(json.dumps(value))
 
 
 def _batch_lookup_input(value: Any) -> IdentityBatchLookup:
@@ -62,8 +134,11 @@ class _StrictSearchArguments(Extension):
         self.invalid_learning_submit: Callable[[object], dict[str, object]] | None = None
         self.pass_arguments: dict[str, set[str]] | None = None
         self.pass_calls = 0
+        self.pass_tool_limit = 32
+        self.pass_control_tools: frozenset[str] = frozenset()
         self.result_label = "Learning result is in structuredContent."
         self.budget_label = "Learning pass tool budget exhausted"
+        self.checkpoint_budget: Callable[[str, dict[str, Any]], dict[str, object]] | None = None
 
     async def intercept_tool_call(
         self,
@@ -77,17 +152,39 @@ class _StrictSearchArguments(Extension):
             "lookup_objects": {"names"},
             "search_state_history": {"questions"},
             "submit_learning_result": {"result"},
+            "read_goal_reasoning": set(),
+            "read_goal_source": {"source", "offset"},
+            "search_goal_reasoning": {"questions"},
+            "submit_goal_reasoning": {"result"},
         }
         if self.pass_arguments is not None:
             self.pass_calls += 1
-            if self.pass_calls > 32:
+            if (
+                self.pass_calls > self.pass_tool_limit
+                and params.name not in self.pass_control_tools
+            ):
+                checkpoint = (
+                    self.checkpoint_budget(params.name, dict(params.arguments or {}))
+                    if self.checkpoint_budget is not None
+                    else None
+                )
                 return CallToolResult(
                     content=[TextContent(type="text", text=self.budget_label)],
+                    structured_content=checkpoint,
                     is_error=True,
                 )
             expected = self.pass_arguments
         supplied = set(params.arguments or {})
-        invalid = params.name in expected and supplied != expected[params.name]
+        required = expected.get(params.name, set())
+        optional = {
+            "read_learning_history": {"after_sequence"},
+            "read_learning_source": {"offset"},
+            "search_memory": {"breadth"},
+            "search_state_history": {"rationale", "source_reads", "expand"},
+        }.get(params.name, set())
+        if self.pass_arguments is not None and params.name == "submit_learning_result":
+            optional = {"explanation"}
+        invalid = params.name in expected and not (required <= supplied <= required | optional)
         if invalid:
             self._rejected(f"{params.name}_invalid_arguments")
             if params.name == "submit_learning_result" and self.invalid_learning_submit is not None:
@@ -108,6 +205,26 @@ class _StrictSearchArguments(Extension):
                 is_error=True,
             )
         response = await call_next(ctx)
+        if (
+            params.name == "read_evidence"
+            and isinstance(response, CallToolResult)
+            and response.is_error
+        ):
+            self._rejected("read_evidence_invalid_arguments")
+            response = response.model_copy(
+                update={
+                    "content": [
+                        TextContent(
+                            type="text",
+                            text=(
+                                "read_evidence requires reads with an issued evidence handle "
+                                "and integer "
+                                "start/end character offsets. Check navigation before retrying."
+                            ),
+                        )
+                    ],
+                }
+            )
         if (
             (self.pass_arguments is not None or params.name == "search_memory")
             and isinstance(response, CallToolResult)
@@ -230,20 +347,50 @@ class CodexSearchMcpServer:
         execute_search: InlineSearchExecutor | None,
         *,
         refresh_context: Callable[[], dict[str, Any]] | None = None,
+        evidence_navigation: EvidenceNavigation | None = None,
         event_sink: McpEventSink | None = None,
         tool_result_sink: McpEventSink | None = None,
         event_context: dict[str, object] | None = None,
         apply_identity: Callable[[IdentityModelOutput], dict[str, object]] | None = None,
         lookup_identity: Callable[[tuple[str, ...]], dict[str, object]] | None = None,
-        learning_search: Callable[[tuple[str, ...]], dict[str, object]] | None = None,
+        learning_search: Callable[..., dict[str, object]] | None = None,
         submit_learning: Callable[[object], dict[str, object]] | None = None,
         learning_pass_tools: dict[str, Callable[[dict[str, Any]], dict[str, object]]] | None = None,
+        goal_reasoning_tools: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] | None = None,
+        learning_budget_checkpoint: Callable[[str, dict[str, Any]], dict[str, object]]
+        | None = None,
         discovery_schema: dict[str, object] | None = None,
         identity_batch_tools: dict[str, Callable[..., dict[str, object]]] | None = None,
         state_review_tools: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] | None = None,
         lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        identity_review: IdentityReviewSession | None = None,
+        goal_review: GoalReviewSession | None = None,
+        person_goals: PersonGoalSession | None = None,
+        person_goals_review: bool = False,
     ) -> None:
+        if any(x is not None for x in (identity_review, goal_review, person_goals)) and any(
+            x is not None
+            for x in (
+                execute_search,
+                refresh_context,
+                evidence_navigation,
+                apply_identity,
+                lookup_identity,
+                learning_search,
+                submit_learning,
+                learning_pass_tools,
+                learning_budget_checkpoint,
+                discovery_schema,
+                identity_batch_tools,
+                state_review_tools,
+                lookup_investigations,
+                lookup_goals,
+            )
+        ):
+            raise ValueError("Maintenance review owns its read-only tool surface")
+        if sum(x is not None for x in (identity_review, goal_review, person_goals)) > 1:
+            raise ValueError("Choose one maintenance review surface")
         if identity_batch_tools is not None and any(
             x is not None
             for x in (apply_identity, lookup_identity, learning_search, learning_pass_tools)
@@ -265,11 +412,21 @@ class CodexSearchMcpServer:
                 or apply_identity is not None
             ):
                 raise ValueError("Learning requires its own Search and submission tools only")
-        elif execute_search is None:
+        elif all(
+            x is None
+            for x in (
+                execute_search,
+                identity_review,
+                goal_review,
+                person_goals,
+                goal_reasoning_tools,
+            )
+        ):
             raise ValueError("Search executor is required")
         self.token = secrets.token_urlsafe(32)
         self.token_environment_variable = f"FYRALIS_MCP_TOKEN_{secrets.token_hex(8).upper()}"
         self.session_id = f"mcp_{secrets.token_hex(12)}"
+        self._navigation = evidence_navigation
         self._refresh_context = refresh_context
         self._execute_search = execute_search
         self._event_sink = event_sink
@@ -277,6 +434,8 @@ class CodexSearchMcpServer:
         self._event_context = dict(event_context or {})
         self._execution_lock = Lock()
         self._host_defect: SemanticHostDefect | None = None
+        self._learning_budget_checkpoint = learning_budget_checkpoint
+        self._learning_budget_receipt: dict[str, object] | None = None
         self._closed = Event()
         self._call_ordinal = 0
         self._socket: socket.socket | None = None
@@ -286,7 +445,11 @@ class CodexSearchMcpServer:
         self._mcp = MCPServer(
             "fyralis-private-search",
             instructions=(
-                "Authorized State-history Search and trusted Learning submission."
+                "Goal review: search original sources and State, then submit supported nominations."
+                if goal_review is not None
+                else "Read-only Learning identity review. No identity or semantic writes available."
+                if identity_review is not None
+                else "Authorized State/source Search and trusted Learning submission."
                 if learning_search is not None or learning_pass_tools is not None
                 else "Authorized Fyralis investigation tools. Identity decisions are writes."
                 if apply_identity is not None
@@ -297,6 +460,160 @@ class CodexSearchMcpServer:
         )
 
         self._register_search(execute_search)
+
+        if goal_review is not None:
+            strict_arguments.pass_arguments = {
+                "search_goal_context": {"goal", "query"},
+                "read_goal_source": {"source", "offset"},
+                "submit_goal_review": {"result"},
+            }
+            strict_arguments.pass_tool_limit = GOAL_REVIEW_TOOL_LIMIT
+            strict_arguments.budget_label = "Goal review tool budget exhausted"
+            strict_arguments.result_label = "Goal review result is in structuredContent."
+
+            @self._mcp.tool(name="search_goal_context", structured_output=True)
+            def search_goal_context(goal: str, query: str) -> dict[str, object]:
+                with self._execution_lock:
+                    result = goal_review.search_context(goal, query)
+                    self._emit_tool_result({"event": "goal_review_search", "result": result})
+                    return result
+
+            @self._mcp.tool(name="read_goal_source", structured_output=True)
+            def read_goal_source(source: str, offset: int) -> dict[str, object]:
+                with self._execution_lock:
+                    result = goal_review.read_source(source, offset)
+                    self._emit_tool_result({"event": "goal_review_read", "result": result})
+                    return result
+
+            @self._mcp.tool(name="submit_goal_review", structured_output=True)
+            def submit_goal_review(
+                result: Annotated[
+                    dict[str, Any], WithJsonSchema(GoalReviewSession.submission_schema())
+                ],
+            ) -> dict[str, object]:
+                with self._execution_lock:
+                    receipt = goal_review.submit(result)
+                    self._emit_tool_result(
+                        {"event": "goal_review_submission", "arguments": result, "result": receipt}
+                    )
+                    return receipt
+
+        if person_goals is not None:
+            submit_name = (
+                "review_person_goal_coverage" if person_goals_review else "submit_person_goals"
+            )
+            strict_arguments.pass_arguments = {
+                "read_person_goal": {"goal"},
+                "read_person_source": {"source", "offset"},
+                "search_person_sources": {"query"},
+                submit_name: {"result"},
+            }
+            strict_arguments.pass_tool_limit = 96
+            strict_arguments.budget_label = "Personal Goal source-tool budget exhausted"
+            strict_arguments.pass_control_tools = frozenset({submit_name})
+            strict_arguments.result_label = "Personal Goal result is in structuredContent."
+
+            @self._mcp.tool(name="read_person_goal", structured_output=True)
+            def read_person_goal(goal: str) -> dict[str, Any]:
+                with self._execution_lock:
+                    result = person_goals.goal(goal)
+                    self._emit_tool_result({"event": "person_goal_read", "result": result})
+                    return result
+
+            @self._mcp.tool(name="read_person_source", structured_output=True)
+            def read_person_source(source: str, offset: int) -> dict[str, Any]:
+                with self._execution_lock:
+                    result = person_goals.source(source, offset)
+                    self._emit_tool_result({"event": "person_source_read", "result": result})
+                    return result
+
+            @self._mcp.tool(name="search_person_sources", structured_output=True)
+            def search_person_sources(query: str) -> dict[str, Any]:
+                with self._execution_lock:
+                    result = person_goals.search(query)
+                    self._emit_tool_result({"event": "person_source_search", "result": result})
+                    return result
+
+            if person_goals_review:
+
+                @self._mcp.tool(name="review_person_goal_coverage", structured_output=True)
+                def review_person_goal_coverage(
+                    result: Annotated[
+                        dict[str, Any], WithJsonSchema(person_goal_schema(PersonGoalCoverageReview))
+                    ],
+                ) -> dict[str, Any]:
+                    with self._execution_lock:
+                        receipt = person_goals.check_coverage(result)
+                        self._emit_tool_result(
+                            {
+                                "event": "person_goal_coverage",
+                                "arguments": result,
+                                "result": receipt,
+                            }
+                        )
+                        return receipt
+
+            else:
+
+                @self._mcp.tool(name="submit_person_goals", structured_output=True)
+                def submit_person_goals(
+                    result: Annotated[
+                        dict[str, Any], WithJsonSchema(person_goal_schema(PersonGoalUnderstanding))
+                    ],
+                ) -> dict[str, Any]:
+                    with self._execution_lock:
+                        receipt = person_goals.submit(result)
+                        self._emit_tool_result(
+                            {
+                                "event": "person_goal_submission",
+                                "arguments": result,
+                                "result": receipt,
+                            }
+                        )
+                        return receipt
+
+        if identity_review is not None:
+            strict_arguments.pass_arguments = {
+                "search_identity_evidence": {"pair", "query"},
+                "read_identity_source": {"source", "offset"},
+                "submit_identity_review": {"result"},
+            }
+            strict_arguments.pass_tool_limit = IDENTITY_REVIEW_TOOL_LIMIT
+            strict_arguments.budget_label = "Identity review tool budget exhausted"
+            strict_arguments.result_label = (
+                "Read-only identity review result is in structuredContent."
+            )
+
+            @self._mcp.tool(name="search_identity_evidence", structured_output=True)
+            def search_identity_evidence(pair: str, query: str) -> dict[str, object]:
+                with self._execution_lock:
+                    result = identity_review.search_evidence(pair, query)
+                    self._emit_tool_result({"event": "identity_review_search", "result": result})
+                    return result
+
+            @self._mcp.tool(name="read_identity_source", structured_output=True)
+            def read_identity_source(source: str, offset: int) -> dict[str, object]:
+                with self._execution_lock:
+                    result = identity_review.read_source(source, offset)
+                    self._emit_tool_result({"event": "identity_review_read", "result": result})
+                    return result
+
+            @self._mcp.tool(name="submit_identity_review", structured_output=True)
+            def submit_identity_review(
+                result: Annotated[
+                    dict[str, Any], WithJsonSchema(IdentityReviewSession.submission_schema())
+                ],
+            ) -> dict[str, object]:
+                with self._execution_lock:
+                    receipt = identity_review.submit(result)
+                    self._emit_tool_result(
+                        {
+                            "event": "identity_review_submission",
+                            "arguments": result,
+                            "result": receipt,
+                        }
+                    )
+                    return receipt
 
         self._register_identity_batch(identity_batch_tools, strict_arguments)
 
@@ -319,6 +636,39 @@ class CodexSearchMcpServer:
                 strict_arguments.result_label = "Trusted review result is in structuredContent."
                 strict_arguments.budget_label = "Assimilation conversation tool budget exhausted"
 
+        if evidence_navigation is not None:
+            if strict_arguments.pass_arguments is None:
+                raise ValueError("Evidence navigation requires the shared review surface")
+            strict_arguments.pass_arguments["read_evidence"] = {"reads"}
+
+            @self._mcp.tool(
+                name="read_evidence",
+                structured_output=True,
+                description="Read original character ranges from issued Evidence. "
+                "An end beyond the record is capped at its length; start must be inside. "
+                "Batch independent reads; expand ranges as needed. Access is rechecked.",
+            )
+            def read_evidence(reads: list[dict[str, Any]]) -> dict[str, Any]:
+                with self._execution_lock:
+                    try:
+                        result = evidence_navigation.read(reads)
+                    except ValueError as error:
+                        # The existing read checks use fixed safe messages. Keep failed
+                        # arguments out of feedback; a handle may no longer be authorized.
+                        result = {"error": "evidence_read_rejected", "message": str(error)}
+                        self._emit_tool_result(
+                            {
+                                "event": "evidence_read_rejected",
+                                "result": result,
+                                **self._event_context,
+                            }
+                        )
+                        return result
+                    self._emit_tool_result(
+                        {"event": "evidence_read", "result": result, **self._event_context}
+                    )
+                    return result
+
         self._register_state_review(state_review_tools, strict_arguments)
 
         self._register_investigations(lookup_investigations, strict_arguments)
@@ -331,6 +681,16 @@ class CodexSearchMcpServer:
         self._register_learning_hypothesis(learning_search, submit_learning, strict_arguments)
 
         self._register_learning_pass(learning_pass_tools, discovery_schema, strict_arguments)
+        self._register_goal_reasoning(goal_reasoning_tools)
+        if goal_reasoning_tools is not None and strict_arguments.pass_arguments is not None:
+            strict_arguments.pass_arguments.update(
+                {
+                    "read_goal_reasoning": set(),
+                    "read_goal_source": {"source", "offset"},
+                    "search_goal_reasoning": {"questions"},
+                    "submit_goal_reasoning": {"result"},
+                }
+            )
 
         if lookup_investigations is not None:
             assert strict_arguments.pass_arguments is not None
@@ -350,7 +710,10 @@ class CodexSearchMcpServer:
                     "questions. Merge context_delta into prior context first when present: "
                     "it supplies existing State questions and Evidence for reconciliation. "
                     "Search metadata retains coverage and omissions. Authority, scope, limits, "
-                    "and ranking are fixed by Fyralis."
+                    "and ranking are fixed by Fyralis. The default focused page is up to eight "
+                    "results and 8,000 source characters. Set breadth to expanded only when the "
+                    "focused page is insufficient; an expanded repeat of the same question is "
+                    "allowed and returns only newly issued context."
                 ),
                 structured_output=True,
             )
@@ -359,6 +722,7 @@ class CodexSearchMcpServer:
                     tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...],
                     Field(min_length=1, max_length=4),
                 ],
+                breadth: Literal["focused", "expanded"] = "focused",
             ) -> dict[str, object]:
                 with self._execution_lock:
                     self._call_ordinal += 1
@@ -371,10 +735,12 @@ class CodexSearchMcpServer:
                         questions=normalized,
                     )
                     try:
-                        value = InlineSearchQuestions(questions=questions)
+                        value = InlineSearchQuestions(questions=questions, breadth=breadth)
                         assert self._execute_search is not None
                         result = self._execute_search(value)
                         payload = result.model_dump(mode="json")
+                        if self._navigation is not None:
+                            self._navigation.questions = questions
                         if self._refresh_context is not None:
                             payload["context_delta"] = self._refresh_context()
                         elapsed = max(0, round((time.monotonic() - started) * 1_000))
@@ -430,39 +796,59 @@ class CodexSearchMcpServer:
             strict_arguments.pass_arguments = {
                 "search_memory": {"questions"},
                 "lookup_objects": {"lookup"},
-                "apply_identity_decisions": {"batch"},
             }
+            if "apply" in identity_batch_tools:
+                strict_arguments.pass_arguments["apply_identity_decisions"] = {"batch"}
 
             @self._mcp.tool(
                 name="lookup_objects",
                 structured_output=True,
-                description="Look up names for multiple incoming sources in one request.",
+                description="Look up names for multiple incoming sources. Repeat incomplete names "
+                "to receive further candidates; previously returned candidates remain usable.",
             )
             def lookup_objects_batch(
                 lookup: Annotated[IdentityBatchLookup, BeforeValidator(_batch_lookup_input)],
             ) -> dict[str, object]:
                 with self._execution_lock:
-                    return identity_batch_tools["lookup"](lookup)
-
-            @self._mcp.tool(
-                name="apply_identity_decisions",
-                structured_output=True,
-                description=(
-                    "Apply identities in source order. Finish records untouched omitted no-ops "
-                    "and issues State context. Read and merge structuredContent.context_delta "
-                    "before deciding changes or no change. Once state_ready is true, do not "
-                    "finish again to read State; an empty delta retains earlier context."
-                ),
-            )
-            def apply_identity_batch(
-                batch: Annotated[IdentityBatchDecisions, BeforeValidator(_batch_input)],
-            ) -> dict[str, object]:
-                with self._execution_lock:
-                    result = identity_batch_tools["apply"](batch)
+                    result = identity_batch_tools["lookup"](lookup)
                     self._emit_tool_result(
-                        {"event": "identity_batch_result", "result": result, **self._event_context}
+                        {
+                            "event": "identity_batch_lookup",
+                            "arguments": {"lookup": lookup.model_dump(mode="json")},
+                            "result": result,
+                            **self._event_context,
+                        }
                     )
                     return result
+
+            if "apply" in identity_batch_tools:
+
+                @self._mcp.tool(
+                    name="apply_identity_decisions",
+                    structured_output=True,
+                    description=(
+                        "Apply identities in source order. Finish records untouched omitted no-ops "
+                        "and issues State context. Read and merge structuredContent.context_delta "
+                        "before deciding changes or no change. Once state_ready is true, do not "
+                        "finish again to read State; an empty delta retains earlier context."
+                    ),
+                )
+                def apply_identity_batch(
+                    batch: Annotated[IdentityWireBatchDecisions, BeforeValidator(_batch_input)],
+                ) -> dict[str, object]:
+                    with self._execution_lock:
+                        try:
+                            result = identity_batch_tools["apply"](batch)
+                        except SemanticHostDefect as error:
+                            self._abort_host_defect(error)
+                        self._emit_tool_result(
+                            {
+                                "event": "identity_batch_result",
+                                "result": result,
+                                **self._event_context,
+                            }
+                        )
+                        return result
 
     def _register_state_review(
         self,
@@ -475,6 +861,7 @@ class CodexSearchMcpServer:
                 {
                     "stage_state_changes": {"submission"},
                     "amend_state_changes": {"amendment"},
+                    "read_state_draft": {"query"},
                 }
             )
 
@@ -505,18 +892,33 @@ class CodexSearchMcpServer:
                 name="stage_state_changes",
                 structured_output=True,
                 description="Stage the complete proposed final submission without publishing. "
-                "Review returned affected answers and removed meaning. One draft owns changes.",
+                "Mechanically validate issued references and operations; no semantic re-review. "
+                "After rejection, amend the pending proposal instead of staging it again.",
             )
             def stage_state_changes(submission: dict[str, Any]) -> dict[str, object]:
                 return review_result("stage", submission)
 
             @self._mcp.tool(
+                name="read_state_draft",
+                structured_output=True,
+                description="Read pending unpublished proposal and feedback. Empty query returns "
+                "the full proposal after recovery. Historical drafts permit source-row selection. "
+                "Grants no authority.",
+            )
+            def read_state_draft(query: dict[str, Any]) -> dict[str, object]:
+                return review_result("read", query)
+
+            @self._mcp.tool(
                 name="amend_state_changes",
                 structured_output=True,
-                description="Amend the staged draft in place using digest, replacements and "
-                "acknowledgements. Return only reviewed_draft digest when settled.",
+                description="Amend named proposal paths with digest (accepted) or repair_digest "
+                "(rejected). Put edits in replacements with path as an array of segments, "
+                "not a dotted string or top-level path/value. A settled result returns "
+                "a draft_digest for finalization.",
             )
-            def amend_state_changes(amendment: dict[str, Any]) -> dict[str, object]:
+            def amend_state_changes(
+                amendment: Annotated[dict[str, Any], WithJsonSchema(_AMENDMENT_INPUT_SCHEMA)],
+            ) -> dict[str, object]:
                 return review_result("amend", amendment)
 
     def _register_goals(
@@ -535,6 +937,7 @@ class CodexSearchMcpServer:
             description="Read-only bounded Goal catalog or target-history lookup. Query has owner "
             "(issued Object handle or null), objects (issued Object handles), goal (issued Goal "
             "handle or null), cursor (returned opaque cursor or null), limit (1..32). "
+            "Supply owner, objects or goal for scope; omitted other fields use defaults. "
             "History uses goal only. Catalog uses owner or objects. Preserve scope while paging.",
         )
         def lookup_goals_tool(query: dict[str, Any]) -> dict[str, object]:
@@ -567,9 +970,13 @@ class CodexSearchMcpServer:
             @self._mcp.tool(
                 name="lookup_investigations",
                 structured_output=True,
-                description="Read-only equivalent-inquiry lookup before opening a new one. "
-                "Use question, resolution_need, focus_objects and optional offset/limit. "
-                "Stable IDs authorize reuse, never mutable decisions.",
+                description="Equivalent-inquiry lookup before opening a new one. "
+                "Use question and resolution_need, with optional focus_objects and offset/limit. "
+                "Stable IDs authorize reuse only. During batch assimilation, select an existing "
+                "inquiry for updating with select_investigation_id, evidence_handles (issued "
+                "trigger Evidence) and reason. Read the returned context and use its exact "
+                "update handle; selection itself does not publish a decision. Other contexts "
+                "remain reuse-only.",
             )
             def lookup_investigations_tool(query: dict[str, Any]) -> dict[str, object]:
                 with self._execution_lock:
@@ -579,12 +986,14 @@ class CodexSearchMcpServer:
                         result = {
                             "status": "rejected",
                             "reason": str(error),
-                            "instruction": "Correct the lookup query using the currently issued "
-                            "Object handles; do not invent identifiers.",
+                            "instruction": "Correct the query using actual inquiry IDs and "
+                            "currently issued Object/Evidence handles; do not invent identifiers "
+                            "or derive an update handle from an inquiry ID.",
                         }
                     self._emit_tool_result(
                         {
                             "event": "investigation_lookup_result",
+                            "arguments": copy.deepcopy(query),
                             "result": result,
                             **self._event_context,
                         }
@@ -602,7 +1011,7 @@ class CodexSearchMcpServer:
                 description=(
                     "Look up one to eight Object names/alias tokens in the authorized snapshot. "
                     "Returns identity cards and scoped collision coverage, "
-                    "never global absence proof."
+                    "never global absence proof. Repeat unchecked names for further candidates."
                 ),
                 structured_output=True,
             )
@@ -668,7 +1077,7 @@ class CodexSearchMcpServer:
 
     def _register_learning_hypothesis(
         self,
-        learning_search: Callable[[tuple[str, ...]], dict[str, object]] | None,
+        learning_search: Callable[..., dict[str, object]] | None,
         submit_learning: Callable[[object], dict[str, object]] | None,
         strict_arguments: _StrictSearchArguments,
     ) -> None:
@@ -713,8 +1122,14 @@ class CodexSearchMcpServer:
                 structured_output=True,
                 description=(
                     "Search authorized observed State histories for missing comparisons or "
-                    "counterexamples. Does not search raw Evidence. "
-                    "One round, up to three questions."
+                    "counterexamples, plus original Evidence when source_search_enabled. "
+                    "One round, up to three questions. source_reads specifies exact retrieval "
+                    "scope "
+                    "for the first question. An individual comment locator reads that comment "
+                    "and its supported descendants, not its parent issue or sibling comments. "
+                    "To read an issue history, use its issue-root locator or exact issue key. "
+                    "Natural-language requests do not expand supplied locators. A truncated "
+                    "result does not establish that the requested history was fully inspected."
                 ),
             )
             def search_state_history(
@@ -722,8 +1137,24 @@ class CodexSearchMcpServer:
                     tuple[Annotated[str, Field(min_length=1, max_length=1000)], ...],
                     Field(min_length=1, max_length=3),
                 ],
+                rationale: str | None = None,
+                source_reads: Annotated[
+                    tuple[Annotated[str, Field(min_length=1, max_length=1000)], ...],
+                    Field(max_length=3),
+                ] = (),
+                expand: bool = False,
             ) -> dict[str, object]:
-                return learning_call("search_state_history", lambda: learning_search(questions))
+                kwargs: dict[str, Any] = {}
+                if source_reads:
+                    kwargs.update(rationale=rationale, source_reads=source_reads)
+                elif rationale:
+                    kwargs["rationale"] = rationale
+                if expand:
+                    kwargs["expand"] = True
+                return learning_call(
+                    "search_state_history",
+                    lambda: learning_search(questions, **kwargs),
+                )
 
             @self._mcp.tool(
                 name="submit_learning_result",
@@ -741,6 +1172,133 @@ class CodexSearchMcpServer:
                     "submit_learning_result", lambda: submit_learning({"result": result})
                 )
 
+    def _register_goal_reasoning(self, callbacks: Any) -> None:
+        if callbacks is None:
+            return
+
+        def invoke(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+            with self._execution_lock:
+                self._call_ordinal += 1
+                if self._call_ordinal > 128:
+                    raise ToolError("Native conversation tool budget exhausted")
+                self._emit("learning_tool_started", tool=name, tool_call_ordinal=self._call_ordinal)
+                self._emit_tool_result(
+                    {
+                        **self._event_context,
+                        "event": "learning_tool_arguments",
+                        "observed_at": datetime.now(UTC).isoformat(),
+                        "mcp_session_id": self.session_id,
+                        "tool": name,
+                        "tool_call_ordinal": self._call_ordinal,
+                        "arguments": copy.deepcopy(arguments),
+                    }
+                )
+                started = time.monotonic()
+                try:
+                    result = callbacks[name](arguments)
+                except (ValueError, TypeError) as error:
+                    result = {"status": "rejected", "reason": str(error)}
+                except Exception as error:
+                    self._emit(
+                        "learning_tool_failed",
+                        tool=name,
+                        tool_call_ordinal=self._call_ordinal,
+                        error_type=type(error).__name__,
+                    )
+                    raise
+                self._emit_tool_result(
+                    {
+                        **self._event_context,
+                        "event": "learning_tool_result",
+                        "tool": name,
+                        "tool_call_ordinal": self._call_ordinal,
+                        "arguments": arguments,
+                        "elapsed_ms": round((time.monotonic() - started) * 1000, 3),
+                        "result": result,
+                    }
+                )
+                return cast(dict[str, Any], result)
+
+        @self._mcp.tool(structured_output=True)
+        def read_goal_reasoning() -> dict[str, Any]:
+            """Read the native Goal question, issued references and exact response schema."""
+            return invoke("read_goal_reasoning", {})
+
+        @self._mcp.tool(structured_output=True)
+        def read_goal_source(source: str, offset: int) -> dict[str, Any]:
+            """Read an issued original from offset 0 in exact-text pages; follow next_offset."""
+            return invoke("read_goal_source", {"source": source, "offset": offset})
+
+        @self._mcp.tool(structured_output=True)
+        def search_goal_reasoning(
+            questions: Annotated[list[str], Field(min_length=1, max_length=4)],
+        ) -> dict[str, Any]:
+            """Search original evidence through this Goal question's native authorized executor."""
+            return invoke("search_goal_reasoning", {"questions": questions})
+
+        # Advertise the actual wire primitives at the callable boundary. The exact
+        # current Gap/Next schema and reference eligibility remain native and dynamic.
+        submission_schema = {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["calls"],
+            "properties": {
+                "calls": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "required": ["tool"],
+                        "properties": {
+                            "tool": {
+                                "type": "string",
+                                "enum": ["answer", "search_memory", "abstain"],
+                            },
+                            "segments": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "additionalProperties": False,
+                                    "required": [
+                                        "text",
+                                        "factual",
+                                        "citation_handles",
+                                        "state_entry_version_ids",
+                                    ],
+                                    "properties": {
+                                        "text": {"type": "string"},
+                                        "factual": {"type": "boolean"},
+                                        "citation_handles": {
+                                            "type": "array",
+                                            "items": {"type": "string"},
+                                        },
+                                        "state_entry_version_ids": {
+                                            "type": "array",
+                                            "items": {"type": "string"},
+                                        },
+                                    },
+                                },
+                            },
+                            "coverage_statement": {"type": "string"},
+                            "goal_gap": {},
+                            "goal_next": {},
+                            "reason": {"type": "string"},
+                            "questions": {"type": "array", "items": {"type": "string"}},
+                        },
+                    },
+                }
+            },
+        }
+
+        def submit_goal_reasoning(result: dict[str, Any]) -> dict[str, Any]:
+            """Submit native calls; receive correction feedback or the next Goal question."""
+            return invoke("submit_goal_reasoning", {"result": result})
+
+        submit_goal_reasoning.__annotations__["result"] = Annotated[
+            dict[str, Any], Field(json_schema_extra=cast(dict[str, Any], submission_schema))
+        ]
+        self._mcp.tool(structured_output=True)(submit_goal_reasoning)
+
     def _register_learning_pass(
         self,
         learning_pass_tools: dict[str, Callable[[dict[str, Any]], dict[str, object]]] | None,
@@ -748,10 +1306,16 @@ class CodexSearchMcpServer:
         strict_arguments: _StrictSearchArguments,
     ) -> None:
         if learning_pass_tools is not None:
+            strict_arguments.pass_tool_limit = _LEARNING_PASS_TOOL_LIMIT
+            if self._learning_budget_checkpoint is not None:
+                strict_arguments.checkpoint_budget = self._checkpoint_learning_budget
             strict_arguments.pass_arguments = {
                 "select_learning_questions": {"result"},
                 "prepare_learning_question": {"seed_id"},
                 "read_learning_material": {"seed_id", "entry_version_ids"},
+                "read_learning_history": {"seed_id", "entry_version_id"},
+                "read_learning_source": {"seed_id", "source_locator"},
+                "finish_learning_explanation": {"seed_id", "explanation"},
                 "search_state_history": {"seed_id", "questions"},
                 "submit_learning_result": {"seed_id", "result"},
             }
@@ -759,13 +1323,35 @@ class CodexSearchMcpServer:
             def pass_call(name: str, payload: dict[str, Any]) -> dict[str, object]:
                 with self._execution_lock:
                     self._call_ordinal += 1
-                    if self._call_ordinal > 32:
+                    if self._call_ordinal > _LEARNING_PASS_TOOL_LIMIT:
                         raise ValueError("Learning pass tool budget exhausted")
                     self._emit(
                         "learning_tool_started", tool=name, tool_call_ordinal=self._call_ordinal
                     )
+                    self._emit_tool_result(
+                        {
+                            **self._event_context,
+                            "event": "learning_tool_arguments",
+                            "observed_at": datetime.now(UTC).isoformat(),
+                            "mcp_session_id": self.session_id,
+                            "tool": name,
+                            "tool_call_ordinal": self._call_ordinal,
+                            "arguments": copy.deepcopy(payload),
+                        }
+                    )
                     try:
                         result = learning_pass_tools[name](payload)
+                    except RetrievalNotFound:
+                        if name not in {"read_learning_source", "search_state_history"}:
+                            raise
+                        result = {
+                            "status": "rejected",
+                            "code": "source_unavailable_in_snapshot",
+                            "reason": "source_unavailable_in_snapshot: the requested source "
+                            "is unavailable in this authorized snapshot. Use an exact locator "
+                            "from delivered source metadata, search for another available source, "
+                            "or retain the evidence gap in your qualified result.",
+                        }
                     except ValueError as error:
                         result = {"status": "rejected", "reason": str(error)}
                     self._emit(
@@ -778,6 +1364,9 @@ class CodexSearchMcpServer:
                         {
                             "event": "learning_tool_result",
                             "tool": name,
+                            "tool_call_ordinal": self._call_ordinal,
+                            "mcp_session_id": self.session_id,
+                            "observed_at": datetime.now(UTC).isoformat(),
                             "result": result,
                             **self._event_context,
                         }
@@ -798,13 +1387,18 @@ class CodexSearchMcpServer:
                 Any, Field(json_schema_extra=cast(dict[str, Any], discovery_schema or {}))
             ]
             self._mcp.add_tool(select_learning_questions, structured_output=True)
-            strict_arguments.invalid_learning_submit = lambda envelope: pass_call(
-                "submit_learning_result",
-                {
+
+            def invalid_pass_submission(envelope: object) -> dict[str, object]:
+                payload = {
                     "seed_id": envelope.get("seed_id") if isinstance(envelope, dict) else None,
                     "invalid_envelope": envelope,
-                },
-            )
+                }
+                explanation = envelope.get("explanation") if isinstance(envelope, dict) else None
+                if isinstance(explanation, str) and explanation.strip():
+                    payload["explanation"] = explanation
+                return pass_call("submit_learning_result", payload)
+
+            strict_arguments.invalid_learning_submit = invalid_pass_submission
 
             def material_call(name: str, payload: dict[str, Any]) -> dict[str, object]:
                 result = pass_call(name, payload)
@@ -838,6 +1432,53 @@ class CodexSearchMcpServer:
                     )
                 )
 
+            @self._mcp.tool(name="read_learning_history", structured_output=True)
+            def read_learning_history(
+                seed_id: str,
+                entry_version_id: str,
+                after_sequence: Annotated[int, Field(ge=0)] = 0,
+            ) -> MaterialHistoryRead:
+                """Read complete observed records for an issued Object, in chronological pages.
+
+                Start at zero; follow next_after_sequence until null. Returned records are full
+                answers eligible to this question. Exact page retries recheck current access.
+                """
+                return MaterialHistoryRead.model_validate(
+                    material_call(
+                        "read_learning_history",
+                        {
+                            "seed_id": seed_id,
+                            "entry_version_id": entry_version_id,
+                            "after_sequence": after_sequence,
+                        },
+                    )
+                )
+
+            @self._mcp.tool(name="read_learning_source", structured_output=True)
+            def read_learning_source(
+                seed_id: str,
+                source_locator: Annotated[str, Field(min_length=1, max_length=1000)],
+                offset: Annotated[int, Field(ge=0)] = 0,
+            ) -> SourceReadPage:
+                """Read a complete exact source scope without ranked Search/section cuts.
+
+                A document means its active frozen revision; an issue root includes visible
+                comments; a comment means that comment and its supported descendants. Start at
+                zero and follow next_offset until null. Each page preserves complete records.
+                """
+                return SourceReadPage.model_validate_json(
+                    json.dumps(
+                        material_call(
+                            "read_learning_source",
+                            {
+                                "seed_id": seed_id,
+                                "source_locator": source_locator,
+                                "offset": offset,
+                            },
+                        )
+                    )
+                )
+
             @self._mcp.tool(name="search_state_history", structured_output=True)
             def pass_search_state_history(
                 seed_id: str,
@@ -845,22 +1486,73 @@ class CodexSearchMcpServer:
                     tuple[Annotated[str, Field(min_length=1, max_length=1000)], ...],
                     Field(min_length=1, max_length=3),
                 ],
+                rationale: str | None = None,
+                source_reads: Annotated[
+                    tuple[Annotated[str, Field(min_length=1, max_length=1000)], ...],
+                    Field(max_length=3),
+                ] = (),
+                expand: bool = False,
             ) -> MaterialContext:
-                """Search once; merge changed rows and replace this question's eligible set."""
+                """Search authorized State histories and available original Evidence.
+
+                source_reads specifies exact retrieval scope for the first question. An individual
+                comment locator reads that comment and its supported descendants, not its parent
+                issue or sibling comments. To read an issue history, use its issue-root locator or
+                exact issue key. Natural-language requests do not expand supplied locators. A
+                truncated result does not establish that the requested history was fully inspected.
+                Retrieval stays at the same base breadth on later questions. Set expand=true
+                deliberately to broaden acquisition. Use read_learning_source for an exact
+                source-only read; cursor tools continue already-selected scopes.
+                """
                 return MaterialContext.model_validate_json(
                     json.dumps(
                         material_call(
-                            "search_state_history", {"seed_id": seed_id, "questions": questions}
+                            "search_state_history",
+                            {
+                                "seed_id": seed_id,
+                                "questions": questions,
+                                "rationale": rationale,
+                                "source_reads": source_reads,
+                                "expand": expand,
+                            },
                         )
                     )
+                )
+
+            @self._mcp.tool(name="finish_learning_explanation", structured_output=True)
+            def finish_learning_explanation(
+                seed_id: str,
+                explanation: Annotated[str, Field(min_length=1)],
+            ) -> dict[str, object]:
+                """Save the full source-grounded account and receive a small acknowledgement.
+
+                Publication rules/schema arrive once, on the first explanation in this
+                conversation. Reuse them for later questions and refreshed explanations.
+                """
+                return pass_call(
+                    "finish_learning_explanation",
+                    {
+                        "seed_id": seed_id,
+                        "explanation": explanation,
+                    },
                 )
 
             @self._mcp.tool(name="submit_learning_result", structured_output=True)
             def pass_submit_learning_result(
                 seed_id: str,
-                result: Annotated[Any, Field(json_schema_extra=learning_hypothesis_schema())],
+                result: Annotated[Any, WithJsonSchema(learning_effect_schema())],
+                explanation: Annotated[str | None, Field(min_length=1)] = None,
             ) -> dict[str, object]:
-                return pass_call("submit_learning_result", {"seed_id": seed_id, "result": result})
+                """Save a fresh account, then validate/acknowledge/apply one compact effect.
+
+                After publication rules have been delivered, prefer this operation for a
+                new/refreshed account. Omit explanation to correct an effect while reusing
+                its saved account. Invalid effects never discard saved understanding.
+                """
+                payload: dict[str, Any] = {"seed_id": seed_id, "result": result}
+                if explanation is not None:
+                    payload["explanation"] = explanation
+                return pass_call("submit_learning_result", payload)
 
     @property
     def port(self) -> int:
@@ -905,12 +1597,19 @@ class CodexSearchMcpServer:
             daemon=True,
         )
         self._thread.start()
+        readiness_started = time.monotonic()
         if not self._server.started:
-            for _ in range(500):
-                if self._server.started or not self._thread.is_alive():
-                    break
-                self._thread.join(0.01)
+            deadline = readiness_started + 30
+            while (
+                not self._server.started and self._thread.is_alive() and time.monotonic() < deadline
+            ):
+                self._thread.join(0.05)
         if not self._server.started:
+            self._emit(
+                "server_readiness_failed",
+                thread_alive=self._thread.is_alive(),
+                elapsed_milliseconds=round((time.monotonic() - readiness_started) * 1000),
+            )
             self.close(reason="readiness_failure")
             raise RuntimeError("MCP server failed to become ready")
         self._emit("server_ready", server_port=self.port)
@@ -919,10 +1618,38 @@ class CodexSearchMcpServer:
     def raise_if_host_defect(self) -> None:
         if self._host_defect is not None:
             raise self._host_defect
+        if self._learning_budget_receipt is not None:
+            raise LearningBudgetPaused(
+                "Learning pass tool budget exhausted; research checkpoint saved"
+            )
+
+    def checkpoint_learning_timeout(self, timeout_seconds: float) -> None:
+        """After transport terminated the provider, settle callbacks before checkpointing."""
+        self.raise_if_host_defect()
+        self._checkpoint_learning_budget("provider_deadline", {"timeout_seconds": timeout_seconds})
+        self.raise_if_host_defect()
+
+    def _checkpoint_learning_budget(self, name: str, payload: dict[str, Any]) -> dict[str, object]:
+        with self._execution_lock:
+            if self._learning_budget_receipt is None:
+                assert self._learning_budget_checkpoint is not None
+                self._learning_budget_receipt = self._learning_budget_checkpoint(name, payload)
+                self._emit_tool_result(
+                    {
+                        **self._event_context,
+                        "event": "learning_budget_checkpoint",
+                        "mcp_session_id": self.session_id,
+                        "result": self._learning_budget_receipt,
+                    }
+                )
+            return self._learning_budget_receipt
 
     def _abort_host_defect(self, error: SemanticHostDefect) -> NoReturn:
         self._host_defect = error
-        self._emit("host_defect", error_code="visible_evidence_signal_type_missing")
+        self._emit(
+            "host_defect",
+            error_code="semantic_host_defect",
+        )
         # Hold the response until transport has killed the process and closes this server.
         # Returning an MCP error first would allow another billable model continuation.
         self._closed.wait()
@@ -931,6 +1658,11 @@ class CodexSearchMcpServer:
     def close(self, *, reason: str = "provider_completed") -> None:
         self._closed.set()
         self._emit("server_stopping", shutdown_reason=reason)
+        # The provider may time out while a synchronous tool is still committing
+        # its receipt or refreshing context. Settle that callback before handing
+        # the session back to recovery; cancelling HTTP cannot stop its thread.
+        with self._execution_lock:
+            pass
         if self._server is not None:
             self._server.should_exit = True
         if self._thread is not None:
@@ -947,12 +1679,28 @@ class CodexSearchMcpServer:
     def __enter__(self) -> CodexSearchMcpServer:
         return self.start()
 
-    def __exit__(self, exc_type: object, *_: object) -> None:
+    def __exit__(self, exc_type: object, exc_value: object, _: object) -> None:
         reason = "provider_completed" if exc_type is None else _shutdown_reason(exc_type)
-        self.close(reason=reason)
+        try:
+            self.close(reason=reason)
+        except RuntimeError as error:
+            self._emit("server_stop_failed", shutdown_reason=reason)
+            if not isinstance(exc_value, BaseException):
+                raise
+            # Preserve the provider failure's retry classification and traceback. Cleanup
+            # failure is additional evidence, not a replacement for the original timeout.
+            exc_value.add_note(f"MCP cleanup also failed: {error}")
 
     def _reject(self, code: str) -> None:
         self._emit("tool_call_rejected", error_code=code[:160])
+        if code.startswith("read_evidence_"):
+            self._emit_tool_result(
+                {
+                    "event": "evidence_read_rejected",
+                    "result": {"error": code[:160]},
+                    **self._event_context,
+                }
+            )
 
     def _emit(self, event: str, **fields: object) -> None:
         if self._event_sink is None:

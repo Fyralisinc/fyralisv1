@@ -124,11 +124,7 @@ def route_active_state_entries(
         {name for item in object_metadata for name in (item.name, *item.aliases)},
         key=lambda name: (-len(name), name),
     )
-    name_pattern = (
-        re.compile(r"(?<!\w)(?:" + "|".join(re.escape(name) for name in names) + r")(?!\w)", re.I)
-        if names
-        else None
-    )
+    name_pattern = _name_pattern(names)
     entry_tokens = {
         version: (
             _tokens(candidate.entry.dimension or "", name_pattern),
@@ -156,9 +152,16 @@ def route_active_state_entries(
             if candidate.object_id in objects:
                 paths["object"][version] = (1, 0)
             # The owner's presence must not count a second time as a relationship.
-            related = set(candidate.entry.full_support_grounded_object_ids) - {candidate.object_id}
-            if related & objects:
-                paths["relationship"][version] = (len(related & objects), 0)
+            grounded = set(candidate.entry.full_support_grounded_object_ids) - {
+                candidate.object_id
+            }
+            contextual = set(candidate.entry.contextual_object_ids) - {candidate.object_id}
+            if grounded & objects or contextual & objects:
+                # Contextual relevance can route an entry, without becoming source proof.
+                paths["relationship"][version] = (
+                    2 * len(grounded & objects) + len(contextual & objects),
+                    len(grounded & objects),
+                )
             dimension, statement = entry_tokens[version]
             dimension_overlap = len(dimension & terms)
             statement_overlap = len(statement & terms)
@@ -235,6 +238,28 @@ def route_active_state_entries(
         required_over_budget=required_over_budget,
         decisions=decisions,
     )
+
+
+def _name_pattern(names: Sequence[str]) -> re.Pattern[str] | None:
+    """Factor the same ordered aliases by their regex-equivalent first character.
+
+    A broad company catalog otherwise tries thousands of aliases at each word. Keep
+    longest-first order within each group and use the regex engine's Unicode case rules.
+    """
+    groups: list[tuple[re.Pattern[str], str, list[str]]] = []
+    for name in names:
+        for initial, _, suffixes in groups:
+            if initial.fullmatch(name[0]):
+                suffixes.append(re.escape(name[1:]))
+                break
+        else:
+            prefix = re.escape(name[0])
+            groups.append((re.compile(prefix, re.I), prefix, [re.escape(name[1:])]))
+    if not groups:
+        return None
+    alternatives = "|".join(prefix + "(?:" + "|".join(suffixes) + ")"
+                            for _, prefix, suffixes in groups)
+    return re.compile(r"(?<!\w)(?:" + alternatives + r")(?!\w)", re.I)
 
 
 def _tokens(value: str, names: re.Pattern[str] | None) -> set[str]:

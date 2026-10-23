@@ -14,6 +14,61 @@ def test_valid_gap_keeps_identical_root_answer_and_details():
     assert validate_goal_gap(original, request()) is original
 
 
+def test_intervention_requires_issued_person_and_factual_support_then_corrects():
+    value = metadata()
+    value["conditions"][0]["interventions"] = [
+        {
+            "person": "object-1",
+            "kind": "confirm",
+            "reason": "The source requests this input.",
+            "action": "Confirm the release scope.",
+            "intended_effect": "Resolve scope uncertainty.",
+            "priority": "uncertain",
+            "priority_reason": "No current deadline is established.",
+            "basis_evidence": ["e1"],
+        }
+    ]
+    turn = request()
+    candidate = parsed(answer(value), turn).outcome()
+    denied = validate_goal_gap(candidate, turn)
+    assert (
+        denied.goal_gap_rejection.error_code
+        == "goal_gap_intervention_person_or_evidence_not_issued"
+    )
+    obj = turn.context.resolved_objects[0].model_copy(update={"kind": "person"})
+    turn = turn.model_copy(
+        update={"context": turn.context.model_copy(update={"resolved_objects": (obj,)})}
+    )
+    assert validate_goal_gap(candidate, turn).goal_gap.conditions[0].interventions
+    nonfactual = candidate.model_copy(
+        update={
+            "segments": tuple(s.model_copy(update={"factual": False}) for s in candidate.segments)
+        }
+    )
+    assert (
+        validate_goal_gap(nonfactual, turn).goal_gap_rejection.error_code
+        == "goal_gap_intervention_basis_not_factually_cited"
+    )
+    value["conditions"][0]["status"] = "satisfied"
+    assert parsed(answer(value), turn).goal_gap is None
+
+
+def test_old_condition_serialization_keeps_its_exact_shape():
+    from fyralis.semantic_loop.goal_gap import GoalGapCondition
+
+    original = {
+        "label": "Review",
+        "summary": "No current observation.",
+        "status": "unknown",
+        "basis_evidence": [{"kind": "evidence", "token": "e1"}],
+    }
+    import json
+
+    condition = GoalGapCondition.model_validate_json(json.dumps(original))
+    assert not condition.interventions
+    assert condition.model_dump(mode="json") == original
+
+
 @pytest.mark.parametrize(
     "field,value",
     [
@@ -73,3 +128,22 @@ def test_search_issued_objects_are_valid_metadata_focus():
     )
     original = parsed(answer(metadata())).outcome()
     assert validate_goal_gap(original, turn) is original
+
+
+def test_brief_requires_issued_and_factually_cited_support():
+    original = parsed(answer(metadata())).outcome()
+    handle = RunHandle(kind=HandleKind.EVIDENCE, token="uncited")
+    brief = original.goal_gap.brief.model_copy(update={"basis_evidence": (handle,)})
+    candidate = original.model_copy(
+        update={"goal_gap": original.goal_gap.model_copy(update={"brief": brief})}
+    )
+    denied = validate_goal_gap(candidate, request())
+    assert denied.goal_gap_rejection.error_code == "goal_gap_input_not_issued"
+    turn = request().model_copy(
+        update={"model_evidence_handles": (*request().model_evidence_handles, handle)}
+    )
+    denied = validate_goal_gap(candidate, turn)
+    assert denied.goal_gap_rejection.error_code == "goal_gap_brief_basis_not_cited"
+    assert denied.segments == original.segments
+    corrected = validate_goal_gap(original, turn)
+    assert corrected.goal_gap.brief is not None

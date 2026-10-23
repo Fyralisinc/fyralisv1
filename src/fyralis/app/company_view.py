@@ -155,12 +155,20 @@ class CompanyView:
             with self.connect() as c:
                 for row in c.execute(
                     """SELECT investigation_id,question,materiality,resolution_need,status,
-                    focus_object_ids,created_at FROM semantic_runs.investigations
+                    focus_object_ids,created_at,input_object_ids,
+                    input_evidence_ids || state_evidence_ids || ARRAY(
+                        SELECT seed.evidence_id FROM semantic_runs.investigation_seed_evidence seed
+                        WHERE seed.tenant_id=investigations.tenant_id
+                          AND seed.investigation_id=investigations.investigation_id
+                    ) AS all_input_evidence_ids
+                    FROM semantic_runs.investigations
                     WHERE tenant_id=%s
                     AND (access_compartments || state_access_compartments)<@%s::text[]
                     ORDER BY created_at DESC""",
                     (str(self.principal.tenant_id), sorted(self.principal.compartments)),
                 ):
+                    if not set(row[7]) <= visible or not set(row[8]) <= sources.keys():
+                        continue
                     inquiries.append(
                         dict(
                             id=row[0],

@@ -41,7 +41,7 @@ def test_review_receipts_retain_decisions_without_changing_responses_or_metadata
             staged = await call("stage_state_changes", {"submission": payload})
             rejected = await call(
                 "amend_state_changes",
-                {"amendment": {"digest": "wrong-draft", "acknowledgements": []}},
+                {"amendment": {"digest": "wrong-draft"}},
             )
             assert rejected["status"] == "rejected"
             settled = await call(
@@ -50,13 +50,6 @@ def test_review_receipts_retain_decisions_without_changing_responses_or_metadata
                     "amendment": {
                         "digest": staged["draft_digest"],
                         "replacements": [],
-                        "acknowledgements": [
-                            {
-                                "review_id": item["review_id"],
-                                "reason": "Diagnostic marker: original scope is retained.",
-                            }
-                            for item in staged["review_items"]
-                        ],
                     }
                 },
             )
@@ -147,10 +140,23 @@ def test_unissued_unchanged_owner_is_rejected_before_it_can_lock_the_draft():
             rejected = (
                 await client.call_tool("stage_state_changes", {"submission": malformed})
             ).structured_content
-            assert rejected["status"] == "rejected"
-            assert "unissued Object handle" in rejected["reason"]
+            assert not rejected["settled"]
+            assert "unissued Object handle" in str(rejected["admission_errors"])
             corrected = (
-                await client.call_tool("stage_state_changes", {"submission": payload})
+                await client.call_tool(
+                    "amend_state_changes",
+                    {
+                        "amendment": {
+                            "repair_digest": rejected["repair_digest"],
+                            "replacements": [
+                                {
+                                    "path": ["response", "objects", 0, "object"],
+                                    "value": "other",
+                                }
+                            ],
+                        }
+                    },
+                )
             ).structured_content
             assert "draft_digest" in corrected
             settled = (
@@ -159,13 +165,6 @@ def test_unissued_unchanged_owner_is_rejected_before_it_can_lock_the_draft():
                     {
                         "amendment": {
                             "digest": corrected["draft_digest"],
-                            "acknowledgements": [
-                                {
-                                    "review_id": item["review_id"],
-                                    "reason": "Retain this separately scoped answer.",
-                                }
-                                for item in corrected["review_items"]
-                            ],
                         }
                     },
                 )
@@ -179,8 +178,6 @@ def test_unissued_unchanged_owner_is_rejected_before_it_can_lock_the_draft():
 
 
 def test_unsupported_assessment_is_rejected_in_turn_then_corrected_draft_succeeds():
-    import pytest
-
     from fyralis.semantic_loop import SemanticToolName
 
     request, payload = case("ANC-46 is open.", "ANC-46 is accepted.")
@@ -194,25 +191,43 @@ def test_unsupported_assessment_is_rejected_in_turn_then_corrected_draft_succeed
         "covered_investigation": "ih_existing",
     }
     session = StateReviewSession(lambda: request)
-    with pytest.raises(ValueError, match=r"unexpected=.*investigation_assessment"):
-        session.stage(malformed)
-    staged = session.stage(payload)
+    rejected = session.stage(malformed)
+    assert not rejected["settled"]
+    assert "investigation_assessment" in str(rejected["admission_errors"])
+    staged = session.amend(
+        {
+            "repair_digest": rejected["repair_digest"],
+            "replacements": [{"path": ["response", "investigation_assessment"], "remove": True}],
+        }
+    )
     settled = session.amend(
         {
             "digest": staged["draft_digest"],
-            "acknowledgements": [
-                {"review_id": item["review_id"], "reason": "Retain the separate grounded scope."}
-                for item in staged["review_items"]
-            ],
         }
     )
     assert settled["settled"]
     assert session.finalize({"result": {"reviewed_draft": settled["draft_digest"]}}) == payload
 
 
-def test_required_response_fields_are_validated_before_draft_is_staged():
-    import pytest
+def test_path_amendments_keep_original_indices_when_removing_an_earlier_row():
+    from fyralis.semantic_loop.state_change_review import apply_path_replacements
 
+    proposal = {"response": {"objects": [{"beliefs": [i]} for i in range(11)]}}
+    amended = apply_path_replacements(
+        proposal,
+        [
+            {"path": ["response", "objects", 2, "beliefs", 1], "value": "new"},
+            {"path": ["response", "objects", 5], "remove": True},
+            {"path": ["response", "objects", 10, "beliefs", 0], "value": "revised"},
+        ],
+    )
+    assert amended["response"]["objects"][2]["beliefs"] == [2, "new"]
+    assert amended["response"]["objects"][9]["beliefs"] == ["revised"]
+    assert len(amended["response"]["objects"]) == 10
+    assert proposal["response"]["objects"][10]["beliefs"] == [10]
+
+
+def test_required_response_fields_are_validated_before_draft_is_staged():
     from fyralis.semantic_loop import SemanticToolName
 
     request, payload = case("ANC-46 is open.", "ANC-46 is accepted.")
@@ -221,13 +236,12 @@ def test_required_response_fields_are_validated_before_draft_is_staged():
             "allowed_tools": (*request.allowed_tools, SemanticToolName.OPEN_INVESTIGATION),
         }
     )
-    for name in payload["response"]:
+    for name in ("kind", "objects", "open_investigations", "investigation_decisions"):
         malformed = copy.deepcopy(payload)
         del malformed["response"][name]
-        with pytest.raises(ValueError, match="missing="):
-            StateReviewSession(lambda: request).stage(malformed)
-    with pytest.raises(ValueError, match=r"missing=.*investigation_assessment"):
-        StateReviewSession(lambda: enabled).stage(payload)
+        rejected = StateReviewSession(lambda: request).stage(malformed)
+        assert not rejected["settled"] and "missing=" in str(rejected["admission_errors"])
+    StateReviewSession(lambda: enabled).stage(payload)
 
 
 def test_response_capabilities_rechecked_before_amendment_and_settlement():
@@ -250,6 +264,55 @@ def test_response_capabilities_rechecked_before_amendment_and_settlement():
     staged = session.stage(payload)
     current = request
     with pytest.raises(ValueError, match=r"unexpected=.*investigation_assessment"):
-        session.amend({"digest": staged["draft_digest"], "acknowledgements": []})
+        session.amend({"digest": staged["draft_digest"]})
     with pytest.raises(ValueError, match=r"unexpected=.*investigation_assessment"):
         session.finalize({"result": {"reviewed_draft": staged["draft_digest"]}})
+
+
+def test_lookup_only_investigation_reference_is_correctable_before_freeze():
+    from fyralis.semantic_loop import SemanticToolName
+
+    request, payload = case("ANC-46 is open.", "ANC-46 is accepted.")
+    request = request.model_copy(
+        update={
+            "allowed_tools": (*request.allowed_tools, SemanticToolName.OPEN_INVESTIGATION),
+        }
+    )
+    payload["response"].update(
+        open_investigations=[],
+        investigation_assessment={
+            "disposition": "covered_existing",
+            "reason": "A lookup found a similar inquiry.",
+            "covered_investigation": "ih_invented_from_lookup_id",
+        },
+    )
+    original = copy.deepcopy(payload)
+    session = StateReviewSession(lambda: request)
+    rejected = session.stage(payload)
+    assert not rejected["settled"] and "draft_digest" not in rejected
+    assert rejected["investigation_errors"][0]["issued_activated_handles"] == []
+    assert "reuse-only" in rejected["instructions"]
+    assert payload == original
+    payload["response"]["investigation_assessment"] = {
+        "disposition": "none",
+        "reason": "This source records a completed status correction.",
+        "covered_investigation": None,
+    }
+    staged = session.amend(
+        {
+            "repair_digest": rejected["repair_digest"],
+            "replacements": [
+                {
+                    "path": ["response", "investigation_assessment"],
+                    "value": payload["response"]["investigation_assessment"],
+                }
+            ],
+        }
+    )
+    settled = session.amend(
+        {
+            "digest": staged["draft_digest"],
+        }
+    )
+    assert settled["settled"]
+    assert session.finalize({"result": {"reviewed_draft": settled["draft_digest"]}}) == payload

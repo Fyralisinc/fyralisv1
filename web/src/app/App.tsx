@@ -1,18 +1,23 @@
-import { useEffect, useMemo, useState } from "react";
+import { DecisionRequests } from "./DecisionRequests";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type {
+  DecisionOption,
+  DelegationVersion,
   GoalCondition,
-  GoalNodeModel,
+  GoalFocus,
   GoalSummary,
-  GraphRelation,
+  ScenarioVersion,
 } from "../model";
 import { useUI } from "../state/ui";
-import { ApiError } from "../api/client";
+import { ApiError, api, pendingAskRequest } from "../api/client";
 import {
   useCommitDecision,
+  useAcceptNext,
   useAsk,
   useCompany,
   useDecision,
+  useEvidence,
   useDelegations,
   useFocus,
   useLogin,
@@ -20,75 +25,55 @@ import {
   useMarkNotificationRead,
   useOutcomes,
   useProductEvents,
+  usePersonalGoals,
+  useResolveNext,
+  useRefreshBrief,
   useScenarios,
   useSession,
+  useSetGoalPinned,
   useTransitionDelegation,
   useTransitionScenario,
   useWaiting,
+  useOperation,
+  useScenarioComparison,
 } from "./useProductData";
+import { useDialogFocus } from "./useDialogFocus";
+import { GoalHome } from "./GoalHome";
+import { PersonalGoalHome, personalCompany } from "./PersonalGoalHome";
+import { GoalConnections } from "./GoalConnections";
+import { GoalDraftProvider, useUnsavedGoalDrafts } from "./GoalDrafts";
+import { DraftRecovery } from "./DraftRecovery";
+import { GoalBrief } from "./GoalBrief";
+import {
+  FactualClarifications,
+  GoalOutcomes,
+  GoalContext,
+  GoalEditor,
+} from "./GoalFeedback";
+import { GoalUpdates } from "./GoalUpdates";
+import { AnswerGoalLinks } from "./AnswerGoalLinks";
+import { goalsUsingEvidence, type AnswerGoalRecord } from "./answerGoals";
+import {
+  decisionsAfterAssessment,
+  type DecisionAcknowledgement,
+} from "./decisionAcknowledgements";
+import { allGoalChecksMet, goalDecisions } from "./goalStructure";
+import { goalTitle, recordExcerpt } from "./goalPresentation";
+import { fixture } from "./useProductData";
 
 const conditionFor = (
   goal: GoalSummary,
   _reviewIds: Set<string>,
 ): GoalCondition =>
   goal.presentation_condition ??
-  (goal.standing === "inferred"
-    ? "inferred"
-    : goal.status === "closed" && goal.close_reason === "achieved"
-      ? "achieved"
-      : "unknown");
+  (goal.status === "closed" && goal.close_reason === "achieved"
+    ? "achieved"
+    : "unknown");
 
-function layout(
-  goals: GoalSummary[],
-  relations: GraphRelation[],
-  reviewIds: Set<string>,
-): GoalNodeModel[] {
-  const ids = new Set(goals.map((goal) => goal.goal_id));
-  const children = new Set(
-    relations
-      .filter((r) => ids.has(r.parent_goal_id) && ids.has(r.child_goal_id))
-      .map((r) => r.child_goal_id),
-  );
-  const roots = goals.filter((goal) => !children.has(goal.goal_id));
-  const level = new Map(roots.map((goal) => [goal.goal_id, 0]));
-  for (let pass = 0; pass < goals.length; pass += 1)
-    for (const relation of relations)
-      if (level.has(relation.parent_goal_id))
-        level.set(
-          relation.child_goal_id,
-          Math.min(2, (level.get(relation.parent_goal_id) ?? 0) + 1),
-        );
-  const rows = [0, 1, 2].map((rank) =>
-    goals.filter((goal) => (level.get(goal.goal_id) ?? 2) === rank),
-  );
-  return rows.flatMap((row, rank) =>
-    row.map((goal, index) => ({
-      goal,
-      condition: conditionFor(goal, reviewIds),
-      level: rank === 0 ? "company" : rank === 1 ? "strategic" : "frontier",
-      summary: reviewIds.has(goal.goal_id)
-        ? "Current Gap needs attention"
-        : "Moving through the current route",
-      x: ((index + 1) / (row.length + 1)) * 100,
-      y: [20, 48, 76][rank],
-    })),
-  );
-}
-
-function focusedGoalIds(selectedGoalId: string, relations: GraphRelation[]) {
-  const visible = new Set([selectedGoalId]);
-  for (let pass = 0; pass < relations.length; pass += 1) {
-    for (const relation of relations) {
-      if (visible.has(relation.child_goal_id))
-        visible.add(relation.parent_goal_id);
-    }
-  }
-  for (const relation of relations) {
-    if (relation.parent_goal_id === selectedGoalId)
-      visible.add(relation.child_goal_id);
-  }
-  return visible;
-}
+const creationLabel = (goal: GoalSummary) =>
+  goal.creation_method === "automatically_extracted"
+    ? "Automatically extracted"
+    : "Added explicitly";
 
 export function App() {
   const session = useSession();
@@ -153,33 +138,250 @@ export function App() {
         </form>
       </main>
     );
-  return <ProductApp />;
+  return (
+    <GoalDraftProvider
+      key={`${session.data?.actor_object_id ?? ""}:${session.data?.csrf_token ?? ""}`}
+    >
+      <ProductApp />
+    </GoalDraftProvider>
+  );
 }
 
 function ProductApp() {
   const queryClient = useQueryClient();
   useProductEvents();
-  const company = useCompany();
-  const waiting = useWaiting();
   const ui = useUI();
+  const personal = usePersonalGoals();
+  const unsavedDrafts = useUnsavedGoalDrafts();
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [showDrafts, setShowDrafts] = useState(false);
+  const signOutRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(signOutRef, confirmSignOut, () => setConfirmSignOut(false));
+  const identity = useRef<{
+    actor?: string | null;
+    company?: string;
+    person?: string;
+  }>({});
+  const session = useSession();
+  const writes = useOperation("company_write");
+  const canAsk = useOperation("ask");
+  const canRefresh = useOperation("assessment_refresh");
+  const canNext = useOperation("next_resolve");
+  const canAcceptNext = useOperation("next_accept");
+  const canDecision = useOperation("decision_commit");
+  const canRoute = useOperation("route_transition");
+  const canDelegation = useOperation("delegation_transition");
+  const canCreate = useOperation("goal_create");
+  const canRevise = useOperation("goal_revise");
+  const [goalEditor, setGoalEditor] = useState<"new" | "edit">();
+  const [catalogSearch, setCatalogSearch] = useState(
+    new URLSearchParams(window.location.search).get("search") ?? "",
+  );
+  const [catalogPinned, setCatalogPinned] = useState(
+    new URLSearchParams(window.location.search).get("filter") === "pinned",
+  );
+  const [companyContextRequested, setCompanyContextRequested] = useState(false);
+  const company = useCompany(
+    fixture() ||
+      companyContextRequested ||
+      ui.utility === "notifications" ||
+      ui.section !== "home",
+    ui.section === "goals" ? catalogSearch : "",
+    ui.section === "goals" && catalogPinned,
+  );
+  const waiting = useWaiting();
+  const updates = useCompany(ui.utility === "notifications");
   const focus = useFocus(ui.selectedGoalId);
   const outcomes = useOutcomes(ui.selectedGoalId);
+  const [lastOpened, setLastOpened] = useState<GoalFocus>();
+  useEffect(() => {
+    if (focus.isError) {
+      setLastOpened((previous) =>
+        previous?.goal.goal_id === ui.selectedGoalId ? undefined : previous,
+      );
+    } else if (focus.data && focus.data.goal.goal_id === ui.selectedGoalId) {
+      setLastOpened(focus.data);
+    }
+  }, [focus.data, focus.isError, ui.selectedGoalId]);
+  const resolveNext = useResolveNext();
+  const refreshBrief = useRefreshBrief();
+  const acceptNext = useAcceptNext();
   const decision = useDecision(ui.selectedDecisionId);
+  const [sourceId, setSourceId] = useState<string>();
+  const source = useEvidence(sourceId);
+  const [choiceToConfirm, setChoiceToConfirm] = useState<DecisionOption>();
+  const [utilityChoice, setUtilityChoice] = useState<
+    | {
+        kind: "scenario";
+        scenario: ScenarioVersion;
+        action: "accept" | "reject";
+      }
+    | {
+        kind: "delegation";
+        delegation: DelegationVersion;
+        action: "accept" | "revoke";
+      }
+  >();
   const commitDecision = useCommitDecision();
   const scenarios = useScenarios();
   const transitionScenario = useTransitionScenario();
+  const scenarioComparison = useScenarioComparison(
+    utilityChoice?.kind === "scenario"
+      ? utilityChoice.scenario.scenario_id
+      : undefined,
+  );
   const delegations = useDelegations();
   const transitionDelegation = useTransitionDelegation();
   const ask = useAsk();
+  const recoveredAsk = useRef(false);
+  useEffect(() => {
+    if (!canAsk || recoveredAsk.current) return;
+    recoveredAsk.current = true;
+    const resumeId = pendingAskRequest();
+    if (resumeId) ask.mutate({ question: "", resumeId });
+  }, [canAsk]);
+  const [exploringAnswer, setExploringAnswer] = useState(false);
+  useEffect(() => {
+    // Ordinary navigation dismisses a result. Explicit exploration keeps it.
+    if (!exploringAnswer && !ask.isPending && !pendingAskRequest()) ask.reset();
+  }, [ui.section, ui.selectedGoalId, ask.reset]);
+  useEffect(() => setExploringAnswer(false), [ask.data?.conversation_id]);
   const markNotificationRead = useMarkNotificationRead();
+  const setGoalPinned = useSetGoalPinned();
   const logout = useLogout();
-  const [question, setQuestion] = useState("");
+  const [questionDrafts, setQuestionDrafts] = useState<Record<string, string>>(
+    {},
+  );
+  const questionScope = ui.selectedGoalId
+    ? `goal:${ui.selectedGoalId}`
+    : "company";
+  const question = questionDrafts[questionScope] ?? "";
+  const setQuestion = (text: string) =>
+    setQuestionDrafts((current) => ({ ...current, [questionScope]: text }));
+  const [decisionReceipt, setDecisionReceipt] = useState<{
+    question: string;
+    choice: string;
+    goalIds: string[];
+  }>();
+  const [receiptCopied, setReceiptCopied] = useState(false);
+  const decisionAcknowledgements: DecisionAcknowledgement[] = [
+    ...(!personal.isError
+      ? (personal.data?.core?.items.flatMap((item) =>
+          (item.decision_updates ?? []).map((update) => ({
+            update,
+            goal: item.goal,
+            gap: item.gap,
+          })),
+        ) ?? [])
+      : []),
+    ...(!company.isError
+      ? (company.data?.decision_updates ?? []).flatMap((update) => {
+          const goal = company.data?.goal_index.goals.find(
+            (g) => g.goal_id === update.goal_id,
+          );
+          const gap = company.data?.goal_gaps?.find(
+            (g) => g.goal_id === update.goal_id,
+          )?.gap;
+          return goal && gap ? [{ update, goal, gap }] : [];
+        })
+      : []),
+    ...(!focus.isError && focus.data
+      ? (focus.data.decision_updates ?? []).map((update) => ({
+          update,
+          goal: focus.data!.goal,
+          gap: focus.data!.gap,
+        }))
+      : []),
+  ]
+    .filter(
+      ({ update, gap }) =>
+        gap.assessment_id &&
+        gap.assessed_at &&
+        new Date(update.committed_at) > new Date(gap.assessed_at),
+    )
+    .map(({ update, goal, gap }) => ({
+      decisionId: update.decision_id,
+      goalId: goal.goal_id,
+      goalVersionId: goal.version_id,
+      assessmentId: gap.assessment_id!,
+      question: update.question,
+      choice: update.choice,
+    }))
+    .filter(
+      (receipt, index, all) =>
+        all.findIndex(
+          (r) =>
+            r.goalId === receipt.goalId && r.decisionId === receipt.decisionId,
+        ) === index,
+    );
+  const [utilityMessage, setUtilityMessage] = useState<string>();
+  const decisionReceiptRef = useRef<HTMLElement>(null);
+  const inspectorRef = useRef<HTMLElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const sourceDialogRef = useRef<HTMLElement>(null);
+  const askDialogRef = useRef<HTMLDivElement>(null);
+  const answerRef = useRef<HTMLElement>(null);
+  const focusedAnswerRef = useRef<string | undefined>(undefined);
+  const mainNavRef = useRef<HTMLElement>(null);
+  const answerLinkRef = useRef<HTMLButtonElement | null>(null);
+  const decisionDialogRef = useRef<HTMLDivElement>(null);
+  const decisionOptionRefs = useRef(new Map<string, HTMLButtonElement>());
+  const utilityDialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(askDialogRef, ui.askOpen, () => ui.setAskOpen(false));
+  useDialogFocus(decisionDialogRef, ui.selectedDecisionId, () =>
+    ui.openDecision(undefined),
+  );
+  useDialogFocus(utilityDialogRef, Boolean(ui.utility), () =>
+    ui.setUtility(undefined),
+  );
+  useDialogFocus(sourceDialogRef, sourceId, () => setSourceId(undefined));
+  useEffect(() => {
+    if (
+      ask.data &&
+      !ui.askOpen &&
+      !exploringAnswer &&
+      focusedAnswerRef.current !== ask.data.conversation_id
+    ) {
+      focusedAnswerRef.current = ask.data.conversation_id;
+      requestAnimationFrame(() =>
+        answerRef.current?.focus({ preventScroll: true }),
+      );
+    }
+  }, [ask.data?.conversation_id, ui.askOpen]);
+  useLayoutEffect(() => {
+    if (ui.selectedGoalId) {
+      if (!returnFocusRef.current)
+        returnFocusRef.current = document.activeElement as HTMLElement;
+      if (inspectorRef.current) inspectorRef.current.scrollTop = 0;
+      if (!ui.askOpen && !ui.selectedDecisionId && !ui.utility)
+        inspectorRef.current?.focus({ preventScroll: true });
+    } else if (returnFocusRef.current) {
+      const opener = returnFocusRef.current;
+      const target =
+        opener !== document.body &&
+        opener.isConnected &&
+        opener.getClientRects().length
+          ? opener
+          : document.querySelector<HTMLElement>(
+              ui.section === "goals"
+                ? '[aria-label="Your company goals"] [aria-label="Search Goals"]'
+                : 'main[aria-label="Your relevant goals"]',
+            );
+      target?.focus({ preventScroll: true });
+      returnFocusRef.current = null;
+    }
+  }, [ui.selectedGoalId, ui.section]);
   const sessionExpired = [
     company.error,
+    personal.error,
     waiting.error,
     focus.error,
     outcomes.error,
+    resolveNext.error,
+    refreshBrief.error,
+    acceptNext.error,
     decision.error,
+    source.error,
     scenarios.error,
     delegations.error,
     ask.error,
@@ -187,28 +389,61 @@ function ProductApp() {
     transitionScenario.error,
     transitionDelegation.error,
     markNotificationRead.error,
+    setGoalPinned.error,
     logout.error,
   ].some((error) => error instanceof ApiError && error.status === 401);
+  useEffect(() => {
+    setChoiceToConfirm(undefined);
+  }, [ui.selectedDecisionId, decision.data?.version]);
+  useEffect(() => {
+    setUtilityChoice(undefined);
+    setUtilityMessage(undefined);
+  }, [ui.utility]);
   useEffect(() => {
     if (sessionExpired)
       void queryClient.resetQueries({ queryKey: ["session"], exact: true });
   }, [queryClient, sessionExpired]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         ui.setAskOpen(true);
       } else if (event.key === "Escape") {
-        if (ui.askOpen) ui.setAskOpen(false);
+        if (sourceId) setSourceId(undefined);
+        else if (ui.askOpen) ui.setAskOpen(false);
         else if (ui.selectedDecisionId) ui.openDecision(undefined);
+        else if (utilityChoice) setUtilityChoice(undefined);
         else if (ui.utility) ui.setUtility(undefined);
         else if (ui.inspectorOpen) ui.selectGoal(undefined);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [ui]);
-  const goals = company.data?.goal_index.goals ?? [];
+  }, [ui, sourceId, utilityChoice]);
+  const personalProjection = personalCompany(personal.data);
+  const goals = [
+    ...new Map(
+      [
+        ...(personalProjection?.goal_index.goals ?? []),
+        ...(company.data?.goal_index.goals ?? []),
+        ...(focus.data?.related_goals ?? []),
+        ...(focus.data ? [focus.data.goal] : []),
+      ].map((goal) => [goal.goal_id, goal]),
+    ).values(),
+  ];
+  const linkedGoalLabel = (
+    id: string,
+    titles?: { goal_id: string; title: string }[],
+  ) => {
+    const known = goals.find((goal) => goal.goal_id === id);
+    const remote = titles?.find((goal) => goal.goal_id === id);
+    return known
+      ? goalTitle(known)
+      : remote
+        ? recordExcerpt(remote.title, 112)
+        : "Related goal";
+  };
   const reviewIds = useMemo(
     () =>
       new Set(
@@ -216,26 +451,142 @@ function ProductApp() {
       ),
     [company.data],
   );
-  const relations = ui.selectedGoalId
-    ? (focus.data?.graph.relations ?? company.data?.graph.relations ?? [])
-    : (company.data?.graph.relations ?? []);
-  const visibleGoals = useMemo(() => {
-    if (!ui.selectedGoalId) return goals;
-    const visible = focusedGoalIds(ui.selectedGoalId, relations);
-    return goals.filter((goal) => visible.has(goal.goal_id));
-  }, [goals, relations, ui.selectedGoalId]);
-  const nodes = useMemo(
-    () => layout(visibleGoals, relations, reviewIds),
-    [visibleGoals, relations, reviewIds],
+  const selected =
+    focus.data && focus.data.goal.goal_id === ui.selectedGoalId
+      ? focus.data.goal
+      : goals.find((goal) => goal.goal_id === ui.selectedGoalId);
+  const askGoal = goals.find((goal) => goal.goal_id === ask.data?.goal_id);
+  const answerRecords: AnswerGoalRecord[] = [
+    ...(!company.isError
+      ? (company.data?.goal_index.goals ?? []).map((goal) => ({
+          goal,
+          gap: company.data?.goal_gaps?.find(
+            (entry) => entry.goal_id === goal.goal_id,
+          )?.gap,
+        }))
+      : []),
+    ...(!personal.isError
+      ? (personalProjection?.goal_index.goals ?? []).map((goal) => ({
+          goal,
+          gap: personalProjection?.goal_gaps?.find(
+            (entry) => entry.goal_id === goal.goal_id,
+          )?.gap,
+        }))
+      : []),
+    ...(!focus.isError && focus.data
+      ? [{ goal: focus.data.goal, gap: focus.data.gap }]
+      : []),
+  ];
+  const openAnswerGoal = (goalId: string, opener: HTMLButtonElement) => {
+    answerLinkRef.current = opener;
+    setExploringAnswer(true);
+    ui.selectGoal(goalId);
+    requestAnimationFrame(() =>
+      inspectorRef.current?.focus({ preventScroll: true }),
+    );
+  };
+  const dismissAnswer = () => {
+    ask.reset();
+    setExploringAnswer(false);
+    requestAnimationFrame(() => {
+      if (ui.selectedGoalId)
+        inspectorRef.current?.focus({ preventScroll: true });
+      else
+        mainNavRef.current
+          ?.querySelector<HTMLButtonElement>(".active")
+          ?.focus();
+    });
+  };
+  const askVisualResult = ask.data?.visual_result;
+  const showingAnswer = Boolean(ask.data && !exploringAnswer);
+  const askSources = [
+    ...new Map(
+      (ask.data?.segments ?? []).flatMap((segment) =>
+        segment.citations.map(
+          (citation) => [citation.evidence_id, citation] as const,
+        ),
+      ),
+    ).values(),
+  ];
+  const identityDenied = [personal.error, company.error].some(
+    (error) => error instanceof ApiError && [401, 403].includes(error.status),
   );
-  const selected = goals.find((goal) => goal.goal_id === ui.selectedGoalId);
-  const unread =
-    company.data?.material_changes.filter((item) => item.unread).length ?? 0;
-  const citations =
-    focus.data?.gap.answer?.segments.flatMap((segment) => segment.citations) ??
-    [];
-  const companyName = company.data?.company_name ?? "Company";
-  const initials = companyName
+  if (
+    identity.current.actor !== session.data?.actor_object_id ||
+    identityDenied
+  )
+    identity.current = { actor: session.data?.actor_object_id };
+  if (!identityDenied) {
+    identity.current.company =
+      company.data?.company_name ??
+      personal.data?.company_name ??
+      identity.current.company;
+    identity.current.person =
+      personal.data?.core?.person_name ??
+      personal.data?.view?.person_name ??
+      identity.current.person;
+  }
+  const companyName = identity.current.company ?? "Company";
+  const displayPersonName = identity.current.person;
+  const selectedNeedsUpdate =
+    selected &&
+    decisionsAfterAssessment(
+      decisionAcknowledgements,
+      selected,
+      focus.data?.gap,
+    ).length > 0;
+  const selectedChecksMet =
+    selected && allGoalChecksMet(selected, focus.data?.gap);
+  const goalScenarios = (scenarios.data ?? []).filter(
+    (item) =>
+      !selected ||
+      item.target_goals?.some((goal) => goal.goal_id === selected.goal_id),
+  );
+  const goalDelegations = (delegations.data ?? []).filter(
+    (item) => !selected || item.target_goal_ids.includes(selected.goal_id),
+  );
+  const selectedPinned = Boolean(
+    company.data?.attention.some(
+      (item) => item.goal_id === selected?.goal_id && item.source === "pinned",
+    ),
+  );
+  const pinForSelected = Boolean(
+    selected && setGoalPinned.variables?.goalId === selected.goal_id,
+  );
+  const nextForSelected = Boolean(
+    selected && resolveNext.variables?.goalId === selected.goal_id,
+  );
+  const acceptForSelected = Boolean(
+    selected && acceptNext.variables?.goal_id === selected.goal_id,
+  );
+  const commitForSelected =
+    commitDecision.variables?.decision.decision_id === ui.selectedDecisionId;
+  const decisionConflict =
+    commitForSelected &&
+    commitDecision.isError &&
+    commitDecision.error instanceof ApiError &&
+    commitDecision.error.status === 409;
+  const waitingForGoal = selected
+    ? goalDecisions(
+        selected.goal_id,
+        goals,
+        focus.data?.graph ?? company.data?.graph,
+        waiting.data ?? [],
+      )
+    : [];
+  const parentGoals =
+    focus.data?.graph.relations
+      .filter(
+        (relation) =>
+          relation.child_goal_id === selected?.goal_id &&
+          relation.relation_type === "required_for" &&
+          relation.status === "active",
+      )
+      .map((relation) =>
+        goals.find((goal) => goal.goal_id === relation.parent_goal_id),
+      )
+      .filter((goal): goal is GoalSummary => Boolean(goal)) ?? [];
+  const initials = (displayPersonName ?? companyName)
     .split(/\s+/)
     .slice(0, 2)
     .map((part) => part[0])
@@ -248,28 +599,91 @@ function ProductApp() {
         <div className="brand">
           <span className="brand-mark">F</span>
           <strong>Fyralis</strong>
-          <button>{companyName}⌄</button>
+          <span className="company-name">{companyName}</span>
+          {!writes && (
+            <small className="brief-scope-note">
+              Saved view · changes unavailable
+            </small>
+          )}
         </div>
+        <nav className="home-nav" aria-label="Main views" ref={mainNavRef}>
+          <button
+            className={ui.section === "home" ? "active" : ""}
+            onClick={() => {
+              if (!exploringAnswer) ask.reset();
+              ui.setSection("home");
+            }}
+          >
+            Home
+          </button>
+          <button
+            className={ui.section === "goals" ? "active" : ""}
+            onClick={() => {
+              if (!exploringAnswer) ask.reset();
+              ui.setSection("goals");
+            }}
+          >
+            Company goals
+          </button>
+        </nav>
         <button className="ask-top" onClick={() => ui.setAskOpen(true)}>
-          ⌕ <span>Ask, navigate, or make a change…</span>
+          ⌕{" "}
+          <span>
+            {ui.selectedGoalId
+              ? "Ask about this goal…"
+              : "Ask about your company…"}
+          </span>
           <kbd>⌘ K</kbd>
         </button>
         <div className="top-actions">
           <button
-            className="waiting-mobile"
-            aria-label={`Open Waiting on You, ${waiting.data?.length ?? 0} items`}
+            className="ask-mobile"
+            onClick={() => ui.setAskOpen(true)}
+            aria-label={
+              ui.selectedGoalId
+                ? "Ask about this goal"
+                : "Ask about your company"
+            }
+          >
+            Ask
+          </button>
+          <button
+            className="waiting-entry"
+            aria-label={
+              waiting.isLoading
+                ? "Open decision requests, loading"
+                : waiting.isError
+                  ? "Open decision requests, unavailable"
+                  : `Open decision requests, ${waiting.data?.length ?? 0} recorded`
+            }
             onClick={() => ui.setUtility("waiting")}
           >
-            Waiting <span className="count">{waiting.data?.length ?? 0}</span>
+            Decisions
+            {waiting.isError && <span className="top-error">Unavailable</span>}
+            {Boolean(waiting.data?.length) && (
+              <span className="count">{waiting.data!.length}</span>
+            )}
           </button>
-          <button onClick={() => ui.setUtility("scenarios")}>Scenarios</button>
-          <button onClick={() => ui.setUtility("delegations")}>
-            Delegations
+          <button
+            className="updates-entry"
+            onClick={() => ui.setUtility("notifications")}
+          >
+            Company updates
           </button>
-          <button onClick={() => ui.setUtility("notifications")}>
-            Notifications <span className="count">{unread}</span>
-          </button>
-          <button onClick={() => logout.mutate()} disabled={logout.isPending}>
+          {unsavedDrafts && (
+            <button
+              className="drafts-entry"
+              onClick={() => setShowDrafts(true)}
+            >
+              Unsent writing
+            </button>
+          )}
+          <button
+            onClick={() =>
+              unsavedDrafts ? setConfirmSignOut(true) : logout.mutate()
+            }
+            disabled={logout.isPending}
+          >
             {logout.isPending ? "Signing out…" : "Sign out"}
           </button>
           {logout.isError && (
@@ -280,253 +694,897 @@ function ProductApp() {
           <span className="avatar">{initials}</span>
         </div>
       </header>
-      <div
-        className={`workspace ${ui.inspectorOpen ? "has-inspector" : ""} ${ui.waitingOpen ? "" : "waiting-collapsed"}`}
-      >
-        <aside className={`waiting-rail ${ui.waitingOpen ? "" : "collapsed"}`}>
-          <button className="rail-heading" onClick={ui.toggleWaiting}>
-            <strong>Waiting on You</strong>
-            <span>{waiting.data?.length ?? 0}</span>
-          </button>
-          {waiting.isError && (
-            <p className="local-error">Waiting items unavailable.</p>
-          )}
-          {waiting.isLoading && <p className="rail-state">Loading…</p>}
-          {waiting.data?.map((item) => (
+      {showDrafts && (
+        <DraftRecovery
+          onClose={() => setShowDrafts(false)}
+          onOpenGoal={(id) => ui.selectGoal(id)}
+          onResumeGoal={
+            canRevise || canCreate
+              ? (id) => {
+                  if (id && canRevise) {
+                    ui.selectGoal(id);
+                    setGoalEditor("edit");
+                  } else if (!id && canCreate) setGoalEditor("new");
+                }
+              : undefined
+          }
+        />
+      )}
+      {confirmSignOut && (
+        <div
+          className="ask-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Unsent drafts"
+          ref={signOutRef}
+          tabIndex={-1}
+        >
+          <div className="work-panel">
+            <h2>Keep your unsent work</h2>
+            <p>
+              Your drafts are kept while you browse. Signing out discards text
+              you have not saved or copied.
+            </p>
             <button
-              className="wait-card"
-              key={item.item_id}
-              onClick={() => ui.openDecision(item.item_id)}
+              className="primary"
+              onClick={() => {
+                setConfirmSignOut(false);
+                setShowDrafts(true);
+              }}
             >
-              <small>{item.type}</small>
-              <strong>{item.title}</strong>
-              <span>{item.why}</span>
+              Review unsent writing
             </button>
-          ))}
-          {!waiting.isLoading && !waiting.isError && !waiting.data?.length && (
-            <p className="rail-state">Nothing needs your input right now.</p>
-          )}
-          <p className="rail-note">
-            Only work that cannot proceed without your input appears here.
-          </p>
-        </aside>
-        <main className="company-canvas">
-          <div className="canvas-heading">
-            <small>Structured Goal Map</small>
-            <strong>What matters right now</strong>
-            <span>
-              {nodes.length} visible Goals · current authorized projection
-            </span>
+            <button onClick={() => setConfirmSignOut(false)}>
+              Keep working
+            </button>
+            <button
+              onClick={() => {
+                setConfirmSignOut(false);
+                logout.mutate();
+              }}
+            >
+              Discard drafts and sign out
+            </button>
           </div>
-          {company.isLoading && (
-            <div className="map-message">Loading the company world…</div>
-          )}
-          {company.isError && (
-            <div className="map-message error">
-              The company projection could not be loaded.{" "}
-              <button onClick={() => company.refetch()}>Retry</button>
-            </div>
-          )}
-          {!company.isLoading && !company.isError && nodes.length === 0 && (
-            <div className="map-message">
-              No Goals are visible yet. Add or authorize a Goal to begin.
-            </div>
-          )}
-          <svg
-            className="edges"
-            aria-hidden="true"
-            viewBox="0 0 1000 700"
-            preserveAspectRatio="none"
-          >
-            {relations.map((edge) => {
-              const a = nodes.find(
-                (n) => n.goal.goal_id === edge.parent_goal_id,
-              );
-              const b = nodes.find(
-                (n) => n.goal.goal_id === edge.child_goal_id,
-              );
-              if (!a || !b) return null;
-              return (
-                <path
-                  key={edge.relation_id}
-                  d={`M ${a.x * 10} ${a.y * 7} C ${a.x * 10} ${(a.y + b.y) * 3.5}, ${b.x * 10} ${(a.y + b.y) * 3.5}, ${b.x * 10} ${b.y * 7}`}
-                />
-              );
-            })}
-          </svg>
-          <div className="goal-stage">
-            {nodes.map((node) => (
-              <button
-                key={node.goal.goal_id}
-                className={`goal-node ${node.level} ${node.condition} ${ui.selectedGoalId === node.goal.goal_id ? "selected" : ""}`}
-                style={{ left: `${node.x}%`, top: `${node.y}%` }}
-                onClick={() => ui.selectGoal(node.goal.goal_id)}
-                aria-label={`${node.goal.desired_state}, ${node.condition.replace("_", " ")}`}
-              >
-                <span className="goal-icon">
-                  {node.level === "company"
-                    ? "◎"
-                    : node.condition === "blocked"
-                      ? "×"
-                      : "◇"}
-                </span>
-                <span>
-                  <strong>{node.goal.desired_state}</strong>
-                  <small>
-                    <i />
-                    {node.condition.replace("_", " ")}
-                  </small>
-                </span>
-              </button>
-            ))}
-          </div>
-          <div className="timeline">
-            <span>Earlier</span>
-            <i />
-            <b>Live</b>
-          </div>
-          <button className="ask-dock" onClick={() => ui.setAskOpen(true)}>
-            <span>✦</span> Ask Fyralis anything about your company…
-          </button>
-        </main>
-        <aside className="inspector" aria-hidden={!ui.inspectorOpen}>
+        </div>
+      )}
+      {exploringAnswer && ask.data && (
+        <aside className="answer-return" aria-label="Your saved answer">
           <button
-            className="close"
-            onClick={() => ui.selectGoal(undefined)}
-            aria-label="Close inspector"
+            onClick={() => {
+              setExploringAnswer(false);
+              requestAnimationFrame(() => {
+                const target = answerLinkRef.current;
+                if (target?.isConnected) target.focus({ preventScroll: true });
+                else answerRef.current?.focus({ preventScroll: true });
+              });
+            }}
+          >
+            ← Return to answer <span>{ask.data.query}</span>
+          </button>
+          <button aria-label="Dismiss saved answer" onClick={dismissAnswer}>
+            ×
+          </button>
+        </aside>
+      )}
+      {decisionReceipt && (
+        <section
+          className="decision-receipt"
+          role="status"
+          tabIndex={-1}
+          ref={decisionReceiptRef}
+          aria-label="Decision recorded"
+        >
+          <div>
+            <small>Decision recorded</small>
+            <h2>{decisionReceipt.question}</h2>
+            <p>{decisionReceipt.choice}</p>
+            <p>
+              Your choice is saved. No message was sent. Share it to hand over
+              the next step.
+            </p>
+            <button
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(
+                    `${decisionReceipt.question}\n\nDecision: ${decisionReceipt.choice}\n\nCould you confirm who will take the next step and when to expect an update?`,
+                  );
+                  setReceiptCopied(true);
+                } catch {
+                  setReceiptCopied(false);
+                }
+              }}
+            >
+              {receiptCopied
+                ? "Copied · nothing sent"
+                : "Copy decision to share"}
+            </button>
+            {decisionReceipt.goalIds[0] && (
+              <button onClick={() => ui.selectGoal(decisionReceipt.goalIds[0])}>
+                View related goal
+              </button>
+            )}
+          </div>
+          <button
+            aria-label="Dismiss decision receipt"
+            onClick={() => setDecisionReceipt(undefined)}
           >
             ×
           </button>
+        </section>
+      )}
+      <div
+        className={`home-surface ${ui.inspectorOpen || showingAnswer ? "workspace-hidden" : ""}`}
+      >
+        <div
+          className={`home-surface ${ui.section !== "home" || fixture() ? "workspace-hidden" : ""}`}
+        >
+          {!fixture() && (
+            <PersonalGoalHome
+              data={personal.data}
+              decisionAcknowledgements={decisionAcknowledgements}
+              companyRecords={company.data}
+              onReadCompanyContext={() => setCompanyContextRequested(true)}
+              companyLoading={company.isFetching}
+              companyFailed={company.isError}
+              onRetryCompany={() => void company.refetch()}
+              waitingLoading={waiting.isLoading}
+              waitingFailed={waiting.isError}
+              onRetryWaiting={() => void waiting.refetch()}
+              loading={personal.isFetching}
+              personName={displayPersonName}
+              failed={personal.isError}
+              waiting={waiting.data ?? []}
+              onRetry={() => {
+                void personal.refetch();
+              }}
+              onOpenGoal={(goalId) => ui.selectGoal(goalId)}
+              onOpenSource={setSourceId}
+              onOpenDecision={(decisionId) => ui.openDecision(decisionId)}
+              onBrowseCompany={() => ui.setSection("goals")}
+            />
+          )}
+        </div>
+        <div
+          className={`home-surface ${ui.section === "home" && !fixture() ? "workspace-hidden" : ""}`}
+        >
+          <GoalHome
+            company={company.data}
+            onSearch={(q, pinned) => {
+              setCatalogSearch(q);
+              setCatalogPinned(pinned);
+            }}
+            onLoadMore={() => void company.fetchNextPage()}
+            loadingMore={company.isFetchingNextPage}
+            onCreateGoal={
+              canCreate && session.data?.goal_owner_options?.length
+                ? () => setGoalEditor("new")
+                : undefined
+            }
+            decisionAcknowledgements={decisionAcknowledgements}
+            lastOpened={lastOpened}
+            loading={company.isFetching}
+            failed={company.isError}
+            waiting={waiting.data ?? []}
+            waitingLoading={waiting.isLoading}
+            waitingFailed={waiting.isError}
+            onRetryWaiting={() => void waiting.refetch()}
+            preview={fixture()}
+            onRetry={() => {
+              void company.refetch();
+            }}
+            onOpenGoal={(goalId) => {
+              ui.selectGoal(goalId);
+            }}
+            onOpenDecision={(decisionId) => ui.openDecision(decisionId)}
+            onOpenEvidence={setSourceId}
+            onAsk={(prompt, goalId) => {
+              if (goalId) ui.selectGoal(goalId);
+              setQuestionDrafts((current) => ({
+                ...current,
+                [goalId ? `goal:${goalId}` : "company"]: prompt,
+              }));
+              ui.setAskOpen(true);
+            }}
+          />
+        </div>
+      </div>
+      <div
+        className={`workspace home-goal-focus ${ui.inspectorOpen && !showingAnswer ? "has-inspector" : "workspace-hidden"}`}
+      >
+        <main
+          className="inspector"
+          ref={inspectorRef}
+          tabIndex={-1}
+          aria-label="Goal detail"
+          aria-hidden={!ui.inspectorOpen}
+        >
+          <button
+            className="goal-back"
+            onClick={() => ui.selectGoal(undefined)}
+            aria-label={
+              ui.section === "home" ? "Back to Home" : "Back to company goals"
+            }
+          >
+            ← {ui.section === "home" ? "Home" : "Company goals"}
+          </button>
           {selected && (
-            <>
-              <small className="eyebrow">Goal</small>
-              <h2>{selected.desired_state}</h2>
-              <span className={`status ${conditionFor(selected, reviewIds)}`}>
-                {conditionFor(selected, reviewIds).replace("_", " ")}
-              </span>
-              <section>
-                <label>Current Gap</label>
-                <p>
-                  {focus.isLoading
-                    ? "Loading current Gap…"
-                    : focus.isError
-                      ? "Current Goal details are temporarily unavailable."
-                      : (focus.data?.gap.text ?? "No current assessed Gap.")}
-                </p>
-              </section>
-              <section>
-                <label>Standing</label>
-                <p>{selected.standing}</p>
-              </section>
-              <section>
-                <label>Updated</label>
-                <p>{new Date(selected.updated_at).toLocaleString()}</p>
-              </section>
-              {citations.length > 0 && (
-                <section>
-                  <label>Evidence</label>
-                  <div className="evidence-list">
-                    {citations.map((citation) => (
-                      <article key={citation.evidence_id}>
-                        <strong>
-                          {citation.document_title ?? "Source evidence"}
-                        </strong>
-                        <span>
-                          {citation.source_locator ?? citation.evidence_id}
-                        </span>
-                      </article>
-                    ))}
+            <div className="cockpit-content">
+              <div className="goal-quick-actions">
+                <details className="goal-tools">
+                  <summary>Goal options</summary>
+                  <div>
+                    {canRevise && (
+                      <button onClick={() => setGoalEditor("edit")}>
+                        Edit goal statement
+                      </button>
+                    )}
+                    <button
+                      disabled={!writes || setGoalPinned.isPending}
+                      onClick={() =>
+                        setGoalPinned.mutate({
+                          goalId: selected.goal_id,
+                          pinned: !selectedPinned,
+                        })
+                      }
+                    >
+                      {pinForSelected && setGoalPinned.isPending
+                        ? "Saving pin…"
+                        : selectedPinned
+                          ? "Unpin goal"
+                          : "Pin goal"}
+                    </button>
                   </div>
-                </section>
-              )}
-              {focus.data && focus.data.history.length > 0 && (
-                <section>
-                  <label>Goal history</label>
-                  <div className="history-list">
-                    {focus.data.history.map((version) => (
-                      <article key={version.version_id}>
-                        <strong>{version.desired_state}</strong>
-                        <span>
-                          {new Date(version.updated_at).toLocaleString()}
-                        </span>
-                      </article>
-                    ))}
-                  </div>
-                </section>
-              )}
-              {outcomes.data && outcomes.data.length > 0 && (
-                <section>
-                  <label>Outcome contracts</label>
-                  <div className="history-list">
-                    {outcomes.data.map((item) => (
-                      <article key={item.expectation.expectation_id}>
-                        <strong>
-                          {item.expectation.context.immediate_effect}
-                        </strong>
-                        <span>
-                          {item.status} ·{" "}
-                          {item.latest_assessment?.status ?? "not assessed"}
-                        </span>
-                      </article>
-                    ))}
-                  </div>
-                </section>
-              )}
-              {outcomes.isError && (
-                <p className="local-error">
-                  Outcome contracts are temporarily unavailable.
+                </details>
+                {parentGoals.map((parent) => (
+                  <button
+                    key={parent.goal_id}
+                    onClick={() => ui.selectGoal(parent.goal_id)}
+                  >
+                    ↑ {goalTitle(parent)}
+                  </button>
+                ))}
+              </div>
+              {pinForSelected && setGoalPinned.isError && (
+                <p className="goal-action-feedback local-error" role="alert">
+                  The pin could not be saved. Try the pin control again.
                 </p>
               )}
-              {company.data?.capabilities.some((item) =>
-                selected.grounded_object_ids.includes(item.object_id),
-              ) && (
-                <section>
-                  <label>Capabilities</label>
-                  <div className="history-list">
-                    {company.data.capabilities
-                      .filter((item) =>
-                        selected.grounded_object_ids.includes(item.object_id),
-                      )
-                      .map((item) => (
-                        <article key={`${item.object_id}:${item.statement}`}>
-                          <strong>{item.statement}</strong>
+              {pinForSelected && setGoalPinned.isSuccess && (
+                <p className="goal-action-feedback" role="status">
+                  {setGoalPinned.data.pinned
+                    ? "Pinned. Find this goal in Pinned."
+                    : "Pin removed."}
+                </p>
+              )}
+              <GoalBrief
+                key={selected.version_id}
+                goal={selected}
+                decisionAcknowledgements={decisionAcknowledgements}
+                personId={
+                  personal.isError ? undefined : personal.data?.person_id
+                }
+                focus={focus.data}
+                company={company.data}
+                savedOverview={
+                  focus.errorUpdatedAt > focus.dataUpdatedAt
+                    ? undefined
+                    : [
+                        ...(company.data?.goal_gaps ?? []),
+                        ...(personalProjection?.goal_gaps ?? []),
+                      ].find(
+                        (item) =>
+                          item.goal_id === selected.goal_id &&
+                          item.gap.goal_version_id === selected.version_id,
+                      )?.gap
+                }
+                loading={focus.isFetching && !focus.data}
+                failed={focus.isError && !focus.isFetching}
+                waiting={waitingForGoal}
+                onOpenEvidence={setSourceId}
+                onOpenDecision={ui.openDecision}
+                onOpenGoal={ui.selectGoal}
+                onRetry={() => {
+                  const goalId = selected.goal_id;
+                  const panel = inspectorRef.current;
+                  void focus.refetch().then((result) => {
+                    const current = useUI.getState();
+                    if (
+                      !result.isError &&
+                      current.selectedGoalId === goalId &&
+                      !current.askOpen &&
+                      !current.selectedDecisionId &&
+                      !current.utility &&
+                      panel?.isConnected &&
+                      document.activeElement === document.body
+                    )
+                      panel.focus({ preventScroll: true });
+                  });
+                }}
+                refresh={
+                  canRefresh
+                    ? {
+                        pending:
+                          (refreshBrief.isPending &&
+                            refreshBrief.variables?.goalId ===
+                              selected.goal_id) ||
+                          ["pending", "running"].includes(
+                            focus.data?.gap.refresh_state ?? "",
+                          ),
+                        run: () =>
+                          refreshBrief.mutate({
+                            goalId: selected.goal_id,
+                            goalVersionId: selected.version_id,
+                          }),
+                        message:
+                          refreshBrief.variables?.goalId === selected.goal_id &&
+                          refreshBrief.data
+                            ? refreshBrief.data.refresh.status === "failed"
+                              ? "The assessment stopped. Retry to recover the saved request."
+                              : refreshBrief.data.refresh.status ===
+                                  "indeterminate"
+                                ? "The model call needs operator review before continuing."
+                                : refreshBrief.data.refresh.status ===
+                                    "obsolete"
+                                  ? "The evidence changed during assessment. Request a fresh update."
+                                  : refreshBrief.data.refresh.status !==
+                                      "completed"
+                                    ? "An assessment is already running. This view will update when it finishes."
+                                    : refreshBrief.data.next_status ===
+                                        "needs_adoption"
+                                      ? "Assessment saved. Confirm this proposed pursuit before requesting an action recommendation."
+                                      : refreshBrief.data.next_status ===
+                                          "not_authorized"
+                                        ? "Assessment saved. This session does not have permission to generate a next move."
+                                        : ["failed", "indeterminate"].includes(
+                                              refreshBrief.data.next_status,
+                                            )
+                                          ? "Assessment saved; the next move needs recovery. Retry the update to inspect the same request."
+                                          : refreshBrief.data.next_status ===
+                                              "not_ready"
+                                            ? "The brief is incomplete or changed during assessment. Review the latest position before refreshing."
+                                            : "Assessment updated."
+                            : undefined,
+                        error:
+                          refreshBrief.isError &&
+                          refreshBrief.variables?.goalId === selected.goal_id
+                            ? refreshBrief.error instanceof ApiError &&
+                              refreshBrief.error.status === 409
+                              ? "The Goal or its evidence changed. Review the latest outcome, then refresh again."
+                              : refreshBrief.error instanceof ApiError &&
+                                  refreshBrief.error.status === 403
+                                ? "This session has not been authorized to assess Goals."
+                                : "The update could not be completed. Retry uses the same saved request."
+                            : undefined,
+                      }
+                    : undefined
+                }
+                acceptNext={
+                  canAcceptNext
+                    ? {
+                        pending: acceptForSelected && acceptNext.isPending,
+                        run: () => {
+                          if (
+                            focus.data?.latest_next &&
+                            focus.data.gap.freshness === "current"
+                          )
+                            acceptNext.mutate(focus.data.latest_next);
+                        },
+                        error:
+                          acceptForSelected && acceptNext.isError
+                            ? "This step could not be saved. Review the latest assessment and your permission, then try again."
+                            : undefined,
+                      }
+                    : undefined
+                }
+                findNext={
+                  canNext
+                    ? {
+                        pending: nextForSelected && resolveNext.isPending,
+                        run: () => {
+                          if (
+                            focus.data?.gap.assessment_id &&
+                            focus.data.gap.freshness === "current" &&
+                            focus.data.gap.goal_version_id ===
+                              selected.version_id
+                          )
+                            resolveNext.mutate({
+                              goalId: selected.goal_id,
+                              goalVersionId: selected.version_id,
+                              gapAssessmentId: focus.data.gap.assessment_id,
+                            });
+                        },
+                        error:
+                          nextForSelected && resolveNext.isError
+                            ? "The next move could not be generated. Review the assessment and try again."
+                            : undefined,
+                      }
+                    : undefined
+                }
+                feedback={
+                  focus.data && (
+                    <FactualClarifications
+                      goal={focus.data.goal}
+                      gap={focus.data.gap}
+                      onRefresh={() => void focus.refetch()}
+                      onOpenEvidence={setSourceId}
+                    />
+                  )
+                }
+              />
+              <GoalOutcomes
+                goalId={selected.goal_id}
+                onOpenEvidence={setSourceId}
+              />
+              <GoalConnections
+                goal={selected}
+                goals={goals}
+                graph={focus.data?.graph}
+                personal={personal.data}
+                onOpenGoal={(id) => ui.selectGoal(id)}
+                onOpenSource={setSourceId}
+              />
+              <details
+                className="goal-supporting-details"
+                key={selected.goal_id}
+              >
+                <summary>Sources, history and more detail</summary>
+                <div className="goal-brief-meta">
+                  <span
+                    className={`status ${conditionFor(selected, reviewIds)}`}
+                  >
+                    {conditionFor(selected, reviewIds) === "unknown"
+                      ? `${selected.status === "active" ? "Open" : "Closed"} goal record`
+                      : conditionFor(selected, reviewIds).replaceAll("_", " ")}
+                  </span>
+                  {parentGoals.length > 0 && (
+                    <span>
+                      Contributes to{" "}
+                      {parentGoals.map((goal) => goalTitle(goal)).join(", ")}
+                    </span>
+                  )}
+                </div>
+                <section aria-label="Original Goal sources">
+                  <label>Original sources</label>
+                  <div className="goal-assessment-sources">
+                    {[
+                      ...new Set([
+                        ...(selected.source_evidence_ids ?? []),
+                        ...(focus.data?.gap.answer?.segments.flatMap(
+                          (segment) =>
+                            segment.citations.map(
+                              (citation) => citation.evidence_id,
+                            ),
+                        ) ?? []),
+                      ]),
+                    ].map((id, index) => (
+                      <button
+                        key={id}
+                        className="source-open"
+                        onClick={() => setSourceId(id)}
+                      >
+                        Read Goal source {index + 1} ↗
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                {focus.data && focus.data.history.length > 0 && (
+                  <section>
+                    <label>Goal history</label>
+                    <div className="history-list">
+                      {focus.data.history.map((version) => (
+                        <article key={version.version_id}>
+                          <strong>{version.desired_state}</strong>
                           <span>
-                            {item.strength} · {item.confidence} confidence
+                            {new Date(version.updated_at).toLocaleString()}
                           </span>
                         </article>
                       ))}
-                  </div>
-                </section>
-              )}
-              <div className="inspector-actions">
-                <button onClick={() => ui.setUtility("scenarios")}>
-                  Choose route
-                </button>
-                <button className="primary" onClick={() => ui.setAskOpen(true)}>
-                  Ask Fyralis
-                </button>
-              </div>
-            </>
+                    </div>
+                  </section>
+                )}
+                <GoalContext
+                  key={selected.goal_id}
+                  goalId={selected.goal_id}
+                  onOpenEvidence={setSourceId}
+                />
+
+                <details className="goal-record-details">
+                  <summary>Goal record and other context</summary>
+                  <section>
+                    <label>Full Goal record</label>
+                    <p>{selected.desired_state}</p>
+                  </section>
+                  <section>
+                    <label>Standing and origin</label>
+                    <p>
+                      {selected.standing === "inferred"
+                        ? "Proposed from evidence"
+                        : selected.standing}{" "}
+                      · {creationLabel(selected)}
+                    </p>
+                  </section>
+                  <section>
+                    <label>Record dates</label>
+                    <p>
+                      Goal updated{" "}
+                      {new Date(selected.updated_at).toLocaleString()}.
+                      {selected.last_supported_at
+                        ? ` Last supporting source ${new Date(selected.last_supported_at).toLocaleDateString()}.`
+                        : " Last supporting source date unavailable."}
+                      {selected.status === "active" &&
+                        " Open means no closure has been recorded; it does not confirm current pursuit."}
+                    </p>
+                  </section>
+                </details>
+                <div className="inspector-actions">
+                  {focus.data?.gap.assessment_id &&
+                    !selectedChecksMet &&
+                    !selectedNeedsUpdate && (
+                      <button
+                        disabled={
+                          !canNext ||
+                          resolveNext.isPending ||
+                          focus.data.gap.freshness !== "current" ||
+                          selected.status !== "active"
+                        }
+                        onClick={() =>
+                          resolveNext.mutate({
+                            goalId: selected.goal_id,
+                            goalVersionId: focus.data!.goal.version_id,
+                            gapAssessmentId: focus.data!.gap.assessment_id!,
+                          })
+                        }
+                      >
+                        {nextForSelected && resolveNext.isPending
+                          ? "Finding next…"
+                          : focus.data.latest_next
+                            ? "Reconsider next step"
+                            : "Explore next steps"}
+                      </button>
+                    )}
+                  <button onClick={() => ui.setUtility("scenarios")}>
+                    Routes for this goal
+                  </button>
+                  <button onClick={() => ui.setUtility("delegations")}>
+                    Authority for this goal
+                  </button>
+                  <button
+                    className="primary"
+                    onClick={() => ui.setAskOpen(true)}
+                  >
+                    Ask Fyralis
+                  </button>
+                </div>
+              </details>
+            </div>
           )}
-        </aside>
+          {ui.selectedGoalId && !selected && (
+            <div
+              className="goal-focus-message"
+              role={focus.isError ? "alert" : "status"}
+            >
+              <h2>
+                {focus.isError
+                  ? "This goal couldn’t be opened"
+                  : "Opening this goal…"}
+              </h2>
+              <p>
+                {focus.isError
+                  ? "Try again, or return to your goals."
+                  : "Reading the saved goal and its latest assessment. You can keep browsing and return while this loads."}
+              </p>
+              {focus.isError && (
+                <button onClick={() => void focus.refetch()}>Try again</button>
+              )}
+            </div>
+          )}
+        </main>
       </div>
+      {ask.data && (
+        <section
+          className={`ask-result-surface ${exploringAnswer ? "workspace-hidden" : ""}`}
+          aria-label="Ask result"
+          ref={answerRef}
+          tabIndex={-1}
+        >
+          <div className="ask-result-content">
+            <button
+              className="goal-back"
+              onClick={dismissAnswer}
+              aria-label="Back from Ask result"
+            >
+              ← {selected ? goalTitle(selected) : "Your Goals"}
+            </button>
+            <small className="eyebrow">Asking</small>
+            <h2>{ask.data.query}</h2>
+            {ask.data.goal_id && askVisualResult?.type !== "goal_focus" && (
+              <button
+                className="query-context"
+                onClick={(event) =>
+                  openAnswerGoal(ask.data!.goal_id!, event.currentTarget)
+                }
+              >
+                {askGoal ? goalTitle(askGoal) : "Open the goal for this answer"}{" "}
+                →
+              </button>
+            )}
+            {ask.data.answer && (
+              <div className="query-answer">
+                {ask.data.matched_question && (
+                  <p className="answer-coverage">
+                    Stored answer to: {ask.data.matched_question}
+                  </p>
+                )}
+                {ask.data.segments?.length ? (
+                  <>
+                    {ask.data.segments.map((segment, index) => (
+                      <div className="answer-segment" key={index}>
+                        <p>{segment.text}</p>
+                        {segment.citations.length > 0 && (
+                          <div
+                            className="answer-sources"
+                            aria-label={`Sources for paragraph ${index + 1}`}
+                          >
+                            {segment.citations.map((citation) => (
+                              <button
+                                key={citation.evidence_id}
+                                className="source-open"
+                                onClick={() =>
+                                  setSourceId(citation.evidence_id)
+                                }
+                              >
+                                {citation.document_title ??
+                                  `Source ${askSources.findIndex((source) => source.evidence_id === citation.evidence_id) + 1}`}{" "}
+                                ↗
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        <AnswerGoalLinks
+                          records={goalsUsingEvidence(
+                            segment.citations.map(
+                              (citation) => citation.evidence_id,
+                            ),
+                            answerRecords,
+                          ).filter(
+                            ({ goal }) => goal.goal_id !== ask.data?.goal_id,
+                          )}
+                          onOpen={openAnswerGoal}
+                        />
+                      </div>
+                    ))}
+                    <details className="answer-coverage">
+                      <summary>Full answer and coverage limits</summary>
+                      <p>{ask.data.answer}</p>
+                    </details>
+                  </>
+                ) : (
+                  ask.data.answer
+                )}
+              </div>
+            )}
+            {askVisualResult && "coverage" in askVisualResult && (
+              <p className="brief-scope-note">
+                {askVisualResult.coverage}
+                {askVisualResult.complete === false
+                  ? " This covers part of the saved results."
+                  : ""}
+              </p>
+            )}
+            {askVisualResult?.type === "goal_attention" && (
+              <div className="query-visual-list">
+                {!askVisualResult.goal_ids.length && (
+                  <div className="query-empty">
+                    <p>
+                      No goals were returned in this saved view. Home may still
+                      have requests for your input.
+                    </p>
+                    <button
+                      onClick={() => {
+                        ask.reset();
+                        setExploringAnswer(false);
+                        ui.setSection("home");
+                      }}
+                    >
+                      Review Home →
+                    </button>
+                  </div>
+                )}
+                {askVisualResult.goal_ids.map((id) => {
+                  const record = answerRecords.find(
+                    ({ goal }) => goal.goal_id === id,
+                  );
+                  return (
+                    <button
+                      key={id}
+                      onClick={(event) =>
+                        openAnswerGoal(id, event.currentTarget)
+                      }
+                    >
+                      <strong>
+                        {record
+                          ? goalTitle(record.goal, record.gap)
+                          : recordExcerpt(
+                              askVisualResult.goals?.find(
+                                (goal) => goal.goal_id === id,
+                              )?.title ?? "Open goal",
+                              112,
+                            )}
+                      </strong>
+                      {askVisualResult.reasons
+                        ?.find((item) => item.goal_id === id)
+                        ?.reasons.map((reason, index) => (
+                          <span key={index}>{reason}</span>
+                        ))}
+                      <span>View goal →</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {askVisualResult?.type === "model_diff" && (
+              <div className="history-list">
+                {!askVisualResult.changes.length && (
+                  <p>No changes were returned for this view.</p>
+                )}
+                {askVisualResult.changes.map((change) => (
+                  <article key={change.change_id}>
+                    <strong>{change.summary}</strong>
+                    <span>{new Date(change.occurred_at).toLocaleString()}</span>
+                    <button
+                      onClick={(event) =>
+                        openAnswerGoal(change.goal_id, event.currentTarget)
+                      }
+                    >
+                      Open goal →
+                    </button>
+                  </article>
+                ))}
+              </div>
+            )}
+            {askVisualResult?.type === "goal_focus" && (
+              <button
+                className="primary"
+                onClick={(event) =>
+                  openAnswerGoal(askVisualResult.goal_id, event.currentTarget)
+                }
+              >
+                Open {askGoal ? goalTitle(askGoal) : "goal"} →
+              </button>
+            )}
+            {ask.data.proposed_action && (
+              <section className="proposed-action">
+                <label>Proposed change</label>
+                <p>
+                  {ask.data.proposed_action.type === "set_goal_pin"
+                    ? ask.data.proposed_action.pinned
+                      ? "Add this goal to Pinned in Company goals."
+                      : "Remove this goal from Pinned in Company goals."
+                    : "Refresh the current Next recommendation for this Goal and Gap."}
+                </p>
+                <button
+                  className="primary"
+                  disabled={
+                    (ask.data.proposed_action.type === "set_goal_pin"
+                      ? !writes
+                      : !canNext) ||
+                    setGoalPinned.isPending ||
+                    resolveNext.isPending ||
+                    (ask.data.proposed_action.type === "refresh_goal_next" &&
+                      (focus.data?.gap.freshness !== "current" ||
+                        focus.data.goal.goal_id !==
+                          ask.data.proposed_action.goal_id))
+                  }
+                  onClick={() => {
+                    const action = ask.data!.proposed_action!;
+                    if (action.type === "set_goal_pin") {
+                      setGoalPinned.mutate(
+                        { goalId: action.goal_id, pinned: action.pinned },
+                        { onSuccess: dismissAnswer },
+                      );
+                    } else {
+                      resolveNext.mutate(
+                        {
+                          goalId: action.goal_id,
+                          goalVersionId: action.goal_version_id,
+                          gapAssessmentId: action.gap_assessment_id,
+                        },
+                        { onSuccess: dismissAnswer },
+                      );
+                    }
+                  }}
+                >
+                  {setGoalPinned.isPending || resolveNext.isPending
+                    ? "Saving…"
+                    : "Confirm"}
+                </button>
+                {ask.data.proposed_action.type === "set_goal_pin" &&
+                  setGoalPinned.isError &&
+                  setGoalPinned.variables?.goalId ===
+                    ask.data.proposed_action.goal_id && (
+                    <p role="alert">
+                      The pin could not be saved. Retry Confirm.
+                    </p>
+                  )}
+                {ask.data.proposed_action.type === "refresh_goal_next" &&
+                  resolveNext.isError &&
+                  resolveNext.variables?.goalId ===
+                    ask.data.proposed_action.goal_id && (
+                    <p role="alert">
+                      The next move could not be updated. Retry Confirm.
+                    </p>
+                  )}
+              </section>
+            )}
+            {(ask.data.segments ?? []).some(
+              (segment) => segment.citations.length > 0,
+            ) && (
+              <details className="answer-source-inventory">
+                <summary>
+                  All {askSources.length} supporting{" "}
+                  {askSources.length === 1 ? "source" : "sources"}
+                </summary>
+                <div className="evidence-list">
+                  {askSources.map((citation) => (
+                    <article key={citation.evidence_id}>
+                      <strong>
+                        {citation.document_title ?? "Source evidence"}
+                      </strong>
+                      <span>
+                        {citation.source_locator ?? citation.evidence_id}
+                      </span>
+                      <button
+                        className="source-open"
+                        onClick={() => setSourceId(citation.evidence_id)}
+                      >
+                        Read original source ↗
+                      </button>
+                    </article>
+                  ))}
+                </div>
+              </details>
+            )}
+            <button
+              className="ask-followup"
+              onClick={() => {
+                setQuestion("");
+                ui.setAskOpen(true);
+              }}
+            >
+              ✦ Ask another question…
+            </button>
+          </div>
+        </section>
+      )}
       {ui.askOpen && (
         <div
           className="ask-overlay"
           role="dialog"
           aria-modal="true"
           aria-label="Ask Fyralis"
+          ref={askDialogRef}
+          tabIndex={-1}
         >
           <form
             className="ask-panel"
+            aria-busy={ask.isPending}
             onSubmit={(event) => {
               event.preventDefault();
-              if (question.trim()) {
+              if (canAsk && question.trim() && !ask.isPending) {
                 ask.reset();
-                ask.mutate({
-                  question: question.trim(),
-                  goalId: selected?.goal_id,
-                });
+                ask.mutate(
+                  {
+                    question: question.trim(),
+                    goalId: ui.selectedGoalId,
+                  },
+                  {
+                    onSuccess: () => {
+                      setQuestion("");
+                      ui.setAskOpen(false);
+                    },
+                  },
+                );
               }
             }}
           >
@@ -539,24 +1597,141 @@ function ProductApp() {
               ×
             </button>
             <span>✦</span>
+            <p className="ask-scope">
+              {ui.selectedGoalId
+                ? `Asking about: ${selected ? goalTitle(selected) : "this goal"}`
+                : "Asking about: your company"}
+            </p>
             <input
-              autoFocus
+              data-dialog-initial-focus
               aria-label="Ask Fyralis"
               placeholder={
                 selected
-                  ? `Ask about ${selected.desired_state}…`
-                  : "Ask Fyralis anything about your company…"
+                  ? `Ask about ${goalTitle(selected)}…`
+                  : ui.selectedGoalId
+                    ? "Ask about this goal…"
+                    : "Ask Fyralis anything about your company…"
               }
               value={question}
+              maxLength={4000}
               onChange={(event) => setQuestion(event.target.value)}
             />
-            {ask.isPending && (
-              <p>Searching current authorized company evidence…</p>
+            {!canAsk && (
+              <p role="status">
+                Ask is unavailable in this workspace. Saved goals and sources
+                remain available.
+              </p>
             )}
-            {ask.data && <div className="ask-answer">{ask.data.answer}</div>}
+            <div className="ask-mode-shortcuts">
+              <button
+                type="submit"
+                disabled={!canAsk || !question.trim() || ask.isPending}
+              >
+                {ask.isPending ? "Working…" : "Ask Fyralis"}
+              </button>
+              <button
+                type="button"
+                disabled={!canAsk || ask.isPending}
+                onClick={() =>
+                  ask.mutate(
+                    {
+                      question: "What needs attention?",
+                      mode: "visual_query",
+                      options: { visual_type: "goal_attention" },
+                    },
+                    { onSuccess: () => ui.setAskOpen(false) },
+                  )
+                }
+              >
+                Show what needs attention
+              </button>
+              {selected && (
+                <>
+                  <button
+                    type="button"
+                    disabled={!canAsk || ask.isPending}
+                    onClick={() =>
+                      ask.mutate(
+                        {
+                          question: "Focus this Goal",
+                          goalId: selected.goal_id,
+                          mode: "navigate",
+                        },
+                        { onSuccess: () => ui.setAskOpen(false) },
+                      )
+                    }
+                  >
+                    Return to this goal
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!canAsk || ask.isPending}
+                    onClick={() =>
+                      ask.mutate(
+                        {
+                          question: `${
+                            selectedPinned ? "Unpin" : "Pin"
+                          } this Goal`,
+                          goalId: selected.goal_id,
+                          mode: "action",
+                          options: {
+                            action: {
+                              type: "set_goal_pin",
+                              pinned: !selectedPinned,
+                            },
+                          },
+                        },
+                        { onSuccess: () => ui.setAskOpen(false) },
+                      )
+                    }
+                  >
+                    {selectedPinned ? "Remove pin" : "Pin this goal"}
+                  </button>
+                  {focus.data?.gap.assessment_id &&
+                    !selectedChecksMet &&
+                    !selectedNeedsUpdate &&
+                    focus.data.gap.freshness === "current" &&
+                    selected?.status === "active" && (
+                      <button
+                        type="button"
+                        disabled={!canAsk || ask.isPending}
+                        onClick={() =>
+                          ask.mutate(
+                            {
+                              question: "Refresh Next",
+                              goalId: selected.goal_id,
+                              mode: "action",
+                              options: {
+                                action: { type: "refresh_goal_next" },
+                              },
+                            },
+                            { onSuccess: () => ui.setAskOpen(false) },
+                          )
+                        }
+                      >
+                        Review a new next step
+                      </button>
+                    )}
+                </>
+              )}
+            </div>
+            {ask.isPending && (
+              <div role="status">
+                <p>
+                  Checking company records. You can leave and return while this
+                  runs.
+                </p>
+                <button type="button" onClick={() => void api.cancelAsk()}>
+                  Stop this question
+                </button>
+              </div>
+            )}
             {ask.isError && (
               <p className="local-error">
-                Fyralis could not release a grounded answer.
+                {ask.error instanceof ApiError &&
+                ask.error.code === "ask_cancelled"
+                  ? "Question stopped. An inference already in progress may finish; no further model call will start."
+                  : "Fyralis could not release a grounded answer."}
               </p>
             )}
           </form>
@@ -568,6 +1743,9 @@ function ProductApp() {
           role="dialog"
           aria-modal="true"
           aria-label="Decision workspace"
+          key={ui.selectedDecisionId}
+          ref={decisionDialogRef}
+          tabIndex={-1}
         >
           <div className="work-panel decision-panel">
             <button
@@ -578,16 +1756,59 @@ function ProductApp() {
               ×
             </button>
             <small className="eyebrow">Decision</small>
-            {decision.isLoading && <p>Loading the decision…</p>}
-            {decision.isError && (
+            {decision.isFetching && !decision.data && (
+              <p role="status">Loading the decision…</p>
+            )}
+            {decision.isError && !decision.isFetching && (
               <p className="local-error">
-                This decision is no longer available.
+                This decision could not be loaded.
+                <button
+                  onClick={() => {
+                    const panel = decisionDialogRef.current;
+                    void decision.refetch().then(() =>
+                      requestAnimationFrame(() => {
+                        if (panel?.isConnected) panel.focus();
+                      }),
+                    );
+                  }}
+                >
+                  Try again
+                </button>
               </p>
             )}
             {decision.data && (
               <>
                 <h2>{decision.data.question}</h2>
                 <p>{decision.data.blocking_reason}</p>
+                {decision.data.basis_evidence_ids.length > 0 && (
+                  <div
+                    className="goal-assessment-sources"
+                    role="group"
+                    aria-label="Decision sources"
+                  >
+                    {[...new Set(decision.data.basis_evidence_ids)].map(
+                      (id, index) => (
+                        <button
+                          key={id}
+                          className="source-open"
+                          onClick={() => setSourceId(id)}
+                        >
+                          Decision source {index + 1} ↗
+                        </button>
+                      ),
+                    )}
+                  </div>
+                )}
+                {decision.isFetching && (
+                  <p role="status">Updating the decision…</p>
+                )}
+                {decision.data.status !== "open" && (
+                  <p role="status">
+                    {decision.data.status === "committed"
+                      ? `Decision recorded: ${decision.data.options.find((option) => option.option_id === decision.data!.chosen_option_id)?.description ?? "A choice has been saved."}`
+                      : `This decision is ${decision.data.status}.`}
+                  </p>
+                )}
                 {decision.data.constraints.length > 0 && (
                   <div className="constraint">
                     <strong>Constraints</strong>
@@ -600,30 +1821,130 @@ function ProductApp() {
                   {decision.data.options.map((option) => (
                     <button
                       key={option.option_id}
+                      ref={(element) => {
+                        if (element)
+                          decisionOptionRefs.current.set(
+                            option.option_id,
+                            element,
+                          );
+                        else
+                          decisionOptionRefs.current.delete(option.option_id);
+                      }}
                       disabled={
-                        decision.data.status !== "open" ||
+                        !canDecision ||
+                        decision.isFetching ||
+                        decisionConflict ||
+                        decision.data!.status !== "open" ||
                         commitDecision.isPending
                       }
-                      onClick={() =>
-                        commitDecision.mutate(
-                          {
-                            decision: decision.data!,
-                            optionId: option.option_id,
-                          },
-                          { onSuccess: () => ui.openDecision(undefined) },
-                        )
-                      }
+                      onClick={() => {
+                        commitDecision.reset();
+                        setChoiceToConfirm(option);
+                      }}
                     >
                       <strong>{option.description}</strong>
                       <span>Choose this option</span>
                     </button>
                   ))}
                 </div>
-                {commitDecision.isError && (
-                  <p className="local-error">
-                    The decision changed or could not be committed. Reopen it to
-                    refresh.
-                  </p>
+                {choiceToConfirm && (
+                  <div className="decision-confirmation">
+                    <strong>Record this choice?</strong>
+                    <p>{choiceToConfirm.description}</p>
+                    <p>
+                      This saves your choice and makes it available for the next
+                      goal assessment.
+                    </p>
+                    <div className="decision-confirmation-actions">
+                      <button
+                        onClick={() => {
+                          const chosen = choiceToConfirm.option_id;
+                          setChoiceToConfirm(undefined);
+                          requestAnimationFrame(() =>
+                            decisionOptionRefs.current.get(chosen)?.focus(),
+                          );
+                        }}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        className="primary"
+                        disabled={
+                          !canDecision ||
+                          commitDecision.isPending ||
+                          decision.isFetching ||
+                          decisionConflict
+                        }
+                        onClick={() =>
+                          commitDecision.mutate(
+                            {
+                              decision: decision.data!,
+                              optionId: choiceToConfirm.option_id,
+                            },
+                            {
+                              onSuccess: (committed) => {
+                                const choice =
+                                  committed.options.find(
+                                    (option) =>
+                                      option.option_id ===
+                                      committed.chosen_option_id,
+                                  )?.description ?? "Choice recorded";
+                                setDecisionReceipt({
+                                  question: committed.question,
+                                  choice:
+                                    committed.options.find(
+                                      (option) =>
+                                        option.option_id ===
+                                        committed.chosen_option_id,
+                                    )?.description ?? "Choice recorded",
+                                  goalIds: committed.related_goal_ids,
+                                });
+                                setReceiptCopied(false);
+                                if (
+                                  useUI.getState().selectedDecisionId ===
+                                  committed.decision_id
+                                ) {
+                                  setChoiceToConfirm(undefined);
+                                  ui.openDecision(undefined);
+                                }
+                                requestAnimationFrame(() =>
+                                  decisionReceiptRef.current?.focus(),
+                                );
+                              },
+                            },
+                          )
+                        }
+                      >
+                        {commitDecision.isPending
+                          ? "Recording…"
+                          : "Confirm choice"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {commitForSelected && commitDecision.isError && (
+                  <div className="local-error" role="alert">
+                    <p>
+                      {commitDecision.error instanceof ApiError &&
+                      commitDecision.error.status === 409
+                        ? "The decision changed. Refresh its options before choosing again."
+                        : "Your choice could not be saved. Refresh the decision and try again."}
+                    </p>
+                    <button
+                      onClick={() => {
+                        setChoiceToConfirm(undefined);
+                        commitDecision.reset();
+                        const panel = decisionDialogRef.current;
+                        void decision.refetch().then(() =>
+                          requestAnimationFrame(() => {
+                            if (panel?.isConnected) panel.focus();
+                          }),
+                        );
+                      }}
+                    >
+                      Refresh decision
+                    </button>
+                  </div>
                 )}
               </>
             )}
@@ -636,6 +1957,8 @@ function ProductApp() {
           role="dialog"
           aria-modal="true"
           aria-label={`${ui.utility} workspace`}
+          ref={utilityDialogRef}
+          tabIndex={-1}
         >
           <div className="work-panel utility-panel">
             <button
@@ -645,112 +1968,93 @@ function ProductApp() {
             >
               ×
             </button>
-            <small className="eyebrow">Company workspace</small>
+            <small className="eyebrow">
+              {selected && ["scenarios", "delegations"].includes(ui.utility)
+                ? goalTitle(selected)
+                : "Company workspace"}
+            </small>
             <h2>
               {ui.utility === "waiting"
-                ? "Waiting on You"
+                ? "Decision requests"
                 : ui.utility === "scenarios"
                   ? "Route scenarios"
                   : ui.utility === "delegations"
                     ? "Delegated authority"
-                    : "Notifications"}
+                    : "Company updates"}
             </h2>
+            {utilityMessage && <p role="status">{utilityMessage}</p>}
             {ui.utility === "waiting" ? (
-              <div className="record-list">
-                {waiting.isLoading && <p>Loading work that needs you…</p>}
-                {waiting.isError && (
-                  <p className="local-error">
-                    Waiting items are temporarily unavailable.
-                  </p>
-                )}
-                {waiting.data?.map((item) => (
-                  <article key={item.item_id}>
-                    <div>
-                      <strong>{item.title}</strong>
-                      <p>{item.why}</p>
-                      <span className="record-status">{item.type}</span>
-                    </div>
-                    <div className="row-actions">
-                      <button
-                        className="primary"
-                        onClick={() => {
-                          ui.setUtility(undefined);
-                          ui.openDecision(item.item_id);
-                        }}
-                      >
-                        Open
-                      </button>
-                    </div>
-                  </article>
-                ))}
-                {!waiting.isLoading &&
-                  !waiting.isError &&
-                  !waiting.data?.length && (
-                    <p>Nothing needs your input right now.</p>
-                  )}
-              </div>
+              <>
+                <DecisionRequests
+                  items={waiting.data ?? []}
+                  goals={goals}
+                  onOpenGoal={(id) => {
+                    ui.setUtility(undefined);
+                    ui.selectGoal(id);
+                  }}
+                  loading={waiting.isLoading}
+                  failed={waiting.isError}
+                  onRetry={() => void waiting.refetch()}
+                  onOpen={(id) => {
+                    ui.setUtility(undefined);
+                    ui.openDecision(id);
+                  }}
+                />
+                <p className="brief-scope-note">
+                  Recorded requests only. Your personal goal connections may
+                  still be incomplete.
+                </p>
+              </>
             ) : ui.utility === "notifications" ? (
-              <div className="record-list">
-                {company.data?.material_changes.map((change) => (
-                  <article key={change.change_id}>
-                    <div>
-                      <strong>{change.summary}</strong>
-                      <p>{new Date(change.occurred_at).toLocaleString()}</p>
-                      <span className="record-status">
-                        {change.unread ? "new" : "read"}
-                      </span>
-                    </div>
-                    {change.unread && (
-                      <div className="row-actions">
-                        <button
-                          disabled={
-                            markNotificationRead.isPending &&
-                            markNotificationRead.variables === change.change_id
-                          }
-                          onClick={() =>
-                            markNotificationRead.mutate(change.change_id)
-                          }
-                        >
-                          {markNotificationRead.isPending &&
-                          markNotificationRead.variables === change.change_id
-                            ? "Saving…"
-                            : "Mark read"}
-                        </button>
-                      </div>
-                    )}
-                  </article>
-                ))}
-                {!company.isLoading &&
-                  !company.data?.material_changes.length && (
-                    <p>No material changes are currently visible.</p>
-                  )}
-                {markNotificationRead.isError && (
-                  <p className="local-error">
-                    The notification could not be updated. Try again.
-                  </p>
-                )}
-              </div>
+              <GoalUpdates
+                company={updates.data}
+                onOpenEvidence={setSourceId}
+                loading={updates.isFetching}
+                readFailed={updates.isError}
+                onRetry={() => void updates.refetch()}
+                hasMore={updates.hasNextPage}
+                onLoadMore={() => void updates.fetchNextPage()}
+                onOpenGoal={(id) => {
+                  ui.setUtility(undefined);
+                  ui.selectGoal(id);
+                }}
+                onRead={(id) => markNotificationRead.mutate(id)}
+                saving={
+                  markNotificationRead.isPending
+                    ? markNotificationRead.variables
+                    : undefined
+                }
+                failed={markNotificationRead.isError}
+              />
             ) : ui.utility === "scenarios" ? (
               <div className="record-list">
                 {scenarios.isLoading && <p>Loading route scenarios…</p>}
                 {scenarios.isError && (
                   <p className="local-error">
                     Route scenarios are temporarily unavailable.
+                    <button onClick={() => void scenarios.refetch()}>
+                      Try again
+                    </button>
                   </p>
                 )}
-                {scenarios.data?.map((scenario) => (
+                {goalScenarios.map((scenario) => (
                   <article key={scenario.scenario_id}>
                     <div>
                       <strong>{scenario.title}</strong>
                       <p>{scenario.description}</p>
                       <span className="record-status">{scenario.status}</span>
                     </div>
-                    {scenario.status === "draft" && (
+                    {scenario.allowed_actions?.length && (
                       <div className="row-actions">
                         <button
-                          disabled={transitionScenario.isPending}
+                          disabled={
+                            !canRoute ||
+                            !scenario.allowed_actions?.includes("reject") ||
+                            transitionScenario.isPending
+                          }
                           onClick={() =>
-                            transitionScenario.mutate({
+                            setUtilityChoice({
+                              kind: "scenario",
                               scenario,
                               action: "reject",
                             })
@@ -760,9 +2064,14 @@ function ProductApp() {
                         </button>
                         <button
                           className="primary"
-                          disabled={transitionScenario.isPending}
+                          disabled={
+                            !canRoute ||
+                            !scenario.allowed_actions?.includes("accept") ||
+                            transitionScenario.isPending
+                          }
                           onClick={() =>
-                            transitionScenario.mutate({
+                            setUtilityChoice({
+                              kind: "scenario",
                               scenario,
                               action: "accept",
                             })
@@ -774,13 +2083,27 @@ function ProductApp() {
                     )}
                   </article>
                 ))}
-                {!scenarios.isLoading && !scenarios.data?.length && (
-                  <p>No route scenarios are currently open.</p>
-                )}
+                {!scenarios.isLoading &&
+                  !scenarios.isError &&
+                  !goalScenarios.length && (
+                    <p>
+                      {selected
+                        ? "No route proposals are linked to this goal."
+                        : "No route scenarios are currently open."}
+                    </p>
+                  )}
                 {transitionScenario.isError && (
                   <p className="local-error">
-                    The route changed or could not be updated. Refresh and try
-                    again.
+                    The route changed or could not be updated. Review the latest
+                    comparison before trying again.
+                    <button
+                      onClick={() => {
+                        void scenarios.refetch();
+                        void scenarioComparison.refetch();
+                      }}
+                    >
+                      Refresh proposal
+                    </button>
                   </p>
                 )}
               </div>
@@ -790,22 +2113,58 @@ function ProductApp() {
                 {delegations.isError && (
                   <p className="local-error">
                     Delegated authority is temporarily unavailable.
+                    <button onClick={() => void delegations.refetch()}>
+                      Try again
+                    </button>
                   </p>
                 )}
-                {delegations.data?.map((delegation) => (
+                {goalDelegations.map((delegation) => (
                   <article key={delegation.delegation_id}>
                     <div>
                       <strong>{delegation.scope} authority</strong>
                       <p>{delegation.rationale}</p>
+                      <p>
+                        From{" "}
+                        {delegation.delegator_object_id ===
+                        session.data?.actor_object_id
+                          ? "you"
+                          : (delegation.delegator_name ??
+                            "the recorded grantor")}{" "}
+                        to{" "}
+                        {delegation.delegate_object_id ===
+                        session.data?.actor_object_id
+                          ? "you"
+                          : (delegation.delegate_name ??
+                            "the recorded delegate")}
+                      </p>
+                      <p>
+                        For{" "}
+                        {delegation.target_goal_ids
+                          .map((id) =>
+                            linkedGoalLabel(id, delegation.target_goals),
+                          )
+                          .join(", ")}
+                      </p>
+                      <small>
+                        {delegation.valid_from
+                          ? `From ${new Date(delegation.valid_from).toLocaleString()}`
+                          : "Start date unavailable"}
+                        {delegation.valid_to
+                          ? ` until ${new Date(delegation.valid_to).toLocaleString()}`
+                          : " · no end date recorded"}
+                      </small>
                       <span className="record-status">{delegation.status}</span>
                     </div>
                     <div className="row-actions">
-                      {delegation.status === "proposed" && (
+                      {delegation.allowed_actions?.includes("accept") && (
                         <button
                           className="primary"
-                          disabled={transitionDelegation.isPending}
+                          disabled={
+                            !canDelegation || transitionDelegation.isPending
+                          }
                           onClick={() =>
-                            transitionDelegation.mutate({
+                            setUtilityChoice({
+                              kind: "delegation",
                               delegation,
                               action: "accept",
                             })
@@ -814,11 +2173,14 @@ function ProductApp() {
                           Accept
                         </button>
                       )}
-                      {delegation.status === "accepted" && (
+                      {delegation.allowed_actions?.includes("revoke") && (
                         <button
-                          disabled={transitionDelegation.isPending}
+                          disabled={
+                            !canDelegation || transitionDelegation.isPending
+                          }
                           onClick={() =>
-                            transitionDelegation.mutate({
+                            setUtilityChoice({
+                              kind: "delegation",
                               delegation,
                               action: "revoke",
                             })
@@ -830,18 +2192,386 @@ function ProductApp() {
                     </div>
                   </article>
                 ))}
-                {!delegations.isLoading && !delegations.data?.length && (
-                  <p>No delegations are currently visible.</p>
-                )}
+                {!delegations.isLoading &&
+                  !delegations.isError &&
+                  !goalDelegations.length && (
+                    <p>
+                      {selected
+                        ? "No authority records are linked to this goal."
+                        : "No delegations are currently visible."}
+                    </p>
+                  )}
                 {transitionDelegation.isError && (
                   <p className="local-error">
-                    The delegation changed or could not be updated. Refresh and
-                    try again.
+                    The authority request changed or could not be updated.
+                    <button onClick={() => void delegations.refetch()}>
+                      Refresh authority request
+                    </button>
                   </p>
                 )}
               </div>
             )}
+            {utilityChoice && (
+              <div className="decision-confirmation">
+                <strong>
+                  {utilityChoice.kind === "scenario"
+                    ? `${utilityChoice.action === "accept" ? "Accept" : "Reject"} this route?`
+                    : `${utilityChoice.action === "accept" ? "Accept" : "Revoke"} this delegated authority?`}
+                </strong>
+                <p>
+                  {utilityChoice.kind === "scenario"
+                    ? utilityChoice.scenario.title
+                    : `${utilityChoice.delegation.scope} authority for ${utilityChoice.delegation.delegate_name ?? "the recorded delegate"} on ${utilityChoice.delegation.target_goal_ids.map((id) => linkedGoalLabel(id, utilityChoice.delegation.target_goals)).join(", ")}`}
+                </p>
+                <p>
+                  {utilityChoice.kind === "scenario"
+                    ? utilityChoice.action === "accept"
+                      ? "This applies the proposed route changes to the goals above. The work still needs to be carried out."
+                      : "This records your rejection of the route proposal."
+                    : utilityChoice.action === "accept"
+                      ? "You accept the recorded authority and its limits for the goals above."
+                      : "This revokes the recorded delegated authority in Fyralis."}
+                </p>
+                {utilityChoice.kind === "scenario" && (
+                  <div className="scenario-comparison">
+                    {scenarioComparison.isLoading && (
+                      <p>Comparing the current and proposed routes…</p>
+                    )}
+                    {scenarioComparison.isError && (
+                      <p role="alert">
+                        The route comparison could not be read.
+                        <button
+                          onClick={() => void scenarioComparison.refetch()}
+                        >
+                          Try again
+                        </button>
+                      </p>
+                    )}
+                    {scenarioComparison.data?.comparison.routes.map(
+                      (route, index) => (
+                        <section key={index}>
+                          <strong>Route {index + 1}</strong>
+                          <dl>
+                            <dt>Current</dt>
+                            <dd>
+                              {route.current?.description ?? "No current route"}
+                              {route.current && (
+                                <p>
+                                  {route.current.requirement_goal_ids
+                                    .map((id) =>
+                                      linkedGoalLabel(
+                                        id,
+                                        scenarioComparison.data?.target_goals,
+                                      ),
+                                    )
+                                    .join(" · ")}
+                                </p>
+                              )}
+                            </dd>
+                            <dt>Proposed</dt>
+                            <dd>
+                              {route.proposed.description}
+                              <p>
+                                {route.proposed.requirement_goal_ids
+                                  .map((id) =>
+                                    linkedGoalLabel(
+                                      id,
+                                      scenarioComparison.data?.target_goals,
+                                    ),
+                                  )
+                                  .join(" · ")}
+                              </p>
+                              <p>{route.proposed.rationale}</p>
+                            </dd>
+                          </dl>
+                        </section>
+                      ),
+                    )}
+                    {scenarioComparison.data?.impacts.map((impact) => (
+                      <article key={impact.goal_id}>
+                        <strong>
+                          {linkedGoalLabel(
+                            impact.goal_id,
+                            impact.goal_title
+                              ? [
+                                  {
+                                    goal_id: impact.goal_id,
+                                    title: impact.goal_title,
+                                  },
+                                ]
+                              : scenarioComparison.data?.target_goals,
+                          )}
+                        </strong>
+                        <p>
+                          {impact.gap.brief?.position ??
+                            impact.gap.text ??
+                            "No saved assessment available."}
+                        </p>
+                      </article>
+                    ))}
+                  </div>
+                )}
+                {utilityChoice.kind === "scenario" &&
+                  scenarioComparison.data &&
+                  scenarioComparison.data.comparison.scenario.version !==
+                    utilityChoice.scenario.version && (
+                    <p role="alert">
+                      This proposal changed. Review the latest comparison above
+                      before continuing.
+                      <button
+                        onClick={() => {
+                          transitionScenario.reset();
+                          setUtilityChoice({
+                            ...utilityChoice,
+                            scenario:
+                              scenarioComparison.data!.comparison.scenario,
+                          });
+                        }}
+                      >
+                        Use this reviewed proposal
+                      </button>
+                    </p>
+                  )}
+                {utilityChoice.kind === "scenario" &&
+                  scenarioComparison.data &&
+                  !scenarioComparison.data.comparison.scenario.allowed_actions?.includes(
+                    utilityChoice.action,
+                  ) && (
+                    <p role="status">
+                      This proposal is no longer available for this action. Its
+                      route, status or your authority may have changed. Review
+                      the current proposal before continuing.
+                    </p>
+                  )}
+                {utilityChoice.kind === "delegation" &&
+                  delegations.data?.some(
+                    (item) =>
+                      item.delegation_id ===
+                        utilityChoice.delegation.delegation_id &&
+                      item.version !== utilityChoice.delegation.version,
+                  ) && (
+                    <p role="alert">
+                      This authority request changed. Review its latest details
+                      before continuing.
+                      <button
+                        onClick={() => {
+                          const latest = delegations.data!.find(
+                            (item) =>
+                              item.delegation_id ===
+                              utilityChoice.delegation.delegation_id,
+                          )!;
+                          transitionDelegation.reset();
+                          setUtilityChoice({
+                            ...utilityChoice,
+                            delegation: latest,
+                          });
+                        }}
+                      >
+                        Use the latest request
+                      </button>
+                    </p>
+                  )}
+                <div className="decision-confirmation-actions">
+                  <button
+                    onClick={() => {
+                      setUtilityChoice(undefined);
+                      requestAnimationFrame(() =>
+                        utilityDialogRef.current?.focus(),
+                      );
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    className="primary"
+                    disabled={
+                      transitionScenario.isPending ||
+                      transitionDelegation.isPending ||
+                      (utilityChoice.kind === "scenario" &&
+                        (!canRoute ||
+                          scenarioComparison.isFetching ||
+                          !scenarioComparison.data ||
+                          scenarioComparison.data.comparison.scenario
+                            .version !== utilityChoice.scenario.version ||
+                          !scenarioComparison.data.comparison.scenario.allowed_actions?.includes(
+                            utilityChoice.action,
+                          ))) ||
+                      (utilityChoice.kind === "delegation" &&
+                        (delegations.isFetching ||
+                          delegations.data?.find(
+                            (item) =>
+                              item.delegation_id ===
+                              utilityChoice.delegation.delegation_id,
+                          )?.version !== utilityChoice.delegation.version ||
+                          !canDelegation ||
+                          !utilityChoice.delegation.allowed_actions?.includes(
+                            utilityChoice.action,
+                          )))
+                    }
+                    onClick={() => {
+                      if (utilityChoice.kind === "scenario")
+                        transitionScenario.mutate(
+                          {
+                            scenario:
+                              scenarioComparison.data!.comparison.scenario,
+                            action: utilityChoice.action,
+                          },
+                          {
+                            onSuccess: () => {
+                              setUtilityMessage(
+                                `Route ${utilityChoice.action === "accept" ? "accepted" : "rejected"}. The work has not been executed by this action.`,
+                              );
+                              setUtilityChoice(undefined);
+                              requestAnimationFrame(() =>
+                                utilityDialogRef.current?.focus(),
+                              );
+                            },
+                          },
+                        );
+                      else
+                        transitionDelegation.mutate(
+                          {
+                            delegation: utilityChoice.delegation,
+                            action: utilityChoice.action,
+                          },
+                          {
+                            onSuccess: () => {
+                              setUtilityMessage(
+                                `Authority ${utilityChoice.action === "accept" ? "accepted" : "revoked"}. Review the recorded scope before relying on it.`,
+                              );
+                              setUtilityChoice(undefined);
+                              requestAnimationFrame(() =>
+                                utilityDialogRef.current?.focus(),
+                              );
+                            },
+                          },
+                        );
+                    }}
+                  >
+                    Confirm {utilityChoice.action}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
+        </div>
+      )}
+      {goalEditor && (goalEditor === "new" || selected) && (
+        <GoalEditor
+          key={goalEditor === "edit" ? selected?.goal_id : "new"}
+          goal={goalEditor === "edit" ? selected : undefined}
+          onClose={() => setGoalEditor(undefined)}
+          onSaved={(id) => {
+            setGoalEditor(undefined);
+            ui.selectGoal(id);
+          }}
+        />
+      )}
+      {sourceId && (
+        <div
+          className="source-backdrop"
+          key={sourceId}
+          role="presentation"
+          onClick={() => setSourceId(undefined)}
+        >
+          <section
+            className="source-drawer"
+            ref={sourceDialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Original source"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="source-drawer-head">
+              <span className="home-section-kicker">
+                Original authorized source
+              </span>
+              <button
+                aria-label="Close source"
+                onClick={() => setSourceId(undefined)}
+              >
+                ×
+              </button>
+            </div>
+            {source.isFetching && !source.data && (
+              <p role="status">Opening source…</p>
+            )}
+            {source.isError && !source.isFetching && (
+              <p className="local-error">
+                {source.error instanceof ApiError && source.error.status === 403
+                  ? "This source is not available with your current access."
+                  : "This source could not be loaded."}
+                <button
+                  onClick={() => {
+                    const panel = sourceDialogRef.current;
+                    void source.refetch().then(() =>
+                      requestAnimationFrame(() => {
+                        if (panel?.isConnected) panel.focus();
+                      }),
+                    );
+                  }}
+                >
+                  Try again
+                </button>
+              </p>
+            )}
+            {source.data && (
+              <>
+                <h2>
+                  {source.data.kind === "message"
+                    ? "Message"
+                    : source.data.kind === "ticket"
+                      ? "Ticket"
+                      : "Document"}
+                </h2>
+                <p className="source-date">
+                  {source.data.source_updated_at || source.data.source_created_at
+                    ? `${source.data.source_updated_at ? "Updated" : "Created"} ${new Date(
+                        (source.data.source_updated_at || source.data.source_created_at)!,
+                      ).toLocaleDateString(undefined, {
+                        month: "long",
+                        day: "numeric",
+                        year: "numeric",
+                      })}`
+                    : "Source dates not recorded"}
+                </p>
+                <p className="source-content">{source.data.content}</p>
+                <details className="source-metadata">
+                  <summary>Source details</summary>
+                  <dl>
+                    <dt>Created</dt>
+                    <dd>
+                      {source.data.source_created_at
+                        ? new Date(
+                            source.data.source_created_at,
+                          ).toLocaleString()
+                        : "Not recorded"}
+                    </dd>
+                    <dt>Source updated</dt>
+                    <dd>
+                      {source.data.source_updated_at
+                        ? new Date(source.data.source_updated_at).toLocaleString()
+                        : "Not recorded"}
+                    </dd>
+                    <dt>Captured</dt>
+                    <dd>
+                      {new Date(source.data.recorded_at).toLocaleString()}
+                    </dd>
+                    <dt>Locator</dt>
+                    <dd>{source.data.source_locator}</dd>
+                    <dt>Evidence ID</dt>
+                    <dd>{source.data.evidence_id}</dd>
+                  </dl>
+                </details>
+                <p className="home-scope-note">
+                  This is the recorded source passage. Interpretations elsewhere
+                  in the workspace should be checked against it and newer
+                  evidence.
+                </p>
+              </>
+            )}
+          </section>
         </div>
       )}
     </div>

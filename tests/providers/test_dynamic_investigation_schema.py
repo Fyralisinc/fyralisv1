@@ -100,12 +100,6 @@ def test_frozen_native_schema_accepts_later_inquiry_and_final_parser_checks_iden
                 "objects": [],
                 "open_investigations": [],
                 "investigation_decisions": [] if action == "covered_existing" else [decision],
-                "investigation_assessment": {
-                    "disposition": "covered_existing",
-                    "reason": "Existing inquiry covers approval.",
-                    "covered_investigation": token,
-                },
-                "no_change_evidence_handles": [initial.model_evidence_handles[0].token],
             }
         }
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())

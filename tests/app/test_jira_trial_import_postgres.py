@@ -89,12 +89,22 @@ def test_jira_import_replays_with_exact_issue_project_actor_bindings(
             ("tenant-synthetic",),
         ).fetchall()
     assert references == [
+        ("author", "jira:user:account-assignee"),
+        ("author", "jira:user:account-commenter"),
+        ("author", "jira:user:account-reporter"),
         ("jira.issue.id", "20001"),
         ("jira.project.id", "10001"),
         ("jira.user.id", "account-assignee"),
         ("jira.user.id", "account-commenter"),
         ("jira.user.id", "account-reporter"),
     ]
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM objects.object_source_refs n "
+            "JOIN objects.object_source_refs a USING (tenant_id,source_instance_id,object_id) "
+            "WHERE n.reference_namespace='jira.user.id' AND a.reference_namespace='author' "
+            "AND a.reference_value='jira:user:' || n.reference_value"
+        ).fetchone()[0] == 3
     assert "Café deployment" not in (tmp_path / "first.json").read_text(encoding="utf-8")
 
 

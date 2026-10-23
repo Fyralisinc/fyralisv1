@@ -4,6 +4,8 @@ from dataclasses import replace
 
 import pytest
 
+from fyralis.foundation import RunId
+from fyralis.retrieval import BootstrapMode, BootstrapRequest
 from fyralis.semantic_loop import NoChangeCall, SemanticDisposition, SemanticTurnResponse
 from fyralis.semantic_loop.goal_lookup import lookup_goal_page, verify_goal_lookup
 from fyralis.semantic_loop.goals import (
@@ -13,6 +15,7 @@ from fyralis.semantic_loop.goals import (
     GoalUpdateCall,
 )
 from tests.goals.test_goal_runtime import prepare, request_for
+from tests.retrieval.conftest import bind_objects, commit_evidence, register_object
 
 
 def seeded(connection_factory, provider):
@@ -120,7 +123,11 @@ def test_pages_recover_omitted_goal_identity_history_and_exact_replay(connection
             app.semantic_loop.run(request)
         assert len(provider.requests) == 4
     result = app.semantic_loop.run(request)
-    assert result.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+    assert result.disposition == SemanticDisposition.COMPLETED_WITH_WRITES, (
+        result.error_code,
+        result.goal_rejection,
+        provider.requests,
+    )
     assert result.goal_receipt.versions[0].goal_id == "lookup-goal-34"
     assert result.goal_receipt.versions[0].version == 2
     assert len(provider.requests) == 4
@@ -131,23 +138,21 @@ def test_pages_recover_omitted_goal_identity_history_and_exact_replay(connection
 
 
 @pytest.mark.parametrize(
-    "lookup,owner,accepted",
+    "lookup,owner",
     [
-        (False, "Rook", False),
-        (True, "Rook", True),
-        (True, "Atlas", False),
+        (False, "Rook"),
+        (True, "Rook"),
+        (True, "Atlas"),
     ],
 )
-def test_add_needs_complete_catalog_for_its_actual_owner(
-    connection_factory, lookup, owner, accepted
+def test_add_can_use_frozen_issued_owner_scope_without_full_catalog(
+    connection_factory, lookup, owner
 ):
     provider = PagesThenWrite(operation="add", lookup=lookup, add_owner=owner)
     app, request = seeded(connection_factory, provider)
     result = app.semantic_loop.run(request)
-    assert (result.goal_receipt is not None) == accepted
-    if not accepted:
-        assert result.goal_rejection.error_code == "goal_catalog_incomplete"
-        assert result.disposition == SemanticDisposition.UNRESOLVED_NO_WRITE
+    assert result.goal_receipt is not None, result.goal_rejection
+    assert result.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
 
 
 def test_cursor_is_scoped_and_lookup_recheck_denies_changed_access(connection_factory):
@@ -289,6 +294,128 @@ def test_lookup_document_revocation_blocks_finalization_and_read_only_replay(
     with pytest.raises(GoalStoreConflict, match="access_changed"):
         app.semantic_loop.run(request)
     assert len(provider.requests) == 3
+
+
+def test_background_company_goal_reads_catalog_and_publishes_without_person(connection_factory):
+    class Background:
+        requests = 0
+
+        def deliberate(self, turn):
+            self.requests += 1
+            owner = turn.company_state_fallback_handle
+            assert owner is not None
+            assert turn.goals  # Related participant omission must not hide the Goals.
+            assert all(g.owner == owner for g in turn.goals)
+            pages = turn.goal_lookup_results
+            if not pages or pages[-1]["next_cursor"] is not None:
+                return SemanticTurnResponse(
+                    calls=(
+                        GoalLookupCall(
+                            owner=owner,
+                            cursor=None if not pages else pages[-1]["next_cursor"],
+                            limit=20,
+                        ),
+                    )
+                )
+            assert pages[-1]["complete"]
+            return SemanticTurnResponse(
+                calls=(
+                    GoalUpdateCall(
+                        operation="add",
+                        owner=owner,
+                        desired_state="Keep operator performance comparable across environments.",
+                        standing="inferred",
+                        basis_evidence=turn.context.trigger.evidence_handles,
+                        reason="Source-supported company intent without an individual assignee.",
+                    ),
+                )
+            )
+
+    provider = Background()
+    app, seed = seeded(connection_factory, provider)
+    # Obtain the configured company from the seed's actual issued identity.
+    exposure = app.retrieval.expose(seed.tenant_id, seed.principal, seed.context)
+    company_handle = next(
+        o.handle for o in seed.context.resolved_objects if o.canonical_name == "Rook"
+    )
+    company_id = next(o.object_id for o in exposure.objects if o.handle == company_handle)
+    from fyralis.objects import ObjectKind
+    from fyralis.semantic_loop.admission import IssuedObject
+    from fyralis.semantic_loop.goal_lookup import goal_lookup_result
+
+    catalog = app.goals.load(
+        seed.tenant_id, seed.principal, seed.context.snapshot, object_ids=(company_id,)
+    )
+    # The State-issued company can page Goals even outside canonical source bindings.
+    narrow = exposure.model_copy(update={"objects": ()})
+    company = IssuedObject(
+        handle=company_handle, object_id=company_id, kind=ObjectKind.ORGANIZATION
+    )
+    page = lookup_goal_page(
+        app.goals,
+        seed,
+        narrow,
+        catalog,
+        (),
+        GoalLookupCall(owner=company_handle, limit=32),
+        0,
+        issued_state_objects=(company,),
+    )
+    orientation = goal_lookup_result(page, seed, narrow, issued_state_objects=(company,))
+    assert len(orientation["goals"]) == 32
+    assert all(
+        g["grounded_objects"] == [company_handle.model_dump(mode="json")]
+        for g in orientation["goals"]
+    )
+    issue = register_object(app.objects, seed.tenant_id, "Telemetry issue", "telemetry-issue")
+    record = commit_evidence(
+        app.evidence,
+        seed.tenant_id,
+        source="background-goal",
+        item="background-intent",
+        content=(
+            "Telemetry issue: We want comparable operator performance. "
+            "No individual delivery owner is assigned."
+        ),
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
+    )
+    bind_objects(app.objects, record, (issue,), seed.principal)
+    context = app.retrieval.bootstrap(
+        seed.tenant_id,
+        seed.principal,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("background-goal-run"),
+            trigger_evidence_id=record.evidence_id,
+        ),
+    )
+    request = seed.model_copy(
+        update={
+            "semantic_run_id": context.snapshot.scope_id,
+            "context": context,
+            "config": seed.config.model_copy(update={"company_state_owner_object_id": company_id}),
+        }
+    )
+    result = app.semantic_loop.run(request)
+    assert result.disposition == SemanticDisposition.COMPLETED_WITH_WRITES, (
+        result.error_code,
+        result.goal_rejection,
+        provider.requests,
+    )
+    assert result.goal_receipt is not None and result.goal_rejection is None
+    assert provider.requests == 3
+    replay = app.semantic_loop.run(request)
+    assert replay.replayed and provider.requests == 3
+    # Reading an issued subset does not rewrite the persisted participant grounding.
+    history = app.goals.history(
+        seed.tenant_id,
+        seed.principal,
+        context.snapshot,
+        goal_id="lookup-goal-00",
+        publication_sequence=result.goal_receipt.versions[0].publication_sequence,
+        limit=1,
+    )
+    assert len(history[0].grounded_object_ids) == 2
 
 
 def test_revoked_lookup_rejects_goal_while_valid_state_still_commits(connection_factory):

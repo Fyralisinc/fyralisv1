@@ -25,6 +25,10 @@ from fyralis.foundation import EvidenceId, PrincipalContext, SourceInstanceId, T
 
 
 class EvidenceReader(Protocol):
+    def visible_ids(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> frozenset[EvidenceId]: ...
+
     def get(
         self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
     ) -> Evidence | None: ...
@@ -170,5 +174,9 @@ class EvidenceOutbox(Protocol):
     def acknowledge_outbox(self, tenant_id: TenantId, event_id: str, worker_id: str) -> None: ...
 
     def acknowledge_outbox_batch(
+        self, tenant_id: TenantId, event_ids: tuple[str, ...], worker_id: str
+    ) -> None: ...
+
+    def release_outbox_batch(
         self, tenant_id: TenantId, event_ids: tuple[str, ...], worker_id: str
     ) -> None: ...

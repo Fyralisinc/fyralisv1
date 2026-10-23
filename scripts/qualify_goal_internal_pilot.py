@@ -31,7 +31,6 @@ from fyralis.semantic_loop import (
     RunCapability,
     SemanticExecutionConfig,
 )
-from fyralis.workflows import SharedIdentitySessions
 from scripts.migrate import apply_migrations
 
 
@@ -503,7 +502,7 @@ def main():
         initial = stage_records(
             app, viewer, [r for r in corpus["records"] if r["phase"] == "initial"]
         )
-        runner = SharedIdentityBatchRunner(app, SharedIdentitySessions(connect), model, config)
+        runner = SharedIdentityBatchRunner(app, model, config)
         initial_calls_before = budget.snapshot()["physical_calls"]
         initial_result = runner.run(viewer, initial)
         save("initial-assimilation.json", initial_result.model_dump(mode="json"))
@@ -620,7 +619,7 @@ def main():
         followup = stage_records(
             app, viewer, [r for r in corpus["records"] if r["phase"] == "followup"]
         )
-        runner = SharedIdentityBatchRunner(app, SharedIdentitySessions(connect), model, config)
+        runner = SharedIdentityBatchRunner(app, model, config)
         updated = runner.run(viewer, (*omitted, *followup))
         save("followup-assimilation.json", updated.model_dump(mode="json"))
         if not updated.acknowledged:

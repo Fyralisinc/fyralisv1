@@ -40,9 +40,26 @@ class PostgresGoalGraphStore:
         goal_id: str,
     ) -> GoalGraphSnapshot:
         self._visible_goals(tenant_id, principal, snapshot, (goal_id,))
+        family = self._goals.consolidation_family(tenant_id, principal, snapshot, goal_id)
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            relations = self._relations_for_goal(cursor, tenant_id, goal_id)
-            routes = self._routes_for_goal(cursor, tenant_id, goal_id)
+            relations = tuple(
+                {
+                    r.relation_id: r
+                    for member in family
+                    for r in self._relations_for_goal(cursor, tenant_id, member)
+                }.values()
+            )
+            routes = tuple(
+                {
+                    r.route_id: r
+                    for member in family
+                    for r in self._routes_for_goal(cursor, tenant_id, member)
+                }.values()
+            )
+        # The requested Goal and its readable consolidation family were authorized above.
+        # An empty family graph has no endpoints left to authorize or canonicalize.
+        if not relations and not routes:
+            return GoalGraphSnapshot()
         needed = {goal_id}
         for relation in relations:
             needed.update((relation.parent_goal_id, relation.child_goal_id))
@@ -52,16 +69,105 @@ class PostgresGoalGraphStore:
         visible = self._visible_goals(
             tenant_id, principal, snapshot, tuple(needed), require_all=False
         )
+        aliases = {
+            g: self._goals.resolve_consolidation(tenant_id, principal, snapshot, g) for g in visible
+        }
         return GoalGraphSnapshot(
             relations=tuple(
-                item for item in relations if {item.parent_goal_id, item.child_goal_id} <= visible
+                item
+                if item.status != "active"
+                else item.model_copy(
+                    update={
+                        "parent_goal_id": aliases[item.parent_goal_id],
+                        "child_goal_id": aliases[item.child_goal_id],
+                    }
+                )
+                for item in relations
+                if all(
+                    aliases.get(g) is not None for g in (item.parent_goal_id, item.child_goal_id)
+                )
             ),
             routes=tuple(
                 item
+                if item.status != "active"
+                else item.model_copy(
+                    update={
+                        "parent_goal_id": aliases[item.parent_goal_id],
+                        "requirement_goal_ids": tuple(
+                            dict.fromkeys(aliases[g] for g in item.requirement_goal_ids)
+                        ),
+                    }
+                )
                 for item in routes
-                if {item.parent_goal_id, *item.requirement_goal_ids} <= visible
+                if all(
+                    aliases.get(g) is not None
+                    for g in (item.parent_goal_id, *item.requirement_goal_ids)
+                )
             ),
         )
+
+    def validate_consolidation(self, tenant_id: TenantId, source: str, target: str) -> None:
+        """Do not collapse declared prerequisite structure into a cycle or self-dependency."""
+        with self._connect() as c, c.cursor(row_factory=dict_row) as cur:
+            self._lock(cur, tenant_id)
+            relations, routes = self._canonical_graph(
+                cur,
+                tenant_id,
+                self._relations(cur, tenant_id),
+                self._routes(cur, tenant_id),
+                extra={source: target},
+            )
+            validate_goal_graph(relations, routes)
+
+    @staticmethod
+    def _canonical_graph(
+        cur: Any,
+        tenant_id: TenantId,
+        relations: tuple[GoalRelation, ...],
+        routes: tuple[GoalRoute, ...],
+        *,
+        extra: dict[str, str] | None = None,
+    ) -> tuple[tuple[GoalRelation, ...], tuple[GoalRoute, ...]]:
+        cur.execute(
+            "SELECT v.record FROM semantic_runs.goal_entries e "
+            "JOIN semantic_runs.goal_versions v ON v.tenant_id=e.tenant_id "
+            "AND v.goal_id=e.goal_id AND v.version=e.current_version "
+            "WHERE e.tenant_id=%s AND v.record ? 'superseded_by_goal_id'",
+            (str(tenant_id),),
+        )
+        redirects = {
+            r["record"]["goal_id"]: r["record"]["superseded_by_goal_id"] for r in cur.fetchall()
+        }
+        redirects.update(extra or {})
+
+        def canonical(g: str) -> str:
+            seen: set[str] = set()
+            while g in redirects:
+                if g in seen:
+                    raise GoalGraphConflict("Consolidation creates a cycle")
+                seen.add(g)
+                g = redirects[g]
+            return g
+
+        relations = tuple(
+            r.model_copy(
+                update={
+                    "parent_goal_id": canonical(r.parent_goal_id),
+                    "child_goal_id": canonical(r.child_goal_id),
+                }
+            )
+            for r in relations
+        )
+        routes = tuple(
+            r.model_copy(
+                update={
+                    "parent_goal_id": canonical(r.parent_goal_id),
+                    "requirement_goal_ids": tuple(canonical(g) for g in r.requirement_goal_ids),
+                }
+            )
+            for r in routes
+        )
+        return relations, routes
 
     def write_relation(
         self,
@@ -157,7 +263,10 @@ class PostgresGoalGraphStore:
                 if kind != "route":
                     raise GoalGraphConflict("Goal graph command has the wrong kind")
                 routes = (*(item for item in routes if item.route_id != entity_id), value)
-            validate_goal_graph(relations, routes)
+            canonical_relations, canonical_routes = self._canonical_graph(
+                cursor, tenant_id, relations, routes
+            )
+            validate_goal_graph(canonical_relations, canonical_routes)
             version = current + 1
             if isinstance(value, GoalRelation):
                 cursor.execute(

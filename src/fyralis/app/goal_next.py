@@ -1,12 +1,13 @@
 """One read-only next recommendation from an authorized, current Goal Gap."""
 
 import json
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
 from contextlib import contextmanager
 from typing import Any, Literal
 
 from psycopg import Connection
 from psycopg.errors import SerializationFailure, UniqueViolation
+from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from fyralis.answering import (
@@ -28,9 +29,14 @@ from fyralis.answering import (
     QuestionAnsweringService,
     QuestionRequest,
     ReleasedGoalNext,
+    ReleasedQuestionAnswer,
+    drive_steps,
+    gap_principal_digest,
 )
+from fyralis.answering.goal_next_types import GoalNextOwnerChoice
+from fyralis.app.decisions import DecisionService, DecisionWriteRequest
 from fyralis.app.goal_declarations import CreateGoalRequest, GoalDeclarationService
-from fyralis.app.goal_feedback import load_feedback, lock_feedback
+from fyralis.app.goal_feedback import load_feedback, load_feedback_sources, lock_feedback
 from fyralis.app.goal_gap_inquiries import admit_inquiry_proposals
 from fyralis.app.goal_gaps import GoalGapAuthorizer, GoalGapService
 from fyralis.app.goal_next_acceptance import (
@@ -41,23 +47,26 @@ from fyralis.app.goal_next_acceptance import (
 )
 from fyralis.foundation import Clock, HandleKind, PrincipalContext, RunId, SystemClock
 from fyralis.retrieval import (
-    BootstrapMode,
-    BootstrapRequest,
     PostgresRetrieval,
     RetrievalError,
     make_run_handle,
 )
 from fyralis.semantic_loop import (
+    Decision,
     GoalNextAction,
+    GoalNextConditionCandidate,
     GoalNextContext,
     GoalNextGoal,
     GoalNextGoalCandidate,
     GoalNextQuestion,
     GoalOutcomeContext,
+    GoalVersion,
+    LearningRunInput,
     PostgresGoalStore,
     SemanticExecutionConfig,
     goal_digest,
 )
+from fyralis.semantic_loop.goal_next import GoalNextDecisionAuthority
 
 
 class GoalNextService:
@@ -74,14 +83,18 @@ class GoalNextService:
         authorizer: GoalGapAuthorizer | None = None,
         inquiry_authorizer: GoalGapAuthorizer | None = None,
         declarations: GoalDeclarationService | None = None,
+        decisions: DecisionService | None = None,
         clock: Clock | None = None,
+        reasoner: Callable[..., GoalNextRun] | None = None,
     ) -> None:
+        self._reasoner = reasoner
         self._connect, self._answering, self._retrieval = connect, answering, retrieval
         self._goals, self._gaps, self._gap_store = goals, gaps, gap_store
         self._config, self._authorizer = config, authorizer
         self._store = PostgresGoalNextStore(connect)
         self._inquiry_authorizer = inquiry_authorizer
         self._declarations = declarations
+        self._decisions = decisions
         self._clock = clock or SystemClock()
 
     @staticmethod
@@ -91,28 +104,66 @@ class GoalNextService:
             + goal_digest([str(principal.tenant_id), str(principal.principal_id), command_id])[:32]
         )
 
+    def authorized(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
+        return self._authorizer is not None and self._authorizer(principal, goal)
+
+    def saved_command(
+        self, principal: PrincipalContext, goal_id: str, command_id: str
+    ) -> GoalNextResolveRequest | None:
+        """Recover an existing command identity; resolve still authorizes all inputs."""
+        row = self._store.get(principal, run_id=self.run_id(principal, command_id))
+        if row is None or row["goal_id"] != goal_id:
+            return None
+        return self._store.frozen(row).command
+
     def resolve(
         self, principal: PrincipalContext, goal_id: str, command: GoalNextResolveRequest
     ) -> GoalNextRun:
+        if self._reasoner is not None:
+            return self._reasoner(principal, goal_id, command)
+        return drive_steps(
+            self.resolve_steps(principal, goal_id, command), self._answering.ask_with_receipt
+        )
+
+    def resolve_steps(
+        self,
+        principal: PrincipalContext,
+        goal_id: str,
+        command: GoalNextResolveRequest,
+        *,
+        learning_run_inputs: tuple[LearningRunInput, ...] = (),
+    ) -> Generator[QuestionRequest, ReleasedQuestionAnswer, GoalNextRun]:
         run_id = self.run_id(principal, command.command_id)
         row = self._store.get(principal, run_id=run_id)
         replayed = row is not None
         if row is None:
             frozen = self.prepare(principal, goal_id, command)
+            if learning_run_inputs:
+                frozen = frozen.model_copy(
+                    update={
+                        "question": frozen.question.model_copy(
+                            update={"learning_run_inputs": learning_run_inputs}
+                        )
+                    }
+                )
             self._store.register(principal, frozen)
             row = self._store.get(principal, run_id=run_id)
         assert row is not None
         frozen = self._store.frozen(row)
         if frozen.command != command or frozen.gap.goal_id != goal_id:
             raise GoalNextConflict("Next command belongs to different inputs")
-        self.reauthorize(principal, frozen, current=False)
+        if learning_run_inputs and frozen.question.learning_run_inputs != learning_run_inputs:
+            raise GoalNextConflict("Recover the original frozen Next in its own conversation")
         if row["status"] != "completed":
+            self.reauthorize(principal, frozen, current=False)
             # A running request owns inference. A retry can recover only an already
             # completed semantic journal, never repeat indeterminate provider work.
             claimed = self._store.claim(principal, run_id)
             if claimed or self._store.semantic_complete(principal, run_id):
                 try:
-                    self._store.finish(principal, self.compute(principal, frozen))
+                    self._store.finish(
+                        principal, (yield from self.compute_steps(principal, frozen))
+                    )
                 except Exception as error:
                     self._store.fail(
                         principal,
@@ -123,32 +174,125 @@ class GoalNextService:
                         raise
         return self.read(principal, goal_id, run_id).model_copy(update={"replayed": replayed})
 
+    def maintain(
+        self, principal: PrincipalContext, *, limit: int = 1, goal_ids: tuple[str, ...] = ()
+    ) -> tuple[int, int]:
+        """Prepare saved Next once per current assessment; recover the original command only."""
+        processed = failed = 0
+        for goal_id, command in self.pending_commands(principal, limit=limit, goal_ids=goal_ids):
+            try:
+                result = self.resolve(principal, goal_id, command)
+            except (GoalNextDenied, GoalNextNotReady, GoalNextConflict):
+                # Authority or the pinned assessment changed before preparation; spend nothing.
+                continue
+            except Exception:
+                # Native resolution preserves its own failed/indeterminate execution receipt.
+                failed += 1
+            else:
+                failed += result.status in {"failed", "indeterminate"}
+            processed += 1
+            if processed >= limit:
+                break
+        return processed, failed
+
+    def pending_commands(
+        self,
+        principal: PrincipalContext,
+        *,
+        limit: int = 1,
+        goal_ids: tuple[str, ...] = (),
+    ) -> tuple[tuple[str, GoalNextResolveRequest], ...]:
+        if not 0 <= limit <= 16:
+            raise ValueError("Next maintenance limit must be between 0 and 16")
+        if not limit or self._authorizer is None:
+            return ()
+        with self._connect() as conn, conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(
+                """SELECT g.record,v.latest_assessment_id,n.command_id
+                   FROM semantic_runs.goal_gap_views v
+                   JOIN semantic_runs.goal_entries e
+                     ON e.tenant_id=v.tenant_id AND e.goal_id=v.goal_id
+                   JOIN semantic_runs.goal_versions g
+                     ON g.tenant_id=e.tenant_id AND g.goal_id=e.goal_id
+                     AND g.version=e.current_version AND g.version_id=v.goal_version_id
+                   LEFT JOIN LATERAL (
+                     SELECT command_id,run_id,status FROM semantic_runs.goal_next_runs
+                     WHERE tenant_id=v.tenant_id AND principal_id=%s AND goal_id=v.goal_id
+                       AND frozen->'command'->>'expected_goal_version_id'=v.goal_version_id
+                       AND frozen->'command'->>'expected_gap_assessment_id'=v.latest_assessment_id
+                     ORDER BY created_at DESC,run_id DESC LIMIT 1
+                   ) n ON true
+                   WHERE v.tenant_id=%s AND v.principal_digest=%s
+                     AND (cardinality(%s::text[])=0 OR v.goal_id=ANY(%s))
+                     AND v.latest_assessment_id IS NOT NULL
+                     AND v.completed_generation=v.requested_generation
+                     AND (v.next_due_at IS NULL OR v.next_due_at>%s)
+                     AND g.record->>'status'='active' AND g.record->>'standing'='declared'
+                     AND (n.run_id IS NULL OR n.status='pending'
+                          OR (n.status IN ('running','failed') AND EXISTS (
+                            SELECT 1 FROM semantic_runs.runs r WHERE r.tenant_id=v.tenant_id
+                              AND r.semantic_run_id=n.run_id AND r.status='completed'
+                              AND r.terminal_outcome->>'disposition'='answered'
+                              AND jsonb_typeof(r.terminal_outcome->'answer')='object')))
+                   ORDER BY v.updated_at,v.view_id""",
+                (
+                    str(principal.principal_id),
+                    str(principal.tenant_id),
+                    gap_principal_digest(principal),
+                    list(goal_ids),
+                    list(goal_ids),
+                    self._clock.now(),
+                ),
+            )
+            candidates = cur.fetchall()
+        commands = []
+        for candidate in candidates:
+            goal = GoalVersion.model_validate_json(json.dumps(candidate["record"]))
+            if not self.authorized(principal, goal):
+                continue
+            commands.append(
+                (
+                    goal.goal_id,
+                    GoalNextResolveRequest(
+                        command_id=candidate["command_id"]
+                        or "automatic:" + candidate["latest_assessment_id"],
+                        expected_goal_version_id=goal.version_id,
+                        expected_gap_assessment_id=candidate["latest_assessment_id"],
+                    ),
+                )
+            )
+            if len(commands) >= limit:
+                break
+        return tuple(commands)
+
     def read(self, principal: PrincipalContext, goal_id: str, run_id: str) -> GoalNextRun:
         row = self._store.get(principal, run_id=run_id)
         if row is None or row["goal_id"] != goal_id:
             raise GoalNextDenied("Next run is absent or inaccessible")
         frozen = self._store.frozen(row)
-        try:
-            self.reauthorize(principal, frozen, current=False)
-            answer = None
-            if row["released"] is not None:
-                result = self._store.released(row)
-                self._answering.reauthorize(
-                    principal, result.released, require_current_coverage=False
-                )
-                answer = result.released.answer
-        except (QuestionAnsweringError, RetrievalError) as error:
-            raise GoalNextDenied("Saved Next inputs are no longer accessible") from error
+        result = None if row["released"] is None else self._store.released(row)
         freshness: Literal["current", "historical", "unavailable"] = "current"
         try:
+            # Current authorization includes the complete saved input closure. Do not
+            # hydrate it first as historical and then repeat the same work as current.
             self.reauthorize(principal, frozen, current=True)
-            if row["released"] is not None:
+            if result is not None:
                 self._answering.reauthorize(principal, result.released)
                 self.check_state_versions(principal, result.released.receipt.state_entry_ids)
                 with self._connect() as connection:
                     check_next_changes(connection, principal, result)
         except (GoalNextConflict, QuestionAnsweringError):
             freshness = "historical"
+            try:
+                self.reauthorize(principal, frozen, current=False)
+                if result is not None:
+                    self._answering.reauthorize(
+                        principal, result.released, require_current_coverage=False
+                    )
+            except (QuestionAnsweringError, RetrievalError) as error:
+                raise GoalNextDenied("Saved Next inputs are no longer accessible") from error
+        except RetrievalError as error:
+            raise GoalNextDenied("Saved Next inputs are no longer accessible") from error
         acceptance = (
             GoalNextAcceptance.model_validate_json(json.dumps(row["acceptance"]))
             if row["acceptance"] is not None
@@ -156,7 +300,7 @@ class GoalNextService:
         )
         if acceptance is not None and acceptance.status in {"goal", "reused_goal"}:
             assert acceptance.destination_id is not None
-            self._gaps.get(principal, acceptance.destination_id)
+            self._gaps.get(principal, acceptance.destination_id, include_connections=False)
         return GoalNextRun(
             goal_id=frozen.gap.goal_id,
             goal_version_id=frozen.command.expected_goal_version_id,
@@ -169,11 +313,62 @@ class GoalNextService:
                 else row["status"]
             ),
             freshness=freshness,
-            answer=answer,
+            answer=None if result is None else result.released.answer,
             proposal_digest=row["proposal_digest"],
             failure_code=row["failure_code"],
             acceptance=acceptance,
             followup_pending=row["followup_pending"],
+            owner_choice=self._owner_choice(principal, result, acceptance),
+        )
+
+    def _owner_choice(
+        self,
+        principal: PrincipalContext,
+        result: ReleasedGoalNext | None,
+        acceptance: GoalNextAcceptance | None,
+    ) -> GoalNextOwnerChoice | None:
+        item = (
+            result.released.answer.goal_next.recommendation
+            if result is not None and result.released.answer.goal_next is not None
+            else None
+        )
+        if not isinstance(item, GoalNextQuestion) or item.purpose != "owner_choice":
+            return None
+        if acceptance is not None and acceptance.destination_id and self._decisions is not None:
+            decision = self._decisions.get(principal, acceptance.destination_id)
+            return GoalNextOwnerChoice(
+                status="recorded" if decision.status == "committed" else "ready",
+                decision_id=decision.decision_id,
+            )
+        missing = []
+        if self._decisions is None:
+            missing.append("decision_service_unavailable")
+        if item.decision_request is None:
+            missing.extend(("supported_options", "matching_authority"))
+        elif self._decisions is not None and result is not None:
+            context = result.frozen.question.goal_next_context
+            issued = (
+                {a.authority_binding_id: a for a in context.decision_authorities} if context else {}
+            )
+            proposed = item.decision_request
+            frozen_authority = issued.get(proposed.authority_binding_id)
+            current = {
+                a.binding_id: a
+                for a in self._decisions.available_authorities(principal, result.frozen.gap.goal_id)
+            }
+            authority = current.get(proposed.authority_binding_id)
+            if (
+                frozen_authority is None
+                or authority is None
+                or authority.version != frozen_authority.version
+                or authority.scope != proposed.required_scope
+            ):
+                missing.append("matching_current_authority")
+        if result is not None and len(next_inputs(result)[0]) > 64:
+            missing.append("bounded_source_context")
+        return GoalNextOwnerChoice(
+            status="missing_requirements" if missing else "ready",
+            missing_requirements=tuple(missing),
         )
 
     def accept(
@@ -240,7 +435,56 @@ class GoalNextService:
                     )
                     if isinstance(item, GoalNextQuestion):
                         if item.purpose == "owner_choice":
-                            accepted = accepted.model_copy(update={"status": "owner_choice"})
+                            availability = self._owner_choice(principal, result, None)
+                            assert availability is not None
+                            destination = None
+                            if availability.status == "ready":
+                                assert (
+                                    self._decisions is not None
+                                    and item.decision_request is not None
+                                )
+                                preserve_next_scope(connection, principal, result)
+                                decision_id = (
+                                    "decision-next:"
+                                    + goal_digest([str(principal.tenant_id), run_id])[:32]
+                                )
+                                requested = item.decision_request
+                                decision_context = frozen.question.goal_next_context
+                                assert decision_context is not None
+                                written = self._decisions.create_in_transaction(
+                                    connection,
+                                    principal,
+                                    DecisionWriteRequest(
+                                        command_id="next-request:" + run_id,
+                                        expected_version=0,
+                                        decision=Decision(
+                                            decision_id=decision_id,
+                                            question=item.question,
+                                            blocking_reason=item.materiality,
+                                            authority_binding_id=requested.authority_binding_id,
+                                            required_scope=requested.required_scope,
+                                            related_goal_ids=(goal_id,),
+                                            options=requested.options,
+                                            constraints=requested.constraints,
+                                            basis_evidence_ids=next_inputs(result)[0],
+                                        ),
+                                    ),
+                                    expected_authority_version=next(
+                                        a.version
+                                        for a in decision_context.decision_authorities
+                                        if a.authority_binding_id == requested.authority_binding_id
+                                    ),
+                                )
+                                destination = written.decision_id
+                            accepted = accepted.model_copy(
+                                update={
+                                    "status": "owner_choice",
+                                    "destination_id": destination,
+                                    "rejection_code": "decision_requirements_missing"
+                                    if availability.status == "missing_requirements"
+                                    else None,
+                                }
+                            )
                         else:
                             preserve_next_scope(connection, principal, result)
                             evidence, objects = next_inputs(result)
@@ -413,9 +657,11 @@ class GoalNextService:
         self, principal: PrincipalContext, goal_id: str, command: GoalNextResolveRequest
     ) -> FrozenGoalNext:
         change_snapshot = self._gap_store.capture_change_snapshot()
-        current = self._gaps.get(principal, goal_id)
+        current = self._gaps.get(principal, goal_id, include_connections=False)
         if self._authorizer is None or not self._authorizer(principal, current.goal):
             raise GoalNextDenied("Next resolution is not authorized")
+        if current.goal.standing != "declared":
+            raise GoalNextDenied("Proposed Goal requires explicit adoption before Next execution")
         if current.goal.status != "active":
             raise GoalNextNotReady("inactive")
         gap = current.current_gap
@@ -443,19 +689,13 @@ class GoalNextService:
             "Find grounded capability, availability, access and authority relevant to that step. "
             "Return a Question, an Action recommendation or a Goal proposal with a cited rationale."
         )
-        context = self._retrieval.bootstrap(
-            principal.tenant_id,
-            principal,
-            BootstrapRequest(
-                mode=BootstrapMode.ANSWER,
-                scope_id=run_id,
-                question=question,
-            ),
-        )
+        # Preparation needs a frozen boundary, not a discarded discovery result.
+        # Question answering constructs the one actual context after Goal orientation.
+        snapshot = self._retrieval.freeze_snapshot(principal.tenant_id, principal, run_id)
         catalog = self._goals.load(
             principal.tenant_id,
             principal,
-            context.snapshot,
+            snapshot,
             object_ids=(current.goal.owner_object_id, *current.goal.grounded_object_ids),
             limit=16,
         )
@@ -464,6 +704,21 @@ class GoalNextService:
             goal_version_id=current.goal.version_id,
             gap_assessment_id=assessment.assessment_id,
             gap_text=assessment.released.answer.rendered_text,
+            gap_conditions=tuple(
+                GoalNextConditionCandidate(
+                    condition_id=f"{assessment.assessment_id}:condition:{index}",
+                    label=condition.label,
+                    status=condition.status,
+                )
+                for index, condition in enumerate(
+                    (
+                        assessment.released.answer.goal_gap.conditions
+                        if assessment.released.answer.goal_gap is not None
+                        else ()
+                    ),
+                    start=1,
+                )
+            ),
             related_goals=tuple(
                 GoalNextGoalCandidate(
                     goal_id=g.goal_id,
@@ -474,6 +729,19 @@ class GoalNextService:
                 for g in related
             ),
             related_goals_complete=catalog.complete,
+            decision_authorities=tuple(
+                GoalNextDecisionAuthority(
+                    authority_binding_id=a.binding_id,
+                    version=a.version,
+                    required_scope=a.scope,
+                )
+                for a in (
+                    self._decisions.available_authorities(principal, goal_id)[:16]
+                    if self._decisions is not None
+                    else ()
+                )
+                if a.scope != "goal_route_edit"
+            ),
         )
         feedback, feedback_inputs = load_feedback(
             self._connect, self._answering, principal, goal_id
@@ -481,18 +749,26 @@ class GoalNextService:
         request = QuestionRequest(
             goal_feedback_context=feedback if feedback.episodes else None,
             goal_feedback_inputs=feedback_inputs,
+            context_evidence_ids=tuple(dict.fromkeys((
+                *load_feedback_sources(self._connect, principal, goal_id, snapshot),
+                *(citation.evidence_id
+                  for segment in assessment.released.answer.segments
+                  for citation in segment.citations),
+                *current.goal.operation_evidence_ids,
+                *current.goal.supporting_evidence_ids,
+            ))),
             tenant_id=principal.tenant_id,
             principal=principal,
             question_run_id=run_id,
             question=question,
             goal_id=goal_id,
-            snapshot=context.snapshot,
+            snapshot=snapshot,
             goal_publication_sequence=catalog.publication_sequence,
             goal_next_context=next_context,
             config=self._config.model_copy(
                 update={
                     "goal_gap": False,
-                    "prompt_version": self._config.prompt_version + ":goal-next-v7",
+                    "prompt_version": self._config.prompt_version + ":goal-next-v12",
                     "max_search_rounds": 1,
                 }
             ),
@@ -506,11 +782,20 @@ class GoalNextService:
         )
 
     def compute(self, principal: PrincipalContext, frozen: FrozenGoalNext) -> ReleasedGoalNext:
+        return drive_steps(self.compute_steps(principal, frozen), self._answering.ask_with_receipt)
+
+    def compute_steps(
+        self,
+        principal: PrincipalContext,
+        frozen: FrozenGoalNext,
+    ) -> Generator[QuestionRequest, ReleasedQuestionAnswer, ReleasedGoalNext]:
         self.reauthorize(principal, frozen, current=True)
-        goal = self._gaps.get(principal, frozen.gap.goal_id).goal
+        goal = self._gaps.get(principal, frozen.gap.goal_id, include_connections=False).goal
+        if goal.standing != "declared":
+            raise GoalNextDenied("Proposed Goal requires explicit adoption before Next execution")
         if self._authorizer is None or not self._authorizer(principal, goal):
             raise GoalNextDenied("Next resolution is not authorized")
-        released = self._answering.ask_with_receipt(frozen.question)
+        released = yield frozen.question
         if released.answer.goal_next is None:
             raise GoalNextConflict("No validated Next was released")
         result = ReleasedGoalNext(frozen=frozen, released=released)
@@ -526,9 +811,12 @@ class GoalNextService:
     ) -> None:
         if principal != frozen.question.principal:
             raise GoalNextDenied("Next belongs to another authorized scope")
-        self._answering.reauthorize(
-            principal, frozen.gap.released, require_current_coverage=current
-        )
+        # The current Gap reader below already authorizes this exact assessment's
+        # complete receipt. Historical recovery has no such current view to reuse.
+        if not current:
+            self._answering.reauthorize(
+                principal, frozen.gap.released, require_current_coverage=False
+            )
         snapshot = frozen.question.snapshot
         assert snapshot is not None
         if frozen.related_goals:
@@ -547,7 +835,11 @@ class GoalNextService:
         self._answering.reauthorize_feedback(frozen.question)
         if current:
             self.check_feedback(principal, frozen)
-            view = self._gaps.get(principal, frozen.gap.goal_id)
+            view = self._gaps.get(principal, frozen.gap.goal_id, include_connections=False)
+            if view.goal.standing != "declared":
+                raise GoalNextDenied(
+                    "Proposed Goal requires explicit adoption before Next execution"
+                )
             if (
                 view.goal.status != "active"
                 or view.goal.version_id != frozen.command.expected_goal_version_id

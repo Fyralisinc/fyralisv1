@@ -13,6 +13,33 @@ from fyralis.providers import codex_transport as transport
 from fyralis.providers.codex_transport import _command, _run_process, _safe_progress_event
 
 
+def test_delayed_stdin_reader_receives_complete_large_utf8_prompt(tmp_path: Path) -> None:
+    prompt = "Qualified source text: π and Bitcoin.\n" * 5000
+    destination = tmp_path / "received.txt"
+    code = (
+        "import pathlib,sys,time; time.sleep(1.3); "
+        "pathlib.Path(sys.argv[1]).write_text(sys.stdin.read(),encoding='utf-8')"
+    )
+    completed = _run_process(
+        (sys.executable, "-c", code, str(destination)), prompt, tmp_path, 4
+    )
+    assert completed.returncode == 0
+    assert destination.read_text(encoding="utf-8") == prompt
+
+
+def test_transport_returns_only_confirmed_conversation_metadata(tmp_path: Path) -> None:
+    session = "01a0e166-e956-7271-b8b7-10126193b5f2"
+    code = (
+        "import json; "
+        f"print(json.dumps({{'type': 'thread.started', 'thread_id': {session!r}}})); "
+        "print(json.dumps({'type': 'item.completed', 'item': "
+        "{'type': 'agent_message', 'text': 'private-model-response'}}))"
+    )
+    completed = _run_process((sys.executable, "-c", code), "private-prompt", tmp_path, 3)
+    assert json.loads(completed.stdout) == {"type": "thread.started", "thread_id": session}
+    assert "private" not in completed.stdout
+
+
 def test_timeout_preserves_safe_output_including_shutdown_stderr(tmp_path: Path) -> None:
     events: list[dict[str, object]] = []
     code = """
@@ -249,7 +276,9 @@ sys.stdout.flush()
     _run_process((sys.executable, "-c", code), "", tmp_path, 3, diagnostic_sink=events.append)
     assert events[-1]["cli_event_count"] == 1
     assert len([event for event in events if event["event"] == "cli_progress"]) == 1
-    assert "caf" not in json.dumps(events)
+    assert "caf" not in json.dumps(
+        [{k: v for k, v in event.items() if k != "call_id"} for event in events]
+    )
 
 
 def test_completed_mcp_rejection_is_counted_without_raw_material():
@@ -280,3 +309,34 @@ def test_completed_mcp_rejection_is_counted_without_raw_material():
     assert value["submission_status"] == "rejected"
     assert value["unfinished_source"] == "S2" and value["tool_call_id"] == "call-1"
     assert "private" not in json.dumps(value)
+
+
+def test_opt_in_native_record_preserves_messages_beyond_progress_cap(tmp_path: Path) -> None:
+    content: list[dict[str, object]] = []
+    diagnostics: list[dict[str, object]] = []
+    code = """
+import json
+for i in range(140):
+    print(json.dumps({'type': 'item.completed', 'item': {
+        'id': str(i), 'type': 'agent_message', 'text': 'authorized explanation'}}))
+print(json.dumps({'type': 'item.completed', 'item': {
+    'type': 'reasoning', 'text': 'excluded reasoning'}}))
+print(json.dumps({'type': 'item.completed', 'item': {
+    'type': 'mcp_tool_call', 'arguments': {'seed_id': 's'}, 'result': {'status': 'rejected'}}}))
+"""
+    _run_process(
+        (sys.executable, "-c", code),
+        "authorized request",
+        tmp_path,
+        3,
+        diagnostic_sink=diagnostics.append,
+        interaction_sink=content.append,
+    )
+    assert content[0]["event"] == "native_request"
+    assert content[0]["prompt"] == "authorized request"
+    assert len(content) == 142
+    assert content[-1]["item"]["arguments"] == {"seed_id": "s"}
+    assert content[-1]["item"]["result"] == {"status": "rejected"}
+    assert [event["item"]["id"] for event in content[1:-1]] == [str(i) for i in range(140)]
+    assert "excluded reasoning" not in json.dumps(content)
+    assert "authorized" not in json.dumps(diagnostics)

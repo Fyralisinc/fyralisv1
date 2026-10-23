@@ -91,7 +91,8 @@ class DelegationHttpApp:
                         transition_request,
                         actor_object_id=self._actor,
                     )
-            await self._send(send, 200, result.model_dump(mode="json"))
+            payload = await asyncio.to_thread(self._payload, principal, result, action)
+            await self._send(send, 200, payload)
         except ValidationError:
             await self._send(send, 400, {"error": "invalid_delegation_command"})
         except DelegationDenied:
@@ -100,6 +101,25 @@ class DelegationHttpApp:
             await self._send(send, 409, {"error": "delegation_conflict"})
         except Exception:
             await self._send(send, 500, {"error": "delegation_unavailable"})
+
+    def _view(self, principal: PrincipalContext, delegation: Any) -> dict[str, Any]:
+        assert self._actor is not None
+        return (
+            delegation.model_dump(mode="json")
+            | {
+                "allowed_actions": self._service.allowed_actions(
+                    principal, delegation, actor_object_id=self._actor
+                )
+            }
+            | self._service.display_metadata(principal, delegation)
+        )
+
+    def _payload(self, principal: PrincipalContext, result: Any, action: str) -> dict[str, Any]:
+        if action == "list":
+            return result.model_dump(mode="json") | {
+                "items": [self._view(principal, item) for item in result.items]
+            }
+        return self._view(principal, result)
 
     @staticmethod
     def _route(path: str, method: str) -> tuple[str, str | None] | None:

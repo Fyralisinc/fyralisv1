@@ -173,3 +173,34 @@ def test_lookup_uses_state_and_search_issued_catalog_not_only_bootstrap():
     assert captured == [(ObjectId("Rook Systems"), ObjectId("Loom"), ObjectId("Juniper Fleet"))]
     with pytest.raises(ValueError, match="issued Object handles"):
         SemanticLoop.lookup_investigations(loop, request, {**query, "focus_objects": ["h_forged"]})
+
+
+def test_novelty_review_allows_a_missed_fuzzy_candidate_without_faking_coverage():
+    delivered = item("known", "What governs backup deletion?", "Verify backup purge timing.")
+    later = item("later", "What governs cache deletion?", "Measure cache expiry timing.")
+    assert (
+        review_inquiry_opening(
+            (delivered, later),
+            reviewed_ids=("known",),
+            novelty_reason="This asks about recovery after deletion rather than purge timing.",
+            reuse_id=None,
+            access_compartments=(),
+        )
+        is None
+    )
+    with pytest.raises(ValueError, match="reviewing"):
+        review_inquiry_opening(
+            (delivered, later),
+            reviewed_ids=(),
+            novelty_reason="A distinct recovery question.",
+            reuse_id=None,
+            access_compartments=(),
+        )
+    with pytest.raises(ValueError, match="reviewed open candidate"):
+        review_inquiry_opening(
+            (delivered, later),
+            reviewed_ids=("known",),
+            novelty_reason=None,
+            reuse_id="later",
+            access_compartments=(),
+        )

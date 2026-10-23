@@ -1,6 +1,6 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v10`
+Catalog-Version: `signal-types-v12`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
@@ -307,6 +307,20 @@ Rendered blocks and title of one captured Notion page revision, with source edit
 available. The document may state a policy, plan or decision; preserve the qualifications and
 attribution actually present. A current page snapshot is not a reconstruction of past page contents.
 
+## `fireflies.transcript.sentences`
+
+The title, participant metadata and speaker-attributed sentences of one captured Fireflies meeting
+transcript. It establishes what the transcript records participants saying; opinions, plans,
+commitments and observations retain their speakers and meeting context. A reported commitment does
+not prove execution, and an automated transcript may contain transcription errors.
+
+## `web.public.document`
+
+The rendered content of one explicitly selected public web page or repository document at its
+captured revision. It records what the publisher publicly stated in that document. Announcements,
+roadmaps and forward-looking claims do not prove later execution, and third-party statements retain
+their source and uncertainty.
+
 ## `jira.issue.snapshot`
 
 One Jira issue snapshot containing its summary, authored description, status/category, optional
@@ -367,3 +381,12 @@ prospective Goal expectation. Preserve the original wording, author, event timin
 reference. It is an attributed claim, not verified execution, causal proof, a machine capability
 rating or revised Goal intent. A correction supersedes the referenced claim only as supported by
 its source authority and evidence; it does not erase historical reports or force an assessment.
+
+## `human_goal_decision.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An immutable event recorded atomically with an authorized Decision commit. It names the
+authenticated Person, exact question, chosen declared option and related goals. Preserve the
+choice and attribution. The choice does not establish execution, goal achievement, causal impact,
+or authority beyond the original governed request.

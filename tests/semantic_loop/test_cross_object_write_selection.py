@@ -19,6 +19,7 @@ def test_search_reached_owner_is_writable_without_trigger_binding():
             resolved_objects=(origin,),
         ),
         prior_searches=(),
+        direct_state_object_ids=(),
     )
     exposure = NS(evidence=(trigger,), objects=(origin, discovered))
     assert _object_state_target_ids(request, exposure) == ("search-owner", "trigger-owner")

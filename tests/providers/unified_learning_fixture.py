@@ -171,7 +171,7 @@ class LearningFixture:
             )
         )
 
-    def search(self, questions):
+    def search(self, questions, rationale=None):
         if self.search_receipts:
             raise ValueError("One Search round already used; assess the issued context.")
         found = {}
@@ -201,6 +201,7 @@ class LearningFixture:
                         questions=questions,
                         trajectories=discovered,
                         result_digest=digest,
+                        rationale=rationale,
                     ),
                 ),
             }

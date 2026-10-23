@@ -1,10 +1,17 @@
 # Full product frontend
 
-Authorized 2026-09-18. The production frontend follows the Structured Goal Map specification and
-uses `/Users/rachinkalakheti/Downloads/index (1).html` as a visual and interaction reference only.
-The prototype's embedded data and browser-side semantic behavior are not authoritative.
+Authorized 2026-09-18 and superseded on 2026-09-19 at the Home presentation boundary. The product
+now uses an independent, zoomable Goal space instead of the Structured Goal Map. Relationships remain
+available backend truth but appear only in contextual Goal or query views. The original prototype
+remains a visual reference only; its data and browser-side semantic behavior are not authoritative.
 
 ## Boundary
+
+2026-10-14: repair the actual Alpen preview's Ask host/provider/journal wiring under a fresh
+six-call allowance. The normal grounded Question pipeline and original sources work in one real
+browser question; final structured answer presentation is verified by exact recorded release
+replay without further calls. See [plan](company-preview-ask-20261014.md) and
+[proof/remaining limits](../reports/company-preview-ask-20261014.md).
 
 `web/` owns rendering, responsive layout, animation and ephemeral interaction state. TanStack Query
 owns cached server projections. `fyralis.product` owns browser transport and product projections.
@@ -87,3 +94,84 @@ now uses only the user-authored question. The final matrix uses direct answers w
 Evidence are complete and a relevant Search for an explicit original-source comparison. Exact
 update replay uses zero calls and the preserved database dump restores successfully. See the
 [matrix qualification report](../reports/frontend-live-model-matrix-qualification-20260919.md).
+
+## Goal-space revamp — 2026-09-19
+
+Home now presents every authorized Goal independently on a pannable spatial field. Deterministic
+slots preserve placement across response ordering; zoom changes information density; search and an
+Attention-only lens change visibility without changing company truth. The default Home renders no
+relationship edges. Scenarios and Delegations moved from permanent navigation into selected-Goal
+actions, while Waiting continues to surface blocked user input.
+
+The selected Goal now occupies the center as an outcome cockpit using authoritative data: the
+latest authorized Object State at or before the first Goal version, current State and Gap, desired
+state, current Next, history, Outcomes, capabilities and Evidence. Missing or partial baselines are
+labeled rather than reconstructed from prose. Grounded Ask answers become visible query state in
+the center with Goal context, citations and follow-up entry. Separately requested navigate and
+visual-query modes reauthorize their source projections and return typed Goal-focus, Attention or
+material-change instructions without a model call. A bounded pin action is proposed first and uses
+the existing preference command only after user confirmation.
+
+Per-principal pins are a product preference in additive migration 060. Pinning only changes Goal-
+space emphasis; it reauthorizes the Goal and never mutates Goal standing, condition or history.
+Mechanical Gap freshness supplies the remaining current Attention reasons. Goal Gap v3 emits up to
+eight cited assessment-scoped conditions. Goal Next v9 targets those condition IDs. Product Focus
+projects evidenced existing work or accepted child Goals and computes coverage without React string
+matching. Workstreams expose multi-event evolution from authorized State-entry lineage or accepted
+child-Goal history. Ask automatically selects a typed mode only for a bounded grammar of unambiguous
+phrases; ambiguous prose remains grounded answering. Pin/unpin and Goal Next refresh are confirmable
+typed proposals backed by existing commands. Open-ended intent interpretation and new action families
+need their own demonstrated product requirement and authoritative command before extending this
+boundary.
+
+The current Goal cockpit semantic slice is live-qualified on one isolated Rook Goal. Gap v3 and
+Next v9 completed with Search and citations, and the direct Product Focus returned the exact current
+conditions and Next without another model call. This is a bounded quality result, not broad-corpus,
+deployment or production qualification. See the
+[receipt review](../reports/goal-gap-v3-next-v9-live-qualification-20260919.md).
+
+Lifecycle: the default hierarchical layout, edge renderer, level labels, narrow inspector and
+permanent Scenario/Delegation header controls are retired. Goal graph APIs, Scenario/Delegation
+services, old receipts, all historical migrations, `/company/projection` compatibility and the
+existing `/ask` route are preserved. Remove `/company/projection` only after a repository-wide
+consumer search and production-home qualification show no remaining caller.
+
+
+## Goal Next acceptance lifecycle — 2026-09-20
+
+The Goal cockpit now turns a current Next into an explicit user commitment through the existing
+backend acceptance command. Each commitment type has distinct confirmation language. A child Goal
+becomes a separate selectable Goal and parent workstream. An Action freezes its expected outcome but
+is labeled recommendation-only until external execution evidence arrives. Inquiry acceptance uses
+the same exact-pinned command boundary.
+
+Actual browser mutations on isolated PostgreSQL clones passed for child Goal and Action. The child
+case produced one child origin and waiting workstream; the Action case produced no Goal or workstream.
+Both produced an open outcome expectation, retained the authoritative Gap, and emitted no browser
+warning or error. Component tests cover confirmation before mutation and accepted-state copy. See
+the [qualification report](../reports/goal-next-v9-lifecycle-browser-qualification-20260920.md).
+
+Lifecycle: acceptance wiring and tests are added; the prior read-only Next card is superseded in the
+React product. Core acceptance semantics, schemas, migrations and routes are preserved. Nothing is
+deleted, and no temporary compatibility path or frontend semantic inference is introduced.
+
+
+## Company exploration simplification — 2026-10-14
+
+The company spatial canvas is retired in favor of the existing compact card browser. Personal
+saved priority remains distinct from company record order. Goal focus preserves browsing context;
+source and utility dialogs manage keyboard focus; loading and missing assessments have distinct
+presentations. Next moves precede completion detail, and generation controls are secondary.
+See the [current plan](founder-frontend-flow-20261014.md) and
+[executed evidence and unresolved requirements](../reports/founder-frontend-flow-20261014.md).
+Earlier spatial reports remain historical evidence, not current interaction guidance.
+
+
+## Whole-product founder continuity — 2026-10-17
+
+Refine the existing Home, recorded-decision filter, saved-overview loading, completion checks,
+condition-specific follow-up and independent update reads. Preserve source/standing/version
+semantics and failed-read hiding through retry. The actual audit read exceeded the 15 seconds client
+deadline; a bounded 45 seconds client window now permits its measured 21.44 seconds native success. This leaves
+backend latency and incomplete semantic priorities/assessments explicit. No backend/provider
+changes or paid calls. See [qualification and cleanup](../reports/founder-ux-20261017.md).

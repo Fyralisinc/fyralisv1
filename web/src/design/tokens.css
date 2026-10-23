@@ -1,23 +1,29 @@
 :root {
-  font-family:
-    Inter,
-    ui-sans-serif,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-  color: #13151a;
-  background: #f6f7f9;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display:
+    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-family: var(--font-body);
   font-synthesis: none;
-  --paper: #f6f7f9;
-  --surface: #fff;
-  --line: #e5e7eb;
-  --muted: #7d838e;
-  --ink: #17191e;
-  --violet: #6e63f6;
-  --green: #168c5c;
-  --amber: #b97b13;
-  --red: #d7434f;
+  color: var(--ink);
+  background: var(--paper);
+  --paper: #f4f3ee;
+  --paper-2: #eeefe8;
+  --surface: #fffefa;
+  --surface-soft: #f0f2eb;
+  --line: #dce0d6;
+  --muted: #626e66;
+  --ink: #22382e;
+  --accent: #294f43;
+  --accent-hover: #1e3f34;
+  --accent-soft: #eaf0e7;
+  --green: #36674a;
+  --amber: #8c542c;
+  --amber-soft: #f8efe3;
+  --blue: #475c72;
+  --blue-soft: #edf1f6;
+  --red: #a33c3e;
+  --shadow-card: 0 2px 4px #243b2d03, 0 8px 24px #243b2d04;
+  --shadow-dialog: 0 24px 80px #14251c28, 0 4px 16px #14251c12;
 }
 * {
   box-sizing: border-box;
@@ -29,10 +35,34 @@ body,
   height: 100%;
   margin: 0;
 }
+body {
+  -webkit-font-smoothing: antialiased;
+}
 button,
-input {
+input,
+textarea,
+select {
   font: inherit;
 }
 button {
   color: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+button,
+summary,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(button, summary, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+::selection {
+  background: #d7e4d4;
+  color: #1b3828;
 }

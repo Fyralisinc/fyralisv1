@@ -46,6 +46,7 @@ def seed(
     version=1,
     close=False,
     entry_id=None,
+    statement=None,
 ):
     viewer = viewer or principal(tenant)
     entry_id = entry_id or f"{owner.object_id}-role"
@@ -76,7 +77,7 @@ def seed(
         entry_id=entry_id,
         entry_version=version,
         entry_version_id=f"{entry_id}-v{version}",
-        statement=None if close else text,
+        statement=None if close else text if statement is None else statement,
         basis_evidence_ids=(evidence.evidence_id,),
         grounded_object_ids=tuple(sorted((owner.object_id, *(p.object_id for p in participants)))),
         predecessor_version_id=None if previous is None else previous.entry_version_id,

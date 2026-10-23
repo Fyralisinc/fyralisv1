@@ -1,5 +1,10 @@
+import re
+from datetime import UTC, datetime
+
+from fyralis.retrieval import BootstrapMode, SearchAnchorSet
+from fyralis.retrieval.query import TimeRole, compile_questions
 from fyralis.semantic_loop.prompts import (
-    OBJECT_STATE_MEANING_GUIDANCE,
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
     PROMPT_VERSION,
     PROTOCOL_VERSION,
     STATE_ONLY_PROMPT_VERSION,
@@ -9,16 +14,41 @@ from fyralis.semantic_loop.prompts import (
 from fyralis.semantic_loop.types import RunMode, SemanticExecutionConfig, SemanticToolName
 
 
+def test_source_date_search_guidance_compiles_to_publication_time_without_event_time_guessing():
+    instructions = trusted_instructions(RunMode.QUESTION, evidence_detail_required=True)
+    example = next(text for text in re.findall(r'"([^"]+)"', instructions) if "YYYY-MM-DD" in text)
+    frozen = datetime(2026, 10, 20, tzinfo=UTC)
+    frames = compile_questions(
+        tuple(example.replace("YYYY-MM-DD", day) for day in ("2026-09-10", "2026-09-17")),
+        SearchAnchorSet(mode=BootstrapMode.ANSWER),
+        frozen_at=frozen,
+    )
+    assert [frame.time_constraints[0].start.day for frame in frames] == [10, 17]
+    assert all(frame.time_constraints[0].role == TimeRole.SOURCE_CREATED for frame in frames)
+    assert all(not frame.unresolved for frame in frames)
+    event = compile_questions(
+        ("What happened at the mainnet event on 2026-09-10?",),
+        SearchAnchorSet(mode=BootstrapMode.ANSWER),
+        frozen_at=frozen,
+    )[0]
+    assert not event.time_constraints
+    assert event.unresolved == ("semantic_or_event_time_not_hard_filtered",)
+
+
 def test_prompt_versions_and_shared_result_first_contract() -> None:
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v74-capability-advisory"
-    assert STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v79-plural-perspectives"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v85-period-topic-coverage"
+    assert STATE_ONLY_PROMPT_VERSION == ("semantic-object-state-only-v123-host-inquiry-coverage")
     assert STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v55"
+    assert INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION == (
+        "semantic-object-state-only-v145-host-inquiry-coverage"
+    )
     assert SemanticExecutionConfig().prompt_version == PROMPT_VERSION
     assert SemanticExecutionConfig().protocol_version == PROTOCOL_VERSION
     for mode in (RunMode.ASSIMILATE, RunMode.RECONCILE):
         for state_only in (False, True):
             prompt = " ".join(trusted_instructions(mode, state_only=state_only).split())
-            assert prompt.count(" ".join(OBJECT_STATE_MEANING_GUIDANCE.split())) == 1
+            assert prompt.count("AUTHORITY AND INPUTS") == 1
+            assert prompt.count("OUTPUT AND FINAL CHECK") == 1
             for clause in (
                 "Determine the resulting meaning before choosing",
                 "Company truth can be plural",

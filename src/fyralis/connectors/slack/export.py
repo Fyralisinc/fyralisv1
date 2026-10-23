@@ -86,6 +86,17 @@ class SlackExportReaderV1:
                 path for path in directory.iterdir() if _DAY_FILE.fullmatch(path.name)
             )
             for path in day_files:
+                day = path.name.removesuffix(".json")
+                if (
+                    self._selection.start_date is not None
+                    and day < self._selection.start_date.isoformat()
+                ):
+                    continue
+                if (
+                    self._selection.end_date is not None
+                    and day > self._selection.end_date.isoformat()
+                ):
+                    continue
                 if path.is_symlink() or not path.is_file():
                     raise SlackAcquisitionError("Slack export content cannot be symlinked")
                 if files >= self._selection.limits.max_pages_per_resource:

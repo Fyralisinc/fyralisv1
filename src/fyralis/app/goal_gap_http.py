@@ -21,6 +21,7 @@ from fyralis.answering import (
     GoalOutcomeEvaluateRequest,
     GoalOutcomeObservationRequest,
 )
+from fyralis.app.goal_briefs import GoalBriefRefreshRequest, refresh_goal_brief
 from fyralis.app.goal_clarifications import (
     GoalClarificationConflict,
     GoalClarificationDenied,
@@ -47,8 +48,9 @@ from fyralis.foundation import PrincipalContext
 class GoalGapHttpApp:
     """Mount /goals/{id}; the host supplies authentication and cookie origin policy.
 
-    GET never starts inference. POST refresh returns a durable request for the separately
-    operated worker. Neither JSON nor URL parameters can choose a principal/access scope.
+    GET never starts inference. POST gap/refresh queues work for the existing worker;
+    POST brief/refresh explicitly runs the durable assessment and then the existing Next
+    resolver. Neither JSON nor URL parameters can choose a principal/access scope or budget.
     """
 
     def __init__(
@@ -81,7 +83,9 @@ class GoalGapHttpApp:
             return
         tail = parts[2:]
         route = (
-            "next_resolve"
+            "brief_refresh"
+            if tail == ["brief", "refresh"]
+            else "next_resolve"
             if tail == ["next", "resolve"]
             else "next_read"
             if len(tail) == 3 and tail[:2] == ["next", "runs"]
@@ -115,7 +119,7 @@ class GoalGapHttpApp:
                 if len(tail) == 3 and tail[2] == "evaluate"
                 else "outcome_history"
                 if len(tail) == 3 and tail[2] == "assessments"
-                else "outcome_observe"
+                else ("outcome_observations" if scope.get("method") == "GET" else "outcome_observe")
                 if len(tail) == 3 and tail[2] == "observations"
                 else "outcome_run"
                 if len(tail) == 4 and tail[2] == "evaluations"
@@ -129,6 +133,7 @@ class GoalGapHttpApp:
             if route
             in {
                 "refresh",
+                "brief_refresh",
                 "resume",
                 "clarification",
                 "revise",
@@ -180,7 +185,9 @@ class GoalGapHttpApp:
             query = parse_qs(scope.get("query_string", b"").decode("utf-8"), strict_parsing=True)
             if set(query) - {"cursor", "limit"} or any(len(v) != 1 for v in query.values()):
                 raise ValueError("Unsupported query parameters")
-            if route not in {"history", "outcome_list", "outcome_history"} and query:
+            if query and route not in {
+                "history", "outcome_list", "outcome_history", "outcome_observations"
+            }:
                 raise ValueError("This route accepts no query parameters")
             code, result = await asyncio.to_thread(
                 self._dispatch, route, principal, parts[1], tail, bytes(body), query
@@ -193,12 +200,16 @@ class GoalGapHttpApp:
             GoalOutcomeDenied,
         ):
             code, result = 403, {"error": "goal_gap_denied"}
+        except GoalClarificationConflict as error:
+            code, result = 409, {
+                "error": "goal_clarification_conflict",
+                "message": str(error),
+            }
         except (
             GoalNextConflict,
             GoalNextNotReady,
             GoalGapConflict,
             GoalGapLeaseLost,
-            GoalClarificationConflict,
             GoalDeclarationConflict,
             GoalOutcomeConflict,
         ):
@@ -218,6 +229,18 @@ class GoalGapHttpApp:
         body: bytes,
         query: dict[str, list[str]],
     ) -> tuple[int, dict[str, Any]]:
+        if route == "brief_refresh":
+            brief_value = refresh_goal_brief(
+                self._service,
+                self._next,
+                principal,
+                goal_id,
+                GoalBriefRefreshRequest.model_validate_json(body),
+            )
+            return (
+                202 if brief_value.refresh.status in {"pending", "running"} else 200,
+                brief_value.model_dump(mode="json"),
+            )
         if route.startswith("outcome_"):
             if self._outcomes is None:
                 return 503, {"error": "goal_outcome_unavailable"}
@@ -231,6 +254,12 @@ class GoalGapHttpApp:
             eid = tail[1]
             if route == "outcome_read":
                 return 200, self._outcomes.read(principal, goal_id, eid).model_dump(mode="json")
+            if route == "outcome_observations":
+                return 200, self._outcomes.observations(
+                    principal, goal_id, eid,
+                    cursor=query.get("cursor", [""])[0],
+                    limit=int(query.get("limit", ["20"])[0]),
+                )
             if route == "outcome_history":
                 return 200, self._outcomes.history(
                     principal,

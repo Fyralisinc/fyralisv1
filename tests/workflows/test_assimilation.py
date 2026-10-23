@@ -1119,7 +1119,9 @@ def test_partial_retry_recovers_exact_members_before_forming_a_fresh_batch(
     assert first[0].batch.status == AssimilationStatus.RETRYABLE
     assert not first[0].acknowledged
 
-    later = instant + timedelta(minutes=2)
+    # Durable retry settlement releases only this worker's route claim, so recovery does not
+    # wait for the original lease deadline.
+    later = instant
     recovery_ledger = EvidenceLedger(connection_factory, clock=FrozenClock(later))
     recovery_registry = ObjectRegistry(
         connection_factory,

@@ -27,6 +27,7 @@ from fyralis.app.delegations import (
     DelegationService,
     DelegationTransitionRequest,
 )
+from fyralis.app.goal_briefs import GoalBriefRefreshRequest, GoalBriefRefreshResult
 from fyralis.app.goal_clarifications import (
     GoalClarificationConflict,
     GoalClarificationDenied,
@@ -56,6 +57,8 @@ from fyralis.app.goal_gap_worker import (
 )
 from fyralis.app.goal_gaps import (
     GoalGapAuthorizer,
+    GoalGapBriefRead,
+    GoalGapConditionRead,
     GoalGapDenied,
     GoalGapHistory,
     GoalGapRead,
@@ -114,6 +117,8 @@ __all__ = [
     "GapInquiryAdmission",
     "GapSupportingQuestion",
     "GoalApiHttpApp",
+    "GoalBriefRefreshRequest",
+    "GoalBriefRefreshResult",
     "GoalClarificationConflict",
     "GoalClarificationDenied",
     "GoalClarificationReceipt",
@@ -126,7 +131,9 @@ __all__ = [
     "GoalDeclarationReceipt",
     "GoalDeclarationService",
     "GoalGapAuthorizer",
+    "GoalGapBriefRead",
     "GoalGapChangeRouter",
+    "GoalGapConditionRead",
     "GoalGapDenied",
     "GoalGapHistory",
     "GoalGapHttpApp",

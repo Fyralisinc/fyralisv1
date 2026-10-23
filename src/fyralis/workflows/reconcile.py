@@ -1466,11 +1466,30 @@ class PostgresReconciliationStore:
         tenant_id: TenantId,
         principal: PrincipalContext,
     ) -> tuple[ReconciliationCoverageInput, ...]:
+        return self._coverage_inputs(tenant_id, principal, include_recovered_failures=False)
+
+    def legacy_coverage(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+    ) -> tuple[ReconciliationCoverageInput, ...]:
+        """Original accounting for immutable pre-v2 Question receipts only."""
+        return self._coverage_inputs(tenant_id, principal, include_recovered_failures=True)
+
+    def _coverage_inputs(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        *,
+        include_recovered_failures: bool,
+    ) -> tuple[ReconciliationCoverageInput, ...]:
         if principal.tenant_id != tenant_id:
             return ()
         self._access_authorities()
         reconciliation = self._reconciliation_coverage(tenant_id, principal)
-        assimilation = self._assimilation_coverage(tenant_id, principal)
+        assimilation = self._assimilation_coverage(
+            tenant_id, principal, include_recovered_failures=include_recovered_failures
+        )
         return tuple(
             sorted(
                 (
@@ -1791,12 +1810,40 @@ class PostgresReconciliationStore:
         self,
         tenant_id: TenantId,
         principal: PrincipalContext,
+        *,
+        include_recovered_failures: bool = False,
     ) -> ReconciliationCoverageInput | None:
         self._access_authorities()
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
-                WITH units AS (
+                WITH recovered_origins AS MATERIALIZED (
+                    SELECT original.event_id, original.evidence_id
+                    FROM evidence.route_outbox original
+                    JOIN evidence.route_outbox replacement
+                      ON replacement.tenant_id=original.tenant_id
+                     AND replacement.reassessment_of_event_id=original.event_id
+                     AND replacement.evidence_id=original.evidence_id
+                    WHERE original.tenant_id=%s
+                      AND original.reassessment_of_event_id IS NULL
+                      AND original.semantic_route='assimilate'
+                      AND original.route_readiness_policy IS NULL
+                      AND original.status='published'
+                      AND replacement.semantic_route='assimilate'
+                      AND replacement.status='published'
+                      AND (
+                        EXISTS (SELECT 1 FROM workflow_assimilation.jobs j
+                          WHERE j.tenant_id=replacement.tenant_id
+                            AND j.event_id=replacement.event_id
+                            AND j.evidence_id=replacement.evidence_id AND j.status='complete')
+                        OR EXISTS (
+                          SELECT 1 FROM workflow_assimilation.batch_members m
+                          JOIN workflow_assimilation.batches b USING (tenant_id,batch_id)
+                          WHERE m.tenant_id=replacement.tenant_id
+                            AND m.event_id=replacement.event_id
+                            AND m.evidence_id=replacement.evidence_id AND b.status='complete')
+                      )
+                ), units AS (
                     SELECT 'route' AS kind, event_id AS unit_id, evidence_id,
                            status, created_at AS changed_at
                     FROM evidence.route_outbox
@@ -1821,13 +1868,21 @@ class PostgresReconciliationStore:
                     FROM units
                     JOIN evidence.items AS item
                       ON item.tenant_id = %s AND item.evidence_id = units.evidence_id
-                    WHERE item.access_compartments <@ %s::text[]
-                      AND evidence.current_document_evidence_visible(
+                    WHERE NOT (%s AND units.kind IN ('job','batch') AND units.status='failed'
+                      AND EXISTS (SELECT 1 FROM recovered_origins recovered
+                        WHERE recovered.event_id=units.unit_id
+                          AND recovered.evidence_id=units.evidence_id))
+                      AND item.access_compartments <@ %s::text[]
+                      AND CASE WHEN EXISTS (
+                          SELECT 1 FROM evidence.document_revision_sections AS section
+                          WHERE section.tenant_id = item.tenant_id
+                            AND section.evidence_id = item.evidence_id
+                      ) THEN evidence.current_document_evidence_visible(
                           item.tenant_id,
                           item.evidence_id,
                           %s,
                           %s::text[]
-                      )
+                      ) ELSE true END
                 )
                 SELECT
                     count(*) AS unit_count,
@@ -1874,6 +1929,8 @@ class PostgresReconciliationStore:
                     str(tenant_id),
                     str(tenant_id),
                     str(tenant_id),
+                    str(tenant_id),
+                    not include_recovered_failures,
                     sorted(principal.compartments),
                     str(principal.principal_id),
                     sorted(principal.compartments),

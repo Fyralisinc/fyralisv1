@@ -39,7 +39,10 @@ class OutcomeModel:
                     ),
                 )
             )
-        sources = [e for r in request.search_results for e in r.results.visible_evidence]
+        sources = [
+            *request.context.visible_evidence,
+            *(e for r in request.search_results for e in r.results.visible_evidence),
+        ]
         sources.sort(key=lambda item: "audit correction" not in item.content)
         source = next(
             (

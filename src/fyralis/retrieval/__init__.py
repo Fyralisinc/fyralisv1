@@ -56,6 +56,7 @@ from fyralis.retrieval.types import (
     SearchReplayPayload,
     SearchRequest,
     SearchResultBundle,
+    SourceReadPage,
     WhyRetrieved,
     make_run_handle,
 )
@@ -110,6 +111,7 @@ __all__ = [
     "SearchReplayResolver",
     "SearchRequest",
     "SearchResultBundle",
+    "SourceReadPage",
     "WhyRetrieved",
     "anchors_from_contexts",
     "make_run_handle",

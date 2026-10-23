@@ -210,8 +210,11 @@ def discover_state(
                     )
                 rows.extend(row for row in page if row["candidate_id"] in visible_by_id)
         visible = tuple(visible_by_id.values())
-        # Names are only drawn from the support-grounded identities of authorized entries.
-        ids = sorted({str(x) for entry in visible for x in entry.full_support_grounded_object_ids})
+        # Keep interpretive participants labeled separately from source-grounded identities.
+        ids = sorted({
+            str(x) for entry in visible
+            for x in (*entry.full_support_grounded_object_ids, *entry.contextual_object_ids)
+        })
         cursor.execute(
             "SELECT object_id, canonical_name FROM objects.objects "
             "WHERE tenant_id=%s AND object_id=ANY(%s) AND created_registry_version<=%s",
@@ -224,8 +227,12 @@ def discover_state(
         participants = ", ".join(
             names[x] for x in entry.full_support_grounded_object_ids if x in names
         )
+        contextual = ", ".join(
+            names[x] for x in entry.contextual_object_ids if x in names
+        )
         text_by_id[entry.entry_version_id] = (
-            f"Owner: {row['canonical_name']}\nParticipants: {participants}\n"
+            f"Owner: {row['canonical_name']}\nSource participants: {participants}\n"
+            f"Contextual participants: {contextual}\n"
             f"{entry.dimension}: {entry.statement}"
         )
     texts = tuple(dict.fromkeys(text_by_id.values()))
@@ -279,7 +286,10 @@ def discover_state(
         overlap = len(tokens & set(re.findall(r"\w+", text.casefold())))
         if overlap:
             lexical.append((float(overlap), key))
-        if seeds & {ObjectId(row["object_id"]), *entry.full_support_grounded_object_ids}:
+        if seeds & {
+            ObjectId(row["object_id"]), *entry.full_support_grounded_object_ids,
+            *entry.contextual_object_ids
+        }:
             structural.append((1.0, key))
     for pathway in (semantic, lexical, structural):
         previous_score = None

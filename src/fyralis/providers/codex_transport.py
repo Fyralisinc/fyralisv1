@@ -7,15 +7,27 @@ import time
 from collections import deque
 from collections.abc import Callable
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from uuid import uuid4
+from tempfile import TemporaryFile
+from uuid import UUID, uuid4
 
 _REASONING_EFFORTS = frozenset({"low", "medium", "high", "xhigh"})
 
 
 _DIAGNOSTIC_HEARTBEAT_SECONDS = 15
+
+
+def _default_codex_executable() -> str:
+    for location in (
+        "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
+        "/Applications/ChatGPT.app/Contents/Resources/codex",
+    ):
+        bundled = Path(location)
+        if bundled.is_file() and os.access(bundled, os.X_OK):
+            return str(bundled)
+    return "codex"
 
 
 class CodexCliProviderError(RuntimeError):
@@ -77,10 +89,10 @@ class CodexCliProtocolError(CodexCliProviderError):
 class CodexCliConfig:
     """Frozen settings for one explicitly selected Codex CLI model lane."""
 
-    model: str = "gpt-5.6-sol"
+    model: str = "gpt-6-sol"
     reasoning_effort: str = "medium"
     timeout_seconds: float = 120.0
-    executable: str = "codex"
+    executable: str = field(default_factory=_default_codex_executable)
 
     def __post_init__(self) -> None:
         if not self.model.strip():
@@ -163,9 +175,10 @@ def _run_process(
     child_environment: dict[str, str] | None = None,
     diagnostic_sink: Callable[[dict[str, object]], None] | None = None,
     abort: Callable[[], None] | None = None,
+    interaction_sink: Callable[[dict[str, object]], None] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     # CLI events are observations, not backend request receipts. Retain only bounded,
-    # credential-redacted error text, never agent messages, reasoning or tool output.
+    # credential-redacted error text. Authorized content uses the separate opt-in sink.
     # Persisted metadata is bounded; communicate still buffers the raw streams in memory.
     started = time.monotonic()
     call_id = str(uuid4())
@@ -178,6 +191,7 @@ def _run_process(
     event_count = 0
     offset = 0
     last_heartbeat = started
+    conversation_id: str | None = None
 
     def emit(kind: str, **fields: object) -> None:
         if diagnostic_sink is not None:
@@ -192,41 +206,73 @@ def _run_process(
                 }
             )
 
+    def record_interaction(kind: str, **fields: object) -> None:
+        if interaction_sink is not None:
+            with suppress(Exception):
+                interaction_sink(
+                    {
+                        "event": kind,
+                        "call_id": call_id,
+                        "stage": stage,
+                        "observed_at": datetime.now(UTC).isoformat(),
+                        **fields,
+                    }
+                )
+
+    record_interaction("native_request", prompt=prompt)
+
     def observe(output: str | bytes | None) -> None:
-        nonlocal offset, event_count
+        nonlocal offset, event_count, conversation_id
         raw = _output_bytes(output)
         end = raw.rfind(b"\n") + 1
         for line in raw[offset:end].splitlines():
+            if interaction_sink is not None:
+                try:
+                    value = json.loads(line)
+                except (ValueError, UnicodeDecodeError):
+                    value = None
+                if isinstance(value, dict) and value.get("type") == "item.completed":
+                    item = value.get("item")
+                    if isinstance(item, dict) and item.get("type") in (
+                        "agent_message",
+                        "mcp_tool_call",
+                    ):
+                        record_interaction("native_" + str(item["type"]), item=item)
             event = _safe_progress_event(line)
             if event is None:
                 continue
+            if event.get("cli_event") == "thread.started":
+                with suppress(ValueError, TypeError, KeyError):
+                    conversation_id = str(UUID(str(event["thread_id"])))
             event_count += 1
             tail.append({"elapsed_seconds": round(time.monotonic() - started, 3), **event})
             if event_count <= 128 or event.get("cli_event") == "turn.completed":
                 emit("cli_progress", **event)
         offset = end
 
-    process = subprocess.Popen(
-        command,
-        stdin=subprocess.PIPE,
-        cwd=workspace,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-        start_new_session=True,
-        env=None if child_environment is None else {**os.environ, **child_environment},
-    )
+    # A polling communicate(None) cannot finish partially written pipe input.
+    # Give the child a complete private stream with EOF before polling output.
+    with TemporaryFile(mode="w+", encoding="utf-8", dir=workspace) as prompt_input:
+        prompt_input.write(prompt)
+        prompt_input.seek(0)
+        process = subprocess.Popen(
+            command,
+            stdin=prompt_input,
+            cwd=workspace,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            start_new_session=True,
+            env=None if child_environment is None else {**os.environ, **child_environment},
+        )
     try:
         emit("process_started", timeout_seconds=timeout_seconds, pid=process.pid)
-        first = True
         while True:
             if abort is not None:
                 abort()
             remaining = timeout_seconds - (time.monotonic() - started)
             try:
-                stdout, stderr = process.communicate(
-                    input=prompt if first else None, timeout=max(0, min(1.0, remaining))
-                )
+                stdout, stderr = process.communicate(timeout=max(0, min(1.0, remaining)))
                 observe(stdout)
                 if abort is not None:
                     abort()
@@ -239,7 +285,6 @@ def _run_process(
                 )
                 break
             except subprocess.TimeoutExpired as error:
-                first = False
                 observe(error.output)
                 now = time.monotonic()
                 if now - started >= timeout_seconds:
@@ -273,7 +318,14 @@ def _run_process(
         if process.poll() is None:
             _terminate_process_group(process)
         raise
-    return subprocess.CompletedProcess(command, process.returncode, stdout=None, stderr=stderr)
+    # The caller needs only session routing metadata for an exact continuation.
+    # Do not return buffered model/tool text as a second response channel.
+    routing = (
+        json.dumps({"type": "thread.started", "thread_id": conversation_id}) + "\n"
+        if conversation_id
+        else None
+    )
+    return subprocess.CompletedProcess(command, process.returncode, stdout=routing, stderr=stderr)
 
 
 def _terminate_process_group(process: subprocess.Popen[str]) -> tuple[str, str]:

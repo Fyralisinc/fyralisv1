@@ -8,7 +8,11 @@ from fyralis.providers.codex_transport import (
     CodexCliUnavailable,
 )
 from fyralis.providers.fake import ScriptedProvider
-from fyralis.providers.identity_batch import IdentityBatchDecisions, IdentityBatchLookup
+from fyralis.providers.identity_batch import (
+    IdentityBatchDecisions,
+    IdentityBatchLookup,
+    IdentityWireBatchDecisions,
+)
 from fyralis.providers.identity_wire import compact_identity_context
 from fyralis.providers.openai_embeddings import OpenAIEmbeddingError, OpenAIEmbeddingTransport
 
@@ -21,8 +25,10 @@ __all__ = [
     "CodexCliProviderError",
     "CodexCliTimeout",
     "CodexCliUnavailable",
+    "CompanyTrialProvider",
     "IdentityBatchDecisions",
     "IdentityBatchLookup",
+    "IdentityWireBatchDecisions",
     "ModelCallRecord",
     "ModelPricing",
     "OpenAIEmbeddingError",
@@ -34,6 +40,7 @@ __all__ = [
     "compact_identity_context",
 ]
 
+from fyralis.providers.company_trial import CompanyTrialProvider
 from fyralis.providers.model_budget import (
     BudgetedModelAdapter,
     ModelCallRecord,

@@ -14,7 +14,6 @@ from fyralis.semantic_loop import (
     ReconciledObject,
     reconciliation_request,
 )
-from fyralis.workflows import SharedIdentitySessions
 from tests.evidence.conftest import candidate
 from tests.support.app_shared_identity_batch import CONFIG, TwoSources, counts, decision, staged
 
@@ -29,9 +28,7 @@ def test_two_sources_reuse_new_identity_write_state_and_replay(connection_factor
         ),
     )
     model = TwoSources()
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), model, CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
     result = runner.run(viewer, ids)
     assert result.acknowledged and result.batch.terminal_outcome.object_state_receipt
     before = counts(connection_factory)
@@ -63,9 +60,7 @@ def test_restart_after_accepted_checkpoint_does_not_duplicate_effects(
             raise RuntimeError("injected process failure")
 
     model = TwoSources()
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), model, CONFIG, fault=fault
-    )
+    runner = SharedIdentityBatchRunner(app, model, CONFIG, fault=fault)
     with pytest.raises(RuntimeError, match="injected"):
         runner.run(viewer, ids)
     assert (
@@ -103,8 +98,10 @@ def test_actual_search_is_shared_with_identity_and_state_and_not_repeated(
     )
     real_search = app.retrieval.search
     searches = []
+    search_requests = []
 
     def search(*args):
+        search_requests.append(args[2])
         result = real_search(*args)
         searches.append(result)
         return result
@@ -154,7 +151,9 @@ def test_actual_search_is_shared_with_identity_and_state_and_not_repeated(
             if not search_first:
                 apply()
             result = execute_search(
-                InlineSearchQuestions(questions=("Project Lantern delivery milestone",))
+                InlineSearchQuestions(
+                    questions=("Project Lantern delivery milestone",), breadth="focused"
+                )
             )
             assert any("August 7" in e.content for e in result.search.results.visible_evidence), (
                 result.model_dump(mode="json")
@@ -185,11 +184,12 @@ def test_actual_search_is_shared_with_identity_and_state_and_not_repeated(
             )
 
     model = SearchModel()
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), model, CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
     result = runner.run(viewer, ids)
     assert result.batch.terminal_outcome.searches == 1
+    assert search_requests[0].delivery_breadth == "focused"
+    assert search_requests[0].budget.max_results == 8
+    assert search_requests[0].budget.max_characters == 8_000
     assert result.batch.terminal_outcome.object_state_receipt
     assert runner.run(viewer, ids).replayed
     assert len(searches) == model.calls == 1
@@ -245,9 +245,7 @@ def test_search_receipt_survives_provider_failure_before_identity_acceptance(
             )
 
     model = Interrupted()
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), model, CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
     with pytest.raises(TimeoutError):
         runner.run(viewer, ids)
     app.retrieval.search = lambda *_: pytest.fail("restart must not rerank prior Search")
@@ -297,9 +295,7 @@ def test_invalid_identity_and_concurrent_writes_cannot_enter_shared_state(
             raise RuntimeError("leave rejected receipt for review")
 
     with pytest.raises(RuntimeError, match="leave rejected"):
-        SharedIdentityBatchRunner(
-            app, SharedIdentitySessions(connection_factory), Reject(), CONFIG
-        ).run(viewer, ids)
+        SharedIdentityBatchRunner(app, Reject(), CONFIG).run(viewer, ids)
     assert counts(connection_factory)[1] == 0
     with connection_factory() as c:
         assert c.execute("SELECT count(*) FROM semantic_runs.runs").fetchone()[0] == 0
@@ -315,9 +311,7 @@ def test_changed_source_order_is_not_a_new_batch(connection_factory, tenant):
         ),
     )
     model = TwoSources()
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), model, CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
     runner.run(viewer, ids)
     with pytest.raises(ValueError):
         runner.run(viewer, tuple(reversed(ids)))
@@ -362,9 +356,7 @@ def test_real_prior_state_is_selected_and_only_changed_question_is_revised(
                 }
             )
 
-    SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), Initial(), CONFIG
-    ).run(viewer, ids)
+    SharedIdentityBatchRunner(app, Initial(), CONFIG).run(viewer, ids)
     change = candidate(
         tenant,
         "decisions",
@@ -381,7 +373,13 @@ def test_real_prior_state_is_selected_and_only_changed_question_is_revised(
         def reconcile_identity_batch(
             self, request, sources, execute_search, apply_batch, lookup_batch, current_turn
         ):
-            existing = next(c for c in sources[0]["candidates"] if c["name"] == "Project Lantern")
+            assert sources[0]["candidates"] == []
+            found = lookup_batch(
+                IdentityBatchLookup.model_validate_json(
+                    json.dumps({"sources": [{"source": "S1", "names": ["Project Lantern"]}]})
+                )
+            )["sources"][0]["candidates"]
+            existing = next(c for c in found if c["name"] == "Project Lantern")
             text = reconciliation_request(request, identity_pending=True).evidence[0].content
             result = apply_batch(
                 IdentityBatchDecisions.model_validate_json(
@@ -432,9 +430,7 @@ def test_real_prior_state_is_selected_and_only_changed_question_is_revised(
                 ),
             )
 
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), Revision(), CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, Revision(), CONFIG)
     result = runner.run(viewer, (changed_id,))
     replay = runner.run(viewer, (changed_id,))
     assert replay.batch == result.batch
@@ -511,7 +507,7 @@ def test_shared_full_name_lookup_refreshes_for_earlier_source(
             )
             if collision:
                 assert result["status"] == "rejected"
-                assert "shared lookup found candidates" in result["error"]
+                assert "novelty lookup found candidates" in result["error"]
                 assert result["candidates"][0]["name"] == "Project Lantern"
                 found = lookup(
                     IdentityBatchLookup.model_validate_json(
@@ -548,9 +544,7 @@ def test_shared_full_name_lookup_refreshes_for_earlier_source(
                 ),
             )
 
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), SharedLookup(), CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, SharedLookup(), CONFIG)
     assert runner.run(viewer, ids).acknowledged
     assert counts(connection_factory)[:2] == (1, len(texts))
 
@@ -615,9 +609,7 @@ def test_later_batch_source_can_ground_earlier_short_name_without_search(
                 ),
             )
 
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), BatchSupport(), CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, BatchSupport(), CONFIG)
     if failure:
         with pytest.raises(RuntimeError, match="expected rejection"):
             runner.run(viewer, ids)
@@ -662,11 +654,227 @@ def test_shared_batch_canonicalizes_tied_routes_and_replays(connection_factory, 
         )
     submitted = tuple(reversed(canonical))
     model = TwoSources()
-    runner = SharedIdentityBatchRunner(
-        app, SharedIdentitySessions(connection_factory), model, CONFIG
-    )
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
     result = runner.run(viewer, submitted)
     assert tuple(member.evidence_id for member in result.batch.members) == canonical
     assert result.acknowledged
     assert runner.run(viewer, submitted).replayed
+    assert model.calls == 1
+
+
+def test_unpublished_state_checkpoint_survives_batch_restart(connection_factory, tenant):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (
+            "Start Project Lantern, our continuing recovery project.",
+            "Project Lantern's delivery milestone is August 7.",
+        ),
+    )
+    checkpoint = {
+        "payload": {"source_reviews": []},
+        "feedback": {"settled": False, "admission_errors": ["ambiguous_object[bridge]"]},
+    }
+
+    class Recovering(TwoSources):
+        supports_state_checkpoint = True
+        interrupted = False
+
+        def reconcile_identity_batch(
+            self,
+            request,
+            sources,
+            search,
+            apply,
+            lookup,
+            current,
+            *,
+            state_checkpoint,
+            restored_state,
+        ):
+            if not self.interrupted:
+                assert restored_state is None
+                state_checkpoint(checkpoint)
+                self.interrupted = True
+                raise RuntimeError("checkpoint interruption")
+            assert restored_state == checkpoint
+            return super().reconcile_identity_batch(
+                request, sources, search, apply, lookup, current
+            )
+
+    model = Recovering()
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
+    with pytest.raises(RuntimeError, match="checkpoint interruption"):
+        runner.run(viewer, ids)
+    result = runner.run(viewer, ids)
+    assert result.acknowledged
+
+
+def test_creation_performs_missing_novelty_lookup_without_model_roundtrip(
+    connection_factory, tenant
+):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (
+            "Start Project Lantern, our continuing recovery project.",
+            "Project Lantern's delivery milestone is August 7.",
+        ),
+    )
+
+    class NoLookup(TwoSources):
+        def reconcile_identity_batch(self, request, sources, search, apply, lookup, current):
+            # Existing fixture requests a lookup; deliberately omit it to exercise host preparation.
+            return super().reconcile_identity_batch(
+                request, sources, search, apply, lambda _: {}, current
+            )
+
+    result = SharedIdentityBatchRunner(app, NoLookup(), CONFIG).run(viewer, ids)
+    assert result.acknowledged
+    assert counts(connection_factory)[0] == 1
+
+
+def test_frozen_bootstrap_is_reused_but_identity_refreshes_it(connection_factory, tenant):
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (
+            "Start Project Lantern, our continuing cancellation-safe recovery engine project.",
+            "Project Lantern's delivery milestone is August 7.",
+        ),
+    )
+    bootstrap = app.retrieval.bootstrap
+    selections = []
+
+    def traced_bootstrap(*args, **kwargs):
+        value = bootstrap(*args, **kwargs)
+        selections.append(value.snapshot)
+        return value
+
+    app.retrieval.bootstrap = traced_bootstrap
+
+    class RepeatedReads(TwoSources):
+        def reconcile_identity_batch(self, request, sources, search, apply, lookup, turn):
+            assert len(selections) == 1  # Initial selection is reused at conversation start.
+            first = turn()
+            assert turn() == first
+            assert len(selections) == 1
+            result = super().reconcile_identity_batch(request, sources, search, apply, lookup, turn)
+            updated = turn()
+            assert turn() == updated
+            assert len(selections) == 2
+            assert selections[0] != selections[1]
+            return result
+
+    result = SharedIdentityBatchRunner(app, RepeatedReads(), CONFIG).run(viewer, ids)
+    assert result.acknowledged
+
+
+def test_cached_batch_context_rejects_document_revocation(connection_factory, tenant):
+    from fyralis.connectors import normalize_document
+    from fyralis.foundation import SourceInstanceId
+    from fyralis.retrieval import RetrievalStaleSnapshot
+    from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
+
+    app, ids, viewer = staged(connection_factory, tenant, ("Project Lantern is being planned.",))
+    ledger = _ledger(connection_factory, tenant)
+    ledger.append_document_revision(
+        normalize_document(_occurrence(tenant, _entitlement(str(viewer.principal_id)))),
+        "initial-doc",
+    )
+
+    class RevokedReader:
+        def reconcile_identity_batch(self, request, sources, search, apply, lookup, turn):
+            turn()  # Exercise the cached selection before access changes.
+            ledger.append_document_entitlement(
+                tenant,
+                SourceInstanceId("knowledge-docs"),
+                "annual-plan",
+                _entitlement("other-reader", observed_at=datetime(2026, 8, 13, tzinfo=UTC)),
+                "revoke-during-conversation",
+            )
+            with pytest.raises(RetrievalStaleSnapshot, match="entitlement version changed"):
+                turn()
+            raise RuntimeError("revocation verified")
+
+    with pytest.raises(RuntimeError, match="revocation verified"):
+        SharedIdentityBatchRunner(app, RevokedReader(), CONFIG).run(viewer, ids)
+
+
+def test_shared_lookup_pages_past_128_and_replay_preserves_issued_candidates(
+    connection_factory, tenant
+):
+    from fyralis.objects import ObjectKind, RegisterObjectRequest
+
+    app, ids, viewer = staged(
+        connection_factory,
+        tenant,
+        (
+            "Start Project Lantern, our continuing recovery engine project."
+            + " Consult the Candidate roster.",
+            "Project Lantern's delivery milestone is August 7.",
+        ),
+    )
+    seed = app.objects.register(
+        RegisterObjectRequest(
+            tenant_id=tenant, canonical_name="Candidate", kind=ObjectKind.PROJECT
+        ),
+        "candidate-seed",
+    ).object
+    with connection_factory() as connection:
+        connection.execute(
+            "INSERT INTO objects.objects "
+            "(tenant_id,object_id,object_kind,canonical_name,normalized_name,object_version,"
+            "created_at,created_registry_version) "
+            "SELECT tenant_id,'candidate-' || n,object_kind,'Candidate ' || n,'candidate ' || n,"
+            "object_version,created_at,created_registry_version "
+            "FROM objects.objects CROSS JOIN generate_series(1,150) n "
+            "WHERE tenant_id=%s AND object_id=%s",
+            (tenant, seed.object_id),
+        )
+
+    class Paged(TwoSources):
+        def reconcile_identity_batch(self, request, sources, search, apply, lookup, current):
+            query = IdentityBatchLookup.model_validate_json(
+                json.dumps({"sources": [{"source": "S1", "names": ["Candidate"]}]})
+            )
+            seen = {c["object_id"] for c in sources[0]["candidates"]}
+            assert not seen
+            assert sources[0]["candidate_coverage_complete"] is False
+            pages = ((64, True), (64, True), (23, False))
+            for expected, more in pages:
+                page = lookup(query)["sources"][0]
+                identifiers = {c["object_id"] for c in page["candidates"]}
+                assert len(identifiers) == expected
+                assert not identifiers & seen
+                seen.update(identifiers)
+                assert page["more_candidates_available"] is more
+                assert bool(page["checked_candidate_names"]) is not more
+            assert len(seen) == 151
+            with connection_factory() as connection:
+                recovery = connection.execute(
+                    "SELECT recovery_json FROM workflow_assimilation.shared_identity_sessions "
+                    "WHERE tenant_id=%s",
+                    (tenant,),
+                ).fetchone()[0]
+            assert set(recovery["lookup_seen"]["S1"]) == seen
+            assert seen <= set(recovery["issued"])
+            # Source S1's exhausted pages cannot hide candidates from source S2.
+            other = lookup(
+                IdentityBatchLookup.model_validate_json(
+                    json.dumps({"sources": [{"source": "S2", "names": ["Candidate"]}]})
+                )
+            )["sources"][0]
+            other_ids = {c["object_id"] for c in other["candidates"]}
+            assert len(other_ids) == 64
+            assert other_ids <= seen
+            assert sources[1]["candidates"] == []
+            return super().reconcile_identity_batch(
+                request, sources, search, apply, lookup, current
+            )
+
+    model = Paged()
+    runner = SharedIdentityBatchRunner(app, model, CONFIG)
+    assert runner.run(viewer, ids).acknowledged
+    assert runner.run(viewer, ids).replayed
     assert model.calls == 1

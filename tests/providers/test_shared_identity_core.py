@@ -39,6 +39,7 @@ def test_new_identity_in_same_session_and_final_reference_membership(fabricate, 
     f = SharedFixture()
 
     def runner(command, prompt, workspace, timeout, environment, abort=None):
+        assert "STAGING SUBMISSION SCHEMA\n" in prompt
         assert prompt.count(OBJECT_STATE_MEANING_GUIDANCE) == 1
         assert "apply_identity_decisions" in prompt
         assert "PARTIAL AMBIGUITY" in prompt
@@ -61,6 +62,7 @@ def test_new_identity_in_same_session_and_final_reference_membership(fabricate, 
                     "apply_identity_decisions",
                     "stage_state_changes",
                     "amend_state_changes",
+                    "read_state_draft",
                 }
                 if lookup_enabled:
                     expected.add("lookup_objects")
@@ -95,6 +97,8 @@ def test_new_identity_in_same_session_and_final_reference_membership(fabricate, 
 
         asyncio.run(invoke())
         response = final("h_fabricated" if fabricate else "h_created_1")
+        response["response"].pop("investigation_assessment")
+        response["response"].pop("no_change_evidence_handles")
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         response = {"result": response}
         jsonschema.validate(response, schema)

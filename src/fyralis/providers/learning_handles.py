@@ -3,6 +3,8 @@
 import json
 from typing import Any
 
+from fyralis.semantic_loop import learning_model_payload
+
 
 def _kind(field: str) -> str | None:
     if field in {"entry_id", "entry_ids"}:
@@ -25,7 +27,7 @@ class LearningHandles:
         self._counts: dict[str, int] = {}
 
     def _reference(self, value: Any, kind: str, mode: str) -> Any:
-        if isinstance(value, list):
+        if isinstance(value, (list, tuple)):
             return [self._reference(item, kind, mode) for item in value]
         if not isinstance(value, str):
             return value  # Preserve malformed shapes for the existing schema checks.
@@ -45,7 +47,7 @@ class LearningHandles:
         return self._forward.get(key, value)
 
     def _walk(self, value: Any, mode: str) -> Any:
-        if isinstance(value, list):
+        if isinstance(value, (list, tuple)):
             return [self._walk(item, mode) for item in value]
         if not isinstance(value, dict):
             return value
@@ -72,7 +74,7 @@ class LearningHandles:
 
     def issue(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Encode trusted issued material, registering newly visible canonical references."""
-        return self._walk(payload, "issue")  # type: ignore[no-any-return]
+        return self._walk(learning_model_payload(payload), "issue")  # type: ignore[no-any-return]
 
     def display(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Encode diagnostics without issuing a reference from a rejected model proposal."""
@@ -100,10 +102,12 @@ class LearningHandles:
 
 def learning_acknowledgement(receipt: dict[str, Any], seed_id: str) -> dict[str, Any]:
     """Audit receipts remain with the trusted callback; the model only needs settlement."""
-    if receipt.get("status") != "accepted":
+    if receipt.get("status") not in {"accepted", "publication_pending"}:
         return receipt
     outcome = receipt.get("outcome", {})
-    result: dict[str, Any] = {"status": "accepted", "seed_id": seed_id}
+    result: dict[str, Any] = {"status": receipt["status"], "seed_id": seed_id}
     if isinstance(outcome, dict) and outcome.get("disposition") is not None:
         result["disposition"] = outcome["disposition"]
+    if receipt["status"] == "publication_pending":
+        result.update(code=receipt["code"], instruction=receipt["instruction"])
     return result

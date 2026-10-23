@@ -103,6 +103,7 @@ def commit_evidence(
     capability: RevisionCapability = RevisionCapability.IMMUTABLE_EVENT,
     compartments: frozenset[str] = frozenset(),
     author: str = "synthetic:user",
+    locator: str | None = None,
     source_created_at: datetime | None = None,
     source_updated_at: datetime | None = None,
     attributes: tuple[tuple[str, str], ...] = (),
@@ -133,7 +134,7 @@ def commit_evidence(
             source_created_at=source_created_at,
             source_updated_at=source_updated_at,
             author_locator=author,
-            source_locator=f"synthetic://{source}/{item}/{revision}",
+            source_locator=locator or f"synthetic://{source}/{item}/{revision}",
             access=AccessLabel(
                 tenant_id=tenant,
                 required_compartments=compartments,

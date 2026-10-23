@@ -1,0 +1,234 @@
+.goal-feedback {
+  margin: 24px 0;
+  border-top: 1px solid var(--line, var(--line));
+  padding-top: 18px;
+}
+.goal-feedback h3 {
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+.goal-feedback form,
+.outcome-card {
+  margin: 14px 0;
+  padding: 16px;
+  background: var(--surface-soft, var(--surface-soft));
+  border-radius: 12px;
+}
+.inspector .goal-feedback label,
+.goal-feedback label,
+.goal-editor label {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: normal;
+  color: #46574b;
+}
+.goal-feedback textarea,
+.goal-editor textarea,
+.goal-editor select,
+.goal-feedback input {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid var(--line, #d6d9df);
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+  box-sizing: border-box;
+}
+.goal-feedback textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+.goal-feedback button,
+.outcome-card button {
+  margin: 8px 8px 0 0;
+}
+.goal-feedback p,
+.outcome-card p {
+  line-height: 1.55;
+}
+.goal-feedback article {
+  padding: 12px 0;
+}
+.goal-editor {
+  position: relative;
+  max-width: 600px;
+  width: min(600px, calc(100vw - 32px));
+  margin: 8vh auto;
+
+  padding: 32px;
+
+  border-radius: 20px;
+
+  background: var(--surface);
+  box-shadow: var(--shadow-dialog);
+  color: var(--ink);
+}
+.goal-editor h2 {
+  margin-top: 0;
+}
+.goal-editor .close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+}
+.scenario-comparison {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #e3e6ec;
+  border-radius: 10px;
+}
+.scenario-comparison dl {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 10px;
+}
+.scenario-comparison dd {
+  margin: 0;
+}
+.scenario-comparison strong {
+  display: block;
+}
+
+.goal-editor-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+
+  background: #15271e42;
+
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
+.goal-editor select,
+.goal-feedback select {
+  max-width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line, #d6d9df);
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+}
+@media (max-width: 600px) {
+  .goal-editor-backdrop {
+    padding: 12px;
+  }
+  .goal-editor {
+    margin: 5vh auto;
+    padding: 22px;
+    width: 100%;
+    max-height: 85dvh;
+    box-sizing: border-box;
+  }
+  .scenario-comparison dl {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+.goal-feedback {
+  font-size: 13px;
+}
+.goal-feedback button,
+.goal-editor button,
+.brief-recorded-decisions button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  padding: 8px 11px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.goal-feedback button:hover,
+.brief-recorded-decisions button:hover {
+  background: #f0f4f1;
+}
+.goal-feedback button:disabled,
+.goal-editor button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.goal-feedback form button[type="submit"],
+.goal-editor button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  font-weight: 600;
+}
+.goal-editor button.close {
+  border: 0;
+  background: transparent;
+  font-size: 22px;
+  padding: 2px 8px;
+}
+.brief-recorded-decisions {
+  margin: 0 0 20px;
+  padding: 18px 20px;
+  background: #eef4ef;
+  border: 1px solid #dce7dd;
+  border-radius: 14px;
+  color: #284632;
+  font-size: 13px;
+}
+.brief-recorded-decisions h3 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.brief-recorded-decisions article + article {
+  margin-top: 16px;
+}
+.brief-recorded-decisions p {
+  margin: 8px 0;
+  line-height: 1.55;
+}
+.brief-recorded-decisions small {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.brief-recorded-decisions button {
+  margin: 0 6px 0 0;
+}
+.outcome-checkpoint {
+  margin: 16px 0;
+  padding: 12px 14px;
+  background: #f3f6f1;
+  border-radius: 8px;
+}
+.outcome-checkpoint > strong {
+  font-size: 12px;
+  color: #526b5a;
+}
+
+.saved-answer {
+  color: #35533e;
+
+  padding: 16px 0;
+
+  font-size: 14px;
+}
+.saved-answer > summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+.saved-answer > strong {
+  display: block;
+  margin-top: 12px;
+}
+.saved-answer-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.brief-next-move .goal-feedback {
+  border-top: 0;
+  padding-top: 0;
+  margin: 12px 0 0;
+}

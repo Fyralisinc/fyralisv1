@@ -62,7 +62,9 @@ class PostgresGoalNextStore:
             return (
                 conn.execute(
                     "SELECT 1 FROM semantic_runs.runs "
-                    "WHERE tenant_id=%s AND semantic_run_id=%s AND status='completed'",
+                    "WHERE tenant_id=%s AND semantic_run_id=%s AND status='completed' "
+                    "AND terminal_outcome->>'disposition'='answered' "
+                    "AND jsonb_typeof(terminal_outcome->'answer')='object'",
                     (str(principal.tenant_id), run_id),
                 ).fetchone()
                 is not None

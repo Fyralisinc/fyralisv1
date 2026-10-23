@@ -54,7 +54,7 @@ def test_exact_reference_is_mandatory_and_one_candidate_can_serve_multiple_needs
     assert CandidateKey(CandidateDomain.PROPOSITION, "p1") in by_need["need-2"]
 
 
-def test_distinct_pathway_breadth_outranks_variants_of_one_pathway() -> None:
+def test_content_match_outranks_breadth_of_structural_paths() -> None:
     receipts = (
         *(
             _receipt("need-1", f"lexical-{index}", RetrievalPathway.LEXICAL, "narrow", 1)
@@ -67,7 +67,7 @@ def test_distinct_pathway_breadth_outranks_variants_of_one_pathway() -> None:
 
     result = fuse(receipts)
 
-    assert result[0].candidate.canonical_id == "broad"
+    assert result[0].candidate.canonical_id == "narrow"
 
 
 def test_stable_tie_key_precedes_opaque_canonical_id() -> None:
@@ -108,9 +108,9 @@ def test_per_need_fusion_round_robins_before_shared_hydration() -> None:
     merged = merge_round_robin(by_need)
 
     assert [item.candidate.canonical_id for item in merged] == [
-        "n1-first",
-        "n2-first",
         "n1-second",
+        "n2-first",
+        "n1-first",
     ]
 
 
@@ -124,3 +124,13 @@ def test_round_robin_hydrates_a_cross_need_candidate_once() -> None:
 
     assert len(merged) == 1
     assert {item.need_id for item in merged[0].receipts} == {"need-1", "need-2"}
+
+
+def test_vector_only_content_is_not_displaced_by_weak_lexical_matches() -> None:
+    result = fuse(
+        (
+            _receipt("need", "vector", RetrievalPathway.VECTOR, "semantic-match", 1),
+            _receipt("need", "lexical", RetrievalPathway.LEXICAL, "weak-words", 40),
+        )
+    )
+    assert result[0].candidate.canonical_id == "semantic-match"

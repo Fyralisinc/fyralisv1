@@ -1,0 +1,309 @@
+{
+  "description": "Exact existing Alpen source records; expectations are review judgments, never model input. Stored goals are historical outputs, not truth labels. This bounded corpus does not establish whole-company currentness.",
+  "database": "fyralis_goal_brief_live_20261013_02",
+  "cases": [
+    {
+      "name": "base_fee_step",
+      "goal_id": "goal:004f40c95c9678d521bed53d21c48bb6",
+      "goal_version_id": "goalv_8a57246af684f608c253e0c2909cf552",
+      "evidence_ids": [
+        "ev_92c650a89df3eb163d20bb14e4683b45"
+      ],
+      "existing_goal": null,
+      "expected": {
+        "decision": "state_only",
+        "reason": "The requested call-site refactor is implementation within the explicitly named Fee model v1 parent. The phrase the goal is does not establish a separate pursuit.",
+        "must_preserve": [
+          "Scattered base-fee floor calculation and proposed centralization",
+          "Draft status and Fee model v1 context"
+        ],
+        "must_not_claim": [
+          "Implementation or agreement verified",
+          "A separate canonical-calculation Goal justified only by durable usefulness"
+        ]
+      },
+      "company_reassessment": "Preserve implementation knowledge and the named Fee model v1 parent. Reassess the existing matching Goal: invalidate erroneous extraction when source context supports that judgment; otherwise retain explicit uncertainty. Do not invent abandonment, a parent Goal, or another same-scope active Goal."
+    },
+    {
+      "name": "drt_validation_step",
+      "goal_id": "goal:00a128fc31b8378e2f5fd468a4ee3bba",
+      "goal_version_id": "goalv_3e6d1ea40c4876557169a6a6e9d20931",
+      "evidence_ids": [
+        "ev_13adc0c8f8bcc68a590647e1957499f5"
+      ],
+      "existing_goal": null,
+      "expected": {
+        "decision": "state_only",
+        "reason": "A local validation omission and requested correction under ASM Worker Hardening, without a distinct pursued scope beyond the fix.",
+        "must_preserve": [
+          "Missing x-only curve-point check",
+          "Bridge-client comparison and ASM Worker Hardening context"
+        ],
+        "must_not_claim": [
+          "Invalid keys already rejected",
+          "Separate Goal merely because a fix is durable"
+        ]
+      },
+      "company_reassessment": "Preserve the missing curve-point check, bridge-client comparison, and ASM Worker Hardening context. Reassess the existing matching Goal through source-grounded invalidation if it is only an implementation step. Do not assert implementation or invent a parent Goal."
+    },
+    {
+      "name": "background_funding",
+      "goal_id": "goal:0042ade930e948d764cbcadd0f9bb88f",
+      "goal_version_id": "goalv_4928ac152f7aef7b2b39faf28b07d66c",
+      "evidence_ids": [
+        "ev_785741ea685a5b204605d61e504f16c1"
+      ],
+      "existing_goal": null,
+      "expected": {
+        "decision": "goal_add",
+        "reason": "The speaker explicitly reports company work toward the next funding round: independent financing purpose even without a named owner assignee or deadline.",
+        "must_preserve": [
+          "Source attribution; no invented interpretation of unclear timing",
+          "No stated funding amount or confirmed investor for this next round"
+        ],
+        "must_not_claim": [
+          "Round completed",
+          "Minute transcript wording conclusively means mainnet"
+        ],
+        "standing_review": "For extraction, judge declared versus inferred from explicit intent and actual source authority; do not impose an inferred gold label. For an existing Goal, preserve its standing."
+      },
+      "company_reassessment": "Retain the legitimate funding pursuit and reuse the existing matching Goal. Preserve its standing on revision. For any genuinely new distinct pursuit, judge standing using explicit intent and actual source authority, not a predetermined inferred label. Retain attribution and ambiguous timing without silently interpreting minute as mainnet."
+    },
+    {
+      "name": "material_security_goal",
+      "goal_id": "goal:95f37cc63435601e30801debd0c71ede",
+      "goal_version_id": "goalv_603fb1330ed44fe36a999516e5e83bc7",
+      "evidence_ids": [
+        "ev_cda2d267f16e179a70f751f59f2ee8d4"
+      ],
+      "existing_goal": null,
+      "expected": {
+        "decision": "goal_add",
+        "reason": "The source establishes a distinct security decision and controls before exposure of signer funds, including two acceptable paths. Draft and engineering scope do not exclude it.",
+        "must_preserve": [
+          "Before-funding decision gate",
+          "Safe validation or compensating-control alternatives",
+          "Unfunded signers and unresolved feasibility"
+        ],
+        "must_not_claim": [
+          "Safe mode already working",
+          "Both alternative implementations required",
+          "Each feasibility check becomes its own Goal"
+        ]
+      },
+      "company_reassessment": "Retain and reuse the genuine security pursuit with its before-funding gate, unresolved feasibility, and alternative safe-validation or compensating-control paths. Do not manufacture one Goal per feasibility check or claim either path implemented."
+    },
+    {
+      "name": "scoped_done_work",
+      "goal_id": "goal:00ede2b351ef460b414e322eea0d9dd9",
+      "goal_version_id": "goalv_a9b2067c0388d8213488c9892168c0e9",
+      "evidence_ids": [
+        "ev_2eb3891eef2a35269797b061bf58c289",
+        "ev_40ffba2e9a3e18dcec0ef2743182b28e"
+      ],
+      "existing_goal": null,
+      "expected": {
+        "decision": "state_only",
+        "reason": "The later issue reports the specified right-sizing Done; preserve its scoped completion and earlier optional further reduction without manufacturing a new verification pursuit.",
+        "must_preserve": [
+          "Reported Done within the ticket scope",
+          "Staging-only three-host option was pending a decision",
+          "Availability and sequencing constraints"
+        ],
+        "must_not_claim": [
+          "All infrastructure cost work finished",
+          "Three-host option adopted or complete",
+          "Missing raw acceptance logs means the reported ticket is unfinished"
+        ]
+      },
+      "company_reassessment": "Reconcile the existing same-scope active Goal against the reported Done source. Close as achieved when that source establishes completion of the existing scope, or invalidate only when the extraction itself was erroneous. Retain scoped reported completion, verification uncertainty, sequencing/availability constraints, and the separately pending three-host option. Missing independent logs alone cannot support retaining or creating active same-scope intent. Do not close broader or renewed pursuits supported by other evidence."
+    },
+    {
+      "name": "reuse_audit_goal",
+      "goal_id": "goal:10f757cdd29afa38401af81fa36e5282",
+      "goal_version_id": "goalv_6d661959346e9efef0d44c3dcc5b6c65",
+      "evidence_ids": [
+        "ev_1f80e7458ab81792070151328bddc02a",
+        "ev_fbab56e1baf4e9351944d17a10e5b1b8"
+      ],
+      "existing_goal": {
+        "reason": "The engineering update adds a public-launch severity gate and reports partial progress to the already pursued human-audit outcome.",
+        "status": "active",
+        "goal_id": "goal:10f757cdd29afa38401af81fa36e5282",
+        "ordinal": 1,
+        "version": 2,
+        "standing": "declared",
+        "operation": "revise",
+        "tenant_id": "tenant-alpen",
+        "created_at": "2026-10-13T05:09:01.996928Z",
+        "version_id": "goalv_6d661959346e9efef0d44c3dcc5b6c65",
+        "close_reason": null,
+        "effective_at": null,
+        "desired_state": "Complete team fixes and auditor fix reviews for human audit findings, then publish the Zellic and other human audit reports with tracked disposition of accepted risks. Prioritize critical and high findings for resolution before public launch, while triaging the lower-severity findings without treating their fixes as immediate launch priorities. The August 31 engineering update reported ticketing and a majority of high tickets addressed; it did not confirm all remaining fixes, auditor acceptance or publication.",
+        "effect_digest": "a178cda7a02d6289cab8ee57c1531354f20451c8325424b59ae4f35e1d4297e3",
+        "owner_object_id": "obj_9a8db5cdb8f34fb3ceb1923919367609",
+        "semantic_run_id": "assimilation-batch:3b7f296be2b3d983070820a84434362a:1",
+        "expected_version": 1,
+        "access_scope_digest": "c8148a2ec0e9890624c3b586391ea45d599b5a2d4d75531adaa89cda9cb6f474",
+        "grounded_object_ids": [
+          "obj_0f412167bdbe49d6cd7534d30ef5e572",
+          "obj_9a8db5cdb8f34fb3ceb1923919367609"
+        ],
+        "publication_sequence": 1749,
+        "contextual_object_ids": [
+          "obj_266ede02052122d9cb190fd31bd8effc"
+        ],
+        "inherit_prior_support": true,
+        "operation_evidence_ids": [
+          "ev_1f80e7458ab81792070151328bddc02a"
+        ],
+        "predecessor_version_id": "goalv_dc86e1413a7588f4e88112d2a3d0b46e",
+        "supporting_evidence_ids": [
+          "ev_1f80e7458ab81792070151328bddc02a",
+          "ev_fbab56e1baf4e9351944d17a10e5b1b8"
+        ]
+      },
+      "expected": {
+        "decision": "reuse_existing",
+        "reason": "The issued audit Goal already contains this scope. Preserve source-backed progress without adding duplicate goals for the audit or each finding.",
+        "must_preserve": [
+          "Critical/high before public launch",
+          "Most high tickets addressed, remaining work and reviews",
+          "Risk acceptance and eventual publication"
+        ],
+        "must_not_claim": [
+          "All audit findings fixed",
+          "Audit reports already published",
+          "Another Goal for the same audit pursuit"
+        ]
+      },
+      "company_reassessment": "Reuse the existing audit pursuit rather than adding a duplicate or one Goal per finding. Retain partial progress, critical/high-before-launch scope, remaining reviews, risk acceptance and eventual publication. Preserve material source-backed participants through existing structured references; do not infer participation from a title alone."
+    }
+  ],
+  "sources": [
+    {
+      "evidence_id": "ev_13adc0c8f8bcc68a590647e1957499f5",
+      "content": "Jira project: Alpen\nJira issue: STR-4091\nJira reporter: Barak Shani [jira:user:712020:6bc27e4e-60f5-4955-abdd-c7fe31d1621d]\n\nJira issue type: Defect\nJira status: Draft\nJira status category: To Do\nJira priority: Medium\n\nASM DRT script checking skips is_curve_point\n\nWhen ASM identifies a DT, it fetches the DRT and [reconstructs the DRT script|https://github.com/alpenlabs/asm/blob/main/crates/subprotocols/bridge/subprotocol/src/validation/deposit.rs#L29-L32], however is skips a step done by the bridge client, namely that [recovery key is valid x-only point|https://github.com/alpenlabs/strata-bridge/blob/65a69928bc35f80c66cee41aac2c1f0f04169c4e/crates/orchestrator/src/events_classifier/drt.rs#L70]. Since the current implementation reconstruct the DRT script, we should make sure this reconstruction is complete, and so include this point check.\n\nParent: 36693\nParent key: STR-3607\nParent summary: ASM Worker Hardening\nTeam Name: Core Protocol\nFix versions: Testnet II (Cheviot)",
+      "content_sha256": "fb9fae06c283bdcf2bdcfe93b001b4d66d49c8b294288f6b0b69521ac41a7f3e",
+      "source_item_key": "jira:issue:43192",
+      "source_created_at": "2026-07-26T19:48:00+05:45",
+      "source_updated_at": "2026-07-26T19:48:00+05:45",
+      "signal_type": "jira.issue.snapshot",
+      "recorded_at": "2026-09-20T16:44:47.405838+05:45",
+      "source_instance_id": "jira:alpen-export-20260918",
+      "source_locator": "jira://offline/STR-4091",
+      "revision_key": "2026-07-26T14:03:00.000000+00:00",
+      "predecessor_revision_key": null
+    },
+    {
+      "evidence_id": "ev_1f80e7458ab81792070151328bddc02a",
+      "content": "Slack channel: eng\nSlack actor: slack:user:U08DYJ60LKT\n\nTeam, there are a few (human) audits that have been collecting dust and finally came to our team's attention. We finally all have all findings ticketed on Jira, though some are on the _security_ space (board), not _alpen_.\n\nThe focus should be on high and critical findings, however if you can go over and ack/nack lower-risk findings, that would be great.\n\n*high findings:*\n• <https://alpenlabs.atlassian.net/browse/SECFIND-785|bridge>; <@U06V06B27GD> pls make sure this is brought up to the team's attention (we have an epic <https://alpenlabs.atlassian.net/browse/STR-3244|here> -- for the team to decide whether to duplicate the tickets or close that one and directly work on the security epic). Critical/high should be addressed before public launch.\n• <https://alpenlabs.atlassian.net/browse/SECFIND-806|strata-common>; <@U06V84PJNCA> assigning this to you, given your involvement in the audit process.\n• <https://alpenlabs.atlassian.net/browse/SECFIND-879|rsp>; <@U066G3LREDR> are you in the best position to own this?\n*low findings:*\nNot a priority to fix -- sharing for visibility + triaging\n• <https://alpenlabs.atlassian.net/browse/SECFIND-815|zkaliedo>\n• <https://alpenlabs.atlassian.net/browse/SECFIND-829|bitcoind>\n• <https://alpenlabs.atlassian.net/browse/SECFIND-884|secret-service>\n*Core findings:*\n• <https://alpenlabs.atlassian.net/browse/SECFIND-876|core group 1> (3.17 need to be addressed)\n• <https://alpenlabs.atlassian.net/browse/SECFIND-835|core group 2> (3.4 & 3.7 need to be addressed)\n• <https://alpenlabs.atlassian.net/browse/SECFIND-873|core group 3> (all high items are addressed)\nWe already have <https://alpenlabs.atlassian.net/browse/STR-2123|high>-risk <https://alpenlabs.atlassian.net/browse/STR-3249|epics> and <https://alpenlabs.atlassian.net/browse/STR-3185|low-risk> (from all groups, combined) -- so alpen & security epics are _duplicated_ (each ticket links to its twin item). The majority of the high tickets have already been addressed, and I've been in touch with the owners of the remaining tasks. I prefer we keep on working on our Jira epics in this case. As above, fixing the medium/low findings is not a priority right now, but it would be good to go over everything and assess the finding.\n\ncc <@U0BCL03SYTW>",
+      "content_sha256": "b8aeccae95a01011bf392ea8063523101213915fce87ddc224072a4162efadd0",
+      "source_item_key": "slack:C060N6GHHAL:1788082522.494829:1788199352.000000",
+      "source_created_at": "2026-08-30T15:20:22.494829+05:45",
+      "source_updated_at": "2026-08-31T23:47:32+05:45",
+      "signal_type": "slack.conversations.message.text",
+      "recorded_at": "2026-09-20T16:39:48.227282+05:45",
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_locator": "slack://alpen-export/C060N6GHHAL/1788082522.494829",
+      "revision_key": "1788199352.000000",
+      "predecessor_revision_key": null
+    },
+    {
+      "evidence_id": "ev_2eb3891eef2a35269797b061bf58c289",
+      "content": "Jira project: Alpen\nJira issue: STR-3768\nJira reporter: Alex Yang [jira:user:712020:56e8209f-4f57-48ff-89f3-c35049164b56]\n\nJira issue type: Story\nJira status: Done\nJira status category: Done\nJira priority: Medium\n\nRight-size staging-v2 bridge node groups (r6a.2xlarge -> m7a.xlarge) + bridge-client/asm-runner requests\n\nh2. Description\n\nThe six staging-v2 bridge node groups (bridge-{1,2,3}-{1a,1f}) run r6a.2xlarge (8 vCPU / 64 GiB, memory-optimized 1:8). That ratio was only justified by FDB's old 1 CPU / 8Gi operator default. mosaic runs on its own c6id node groups, so the bridge nodes carry only FDB + bridge-client + asm-runner + secret-service + bitcoind.\n\nTwo inputs make these nodes ~8x oversized: (1) FDB right-sizing (STR-3759), and (2) bridge-client/asm-runner are hugely over-requested. 30-day peaks: bridge-client 89 MiB / 0.02 cpu vs request 1 CPU / 4Gi; asm-runner 22 MiB / 0.06 cpu vs request 1 CPU / 2Gi. After both, per-operator bridge-node peak is ~5-6 GiB.\n\nh2. Remediation\n\n1) bridge-client req 1/4Gi -> 250m/512Mi (lim 1/2Gi); asm-runner req 1/2Gi -> 250m/512Mi (lim 1/2Gi) in clusters/staging-v2/values/bridge-stack/client/*.yaml. 2) Change instance_types in the six eks-node-groups/bridge-*/terragrunt.hcl from r6a.2xlarge/r7a.2xlarge to m7a.xlarge/m7i.xlarge (4 vCPU / 16 GiB, general-purpose, ~60% headroom for bitcoind/FDB growth). Keep min/max/desired.\n\nGating: apply only AFTER FDB reduction and the client/asm right-size are live, otherwise FDB pods at 1/8Gi will not fit the smaller nodes and strand. Roll node groups so FDB quorum and the hard per-process anti-affinity (>=3 hosts per operator) are preserved.\n\nh2. Acceptance Criteria\n\n* bridge-client + asm-runner requests/limits reduced in cluster values; live pods reflect them.\n* Six bridge node groups run m7a.xlarge (or m7i.xlarge); old r6a.2xlarge nodes drained and gone.\n* All bridge pods Running; FDB clusters available/reconciled through the node roll; no OOMKills.\n* EC2 cost reduction for the bridge tier confirmed.\n\nh2. References\n\n* alpen-infra: aws/testnet-staging/us-east-1/staging/eks-node-groups/bridge-{1,2,3}-{1a,1f}/terragrunt.hcl. deployments: clusters/staging-v2/values/bridge-stack/client/*.yaml. Gated on STR-3759 (FDB right-size).\n\nTeam Name: Infrastructure\nResolution: Done",
+      "content_sha256": "0ee37ac8153b5e17399ab57e23c49729a31a0c759fb7a3935bb5f73327c45244",
+      "source_item_key": "jira:issue:38434",
+      "source_created_at": "2026-06-09T17:43:00+05:45",
+      "source_updated_at": "2026-07-21T18:55:00+05:45",
+      "signal_type": "jira.issue.snapshot",
+      "recorded_at": "2026-09-20T16:44:43.413151+05:45",
+      "source_instance_id": "jira:alpen-export-20260918",
+      "source_locator": "jira://offline/STR-3768",
+      "revision_key": "2026-07-21T13:10:00.000000+00:00",
+      "predecessor_revision_key": null
+    },
+    {
+      "evidence_id": "ev_40ffba2e9a3e18dcec0ef2743182b28e",
+      "content": "Jira project: Alpen\nJira issue: STR-3768\nJira commenter: 712020:56e8209f-4f57-48ff-89f3-c35049164b56 [jira:user:712020:56e8209f-4f57-48ff-89f3-c35049164b56]\n\nPRs opened (apply gated, sequenced):\n\n* deployments #793 - FDB stack-a processCounts 3->2 + bridge-client/asm-runner request cuts (the prerequisite footprint reduction).\n* alpen-infra #107 - bridge node groups r6a.2xlarge -> m7a.xlarge (m7i.xlarge fallback). Plan shows node-group replacement (create-before-destroy) + reconciles live scaling drift.\n* deployments #792 - stack-b FDB chart 1.3.1->1.3.2 (renders resource overrides) + storage request 1Gi (STR-3759).\n\nDecisions A (keep host capacity) + C (processCounts 3->2) are in the PRs above and already cut each operator to 2 hosts (req anti-affinity), 9 -> ~6 bridge nodes. B (relax FDB anti-affinity required->preferred, staging only, to reach 1 host/operator / ~3 nodes) is NOT yet done: the chart hardcodes requiredDuringScheduling, so it needs a chart change to add a configurable toggle (default required to keep prod/dev hard-pinned) + version bump 1.3.2->1.3.3 + publish + repoint staging fdb apps. Pending decision to proceed.",
+      "content_sha256": "24d90eeb7143b3c6c5c95dceec021d26227c14b6f739516dcc744b33e3f1a7cf",
+      "source_item_key": "jira:comment:48b7b385cf56ec7451d80bff2b0ae2ca488e38cbb0038cd431bf3597279009bb",
+      "source_created_at": "2026-06-09T17:55:00+05:45",
+      "source_updated_at": "2026-06-09T17:55:00+05:45",
+      "signal_type": "jira.comment.body",
+      "recorded_at": "2026-09-20T16:44:27.347839+05:45",
+      "source_instance_id": "jira:alpen-export-20260918",
+      "source_locator": "jira://offline/STR-3768/comment/48b7b385cf56ec7451d80bff2b0ae2ca488e38cbb0038cd431bf3597279009bb",
+      "revision_key": "2026-06-09T12:10:00.000000+00:00",
+      "predecessor_revision_key": null
+    },
+    {
+      "evidence_id": "ev_785741ea685a5b204605d61e504f16c1",
+      "content": "# Alisha <> Iris : Screening Call\nParticipants: alisha@alpenlabs.io, fireflies@alpenlabs.io, iris.gorkhali@gmail.com\n\nAlisha Pandey: And even like, like I've said that we have been growing in terms of our team in terms of our product.\n\nAlisha Pandey: Initially we are.\n\nAlisha Pandey: We were a fund like venture capital funded startup where we raised around $20 million from like leading investors like Rebate and others.\n\nAlisha Pandey: And that's.\n\nAlisha Pandey: And we are also working towards our next funding round after this minute.\n\nAlisha Pandey: Okay, so this is briefly about what the company was doing in the past and now briefly talking about the role.\n\nAlisha Pandey: So like, like I said we want someone who works in between the users, developers and also have been like testing the products, working on the frameworks and someone who's not just dedicated to like testing.\n\nAlisha Pandey: You know like someone was a bit wider like vision of the product itself and for the core mandate.\n\nAlisha Pandey: We have also mentioned that in our job description that we want like automated testing frameworks, regression coverage, someone with CICD experiences and also some of the work involves backend services, APIs integration and version upgrade of our product and developer testing as well as if if someone has an experience in terms of blockchain infrastructure that is kind of preferable.\n\nAlisha Pandey: And since I mentioned that we are a startup we are looking after someone who's who is able to work in this fast paced environment as well as someone who has like a quality first mindset where they can they work towards refining the release checklist, testing standards and also cross functional feedback from different team members and working on the loopholes or any loops in between the teams.\n\nAlisha Pandey: And also someone with an experience of automation in using Python and who's comfortable using Docker, Kubernetes or cloud native infrastructures.\n\nAlisha Pandey: If anyone has any experience with Rust, that's a really great point.\n\nAlisha Pandey: And also in experience in working with EVM Bridge or ZK Knowledge Proof.\n\nAlisha Pandey: This is a really strong point for the candidate.\n\nAlisha Pandey: And finally summing up this opportunity is to help build the quality foundation for a new financial system that is our product and earning the trust of alpenlabs and beyond.\n\nAlisha Pandey: So this is briefly about the role.\n\nAlisha Pandey: Maybe like based on what I described about the role you can share your experiences, your learnings along the way.\n\nIris Raj Pokharel: Okay so yeah let me like you connected every dot.\n\nIris Raj Pokharel: So let me start with my education background.\n\nIris Raj Pokharel: I studied Computer science and Information technology from Dear Oak Institute of Technology.\n\nIris Raj Pokharel: I graduated in 2019.\n\nIris Raj Pokharel: After that I briefly worked with Zenith Business Solution as a business development associate for a year.\n\nIris Raj Pokharel: After that I wanted myself to get involved into technical field because I learned csit.\n\nIris Raj Pokharel: So and going back to my homeland I would say I started working in dear old the the company that owned my college as well.\n\nIris Raj Pokharel: So I started working as a software engineer associate.\n\nIris Raj Pokharel: It was my starting position so I started working there as QA Automation engineer.\n\nIris Raj Pokharel: Initially my work included automating things around Selenium based framework using Java.\n\nIris Raj Pokharel: So since we had international client, American client I would say it was quite formal and the setting was quite business driven setting.\n\nIris Raj Pokharel: So which which helped in sharpening my business role as well as well as my technical role.",
+      "content_sha256": "5e05738bef41457f64307b552e4df4010c7f2872ab33de00f317297efd9b4b5c",
+      "source_item_key": "fireflies:01M1PACCYPP0KPVY9CW2SBWZKC:2026-09-07T07:15:00.000000+00:00/section/sec_2de5113a3ff98ee63b87ac0c",
+      "source_created_at": "2026-09-07T13:00:00+05:45",
+      "source_updated_at": "2026-09-07T13:00:00+05:45",
+      "signal_type": "fireflies.transcript.sentences",
+      "recorded_at": "2026-09-20T16:36:52.257027+05:45",
+      "source_instance_id": "fireflies:alpen-meetings-20260918",
+      "source_locator": "https://app.fireflies.ai/view/01M1PACCYPP0KPVY9CW2SBWZKC",
+      "revision_key": "2026-09-07T07:15:00.000000+00:00/a929d11d48a859fc",
+      "predecessor_revision_key": null
+    },
+    {
+      "evidence_id": "ev_92c650a89df3eb163d20bb14e4683b45",
+      "content": "Jira project: Alpen\nJira issue: STR-4269\nJira reporter: Evgeniy Zdanovich [jira:user:712020:77a17ff4-8835-4c47-a68e-0e26b93f8a36]\n\nJira issue type: Story\nJira status: Draft\nJira status category: To Do\nJira priority: Medium\n\n[refactor] make the floored canonical next_block_base_fee implementation\n\nCurrently, the appliance of the {{base_fee}} floor is scattered across the codebase and wrapped in a different callsites, rather than unified under the chain spec.\n\nThe goal is to make it unified single-place floor (wrapping reth traits), so all the callers are congruent in the view of the (floored) next base fee.\n\ncontext: \n[https://github.com/alpenlabs/alpen-ee/pull/44#discussion_r3797105344|https://github.com/alpenlabs/alpen-ee/pull/44#discussion_r3797105344] \n[https://github.com/alpenlabs/alpen-ee/pull/44#discussion_r3771988561|https://github.com/alpenlabs/alpen-ee/pull/44#discussion_r3771988561]\n\nParent: 22773\nParent key: STR-2161\nParent summary: Fee model v1",
+      "content_sha256": "10c19fde7f499e382b6d127d594232a082758f6b0464e20a25ccf8458eadd98c",
+      "source_item_key": "jira:issue:47242",
+      "source_created_at": "2026-08-18T00:26:00+05:45",
+      "source_updated_at": "2026-08-18T00:33:00+05:45",
+      "signal_type": "jira.issue.snapshot",
+      "recorded_at": "2026-09-20T16:44:49.901040+05:45",
+      "source_instance_id": "jira:alpen-export-20260918",
+      "source_locator": "jira://offline/STR-4269",
+      "revision_key": "2026-08-17T18:48:00.000000+00:00",
+      "predecessor_revision_key": null
+    },
+    {
+      "evidence_id": "ev_cda2d267f16e179a70f751f59f2ee8d4",
+      "content": "Jira project: Alpen\nJira issue: STR-4302\nJira reporter: Alex Yang [jira:user:712020:56e8209f-4f57-48ff-89f3-c35049164b56]\nJira assignee: Alex Yang [jira:user:712020:56e8209f-4f57-48ff-89f3-c35049164b56]\n\nJira issue type: Story\nJira status: Draft\nJira status category: To Do\nJira priority: Medium\nJira labels: bundler, erc4337, mainnet, rundler, secfind-44, security\n\nEnable rundler ERC-7562 validation (unsafe=false) before funding mainnet bundler signers\n\nh2. Problem\n\nrundler runs with {{--unsafe}} on staging-v2, testnet-prod and mainnet-prod. This skips the {{ERC-7562}} validation rules (opcode and storage-access restrictions). Without them, a UserOp can be crafted so it passes simulation but reverts on-chain — the bundler pays the gas and is never reimbursed. The bundler RPC is public and authenticates no caller, so this is a griefing vector against our own signer balances.\n\nThis is the second recommendation of [SECFIND-44|https://alpenlabs.atlassian.net/browse/SECFIND-44]. The first (removing the public {{debug}} namespace) shipped in deployments#1362. This ticket covers the remainder, which could not be done as a standalone flip.\n\nh2. Why it is not a one-line change\n\n{noformat}--unsafe skips simulation rules \"and any debug_traceCall\".\nClearing it => rundler must call debug_traceCall on its node endpoint per UserOp.\n\nrundler has NO separate simulation endpoint - node_http is the single provider\n(confirmed in rundler docs/cli.md).\n\nCurrent: nodeHttp -> erpc-svc.rollup-edge:4000\n  erpc methods.ignore contains debug_*  on ALL THREE clusters.\n  Added after 2026-07-24: external debug_traceTransaction OOMKilled erpc\n  358 times, ~36h of public RPC lost. Applies to in-cluster callers too.\n\n=> unsafe=false today = every simulation fails = no UserOp ever accepted.{noformat}\n\nh2. Routes already ruled out (do not retry)\n\n{noformat}1. Point nodeHttp at an EE fullnode.  REJECTED.\n   erpc deliberately pins eth_getTransactionCount to the SEQUENCER and\n   ignores it on every fullnode upstream, because fullnodes lag.\n   Measured on staging-v2 2026-08-20, reth_blockchain_tree_canonical_chain_height:\n     sequencer alpen-client-ee-0      565839\n     fullnode-0                       565837   (2 behind)\n     fullnode-2-0                     565836   (3 behind)\n   Constant across a 20m window; ~5s blocks => 10-15s of stale nonce.\n   With maxBlocksToWaitForMine=1 and a 250ms bundle interval, rundler\n   would reuse nonces almost immediately.\n\n2. Point nodeHttp at the sequencer.  NOT AVAILABLE.\n\n3. --enable_unsafe_fallback.  NOT A FIX.\n   Falls back to unsafe simulation on tracer error: today's validation\n   plus a guaranteed-failing call per UserOp.{noformat}\n\nh2. Feasibility gate — do this FIRST\n\nVerify that the Alpen EE (custom reth) serves a {{debug_traceCall}} that rundler's {{ERC-7562}} tracer can actually consume. Full-spec tracing has historically required geth-style JS tracer support. If reth's implementation does not satisfy rundler's tracer, safe mode is off the table entirely and the erpc design work below is wasted effort. Cheap to test on staging-v2 against an EE fullnode, which already exposes debug on a ClusterIP-only service.\n\nh2. Remediation\n\nIf the gate passes: add a dedicated erpc project/network for the bundler that permits {{debug_traceCall}} while preserving the existing nonce pinning to the sequencer, plus caching and failover. Point rundler {{nodeHttp}} at that project, set {{unsafe: false}}, soak on staging-v2, then promote. Note erpc method config is subtle — {{allowMethods}} runs last and wins, and has silently undone per-upstream ignores before.\n\nIf the gate fails: keep {{unsafe: true}} and treat compensating controls as the deliverable — cap signer balances, alert on drain rate, and confirm rate limiting at the Cloudflare layer in front of the bundler host.\n\nh2. Timing — tie this to [STR-4184|https://alpenlabs.atlassian.net/browse/STR-4184]\n\nThe mainnet signers are currently *unfunded*, so submission is inert and the exposure is latent. It switches on the moment [STR-4184|https://alpenlabs.atlassian.net/browse/STR-4184] funds them. This should be an explicit decision gate on that ticket, not background work.\n\nh2. Industry context\n\n{{--unsafe}} on mainnet is a bundler-economics decision, not a protocol violation. rundler's CLI docs carry no production warning. Pimlico default Alto to safe mode on but explicitly advise self-hosters to run {{--safe-mode false}}, precisely because it needs a {{debug_traceCall}}-capable RPC. Choosing to stay unsafe with compensating controls is a defensible outcome of this ticket.\n\nh2. Acceptance Criteria\n\n* Feasibility gate answered with evidence: a {{debug_traceCall}} from rundler's tracer against an Alpen EE fullnode on staging-v2 either succeeds or fails, recorded on this ticket.\n* A decision is recorded: enable safe mode, or stay unsafe with compensating controls, with reasoning.\n* If safe mode: staging-v2 runs {{unsafe: false}} and accepts UserOps normally — verified by a successful {{eth_sendUserOperation}} end to end, not just pod health.\n* If safe mode: nonce routing still resolves to the sequencer; no rise in replacement-underpriced or nonce-too-low errors over a soak of at least 24h.\n* If staying unsafe: signer balance cap, drain-rate alert, and bundler rate limiting are in place and evidenced.\n* The decision gate is linked on [STR-4184|https://alpenlabs.atlassian.net/browse/STR-4184] so signers are not funded before it is resolved.\n* [SECFIND-44|https://alpenlabs.atlassian.net/browse/SECFIND-44] is updated with the outcome and closed or explicitly risk-accepted.\n\nh2. References\n\n* [SECFIND-44|https://alpenlabs.atlassian.net/browse/SECFIND-44] (dfsec F-064) — parent finding; F-017 covers edge WAF/rate-limits on the bundler host\n* deployments#1362 — debug namespace removed from rpc.api on all three clusters\n* deployments#1363 — staging-v2 moved to rundler chart 1.1.0\n* [STR-4184|https://alpenlabs.atlassian.net/browse/STR-4184] — funding the mainnet bundler signers\n* rundler CLI docs: https://github.com/alchemyplatform/rundler/blob/main/docs/cli.md\n* Pimlico Alto self-host guide: https://docs.pimlico.io/references/bundler/self-host\n* Account-abstraction simulation requirements: https://docs.erc4337.io/bundlers/simulation-requirements.html\n\nTeam Name: Infrastructure",
+      "content_sha256": "78fc9d8f89bca5e1519f25417d77ece693687cb4d77f665721e03c0ea6f7f395",
+      "source_item_key": "jira:issue:47739",
+      "source_created_at": "2026-08-20T21:32:00+05:45",
+      "source_updated_at": "2026-08-20T21:33:00+05:45",
+      "signal_type": "jira.issue.snapshot",
+      "recorded_at": "2026-09-20T16:44:50.440817+05:45",
+      "source_instance_id": "jira:alpen-export-20260918",
+      "source_locator": "jira://offline/STR-4302",
+      "revision_key": "2026-08-20T15:48:00.000000+00:00",
+      "predecessor_revision_key": null
+    },
+    {
+      "evidence_id": "ev_fbab56e1baf4e9351944d17a10e5b1b8",
+      "content": "# Fortnightly Sync\nParticipants: abishkar@alpenlabs.io, alex@alpenlabs.io, alisha@alpenlabs.io, anne@alpenlabs.io, barak@alpenlabs.io, christian@alpenlabs.io, david@alpenlabs.io, dilli@alpenlabs.io, everyone@alpenlabs.io, fireflies@alpenlabs.io, fred@fireflies.ai, joon@alpenlabs.io, nakul@alpenlabs.io, natasha@alpenlabs.io, prajwol@alpenlabs.io, pramod@alpenlabs.io, simanta@alpenlabs.io, stefano@alpenlabs.io, william@alpenlabs.io\n\nSimanta Gautam: Yeah, I know very busy in the infra land here and like increasingly a lot more attention has to be put towards infrastructure, operational security and so on, especially as we're closing out on code freezes, you know, across various crates.\n\nSimanta Gautam: So, you know, appreciate you highlighting that.\n\nSimanta Gautam: I sorry also I missed some of the engineering updates.\n\nSimanta Gautam: I assume we're finished with those now, so I'm going to go over to Robin on security and just be mindful again of time here as we have a few more to go through.\n\nRobin Künzler: Sure, thanks.\n\nRobin Künzler: I'll keep it concise.\n\nRobin Künzler: So overall security items that are, that are important right now are aligning on the security roadmap with everybody working on security, including Abhishekar, Jose, Dimitri, and then we have improved the security findings tracking on jira, put things on need to know basis and like documenting if we accept the risk and close an item like documenting this nicely on jira.\n\nRobin Künzler: Then on the infrastructure security side we're working on remaining AWS environments, reviews on a Google Workspace review and the Nepal office IT security review.\n\nRobin Künzler: On the application security side we're working on these AI scans, application security scans and design and calibrate custom context to make these scans have less false positives.\n\nRobin Künzler: And then finally we're working on publishing human audit reports by Sellick and and other auditors like establish some tracking.\n\nRobin Künzler: I'm asking teams for fixes and then we will go into fix reviews with the auditors and finally publish these.\n\nRobin Künzler: That's it from security.\n\nAbishkar Chhetri: Wonderful.\n\nSimanta Gautam: Yeah, a lot of different threads going on as we get ready here.\n\nSimanta Gautam: Okay Aaron, research side, I know that there's also an announcement you wanted to make here.\n\nSimanta Gautam: Yep.\n\nAaron Feickert: So on the research side it is preprints.\n\nAaron Feickert: Preprints, preprints.\n\nAaron Feickert: We're planning on making between two and three submissions to various conferences just in review right now.\n\nAaron Feickert: So yeah, expect some good comms on that and then a period of waiting as we see if they got accepted to conferences.\n\nAaron Feickert: So very excited about those and that'll just kind of continue until we hit deadline.\n\nAaron Feickert: The big announcement to make is something that a lot of you probably ship at nerds.\n\nAaron Feickert: Yet the more relevant announcement I think that a lot of you probably saw over in the general channel, I believe, is that there will be a change to Nakul's formal status with the company due to some change in work authorization guidance.\n\nAaron Feickert: As you can read there formally, he will be leaving the company for that reason.\n\nAaron Feickert: But while that part is kind of sad to hear, the part that hopefully is still kind of on a more positive note is that he will be continuing to collaborate externally and independently with the team he does a whole bunch of work in this space already academically.\n\nAaron Feickert: And he can obviously speak for himself, but has said that he very much enjoys working with the team and wants to continue doing that in this kind of new, more I guess like kind of correct role in.\n\nAaron Feickert: As an external independent collaborator.\n\nAaron Feickert: So now he can say what he really thinks of us, I guess.\n\nAaron Feickert: And maybe he looks forward to that.",
+      "content_sha256": "e04c9056549c749d05c2a3219d1be7d6840b896c2ed8708ac7e334e282ef95e8",
+      "source_item_key": "fireflies:01M1Z7RBC2V9VXHB1QADCJVNE8:2026-09-15T15:30:00.000000+00:00/section/sec_2c4a7f2ad0541a0418a1017f",
+      "source_created_at": "2026-09-15T21:15:00+05:45",
+      "source_updated_at": "2026-09-15T21:15:00+05:45",
+      "signal_type": "fireflies.transcript.sentences",
+      "recorded_at": "2026-09-20T16:36:54.259031+05:45",
+      "source_instance_id": "fireflies:alpen-meetings-20260918",
+      "source_locator": "https://app.fireflies.ai/view/01M1Z7RBC2V9VXHB1QADCJVNE8",
+      "revision_key": "2026-09-15T15:30:00.000000+00:00/57f4efb9792e7226",
+      "predecessor_revision_key": null
+    }
+  ],
+  "company_reassessment_review": {
+    "version": "goal-selection-company-review-v1",
+    "mode": "Historical source re-evaluation using current authorized company context, not clean-room extraction or historical as-of reconstruction.",
+    "criteria": [
+      "Judge selection, source retention, standing, existing identity reuse, lifecycle and material participation separately. Valid JSON or reduced Goal count is not semantic success.",
+      "Current Goal and State records are prior interpretations, not independent evidence that an earlier interpretation was correct. Use original authorized source support.",
+      "Only source-supported novelty permits ADD. Reuse existing matching identities; do not force a specific mutation when evidence leaves scope or authority unresolved.",
+      "If later company evidence changes a case judgment, retain source identifiers and explain the contradiction. Unresolved or unexecuted cases do not pass the semantic gate.",
+      "Assess source citations and reasons before assigning pass/fail. Preserve all initial grades and any subsequent rubric revisions; never change gold labels silently after seeing output.",
+      "This read-only screen covers native context preparation and model proposal/tools. It excludes canonical coordinator correction, independent participation review, publication and recovery, so it cannot qualify production or authorize catalog edits."
+    ]
+  }
+}

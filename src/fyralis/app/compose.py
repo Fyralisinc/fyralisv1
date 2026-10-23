@@ -1,12 +1,15 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
-from typing import Any
+from typing import Any, cast
 
 from psycopg import Connection
 
 from fyralis.answering import PostgresGoalGapStore, QuestionAnsweringService
+from fyralis.answering.product_requests import PostgresProductRequests
+from fyralis.answering.question_index import QuestionIndex
 from fyralis.app.authority_bindings import AuthorityBindingAuthorizer, AuthorityBindingService
+from fyralis.app.database_scope import RuntimeDatabaseScope
 from fyralis.app.decisions import DecisionAuthorizer, DecisionService
 from fyralis.app.delegations import DelegationAuthorizer, DelegationService
 from fyralis.app.goal_clarifications import GoalClarificationService
@@ -16,13 +19,17 @@ from fyralis.app.goal_gaps import GoalGapAuthorizer, GoalGapService
 from fyralis.app.goal_graph import GoalGraphAuthorizer, GoalGraphService
 from fyralis.app.goal_next import GoalNextService
 from fyralis.app.goal_outcomes import GoalOutcomeService
+from fyralis.app.goal_reasoning import GoalReasoningCoordinator
+from fyralis.app.goal_review import GoalReviewAuthorizer, GoalReviewService
+from fyralis.app.learning_goals import GoalLearningReader
 from fyralis.app.learning_worker import BackgroundLearningWorker
+from fyralis.app.person_goals import PersonGoalModel, PersonGoalService
 from fyralis.app.scenarios import ScenarioAuthorizer, ScenarioService
 from fyralis.connectors import PostgresDocumentCheckpoints
 from fyralis.evidence import EvidenceLedger
-from fyralis.foundation import Clock
+from fyralis.foundation import Clock, ObjectId, PrincipalContext
 from fyralis.memory import MemoryLedger
-from fyralis.objects import IdentityModel, IdentityService, ObjectRegistry
+from fyralis.objects import IdentityModel, IdentityReviewReader, IdentityService, ObjectRegistry
 from fyralis.retrieval import CandidateSearchBackend, EmbeddingTransport, PostgresRetrieval
 from fyralis.semantic_loop import (
     INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
@@ -31,6 +38,9 @@ from fyralis.semantic_loop import (
     STATE_ONLY_PROTOCOL_VERSION,
     BeliefReconciliationModel,
     DeadlineModel,
+    GoalReviewModel,
+    IdentityReviewModel,
+    IdentityReviewTask,
     PostgresAuthorityBindingStore,
     PostgresDecisionStore,
     PostgresDelegationStore,
@@ -73,6 +83,7 @@ class RuntimeApplication:
 
     config: SemanticExecutionConfig
     connect: ConnectionFactory
+    database_scope: RuntimeDatabaseScope
     workflow_lease_duration: timedelta
     evidence: EvidenceLedger
     objects: ObjectRegistry
@@ -96,7 +107,10 @@ class RuntimeApplication:
     goal_gaps: GoalGapService
     goal_outcomes: GoalOutcomeService
     goal_next: GoalNextService
+    goal_reasoning: GoalReasoningCoordinator | None
     goal_gap_worker: GoalGapWorker
+    goal_reviews: GoalReviewService
+    person_goals: PersonGoalService
     normal_write_capabilities: frozenset[RunCapability]
     learning: PostgresLearningStateWriter
     scientific_learning_loop: PostgresScientificLearningLoop | None
@@ -120,6 +134,7 @@ def compose_runtime(
     clock: Clock | None = None,
     candidate_backend: CandidateSearchBackend | None = None,
     state_embedding_transport: EmbeddingTransport | None = None,
+    question_embedding_transport: EmbeddingTransport | None = None,
     identity_model: IdentityModel | None = None,
     semantic_config: SemanticExecutionConfig | None = None,
     semantic_lease_duration: timedelta | None = None,
@@ -131,6 +146,14 @@ def compose_runtime(
     assimilation_fault_injector: WorkflowFaultInjector | None = None,
     reconciliation_fault_injector: ReconciliationFaultInjector | None = None,
     scientific_learning_model: ScientificLearningModel | None = None,
+    identity_review_model: IdentityReviewModel | None = None,
+    goal_review_model: GoalReviewModel | None = None,
+    goal_review_authorizer: GoalReviewAuthorizer | None = None,
+    person_goal_model: PersonGoalModel | None = None,
+    person_goal_actor_object_id: ObjectId | None = None,
+    person_goal_owner_object_ids: frozenset[ObjectId] = frozenset(),
+    person_goal_authorizer: Callable[[PrincipalContext, ObjectId], bool] | None = None,
+    goal_consolidation_authorizer: GoalReviewAuthorizer | None = None,
     belief_reconciliation_model: BeliefReconciliationModel | None = None,
     goal_declaration_authorizer: GoalDeclarationAuthorizer | None = None,
     goal_gap_authorizer: GoalGapAuthorizer | None = None,
@@ -209,10 +232,17 @@ def compose_runtime(
         raise ValueError(
             "leases must cover all provider calls plus semantic/workflow processing margins"
         )
+    database_scope = RuntimeDatabaseScope(connect, clock)
+    connect = database_scope.connect
     evidence = EvidenceLedger(connect, clock=clock)
     objects = ObjectRegistry(connect, evidence, clock=clock)
     memory = MemoryLedger(connect, clock=clock)
-    retrieval = PostgresRetrieval(connect, candidate_backend=candidate_backend, clock=clock)
+    retrieval = PostgresRetrieval(
+        connect,
+        candidate_backend=candidate_backend,
+        clock=clock,
+        in_write_transaction=lambda: database_scope.in_publication,
+    )
     journal = PostgresRunJournal(
         connect,
         clock=clock,
@@ -220,30 +250,16 @@ def compose_runtime(
     )
     investigations = PostgresInvestigationStore(connect, clock=clock)
     object_states = PostgresObjectLocalStateStore(
-        connect, clock=clock, embedding_transport=state_embedding_transport
+        connect,
+        clock=clock,
+        embedding_transport=state_embedding_transport,
+        in_write_transaction=lambda: database_scope.in_publication,
     )
     learning = PostgresLearningStateWriter(connect, object_states, clock=clock)
-    scientific_learning_loop = (
-        None
-        if scientific_learning_model is None
-        else PostgresScientificLearningLoop(
-            connect,
-            scientific_learning_model,
-            object_states,
-            learning,
-            investigations,
-            clock=clock,
-        )
-    )
     selected_model = (
         model
         if belief_reconciliation_model is None
         else ReconciliationSemanticModel(belief_reconciliation_model, model)
-    )
-    referenced_state_evidence_hydrator = (
-        None
-        if belief_reconciliation_model is None and state_embedding_transport is None
-        else retrieval
     )
     goals = PostgresGoalStore(connect, clock=clock)
     graph = PostgresGoalGraphStore(connect)
@@ -251,6 +267,7 @@ def compose_runtime(
     decisions = PostgresDecisionStore(connect)
     delegations = PostgresDelegationStore(connect)
     scenarios = PostgresScenarioStore(connect)
+    product_requests = PostgresProductRequests(connect)
     semantic_loop = SemanticLoop(
         selected_model,
         retrieval,
@@ -260,9 +277,11 @@ def compose_runtime(
         journal,
         investigations,
         object_states,
-        referenced_state_evidence_hydrator,
+        retrieval,
         search_replay_resolver=retrieval,
         goal_store=goals,
+        publication_transaction=database_scope.publication,
+        question_cancelled=product_requests.cancelled,
     )
     if assimilation_batch_policy is not None and assimilation_batch_size != 1:
         raise ValueError("set assimilation_batch_size or assimilation_batch_policy, not both")
@@ -282,6 +301,7 @@ def compose_runtime(
         lease_duration=workflow_lease_duration,
         max_attempts=workflow_max_attempts,
         fault_injector=assimilation_fault_injector,
+        ownership_scope=database_scope.owned,
     )
     document_checkpoints = PostgresDocumentCheckpoints(connect, clock=clock)
     document_routes = DocumentRouteCoordinator(
@@ -320,20 +340,80 @@ def compose_runtime(
         evidence,
         goal_store=goals,
         object_reader=objects,
+        state_reader=object_states,
+        product_requests=product_requests,
+        learning_input_authorizer=lambda principal, reference: (
+            scientific_learning_reader.authorize_completed_input(principal, reference)
+        ),
+        product_config=config,
+        question_index=(
+            None
+            if question_embedding_transport is None
+            else QuestionIndex(connect, question_embedding_transport)
+        ),
+    )
+    scientific_learning_reader = PostgresScientificLearningLoop(
+        connect,
+        cast(ScientificLearningModel, scientific_learning_model),
+        object_states,
+        learning,
+        investigations,
+        clock=clock,
+        retrieval=retrieval,
+        goal_reader=GoalLearningReader(
+            connect,
+            retrieval,
+            goals,
+            answering,
+            clock=clock,
+            gap_authorizer=goal_gap_reader_authorizer or goal_gap_authorizer,
+            next_authorizer=goal_next_authorizer,
+            outcome_authorizer=goal_outcome_authorizer,
+        ),
+    )
+    scientific_learning_loop = (
+        scientific_learning_reader if scientific_learning_model is not None else None
+    )
+    goal_reviews = GoalReviewService(
+        connect,
+        model=goal_review_model,
+        authorizer=goal_review_authorizer,
+        consolidation_authorizer=goal_consolidation_authorizer,
+        clock=clock,
+    )
+    person_goals = PersonGoalService(
+        connect,
+        owner_object_ids=person_goal_owner_object_ids,
+        reader_authorizer=goal_gap_reader_authorizer,
+        model=person_goal_model,
+        authorizer=person_goal_authorizer,
+        person_object_id=person_goal_actor_object_id,
+        clock=clock,
+    )
+    goal_question_config = goal_gap_config or config.model_copy(
+        update={
+            "prompt_version": SemanticExecutionConfig().prompt_version,
+            "protocol_version": SemanticExecutionConfig().protocol_version,
+        }
+    )
+    unified_goals = scientific_learning_model is not None and callable(
+        getattr(scientific_learning_model, "run_goal_reasoning_with_tools", None)
     )
     goal_gaps = GoalGapService(
         connect,
+        reasoner=(
+            lambda principal, refresh_id: cast(GoalReasoningCoordinator, goal_reasoning).refresh(
+                principal, refresh_id
+            )
+        )
+        if unified_goals
+        else None,
         answering=answering,
         retrieval=retrieval,
         goals=goals,
         store=PostgresGoalGapStore(connect, clock=clock),
-        config=goal_gap_config
-        or config.model_copy(
-            update={
-                "prompt_version": SemanticExecutionConfig().prompt_version,
-                "protocol_version": SemanticExecutionConfig().protocol_version,
-            }
-        ),
+        connection_reader=goal_reviews.connections,
+        config=goal_question_config,
         authorizer=goal_gap_authorizer,
         reader_authorizer=goal_gap_reader_authorizer,
         clock=clock,
@@ -341,31 +421,59 @@ def compose_runtime(
     declarations = GoalDeclarationService(
         connect, authorizer=goal_declaration_authorizer, clock=clock
     )
+    decision_service = DecisionService(
+        retrieval=retrieval,
+        goals=goals,
+        authorities=authority_bindings,
+        decisions=decisions,
+        delegations=delegations,
+        authorizer=decision_authorizer,
+        clock=clock,
+    )
+    goal_next = GoalNextService(
+        connect,
+        reasoner=(
+            lambda principal, goal_id, command: cast(
+                GoalReasoningCoordinator, goal_reasoning
+            ).resolve(principal, goal_id, command)
+        )
+        if unified_goals
+        else None,
+        answering=answering,
+        retrieval=retrieval,
+        goals=goals,
+        gaps=goal_gaps,
+        gap_store=PostgresGoalGapStore(connect, clock=clock),
+        config=goal_question_config,
+        authorizer=goal_next_authorizer,
+        inquiry_authorizer=goal_next_inquiry_authorizer,
+        declarations=declarations,
+        decisions=decision_service,
+        clock=clock,
+    )
+    goal_reasoning = (
+        GoalReasoningCoordinator(
+            scientific_learning_model, answering, semantic_loop, goal_gaps, goal_next
+        )
+        if unified_goals
+        else None
+    )
+    goal_outcomes = GoalOutcomeService(
+        connect,
+        answering=answering,
+        retrieval=retrieval,
+        gaps=goal_gaps,
+        config=goal_question_config,
+        authorizer=goal_outcome_authorizer,
+        observation_authorizer=goal_outcome_observation_authorizer,
+        clock=clock,
+    )
     return RuntimeApplication(
         connect=connect,
-        goal_outcomes=GoalOutcomeService(
-            connect,
-            answering=answering,
-            retrieval=retrieval,
-            gaps=goal_gaps,
-            config=goal_gap_config or config,
-            authorizer=goal_outcome_authorizer,
-            observation_authorizer=goal_outcome_observation_authorizer,
-            clock=clock,
-        ),
-        goal_next=GoalNextService(
-            connect,
-            answering=answering,
-            retrieval=retrieval,
-            goals=goals,
-            gaps=goal_gaps,
-            gap_store=PostgresGoalGapStore(connect, clock=clock),
-            config=goal_gap_config or config,
-            authorizer=goal_next_authorizer,
-            inquiry_authorizer=goal_next_inquiry_authorizer,
-            declarations=declarations,
-            clock=clock,
-        ),
+        database_scope=database_scope,
+        goal_reasoning=goal_reasoning,
+        goal_outcomes=goal_outcomes,
+        goal_next=goal_next,
         goal_gaps=goal_gaps,
         goal_graphs=GoalGraphService(
             retrieval=retrieval,
@@ -382,15 +490,7 @@ def compose_runtime(
             authorizer=authority_binding_authorizer,
         ),
         decisions=decisions,
-        decision_service=DecisionService(
-            retrieval=retrieval,
-            goals=goals,
-            authorities=authority_bindings,
-            decisions=decisions,
-            delegations=delegations,
-            authorizer=decision_authorizer,
-            clock=clock,
-        ),
+        decision_service=decision_service,
         delegations=delegations,
         delegation_service=DelegationService(
             retrieval=retrieval,
@@ -420,8 +520,14 @@ def compose_runtime(
             connect,
             goal_gaps,
             authorizer=goal_gap_worker_authorizer,
+            review=goal_reviews.run_once if goal_reviews.configured else None,
+            person_review=person_goals.run_once if person_goals.configured else None,
+            next_service=goal_next,
+            outcome_service=goal_outcomes,
             clock=clock,
         ),
+        goal_reviews=goal_reviews,
+        person_goals=person_goals,
         goals=goals,
         goal_declarations=declarations,
         normal_write_capabilities=write_capabilities,
@@ -439,7 +545,21 @@ def compose_runtime(
         learning_worker=(
             None
             if scientific_learning_loop is None
-            else BackgroundLearningWorker(connect, scientific_learning_loop, retrieval, clock=clock)
+            else BackgroundLearningWorker(
+                connect,
+                scientific_learning_loop,
+                retrieval,
+                clock=clock,
+                goal_review=goal_reviews.run_once if goal_reviews.configured else None,
+                identity_review=None
+                if identity_review_model is None
+                else IdentityReviewTask(
+                    IdentityReviewReader(connect, evidence, objects),
+                    identity_review_model,
+                    evidence,
+                    objects,
+                ),
+            )
         ),
         semantic_loop=semantic_loop,
         assimilation_jobs=assimilation_jobs,

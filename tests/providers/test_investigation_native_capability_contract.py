@@ -17,7 +17,9 @@ def test_resolution_only_guidance_forbids_opening_assessment():
     request = _request().model_copy(
         update={"allowed_tools": (SemanticToolName.RESOLVE_INVESTIGATION,)}
     )
-    assert "Omit investigation_assessment entirely" in _belief_reconciliation_prompt(request)
+    assert "Do not perform a separate per-trigger Investigation review" in (
+        _belief_reconciliation_prompt(request)
+    )
     schema = _belief_reconciliation_output_schema(request, dynamic_identity=True)
     final = next(
         item

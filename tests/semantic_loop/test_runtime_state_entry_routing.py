@@ -34,8 +34,10 @@ from fyralis.semantic_loop.object_states import (
     ObjectLocalStateSnapshot,
 )
 from fyralis.semantic_loop.prompts import STATE_ONLY_PROMPT_VERSION, STATE_ONLY_PROTOCOL_VERSION
+from fyralis.semantic_loop.state_entry_routing import StateEntryRoutingObjectMetadata
 from fyralis.semantic_loop.runtime import (
     _ExecutionState,
+    _mentioned_state_seed_ids,
     _object_local_state_contexts,
     _object_state_target_handles,
     _required_state_review_entry_handles,
@@ -47,6 +49,74 @@ from tests.retrieval.conftest import (
     register_object,
 )
 from tests.support.semantic_loop_runtime_state_entry_routing import _target
+
+
+def test_unbound_exact_candidate_exposes_prior_state_on_first_turn(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    retrieval = PostgresRetrieval(connection_factory)
+    viewer = principal(tenant)
+    ledger = register_object(object_registry, tenant, "Ledger", "routing-ledger")
+    trigger = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="routing-unbound-source",
+        item="status",
+        content="Ledger discussed the borrowing integration.",
+    )
+    context = retrieval.bootstrap(
+        tenant,
+        viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("routing-before-identity"),
+            trigger_evidence_id=trigger.evidence_id,
+            object_ids=(ledger.object_id,),
+        ),
+    )
+    target = _target(
+        object_id=ledger.object_id,
+        canonical_name="Ledger",
+        evidence_id=trigger.evidence_id,
+        ordinal=0,
+        instant=instant,
+        write_scope="direct",
+        synthesized=False,
+    )
+    state = _ExecutionState(
+        exposure=retrieval.expose(tenant, viewer, context),
+        context=context,
+        object_state_snapshot=ObjectLocalStateSnapshot(
+            access_scope_digest=context.snapshot.access_scope_digest,
+            targets=(target,),
+        ),
+    )
+    request = SemanticRunRequest(
+        tenant_id=tenant,
+        semantic_run_id=context.snapshot.scope_id,
+        principal=viewer,
+        mode=RunMode.ASSIMILATE,
+        capabilities=frozenset({RunCapability.OBJECT_STATE}),
+        context=context,
+        direct_state_object_ids=(ledger.object_id,),
+    )
+
+    assert state.exposure.evidence[0].bound_object_ids == ()
+    routed = _object_local_state_contexts(request, state)
+    assert [(item.entry, item.presentation) for owner in routed for item in owner.entries] == [
+        (target.current.active_entries[0].handle, "detailed")
+    ]
+    assert _mentioned_state_seed_ids(
+        "The ledger records changed.",
+        (ledger.object_id,),
+        {ledger.object_id: StateEntryRoutingObjectMetadata(
+            object_id=ledger.object_id, name="Ledger"
+        )},
+    ) == (ledger.object_id,)
 
 
 @pytest.mark.parametrize("all_relevant", [False, True])
@@ -124,6 +194,9 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
         mode=RunMode.ASSIMILATE,
         capabilities=frozenset({RunCapability.OBJECT_STATE}),
         context=context,
+        direct_state_object_ids=tuple(
+            item.object_id for item in (objects if all_relevant else objects[:1])
+        ),
         config=SemanticExecutionConfig(
             prompt_version=STATE_ONLY_PROMPT_VERSION,
             protocol_version=STATE_ONLY_PROTOCOL_VERSION,
@@ -139,8 +212,8 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
     expected_required = set()  # No changed Evidence was supplied for mandatory review.
 
     assert routed == replayed
-    assert len(entries) == (30 if all_relevant else 4)
-    assert len(detailed) == (30 if all_relevant else 4)
+    assert len(entries) == (30 if all_relevant else 2)
+    assert len(detailed) == (30 if all_relevant else 2)
     assert catalog == ()
     assert targets[27].current is not None
     assert targets[28].current is not None
@@ -149,8 +222,8 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
     assert hard_required <= {entry.entry for entry in detailed}
     if not all_relevant:
         visible_handles = {entry.entry for entry in entries}
-        assert targets[28].current.active_entries[0].handle in visible_handles
-        assert targets[29].current.active_entries[0].handle in visible_handles
+        assert targets[28].current.active_entries[0].handle not in visible_handles
+        assert targets[29].current.active_entries[0].handle not in visible_handles
     assert set(required) == expected_required
     assert not {entry.entry for entry in catalog} & set(required)
     assert {entry.entry for entry in catalog} <= {entry.entry for entry in entries}

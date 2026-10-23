@@ -37,6 +37,58 @@ class GapInquiryAdmission(Contract):
     rejection_code: str | None = None
 
 
+def _inquiry_openings(
+    principal: PrincipalContext,
+    released: ReleasedQuestionAnswer,
+    proposals: tuple[GoalGapInquiryProposal, ...],
+    access: tuple[str, ...],
+    *,
+    extra_evidence_ids: tuple[EvidenceId, ...] = (),
+    extra_object_ids: tuple[ObjectId, ...] = (),
+) -> tuple[InvestigationOpenEffect, ...]:
+    """Bind bounded semantic intent separately from complete host-owned input access."""
+    receipt = released.receipt
+    if receipt.request.principal != principal:
+        raise PermissionError("Inquiry inputs belong to another principal")
+    snapshot = receipt.request.snapshot
+    if snapshot is None:
+        raise ValueError("Inquiry inputs require the released snapshot")
+    evidence_ids = tuple(sorted(set(receipt.evidence_ids) | set(extra_evidence_ids)))
+    object_ids = tuple(sorted(set(receipt.object_ids) | set(extra_object_ids)))
+    evidence = {
+        make_run_handle(principal.tenant_id, snapshot, HandleKind.EVIDENCE, str(eid)): eid
+        for eid in evidence_ids
+    }
+    objects = {
+        make_run_handle(principal.tenant_id, snapshot, HandleKind.OBJECT, str(oid)): oid
+        for oid in object_ids
+    }
+    openings = []
+    for ordinal, proposal in enumerate(proposals, 1):
+        if not set(proposal.basis_evidence) <= evidence.keys():
+            raise ValueError("unissued inquiry basis; choose sources issued in the released input")
+        if not set(proposal.focus_objects) <= objects.keys():
+            raise ValueError("unissued inquiry focus; choose Objects issued in the released input")
+        openings.append(
+            InvestigationOpenEffect(
+                effect_ordinal=ordinal,
+                question=proposal.question,
+                normalized_question=normalize_investigation_question(proposal.question),
+                materiality=proposal.materiality,
+                resolution_need=proposal.resolution_need,
+                focus_object_ids=tuple(sorted({objects[h] for h in proposal.focus_objects})),
+                seed_evidence_ids=tuple(sorted({evidence[h] for h in proposal.basis_evidence})),
+                input_evidence_ids=evidence_ids,
+                input_object_ids=object_ids,
+                access_compartments=access,
+                reviewed_investigation_ids=proposal.reviewed_investigation_ids,
+                novelty_reason=proposal.novelty_reason,
+                reuse_investigation_id=proposal.reuse_investigation_id,
+            )
+        )
+    return tuple(openings)
+
+
 def admit_inquiry_proposals(
     connect: Callable[[], AbstractContextManager[Connection[Any]]],
     principal: PrincipalContext,
@@ -57,11 +109,8 @@ def admit_inquiry_proposals(
             evidence_ids = tuple(
                 sorted(set(receipt.evidence_ids) | set(extra_evidence_ids), key=str)
             )
-            # Every input may influence inquiry wording. The existing Investigation
-            # contract holds at most eight original seed sources; never drop private
-            # uncited inputs merely to fit. A larger group remains a rejected proposal.
-            if not 1 <= len(evidence_ids) <= 8:
-                raise ValueError("inquiry input closure exceeds existing seed contract")
+            # Keep every potentially influential input for access. Semantic seeds and
+            # focus come from the independently admitted, bounded proposal below.
             originals = EvidenceLedger(cast(Any, connect)).get_many(
                 principal.tenant_id, evidence_ids, principal
             )
@@ -76,36 +125,17 @@ def admit_inquiry_proposals(
             )
             snapshot = receipt.request.snapshot
             assert snapshot is not None
-            evidence = {
-                make_run_handle(principal.tenant_id, snapshot, HandleKind.EVIDENCE, str(eid)): eid
-                for eid in evidence_ids
-            }
-            objects = {
-                make_run_handle(principal.tenant_id, snapshot, HandleKind.OBJECT, str(oid)): oid
-                for oid in {*receipt.object_ids, *extra_object_ids}
-            }
             store = PostgresInvestigationStore(cast(Any, connect), clock=clock)
             questions = []
-            openings = []
-            for ordinal, proposal in enumerate(proposals, 1):
-                if not set(proposal.basis_evidence) <= evidence.keys():
-                    raise ValueError("unissued inquiry basis")
-                if not set(proposal.focus_objects) <= objects.keys():
-                    raise ValueError("unissued inquiry focus")
-                opening = InvestigationOpenEffect(
-                    effect_ordinal=ordinal,
-                    question=proposal.question,
-                    normalized_question=normalize_investigation_question(proposal.question),
-                    materiality=proposal.materiality,
-                    resolution_need=proposal.resolution_need,
-                    # Preserve visibility of every Object input, including uncited names.
-                    focus_object_ids=tuple(sorted(set(objects.values()), key=str)),
-                    seed_evidence_ids=evidence_ids,
-                    access_compartments=access,
-                    reviewed_investigation_ids=proposal.reviewed_investigation_ids,
-                    novelty_reason=proposal.novelty_reason,
-                    reuse_investigation_id=proposal.reuse_investigation_id,
-                )
+            openings = _inquiry_openings(
+                principal,
+                released,
+                proposals,
+                access,
+                extra_evidence_ids=extra_evidence_ids,
+                extra_object_ids=extra_object_ids,
+            )
+            for opening in openings:
                 store.validate_opening(
                     principal.tenant_id,
                     principal,
@@ -113,7 +143,6 @@ def admit_inquiry_proposals(
                     evidence_cutoff_sequence=snapshot.evidence_cutoff_sequence,
                     snapshot=snapshot,
                 )
-                openings.append(opening)
             store.apply_effects(
                 principal.tenant_id,
                 answer.question_run_id,

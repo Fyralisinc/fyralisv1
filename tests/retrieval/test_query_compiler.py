@@ -275,3 +275,24 @@ def test_explicit_scope_is_not_widened_by_natural_language_names() -> None:
     assert frame.hard_object_ids == ("alder", "cedar")
     assert frame.soft_object_ids == ("birch",)
     assert frame.constraint_state == ConstraintState.RESOLVED_NONEMPTY
+
+
+@pytest.mark.parametrize(
+    "suffix", ["affect Koshi later?", "affect Koshi and what effects were observed later?"]
+)
+def test_event_date_does_not_become_an_evidence_date_from_observed_word(suffix):
+    frame = compile_questions(
+        ("How did Fluid withdrawal on 2026-08-25 " + suffix,),
+        SearchAnchorSet(mode=BootstrapMode.ANSWER),
+        frozen_at=FROZEN,
+    )[0]
+    assert not frame.time_constraints
+
+
+def test_explicit_publication_date_still_filters():
+    frame = compile_questions(
+        ("Find sources published on 2026-08-25 about later effects",),
+        SearchAnchorSet(mode=BootstrapMode.ANSWER),
+        frozen_at=FROZEN,
+    )[0]
+    assert frame.time_constraints[0].role == TimeRole.SOURCE_CREATED

@@ -32,6 +32,71 @@ def test_atomic_creation_binding_replay_and_private_visibility(
     assert not object_registry.resolve(tenant, "Lantern", _principal(tenant)).object_handles
     assert object_registry.get(tenant, obj, private).canonical_name == "Lantern"
     assert object_registry.get_binding(tenant, result.binding_ids[0], _principal(tenant)) is None
+    public_source = _commit_evidence(evidence_ledger, tenant, "Lantern is mentioned.", "public")
+    assert not service.preview_exact_source_names(
+        tenant,
+        _principal(tenant),
+        public_source.evidence_id,
+        as_of_sequence=public_source.evidence_sequence,
+    ).candidates
+    assert {
+        candidate.object_id
+        for candidate in service.preview_exact_source_names(
+            tenant,
+            private,
+            evidence.evidence_id,
+            as_of_sequence=public_source.evidence_sequence,
+        ).candidates
+    } == {obj}
+    late_source = _commit_evidence(
+        evidence_ledger,
+        tenant,
+        ("Joseph Rosenfield: Yes. David Seroy: Okay. " * 80) + "lantern remains active.",
+        "late-name",
+        compartments=frozenset({"private"}),
+    )
+    assert obj in {
+        candidate.object_id
+        for candidate in service.preview_exact_source_names(
+            tenant,
+            private,
+            late_source.evidence_id,
+            as_of_sequence=late_source.evidence_sequence,
+        ).candidates
+    }
+
+
+def test_exact_source_lookup_prioritizes_lowercase_organization_over_speakers(
+    connection_factory, evidence_ledger, object_registry, tenant
+):
+    from fyralis.objects import RegisterObjectRequest
+
+    for name, kind in (
+        ("Joseph Rosenfield", ObjectKind.PERSON),
+        ("David Seroy", ObjectKind.PERSON),
+        ("Michael Lewellen", ObjectKind.PERSON),
+        ("Stefano Pepe", ObjectKind.PERSON),
+        ("Turnkey", ObjectKind.ORGANIZATION),
+    ):
+        object_registry.register(
+            RegisterObjectRequest(tenant_id=tenant, kind=kind, canonical_name=name),
+            f"register:{name}",
+        )
+    source = _commit_evidence(
+        evidence_ledger,
+        tenant,
+        ("Joseph Rosenfield: David Seroy and Michael Lewellen met Stefano Pepe. " * 20)
+        + "Later, turnkey discussed its wallet integration.",
+        "lowercase-org",
+    )
+    service = IdentityService(connection_factory, evidence_ledger, object_registry, NewProject())
+    context = service.preview_exact_source_names(
+        tenant,
+        _principal(tenant),
+        source.evidence_id,
+        as_of_sequence=source.evidence_sequence,
+    )
+    assert context.candidates[0].name == "Turnkey"
 
 
 def test_fault_rolls_back_objects_and_reuses_saved_model_output(

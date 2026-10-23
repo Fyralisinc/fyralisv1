@@ -21,6 +21,9 @@ class ProductBrowserSessionApp:
         origin: str,
         secure_cookie: bool = True,
         token_factory: Callable[[], str] | None = None,
+        actor_object_id: str | None = None,
+        operation_availability: Mapping[str, bool] | None = None,
+        goal_owner_options: tuple[Mapping[str, str], ...] = (),
     ) -> None:
         self._app = app
         self._bearer = bearer_secret
@@ -28,6 +31,15 @@ class ProductBrowserSessionApp:
         self._secure_cookie = secure_cookie
         self._token_factory = token_factory or (lambda: secrets.token_urlsafe(32))
         self._sessions: dict[str, str] = {}
+        self._metadata = (
+            {
+                "actor_object_id": actor_object_id,
+                "operations": dict(operation_availability or {}),
+                "goal_owner_options": [dict(item) for item in goal_owner_options],
+            }
+            if actor_object_id is not None or operation_availability is not None
+            else {}
+        )
 
     async def __call__(
         self,
@@ -92,7 +104,7 @@ class ProductBrowserSessionApp:
         await self._json(
             send,
             201,
-            {"authenticated": True, "csrf_token": csrf},
+            {"authenticated": True, "csrf_token": csrf, **self._metadata},
             extra_headers=[(b"set-cookie", f"fyralis_session={token}{flags}".encode())],
         )
 
@@ -103,7 +115,9 @@ class ProductBrowserSessionApp:
         if session is None:
             await self._json(send, 401, {"error": "authentication_required"})
             return
-        await self._json(send, 200, {"authenticated": True, "csrf_token": session[1]})
+        await self._json(
+            send, 200, {"authenticated": True, "csrf_token": session[1], **self._metadata}
+        )
 
     async def _logout(
         self, headers: Mapping[str, str], send: Callable[[dict[str, Any]], Awaitable[None]]

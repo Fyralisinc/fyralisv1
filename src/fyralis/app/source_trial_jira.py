@@ -33,6 +33,7 @@ from fyralis.ingestion import (
     trial_source_descriptor_v2,
 )
 from fyralis.objects import (
+    AddSourceReferenceRequest,
     BindEvidenceRequest,
     Mention,
     ObjectKind,
@@ -223,6 +224,20 @@ class JiraTrialSourceImporterV3:
                     ),
                 )
                 registered[key] = result.object.object_id
+                if namespace == "jira.user.id":
+                    objects.add_source_reference(
+                        AddSourceReferenceRequest(
+                            tenant_id=tenant_id,
+                            object_id=result.object.object_id,
+                            source_reference=self._reference(
+                                observation, "author", f"jira:user:{value}"
+                            ),
+                        ),
+                        _command(
+                            "jira-register-actor-author-v3",
+                            [str(tenant_id), str(reference.source_instance_id), value],
+                        ),
+                    )
         return registered
 
     def _bind_observation(
@@ -328,6 +343,7 @@ class JiraTrialSourceImporterV3:
                   ON decision.tenant_id = binding.tenant_id
                  AND decision.binding_id = binding.binding_id
                 WHERE route.tenant_id = %s AND item.evidence_id = ANY(%s)
+                  AND route.reassessment_of_event_id IS NULL
                 GROUP BY route.event_id, route.status
                 """,
                 (str(tenant_id), list(evidence_ids)),

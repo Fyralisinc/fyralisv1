@@ -246,6 +246,11 @@ def test_trial_import_source_scopes_actors_and_exactly_binds_curated_entities(
         ).fetchall()
         assert len(actor_rows) == 2
         assert actor_rows[0][1] != actor_rows[1][1]
+        canonical_authors = connection.execute(
+            "SELECT source_instance_id,object_id FROM objects.object_source_refs "
+            "WHERE reference_namespace='author' ORDER BY source_instance_id"
+        ).fetchall()
+        assert canonical_authors == actor_rows  # Same People, both native and generic keys.
         assert connection.execute(
             """
             SELECT count(*)
@@ -254,6 +259,49 @@ def test_trial_import_source_scopes_actors_and_exactly_binds_curated_entities(
               AND resolution_kind = 'resolved'
             """
         ).fetchone() == (2,)
+
+
+def test_imported_native_actor_is_available_for_author_fallback(
+    connection_factory, instant, tmp_path
+):
+    from fyralis.app import compose_runtime
+    from fyralis.foundation import PrincipalContext, PrincipalId
+    from fyralis.objects import IdentityModelOutput, anchor_identity_output
+    from fyralis.providers import ScriptedProvider
+    from tests.support.app_identity_ingestion import NoModel
+
+    source = _slack_observation(1)
+    source = source.model_copy(
+        update={"payload": source.payload.model_copy(
+            update={"text": "We work on garbled circuit designs."}
+        )}
+    )
+    TrialSourceImporterV1(connection_factory, clock=FrozenClock(instant)).run(
+        (_spool(tmp_path / "native-author", (source,)),), tmp_path / "receipt.json"
+    )
+    viewer = PrincipalContext(
+        tenant_id=source.authority_assertion.tenant_id,
+        principal_id=PrincipalId("source-trial-live-think"),
+        compartments=frozenset(),
+        policy_version=1,
+    )
+    app = compose_runtime(connection_factory, ScriptedProvider(()), identity_model=NoModel())
+    with connection_factory() as connection:
+        evidence_id = connection.execute("SELECT evidence_id FROM evidence.items").fetchone()[0]
+    context = app.identities.preview_compact(
+        viewer.tenant_id, viewer, evidence_id, as_of_sequence=1
+    )
+    author = context.trigger.author_object_id
+    assert author is not None
+    output = IdentityModelOutput.model_validate_json(json.dumps({"proposals": [{
+        "action": "match", "mention": {"text": "We", "quote": "We work on"},
+        "targets": [str(author)],
+        "support": [{"evidence_id": evidence_id, "quote": "We work on"}],
+        "author_fallback": True,
+        "reason": "Attribution to the authenticated reporter; group identity is unspecified.",
+    }]}))
+    anchored = anchor_identity_output(context, output)
+    assert anchored.proposals[0].targets == (str(author),)
 
 
 def test_trial_import_abstains_when_curated_entity_alias_is_ambiguous(

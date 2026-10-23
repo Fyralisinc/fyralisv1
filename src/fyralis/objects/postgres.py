@@ -866,6 +866,26 @@ class ObjectRegistry:
                     "identity correction cannot broaden affected source authority"
                 )
 
+    def visible_ids(
+        self, tenant_id: TenantId, object_ids: tuple[ObjectId, ...], principal: PrincipalContext
+    ) -> frozenset[ObjectId]:
+        """Check exact identity access in one query without loading names or aliases."""
+        if principal.tenant_id != tenant_id or not object_ids:
+            return frozenset()
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                "SELECT object_id FROM objects.objects WHERE tenant_id=%s "
+                "AND object_id=ANY(%s::text[]) AND objects.identity_visible("
+                "tenant_id,object_id,%s,%s::text[])",
+                (
+                    str(tenant_id),
+                    list(map(str, object_ids)),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                ),
+            )
+            return frozenset(ObjectId(row["object_id"]) for row in cursor.fetchall())
+
     def get(
         self, tenant_id: TenantId, object_id: ObjectId, principal: PrincipalContext
     ) -> Object | None:

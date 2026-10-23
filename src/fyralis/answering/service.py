@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable, Generator
 from typing import TYPE_CHECKING, cast
 
 from fyralis.answering.errors import (
@@ -9,6 +10,7 @@ from fyralis.answering.errors import (
     QuestionCoverageChanged,
     QuestionNotAnswered,
 )
+from fyralis.answering.steps import drive_steps
 from fyralis.answering.types import (
     GroundedAnswer,
     QuestionReleaseReceipt,
@@ -18,24 +20,46 @@ from fyralis.answering.types import (
     ReleasedQuestionAnswer,
 )
 from fyralis.evidence import DocumentCatalog, DocumentCitationMetadata, EvidenceReader
-from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, PropositionId, RunHandle
+from fyralis.foundation import (
+    EvidenceId,
+    HandleKind,
+    ObjectId,
+    PrincipalContext,
+    PropositionId,
+    RunHandle,
+)
 from fyralis.objects import ObjectReader
 from fyralis.retrieval import (
     BootstrapMode,
     Bootstrapper,
     BootstrapRequest,
+    BudgetReport,
     ContextBundle,
     ContextEvidence,
+    ContextTrigger,
+    CoverageLimitations,
+    EvidenceHydrator,
+    ExposureResolver,
+    ReconciliationCoverage,
     ReconciliationCoverageInput,
     RetrievalBudget,
+    RetrievalHandleError,
+    RetrievalLane,
+    RetrievalNotFound,
     RetrievalSnapshot,
+    Retriever,
+    SearchAnchorSet,
+    SearchRequest,
+    make_run_handle,
 )
 from fyralis.semantic_loop import (
     GOAL_READING_GUIDANCE,
     AnswerSearchCoverage,
+    LearningRunInput,
     RunCapability,
     RunMode,
     SemanticDisposition,
+    SemanticExecutionConfig,
     SemanticRunOutcome,
     SemanticRunRequest,
     strip_citations,
@@ -43,11 +67,18 @@ from fyralis.semantic_loop import (
 from fyralis.workflows import ReconciliationCoverageReader, SemanticRunner
 
 if TYPE_CHECKING:
+    from fyralis.answering.product_requests import PostgresProductRequests
+    from fyralis.answering.question_index import QuestionIndex
     from fyralis.semantic_loop import GoalVersion, PostgresGoalStore
+    from fyralis.semantic_loop.object_states import PostgresObjectLocalStateStore
 
 
 class QuestionAnsweringService:
-    """Read-only question orchestration and trusted answer release."""
+    """Shared reasoning and protected receipts for Goal workflows and Ask fallback.
+
+    Product routing and durable requests live in product.ask, stored_answers and
+    product_requests. The shared native service is active code, not a retired Ask path.
+    """
 
     def __init__(
         self,
@@ -59,7 +90,14 @@ class QuestionAnsweringService:
         *,
         goal_store: PostgresGoalStore | None = None,
         object_reader: ObjectReader | None = None,
+        state_reader: PostgresObjectLocalStateStore | None = None,
+        question_index: QuestionIndex | None = None,
+        product_requests: PostgresProductRequests | None = None,
+        product_config: SemanticExecutionConfig | None = None,
+        learning_input_authorizer: Callable[[PrincipalContext, LearningRunInput], None]
+        | None = None,
     ) -> None:
+        self._learning_input_authorizer = learning_input_authorizer
         self._bootstrapper = bootstrapper
         self._semantic_runner = semantic_runner
         self._coverage_reader = coverage_reader
@@ -67,6 +105,62 @@ class QuestionAnsweringService:
         self._document_catalog = document_catalog
         self._goal_store = goal_store
         self._object_reader = object_reader
+        self._state_reader = state_reader
+        self._question_index = question_index
+        self.product_requests = product_requests
+        self.product_config = product_config or SemanticExecutionConfig()
+
+    def ask_product(
+        self, request: QuestionRequest, *, state_entry_version_id: str | None = None
+    ) -> GroundedAnswer:
+        """Product cascade. Specialized assessments keep their native receipt path.
+
+        Exact questions and explicitly selected current State can be released verbatim.
+        Discovery rank alone never permits answer reuse. No provider attempt or semantic
+        journal row is invented for a lookup that performs zero inference.
+        """
+        from fyralis.answering.stored_answers import clarify_subject, stored_answer
+
+        answer = stored_answer(self, request, state_entry_version_id=state_entry_version_id)
+        if answer is not None:
+            return answer
+        request = self.prepare_product_context(request)
+        clarification = clarify_subject(self, request)
+        if clarification is not None:
+            return clarification
+        return self.ask(request).model_copy(
+            update={"answer_origin": "synthesis"}
+        )
+
+    def prepare_product_context(self, request: QuestionRequest) -> QuestionRequest:
+        from fyralis.semantic_loop.question_intent import source_references
+
+        # Explicit references use frozen lexical State discovery after the native
+        # source reader has established identity and access; no embedding is needed.
+        if (request.state_candidate_version_ids or self._question_index is None
+                or source_references(request.question)):
+            return request
+        from fyralis.semantic_loop.object_states import ObjectLocalStateConflict
+        from fyralis.semantic_loop.question_intent import comparison_question
+
+        try:
+            ranked = self._question_index.nominate(
+                request.tenant_id,
+                request.question,
+                answer_context=True,
+                limit=32 if comparison_question(request.question) else 8,
+            )
+        except ObjectLocalStateConflict:
+            return request
+        return request.model_copy(
+            update={"state_candidate_version_ids": tuple(r[0] for r in ranked)}
+        )
+
+    def freeze_product_request(self, request: QuestionRequest) -> RetrievalSnapshot:
+        self.reauthorize_feedback(request)
+        return self._bootstrapper.freeze_snapshot(
+            request.tenant_id, request.principal, request.question_run_id, snapshot=request.snapshot
+        )
 
     def ask(self, request: QuestionRequest) -> GroundedAnswer:
         return cast(GroundedAnswer, self._ask(request, with_receipt=False))
@@ -80,6 +174,17 @@ class QuestionAnsweringService:
         *,
         with_receipt: bool,
     ) -> GroundedAnswer | ReleasedQuestionAnswer:
+        return drive_steps(
+            self.answer_steps(request, with_receipt=with_receipt), self._semantic_runner.run
+        )
+
+    def answer_steps(
+        self,
+        request: QuestionRequest,
+        *,
+        with_receipt: bool = True,
+    ) -> Generator[SemanticRunRequest, SemanticRunOutcome, GroundedAnswer | ReleasedQuestionAnswer]:
+        """The ordinary question preparation/release around an externally driven native turn."""
         self.reauthorize_feedback(request)
         coverage = self._coverage(request)
         bootstrap = BootstrapRequest(
@@ -87,17 +192,71 @@ class QuestionAnsweringService:
             scope_id=request.question_run_id,
             snapshot=request.snapshot,
             question=request.question,
+            # The actor is trusted orientation and a State nomination seed, not a
+            # requirement that every source bind to the person asking.
+            object_ids=(),
             reconciliation_coverage=coverage,
             budget=RetrievalBudget(
                 max_results=10,
                 max_characters=request.config.bootstrap_max_characters,
             ),
         )
-        context = self._bootstrapper.bootstrap(
-            request.tenant_id,
-            request.principal,
-            bootstrap,
+        # Product can start from nominated State or a selected Goal's exact source
+        # pointers. Reserve initial delivery for those before optional broad recall.
+        from fyralis.semantic_loop.question_intent import requires_originals, source_references
+
+        source_reads = (
+            source_references(request.question) if request.config.product_question else ()
         )
+        state_candidate_version_ids = request.state_candidate_version_ids
+        state_first = bool(request.config.product_question and (
+            source_reads or request.state_candidate_version_ids or request.goal_id is not None
+        ))
+        context = (
+            self._state_first_context(request, bootstrap, coverage)
+            if state_first or request.goal_id is not None
+            else self._bootstrapper.bootstrap(request.tenant_id, request.principal, bootstrap)
+        )
+        if source_reads:
+            try:
+                found = cast(Retriever, self._bootstrapper).search(
+                    request.tenant_id, request.principal,
+                    SearchRequest(
+                        questions=("Read the explicitly requested source originals.",),
+                        source_reads=source_reads,
+                        snapshot=context.snapshot,
+                        anchors=SearchAnchorSet(mode=BootstrapMode.ANSWER),
+                        budget=bootstrap.budget,
+                    ),
+                ).results
+            except (RetrievalNotFound, RetrievalHandleError) as error:
+                raise QuestionNotAnswered(str(error)) from error
+            state_candidate_version_ids = ()
+            if (len(source_reads) == 1 and not requires_originals(request.question)
+                    and self._state_reader is not None):
+                discovered = self._state_reader.search(
+                    request.tenant_id, request.principal, context.snapshot, request.question,
+                    candidate_entry_version_ids=request.state_candidate_version_ids,
+                    embedding_discovery=False,
+                )
+                family = {item.handle for item in found.visible_evidence}
+                state_candidate_version_ids = tuple(dict.fromkeys(
+                    entry.entry_version_id
+                    for target in discovered.targets if target.current is not None
+                    for entry in target.current.active_entries
+                    if all(make_run_handle(
+                        request.tenant_id, context.snapshot, HandleKind.EVIDENCE, str(eid)
+                    ) in family for eid in entry.full_support_evidence_ids)
+                ))
+            # Multi-reference questions retain the existing raw family union: one
+            # matching State must not silently stand in for a different requested key.
+            # The exact reader above always preserves missing/ambiguous/access checks.
+            # The exact originals are already read and authorized. Keep them beside
+            # qualified State so a missing detail needs no duplicate read/model turn.
+            context = found.model_copy(update={
+                "trigger": context.trigger,
+                "unsettled_reconciliation_coverage": context.unsettled_reconciliation_coverage,
+            })
         selected_goal = None
         goal_publication_sequence = None
         goal_processing_warnings: tuple[str, ...] = ()
@@ -162,6 +321,10 @@ class QuestionAnsweringService:
                 "grounded_objects": [
                     selected_names[item] for item in selected_goal.grounded_object_ids
                 ],
+                "contextual_objects": [
+                    selected_names[item]
+                    for item in getattr(selected_goal, "contextual_object_ids", ())
+                ],
             }
             bootstrap = bootstrap.model_copy(
                 update={
@@ -174,35 +337,86 @@ class QuestionAnsweringService:
                     ),
                 }
             )
-            context = self._bootstrapper.bootstrap(
-                request.tenant_id,
-                request.principal,
-                bootstrap,
+            source_profile = request.config.product_question or (
+                bool(request.context_evidence_ids)
+                and (
+                    request.goal_next_context is not None
+                    or request.goal_outcome_context is not None
+                )
+            ) or (
+                request.config.goal_gap and request.config.prompt_version.endswith(
+                    (
+                        ":goal-gap-v7",
+                        ":goal-gap-v8",
+                        ":goal-gap-v9",
+                        ":goal-gap-v10",
+                        ":goal-gap-v11",
+                        ":goal-gap-v12",
+                        ":goal-gap-v13",
+                    )
+                )
             )
-        outcome = self._semantic_runner.run(
-            SemanticRunRequest(
-                tenant_id=request.tenant_id,
-                semantic_run_id=request.question_run_id,
-                principal=request.principal,
-                mode=RunMode.QUESTION,
-                goal_next_context=request.goal_next_context,
-                goal_outcome_context=request.goal_outcome_context,
-                goal_feedback_context=request.goal_feedback_context,
-                capabilities=frozenset({RunCapability.SEARCH, RunCapability.ANSWER}),
-                context=context,
-                config=request.config,
+            if source_profile:
+                # Reserve the existing allowance for the selected version's original support.
+                # Optional keyword recall can continue through the ordinary Search path.
+                bootstrap = bootstrap.model_copy(
+                    update={
+                        "budget": RetrievalBudget(max_results=1, max_characters=256),
+                    }
+                )
+            context = (
+                context.model_copy(
+                    update={
+                        "trigger": context.trigger.model_copy(
+                            update={"question": bootstrap.question}
+                        )
+                    }
+                )
+                if state_first or source_profile
+                else self._bootstrapper.bootstrap(request.tenant_id, request.principal, bootstrap)
             )
+            if source_profile:
+                context = context.model_copy(
+                    update={
+                        "budget_report": context.budget_report.model_copy(
+                            update={
+                                "max_results": 10,
+                                "max_characters": request.config.bootstrap_max_characters,
+                            }
+                        ),
+                    }
+                )
+                context = self._goal_gap_sources(request, context, selected_goal)
+            elif request.config.goal_gap and request.config.prompt_version.endswith(":goal-gap-v6"):
+                context = self._goal_gap_sources(request, context, selected_goal)
+        outcome = yield SemanticRunRequest(
+            learning_run_inputs=request.learning_run_inputs,
+            tenant_id=request.tenant_id,
+            semantic_run_id=request.question_run_id,
+            principal=request.principal,
+            mode=RunMode.QUESTION,
+            question_state_entry_version_ids=state_candidate_version_ids,
+            question_actor_context=request.actor_context,
+            question_actor_object_id=request.actor_object_id,
+            goal_next_context=request.goal_next_context,
+            goal_outcome_context=request.goal_outcome_context,
+            goal_feedback_context=request.goal_feedback_context,
+            capabilities=frozenset({RunCapability.SEARCH, RunCapability.ANSWER}),
+            context=context,
+            config=request.config,
         )
         if self._coverage(request) != coverage:
             raise QuestionCoverageChanged(
                 "semantic workflow coverage changed during the question run"
             )
-        # A same-snapshot re-bootstrap rechecks current access policy immediately before release.
-        self._bootstrapper.bootstrap(
-            request.tenant_id,
-            request.principal,
-            bootstrap.model_copy(update={"snapshot": context.snapshot}),
-        )
+        # Receipt release below reauthorizes the full input closure, including uncited
+        # reads. Selecting broad new candidates cannot strengthen that check.
+        if not with_receipt:
+            self._bootstrapper.bootstrap(
+                request.tenant_id,
+                request.principal,
+                bootstrap.model_copy(update={"snapshot": context.snapshot}),
+            )
         if self._coverage(request) != coverage:
             raise QuestionCoverageChanged(
                 "semantic workflow coverage changed during final answer release"
@@ -283,6 +497,7 @@ class QuestionAnsweringService:
         released = ReleasedQuestionAnswer(
             answer=answer,
             receipt=QuestionReleaseReceipt(
+                version=2,
                 request=request.model_copy(
                     update={
                         "snapshot": context.snapshot,
@@ -301,8 +516,227 @@ class QuestionAnsweringService:
         self.reauthorize(request.principal, released)
         return released
 
+    def _state_first_context(
+        self,
+        request: QuestionRequest,
+        bootstrap: BootstrapRequest,
+        coverage: ReconciliationCoverageInput,
+    ) -> ContextBundle:
+        """A frozen question with no invented Evidence or claim of a corpus search."""
+        snapshot = self._bootstrapper.freeze_snapshot(
+            request.tenant_id,
+            request.principal,
+            request.question_run_id,
+            snapshot=request.snapshot,
+        )
+        return ContextBundle(
+            tenant_id=request.tenant_id,
+            mode=BootstrapMode.ANSWER,
+            snapshot=snapshot,
+            trigger=ContextTrigger(mode=BootstrapMode.ANSWER, question=request.question),
+            resolved_objects=(),
+            source_context=(),
+            current_propositions=(),
+            historical_predecessors=(),
+            directly_affected_propositions=(),
+            counterevidence_candidates=(),
+            visible_evidence=(),
+            why_retrieved=(),
+            unsettled_reconciliation_coverage=ReconciliationCoverage(
+                scope_id=coverage.scope_id,
+                complete=coverage.complete,
+                note=coverage.note,
+            ),
+            retrieval_coverage=CoverageLimitations(
+                searched_sources=(),
+                **{
+                    key: getattr(snapshot, key)
+                    for key in (
+                        "evidence_cutoff_sequence",
+                        "semantic_cutoff_version",
+                        "object_cutoff_version",
+                        "binding_cutoff_sequence",
+                        "document_catalog_version",
+                        "document_entitlement_version",
+                        "access_policy_version",
+                        "access_scope_digest",
+                    )
+                },
+                omissions=(
+                    "Initial context reserves delivery for selected knowledge and sources; "
+                    "broad Evidence Search was deferred.",
+                ),
+            ),
+            budget_report=BudgetReport(
+                max_results=bootstrap.budget.max_results,
+                max_characters=bootstrap.budget.max_characters,
+                consumed_results=0,
+                consumed_characters=0,
+            ),
+        )
+
+    def _goal_gap_sources(
+        self, request: QuestionRequest, context: ContextBundle, goal: GoalVersion
+    ) -> ContextBundle:
+        """Offer supplied Goal feedback and original support within the existing budget."""
+        evidence = {item.handle: item for item in context.visible_evidence}
+        objects = {item.handle: item for item in context.resolved_objects}
+        sources = {item.handle: item for item in context.source_context}
+        omitted = added_results = added_characters = 0
+        budget = context.budget_report
+        hydrator = cast(EvidenceHydrator, self._bootstrapper)
+        identifiers = tuple(
+            dict.fromkeys(
+                (
+                    *request.context_evidence_ids,
+                    *goal.operation_evidence_ids,
+                    *goal.supporting_evidence_ids,
+                )
+            )
+        )
+        hydration = hydrator.hydrate_evidence(
+            request.tenant_id, request.principal, context.snapshot, identifiers
+        ) if identifiers else None
+        hydrations = []
+        by_handle = {} if hydration is None else {e.handle: e for e in hydration.evidence}
+        for identifier in identifiers:
+            item = by_handle[make_run_handle(
+                request.tenant_id, context.snapshot, HandleKind.EVIDENCE, str(identifier)
+            )]
+            assert hydration is not None
+            handles = {*item.context_object_handles, item.author_object_handle}
+            hydrations.append(hydration.model_copy(update={
+                "evidence": (item,),
+                "objects": tuple(o for o in hydration.objects if o.handle in handles),
+                "sources": tuple(s for s in hydration.sources if s.handle == item.source_handle),
+            }))
+        # Fresh reports and later originals must not lose the fixed allowance to
+        # older intent support. Arrival time never makes an old report newer.
+        if request.config.prompt_version.endswith(":goal-gap-v13"):
+            hydrations.sort(
+                key=lambda hydration: max(
+                    (
+                        (
+                            bool((item.signal_type or "").startswith("human_goal_")),
+                            item.source_created_at.timestamp()
+                            if item.source_created_at
+                            else float("-inf"),
+                        )
+                        for item in hydration.evidence
+                    ),
+                    default=(False, float("-inf")),
+                ),
+                reverse=True,
+            )
+        for hydration in hydrations:
+            new_evidence = tuple(item for item in hydration.evidence if item.handle not in evidence)
+            new_objects = tuple(item for item in hydration.objects if item.handle not in objects)
+            new_sources = tuple(item for item in hydration.sources if item.handle not in sources)
+            cost = sum(
+                len(item.model_dump_json()) for item in (*new_evidence, *new_objects, *new_sources)
+            )
+            count = len(new_evidence)
+            if (
+                budget.consumed_results + added_results + count > budget.max_results
+                or budget.consumed_characters + added_characters + cost > budget.max_characters
+            ):
+                omitted += count
+                continue
+            evidence.update((item.handle, item) for item in new_evidence)
+            objects.update((item.handle, item) for item in new_objects)
+            sources.update((item.handle, item) for item in new_sources)
+            added_results += count
+            added_characters += cost
+        coverage = context.retrieval_coverage.model_copy(
+            update={"searched_sources": tuple(sources)}
+        )
+        if omitted:
+            coverage = coverage.model_copy(
+                update={
+                    "truncated": True,
+                    "omissions": (
+                        *coverage.omissions,
+                        "Selected Goal original support exceeds bootstrap budget",
+                    ),
+                }
+            )
+        return context.model_copy(
+            update={
+                "visible_evidence": tuple(evidence.values()),
+                "resolved_objects": tuple(objects.values()),
+                "source_context": tuple(sources.values()),
+                "retrieval_coverage": coverage,
+                "budget_report": budget.model_copy(
+                    update={
+                        "consumed_results": budget.consumed_results + added_results,
+                        "consumed_characters": budget.consumed_characters + added_characters,
+                        "omitted_results": budget.omitted_results + omitted,
+                        "truncated": bool(budget.omitted_results + omitted),
+                        "lane_reports": tuple(
+                            lane.model_copy(
+                                update={
+                                    "offered_results": lane.offered_results
+                                    + added_results
+                                    + omitted,
+                                    "selected_results": lane.selected_results + added_results,
+                                    "omitted_results": lane.omitted_results + omitted,
+                                }
+                            )
+                            if lane.lane == RetrievalLane.EVIDENCE
+                            else lane
+                            for lane in budget.lane_reports
+                        ),
+                    }
+                ),
+            }
+        )
+
+    def reauthorize_original(
+        self, principal: PrincipalContext, context: ContextBundle, item: ContextEvidence
+    ) -> None:
+        selected = context.model_copy(
+            update={
+                "visible_evidence": (item,),
+                "resolved_objects": (),
+                "current_propositions": (),
+                "historical_predecessors": (),
+                "directly_affected_propositions": (),
+            }
+        )
+        exposed = cast(ExposureResolver, self._bootstrapper).expose(
+            principal.tenant_id, principal, selected
+        )
+        ids = tuple(value.evidence_id for value in exposed.evidence)
+        visible = self._evidence_reader.get_many(principal.tenant_id, ids, principal)
+        if len(ids) != 1 or len(visible) != 1:
+            raise QuestionNotAnswered("Original Evidence is no longer authorized")
+
     def reauthorize_feedback(self, request: QuestionRequest) -> None:
         """Preserve every original dependency of supplied historical judgments."""
+        learning_inputs = list(request.learning_run_inputs)
+        for dependency in request.goal_feedback_inputs:
+            learning_inputs.extend(dependency.learning_run_inputs)
+        for item in {item.model_dump_json(): item for item in learning_inputs}.values():
+            if self._learning_input_authorizer is None:
+                raise QuestionNotAnswered("Shared Learning input authorization is unavailable")
+            self._learning_input_authorizer(request.principal, item)
+        if request.context_evidence_ids:
+            visible = self._evidence_reader.get_many(
+                request.tenant_id, request.context_evidence_ids, request.principal
+            )
+            if {e.evidence_id for e in visible} != set(request.context_evidence_ids):
+                raise QuestionNotAnswered("Goal connection input Evidence is inaccessible")
+        for oid in dict.fromkeys(
+            (
+                *request.context_object_ids,
+                *(() if request.actor_object_id is None else (request.actor_object_id,)),
+            )
+        ):
+            if (
+                self._object_reader is None
+                or self._object_reader.get(request.tenant_id, oid, request.principal) is None
+            ):
+                raise QuestionNotAnswered("Goal connection input Object is inaccessible")
         for dependency in request.goal_feedback_inputs:
             if dependency.principal != request.principal:
                 raise QuestionNotAnswered("Feedback belongs to another scope")
@@ -347,7 +781,7 @@ class QuestionAnsweringService:
         request = receipt.request
         self.reauthorize_feedback(request)
         if (
-            receipt.version != 1
+            receipt.version not in {1, 2}
             or principal != request.principal
             or answer.tenant_id != principal.tenant_id
             or answer.question_run_id != request.question_run_id
@@ -356,9 +790,16 @@ class QuestionAnsweringService:
             != receipt.answer_digest
         ):
             raise QuestionNotAnswered("Question release receipt does not match answer or principal")
-        if require_current_coverage and self._coverage(request) != receipt.coverage:
+        if require_current_coverage and not self._coverage_matches(
+            request, receipt.coverage, legacy_receipt=receipt.version == 1
+        ):
             raise QuestionCoverageChanged("Question processing coverage changed since assessment")
-        self._bootstrapper.bootstrap(request.tenant_id, principal, receipt.bootstrap)
+        self._bootstrapper.freeze_snapshot(
+            request.tenant_id,
+            principal,
+            receipt.bootstrap.scope_id,
+            snapshot=receipt.bootstrap.snapshot,
+        )
         verifier = getattr(self._semantic_runner, "reauthorize_question_inputs", None)
         if verifier is None:
             raise QuestionNotAnswered("Complete question input authorization is unavailable")
@@ -377,22 +818,30 @@ class QuestionAnsweringService:
         if receipt.object_ids:
             if self._object_reader is None:
                 raise QuestionNotAnswered("Question Object authorization is unavailable")
-            for object_id in receipt.object_ids:
-                if self._object_reader.get(request.tenant_id, object_id, principal) is None:
-                    raise QuestionNotAnswered("Question input Object is inaccessible")
+            visible_objects = self._object_reader.visible_ids(
+                request.tenant_id, receipt.object_ids, principal
+            )
+            if visible_objects != frozenset(receipt.object_ids):
+                raise QuestionNotAnswered("Question input Object is inaccessible")
         hydrator = getattr(self._bootstrapper, "hydrate_evidence", None)
         if receipt.evidence_ids:
             if hydrator is None:
                 raise QuestionNotAnswered("Frozen question input authorization is unavailable")
-            hydrated = hydrator(request.tenant_id, principal, answer.snapshot, receipt.evidence_ids)
+            # Source descriptors describe the Evidence actually exposed in a context.
+            # The full supporting closure is independently authorized below; rebuilding
+            # model-facing text for all of it is unnecessary for a saved-answer read.
+            exposed_ids = tuple(item.evidence_id for item in receipt.inputs.exposure.evidence)
+            hydrated = hydrator(request.tenant_id, principal, answer.snapshot, exposed_ids)
             sources = {item.handle: item for item in hydrated.sources}
             for context in receipt.inputs.contexts:
                 if any(sources.get(item.handle) != item for item in context.source_context):
                     raise QuestionNotAnswered(
                         "Question source descriptor changed or became inaccessible"
                     )
-        visible = self._evidence_reader.get_many(request.tenant_id, receipt.evidence_ids, principal)
-        if {item.evidence_id for item in visible} != set(receipt.evidence_ids):
+        visible = self._evidence_reader.visible_ids(
+            request.tenant_id, receipt.evidence_ids, principal
+        )
+        if visible != frozenset(receipt.evidence_ids):
             raise QuestionNotAnswered("Question input Evidence is inaccessible")
         if receipt.goal_history:
             if self._goal_store is None or request.goal_publication_sequence is None:
@@ -425,7 +874,9 @@ class QuestionAnsweringService:
                 != receipt.goal_processing_warnings
             ):
                 raise QuestionCoverageChanged("Goal processing changed since assessment")
-        if require_current_coverage and self._coverage(request) != receipt.coverage:
+        if require_current_coverage and not self._coverage_matches(
+            request, receipt.coverage, legacy_receipt=receipt.version == 1
+        ):
             raise QuestionCoverageChanged("Question coverage changed during cache authorization")
 
     def _goal_history(
@@ -458,7 +909,13 @@ class QuestionAnsweringService:
     def _goal_names(self, request: QuestionRequest, goal: GoalVersion) -> dict[ObjectId, str]:
         assert self._object_reader is not None
         names = {}
-        for object_id in dict.fromkeys((goal.owner_object_id, *goal.grounded_object_ids)):
+        for object_id in dict.fromkeys(
+            (
+                goal.owner_object_id,
+                *goal.grounded_object_ids,
+                *getattr(goal, "contextual_object_ids", ()),
+            )
+        ):
             item = self._object_reader.get(request.tenant_id, object_id, request.principal)
             if item is None:
                 raise QuestionNotAnswered("Selected Goal owner or grounding is inaccessible")
@@ -467,6 +924,28 @@ class QuestionAnsweringService:
 
     def _coverage(self, request: QuestionRequest) -> ReconciliationCoverageInput:
         inputs = self._coverage_reader.coverage(request.tenant_id, request.principal)
+        return self._combine_coverage(inputs)
+
+    def _coverage_matches(
+        self, request: QuestionRequest, saved: ReconciliationCoverageInput, *, legacy_receipt: bool
+    ) -> bool:
+        current = self._coverage(request)
+        if current == saved:
+            return True
+        # New issuance never gets the old accounting fallback. Version 1 receipts stay
+        # immutable; match their entire access-filtered scope, not merely its note.
+        if not legacy_receipt:
+            return False
+        legacy = getattr(self._coverage_reader, "legacy_coverage", None)
+        return (
+            legacy is not None
+            and self._combine_coverage(legacy(request.tenant_id, request.principal)) == saved
+        )
+
+    @staticmethod
+    def _combine_coverage(
+        inputs: tuple[ReconciliationCoverageInput, ...],
+    ) -> ReconciliationCoverageInput:
         pending = tuple(
             sorted(
                 {proposition_id for item in inputs for proposition_id in item.pending_target_ids},
@@ -480,7 +959,7 @@ class QuestionAnsweringService:
             )
             for item in inputs
         )
-        scope_id = f"qa-coverage-{hashlib.sha256(payload.encode()).hexdigest()[:24]}"
+        scope_id = "qa-coverage-" + hashlib.sha256(payload.encode()).hexdigest()[:24]
         incomplete = tuple(item for item in inputs if not item.complete)
         if not incomplete:
             return ReconciliationCoverageInput(
@@ -585,7 +1064,13 @@ def _release(
             raise QuestionCitationError("answer citation lacks canonical Evidence") from error
         segments.append(
             ReleasedAnswerSegment(
-                text=strip_citations(segment.text),
+                text=strip_citations(
+                    segment.text,
+                    issued_references=(
+                        *(handle.token for handle in segment.citation_handles),
+                        *segment.state_entry_version_ids,
+                    ) if request.config.product_question else (),
+                ),
                 factual=segment.factual,
                 citations=citations,
             )
@@ -599,7 +1084,7 @@ def _release(
         [
             *(
                 f"{segment.text}"
-                + "".join(_render_citation(citation) for citation in segment.citations)
+                + "".join(render_citation(citation) for citation in segment.citations)
                 for segment in segments
             ),
             coverage,
@@ -662,7 +1147,7 @@ def _released_citation(
     )
 
 
-def _render_citation(citation: ReleasedCitation) -> str:
+def render_citation(citation: ReleasedCitation) -> str:
     if citation.document_title is None:
         return f" [Evidence {citation.evidence_id}]"
     heading = " / ".join(citation.heading_path)

@@ -49,7 +49,7 @@ def test_fifth_batch_triggers_once_and_restart_keeps_cadence(connection_factory,
     assert restarted.run_once(principal)["status"] == "not_due"
     _batches(connection_factory, principal, 10, 12)
     result = restarted.run_once(principal)
-    assert result["status"] == "completed"
+    assert result["status"] == "completed", result
     assert result["through_batch_count"] == 12  # coalesces backlog; no three redundant calls
     assert result["frontier"]["disposition"] == "no_work"
     assert len(model.discovery_requests) == 1
@@ -191,6 +191,9 @@ def test_real_ingestion_five_batches_then_learning_and_pending_tail(
         def test_learning_hypothesis(self, request):
             raise AssertionError("No hypothesis was proposed")
 
+        def run_learning_pass_with_tools(self, request, select, prepare):
+            select(self.discover_learning(request))
+
     model = DismissModel()
     corpus, company = _automatic_lifecycle_corpus(tmp_path, revise_sources=False)
     executor = CompanyYearCorpusExecutor.compose(
@@ -277,45 +280,40 @@ def test_explicit_recovery_preserves_failure_and_refuses_inflight(
 
     worker, _, principal, model = stage
     _batches(connection_factory, principal, 1, 5)
-    original = model.test_learning_hypothesis
+    original = worker._run_learning_pass
 
-    def fail(request):
-        raise CodexCliTimeout("settled test failure")
+    def fail(*args):
+        if not unsafe:
+            original(*args)  # All acknowledgements persisted before worker receipt loss.
+        else:
 
-    monkeypatch.setattr(model, "test_learning_hypothesis", fail)
+            def interrupted(request):
+                raise CodexCliTimeout("unacknowledged native conversation")
+
+            monkeypatch.setattr(model, "test_learning_hypothesis", interrupted)
+            original(*args)
+        raise CodexCliTimeout("lost worker receipt")
+
+    monkeypatch.setattr(worker, "_run_learning_pass", fail)
     failed = worker.run_once(principal)
     assert failed["status"] == "failed"
     job_id = failed["job_id"]
     assert worker.run_once(principal)["status"] == "not_due"
-    assert worker.inspect_job(principal, job_id)["resumable"]
-    with connection_factory() as connection:
-        attempts = connection.execute(
-            "SELECT row_to_json(a) FROM semantic_runs.attempts a WHERE status='failed'"
-        ).fetchall()
-        if unsafe:
-            connection.execute(
-                "UPDATE semantic_runs.attempts SET status='inflight', completed_at=NULL "
-                "WHERE status='failed'"
-            )
-    monkeypatch.setattr(model, "test_learning_hypothesis", original)
+    monkeypatch.setattr(worker, "_run_learning_pass", original)
     if unsafe:
         assert not worker.inspect_job(principal, job_id)["resumable"]
         with pytest.raises(ValueError, match="unfinished"):
             worker.resume_failed(principal, job_id)
         assert worker.inspect_job(principal, job_id)["previous_failures"] == []
         return
+    assert worker.inspect_job(principal, job_id)["resumable"]
+    calls = len(model.hypothesis_requests)
     resumed = worker.resume_failed(principal, job_id)
     assert resumed["status"] == "completed", resumed
+    assert len(model.hypothesis_requests) == calls
     inspection = worker.inspect_job(principal, job_id)
     assert inspection["previous_failures"] == [failed]
     assert not inspection["resumable"]
-    with connection_factory() as connection:
-        assert (
-            connection.execute(
-                "SELECT row_to_json(a) FROM semantic_runs.attempts a WHERE status='failed'"
-            ).fetchall()
-            == attempts
-        )
     other = principal.model_copy(update={"principal_id": PrincipalId("other-operator")})
     with pytest.raises(ValueError, match="not available"):
         worker.inspect_job(other, job_id)

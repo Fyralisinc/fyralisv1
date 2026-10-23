@@ -54,6 +54,23 @@ class ScientificModel:
         self.discovery_requests: list[LearningDiscoveryRequest] = []
         self.hypothesis_requests: list[LearningHypothesisRequest] = []
 
+    def run_learning_pass_with_tools(self, request, select, prepare, *, resume_seed_ids=None):
+        ids = (
+            resume_seed_ids
+            if resume_seed_ids is not None
+            else select(self.discover_learning(request))
+        )
+        for seed_id in ids:
+            question = prepare(seed_id)
+            while True:
+                output = self.test_learning_hypothesis(question.current())
+                if output.decision != "search":
+                    assert question.explain is not None
+                    question.explain(output.reason)
+                    question.submit(output)
+                    break
+                question.search(output.search_questions, rationale=output.reason)
+
     def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
         self.discovery_requests.append(request)
         entry_ids = tuple(sorted(item.entry_version_id for item in request.frontier_entries))
