@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-10-23 — Integrated company harness implementation in progress
+
+The new branch combines the current Ask/founder journey with main history and incremental
+first-class capability/inquiry work. Exact tool contracts, native source reads, durable external
+intents and initial Jira/Slack operations are implemented and qualified at controlled boundaries.
+The [implementation specification](../plans/fyralis-company-harness-implementation-spec-20261023.md)
+tracks the remaining packets. The previous planning hold is superseded for this implementation;
+company-account actions, model spending, deployment and historical pauses retain their actual
+boundaries. Overall system delivery is incomplete; no production activation is claimed.
+
 ## Current position — 2026-10-23 — Company harness scope expanded; implementation held
 
 The [company harness plan](../plans/fyralis-company-harness-tools-execution-abilities-20261023.md)
@@ -24414,3 +24424,16 @@ candidate tools, obsolete versions, capture, ended triggers and superseded manua
 Updated current position, a planning-scope decision, the explicit hold and predecessor pointer.
 Reviewed the scoped documentation diff, local links and whitespace; no application tests apply.
 No runtime, schema, company record, account, provider call, recorder or scheduler was changed.
+
+## 2026-10-23 — Integrate latest source and implement the first company tool boundary
+
+Preserved consolidated tracked/untracked source before integration, cleared verified stale Git
+locks, retained current implementations across older main overlap and applied incremental native
+capability changes. Resolved feedback/capability context and source-kind intersections explicitly.
+Added the formal work packets, typed dispatcher, native original-reader wrapper, action journal
+and initial Jira/Slack operations. Proved source authorization, explicit correction, concurrent
+claim, lost acknowledgment/readback recovery and migration rollback/upgrade while retaining saved
+Ask records. Fixed post-acknowledgment revocation semantics and bounded fixture connection-close
+waiting without FORCE. Retired the exact retained synthetic fixture after preserving its receipt.
+Updated current position, material source/lineage decision, implementation-resumption TODO and the
+reusable recovery lesson. No deployment, live account effect, paid call or historical pause change.

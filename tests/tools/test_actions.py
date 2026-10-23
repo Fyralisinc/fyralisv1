@@ -1,0 +1,198 @@
+"""Real PostgreSQL crash/replay boundaries without company DBs or provider calls."""
+
+import os
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from pathlib import Path
+
+import psycopg
+import pytest
+from psycopg import sql
+from psycopg.conninfo import make_conninfo
+
+from fyralis.foundation import FrozenClock
+from fyralis.tools import PostgresActionExecutor, ToolDispatcher
+from tests.tools.test_dispatch import NOW, Output, P, request, setup
+
+
+@pytest.fixture(scope="module")
+def action_database():
+    admin = os.environ.get("FYRALIS_TEST_ADMIN_DSN", "postgresql:///postgres")
+    name = "fyralis_tool_actions_" + uuid.uuid4().hex[:12]
+    with psycopg.connect(admin, autocommit=True) as conn:
+        conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+        oid = conn.execute("SELECT oid FROM pg_database WHERE datname=%s", (name,)).fetchone()[0]
+    dsn = make_conninfo(admin, dbname=name)
+    try:
+        with psycopg.connect(dsn) as conn:
+            conn.execute(Path("migrations/tool_execution/001_actions.sql").read_text())
+        yield lambda: psycopg.connect(dsn)
+    finally:
+        with psycopg.connect(admin, autocommit=True) as conn:
+            assert conn.execute(
+                "SELECT oid FROM pg_database WHERE datname=%s", (name,)
+            ).fetchone() == (oid,)
+            assert conn.execute(
+                "SELECT count(*) FROM pg_stat_activity WHERE datid=%s", (oid,)
+            ).fetchone() == (0,)
+            conn.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))
+            assert (
+                conn.execute("SELECT 1 FROM pg_database WHERE datname=%s", (name,)).fetchone()
+                is None
+            )
+
+
+def dispatcher(state, binding, executor):
+    d = ToolDispatcher(
+        connections=lambda _: state["connection"],
+        grants=lambda p, t: state["grant"],
+        effects=executor,
+        clock=FrozenClock(NOW),
+    )
+    d.register(binding)
+    return d
+
+
+def test_lost_ack_reconcile_restart_and_replay_without_duplicate(action_database):
+    _, state, binding = setup("write")
+    remote = {}
+
+    def lost(ctx, args):
+        remote[ctx.command_id] = Output(text="confirmed:" + args.resource_id)
+        state["calls"].append(ctx.command_id)
+        raise TimeoutError("lost acknowledgment")
+
+    def readback(ctx, args):
+        return remote.get(ctx.command_id)
+
+    b = replace(binding, invoke=lost, reconcile=readback)
+    d = dispatcher(state, b, PostgresActionExecutor(action_database))
+    assert d.invoke(P, request(command="lost")).status == "uncertain"
+    restarted = dispatcher(state, b, PostgresActionExecutor(action_database))
+    assert restarted.invoke(P, request(command="lost")).status == "uncertain"
+    result = restarted.invoke(P, request(command="lost"), reconcile=True)
+    assert result.status == "completed"
+    assert restarted.invoke(P, request(command="lost")).data_json == result.data_json
+    assert state["calls"] == ["lost"]
+    with action_database() as conn:
+        statuses = conn.execute(
+            "SELECT status FROM tool_execution.action_events "
+            "WHERE command_id='lost' ORDER BY version"
+        ).fetchall()
+    assert statuses == [("prepared",), ("submitted",), ("uncertain",), ("confirmed",)]
+
+
+def test_concurrent_same_command_claims_once_and_rejects_changed_intent(action_database):
+    _, state, b = setup("write")
+    executor = PostgresActionExecutor(action_database)
+    d = dispatcher(state, b, executor)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(lambda _: d.invoke(P, request(command="concurrent")), range(8)))
+    assert len(state["calls"]) == 1
+    assert any(r.status == "completed" for r in results)
+    assert (
+        d.invoke(P, request('{"resource_id":"F-1","count":2}', command="concurrent")).feedback.code
+        == "action_conflict"
+    )
+    assert len(state["calls"]) == 1
+
+
+def test_revoke_after_durable_claim_prevents_remote_dispatch(action_database):
+    _, state, b = setup("write")
+
+    class RevokingExecutor(PostgresActionExecutor):
+        def _transition(self, context, row, status, **kwargs):
+            changed = super()._transition(context, row, status, **kwargs)
+            if changed and status == "submitted":
+                state["grant"] = state["grant"].model_copy(update={"revoked": True})
+            return changed
+
+    d = dispatcher(state, b, RevokingExecutor(action_database))
+    assert d.invoke(P, request(command="revoked")).status == "rejected"
+    assert not state["calls"]
+    with action_database() as conn:
+        assert conn.execute(
+            "SELECT status FROM tool_execution.actions WHERE command_id='revoked'"
+        ).fetchone() == ("failed",)
+
+
+def test_invalid_provider_request_can_be_corrected_under_new_identity(action_database):
+    from fyralis.tools import ToolRejected
+
+    _, state, b = setup("write")
+    state["error"] = ToolRejected("invalid_transition", "Choose an available transition.")
+    d = dispatcher(state, b, PostgresActionExecutor(action_database))
+    assert d.invoke(P, request(command="invalid")).feedback.code == "invalid_transition"
+    state["error"] = None
+    corrected = request(command="corrected").model_copy(update={"corrects_command_id": "invalid"})
+    assert d.invoke(P, corrected).status == "completed"
+    assert d.invoke(P, request(command="invalid")).feedback.code == "action_not_dispatchable"
+
+
+def test_uncertain_effect_cannot_be_corrected_as_a_new_write(action_database):
+    _, state, binding = setup("write")
+    state["error"] = TimeoutError("effect status unknown")
+    d = dispatcher(state, binding, PostgresActionExecutor(action_database))
+    assert d.invoke(P, request(command="original-uncertain")).status == "uncertain"
+    state["error"] = None
+    correction = request(command="unsafe-correction").model_copy(
+        update={"corrects_command_id": "original-uncertain"}
+    )
+    assert d.invoke(P, correction).feedback.code == "action_conflict"
+    assert state["calls"] == ["original-uncertain"]
+
+
+def test_changed_resource_after_claim_has_actionable_correction(action_database):
+    from fyralis.foundation import AccessLabel
+    from fyralis.tools import ToolResource
+
+    _, state, binding = setup("write")
+    target = ToolResource(
+        connection_id="jira",
+        resource_id="F-1",
+        role="target",
+        label=AccessLabel(tenant_id=P.tenant_id),
+        revision="R1",
+    )
+    state["resources"] = (target,)
+
+    class ChangingExecutor(PostgresActionExecutor):
+        def _transition(self, context, row, status, **kwargs):
+            changed = super()._transition(context, row, status, **kwargs)
+            if changed and status == "submitted":
+                state["resources"] = (target.model_copy(update={"revision": "R2"}),)
+            return changed
+
+    d = dispatcher(state, binding, ChangingExecutor(action_database))
+    assert d.invoke(P, request(command="stale-resource")).feedback.code == "inputs_changed"
+    assert not state["calls"]
+    corrected = request(command="fresh-resource").model_copy(
+        update={"corrects_command_id": "stale-resource"}
+    )
+    assert d.invoke(P, corrected).status == "completed"
+
+
+def test_revocation_after_acknowledgment_preserves_uncertainty_until_readback(action_database):
+    _, state, binding = setup("write")
+    remote = {}
+
+    def write(ctx, args):
+        remote[ctx.command_id] = Output(text="actually written")
+        state["calls"].append(ctx.command_id)
+        ctx.acknowledge('{"native_id":"operation-1"}')
+        state["grant"] = state["grant"].model_copy(update={"revoked": True})
+        ctx.check_dispatch()
+        raise AssertionError("Revoked readback must stop")
+
+    b = replace(binding, invoke=write, reconcile=lambda ctx, args: remote[ctx.command_id])
+    d = dispatcher(state, b, PostgresActionExecutor(action_database))
+    req = request(command="revoked-after-ack")
+    assert d.invoke(P, req).status == "uncertain"
+    with action_database() as conn:
+        assert conn.execute(
+            "SELECT status FROM tool_execution.actions WHERE command_id='revoked-after-ack'"
+        ).fetchone() == ("uncertain",)
+    state["grant"] = state["grant"].model_copy(update={"revoked": False})
+    assert d.invoke(P, req, reconcile=True).status == "completed"
+    assert state["calls"] == ["revoked-after-ack"]

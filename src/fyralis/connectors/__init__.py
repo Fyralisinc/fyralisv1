@@ -83,6 +83,7 @@ __all__ = [
     "NotionDiscoveryResultV1",
     "NotionInstallationConfigV1",
     "NotionTrialLimitsV1",
+    "OperationalHttpClient",
     "PostgresDocumentCheckpoints",
     "SlackDiscoveryClientV1",
     "SlackDiscoveryConfigV1",
@@ -97,8 +98,12 @@ __all__ = [
     "SyntheticRawEvent",
     "TrialObservationSpool",
     "TrialObservationSpoolManifestV1",
+    "jira_bindings",
     "normalize_document",
     "normalize_jira_trial_capture_v2",
     "normalize_synthetic",
+    "slack_bindings",
     "validate_trial_base_url",
 ]
+
+from fyralis.connectors.operations import OperationalHttpClient, jira_bindings, slack_bindings

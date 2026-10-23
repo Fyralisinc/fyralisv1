@@ -1,5 +1,19 @@
 # Current implementation context
 
+## 2026-10-23 — Company harness implementation begun on integrated branch
+
+`codex/company-harness-20261023` preserves the latest consolidated source (`b28a5203`), main
+history (`82b139f6`) and first-class capability/inquiry changes (`8f4c9f86`). Current unified Ask
+and human feedback coexist with capability Learning. The implementation specification adds
+ordered work packets, exact tool contracts, action transitions and golden Alpen cases.
+
+The first slice implements typed scoped tools, a native original-reader binding, a PostgreSQL
+action journal and initial operational Jira/Slack adapters. Real loopback writes/readback and
+PostgreSQL recovery/concurrency/upgrade gates qualify mechanics. Broad tool coverage, the durable
+work runtime/product path, generated tools, demonstrations, maintained outcomes and real Alpen
+participation remain open. No current preview, company DB, account, budget or paused campaign is
+activated or changed. See [integration, proof and cleanup](../reports/company-harness-integration-20261023.md).
+
 ## 2026-10-23 — Company harness plan expanded to tool building and ongoing outcomes
 
 The [company harness plan](../plans/fyralis-company-harness-tools-execution-abilities-20261023.md)

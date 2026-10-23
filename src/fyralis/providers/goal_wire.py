@@ -211,7 +211,7 @@ def lookup_schema(request: BeliefReconciliationRequest) -> dict[str, Any]:
 
     fields = {
         "owner": {"anyOf": [ref(objects), {"type": "null"}]},
-        "objects": {"type": "array", "items": ref(objects), "maxItems": 8},
+        "objects": {"type": "array", "items": ref(objects), "uniqueItems": True},
         "goal": {"anyOf": [ref(goals), {"type": "null"}]},
         "cursor": {
             "anyOf": [{"type": "string", "minLength": 1, "maxLength": 128}, {"type": "null"}]

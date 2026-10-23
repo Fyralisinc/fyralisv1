@@ -1,5 +1,22 @@
 # Decision record
 
+## DEC-20261023-HARNESS-IMPLEMENTATION — Integrate current source and preserve one capability lineage
+
+The human authorized adding the formal implementation specification and starting the full
+company-harness implementation on a new branch. Preserve the actual dirty consolidated source
+before merging. Older main snapshots retain history while the current source governs overlapping
+implementations; port the still-relevant issued-Object lookup fix into its current wire/core.
+Apply capability changes after their freeze commit rather than replacing the current Ask tree.
+Preserve both native human-feedback and capability-inquiry original source kinds.
+
+Use the integrated CapabilityDefinition/CapabilityRecord publication lineage for learned abilities.
+Reuse useful Markdown custody/recovery patterns from the older program library without enabling
+a second canonical program store. Tool activation and execution bindings remain operational,
+separate from empirical company knowledge. One dispatcher/action journal owns external effects.
+No later runtime subsystem is added before its named core gate. See the
+[specification](../plans/fyralis-company-harness-implementation-spec-20261023.md) and
+[integration receipt](../reports/company-harness-integration-20261023.md).
+
 ## DEC-20261023-COMPANY-HARNESS-EXPANSION — Plan tool building, demonstration learning and maintained outcomes
 
 The human requested that the [company harness plan](../plans/fyralis-company-harness-tools-execution-abilities-20261023.md)

@@ -89229,7 +89229,6 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 8,
             "title": "Objects",
             "type": "array"
           },
@@ -97394,7 +97393,6 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 8,
             "title": "Objects",
             "type": "array"
           },
@@ -100362,7 +100360,6 @@
         "items": {
           "$ref": "#/$defs/RunHandle"
         },
-        "maxItems": 8,
         "title": "Objects",
         "type": "array"
       },
@@ -125123,7 +125120,6 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 8,
             "title": "Objects",
             "type": "array"
           },
@@ -131842,7 +131838,6 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 8,
             "title": "Objects",
             "type": "array"
           },
@@ -136858,7 +136853,6 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 8,
             "title": "Objects",
             "type": "array"
           },
@@ -141137,7 +141131,6 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 8,
             "title": "Objects",
             "type": "array"
           },
@@ -142997,6 +142990,541 @@
     "required": [
       "evidence_id",
       "disposition"
+    ]
+  },
+  "fyralis.tools.contracts.ToolConnection": {
+    "additionalProperties": false,
+    "properties": {
+      "active": {
+        "default": true,
+        "title": "Active",
+        "type": "boolean"
+      },
+      "actor_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Actor Id",
+        "type": "string"
+      },
+      "connection_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Connection Id",
+        "type": "string"
+      },
+      "generation": {
+        "minimum": 1,
+        "title": "Generation",
+        "type": "integer"
+      },
+      "provider": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Provider",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "connection_id",
+      "tenant_id",
+      "provider",
+      "actor_id",
+      "generation"
+    ]
+  },
+  "fyralis.tools.contracts.ToolDescription": {
+    "$defs": {
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "connection_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Connection Id",
+        "type": "string"
+      },
+      "description": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Description",
+        "type": "string"
+      },
+      "effect": {
+        "enum": [
+          "read",
+          "write"
+        ],
+        "title": "Effect",
+        "type": "string"
+      },
+      "input_schema_json": {
+        "title": "Input Schema Json",
+        "type": "string"
+      },
+      "output_schema_json": {
+        "title": "Output Schema Json",
+        "type": "string"
+      },
+      "tool": {
+        "$ref": "#/$defs/ToolRef"
+      }
+    },
+    "required": [
+      "tool",
+      "description",
+      "effect",
+      "connection_id",
+      "input_schema_json",
+      "output_schema_json"
+    ]
+  },
+  "fyralis.tools.contracts.ToolFeedback": {
+    "additionalProperties": false,
+    "properties": {
+      "code": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Code",
+        "type": "string"
+      },
+      "fields": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Fields",
+        "type": "array"
+      },
+      "message": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Message",
+        "type": "string"
+      }
+    },
+    "required": [
+      "code",
+      "message"
+    ]
+  },
+  "fyralis.tools.contracts.ToolGrant": {
+    "$defs": {
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "connection_generation": {
+        "minimum": 1,
+        "title": "Connection Generation",
+        "type": "integer"
+      },
+      "connection_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Connection Id",
+        "type": "string"
+      },
+      "effect": {
+        "enum": [
+          "read",
+          "write"
+        ],
+        "title": "Effect",
+        "type": "string"
+      },
+      "grant_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Grant Id",
+        "type": "string"
+      },
+      "issuer_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Issuer Id",
+        "type": "string"
+      },
+      "principal_id": {
+        "title": "Principal Id",
+        "type": "string"
+      },
+      "resource_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Resource Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "revoked": {
+        "default": false,
+        "title": "Revoked",
+        "type": "boolean"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "tool": {
+        "$ref": "#/$defs/ToolRef"
+      },
+      "valid_until": {
+        "format": "date-time",
+        "title": "Valid Until",
+        "type": "string"
+      }
+    },
+    "required": [
+      "grant_id",
+      "issuer_id",
+      "tenant_id",
+      "principal_id",
+      "tool",
+      "connection_id",
+      "connection_generation",
+      "effect",
+      "resource_ids",
+      "valid_until"
+    ]
+  },
+  "fyralis.tools.contracts.ToolInvocation": {
+    "$defs": {
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "arguments_json": {
+        "maxLength": 1048576,
+        "title": "Arguments Json",
+        "type": "string"
+      },
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "corrects_command_id": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Corrects Command Id"
+      },
+      "tool": {
+        "$ref": "#/$defs/ToolRef"
+      }
+    },
+    "required": [
+      "command_id",
+      "tool",
+      "arguments_json"
+    ]
+  },
+  "fyralis.tools.contracts.ToolRef": {
+    "additionalProperties": false,
+    "properties": {
+      "tool_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Tool Id",
+        "type": "string"
+      },
+      "version": {
+        "minimum": 1,
+        "title": "Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "tool_id",
+      "version"
+    ]
+  },
+  "fyralis.tools.contracts.ToolResource": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "connection_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Connection Id",
+        "type": "string"
+      },
+      "label": {
+        "$ref": "#/$defs/AccessLabel"
+      },
+      "resource_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Resource Id",
+        "type": "string"
+      },
+      "revision": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Revision"
+      },
+      "role": {
+        "enum": [
+          "input",
+          "target",
+          "destination"
+        ],
+        "title": "Role",
+        "type": "string"
+      }
+    },
+    "required": [
+      "connection_id",
+      "resource_id",
+      "role",
+      "label"
+    ]
+  },
+  "fyralis.tools.contracts.ToolResult": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "ToolFeedback": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "fields": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "message": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ToolFeedback",
+        "type": "object"
+      },
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access": {
+        "$ref": "#/$defs/AccessLabel"
+      },
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "data_json": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Data Json"
+      },
+      "feedback": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ToolFeedback"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "observed_at": {
+        "format": "date-time",
+        "title": "Observed At",
+        "type": "string"
+      },
+      "status": {
+        "enum": [
+          "completed",
+          "rejected",
+          "uncertain"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "tool": {
+        "$ref": "#/$defs/ToolRef"
+      }
+    },
+    "required": [
+      "command_id",
+      "tool",
+      "status",
+      "observed_at",
+      "access"
     ]
   },
   "fyralis.workflows.batching.BatchClaim": {

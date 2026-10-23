@@ -1,5 +1,16 @@
 # Engineering learnings
 
+## 2026-10-23 — Recover the acknowledged effect under changed authorization
+
+A successful dispatch followed by a failed/unauthorized readback must remain uncertain, even if
+the host error is an ordinary rejection type. Persist the provider acknowledgment before readback;
+prove restart → fresh authorization → readback confirmation without another write. The tool proof
+also caught a reconcile callback signature mismatch that rejection-only checks would have missed.
+Require both the callback's typed protocol and successful correction/recovery through the real
+journal/adapter boundary. Source freeze merges should apply incremental feature changes onto the
+selected current snapshot, preserving independently added native source kinds. See the
+[proof and source selection](../reports/company-harness-integration-20261023.md).
+
 ## LRN-20261022-ASSESSED-IMPACT — Reuse the semantic authority, not its broad discovery hints
 
 Relabeling200 same-subject links did not repair the requested behavior. Existing Goal assessments

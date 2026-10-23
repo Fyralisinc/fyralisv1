@@ -1,4 +1,5 @@
 import os
+import time
 import uuid
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
@@ -93,6 +94,9 @@ def postgres_database_url(request) -> Iterator[str]:
         pytest.fail("PostgreSQL is required; configure FYRALIS_TEST_ADMIN_DSN", pytrace=False)
     with admin:
         admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
+        owned_oid = admin.execute(
+            "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+        ).fetchone()[0]
     url = make_conninfo(admin_dsn, dbname=database)
     try:
         with psycopg.connect(url) as connection:
@@ -100,8 +104,28 @@ def postgres_database_url(request) -> Iterator[str]:
         yield url
     finally:
         with psycopg.connect(admin_dsn, autocommit=True) as cleanup:
-            cleanup.execute(
-                sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(database))
+            current = cleanup.execute(
+                "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+            ).fetchone()
+            if current != (owned_oid,):
+                raise RuntimeError(
+                    "Owned test database identity changed; preserve it for inspection"
+                )
+            for _ in range(40):
+                clients = cleanup.execute(
+                    "SELECT count(*) FROM pg_stat_activity WHERE datid=%s", (owned_oid,)
+                ).fetchone()[0]
+                if not clients:
+                    break
+                time.sleep(0.05)
+            if clients:
+                raise RuntimeError(f"Owned test database {database}/{owned_oid} still has clients")
+            cleanup.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(database)))
+            assert (
+                cleanup.execute(
+                    "SELECT 1 FROM pg_database WHERE datname=%s", (database,)
+                ).fetchone()
+                is None
             )
 
 

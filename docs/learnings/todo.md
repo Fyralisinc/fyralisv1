@@ -1,5 +1,15 @@
 # Explicitly deferred work
 
+## 2026-10-23 — Company harness implementation resumed; connected gates remain open
+
+The human's subsequent instruction supersedes the earlier “Don't implement yet” hold for the
+company-harness implementation on `codex/company-harness-20261023`. Work packages are tracked in
+the [implementation specification](../plans/fyralis-company-harness-implementation-spec-20261023.md).
+This does not resume older campaigns, reset ledgers or activate unattended operation. Required
+provider choices/test destinations and later real Alpen demonstrations/reviewer participation
+remain external dependencies; local code and controlled proof may proceed within their stage gates.
+No temporary compatibility flag, second ability store or owned company-data copy is introduced.
+
 ## 2026-10-23 — Company harness implementation held after planning
 
 The human explicitly requested “Don't implement yet.” The

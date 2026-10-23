@@ -2,11 +2,13 @@
 
 Date: 2026-10-23.
 
-Status: planning only. The requested order is broad tool access, a resumable execution runtime,
+Status: implementation authorized on 2026-10-23 in a new integration branch. The requested order
+is broad tool access, a resumable execution runtime,
 then a learned Alpen ability. The October 23 scope expansion includes building and qualifying
 tools, learning from demonstrations, and maintaining and improving ongoing outcomes. This document
-authorizes no implementation, account connection, external action, migration, paid model call,
-deployment or resumption of paused work.
+records the design. The subsequent user instruction authorizes implementation and local proof;
+connected company effects, paid calls, deployment and paused campaigns retain their existing
+authority and budgets. See the [implementation specification and work packages](fyralis-company-harness-implementation-spec-20261023.md).
 
 ## 1 Product outcome and scope
 
@@ -53,6 +55,14 @@ it in the company's pipeline requires the applicable adoption authority. The ini
 are delivery boundaries, not permanent limits on the product's ambition.
 
 ## 2 Current foundation and exact gaps
+
+Implementation update: the new branch preserves the latest consolidated source and integrates
+first-class capability Learning, descriptive grounding and human-inquiry reassessment from
+`2c141e75`. See the [source selection and proof](../reports/company-harness-integration-20261023.md).
+The original planning snapshot below is historical. Current `CapabilityDefinition`/`CapabilityRecord`
+and their canonical store now supply the ability lineage; extend them with separate execution
+bindings rather than create a second ability store. Ordinary work observation intake and external
+action authority still require the operational boundaries in the implementation specification.
 
 The planning checkout is on codex/relationship-meaning-coverage at
 78e1045459685251a01344c5b675e7c66ec3793c with substantial existing tracked and untracked changes.
@@ -651,10 +661,12 @@ whole process. This closes the knowledge gap using existing tools without a new 
 
 ### Definition and ownership
 
-Start with a readable Markdown definition and one validated JSON metadata block, following the
-existing program plan. Store immutable accepted bytes plus minimal indexed metadata only after
-G7 establishes semantic usefulness. Do not add a generic workflow language or arbitrary code
-embedded in the definition.
+Reuse the integrated CapabilityDefinition/CapabilityRecord lineage and native publication/history
+service. Render a readable Markdown artifact from that accepted definition, with exact version
+metadata and source references. Reuse the older program library's byte-recovery patterns where
+needed, without installing its competing canonical store. A human edit proposes a validated native
+revision; it does not overwrite canonical bytes. Add the minimum separate execution binding only
+after G7 establishes usefulness. Do not embed arbitrary code or add a generic workflow language.
 
 | Field | Meaning |
 | --- | --- |
@@ -899,7 +911,7 @@ files before their gates. Reuse a suitable existing implementation before adding
 | Goals | app/goal_next.py; semantic_loop/goal_next.py; native expectations | Optional ability/invocation reference and stable work launch association | Preserve advisory recommendations; never execute historical accepted recommendations automatically |
 | Evidence intake and demonstration | Connector normalization, EvidenceLedger, attributed reports and feedback/correction services | Minimal demonstration source shape and scoped capture/import; tool observations linked to actual work/action IDs; retain rationale attribution | Preserve original versus generated/attributed distinctions; do not submit a tool trace as a human report or force a Goal onto it |
 | Learning | scientific_learning.py, learning_assessment.py, semantic_loop/learning_work.py and the existing worker | Source/demo procedure reconstruction and correction, ability maintenance and process-improvement proposals after G7/G7D; same semantic admission | No separate demonstration-learning agent or truth store; preserve independent-case/falsification policy and historic pauses |
-| Ability definitions | Existing plan's authored-definition design, canonical ownership and version patterns | abilities/contracts.py, service.py, store.py after G7 | One current definition lineage; superseded versions remain historical |
+| Ability definitions | Integrated CapabilityDefinition, CapabilityRecord, native capability store/publication and the older library's useful artifact-recovery patterns | Minimal separate exact-version execution binding after G7; readable artifact from the canonical definition | One capability/ability lineage; no parallel abilities/store.py or competing current program store; old versions stay historical |
 | Ongoing mandates | E2 work/waits/usage, GoalGapChangeRouter visibility/currentness patterns, bounded outcome-maintenance patterns | Maintained work mode, explicit dependency versions/cursors and scope/end/repair limits after the O1 core; same worker and dispatcher | No second scheduler or shadow Goals; expire triggers and resolve dependency references on retirement |
 | Outcomes and improvement | goal_outcomes.py, outcome observations/maintenance, T2 repository/check tools and the qualified checker | Link work to native expectations where applicable; frozen comparison artifact, proposed CI change and actual adoption/effect observations | Preserve execution versus effect versus broader benefit; retire replaced manual/duplicate scheduled work only after measured adoption |
 | Composition and operator | app/compose.py, GoalHostPolicy, product availability, run_current and preview host | Explicit tool/work configuration, generated-code limits, capture scope, mandate activation/budgets/end conditions and matching runbook; server-owned policy | No automatic scheduler activation, global capability widening or new default model |

@@ -248,6 +248,7 @@ EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
 )
 
 PUBLIC_PACKAGES = (
+    "tools",
     "app",
     "answering",
     "connectors",

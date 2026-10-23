@@ -1,6 +1,7 @@
 {
   "ordered_core": [
     "foundation",
+    "tools",
     "evidence",
     "objects",
     "memory",
@@ -19,7 +20,8 @@
     "connectors": [
       "foundation",
       "evidence",
-      "ingestion"
+      "ingestion",
+      "tools"
     ],
     "providers": [
       "foundation",

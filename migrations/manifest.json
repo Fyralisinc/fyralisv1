@@ -190,6 +190,12 @@
         "workflow_reconciliation/002_admissions.sql",
         "workflow_reconciliation/003_gap_processing_changes.sql"
       ]
+    },
+    {
+      "name": "tool_execution",
+      "migrations": [
+        "tool_execution/001_actions.sql"
+      ]
     }
   ]
 }
