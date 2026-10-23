@@ -121,7 +121,7 @@ def test_codex_cli_batches_two_hypotheses_in_one_strict_structured_invocation() 
         result_schema = results["items"]["properties"]
         assert result_schema["seed_id"] == {"type": "string", "minLength": 1}
         assessment = result_schema["output"]["properties"]["assessment"]["anyOf"][0]
-        assert assessment["properties"]["cases"]["maxItems"] == 12
+        assert "maxItems" not in assessment["properties"]["cases"]
         assert "grounding_trajectory_ids" not in result_schema["output"]["properties"]
         response_path = Path(command[command.index("--output-last-message") + 1])
         response_path.write_text(expected.model_dump_json(), encoding="utf-8")
@@ -355,7 +355,12 @@ def test_assessment_schema_is_stable_and_authority_remains_request_relative() ->
             expected_prompt = (
                 render_learning_hypothesis_batch_prompt(batch)
                 if batched
-                else render_learning_hypothesis_prompt(selected[-1])
+                else render_learning_hypothesis_prompt(
+                    selected[-1],
+                    exploratory=not selected[-1].search_rounds
+                    and selected[-1].target_entry_version_id is None
+                    and selected[-1].repair is None,
+                )
             )
             raw = (
                 response.model_dump_json()

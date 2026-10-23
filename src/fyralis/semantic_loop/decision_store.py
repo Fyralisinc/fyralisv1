@@ -10,12 +10,15 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from fyralis.evidence import EvidenceLedger
-from fyralis.foundation import ObjectId, PrincipalContext, TenantId
+from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, TenantId
 from fyralis.retrieval import RetrievalSnapshot
 from fyralis.semantic_loop.authority import AuthorityBindingVersion, authority_is_active
+from fyralis.semantic_loop.authority_store import PostgresAuthorityBindingStore
+from fyralis.semantic_loop.decision_feedback import append_decision_feedback
 from fyralis.semantic_loop.decisions import Decision, DecisionVersion, waiting_on_user
 from fyralis.semantic_loop.delegations import DelegationVersion, delegation_is_active
 from fyralis.semantic_loop.goal_store import PostgresGoalStore
+from fyralis.semantic_loop.goals import goal_digest
 
 
 class DecisionConflict(ValueError):
@@ -170,6 +173,7 @@ class PostgresDecisionStore:
             self._validate_references(tenant_id, principal, snapshot, value)
             version = current_version + 1
             self._insert(cursor, tenant_id, value, version)
+            append_decision_feedback(connection, principal, snapshot, value, version=version, at=at)
             self._insert_command(
                 cursor, tenant_id, principal, command_id, decision_id, version, digest
             )
@@ -218,6 +222,49 @@ class PostgresDecisionStore:
             for item in decisions
             if self._references_visible(tenant_id, principal, snapshot, item)
         )
+
+    def committed_for_goal(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        *,
+        goal_id: str,
+    ) -> tuple[DecisionVersion, ...]:
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                "SELECT record,version,created_at FROM ("
+                "SELECT DISTINCT ON (decision_id) decision_id,record,version,created_at,"
+                "decision_status,related_goal_ids FROM semantic_runs.decision_versions "
+                "WHERE tenant_id=%s ORDER BY decision_id,version DESC) current "
+                "WHERE decision_status='committed' AND %s=ANY(related_goal_ids) "
+                "ORDER BY created_at DESC,decision_id LIMIT 10",
+                (str(tenant_id), goal_id),
+            )
+            decisions = tuple(self._record_version(row) for row in cursor.fetchall())
+        return tuple(
+            item
+            for item in decisions
+            if self._references_visible(tenant_id, principal, snapshot, item)
+        )
+
+    def feedback_evidence_id(
+        self, principal: PrincipalContext, decision: DecisionVersion
+    ) -> EvidenceId | None:
+        command = (
+            "decision-feedback:"
+            + goal_digest([str(principal.tenant_id), decision.decision_id, decision.version])[:32]
+        )
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT evidence_id FROM evidence.append_receipts "
+                "WHERE tenant_id=%s AND command_id=%s",
+                (str(principal.tenant_id), command),
+            ).fetchone()
+        if row is None:
+            return None
+        evidence = self._evidence.get(principal.tenant_id, EvidenceId(row[0]), principal)
+        return None if evidence is None else evidence.evidence_id
 
     def _validate_references(
         self,
@@ -268,12 +315,7 @@ class PostgresDecisionStore:
         row = cursor.fetchone()
         if row is None:
             raise DecisionConflict("Decision authority is absent")
-        record = dict(row["record"])
-        record["target_goal_ids"] = tuple(record["target_goal_ids"])
-        record["basis_evidence_ids"] = tuple(record["basis_evidence_ids"])
-        current = AuthorityBindingVersion.model_validate(
-            {**record, "version": row["version"], "created_at": row["created_at"]}
-        )
+        current = PostgresAuthorityBindingStore._record_version(row)
         if current != authority or not authority_is_active(current, at=at):
             raise DecisionConflict("Decision authority is no longer current")
 

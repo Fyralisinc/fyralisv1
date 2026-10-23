@@ -184,3 +184,119 @@ def test_rendered_prompt_limit_fails_before_a_physical_call_or_call_receipt() ->
     assert provider.calls == 0
     assert adapter.records == ()
     assert adapter.remaining_calls == 1
+
+
+def test_rendered_prompt_limit_includes_the_response_schema() -> None:
+    class SchemaProvider:
+        calls = 0
+
+        def render_prompt(self, request: SemanticTurnRequest) -> str:
+            del request
+            return "p" * 60
+
+        def response_schema_characters(self, request: SemanticTurnRequest) -> int:
+            del request
+            return 41
+
+        def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
+            del request
+            self.calls += 1
+            return SemanticTurnResponse(calls=(NoChangeCall(reason="unused"),))
+
+    provider = SchemaProvider()
+    adapter = BudgetedModelAdapter(
+        provider,
+        physical_call_limit=1,
+        rendered_prompt_character_limit=100,
+    )
+
+    with pytest.raises(RenderedPromptLimitExceeded) as caught:
+        adapter.deliberate(SemanticTurnRequest.model_construct())
+
+    assert caught.value.rendered_characters == 101
+    assert provider.calls == 0
+
+
+def test_budget_adapter_preserves_lookup_capabilities_and_callbacks() -> None:
+    response = SemanticTurnResponse(calls=(NoChangeCall(reason="lookup forwarding"),))
+
+    class ToolProvider:
+        supports_investigation_lookup = True
+        supports_goal_lookup = True
+        received: tuple[object, object] | None = None
+
+        def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
+            del request
+            return response
+
+        def supports_inline_search(self, request: SemanticTurnRequest) -> bool:
+            del request
+            return True
+
+        def deliberate_with_search(
+            self,
+            request: SemanticTurnRequest,
+            execute_search: object,
+            current_turn: object,
+            lookup_investigations: object = None,
+            lookup_goals: object = None,
+        ) -> SemanticTurnResponse:
+            del request, execute_search, current_turn
+            self.received = (lookup_investigations, lookup_goals)
+            return response
+
+    provider = ToolProvider()
+    adapter = BudgetedModelAdapter(provider, physical_call_limit=1)
+
+    def investigation_lookup(value):
+        return value
+
+    def goal_lookup(value):
+        return value
+
+    assert adapter.supports_investigation_lookup
+    assert adapter.supports_goal_lookup
+    assert (
+        adapter.deliberate_with_search(
+            SemanticTurnRequest.model_construct(),
+            lambda value: value,  # type: ignore[arg-type,return-value]
+            lambda: SemanticTurnRequest.model_construct(),
+            lookup_investigations=investigation_lookup,
+            lookup_goals=goal_lookup,
+        )
+        == response
+    )
+    assert provider.received == (investigation_lookup, goal_lookup)
+    assert len(adapter.records) == 1
+
+
+def test_budget_adapter_prefers_provider_reported_usage_and_preserves_cached_tokens() -> None:
+    response = SemanticTurnResponse(calls=(NoChangeCall(reason="reported usage"),))
+
+    class UsageProvider:
+        usage: dict[str, int] | None = None
+
+        def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
+            del request
+            self.usage = {
+                "input_tokens": 120,
+                "cached_input_tokens": 80,
+                "output_tokens": 7,
+                "reasoning_output_tokens": 3,
+            }
+            return response
+
+        def consume_reported_usage(self) -> dict[str, int] | None:
+            usage = self.usage
+            self.usage = None
+            return usage
+
+    adapter = BudgetedModelAdapter(UsageProvider(), physical_call_limit=1)
+    adapter.deliberate(SemanticTurnRequest.model_construct())
+
+    record = adapter.records[0]
+    assert not record.token_counts_are_estimates
+    assert record.usage.input_tokens == 120
+    assert record.usage.output_tokens == 7
+    assert record.reported_cached_input_tokens == 80
+    assert record.reported_reasoning_output_tokens == 3

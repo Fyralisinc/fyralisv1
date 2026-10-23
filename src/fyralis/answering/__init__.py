@@ -40,6 +40,7 @@ from fyralis.answering.goal_outcome_types import (
     GoalOutcomeRun,
 )
 from fyralis.answering.service import QuestionAnsweringService
+from fyralis.answering.steps import drive_steps
 from fyralis.answering.types import (
     GoalFeedbackInput,
     GroundedAnswer,
@@ -92,5 +93,6 @@ __all__ = [
     "ReleasedCitation",
     "ReleasedGoalNext",
     "ReleasedQuestionAnswer",
+    "drive_steps",
     "gap_principal_digest",
 ]

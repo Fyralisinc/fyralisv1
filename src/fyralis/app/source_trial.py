@@ -9,12 +9,13 @@ from contextlib import suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 
 from psycopg import Connection
 from pydantic import AwareDatetime, Field, field_validator, model_validator
 
 from fyralis.app.compose import compose_runtime
+from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 from fyralis.connectors import (
     TrialObservationSpool,
     TrialObservationSpoolManifestV1,
@@ -35,17 +36,23 @@ from fyralis.foundation import (
     TenantId,
 )
 from fyralis.ingestion import (
+    FirefliesTranscriptObservationPayloadV1,
     NormalizedObservationV1,
     NotionDocumentObservationPayloadV1,
     SlackMessageObservationPayloadV1,
+    WebDocumentObservationPayloadV1,
+    adapt_trial_fireflies_transcript_v1,
     adapt_trial_notion_document_v1,
     adapt_trial_slack_evidence_v1,
+    adapt_trial_web_document_v1,
     observation_identity_digest_v1,
     trial_source_descriptor_v1,
 )
 from fyralis.objects import (
     AddAliasRequest,
+    AddSourceReferenceRequest,
     BindEvidenceRequest,
+    IdentityModel,
     Mention,
     ObjectKind,
     ObjectRegistry,
@@ -53,21 +60,164 @@ from fyralis.objects import (
     ResolutionKind,
     SourceReferenceInput,
 )
-from fyralis.providers import BudgetedModelAdapter, CodexCliConfig, CodexCliProvider
+from fyralis.providers import (
+    BudgetedModelAdapter,
+    CodexCliConfig,
+    CodexCliProvider,
+    CompanyTrialProvider,
+    PhysicalCallLimitExceeded,
+)
 from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     STATE_ONLY_PROMPT_VERSION,
     STATE_ONLY_PROTOCOL_VERSION,
     NoChangeCall,
+    RunCapability,
     SemanticExecutionConfig,
     SemanticModel,
     SemanticTurnRequest,
     SemanticTurnResponse,
 )
-from fyralis.workflows import AssimilationBatchWorkResult, DocumentRouteCoordinator
+from fyralis.workflows import (
+    AssimilationBatchWorkResult,
+    DocumentRouteCoordinator,
+)
 
 ConnectionFactory = Callable[[], Connection[Any]]
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
-TrialSourceTypeV1 = Literal["slack", "notion"]
+TrialSourceTypeV1 = Literal["slack", "notion", "fireflies", "web"]
+
+_CURRENT_TRIAL_THINK_CONTRACTS = frozenset(
+    {
+        (STATE_ONLY_PROMPT_VERSION, STATE_ONLY_PROTOCOL_VERSION),
+        (
+            INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+            INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+        ),
+    }
+)
+_READABLE_TRIAL_THINK_CONTRACTS = _CURRENT_TRIAL_THINK_CONTRACTS | {
+    (
+        "semantic-object-state-only-v135-issued-source-grounding",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    (
+        "semantic-object-state-only-v134-issued-source-grounding",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    (
+        "semantic-object-state-only-v133-issued-source-grounding",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v115-company-fallback", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v124-company-fallback",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v113-source-materiality-rendered", STATE_ONLY_PROTOCOL_VERSION),
+    ("semantic-object-state-only-v123-direct-decisions", INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v114-native-materiality-rendered",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v112-source-materiality", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v113-native-materiality",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v111-repair-digest", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v112-native-batch-repair",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v110-repair-guidance", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v111-native-repair-guidance",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v109-goal-context-review", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v110-native-goal-context-review",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v102-complete-staging-schema", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v108-native-canonical-staging",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    (
+        "semantic-object-state-only-v107-native-focused-search",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    (
+        "semantic-object-state-only-v106-native-direct-passages",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    (
+        "semantic-object-state-only-v105-native-complete-passages",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    (
+        "semantic-object-state-only-v104-native-source-navigation",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    (
+        "semantic-object-state-only-v103-native-complete-staging-schema",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v100-expandable-identity", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v101-native-expandable-identity",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v98-compact-staging-schema", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v99-native-compact-staging-schema",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v94-mechanical-staging", STATE_ONLY_PROTOCOL_VERSION),
+    ("semantic-object-state-only-v96-recoverable-staging", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v97-native-recoverable-staging",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    (
+        "semantic-object-state-only-v95-native-mechanical-staging",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v92-canonical-staging", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v93-native-canonical-staging",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v88-goal-grounding-review", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v89-native-goal-grounding-review",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v86-required-pursuit-assessment", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v87-native-required-pursuit-assessment",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v84-independent-pursuit-review", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v85-native-independent-pursuit-review",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v82-proposed-goals", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v83-native-proposed-goals",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+    ("semantic-object-state-only-v79-plural-perspectives", STATE_ONLY_PROTOCOL_VERSION),
+    ("semantic-object-state-only-v80-compact-envelope", STATE_ONLY_PROTOCOL_VERSION),
+    (
+        "semantic-object-state-only-v81-native-compact-envelope",
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    ),
+}
 
 
 class TrialSourceImportError(RuntimeError):
@@ -562,7 +712,12 @@ class TrialSourceImporterV1:
         summaries: dict[str, _MutableSourceSummary] = {}
         evidence_count = 0
         for spool, manifest in ordered:
-            if manifest.record_count == 0 or manifest.source_type not in {"slack", "notion"}:
+            if manifest.record_count == 0 or manifest.source_type not in {
+                "slack",
+                "notion",
+                "fireflies",
+                "web",
+            }:
                 raise TrialSourceImportError("trial spool is empty or has an unsupported source")
             source_key = str(manifest.authority.source_instance_id)
             summary = _MutableSourceSummary(manifest.source_type, source_key)
@@ -593,6 +748,14 @@ class TrialSourceImporterV1:
                     )
                 elif isinstance(value.payload, NotionDocumentObservationPayloadV1):
                     normalized = normalize_document(adapt_trial_notion_document_v1(value, access))
+                    contents = tuple(section.content for section in normalized.sections)
+                elif isinstance(value.payload, FirefliesTranscriptObservationPayloadV1):
+                    normalized = normalize_document(
+                        adapt_trial_fireflies_transcript_v1(value, access)
+                    )
+                    contents = tuple(section.content for section in normalized.sections)
+                elif isinstance(value.payload, WebDocumentObservationPayloadV1):
+                    normalized = normalize_document(adapt_trial_web_document_v1(value, access))
                     contents = tuple(section.content for section in normalized.sections)
                 else:
                     raise TrialSourceImportError("unsupported trial observation payload")
@@ -671,6 +834,20 @@ class TrialSourceImporterV1:
                     _command("register-actor", actor_key),
                 )
                 actors[actor_key] = actor.object.object_id
+                # Generic identity and State/Goal visibility read the full author locator.
+                # Keep the native user-ID key used by connector bindings on the same Person.
+                objects.add_source_reference(
+                    AddSourceReferenceRequest(
+                        tenant_id=tenant_id,
+                        object_id=actor.object.object_id,
+                        source_reference=SourceReferenceInput(
+                            source_instance_id=value.authority_assertion.source_instance_id,
+                            namespace="author",
+                            value=value.author_locator,
+                        ),
+                    ),
+                    _command("register-actor-author", actor_key),
+                )
                 if actor_label is not None:
                     self._add_aliases(
                         objects,
@@ -765,6 +942,22 @@ class TrialSourceImporterV1:
             imported = (result.evidence,)
         elif isinstance(value.payload, NotionDocumentObservationPayloadV1):
             normalized = normalize_document(adapt_trial_notion_document_v1(value, access))
+            document = evidence.append_document_revision(
+                normalized,
+                _command("append-document", identity),
+            )
+            imported = document.inserted_evidence
+            document_route_id = document.route_event_id
+        elif isinstance(value.payload, FirefliesTranscriptObservationPayloadV1):
+            normalized = normalize_document(adapt_trial_fireflies_transcript_v1(value, access))
+            document = evidence.append_document_revision(
+                normalized,
+                _command("append-document", identity),
+            )
+            imported = document.inserted_evidence
+            document_route_id = document.route_event_id
+        elif isinstance(value.payload, WebDocumentObservationPayloadV1):
+            normalized = normalize_document(adapt_trial_web_document_v1(value, access))
             document = evidence.append_document_revision(
                 normalized,
                 _command("append-document", identity),
@@ -955,6 +1148,7 @@ class TrialSourceImporterV1:
                   ON decision.tenant_id = binding.tenant_id
                  AND decision.binding_id = binding.binding_id
                 WHERE route.tenant_id = %s AND route.evidence_id = ANY(%s::text[])
+                  AND route.reassessment_of_event_id IS NULL
                 GROUP BY route.event_id, route.status
                 """,
                 (str(tenant_id), list(evidence_ids)),
@@ -1003,8 +1197,16 @@ class TrialSourceImporterV1:
 
 class TrialThinkControlsV1(Contract):
     schema_version: Literal["trial-think-controls-v1"] = "trial-think-controls-v1"
+    understanding_contract: Literal["state-only-v1", "company-v1"] = "state-only-v1"
+    execution_mode: Literal["native", "rebased"] = "native"
     assimilation_batch_size: Annotated[int, Field(ge=2, le=100)] = 10
-    rendered_prompt_character_limit: Annotated[int, Field(ge=1, le=100_000)] = 60_000
+    prefix_evidence_count: Annotated[int, Field(ge=1)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    packing_character_limit: Annotated[int, Field(ge=1)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    rendered_prompt_character_limit: Annotated[int, Field(ge=1, le=300_000)] = 60_000
     maximum_stage_batches: Annotated[int, Field(ge=1)] | None = None
     semantic_config: SemanticExecutionConfig = SemanticExecutionConfig(
         prompt_version=STATE_ONLY_PROMPT_VERSION,
@@ -1012,12 +1214,24 @@ class TrialThinkControlsV1(Contract):
     )
 
     @model_validator(mode="after")
-    def uses_existing_state_only_contract(self) -> "TrialThinkControlsV1":
+    def uses_supported_state_only_contract(self) -> "TrialThinkControlsV1":
         if (
-            self.semantic_config.prompt_version != STATE_ONLY_PROMPT_VERSION
-            or self.semantic_config.protocol_version != STATE_ONLY_PROTOCOL_VERSION
+            self.packing_character_limit is not None
+            and self.packing_character_limit > self.semantic_config.bootstrap_max_characters
         ):
-            raise ValueError("trial Think must use the existing State-only prompt and protocol")
+            raise ValueError("packing limit cannot exceed the live bootstrap budget")
+        versions = (
+            self.semantic_config.prompt_version,
+            self.semantic_config.protocol_version,
+        )
+        if versions not in _READABLE_TRIAL_THINK_CONTRACTS:
+            raise ValueError("trial Think must use a supported State-only prompt and protocol")
+        if self.understanding_contract == "company-v1" and (
+            self.semantic_config.protocol_version != INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+        ):
+            raise ValueError("company understanding requires the native conversation protocol")
+        if self.execution_mode == "rebased" and self.understanding_contract != "company-v1":
+            raise ValueError("rebased mode requires company understanding")
         return self
 
 
@@ -1093,8 +1307,15 @@ class TrialThinkCallReceiptV1(Contract):
     semantic_phase: str
     semantic_request_characters: Annotated[int, Field(ge=1)]
     rendered_prompt_characters: Annotated[int, Field(ge=1)]
+    response_schema_characters: Annotated[int, Field(ge=0)] = 0
+    effective_input_characters: Annotated[int, Field(ge=0)] = 0
     estimated_input_tokens: Annotated[int, Field(ge=1)]
     estimated_output_tokens: Annotated[int, Field(ge=0)]
+    token_counts_are_estimates: bool = True
+    reported_input_tokens: Annotated[int, Field(ge=0)] | None = None
+    reported_cached_input_tokens: Annotated[int, Field(ge=0)] | None = None
+    reported_output_tokens: Annotated[int, Field(ge=0)] | None = None
+    reported_reasoning_output_tokens: Annotated[int, Field(ge=0)] | None = None
     succeeded: bool
     response_kind: str | None = None
     error_type: str | None = None
@@ -1169,6 +1390,17 @@ class TrialLiveThinkReceiptV1(Contract):
         return self
 
 
+class TrialThinkFailureReceiptV1(Contract):
+    schema_version: Literal["trial-think-failure-v1"] = "trial-think-failure-v1"
+    tenant_id: TenantId
+    preflight_digest: Sha256Hex
+    batch_ordinal: int
+    route_event_ids: tuple[str, ...]
+    evidence_ids: tuple[EvidenceId, ...]
+    error_type: str
+    calls: tuple[TrialThinkCallReceiptV1, ...]
+
+
 class TrialLiveThinkReceiptV2(Contract):
     schema_version: Literal["trial-live-think-receipt-v2"] = "trial-live-think-receipt-v2"
     tenant_id: TenantId
@@ -1180,8 +1412,13 @@ class TrialLiveThinkReceiptV2(Contract):
     maximum_physical_calls: Annotated[int, Field(ge=1)]
     attempted_batches: Annotated[int, Field(ge=0)]
     completed_batches: Annotated[int, Field(ge=0)]
+    # None means an old receipt did not distinguish semantic coverage.
+    semantic_successful_batches: Annotated[int, Field(ge=0)] | None = None
+    abstained_batches: Annotated[int, Field(ge=0)] | None = None
+    partial_batches: Annotated[int, Field(ge=0)] | None = None
     retryable_batches: Annotated[int, Field(ge=0)]
     failed_batches: Annotated[int, Field(ge=0)]
+    cumulative_reserved_calls: Annotated[int, Field(ge=0)] | None = None
     physical_calls: Annotated[int, Field(ge=0)]
     processed_batch_ids: tuple[str, ...]
     remaining_planned_batches: Annotated[int, Field(ge=0)]
@@ -1191,9 +1428,21 @@ class TrialLiveThinkReceiptV2(Contract):
     reasoning_effort: str
     model_calls_external: Annotated[int, Field(ge=0)]
     state_effect_count: Annotated[int, Field(ge=0)]
+    # Derived from published State/Goal operations, not a model no-change judgment.
+    # None distinguishes historical receipts that did not include this audit.
+    uncited_evidence_ids: tuple[EvidenceId, ...] | None = None
 
     @model_validator(mode="after")
     def exact_accounting(self) -> "TrialLiveThinkReceiptV2":
+        if (self.semantic_successful_batches is None) != (self.abstained_batches is None):
+            raise ValueError("semantic coverage counts must be supplied together")
+        if self.semantic_successful_batches is not None and (
+            self.semantic_successful_batches
+            + (self.abstained_batches or 0)
+            + (self.partial_batches or 0)
+            != self.completed_batches
+        ):
+            raise ValueError("semantic coverage does not balance with completed executions")
         if self.attempted_batches != (
             self.completed_batches + self.retryable_batches + self.failed_batches
         ):
@@ -1202,6 +1451,11 @@ class TrialLiveThinkReceiptV2(Contract):
             raise ValueError("trial live call accounting does not balance")
         if len(self.processed_batch_ids) != self.attempted_batches:
             raise ValueError("trial live batch IDs do not match attempts")
+        if (
+            self.cumulative_reserved_calls is not None
+            and self.cumulative_reserved_calls > self.acknowledged_physical_call_ceiling
+        ):
+            raise ValueError("cumulative reservations exceed the approved preflight ceiling")
         if self.acknowledged_physical_call_ceiling < self.maximum_physical_calls:
             raise ValueError("trial live physical-call acknowledgment is below this run's maximum")
         return self
@@ -1245,6 +1499,11 @@ class TrialThinkPlannerV1:
             raise TrialSourceImportError("trial import receipt version is unsupported")
         if controls.assimilation_batch_size != imported.assimilation_batch_size:
             raise TrialSourceImportError("Think and import batch sizes differ")
+        if (
+            controls.prefix_evidence_count is not None
+            and controls.prefix_evidence_count > imported.evidence_count
+        ):
+            raise TrialSourceImportError("Think prefix exceeds the imported Evidence count")
         source_instance_id = (
             imported.source_instance_id
             if isinstance(imported, TrialCanonicalImportReceiptV3)
@@ -1252,12 +1511,24 @@ class TrialThinkPlannerV1:
         )
         is_jira = source_instance_id is not None
         is_company = isinstance(imported, CompanySourceImportReceiptV1)
+        fallback_id = controls.semantic_config.company_state_owner_object_id
+        if controls.understanding_contract == "company-v1" and fallback_id is None:
+            raise TrialSourceImportError("company Think requires a company State owner Object")
         exact_ids = (
             list(map(str, imported.evidence_ids))
             if isinstance(imported, CompanySourceImportReceiptV1)
             else None
         )
         with self._connect() as connection:
+            if fallback_id is not None:
+                owner = connection.execute(
+                    "SELECT object_kind FROM objects.objects WHERE tenant_id=%s AND object_id=%s",
+                    (str(imported.tenant_id), str(fallback_id)),
+                ).fetchone()
+                if owner is None or owner[0] != ObjectKind.ORGANIZATION.value:
+                    raise TrialSourceImportError(
+                        "company State owner must be an existing organization in this tenant"
+                    )
             rows = connection.execute(
                 """
                 SELECT route.event_id,
@@ -1283,7 +1554,26 @@ class TrialThinkPlannerV1:
                              AND current_binding.evidence_id = route.evidence_id
                              AND binding_decision.resolution_kind = 'resolved'
                            ORDER BY binding_object.object_id
-                       ) AS object_ids
+                       ) AS object_ids,
+                       COALESCE((
+                           SELECT sum(
+                               length(binding_decision.mention_text)
+                               + 64
+                               + 40 * (
+                                   SELECT count(*)
+                                   FROM objects.evidence_binding_objects AS reference_object
+                                   WHERE reference_object.tenant_id = binding_decision.tenant_id
+                                     AND reference_object.binding_id = binding_decision.binding_id
+                               )
+                           )
+                           FROM objects.current_evidence_bindings AS reference_binding
+                           JOIN objects.evidence_binding_decisions AS binding_decision
+                             ON binding_decision.tenant_id = reference_binding.tenant_id
+                            AND binding_decision.binding_id = reference_binding.binding_id
+                           WHERE reference_binding.tenant_id = route.tenant_id
+                             AND reference_binding.evidence_id = route.evidence_id
+                             AND binding_decision.resolution_kind = 'resolved'
+                       ), 0) AS reference_cost
                 FROM evidence.route_outbox AS route
                 JOIN evidence.items AS item
                   ON item.tenant_id = route.tenant_id
@@ -1296,6 +1586,7 @@ class TrialThinkPlannerV1:
                   AND (%s::text IS NULL OR item.source_instance_id = %s)
                   AND (%s::text[] IS NULL OR item.evidence_id = ANY(%s::text[]))
                   AND route.status = 'pending'
+                  AND route.reassessment_of_event_id IS NULL
                   AND route.semantic_route = 'assimilate'
                   AND route.route_readiness_policy IS NULL
                   AND (
@@ -1371,28 +1662,60 @@ class TrialThinkPlannerV1:
             ).fetchall()
         if len(rows) != imported.evidence_count:
             raise TrialSourceImportError("Think preflight does not cover the imported Evidence")
+        if (
+            isinstance(imported, CompanySourceImportReceiptV1)
+            and len(imported.source_instance_ids) > 1
+        ):
+            source_queues: dict[str, deque[Any]] = {}
+            for row in rows:
+                source_queues.setdefault(str(row[4]), deque()).append(row)
+            balanced_rows: list[Any] = []
+            while any(source_queues.values()):
+                for source in sorted(source_queues):
+                    if source_queues[source]:
+                        balanced_rows.append(source_queues[source].popleft())
+            rows = balanced_rows
         batches: list[TrialThinkBatchPlanV2] = []
         object_costs = {str(row[0]): int(row[1]) for row in object_rows}
         size = controls.assimilation_batch_size
-        for offset in range(0, len(rows), size):
-            selected = rows[offset : offset + size]
-            source_costs = {
-                (str(row[4]), int(row[5])): sum(len(str(row[index])) for index in range(6, 10))
-                for row in selected
-            }
-            selected_object_ids = {str(object_id) for row in selected for object_id in row[10]}
-            mandatory_context_characters = (
-                sum(len(str(row[2])) + len(str(row[3])) for row in selected)
-                + sum(source_costs.values())
-                + sum(object_costs[object_id] for object_id in selected_object_ids)
-            )
-            if mandatory_context_characters > controls.semantic_config.bootstrap_max_characters:
-                raise TrialSourceImportError(
-                    "trial Think batch mandatory bootstrap context exceeds its configured "
-                    f"limit: batch {len(batches) + 1} requires "
-                    f"{mandatory_context_characters}, configured "
-                    f"{controls.semantic_config.bootstrap_max_characters}"
+        packing_limit = (
+            controls.packing_character_limit or controls.semantic_config.bootstrap_max_characters
+        )
+        offset = 0
+        while offset < len(rows):
+            selected: list[Any] = []
+            mandatory_context_characters = 0
+            while offset + len(selected) < len(rows) and len(selected) < size:
+                if (
+                    controls.prefix_evidence_count is not None
+                    and offset < controls.prefix_evidence_count <= offset + len(selected)
+                ):
+                    break
+                current = rows[offset + len(selected)]
+                candidate = [*selected, current]
+                candidate_source_costs = {
+                    (str(row[4]), int(row[5])): sum(len(str(row[index])) for index in range(6, 10))
+                    for row in candidate
+                }
+                candidate_object_ids = {
+                    str(object_id) for row in candidate for object_id in row[10]
+                }
+                candidate_characters = (
+                    sum(len(str(row[2])) + len(str(row[3])) for row in candidate)
+                    + sum(int(row[11]) for row in candidate)
+                    + sum(candidate_source_costs.values())
+                    + sum(object_costs[object_id] for object_id in candidate_object_ids)
                 )
+                if candidate_characters > packing_limit:
+                    if not selected:
+                        raise TrialSourceImportError(
+                            "trial Think Evidence exceeds its configured mandatory bootstrap "
+                            f"limit: Evidence {current[1]} requires {candidate_characters}, "
+                            f"configured packing limit {packing_limit}"
+                        )
+                    break
+                selected = candidate
+                mandatory_context_characters = candidate_characters
             batches.append(
                 TrialThinkBatchPlanV2(
                     ordinal=len(batches) + 1,
@@ -1403,12 +1726,18 @@ class TrialThinkPlannerV1:
                     mandatory_context_characters=mandatory_context_characters,
                 )
             )
+            offset += len(selected)
         per_batch = (
             1
-            + controls.semantic_config.max_search_rounds
             + controls.semantic_config.max_protocol_corrections
             + controls.semantic_config.max_semantic_repairs
         )
+        if controls.execution_mode == "rebased":
+            from fyralis.app.semantic_workspace import MAX_TURNS
+
+            per_batch = MAX_TURNS
+        if controls.semantic_config.protocol_version != INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION:
+            per_batch += controls.semantic_config.max_search_rounds
         ceiling = len(batches) * per_batch
         membership = [
             [batch.ordinal, list(batch.route_event_ids), list(map(str, batch.evidence_ids))]
@@ -1460,12 +1789,13 @@ def _pending_think_batches(
             """SELECT 1 FROM workflow_assimilation.batches b
                JOIN workflow_assimilation.batch_members m
                ON b.tenant_id=m.tenant_id AND b.batch_id=m.batch_id
-               WHERE b.tenant_id=%s AND m.event_id=ANY(%s) AND b.status='failed' LIMIT 1""",
+               WHERE b.tenant_id=%s AND m.event_id=ANY(%s) AND (b.status='failed'
+                    OR b.terminal_outcome->'goal_rejection'->>'error_code' IS NOT NULL) LIMIT 1""",
             (str(plan.tenant_id), list(event_ids)),
         ).fetchone()
         if failed and not allow_failed:
             raise TrialSourceImportError(
-                "frozen plan has a terminal failed batch; inspect its receipt"
+                "frozen plan has a terminal failed batch or partial result; inspect its receipt"
             )
         rows = connection.execute(
             """
@@ -1475,6 +1805,19 @@ def _pending_think_batches(
             """,
             (str(plan.tenant_id), list(event_ids)),
         ).fetchall()
+        durable_rows = connection.execute(
+            """SELECT m.event_id, m.evidence_id, b.batch_id, b.status,
+                      b.terminal_outcome->>'disposition',
+                      (SELECT count(*) FROM workflow_assimilation.batch_members all_members
+                       WHERE all_members.tenant_id=b.tenant_id
+                         AND all_members.batch_id=b.batch_id)
+               FROM workflow_assimilation.batch_members m
+               JOIN workflow_assimilation.batches b
+                 ON b.tenant_id=m.tenant_id AND b.batch_id=m.batch_id
+               WHERE m.tenant_id=%s AND m.event_id=ANY(%s::text[])""",
+            (str(plan.tenant_id), list(event_ids)),
+        ).fetchall()
+    durable = {str(row[0]): row[1:] for row in durable_rows}
     statuses = {str(row[0]): str(row[1]) for row in rows}
     if set(statuses) != set(event_ids):
         raise TrialSourceImportError("trial Think preflight routes are missing")
@@ -1486,6 +1829,41 @@ def _pending_think_batches(
             raise TrialSourceImportError("trial Think batch has partial or leased state")
         status = next(iter(batch_statuses))
         if status == "published":
+            proof = [durable.get(event_id) for event_id in batch.route_event_ids]
+            if (
+                any(row is None for row in proof)
+                or len({row[1] for row in proof if row is not None}) != 1
+                or any(
+                    row is not None
+                    and (
+                        not (
+                            (
+                                row[2] == "complete"
+                                and row[3]
+                                in {
+                                    "completed_with_writes",
+                                    "completed_with_investigations",
+                                    "completed_no_change",
+                                    "abstained_no_write",
+                                }
+                            )
+                            or (allow_failed and row[2] == "failed" and row[3] is not None)
+                        )
+                        or row[4] != len(batch.route_event_ids)
+                    )
+                    for row in proof
+                )
+                or {str(row[0]) for row in proof if row is not None} != set(batch.evidence_ids)
+            ):
+                raise TrialSourceImportError(
+                    "published trial batch lacks exact durable completion membership"
+                )
+            if not allow_failed and any(
+                row is not None and row[3] == "abstained_no_write" for row in proof
+            ):
+                raise TrialSourceImportError(
+                    "frozen plan contains an unresolved abstention; use explicit reassessment"
+                )
             if not published_seen:
                 raise TrialSourceImportError("trial Think published batches are not a prefix")
         else:
@@ -1516,6 +1894,13 @@ class TrialScriptedThinkControllerV1:
                 "Think preflight receipt",
             )
         )
+        if (
+            plan.controls.semantic_config.prompt_version,
+            plan.controls.semantic_config.protocol_version,
+        ) not in _CURRENT_TRIAL_THINK_CONTRACTS:
+            raise TrialSourceImportError(
+                "historical Think prompt is readable but cannot execute under the current runtime"
+            )
         if batch_limit < 1 or (
             plan.controls.maximum_stage_batches is not None
             and batch_limit > plan.controls.maximum_stage_batches
@@ -1547,16 +1932,23 @@ class TrialScriptedThinkControllerV1:
                 plan.tenant_id, principal, "source-trial-scripted-think", batch.route_event_ids
             )
             results.append(result)
-            if not result.acknowledged or result.batch.status.value != "complete":
+            if (
+                not result.acknowledged
+                or result.batch.status.value != "complete"
+                or (
+                    result.batch.terminal_outcome is not None
+                    and result.batch.terminal_outcome.goal_rejection is not None
+                )
+            ):
                 break
         if any(not isinstance(item, AssimilationBatchWorkResult) for item in results):
             raise TrialSourceImportError("scripted Think did not use fixed-count batches")
         batch_results = tuple(
             item for item in results if isinstance(item, AssimilationBatchWorkResult)
         )
-        expected = tuple(tuple(batch.evidence_ids) for batch in selected)
+        expected = tuple(frozenset(batch.evidence_ids) for batch in selected)
         actual = tuple(
-            tuple(member.evidence_id for member in item.batch.members) for item in batch_results
+            frozenset(member.evidence_id for member in item.batch.members) for item in batch_results
         )
         if actual != expected[: len(actual)]:
             raise TrialSourceImportError("scripted Think claimed different frozen batch members")
@@ -1569,8 +1961,15 @@ class TrialScriptedThinkControllerV1:
                 semantic_phase=item.semantic_phase,
                 semantic_request_characters=item.semantic_request_characters,
                 rendered_prompt_characters=item.rendered_prompt_characters,
+                response_schema_characters=item.response_schema_characters,
+                effective_input_characters=item.effective_input_characters,
                 estimated_input_tokens=item.usage.input_tokens,
                 estimated_output_tokens=item.usage.output_tokens,
+                token_counts_are_estimates=item.token_counts_are_estimates,
+                reported_input_tokens=item.reported_input_tokens,
+                reported_cached_input_tokens=item.reported_cached_input_tokens,
+                reported_output_tokens=item.reported_output_tokens,
+                reported_reasoning_output_tokens=item.reported_reasoning_output_tokens,
                 succeeded=item.succeeded,
                 response_kind=item.response_kind,
                 error_type=item.error_type,
@@ -1626,6 +2025,25 @@ class TrialScriptedThinkControllerV1:
         return receipt
 
 
+def _reserve_company_call(
+    connect: ConnectionFactory, tenant_id: TenantId, preflight_digest: str, call_limit: int
+) -> None:
+    with connect() as connection, connection.transaction():
+        connection.execute(
+            "INSERT INTO workflow_assimilation.company_call_budgets "
+            "(tenant_id,preflight_digest,call_limit) VALUES (%s,%s,%s) ON CONFLICT DO NOTHING",
+            (str(tenant_id), preflight_digest, call_limit),
+        )
+        row = connection.execute(
+            "UPDATE workflow_assimilation.company_call_budgets "
+            "SET reserved_calls=reserved_calls+1 WHERE tenant_id=%s AND preflight_digest=%s "
+            "AND call_limit=%s AND reserved_calls<call_limit RETURNING reserved_calls",
+            (str(tenant_id), preflight_digest, call_limit),
+        ).fetchone()
+        if row is None:
+            raise PhysicalCallLimitExceeded("frozen preflight cumulative call allowance exhausted")
+
+
 class TrialLiveThinkControllerV1:
     """Drain an explicitly acknowledged frozen trial plan through the selected Codex lane."""
 
@@ -1641,6 +2059,7 @@ class TrialLiveThinkControllerV1:
         self._clock = clock or SystemClock()
         self._config = config or CodexCliConfig()
         self._model = model or CodexCliProvider(self._config)
+        self._injected_model = model
 
     def run(
         self,
@@ -1661,6 +2080,20 @@ class TrialLiveThinkControllerV1:
                 "Think preflight receipt",
             )
         )
+        if (
+            plan.controls.semantic_config.prompt_version,
+            plan.controls.semantic_config.protocol_version,
+        ) not in _CURRENT_TRIAL_THINK_CONTRACTS:
+            raise TrialSourceImportError(
+                "historical Think prompt is readable but cannot execute under the current runtime"
+            )
+        expected_model_version = f"{self._config.model}:{self._config.reasoning_effort}"
+        if plan.controls.semantic_config.provider_id == "codex-cli-v1" and (
+            plan.controls.semantic_config.model_version != expected_model_version
+        ):
+            raise TrialSourceImportError(
+                "live Think model and reasoning effort differ from the frozen preflight"
+            )
         pending_batches = _pending_think_batches(self._connect, plan)
         if not pending_batches:
             raise TrialSourceImportError("live Think preflight has no pending batch")
@@ -1670,17 +2103,50 @@ class TrialLiveThinkControllerV1:
         if acknowledged_physical_call_ceiling != plan.physical_call_ceiling:
             raise TrialSourceImportError("live Think physical-call ceiling was not acknowledged")
         physical_call_ceiling = len(selected) * plan.maximum_physical_calls_per_batch
-        model = BudgetedModelAdapter(
-            self._model,
-            physical_call_limit=physical_call_ceiling,
-            rendered_prompt_character_limit=plan.controls.rendered_prompt_character_limit,
-        )
+        company = plan.controls.understanding_contract == "company-v1"
+        model: Any
+        if company:
+            if self._injected_model is not None and not isinstance(
+                self._injected_model, CompanyTrialProvider
+            ):
+                raise TrialSourceImportError("company trial requires physical transport accounting")
+            model = self._injected_model or CompanyTrialProvider(
+                self._config,
+                call_limit=physical_call_ceiling,
+                character_limit=plan.controls.rendered_prompt_character_limit,
+                artifact_directory=receipt_path.with_suffix(".calls"),
+            )
+            model.reserve_call = lambda: _reserve_company_call(
+                self._connect, plan.tenant_id, preflight_receipt_digest, plan.physical_call_ceiling
+            )
+        else:
+            model = BudgetedModelAdapter(
+                self._model,
+                physical_call_limit=physical_call_ceiling,
+                rendered_prompt_character_limit=plan.controls.rendered_prompt_character_limit,
+            )
         application = compose_runtime(
             self._connect,
             model,
             clock=self._clock,
+            identity_model=cast(IdentityModel, model) if company else None,
+            normal_write_capabilities=frozenset(
+                {RunCapability.SEARCH, RunCapability.OBJECT_STATE, RunCapability.GOAL}
+            )
+            if company
+            else None,
             semantic_config=plan.controls.semantic_config,
             assimilation_batch_size=plan.controls.assimilation_batch_size,
+        )
+        joint = (
+            SharedIdentityBatchRunner(
+                application,
+                model,
+                plan.controls.semantic_config,
+                execution_mode=plan.controls.execution_mode,
+            )
+            if company
+            else None
         )
         principal = PrincipalContext(
             tenant_id=plan.tenant_id,
@@ -1689,9 +2155,48 @@ class TrialLiveThinkControllerV1:
         )
         results = []
         for batch in selected:
-            result = application.assimilation.run_frozen_batch(
-                plan.tenant_id, principal, "source-trial-live-think", batch.route_event_ids
-            )
+            try:
+                result = (
+                    joint.run(principal, batch.evidence_ids, route_event_ids=batch.route_event_ids)
+                    if joint is not None
+                    else application.assimilation.run_frozen_batch(
+                        plan.tenant_id, principal, "source-trial-live-think", batch.route_event_ids
+                    )
+                )
+            except Exception as error:
+                _atomic_receipt(
+                    receipt_path.with_suffix(".failure.json"),
+                    TrialThinkFailureReceiptV1(
+                        tenant_id=plan.tenant_id,
+                        preflight_digest=preflight_receipt_digest,
+                        batch_ordinal=batch.ordinal,
+                        route_event_ids=batch.route_event_ids,
+                        evidence_ids=batch.evidence_ids,
+                        error_type=type(error).__name__,
+                        calls=tuple(
+                            TrialThinkCallReceiptV1(
+                                ordinal=r.ordinal,
+                                semantic_run_id=r.semantic_run_id or "unknown",
+                                semantic_phase=r.semantic_phase,
+                                semantic_request_characters=r.semantic_request_characters,
+                                rendered_prompt_characters=r.rendered_prompt_characters,
+                                response_schema_characters=r.response_schema_characters,
+                                effective_input_characters=r.effective_input_characters,
+                                estimated_input_tokens=r.usage.input_tokens,
+                                estimated_output_tokens=r.usage.output_tokens,
+                                token_counts_are_estimates=r.token_counts_are_estimates,
+                                reported_input_tokens=r.reported_input_tokens,
+                                reported_cached_input_tokens=r.reported_cached_input_tokens,
+                                reported_output_tokens=r.reported_output_tokens,
+                                reported_reasoning_output_tokens=r.reported_reasoning_output_tokens,
+                                succeeded=r.succeeded,
+                                error_type=r.error_type,
+                            )
+                            for r in model.records
+                        ),
+                    ),
+                )
+                raise
             results.append(result)
             if not result.acknowledged or result.batch.status.value != "complete":
                 break
@@ -1700,9 +2205,9 @@ class TrialLiveThinkControllerV1:
         batch_results = tuple(
             item for item in results if isinstance(item, AssimilationBatchWorkResult)
         )
-        expected = tuple(tuple(batch.evidence_ids) for batch in selected)
+        expected = tuple(frozenset(batch.evidence_ids) for batch in selected)
         actual = tuple(
-            tuple(member.evidence_id for member in item.batch.members) for item in batch_results
+            frozenset(member.evidence_id for member in item.batch.members) for item in batch_results
         )
         if actual != expected[: len(actual)]:
             raise TrialSourceImportError("live Think claimed different frozen batch members")
@@ -1715,8 +2220,15 @@ class TrialLiveThinkControllerV1:
                 semantic_phase=item.semantic_phase,
                 semantic_request_characters=item.semantic_request_characters,
                 rendered_prompt_characters=item.rendered_prompt_characters,
+                response_schema_characters=item.response_schema_characters,
+                effective_input_characters=item.effective_input_characters,
                 estimated_input_tokens=item.usage.input_tokens,
                 estimated_output_tokens=item.usage.output_tokens,
+                token_counts_are_estimates=item.token_counts_are_estimates,
+                reported_input_tokens=item.reported_input_tokens,
+                reported_cached_input_tokens=item.reported_cached_input_tokens,
+                reported_output_tokens=item.reported_output_tokens,
+                reported_reasoning_output_tokens=item.reported_reasoning_output_tokens,
                 succeeded=item.succeeded,
                 response_kind=item.response_kind,
                 error_type=item.error_type,
@@ -1745,6 +2257,39 @@ class TrialLiveThinkControllerV1:
             ).fetchone()
         if state_effect_row is None:
             raise TrialSourceImportError("live Think State audit returned no row")
+        with self._connect() as connection:
+            cited_rows = connection.execute(
+                """
+                SELECT DISTINCT evidence_id FROM (
+                    SELECT unnest(supporting_evidence_ids) AS evidence_id
+                    FROM semantic_runs.object_local_state_effects
+                    WHERE tenant_id = %s AND semantic_run_id = ANY(%s::text[])
+                    UNION
+                    SELECT jsonb_array_elements_text(
+                        record->'operation_evidence_ids'
+                    ) AS evidence_id
+                    FROM semantic_runs.goal_versions
+                    WHERE tenant_id = %s AND semantic_run_id = ANY(%s::text[])
+                ) AS published_citations
+                """,
+                (str(plan.tenant_id), semantic_run_ids, str(plan.tenant_id), semantic_run_ids),
+            ).fetchall()
+        cited_ids = {str(row[0]) for row in cited_rows}
+        uncited_ids = tuple(
+            EvidenceId(evidence_id)
+            for evidence_id in sorted(
+                str(member.evidence_id)
+                for item in batch_results
+                for member in item.batch.members
+                if str(member.evidence_id) not in cited_ids
+            )
+        )
+        with self._connect() as connection:
+            budget_row = connection.execute(
+                "SELECT reserved_calls FROM workflow_assimilation.company_call_budgets "
+                "WHERE tenant_id=%s AND preflight_digest=%s",
+                (str(plan.tenant_id), preflight_receipt_digest),
+            ).fetchone()
         receipt = TrialLiveThinkReceiptV2(
             tenant_id=plan.tenant_id,
             corpus_digest=plan.corpus_digest,
@@ -1755,9 +2300,28 @@ class TrialLiveThinkControllerV1:
             maximum_physical_calls=physical_call_ceiling,
             attempted_batches=len(batch_results),
             completed_batches=complete,
+            abstained_batches=sum(
+                item.batch.terminal_outcome is not None
+                and item.batch.terminal_outcome.disposition.value == "abstained_no_write"
+                for item in batch_results
+            ),
+            partial_batches=sum(
+                item.batch.status.value == "complete"
+                and item.batch.terminal_outcome is not None
+                and item.batch.terminal_outcome.goal_rejection is not None
+                for item in batch_results
+            ),
+            semantic_successful_batches=sum(
+                item.batch.terminal_outcome is not None
+                and item.batch.terminal_outcome.goal_rejection is None
+                and item.batch.terminal_outcome.disposition.value
+                in {"completed_with_writes", "completed_with_investigations", "completed_no_change"}
+                for item in batch_results
+            ),
             retryable_batches=retryable,
             failed_batches=failed,
             physical_calls=len(calls),
+            cumulative_reserved_calls=None if budget_row is None else int(budget_row[0]),
             processed_batch_ids=tuple(item.batch.batch_id for item in batch_results),
             remaining_planned_batches=len(
                 _pending_think_batches(self._connect, plan, allow_failed=True)
@@ -1767,8 +2331,9 @@ class TrialLiveThinkControllerV1:
             reasoning_effort=self._config.reasoning_effort,
             model_calls_external=len(calls),
             state_effect_count=int(state_effect_row[0]),
+            uncited_evidence_ids=uncited_ids,
         )
         _atomic_receipt(receipt_path, receipt)
-        if retryable or failed:
+        if retryable or failed or receipt.abstained_batches or receipt.partial_batches:
             raise TrialSourceImportError("live Think canary did not complete; receipt was written")
         return receipt

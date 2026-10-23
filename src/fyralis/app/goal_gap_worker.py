@@ -1,9 +1,11 @@
 """Independent bounded change delivery and refresh; ingestion never waits for QA."""
 
+from __future__ import annotations
+
 import json
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from psycopg import Connection
 from psycopg.rows import dict_row
@@ -13,18 +15,28 @@ from fyralis.app.goal_gaps import GoalGapDenied, GoalGapService
 from fyralis.foundation import Clock, Contract, PrincipalContext, SystemClock, TenantId
 from fyralis.semantic_loop import state_access_scope_digest
 
+if TYPE_CHECKING:
+    from fyralis.app.goal_next import GoalNextService
+    from fyralis.app.goal_outcomes import GoalOutcomeService
+
 
 class GoalGapWorkerDenied(PermissionError):
     pass
 
 
 class GoalGapWorkerResult(Contract):
+    goal_review: dict[str, Any] | None = None
+    person_goal_review: dict[str, Any] | None = None
     dispatched: int = 0
     delivered: int = 0
     invalidated: int = 0
     enqueued: int = 0
     processed: int = 0
     failed: int = 0
+    next_processed: int = 0
+    next_failed: int = 0
+    outcome_processed: int = 0
+    outcome_failed: int = 0
 
 
 GoalGapWorkerAuthorizer = Callable[[PrincipalContext], bool]
@@ -103,8 +115,18 @@ class GoalGapChangeRouter:
                 (f"goal-gap-routing:{principal.tenant_id}",),
             )
             cur.execute(
-                """SELECT d.view_id,d.change_id,c.* FROM semantic_runs.goal_gap_deliveries d
+                """SELECT d.view_id,d.change_id,c.*,
+                   coalesce(txid_visible_in_snapshot(c.producer_xid,
+                     (r.frozen_request->>'change_snapshot')::txid_snapshot),false)
+                     AS already_assessed
+                   FROM semantic_runs.goal_gap_deliveries d
                    JOIN semantic_runs.goal_gap_changes c USING (tenant_id,change_id)
+                   JOIN semantic_runs.goal_gap_views v ON v.tenant_id=d.tenant_id
+                     AND v.view_id=d.view_id
+                   LEFT JOIN semantic_runs.goal_gap_assessments a ON a.tenant_id=v.tenant_id
+                     AND a.assessment_id=v.latest_assessment_id
+                   LEFT JOIN semantic_runs.goal_gap_refreshes r ON r.tenant_id=a.tenant_id
+                     AND r.refresh_id=a.refresh_id
                    WHERE d.tenant_id=%s AND d.principal_digest=%s AND NOT d.acknowledged
                      AND (%s::text IS NULL OR d.view_id=%s)
                    ORDER BY d.change_id,d.view_id LIMIT %s FOR UPDATE OF d SKIP LOCKED""",
@@ -120,7 +142,7 @@ class GoalGapChangeRouter:
             affected: set[str] = set()
             for row in rows:
                 # An event's private existence must not change a reader's public freshness.
-                visible = goal_change_visible(cur, principal, row)
+                visible = not row["already_assessed"] and goal_change_visible(cur, principal, row)
                 if visible:
                     affected.add(row["view_id"])
                 cur.execute(
@@ -228,12 +250,20 @@ class GoalGapWorker:
         *,
         authorizer: GoalGapWorkerAuthorizer | None = None,
         clock: Clock | None = None,
+        review: Callable[[PrincipalContext], dict[str, Any]] | None = None,
+        person_review: Callable[[PrincipalContext], dict[str, Any]] | None = None,
+        next_service: GoalNextService | None = None,
+        outcome_service: GoalOutcomeService | None = None,
     ) -> None:
         self._connect, self._service = connect, service
         self._authorize = authorizer
         self._clock = clock or SystemClock()
         self._store = PostgresGoalGapStore(connect, clock=self._clock)
         self._router = GoalGapChangeRouter(connect)
+        self._review = review
+        self._person_review = person_review
+        self._next = next_service
+        self._outcomes = outcome_service
 
     def run_once(
         self,
@@ -242,18 +272,50 @@ class GoalGapWorker:
         event_limit: int = 128,
         max_refreshes: int = 1,
         bootstrap_limit: int = 16,
+        goal_ids: tuple[str, ...] = (),
+        maintain_outcomes: bool = False,
+        defer_reasoning: bool = False,
     ) -> GoalGapWorkerResult:
         if self._authorize is None or not self._authorize(principal):
             raise GoalGapWorkerDenied("Automatic Goal assessment is not authorized")
         if not 0 <= max_refreshes <= 16 or not 1 <= bootstrap_limit <= 100:
             raise ValueError("worker refresh/bootstrap limits are outside supported bounds")
+        personal = None
+        if self._person_review is not None and max_refreshes:
+            try:
+                personal = self._person_review(principal)
+            except Exception as error:
+                personal = {"status": "failed", "error": type(error).__name__}
+        reviewed = None
+        if self._review is not None and max_refreshes:
+            try:
+                reviewed = self._review(principal)
+            except Exception as error:
+                # Durable review failure remains inspectable; existing due assessments still run.
+                reviewed = {"status": "failed", "error": type(error).__name__}
         dispatched = self._router.dispatch(principal.tenant_id, event_limit)
         delivered, invalidated = self._router.deliver(principal, event_limit)
+        outcome_processed, outcome_failed = (
+            (0, 0)
+            if self._outcomes is None or not maintain_outcomes
+            else self._outcomes.maintain(principal, limit=max_refreshes, goal_ids=goal_ids)
+        )
+        if outcome_failed:
+            return GoalGapWorkerResult(
+                goal_review=reviewed,
+                person_goal_review=personal,
+                dispatched=dispatched,
+                delivered=delivered,
+                invalidated=invalidated,
+                outcome_processed=outcome_processed,
+                outcome_failed=outcome_failed,
+            )
         with self._connect() as conn, conn.transaction(), conn.cursor(row_factory=dict_row) as cur:
             # A timer is consumed once into the same durable pending generation as source changes.
             cur.execute(
                 """WITH due AS (SELECT view_id FROM semantic_runs.goal_gap_views
                    WHERE tenant_id=%s AND principal_digest=%s AND next_due_at<=%s
+                     AND (cardinality(%s::text[])=0 OR goal_id=ANY(%s))
                    ORDER BY next_due_at,view_id LIMIT %s FOR UPDATE SKIP LOCKED)
                    UPDATE semantic_runs.goal_gap_views v SET next_due_at=NULL,
                      requested_generation=requested_generation+1,updated_at=%s
@@ -262,6 +324,8 @@ class GoalGapWorker:
                     str(principal.tenant_id),
                     gap_principal_digest(principal),
                     self._clock.now(),
+                    list(goal_ids),
+                    list(goal_ids),
                     bootstrap_limit,
                     self._clock.now(),
                     str(principal.tenant_id),
@@ -279,7 +343,7 @@ class GoalGapWorker:
             )
             cursor_row = cur.fetchone()
             assert cursor_row is not None
-            after = cursor_row["after_goal_id"]
+            after = cursor_row["after_goal_id"] if not goal_ids else None
             cur.execute(
                 """SELECT g.goal_id,g.version_id,v.view_id,v.requested_generation
                    FROM semantic_runs.goal_entries e JOIN semantic_runs.goal_versions g
@@ -288,6 +352,7 @@ class GoalGapWorker:
                    LEFT JOIN semantic_runs.goal_gap_views v ON v.tenant_id=g.tenant_id
                      AND v.goal_version_id=g.version_id AND v.principal_digest=%s
                    WHERE e.tenant_id=%s AND g.record->>'status'='active'
+                     AND (cardinality(%s::text[])=0 OR g.goal_id=ANY(%s))
                      AND (v.view_id IS NULL OR v.requested_generation>v.completed_generation
                           OR v.latest_assessment_id IS NULL)
                    AND (%s::text IS NULL OR g.goal_id>%s)
@@ -295,21 +360,24 @@ class GoalGapWorker:
                 (
                     gap_principal_digest(principal),
                     str(principal.tenant_id),
+                    list(goal_ids),
+                    list(goal_ids),
                     after,
                     after,
                     bootstrap_limit,
                 ),
             )
             candidates = cur.fetchall()
-            cur.execute(
-                "UPDATE semantic_runs.goal_gap_worker_scopes SET after_goal_id=%s "
-                "WHERE tenant_id=%s AND principal_digest=%s",
-                (
-                    candidates[-1]["goal_id"] if len(candidates) == bootstrap_limit else None,
-                    str(principal.tenant_id),
-                    gap_principal_digest(principal),
-                ),
-            )
+            if not goal_ids:
+                cur.execute(
+                    "UPDATE semantic_runs.goal_gap_worker_scopes SET after_goal_id=%s "
+                    "WHERE tenant_id=%s AND principal_digest=%s",
+                    (
+                        candidates[-1]["goal_id"] if len(candidates) == bootstrap_limit else None,
+                        str(principal.tenant_id),
+                        gap_principal_digest(principal),
+                    ),
+                )
         enqueued = 0
         for candidate in candidates:
             command = candidate["version_id"] + ":" + str(candidate["requested_generation"] or 0)
@@ -320,8 +388,10 @@ class GoalGapWorker:
             enqueued += 1
         processed = 0
         failed = 0
-        for refresh in self._store.pending(principal, limit=max(1, max_refreshes)):
-            if processed >= max_refreshes:
+        for refresh in self._store.pending(
+            principal, limit=max(1, max_refreshes), goal_ids=goal_ids
+        ):
+            if defer_reasoning or processed >= max_refreshes:
                 break
             try:
                 self._service.run_refresh(principal, refresh.refresh_id)
@@ -334,11 +404,22 @@ class GoalGapWorker:
                     if lease is not None:
                         self._store.fail(principal, lease, code="authorization_denied")
             processed += 1
+        next_processed, next_failed = (
+            (0, 0)
+            if self._next is None or defer_reasoning
+            else self._next.maintain(principal, limit=max_refreshes, goal_ids=goal_ids)
+        )
         return GoalGapWorkerResult(
+            goal_review=reviewed,
+            person_goal_review=personal,
+            outcome_processed=outcome_processed,
+            outcome_failed=outcome_failed,
             dispatched=dispatched,
             delivered=delivered,
             invalidated=invalidated,
             enqueued=enqueued,
             processed=processed,
             failed=failed,
+            next_processed=next_processed,
+            next_failed=next_failed,
         )

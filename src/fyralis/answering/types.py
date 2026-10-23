@@ -1,5 +1,7 @@
 from typing import Annotated
 
+from fyralis.semantic_loop.types import MessageInterpretation
+
 from pydantic import Field, model_validator
 
 from fyralis.foundation import (
@@ -21,6 +23,7 @@ from fyralis.semantic_loop import (
     GoalOutcomeAnswer,
     GoalOutcomeContext,
     GoalVersion,
+    LearningRunInput,
     QuestionInputClosure,
     SemanticExecutionConfig,
 )
@@ -31,6 +34,9 @@ NonEmpty = Annotated[str, Field(min_length=1)]
 class GoalFeedbackInput(Contract):
     """Flat authorization dependencies of derived goal context, never model-issued facts."""
 
+    learning_run_inputs: tuple[LearningRunInput, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     principal: PrincipalContext
     inputs: QuestionInputClosure
     evidence_ids: tuple[EvidenceId, ...]
@@ -44,6 +50,14 @@ class QuestionRequest(Contract):
     unpinned context is rejected by the semantic journal rather than silently refreshed.
     """
 
+    learning_run_inputs: tuple[LearningRunInput, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    state_candidate_version_ids: tuple[str, ...] = Field(default=(), exclude_if=lambda v: not v)
+    context_evidence_ids: tuple[EvidenceId, ...] = Field(default=(), exclude_if=lambda v: not v)
+    context_object_ids: tuple[ObjectId, ...] = Field(default=(), exclude_if=lambda v: not v)
+    actor_context: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    actor_object_id: ObjectId | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_feedback_inputs: Annotated[tuple[GoalFeedbackInput, ...], Field(max_length=128)] = Field(
         default=(), exclude_if=lambda v: not v
     )
@@ -54,6 +68,9 @@ class QuestionRequest(Contract):
         default=None, exclude_if=lambda v: v is None
     )
     goal_next_context: GoalNextContext | None = Field(default=None, exclude_if=lambda v: v is None)
+    user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    message_context: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    message_goal_version_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     tenant_id: TenantId
     question_run_id: RunId
     principal: PrincipalContext
@@ -71,6 +88,9 @@ class QuestionRequest(Contract):
 
     @model_validator(mode="after")
     def coherent_request(self) -> "QuestionRequest":
+        if self.user_message is not None and (not self.config.product_question or self.config.goal_gap
+                or self.goal_next_context is not None or self.goal_outcome_context is not None):
+            raise ValueError("Conversational interpretation requires a plain Product Question")
         if self.goal_outcome_context is not None and (
             self.goal_next_context is not None or self.config.goal_gap
         ):
@@ -112,6 +132,10 @@ class ReleasedAnswerSegment(Contract):
 
 
 class GroundedAnswer(Contract):
+    message_interpretation: MessageInterpretation | None = Field(default=None, exclude_if=lambda v: v is None)
+    answer_origin: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    matched_question: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    state_entry_version_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_outcome: GoalOutcomeAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_next: GoalNextAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_gap: GoalGapAnswerDetails | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -126,7 +150,7 @@ class GroundedAnswer(Contract):
     rendered_text: NonEmpty
     snapshot: RetrievalSnapshot
     resolved_object_names: tuple[NonEmpty, ...]
-    semantic_calls: Annotated[int, Field(ge=1)]
+    semantic_calls: Annotated[int, Field(ge=0)]
     searches: Annotated[int, Field(ge=0)]
     replayed: bool = False
     goal_id: NonEmpty | None = Field(default=None, exclude_if=lambda value: value is None)
@@ -144,6 +168,8 @@ class GroundedAnswer(Contract):
 
 
 class QuestionReleaseReceipt(Contract):
+    # Missing versions decode as the original contract. Current issuance explicitly
+    # uses v2: corrected coverage accounting without a legacy saved-read fallback.
     version: int = 1
     request: QuestionRequest
     inputs: QuestionInputClosure
@@ -159,6 +185,7 @@ class QuestionReleaseReceipt(Contract):
         return tuple(
             sorted(
                 set(self.inputs.evidence_ids)
+                | set(self.request.context_evidence_ids)
                 | {
                     e
                     for dependency in self.request.goal_feedback_inputs
@@ -178,6 +205,7 @@ class QuestionReleaseReceipt(Contract):
         return tuple(
             sorted(
                 set(self.inputs.object_ids)
+                | set(self.request.context_object_ids)
                 | set(self.goal_names)
                 | {
                     o

@@ -1,6 +1,14 @@
-import { useEffect } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "../api/client";
+import { useEffect, useRef } from "react";
+import {
+  useMutation,
+  useIsMutating,
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+  type UseQueryResult,
+  type InfiniteData,
+} from "@tanstack/react-query";
+import { ApiError, api, mergeCompanyPages } from "../api/client";
 import {
   fixtureCompany,
   fixtureDecision,
@@ -9,10 +17,18 @@ import {
   fixtureScenarios,
   fixtureWaiting,
 } from "../data/fixture";
+import { fixtureEvidence, fixtureInsights } from "../data/executiveFixture";
+import { questionWithContext, type ReadingContext } from "./readingContext";
 import type {
+  CompanyProjection,
   DecisionVersion,
   DelegationVersion,
+  GoalFocus,
+  GoalBriefRefreshResult,
+  GoalNextRun,
+  PersonalGoals,
   ScenarioVersion,
+  ProductSession,
 } from "../model";
 
 export const fixture = () =>
@@ -20,28 +36,96 @@ export const fixture = () =>
   new URLSearchParams(window.location.search).has("fixture");
 const resolved = <T>(value: T) => Promise.resolve(value);
 
+// A failed read cannot keep releasing cached detail or actionable options.
+function readResult<T, E>(read: UseQueryResult<T, E>) {
+  return { ...read, data: read.isError ? undefined : read.data };
+}
+
 export function useSession() {
   return useQuery({
     queryKey: ["session"],
     queryFn: () =>
       fixture()
-        ? resolved({ authenticated: true as const, csrf_token: "fixture" })
+        ? resolved<ProductSession>({
+            authenticated: true,
+            csrf_token: "fixture",
+            actor_object_id: "person-founder",
+            operations: {
+              company_write: true,
+              ask: true,
+              assessment_refresh: false,
+              next_resolve: true,
+              next_accept: true,
+              inquiry: true,
+              goal_create: true,
+              goal_revise: true,
+              clarification: true,
+              outcome_observation: true,
+              outcome_evaluate: false,
+              decision_commit: true,
+              route_transition: true,
+              delegation_transition: true,
+            },
+            goal_owner_options: [{ object_id: "person-founder", name: "You" }],
+          })
         : api.session(),
     retry: false,
   });
+}
+export const productReadKeys = [
+  "company",
+  "waiting",
+  "personal-goals",
+  "assessment-coverage",
+  "focus",
+  "outcomes",
+  "observations",
+  "decision",
+  "scenarios",
+  "scenario-comparison",
+  "delegations",
+  "state-context",
+  "evidence",
+] as const;
+function invalidateProduct(
+  client: ReturnType<typeof useQueryClient>,
+  keys: readonly string[] = productReadKeys,
+) {
+  for (const key of keys)
+    void client.invalidateQueries(
+      { queryKey: [key] },
+      { cancelRefetch: false },
+    );
 }
 export function useProductEvents() {
   const client = useQueryClient();
   useEffect(() => {
     if (fixture()) return;
     const events = new EventSource("/api/events", { withCredentials: true });
-    const invalidate = () => {
-      void client.invalidateQueries({ queryKey: ["company"] });
-      void client.invalidateQueries({ queryKey: ["waiting"] });
+    let lastSequence: string | undefined;
+    const invalidate = (event: Event) => {
+      let sequence: string;
+      try {
+        const value = JSON.parse((event as MessageEvent).data) as {
+          publication_sequence: string | number;
+        };
+        if (value.publication_sequence === undefined) return;
+        sequence = String(value.publication_sequence);
+      } catch {
+        return;
+      }
+      if (sequence === lastSequence) return;
+      lastSequence = sequence;
+      // Reconcile on the first connection too: cached reads may predate reconnect.
+      invalidateProduct(client);
     };
     events.addEventListener("invalidate", invalidate);
     return () => events.close();
   }, [client]);
+}
+export function useOperation(operation: import("../model").ProductOperation) {
+  const session = useSession();
+  return fixture() || session.data?.operations?.[operation] === true;
 }
 
 export function useMarkNotificationRead() {
@@ -53,15 +137,69 @@ export function useMarkNotificationRead() {
         : api.markNotificationRead(notificationId),
     onSuccess: (_result, notificationId) => {
       if (fixture())
-        client.setQueryData(["company"], {
-          ...fixtureCompany,
-          material_changes: fixtureCompany.material_changes.map((item) =>
-            item.change_id === notificationId
-              ? { ...item, unread: false }
-              : item,
-          ),
-        });
+        client.setQueriesData<InfiniteData<CompanyProjection>>(
+          { queryKey: ["company"] },
+          (current) =>
+            current
+              ? {
+                  ...current,
+                  pages: current.pages.map((page) => ({
+                    ...page,
+                    material_changes: page.material_changes.map((item) =>
+                      item.change_id === notificationId
+                        ? { ...item, unread: false }
+                        : item,
+                    ),
+                  })),
+                }
+              : current,
+        );
       else void client.invalidateQueries({ queryKey: ["company"] });
+    },
+  });
+}
+
+function updatePin(
+  current: CompanyProjection,
+  goalId: string,
+  pinned: boolean,
+): CompanyProjection {
+  const rest = current.attention.filter(
+    (item) => item.goal_id !== goalId || item.source !== "pinned",
+  );
+  return {
+    ...current,
+    attention: pinned
+      ? [
+          ...rest,
+          { goal_id: goalId, source: "pinned", reason: "Pinned by you." },
+        ]
+      : rest,
+  };
+}
+export function useSetGoalPinned() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ goalId, pinned }: { goalId: string; pinned: boolean }) =>
+      fixture()
+        ? resolved({ goal_id: goalId, pinned })
+        : api.setGoalPinned(goalId, pinned),
+    onSuccess: async ({ goal_id: goalId, pinned }) => {
+      // A frozen read started before this write must not restore the old pin.
+      await client.cancelQueries({ queryKey: ["company"] });
+      client.setQueriesData<InfiniteData<CompanyProjection>>(
+        { queryKey: ["company"] },
+        (current) =>
+          current
+            ? {
+                ...current,
+                pages: current.pages.map((page) =>
+                  updatePin(page, goalId, pinned),
+                ),
+              }
+            : current,
+      );
+      if (!fixture()) void client.invalidateQueries({ queryKey: ["company"] });
     },
   });
 }
@@ -79,67 +217,743 @@ export function useLogout() {
   return useMutation({
     mutationFn: api.logout,
     onSuccess: () => {
-      client.removeQueries({ queryKey: ["company"] });
-      client.removeQueries({ queryKey: ["waiting"] });
+      for (const key of productReadKeys)
+        client.removeQueries({ queryKey: [key] });
       void client.resetQueries({ queryKey: ["session"], exact: true });
     },
   });
 }
 
-export function useAsk() {
-  return useMutation({
+export function useAsk(pendingScope?: string) {
+  const client = useQueryClient();
+  const mutationKey = ["ask", pendingScope ?? "global"];
+  const active = useIsMutating({ mutationKey, exact: true });
+  const mutation = useMutation({
+    mutationKey,
+    onSuccess: (answer) => {
+      if (answer.message_receipt?.report?.status === "saved_for_processing")
+        invalidateProduct(client, ["focus", "state-context", "evidence"]);
+    },
     mutationFn: ({
       question,
       goalId,
+      goalVersionId,
+      mode = "auto",
+      options,
+      resumeId,
+      context,
     }: {
+      resumeId?: string;
+      context?: ReadingContext;
       question: string;
       goalId?: string;
-    }) =>
-      fixture()
-        ? resolved({
-            answer:
-              "Legal approval and rollback verification are the current recorded Gap for Atlas.",
+      goalVersionId?: string;
+      mode?: "auto" | "quick_answer" | "visual_query" | "navigate" | "action";
+      options?: {
+        visual_type?: "model_diff" | "goal_attention";
+        action?:
+          | { type: "set_goal_pin"; pinned: boolean }
+          | { type: "refresh_goal_next" };
+      };
+    }) => {
+      if (!fixture())
+        return resumeId
+          ? api.resumeAsk(resumeId, pendingScope)
+          : api
+              .ask(
+                questionWithContext(question, context),
+                goalId,
+                mode,
+                {
+                  ...options,
+                  ...(mode === "auto"
+                    ? {
+                        message_text: question,
+                        message_context: context?.text.slice(0, 2200),
+                        goal_version_id:
+                          goalVersionId ?? context?.goalVersionId,
+                      }
+                    : {}),
+                },
+                pendingScope,
+              )
+              .then((answer) => ({ ...answer, query: question }));
+      let resolvedMode = mode;
+      let resolvedOptions = options;
+      if (mode === "auto") {
+        const normalized = question
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, " ")
+          .trim();
+        if (
+          [
+            "what needs attention",
+            "show what needs attention",
+            "show me what needs attention",
+            "which goals need attention",
+          ].includes(normalized)
+        ) {
+          resolvedMode = "visual_query";
+          resolvedOptions = { visual_type: "goal_attention" };
+        } else if (
+          [
+            "what changed",
+            "what has changed",
+            "show changes",
+            "show me changes",
+            "show recent changes",
+          ].includes(normalized)
+        ) {
+          resolvedMode = "visual_query";
+          resolvedOptions = { visual_type: "model_diff" };
+        } else if (
+          goalId &&
+          ["pin", "pin goal", "pin this goal", "pin it"].includes(normalized)
+        ) {
+          resolvedMode = "action";
+          resolvedOptions = { action: { type: "set_goal_pin", pinned: true } };
+        } else if (
+          goalId &&
+          ["unpin", "unpin goal", "unpin this goal", "unpin it"].includes(
+            normalized,
+          )
+        ) {
+          resolvedMode = "action";
+          resolvedOptions = { action: { type: "set_goal_pin", pinned: false } };
+        } else if (
+          goalId &&
+          ["find next", "refresh next", "refresh the next"].includes(normalized)
+        ) {
+          resolvedMode = "action";
+          resolvedOptions = { action: { type: "refresh_goal_next" } };
+        } else if (
+          goalId &&
+          [
+            "open goal",
+            "open this goal",
+            "focus goal",
+            "focus this goal",
+            "show goal",
+            "show this goal",
+          ].includes(normalized)
+        ) {
+          resolvedMode = "navigate";
+        } else {
+          resolvedMode = "quick_answer";
+        }
+      }
+      if (resolvedMode === "visual_query") {
+        if (resolvedOptions?.visual_type === "model_diff") {
+          return resolved({
+            conversation_id: "fixture-ask-visual-diff-1",
+            mode: "visual_query" as const,
+            query: question,
             goal_id: goalId ?? null,
-            replayed: false,
-          })
-        : api.ask(question, goalId),
+            visual_result: {
+              type: "model_diff" as const,
+              changes: fixtureCompany.material_changes.filter(
+                (item) => !goalId || item.goal_id === goalId,
+              ),
+            },
+          });
+        }
+        return resolved({
+          conversation_id: "fixture-ask-visual-1",
+          mode: "visual_query" as const,
+          query: question,
+          goal_id: goalId ?? null,
+          visual_result: {
+            type: "goal_attention" as const,
+            goal_ids: fixtureCompany.attention.map((item) => item.goal_id),
+            emphasis_goal_ids: fixtureCompany.attention
+              .filter((item) => item.source === "pinned")
+              .map((item) => item.goal_id),
+          },
+        });
+      }
+      if (resolvedMode === "navigate") {
+        return resolved({
+          conversation_id: "fixture-ask-navigate-1",
+          mode: "navigate" as const,
+          query: question,
+          goal_id: goalId ?? null,
+          visual_result: {
+            type: "goal_focus" as const,
+            goal_id: goalId ?? "atlas",
+          },
+        });
+      }
+      if (resolvedMode === "action") {
+        const target = fixtureFocus(goalId ?? "atlas");
+        const action = resolvedOptions?.action;
+        return action?.type === "refresh_goal_next"
+          ? resolved({
+              conversation_id: "fixture-ask-action-next-1",
+              mode: "action" as const,
+              query: question,
+              goal_id: goalId ?? null,
+              proposed_action: {
+                type: "refresh_goal_next" as const,
+                goal_id: goalId ?? "atlas",
+                goal_version_id: target.goal.version_id,
+                gap_assessment_id: target.gap.assessment_id!,
+                confirmation_required: true as const,
+              },
+            })
+          : resolved({
+              conversation_id: "fixture-ask-action-1",
+              mode: "action" as const,
+              query: question,
+              goal_id: goalId ?? null,
+              proposed_action: {
+                type: "set_goal_pin" as const,
+                goal_id: goalId ?? "atlas",
+                goal_version_id: target.goal.version_id,
+                pinned: action?.type === "set_goal_pin" ? action.pinned : true,
+                confirmation_required: true as const,
+              },
+            });
+      }
+      const normalizedQuestion = question.toLowerCase();
+      const insight = normalizedQuestion.includes("technical validation")
+        ? fixtureInsights.find(
+            (item) => item.insight_id === "growth-validation",
+          )
+        : normalizedQuestion.includes("healthcare") &&
+            normalizedQuestion.includes("audit")
+          ? fixtureInsights.find(
+              (item) => item.insight_id === "healthcare-pull",
+            )
+          : normalizedQuestion.includes("atlas") &&
+              (normalizedQuestion.includes("blocked") ||
+                normalizedQuestion.includes("launch approval"))
+            ? fixtureInsights.find(
+                (item) => item.insight_id === "atlas-authorization",
+              )
+            : undefined;
+      const answer = insight
+        ? `${insight.finding} ${insight.counterpoint} This is an illustrative preview based on the records below.`
+        : "This preview has no authored answer for that question. In a connected company, Fyralis would search your authorized evidence before answering.";
+      return resolved({
+        conversation_id: "fixture-ask-1",
+        mode: "quick_answer" as const,
+        query: question,
+        answer,
+        goal_id: goalId ?? null,
+        replayed: false,
+        segments: insight
+          ? [
+              {
+                text: answer,
+                factual: true,
+                citations: insight.evidence_ids.map((id) => ({
+                  evidence_id: id,
+                  source_locator: fixtureEvidence[id].source_locator,
+                  document_title:
+                    id === "atlas-legal-review"
+                      ? "Atlas launch review"
+                      : id.replaceAll("-", " "),
+                })),
+              },
+            ]
+          : [],
+      });
+    },
   });
+  return { ...mutation, isPending: mutation.isPending || active > 0 };
 }
 
-export function useCompany() {
-  return useQuery({
-    queryKey: ["company"],
-    queryFn: () => (fixture() ? resolved(fixtureCompany) : api.company()),
+export function usePersonalGoals(enabled = true) {
+  const client = useQueryClient();
+  useEffect(() => {
+    if (!enabled)
+      void client.cancelQueries({ queryKey: ["personal-goals"], exact: true });
+  }, [client, enabled]);
+  return readResult(
+    useQuery({
+      queryKey: ["personal-goals"],
+      enabled,
+      queryFn: ({ signal }) =>
+        fixture()
+          ? resolved<PersonalGoals>({ configured: false, view: null })
+          : api.personalGoals(signal),
+      retry: false,
+    }),
+  );
+}
+export function useAssessmentCoverage(enabled: boolean) {
+  return readResult(
+    useQuery({
+      queryKey: ["assessment-coverage"],
+      enabled,
+      queryFn: api.assessmentCoverage,
+      retry: false,
+    }),
+  );
+}
+export function useCompany(enabled = true, q = "", pinned = false) {
+  const query = useInfiniteQuery({
+    queryKey: ["company", q, pinned],
+    retry: false,
+    enabled,
+    initialPageParam: null as string | null,
+    queryFn: ({ signal, pageParam }) =>
+      fixture()
+        ? resolved(fixtureCompany)
+        : api.company({ signal, cursor: pageParam, q, pinned }),
+    getNextPageParam: (page) => page.goal_index.next_cursor ?? undefined,
   });
+  const denied =
+    query.error instanceof ApiError && [401, 403].includes(query.error.status);
+  const pages = query.data?.pages;
+  return {
+    ...query,
+    data:
+      denied || !pages?.length
+        ? undefined
+        : mergeCompanyPages(pages, pages.at(-1)!.goal_index.next_cursor),
+  };
+}
+export function useStateContext(goalId?: string, enabled = true) {
+  const client = useQueryClient();
+  useEffect(() => {
+    if (!enabled)
+      void client.cancelQueries({
+        queryKey: ["state-context", goalId ?? "company"],
+        exact: true,
+      });
+  }, [client, goalId, enabled]);
+  const query = useInfiniteQuery({
+    queryKey: ["state-context", goalId ?? "company"],
+    enabled,
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam, signal }) =>
+      fixture()
+        ? resolved({
+            goal_id: goalId,
+            state_changes:
+              fixtureCompany.state_changes?.filter(
+                (c) =>
+                  !goalId ||
+                  c.goal_impacts.some((impact) => impact.goal_id === goalId),
+              ) ?? [],
+            capabilities: fixtureCompany.capabilities.filter(
+              (c) =>
+                !goalId ||
+                fixtureFocus(goalId).goal.grounded_object_ids.includes(
+                  c.object_id,
+                ),
+            ),
+            trajectory: goalId ? fixtureFocus(goalId).trajectory : null,
+            next_cursor: null,
+            complete: true,
+          })
+        : api.context(goalId, pageParam, signal),
+    getNextPageParam: (page) => page.next_cursor ?? undefined,
+    retry: false,
+  });
+  const pages = query.data?.pages;
+  const trajectories =
+    pages?.flatMap((page) => (page.trajectory ? [page.trajectory] : [])) ?? [];
+  const trajectory = trajectories.length
+    ? {
+        ...trajectories[0],
+        baseline_status: trajectories.every(
+          (value) => value.baseline_status === "available",
+        )
+          ? ("available" as const)
+          : trajectories.every(
+                (value) => value.baseline_status === "unavailable",
+              )
+            ? ("unavailable" as const)
+            : ("partial" as const),
+        start_states: trajectories.flatMap((value) => value.start_states),
+        current_states: trajectories.flatMap((value) => value.current_states),
+      }
+    : null;
+  return {
+    ...query,
+    data:
+      query.isError || !pages?.length
+        ? undefined
+        : {
+            ...pages[0],
+            state_changes: pages
+              .flatMap((p) => p.state_changes)
+              .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)),
+            trajectory,
+            capabilities: pages.flatMap((p) => p.capabilities),
+            next_cursor: pages.at(-1)!.next_cursor,
+            complete: pages.at(-1)!.complete,
+          },
+  };
+}
+
+export function useEvidence(evidenceId?: string) {
+  return readResult(
+    useQuery({
+      queryKey: ["evidence", evidenceId],
+      queryFn: () => {
+        if (!fixture()) return api.evidence(evidenceId!);
+        const source = fixtureEvidence[evidenceId!];
+        return source
+          ? resolved(source)
+          : Promise.reject(new Error("source_not_found"));
+      },
+      enabled: Boolean(evidenceId),
+      retry: false,
+    }),
+  );
 }
 export function useWaiting() {
-  return useQuery({
-    queryKey: ["waiting"],
-    queryFn: () => (fixture() ? resolved(fixtureWaiting) : api.waiting()),
-  });
+  return readResult(
+    useQuery({
+      queryKey: ["waiting"],
+      retry: false,
+      queryFn: () => (fixture() ? resolved(fixtureWaiting) : api.waiting()),
+    }),
+  );
 }
 export function useFocus(goalId?: string) {
-  return useQuery({
-    queryKey: ["focus", goalId],
-    queryFn: () =>
-      fixture() ? resolved(fixtureFocus(goalId!)) : api.focus(goalId!),
-    enabled: Boolean(goalId),
+  return readResult(
+    useQuery({
+      queryKey: ["focus", goalId],
+      queryFn: () =>
+        fixture() ? resolved(fixtureFocus(goalId!)) : api.focus(goalId!),
+      enabled: Boolean(goalId),
+      retry: false,
+      refetchInterval: (query) =>
+        fixture()
+          ? false
+          : ["pending", "running"].includes(
+                query.state.data?.gap.refresh_state ?? "",
+              ) ||
+              ["pending", "running"].includes(
+                query.state.data?.latest_next?.status ?? "",
+              )
+            ? 2500
+            : query.state.data?.goal.status === "active"
+              ? 30000
+              : false,
+    }),
+  );
+}
+export function useRefreshBrief() {
+  const client = useQueryClient();
+  const commands = useRef(new Map<string, string>());
+  return useMutation({
+    retry: false,
+    mutationFn: ({
+      goalId,
+      goalVersionId,
+    }: {
+      goalId: string;
+      goalVersionId: string;
+    }) => {
+      const key = `${goalId}:${goalVersionId}`;
+      const commandId = commands.current.get(key) ?? crypto.randomUUID();
+      commands.current.set(key, commandId);
+      // Fixture behavior stays illustrative and never calls the company API.
+      if (fixture())
+        return resolved<GoalBriefRefreshResult>({
+          refresh: {
+            goal_id: goalId,
+            goal_version_id: goalVersionId,
+            refresh_id: "fixture",
+            status: "completed",
+            assessment_id: fixtureFocus(goalId).gap.assessment_id ?? null,
+            failure_code: null,
+          },
+          next_status: "completed",
+          next_run_id: "fixture",
+        });
+      return api.refreshBrief(goalId, goalVersionId, commandId);
+    },
+    onSuccess: (value, variables) => {
+      if (
+        ["completed", "obsolete"].includes(value.refresh.status) &&
+        ![
+          "pending",
+          "running",
+          "failed",
+          "indeterminate",
+          "not_authorized",
+        ].includes(value.next_status)
+      )
+        commands.current.delete(
+          `${variables.goalId}:${variables.goalVersionId}`,
+        );
+      void client.invalidateQueries({ queryKey: ["focus", variables.goalId] });
+      invalidateProduct(client, [
+        "personal-goals",
+        "assessment-coverage",
+        "state-context",
+      ]);
+      void client.invalidateQueries({ queryKey: ["company"] });
+    },
+    onError: (_error, variables) => {
+      invalidateProduct(client, ["personal-goals", "assessment-coverage"]);
+      void client.invalidateQueries({ queryKey: ["focus", variables.goalId] });
+      void client.invalidateQueries({ queryKey: ["company"] });
+    },
+  });
+}
+export function useResolveNext() {
+  const client = useQueryClient();
+  const commands = useRef(new Map<string, string>());
+  return useMutation({
+    mutationFn: ({
+      goalId,
+      goalVersionId,
+      gapAssessmentId,
+    }: {
+      goalId: string;
+      goalVersionId: string;
+      gapAssessmentId: string;
+    }) => {
+      if (fixture()) return resolved(fixtureFocus(goalId).latest_next!);
+      const key = `${goalId}:${goalVersionId}:${gapAssessmentId}`;
+      const commandId = commands.current.get(key) ?? crypto.randomUUID();
+      commands.current.set(key, commandId);
+      return api.resolveNext(goalId, goalVersionId, gapAssessmentId, commandId);
+    },
+    onSuccess: (latestNext, variables) => {
+      invalidateProduct(client, ["personal-goals"]);
+      if (latestNext.status === "completed")
+        commands.current.delete(
+          `${variables.goalId}:${variables.goalVersionId}:${variables.gapAssessmentId}`,
+        );
+      client.setQueryData(
+        ["focus", variables.goalId],
+        (current: ReturnType<typeof fixtureFocus> | undefined) =>
+          current ? { ...current, latest_next: latestNext } : current,
+      );
+    },
+  });
+}
+export function useAcceptNext() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (next: GoalNextRun) =>
+      fixture()
+        ? resolved({
+            ...next,
+            acceptance: {
+              command_id: "fixture-next-acceptance",
+              status:
+                next.answer?.goal_next?.recommendation?.type === "goal"
+                  ? ("goal" as const)
+                  : next.answer?.goal_next?.recommendation?.type === "question"
+                    ? ("inquiry" as const)
+                    : ("recommendation_only" as const),
+            },
+          })
+        : api.acceptNext(next),
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409)
+        invalidateProduct(client, ["focus", "personal-goals"]);
+    },
+    onSuccess: (latestNext) => {
+      if (latestNext.acceptance?.status === "owner_choice")
+        invalidateProduct(client, ["waiting", "decision"]);
+      client.setQueryData<GoalFocus>(
+        ["focus", latestNext.goal_id],
+        (current) =>
+          current ? { ...current, latest_next: latestNext } : current,
+      );
+      invalidateProduct(client, [
+        "personal-goals",
+        "outcomes",
+        "assessment-coverage",
+        "company",
+        "state-context",
+      ]);
+      if (!fixture())
+        void client.invalidateQueries({
+          queryKey: ["focus", latestNext.goal_id],
+        });
+    },
   });
 }
 export function useOutcomes(goalId?: string) {
-  return useQuery({
+  const query = useInfiniteQuery({
     queryKey: ["outcomes", goalId],
-    queryFn: () => (fixture() ? resolved([]) : api.outcomes(goalId!)),
+    retry: false,
     enabled: Boolean(goalId),
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam }) =>
+      fixture()
+        ? resolved({ items: [], next_cursor: null, complete: true })
+        : api.outcomes(goalId!, pageParam),
+    getNextPageParam: (page) => page.next_cursor ?? undefined,
+  });
+  return {
+    ...query,
+    data: query.isError
+      ? undefined
+      : query.data?.pages.flatMap((page) => page.items),
+    complete: query.data?.pages.at(-1)?.complete ?? false,
+  };
+}
+export function useOutcomeObservations(
+  goalId: string,
+  expectationId: string,
+  enabled: boolean,
+) {
+  const query = useInfiniteQuery({
+    queryKey: ["observations", goalId, expectationId],
+    enabled,
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam }) =>
+      api.observations(goalId, expectationId, pageParam),
+    getNextPageParam: (page) => page.next_cursor ?? undefined,
+    retry: false,
+  });
+  return {
+    ...query,
+    data: query.isError
+      ? undefined
+      : query.data?.pages.flatMap((page) => page.items),
+    complete: query.data?.pages.at(-1)?.complete ?? false,
+  };
+}
+export function useScenarioComparison(id?: string) {
+  return readResult(
+    useQuery({
+      queryKey: ["scenario-comparison", id],
+      queryFn: () => api.scenarioComparison(id!),
+      enabled: Boolean(id),
+      retry: false,
+    }),
+  );
+}
+export function useGoalFeedback() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (
+      action:
+        | {
+            kind: "feedback";
+            text: string;
+            feedbackKind: "update" | "correction" | "suggestion";
+            commandId: string;
+            goalId?: string;
+            goalVersionId?: string;
+            context?: string;
+          }
+        | {
+            kind: "clarification";
+            goal: GoalFocus["goal"];
+            gap: GoalFocus["gap"];
+            questionId: string;
+            requestKey?: string;
+            text: string;
+            commandId: string;
+          }
+        | {
+            kind: "observation";
+            goalId: string;
+            expectationId: string;
+            assessmentId: string | null;
+            text: string;
+            commandId: string;
+            correctsEvidenceId?: string;
+          }
+        | {
+            kind: "evaluate";
+            goalId: string;
+            expectationId: string;
+            assessmentId: string | null;
+            commandId: string;
+          },
+    ) => {
+      if (action.kind === "feedback")
+        return api.feedback({
+          command_id: action.commandId,
+          text: action.text,
+          kind: action.feedbackKind,
+          goal_id: action.goalId,
+          goal_version_id: action.goalVersionId,
+          context: action.context,
+        });
+      if (action.kind === "clarification")
+        return api.clarify(action.goal.goal_id, {
+          command_id: action.commandId,
+          assessment_id: action.gap.assessment_id!,
+          goal_version_id: action.goal.version_id,
+          question_id: action.questionId,
+          response_text: action.text,
+          request_key: action.requestKey,
+        });
+      if (action.kind === "observation")
+        return api.observe(action.goalId, action.expectationId, {
+          command_id: action.commandId,
+          expected_assessment_id: action.assessmentId,
+          text: action.text,
+          corrects_evidence_id: action.correctsEvidenceId,
+        });
+      return api.evaluate(
+        action.goalId,
+        action.expectationId,
+        action.assessmentId,
+        action.commandId,
+      );
+    },
+    onSuccess: () =>
+      invalidateProduct(client, [
+        "company",
+        "personal-goals",
+        "focus",
+        "outcomes",
+        "observations",
+        "state-context",
+      ]),
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409)
+        invalidateProduct(client, ["focus", "outcomes", "observations"]);
+    },
   });
 }
-export function useDecision(decisionId?: string) {
-  return useQuery({
-    queryKey: ["decision", decisionId],
-    queryFn: () =>
-      fixture() ? resolved(fixtureDecision) : api.decision(decisionId!),
-    enabled: Boolean(decisionId),
+export function useSaveGoal() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (value: {
+      goal?: GoalFocus["goal"];
+      ownerId: string;
+      text: string;
+      commandId: string;
+    }) =>
+      value.goal
+        ? api.reviseGoal(value.goal, value.text, value.commandId)
+        : api.createGoal({
+            command_id: value.commandId,
+            owner_object_id: value.ownerId,
+            desired_state: value.text,
+          }),
+    onSuccess: () =>
+      invalidateProduct(client, [
+        "company",
+        "personal-goals",
+        "assessment-coverage",
+        "focus",
+      ]),
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409)
+        invalidateProduct(client, ["focus", "company"]);
+    },
   });
+}
+
+export function useDecision(decisionId?: string) {
+  return readResult(
+    useQuery({
+      queryKey: ["decision", decisionId],
+      retry: false,
+      queryFn: () =>
+        fixture() ? resolved(fixtureDecision) : api.decision(decisionId!),
+      enabled: Boolean(decisionId),
+    }),
+  );
 }
 export function useCommitDecision() {
   const client = useQueryClient();
@@ -168,15 +982,27 @@ export function useCommitDecision() {
             (item) => item.item_id !== committed.decision_id,
           ),
         );
-      else void client.invalidateQueries({ queryKey: ["waiting"] });
+      else
+        invalidateProduct(client, [
+          "waiting",
+          "company",
+          "personal-goals",
+          "focus",
+          "outcomes",
+          "state-context",
+        ]);
     },
   });
 }
-export function useScenarios() {
-  return useQuery({
-    queryKey: ["scenarios"],
-    queryFn: () => (fixture() ? resolved(fixtureScenarios) : api.scenarios()),
-  });
+export function useScenarios(enabled = true) {
+  return readResult(
+    useQuery({
+      queryKey: ["scenarios"],
+      enabled,
+      retry: false,
+      queryFn: () => (fixture() ? resolved(fixtureScenarios) : api.scenarios()),
+    }),
+  );
 }
 export function useTransitionScenario() {
   const client = useQueryClient();
@@ -198,6 +1024,15 @@ export function useTransitionScenario() {
             version: scenario.version + 1,
           })
         : api.transitionScenario(scenario, action),
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409)
+        invalidateProduct(client, [
+          "scenarios",
+          "scenario-comparison",
+          "company",
+          "focus",
+        ]);
+    },
     onSuccess: (updated) => {
       if (fixture())
         client.setQueryData<ScenarioVersion[]>(["scenarios"], (items = []) =>
@@ -205,16 +1040,28 @@ export function useTransitionScenario() {
             item.scenario_id === updated.scenario_id ? updated : item,
           ),
         );
-      else void client.invalidateQueries({ queryKey: ["scenarios"] });
+      else
+        invalidateProduct(client, [
+          "scenarios",
+          "scenario-comparison",
+          "company",
+          "focus",
+          "personal-goals",
+          "waiting",
+        ]);
     },
   });
 }
-export function useDelegations() {
-  return useQuery({
-    queryKey: ["delegations"],
-    queryFn: () =>
-      fixture() ? resolved(fixtureDelegations) : api.delegations(),
-  });
+export function useDelegations(enabled = true) {
+  return readResult(
+    useQuery({
+      queryKey: ["delegations"],
+      enabled,
+      retry: false,
+      queryFn: () =>
+        fixture() ? resolved(fixtureDelegations) : api.delegations(),
+    }),
+  );
 }
 export function useTransitionDelegation() {
   const client = useQueryClient();
@@ -236,6 +1083,10 @@ export function useTransitionDelegation() {
             version: delegation.version + 1,
           })
         : api.transitionDelegation(delegation, action),
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409)
+        invalidateProduct(client, ["delegations", "waiting", "decision"]);
+    },
     onSuccess: (updated) => {
       if (fixture())
         client.setQueryData<DelegationVersion[]>(
@@ -245,7 +1096,15 @@ export function useTransitionDelegation() {
               item.delegation_id === updated.delegation_id ? updated : item,
             ),
         );
-      else void client.invalidateQueries({ queryKey: ["delegations"] });
+      else
+        invalidateProduct(client, [
+          "delegations",
+          "waiting",
+          "decision",
+          "company",
+          "focus",
+          "personal-goals",
+        ]);
     },
   });
 }

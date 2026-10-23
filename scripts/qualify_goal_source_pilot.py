@@ -13,7 +13,6 @@ from fyralis.semantic_loop import (
     RunCapability,
     SemanticExecutionConfig,
 )
-from fyralis.workflows import SharedIdentitySessions
 
 PILOT_SOURCE = (
     "September 16, 2026. Rook Systems is a continuing company and owns Project Atlas, "
@@ -23,7 +22,8 @@ PILOT_SOURCE = (
     "a repeat drill is scheduled for October 2 with no passing result yet. Rook Systems "
     "Sales confirms its customer promise remains September 30 and has not been renegotiated. "
     "Legal approval is complete but does not waive rollback readiness. No actual launch "
-    "or exception is approved. The target, forecast and customer promise remain independent."
+    "observation is recorded, and no exception is approved. The target, forecast and customer "
+    "promise remain independent."
 )
 PILOT_CAPABILITIES = frozenset(
     {RunCapability.SEARCH, RunCapability.OBJECT_STATE, RunCapability.GOAL}
@@ -83,7 +83,6 @@ def stage_source(app, *, content=PILOT_SOURCE, source_created_at=datetime(2026, 
 def run_source(app, connect, model, viewer, evidence_ids, fault=None):
     runner = SharedIdentityBatchRunner(
         app,
-        SharedIdentitySessions(connect),
         model,
         app.config,
         fault=fault,

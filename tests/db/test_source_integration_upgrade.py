@@ -4,6 +4,7 @@ from pathlib import Path
 import psycopg
 import pytest
 
+from fyralis.app.migrations import load_migration_bundle
 from scripts import migrate
 
 
@@ -39,7 +40,11 @@ def test_local_main_migration_history_upgrades_without_rewriting_sql(
         after = connection.execute(
             "SELECT component,migration_id,checksum FROM fyralis_migrations.applied_migrations"
         ).fetchall()
-        assert len(after) == 99
+        bundle = load_migration_bundle(current_root)
+        assert set(after) == {
+            (component.name, path, bundle.file_digests[path])
+            for component in bundle.components for path in component.migrations
+        }
         assert set(before) <= set(after)
 
 

@@ -539,6 +539,89 @@ def test_permission_tightening_immediately_hides_document_evidence(
     assert ledger.get(tenant, evidence_id, _principal(tenant, "outsider")) is None
 
 
+def test_current_heads_match_historical_visibility_through_acl_and_revision_lifecycle(
+    connection_factory, instant, tenant
+):
+    ledger = _ledger(connection_factory, instant, tenant)
+    source = SourceInstanceId("docs")
+    receipt = ledger.append_document_revision(
+        normalize_document(_occurrence(tenant, _first_blocks(), revision="r1")), "heads-r1"
+    )
+    original = tuple(item.evidence_id for item in receipt.inserted_evidence)
+    readers = (_principal(tenant), _principal(tenant, "outsider"),
+               _principal(tenant, "support", "group:support"))
+    with connection_factory() as c:
+        frozen_catalog = c.execute(
+            "SELECT last_catalog_version FROM evidence.document_catalog_versions WHERE tenant_id=%s",
+            (str(tenant),),
+        ).fetchone()[0]
+        frozen_acl = c.execute(
+            "SELECT last_entitlement_version FROM evidence.document_entitlement_versions "
+            "WHERE tenant_id=%s", (str(tenant),),
+        ).fetchone()[0]
+
+    def check(ids, allowed):
+        for reader, expected in zip(readers, allowed, strict=True):
+            with connection_factory() as c:
+                rows = c.execute(
+                    "SELECT evidence_id,evidence.current_document_evidence_visible("
+                    "tenant_id,evidence_id,%s,%s),evidence.document_evidence_visible_at("
+                    "tenant_id,evidence_id,%s,%s,"
+                    "(SELECT last_catalog_version FROM evidence.document_catalog_versions "
+                    "WHERE tenant_id=%s),(SELECT last_entitlement_version "
+                    "FROM evidence.document_entitlement_versions WHERE tenant_id=%s)) "
+                    "FROM evidence.items WHERE tenant_id=%s AND evidence_id=ANY(%s)",
+                    (str(reader.principal_id), sorted(reader.compartments),
+                     str(reader.principal_id), sorted(reader.compartments),
+                     str(tenant), str(tenant), str(tenant), list(ids)),
+                ).fetchall()
+            assert len(rows) == len(ids)
+            assert all(current == historical == expected for _, current, historical in rows)
+            assert ledger.visible_ids(tenant, ids, reader) == (frozenset(ids) if expected else set())
+            assert len(ledger.get_many(tenant, ids, reader)) == (len(ids) if expected else 0)
+
+    check(original, (True, False, False))
+    for minute, entitlement, expected in (
+        (1, _entitlement(capability=EntitlementCapability.UNAVAILABLE), (False, False, False)),
+        (2, _entitlement(principals=(), groups=("group:support",)), (False, False, True)),
+        (3, _entitlement(capability=EntitlementCapability.COARSE_ORGANIZATION), (True, True, True)),
+        (4, _entitlement(), (True, False, False)),
+    ):
+        ledger.append_document_entitlement(
+            tenant, source, "operating-plan",
+            entitlement.model_copy(update={"observed_at": datetime(2026, 8, 12, 0, minute, tzinfo=UTC)}),
+            f"heads-acl-{minute}",
+        )
+        check(original, expected)
+    blocks = tuple(block.model_copy(update={"text": block.text + " Revised."})
+                   for block in _first_blocks())
+    first_manifest = ledger.document_manifest(tenant, source, "operating-plan", readers[0])
+    assert first_manifest is not None
+    revised = ledger.append_document_revision(normalize_document(_occurrence(
+        tenant, blocks, revision="r2", predecessor="r1",
+        entitlement=_entitlement(observed_at=datetime(2026, 8, 12, 0, 5, tzinfo=UTC)),
+    ), prior_sections=_prior(first_manifest)), "heads-r2")
+    revised_ids = tuple(item.evidence_id for item in revised.inserted_evidence)
+    assert revised_ids and set(revised_ids).isdisjoint(original)
+    check(original, (False, False, False))
+    check(revised_ids, (True, False, False))
+    revised_manifest = ledger.document_manifest(tenant, source, "operating-plan", readers[0])
+    assert revised_manifest is not None
+    ledger.append_document_revision(normalize_document(_occurrence(
+        tenant, (), revision="r3", predecessor="r2", deleted=True,
+        entitlement=_entitlement(observed_at=datetime(2026, 8, 12, 0, 6, tzinfo=UTC)),
+    ), prior_sections=_prior(revised_manifest)), "heads-delete")
+    check(revised_ids, (False, False, False))
+    with connection_factory() as c:
+        assert c.execute(
+            "SELECT bool_and(evidence.document_evidence_visible_at(tenant_id,evidence_id,"
+            "%s,'{}',%s,%s)) FROM evidence.items WHERE tenant_id=%s AND evidence_id=ANY(%s)",
+            (str(readers[0].principal_id), frozen_catalog, frozen_acl, str(tenant), list(original)),
+        ).fetchone() == (True,)
+    assert not ledger.visible_ids(TenantId("other"), original, readers[0])
+    assert ledger.get(tenant, original[0], _principal(TenantId("other"))) is None
+
+
 def test_older_acl_observation_cannot_undo_a_newer_revocation(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     postgres_database_url: str,

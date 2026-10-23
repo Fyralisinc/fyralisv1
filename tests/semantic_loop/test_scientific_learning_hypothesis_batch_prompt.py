@@ -74,5 +74,5 @@ def test_batch_prompt_renders_shared_context_once_and_keeps_seed_authority_expli
     assert "Sharing the trajectory catalog does not expand that authority boundary" in prompt
     assert "Each seed that requires Search may ask at most three" in prompt
     assert "at least two distinct assessed grounding cases" in prompt
-    assert "never raw Evidence" in prompt
+    assert "formal assessment/publication still requires issued observed\nState quotes" in prompt
     assert "combined Search phase" not in prompt

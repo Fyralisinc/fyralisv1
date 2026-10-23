@@ -15,6 +15,7 @@ from psycopg.types.json import Jsonb
 from fyralis.foundation import Clock, EvidenceId, ObjectId, PrincipalContext, RunId, SystemClock
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval, RetrievalSnapshot
 from fyralis.semantic_loop import (
+    IdentityReviewTask,
     PostgresScientificLearningLoop,
     ScientificLearningFrontierRequest,
     ScientificLearningSeedRequest,
@@ -36,20 +37,71 @@ class BackgroundLearningWorker:
         retrieval: PostgresRetrieval,
         *,
         clock: Clock | None = None,
+        identity_review: IdentityReviewTask | None = None,
+        goal_review: Callable[[PrincipalContext], dict[str, Any]] | None = None,
     ) -> None:
         self._connect, self._loop, self._retrieval = connect, loop, retrieval
         self._clock = clock or SystemClock()
+        self._identity_review = identity_review
+        self._goal_review = goal_review
+
+    def review_goals(self, principal: PrincipalContext) -> dict[str, Any]:
+        """Independent maintenance; its own durable scope enforces cadence and single flight."""
+        if self._goal_review is None:
+            return {"status": "not_configured"}
+        return self._goal_review(principal)
+
+    def review_identities(
+        self,
+        principal: PrincipalContext,
+        *,
+        changed_after_version: int = 0,
+        after_object_id: str = "",
+    ) -> dict[str, object]:
+        """Explicit read-only maintenance, independent of research/batch eligibility."""
+        if self._identity_review is None:
+            raise ValueError("Identity review model is not configured")
+        with self._worker_lock(principal) as acquired:
+            if not acquired:
+                return {"status": "busy", "canonical_writes": False}
+            return self._identity_review.run_once(
+                principal,
+                changed_after_version=changed_after_version,
+                after_object_id=after_object_id,
+            )
 
     def run_once(
-        self, principal: PrincipalContext, *, fallback_owner_object_id: ObjectId | None = None
+        self,
+        principal: PrincipalContext,
+        *,
+        fallback_owner_object_id: ObjectId | None = None,
+        max_passes: int | None = None,
+        goal_reasoning: Any = None,
     ) -> dict[str, Any]:
+        if max_passes is not None and not 1 <= max_passes <= 16:
+            raise ValueError("Learning passes per cycle must be between 1 and 16")
         scope = state_access_scope_digest(principal)
         digest = workflow_digest(principal)
         with self._worker_lock(principal) as acquired:
             if not acquired:
                 return {"status": "busy"}
+            review = None
+            if self._goal_review is not None:
+                try:
+                    review = self.review_goals(principal)
+                except Exception as error:
+                    review = {"status": "failed", "error": type(error).__name__}
             job = self._claim(principal, scope, digest, fallback_owner_object_id)
-            return {"status": "not_due"} if job is None else self._execute(principal, job)
+            result: dict[str, Any] = (
+                {"status": "not_due"}
+                if job is None
+                else self._execute(
+                    principal, job, max_passes=max_passes, goal_reasoning=goal_reasoning
+                )
+            )
+            if review is not None:
+                result["goal_review"] = review
+            return result
 
     @contextmanager
     def _worker_lock(self, principal: PrincipalContext) -> Iterator[bool]:
@@ -93,8 +145,8 @@ class BackgroundLearningWorker:
             )
         ) or (RunId(job_id),)
         blockers = (
-            ("job is not failed",)
-            if job["status"] != "failed"
+            ("job is not awaiting recovery",)
+            if job["status"] not in ("failed", "budget_paused", "publication_pending")
             else (self._loop.recovery_blockers(principal, LEARNING_SCOPE, run_ids))
         )
         return {
@@ -106,24 +158,49 @@ class BackgroundLearningWorker:
             "previous_failures": job["recovery_history"],
         }
 
-    def resume_failed(self, principal: PrincipalContext, job_id: str) -> dict[str, Any]:
+    def resume_failed(
+        self, principal: PrincipalContext, job_id: str, *, max_passes: int | None = None
+    ) -> dict[str, Any]:
+        if max_passes is not None and not 1 <= max_passes <= 16:
+            raise ValueError("Learning passes per cycle must be between 1 and 16")
         with self._worker_lock(principal) as acquired:
             if not acquired:
                 return {"status": "busy"}
             inspection = self.inspect_job(principal, job_id)
             if not inspection["resumable"]:
                 raise ValueError("Learning recovery refused: " + "; ".join(inspection["blockers"]))
+            passes = (inspection["result"] or {}).get("passes", [])
+            prefix = passes[:-1]
+            progress = (
+                {
+                    "status": "running",
+                    "passes": prefix,
+                    "next_learning_run_id": passes[-1]["learning_run_id"],
+                }
+                if prefix
+                else None
+            )
             with self._connect() as connection:
                 changed = connection.execute(
                     "UPDATE semantic_runs.background_learning_jobs SET "
                     "recovery_history=recovery_history || jsonb_build_array(result), "
-                    "status='running',result=NULL,completed_at=NULL "
-                    "WHERE tenant_id=%s AND job_id=%s AND status='failed'",
-                    (str(principal.tenant_id), job_id),
+                    "status='running',result=%s,completed_at=NULL "
+                    "WHERE tenant_id=%s AND job_id=%s "
+                    "AND status IN ('failed','budget_paused','publication_pending')",
+                    (
+                        Jsonb(progress) if progress is not None else None,
+                        str(principal.tenant_id),
+                        job_id,
+                    ),
                 ).rowcount
                 if changed != 1:
                     raise RuntimeError("Learning job changed before recovery")
-            return self._execute(principal, self._scoped_job(principal, job_id))
+            return self._execute(
+                principal,
+                self._scoped_job(principal, job_id),
+                resume_budget_paused=inspection["status"] == "budget_paused",
+                max_passes=max_passes,
+            )
 
     def _claim(
         self,
@@ -257,7 +334,15 @@ class BackgroundLearningWorker:
             assert claimed is not None
             return dict(claimed)
 
-    def _execute(self, principal: PrincipalContext, job: dict[str, Any]) -> dict[str, Any]:
+    def _execute(
+        self,
+        principal: PrincipalContext,
+        job: dict[str, Any],
+        *,
+        resume_budget_paused: bool = False,
+        max_passes: int | None = None,
+        goal_reasoning: Any = None,
+    ) -> dict[str, Any]:
         result: dict[str, Any] = {
             "job_id": job["job_id"],
             "learning_run_id": job["job_id"],
@@ -269,11 +354,21 @@ class BackgroundLearningWorker:
         }
         try:
             snapshot = RetrievalSnapshot.model_validate_json(json.dumps(job["snapshot"]))
-            pass_id = job["job_id"]
-            result["passes"] = []
+            previous = job.get("result") or {}
+            # A bounded cycle yields only after a completed native pass. Preserve its
+            # acknowledged prefix and next exact identity across process restarts.
+            continuing = job["status"] == "running" and previous.get("next_learning_run_id")
+            pass_id = previous["next_learning_run_id"] if continuing else job["job_id"]
+            result["passes"] = list(previous.get("passes", [])) if continuing else []
+            if result["passes"] and "through_learning_sequence" in result["passes"][-1]:
+                result["processed_through_sequence"] = result["passes"][-1][
+                    "through_learning_sequence"
+                ]
+            cycle_passes = 0
             if job["status"] == "completed":
                 result["previous_completion"] = job["result"]
             while True:
+                cycle_passes += 1
                 pending_before = self._pending_work_count(
                     principal, job["observed_through_sequence"]
                 )
@@ -301,6 +396,10 @@ class BackgroundLearningWorker:
                             ),
                         ),
                         pass_result,
+                        **(
+                            {"goal_reasoning": goal_reasoning} if goal_reasoning is not None else {}
+                        ),
+                        **({"resume_budget_paused": True} if resume_budget_paused else {}),
                     )
                 finally:
                     for key in ("frontier", "learning_pass"):
@@ -311,6 +410,10 @@ class BackgroundLearningWorker:
                         for item in result["passes"]
                         for outcome in item.get("seed_outcomes", [])
                     ]
+                pause_status = pass_result.get("learning_pass", {}).get("status")
+                if pause_status in ("budget_paused", "publication_pending"):
+                    result["status"] = pause_status
+                    break
                 # Use this pass's receipt, not the global checkpoint: discovery may advance
                 # that checkpoint before its selected questions have finished.
                 with self._connect() as connection:
@@ -340,7 +443,10 @@ class BackgroundLearningWorker:
                     if through > start
                     else f"{job['job_id']}:pending-{through}-{pending_after}"
                 )
-            result["status"] = "completed"
+                if max_passes is not None and cycle_passes >= max_passes:
+                    result.update(status="running", next_learning_run_id=pass_id)
+                    break
+            result.setdefault("status", "completed")
         except Exception as error:
             result.update(status="failed", error_type=type(error).__name__, error=str(error))
         with self._connect() as connection:
@@ -351,7 +457,7 @@ class BackgroundLearningWorker:
                 (
                     result["status"],
                     Jsonb(result),
-                    self._clock.now(),
+                    None if result["status"] == "running" else self._clock.now(),
                     str(principal.tenant_id),
                     job["job_id"],
                 ),
@@ -363,17 +469,39 @@ class BackgroundLearningWorker:
         frontier_request: ScientificLearningFrontierRequest,
         seed_request: ScientificLearningSeedRequest,
         result: dict[str, Any],
+        *,
+        resume_budget_paused: bool = False,
+        goal_reasoning: Any = None,
     ) -> None:
-        """Execute under the shared worker lifecycle; standalone remains the default."""
-        frontier = self._loop.run_frontier_once(frontier_request)
-        result["frontier"] = frontier.model_dump(mode="json")
-        result["seed_outcomes"] = []
-        # Preserve accepted siblings in the worker result if a later seed fails.
-        for seed_id in frontier.seed_ids:
-            outcome = self._loop.run_next_seed(seed_request.model_copy(update={"seed_id": seed_id}))
-            if outcome is None:
-                raise RuntimeError("Claimed Learning seed disappeared")
-            result["seed_outcomes"].append(outcome.model_dump(mode="json"))
+        """Run one continuous pass; preserve durable siblings even after interruption."""
+        try:
+            outcome = self._loop.run_pass_with_tools(
+                frontier_request,
+                seed_request,
+                resume_budget_paused=resume_budget_paused,
+                **({"goal_reasoning": goal_reasoning} if goal_reasoning is not None else {}),
+            )
+            result["learning_pass"] = outcome.model_dump(mode="json")
+        finally:
+            # Durable receipts also expose accepted siblings when another question fails.
+            # Never fall back to standalone calls or restart unacknowledged reasoning.
+            with self._connect() as connection:
+                batch = connection.execute(
+                    "SELECT terminal_outcome FROM semantic_runs.learning_batches "
+                    "WHERE tenant_id=%s AND learning_run_id=%s",
+                    (str(frontier_request.tenant_id), str(frontier_request.learning_run_id)),
+                ).fetchone()
+                if batch and batch[0]:
+                    result["frontier"] = batch[0]
+                result["seed_outcomes"] = [
+                    row[0]
+                    for row in connection.execute(
+                        "SELECT terminal_outcome FROM semantic_runs.learning_seeds "
+                        "WHERE tenant_id=%s AND learning_run_id=%s AND status='completed' "
+                        "ORDER BY seed_ordinal",
+                        (str(frontier_request.tenant_id), str(frontier_request.learning_run_id)),
+                    )
+                ]
 
     def _pending_work_count(self, principal: PrincipalContext, frozen_through: int) -> int:
         with self._connect() as connection:

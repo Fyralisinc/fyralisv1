@@ -12,6 +12,7 @@ from fyralis.foundation import FrozenClock, RunId, SourceInstanceId, TenantId
 from fyralis.objects import (
     AddAliasRequest,
     AddSourceReferenceRequest,
+    MergeObjectsRequest,
     Object,
     ObjectKind,
     ObjectRegistry,
@@ -24,6 +25,9 @@ from fyralis.semantic_loop import (
     RunCapability,
     RunMode,
     SemanticRunRequest,
+    StateEntrySupport,
+    TrustedAdmission,
+    UpdateObjectStateCall,
 )
 from fyralis.semantic_loop.learning import (
     ActiveSynthesizedEntry,
@@ -62,6 +66,11 @@ from tests.retrieval.conftest import (
     register_object,
 )
 from tests.support.semantic_loop_object_states import _start_run
+from tests.support.semantic_loop_trusted_admission import (
+    _context,
+    _evidence_handle,
+    _object_handle,
+)
 
 
 def test_object_state_entry_capacity_constraints_are_migrated(
@@ -87,7 +96,7 @@ def test_object_state_entry_capacity_constraints_are_migrated(
         "64 * GREATEST(1, cardinality(basis_state_entry_version_ids))"
         in definitions["object_local_state_entry_versions_basis_evidence_ids_check"]
     )
-    assert "<= 1980" in definitions["object_local_state_entry_versions_statement_check"]
+    assert "char_length" not in definitions["object_local_state_entry_versions_statement_check"]
 
 
 def _effect(
@@ -148,6 +157,87 @@ def test_legacy_entry_digest_omits_new_default_dimension_fields() -> None:
     assert object_local_state_entry_mutation_digest(legacy) == expected
 
 
+def test_contextual_state_participant_need_not_be_bound_to_its_source(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    retrieval = PostgresRetrieval(connection_factory)
+    journal = PostgresRunJournal(connection_factory)
+    store = PostgresObjectLocalStateStore(connection_factory)
+    viewer = principal(tenant)
+    owner = register_object(object_registry, tenant, "Prover", "contextual-state-owner")
+    partner = register_object(object_registry, tenant, "OL", "contextual-state-partner")
+    source = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="contextual-state-source",
+        item="prover-plan",
+        content="Prover will rotate the VK.",
+    )
+    bind_objects(object_registry, source, (owner,), viewer)
+    context = _start_run(retrieval, journal, tenant, viewer, source, "contextual-state-run")
+    target = store.load(tenant, viewer, context.snapshot, (owner.object_id,)).targets[0]
+    mutation = make_object_local_state_entry_mutation(
+        operation_ordinal=1,
+        operation="add",
+        dimension="VK rotation",
+        entry_id="contextual-state-entry",
+        entry_version=1,
+        entry_version_id="contextual-state-entry-v1",
+        statement="Prover plans to rotate the VK; OL is a possible related component.",
+        basis_evidence_ids=(source.evidence_id,),
+        grounded_object_ids=(owner.object_id,),
+        contextual_object_ids=(partner.object_id,),
+        predecessor_version_id=None,
+        close_disposition=None,
+        close_reason=None,
+    )
+    effect = make_object_local_state_entry_effect(
+        effect_ordinal=1,
+        object_id=owner.object_id,
+        expected_object_version=target.object_version,
+        expected_state_version=0,
+        expected_prior_effect_digest=None,
+        supporting_evidence_ids=(source.evidence_id,),
+        grounded_object_ids=(owner.object_id,),
+        entry_mutations=(mutation,),
+        active_entry_version_ids=(mutation.entry_version_id,),
+        access_scope_digest=context.snapshot.access_scope_digest,
+        formation_context=ObjectLocalStateFormationContext(
+            turn_request_digest="1" * 64,
+            model_evidence_ids=(source.evidence_id,),
+            trigger_evidence_ids=(source.evidence_id,),
+        ),
+    )
+    store.apply_effects(tenant, RunId("contextual-state-run"), viewer, (effect,))
+    read_context = _start_run(
+        retrieval, journal, tenant, viewer, source, "contextual-state-read"
+    )
+    loaded = store.load(tenant, viewer, read_context.snapshot, (owner.object_id,))
+    assert loaded.targets[0].current is not None
+    entry = loaded.targets[0].current.active_entries[0]
+    assert entry.contextual_object_ids == (partner.object_id,)
+    assert partner.object_id not in entry.grounded_object_ids
+    successor = register_object(object_registry, tenant, "OL successor", "contextual-merge")
+    object_registry.merge(
+        MergeObjectsRequest(
+            tenant_id=tenant,
+            source_object_id=partner.object_id,
+            target_object_id=successor.object_id,
+            expected_object_registry_version=object_registry.object_registry_version(tenant),
+        ),
+        "contextual-participant-merge",
+    )
+    merged_context = _start_run(
+        retrieval, journal, tenant, viewer, source, "contextual-state-after-merge"
+    )
+    merged = store.load(tenant, viewer, merged_context.snapshot, (owner.object_id,))
+    assert merged.targets[0].current is not None
+    assert merged.targets[0].current.active_entries[0].contextual_object_ids == ()
+
+
 @pytest.mark.parametrize("entry_counts", [(17,), (3,) * 8 + (1,)])
 def test_referenced_active_state_returns_all_entries_above_mutation_bound(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
@@ -156,6 +246,7 @@ def test_referenced_active_state_returns_all_entries_above_mutation_bound(
     object_registry: ObjectRegistry,
     tenant: TenantId,
     entry_counts: tuple[int, ...],
+    monkeypatch,
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
@@ -240,6 +331,23 @@ def test_referenced_active_state_returns_all_entries_above_mutation_bound(
         tuple(effects),
     )
 
+    from fyralis.semantic_loop import object_states
+
+    loads = []
+    read = object_states._visible_entry_records_at_snapshot
+
+    def record_load(cursor, tenant_id, principal, snapshot, versions):
+        loads.append(versions)
+        return read(cursor, tenant_id, principal, snapshot, versions)
+
+    monkeypatch.setattr(object_states, "_visible_entry_records_at_snapshot", record_load)
+    loaded = store.load(tenant, viewer, context.snapshot, tuple(o.object_id for o in owners))
+    assert len(loads) == 1 and len(loads[0]) == sum(entry_counts)
+    assert {
+        target.object_id: {entry.entry_version_id for entry in target.current.active_entries}
+        for target in loaded.targets if target.current is not None
+    } == expected_entries
+    loads.clear()
     selected = store.load_referenced_active(
         tenant,
         viewer,
@@ -253,6 +361,7 @@ def test_referenced_active_state_returns_all_entries_above_mutation_bound(
         if target.current is not None
     } == expected_entries
     assert all(target.write_scope == "affected_existing" for target in selected.targets)
+    assert len(loads) == 1 and len(loads[0]) == sum(entry_counts)
 
     with pytest.raises(ObjectLocalStateConflict, match="access scope changed"):
         store.load_referenced_active(
@@ -1321,12 +1430,14 @@ def test_entry_store_allows_distinct_dimensions_above_the_old_six_entry_limit(
     assert receipt.updates[0].state_version == 2
 
 
+@pytest.mark.parametrize("stale_replica", [False, True])
 def test_entry_support_is_atomic_replayable_and_does_not_create_a_state_version(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
+    stale_replica: bool,
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
@@ -1384,12 +1495,14 @@ def test_entry_support_is_atomic_replayable_and_does_not_create_a_state_version(
         source="support-monitoring",
         item="health",
         content="Independent monitoring also reports Atlas service health as degraded.",
+        attributes=(("quality.stale_replica", "true"),) if stale_replica else (),
     )
     bind_objects(object_registry, corroborating, (atlas,), viewer)
     second_context = _start_run(
         retrieval, journal, tenant, viewer, corroborating, "support-confirm"
     )
-    current = store.load(tenant, viewer, second_context.snapshot, (atlas.object_id,)).targets[0]
+    support_snapshot = store.load(tenant, viewer, second_context.snapshot, (atlas.object_id,))
+    current = support_snapshot.targets[0]
     assert current.current is not None
     support = make_object_local_state_support_mutation(
         operation_ordinal=1,
@@ -1399,6 +1512,32 @@ def test_entry_support_is_atomic_replayable_and_does_not_create_a_state_version(
         evidence_id=corroborating.evidence_id,
         access_scope_digest=second_context.snapshot.access_scope_digest,
     )
+    # Search may issue independent evidence without making it the batch trigger.
+    admission_context = _context(
+        tenant,
+        object_registry,
+        "support-confirm",
+        evidence=(("searched", corroborating),),
+        objects=(("atlas", atlas.object_id),),
+        bound_objects_by_evidence_token={"searched": (atlas.object_id,)},
+    )
+    bound_supports = TrustedAdmission(evidence_ledger, object_registry).bind_object_state_supports(
+        (
+            UpdateObjectStateCall(
+                object=_object_handle("atlas"),
+                support=(
+                    StateEntrySupport(
+                        entry=current.current.active_entries[0].handle,
+                        evidence_handle=_evidence_handle("searched"),
+                        reason="This issued independent source corroborates the unchanged answer.",
+                    ),
+                ),
+            ),
+        ),
+        admission_context,
+        support_snapshot,
+    )
+    assert bound_supports == (support,)
 
     receipt = store.apply_effects(
         tenant,
@@ -1483,14 +1622,17 @@ def test_entry_support_is_atomic_replayable_and_does_not_create_a_state_version(
     }
 
 
-@pytest.mark.parametrize("context_enrichment", [False, True])
-def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
+@pytest.mark.parametrize(
+    "case_id",
+    ("older", "stale", "ambiguous", "undated", "enrichment", "direct_revision", "ambiguous_add"),
+)
+def test_entry_writer_keeps_time_and_quality_as_metadata_without_semantic_veto(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
-    context_enrichment: bool,
+    case_id: str,
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
@@ -1508,6 +1650,9 @@ def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
         capability=RevisionCapability.PATCH_PREDECESSOR_CHAIN,
         content="Atlas is currently in review.",
         source_created_at=current_time,
+        attributes=(
+            (("quality.ambiguous_event_time", "true"),) if case_id == "ambiguous_add" else ()
+        ),
     )
     bind_objects(object_registry, initial, (atlas,), viewer)
     initial_context = _start_run(
@@ -1550,8 +1695,14 @@ def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
     store.apply_effects(tenant, RunId("temporal-state-initial"), viewer, (initial_effect,))
     current = store.load_version(tenant, viewer, atlas.object_id, 1)
     assert current is not None
-    assert current.active_entries[0].effective_at == current_time
-    assert current.active_entries[0].basis_quality_flags == ()
+    assert current.active_entries[0].effective_at == (
+        None if case_id == "ambiguous_add" else current_time
+    )
+    assert current.active_entries[0].basis_quality_flags == (
+        ("ambiguous_event_time",) if case_id == "ambiguous_add" else ()
+    )
+    if case_id == "ambiguous_add":
+        return
 
     def attempted_revision(
         evidence: Evidence,
@@ -1594,99 +1745,58 @@ def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
             ),
         )
 
-    older = commit_evidence(
-        evidence_ledger,
-        tenant,
-        source="temporal-state-older-source",
-        item="late-status",
-        content="Atlas was queued earlier.",
-        source_created_at=current_time - timedelta(days=10),
+    timestamp = current_time - timedelta(days=10)
+    attributes = ()
+    meaning = (
+        "An older report described Atlas as queued; "
+        "this report does not establish its present status."
     )
-    with pytest.raises(ObjectLocalStateConflict, match="regress current effective time"):
-        store.apply_effects(
-            tenant,
-            RunId("temporal-state-older"),
-            viewer,
-            (attempted_revision(older, "temporal-state-older", "Atlas is queued."),),
+    extra_basis = ()
+    if case_id == "stale":
+        timestamp = current_time + timedelta(days=1)
+        attributes = (("quality.stale_replica", "true"),)
+        meaning = (
+            "A stale replica reports Atlas as blocked; its present status remains unconfirmed."
         )
-
-    stale = commit_evidence(
-        evidence_ledger,
-        tenant,
-        source="temporal-state-stale-source",
-        item="stale-status",
-        content="Atlas is blocked according to a stale replica.",
-        source_created_at=current_time + timedelta(days=1),
-        attributes=(("quality.stale_replica", "true"),),
-    )
-    with pytest.raises(ObjectLocalStateConflict, match="stale-replica"):
-        store.apply_effects(
-            tenant,
-            RunId("temporal-state-stale"),
-            viewer,
-            (attempted_revision(stale, "temporal-state-stale", "Atlas is blocked."),),
+    elif case_id == "ambiguous":
+        timestamp = current_time + timedelta(days=2)
+        attributes = (("quality.ambiguous_event_time", "true"),)
+        meaning = "A report describes Atlas as possibly complete; the event time is uncertain."
+    elif case_id == "undated":
+        timestamp = None
+        meaning = (
+            "An undated report describes Atlas as possibly complete; "
+            "current completion is unconfirmed."
         )
-
-    ambiguous = commit_evidence(
-        evidence_ledger,
-        tenant,
-        source="temporal-state-ambiguous-source",
-        item="ambiguous-status",
-        content="Atlas may be complete, but the event time is ambiguous.",
-        source_created_at=current_time + timedelta(days=2),
-        attributes=(("quality.ambiguous_event_time", "true"),),
-    )
-    with pytest.raises(ObjectLocalStateConflict, match="ambiguous-time"):
-        store.apply_effects(
-            tenant,
-            RunId("temporal-state-ambiguous"),
-            viewer,
-            (
-                attempted_revision(
-                    ambiguous,
-                    "temporal-state-ambiguous",
-                    "Atlas is complete.",
-                ),
-            ),
-        )
-
-    if context_enrichment:
+    elif case_id == "enrichment":
+        extra_basis = (initial,)
         meaning = "Atlas is currently in review; an older report records its earlier queued status."
-        effect = attempted_revision(older, "older-context", meaning, extra_basis=(initial,))
-        store.apply_effects(tenant, RunId("older-context"), viewer, (effect,))
-        enriched = store.load_version(tenant, viewer, atlas.object_id, 2)
-        assert enriched.active_entries[0].statement == meaning
-        assert enriched.active_entries[0].effective_at == current_time
-        return
-
-    correction = commit_evidence(
-        evidence_ledger,
-        tenant,
-        source="temporal-state-source",
-        item="status",
-        revision="r2",
-        order=2,
-        predecessor="r1",
+    elif case_id == "direct_revision":
+        attributes = (("quality.ambiguous_event_time", "true"),)
+        meaning = "Atlas is currently blocked after an explicit source correction."
+    evidence = commit_evidence(
+        evidence_ledger, tenant,
+        source="temporal-state-source" if case_id == "direct_revision" else f"temporal-{case_id}",
+        item="status" if case_id == "direct_revision" else "report",
+        revision="r2" if case_id == "direct_revision" else "r1",
+        order=2 if case_id == "direct_revision" else 1,
+        predecessor="r1" if case_id == "direct_revision" else None,
         capability=RevisionCapability.PATCH_PREDECESSOR_CHAIN,
-        content="Atlas status is corrected to blocked.",
-        source_created_at=current_time - timedelta(days=20),
-        attributes=(("quality.ambiguous_event_time", "true"),),
+        content=meaning, source_created_at=timestamp, attributes=attributes,
     )
-    correction_effect = attempted_revision(
-        correction,
-        "temporal-state-explicit-correction",
-        "Atlas is currently blocked after an explicit source correction.",
-    )
-    store.apply_effects(
-        tenant,
-        RunId("temporal-state-explicit-correction"),
-        viewer,
-        (correction_effect,),
-    )
-    corrected = store.load_version(tenant, viewer, atlas.object_id, 2)
-    assert corrected is not None
-    assert corrected.active_entries[0].effective_at is None
-    assert corrected.active_entries[0].basis_quality_flags == ("ambiguous_event_time",)
+    run_id = f"temporal-qualified-{case_id}"
+    effect = attempted_revision(evidence, run_id, meaning, extra_basis)
+    receipt = store.apply_effects(tenant, RunId(run_id), viewer, (effect,))
+    assert store.apply_effects(tenant, RunId(run_id), viewer, (effect,)) == receipt
+    revised = store.load_version(tenant, viewer, atlas.object_id, 2)
+    assert revised is not None
+    entry = revised.active_entries[0]
+    assert entry.statement == meaning
+    expected_time = current_time if extra_basis else timestamp
+    if case_id in {"ambiguous", "direct_revision"}:
+        expected_time = None
+    assert entry.effective_at == expected_time
+    assert entry.basis_quality_flags == tuple(key.removeprefix("quality.") for key, _ in attributes)
 
 
 @pytest.mark.postgres
@@ -2362,3 +2472,4 @@ def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
             close_receipt.receipt_digest,
         ),
     ]
+

@@ -9,7 +9,9 @@
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "preview:ux": "node scripts/preview-ux.mjs",
+    "check:preview:ux": "node scripts/check-preview-ux.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "5.103.1",

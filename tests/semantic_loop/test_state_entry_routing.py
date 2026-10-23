@@ -1,3 +1,4 @@
+import re
 from datetime import UTC, datetime
 
 import pytest
@@ -58,6 +59,29 @@ def test_agreement_outranks_object_only_without_a_loser_catalog() -> None:
     decision = result.decisions[1]
     assert {item.pathway for item in decision.matches} == {"object", "lexical"}
     assert decision.score == rank_fusion_score((1, 1))
+
+
+def test_factored_names_preserve_overlaps_boundaries_and_unicode_case():
+    from fyralis.semantic_loop.state_entry_routing import _name_pattern
+
+    names = sorted({
+        "ALPEN", "alpen bridge", "Alpen Bridge Test", "A longer unrelated name",
+        "I", "\u0130", "\u0131", "\u017f", "Sodor", "\u212a", "k-name",
+        "\u03a3", "\u03c2", "\u1e9e", "ß-name",
+        "c++", "C++ bridge", "(Bridge)",
+    }, key=lambda name: (-len(name), name))
+    original = re.compile(
+        r"(?<!\w)(?:" + "|".join(re.escape(name) for name in names) + r")(?!\w)", re.I
+    )
+    factored = _name_pattern(names)
+    assert factored is not None and _name_pattern(()) is None
+    for text in (
+        "ALPEN bridge test and alpen bridge need acceptance; XALPEN stays.",
+        "I \u0130 \u0131 i \u017f s SODOR \u212a k-name K-NAME "
+        "\u03a3 \u03c3 \u03c2 \u1e9e ß-name \u1e9e-NAME",
+        "c++ bridge and C++; (Bridge), X(Bridge)X; A longer unrelated name",
+    ):
+        assert factored.sub(" ", text) == original.sub(" ", text)
 
 
 def test_identity_is_not_a_lexical_or_relationship_second_vote() -> None:

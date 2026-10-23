@@ -1,0 +1,90 @@
+"""Interpretation delegates to existing native commands; receipts describe actual effects."""
+import logging
+from collections.abc import Callable
+from typing import Any
+
+from fyralis.answering import GroundedAnswer, QuestionRequest
+from fyralis.app.goal_clarifications import (
+    GoalClarificationConflict, GoalClarificationService, HumanFeedbackRequest,
+)
+from fyralis.evidence import EvidenceLedger
+from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
+
+
+class ProductConversation:
+    def __init__(self, feedback: GoalClarificationService, *,
+                 owners: frozenset[ObjectId], goal_reader: Callable[..., Any]):
+        self.feedback, self.owners, self.goal_reader = feedback, owners, goal_reader
+
+    def apply(self, request: QuestionRequest, answer: GroundedAnswer) -> dict[str, Any]:
+        interpretation = answer.message_interpretation
+        if interpretation is None:
+            return {}
+        result: dict[str, Any] = {}
+        if interpretation.report_kind != "none":
+            if not request.user_message or any(
+                p not in request.user_message for p in interpretation.report_passages
+            ):
+                raise ValueError("Report must come from the exact current message")
+            command = HumanFeedbackRequest(
+                command_id=str(request.question_run_id) + ":report:" + (request.message_goal_version_id or answer.goal_version_id or "company"),
+                text=request.user_message,
+                kind=interpretation.report_kind,
+                goal_id=request.goal_id,
+                goal_version_id=request.message_goal_version_id or answer.goal_version_id,
+                context=request.message_context,
+            )
+            report: dict[str, Any] = {"kind": command.kind}
+            try:
+                report.update(self.feedback.submit_feedback(
+                    request.principal, command, owner_object_ids=self.owners,
+                ))
+            except GoalClarificationConflict as error:
+                report.update(status="needs_review", message=str(error),
+                              retry=command.model_dump(mode="json"))
+            except PermissionError:
+                report.update(status="not_saved", message="You don’t have permission to save this report.")
+            except Exception:
+                logging.getLogger(__name__).exception("Conversational report could not be saved")
+                report.update(status="unconfirmed", message="Fyralis could not confirm that your update was saved. Retry here safely.",
+                              retry=command.model_dump(mode="json"))
+            result["report"] = report
+        if interpretation.action is not None:
+            if not request.goal_id:
+                result["action_message"] = "Choose a Goal so I can prepare that change."
+                return result
+            try:
+                focus = self.goal_reader(request.principal, request.goal_id)
+                if interpretation.action == "open_goal":
+                    result["visual_result"] = {"type": "goal_focus", "goal_id": request.goal_id}
+                elif interpretation.action == "refresh_next":
+                    if focus.gap.assessment_id is None or focus.gap.freshness != "current":
+                        result["action_message"] = "Review the current Goal assessment before refreshing its next step."
+                    else:
+                        result["proposed_action"] = {
+                            "type": "refresh_goal_next", "goal_id": request.goal_id,
+                            "goal_version_id": focus.goal.version_id,
+                            "gap_assessment_id": focus.gap.assessment_id, "confirmation_required": True,
+                        }
+                else:
+                    result["proposed_action"] = {
+                        "type": "set_goal_pin", "goal_id": request.goal_id,
+                        "goal_version_id": focus.goal.version_id,
+                        "pinned": interpretation.action == "pin", "confirmation_required": True,
+                    }
+            except PermissionError:
+                result["action_message"] = "This Goal is no longer accessible."
+            except Exception:
+                logging.getLogger(__name__).exception("Conversational action could not be prepared")
+                result["action_message"] = "The change could not be prepared. Your message and any saved report remain here."
+        return result
+
+    def read(self, principal: PrincipalContext, receipt: dict[str, Any]) -> dict[str, Any]:
+        report = receipt.get("report")
+        if report and report.get("evidence_id"):
+            item = EvidenceLedger(self.feedback._connect).get(
+                principal.tenant_id, EvidenceId(report["evidence_id"]), principal,
+            )
+            if item is None:
+                return {**receipt, "report": {"status": "unavailable", "message": "The saved report is no longer accessible."}}
+        return receipt

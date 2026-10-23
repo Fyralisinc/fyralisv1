@@ -7,12 +7,7 @@ from uuid import uuid4
 from pydantic import Field
 
 from fyralis.foundation import Contract, PrincipalContext, RunId
-from fyralis.retrieval import (
-    BootstrapMode,
-    BootstrapRequest,
-    PostgresRetrieval,
-    RetrievalSnapshot,
-)
+from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot
 from fyralis.semantic_loop import (
     GoalGraphSnapshot,
     GoalRelation,
@@ -63,7 +58,7 @@ class GoalGraphService:
         self._reader_authorizer = reader_authorizer or authorizer
 
     def read(self, principal: PrincipalContext, goal_id: str) -> GoalGraphSnapshot:
-        snapshot = self._bootstrap(principal, "Read declared Goal structure.")
+        snapshot = self._snapshot(principal)
         self._authorized_goals(principal, snapshot, (goal_id,), reader=True)
         return self._graph.load(principal.tenant_id, principal, snapshot, goal_id=goal_id)
 
@@ -73,7 +68,7 @@ class GoalGraphService:
         requested = tuple(dict.fromkeys(goal_ids))
         if not requested:
             return GoalGraphSnapshot()
-        snapshot = self._bootstrap(principal, "Read the visible company Goal structure.")
+        snapshot = self._snapshot(principal)
         self._authorized_goals(principal, snapshot, requested, reader=True)
         relations: dict[str, GoalRelationVersion] = {}
         routes: dict[str, GoalRouteVersion] = {}
@@ -90,7 +85,7 @@ class GoalGraphService:
         self, principal: PrincipalContext, request: GoalRelationWriteRequest
     ) -> GoalRelationVersion:
         relation = request.relation
-        snapshot = self._bootstrap(principal, "Declare a Goal relationship.")
+        snapshot = self._snapshot(principal)
         self._authorized_goals(
             principal, snapshot, (relation.parent_goal_id, relation.child_goal_id)
         )
@@ -107,7 +102,7 @@ class GoalGraphService:
         self, principal: PrincipalContext, request: GoalRouteWriteRequest
     ) -> GoalRouteVersion:
         route = request.route
-        snapshot = self._bootstrap(principal, "Declare a Route hypothesis.")
+        snapshot = self._snapshot(principal)
         self._authorized_goals(
             principal, snapshot, (route.parent_goal_id, *route.requirement_goal_ids)
         )
@@ -120,16 +115,12 @@ class GoalGraphService:
             expected_version=request.expected_version,
         )
 
-    def _bootstrap(self, principal: PrincipalContext, question: str) -> RetrievalSnapshot:
-        return self._retrieval.bootstrap(
+    def _snapshot(self, principal: PrincipalContext) -> RetrievalSnapshot:
+        return self._retrieval.freeze_snapshot(
             principal.tenant_id,
             principal,
-            BootstrapRequest(
-                mode=BootstrapMode.ANSWER,
-                scope_id=RunId("goal-graph:" + uuid4().hex),
-                question=question,
-            ),
-        ).snapshot
+            RunId("goal-graph:" + uuid4().hex),
+        )
 
     def _authorized_goals(
         self,

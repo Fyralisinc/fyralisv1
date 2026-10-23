@@ -93,11 +93,13 @@ def test_search_merges_known_case_and_rejects_changed_authority_or_immutable_byt
             )
 
 
-def _append_completed_cases(connect, instant, ledger, registry, tenant, viewer, projects, store):
+def _append_completed_cases(
+    connect, instant, ledger, registry, tenant, viewer, projects, store, *, index_start=0
+):
     retrieval = PostgresRetrieval(connect)
     journal = PostgresRunJournal(connect, clock=FrozenClock(instant))
     latest = None
-    for index, project in enumerate(projects):
+    for index, project in enumerate(projects, index_start):
         evidence = commit_evidence(
             ledger,
             tenant,
@@ -234,6 +236,23 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
                 )
             )
 
+        def test_learning_hypothesis(self, request):
+            output = super().test_learning_hypothesis(request)
+            if self.investigate and request.investigation is not None:
+                return output.model_copy(
+                    update={
+                        "reason": (
+                            "One later approval is observed; the remaining cases are unknown."
+                        ),
+                        "proposal": output.proposal.model_copy(
+                            update={
+                                "resolution_test": "Observe the remaining five approval outcomes."
+                            }
+                        ),
+                    }
+                )
+            return output
+
     model = ContinuingModel(investigate=True)
     loop = PostgresScientificLearningLoop(
         connection_factory,
@@ -295,6 +314,46 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
     )
     assert no_change.disposition == "no_work" and no_change.provider_calls == 0
 
+    # A partial later observation advances the existing inquiry without settling it.
+    partial_progress = not hide_inquiry and not locally_resolved and crash_stage is None
+    if partial_progress:
+        _append_completed_cases(
+            connection_factory,
+            instant,
+            evidence_ledger,
+            object_registry,
+            tenant,
+            viewer,
+            projects[:1],
+            store,
+        )
+        partial = loop.run_frontier_once(
+            frontier_request.model_copy(update={"learning_run_id": RunId("partial-frontier")})
+        )
+        issued_inquiry = model.discovery_requests[-1].resumable_investigations[0]
+        assert issued_inquiry.working_state == pending.reason
+        assert issued_inquiry.next_needed == issued_inquiry.resolution_need
+        partial_request = original_request.model_copy(
+            update={"seed_id": partial.seed_ids[0], "snapshot": snapshot("partial-snapshot")}
+        )
+        progress = loop.run_next_seed(partial_request)
+        assert progress.disposition == "investigation"
+        assert progress.investigation_ids == (inquiry_id,)
+        with connection_factory() as connection:
+            assert connection.execute(
+                "SELECT status,working_state,next_needed,progress_count "
+                "FROM semantic_runs.investigations WHERE tenant_id=%s AND investigation_id=%s",
+                (str(tenant), inquiry_id),
+            ).fetchone() == (
+                "open",
+                progress.reason,
+                "Observe the remaining five approval outcomes.",
+                1,
+            )
+        calls = len(model.hypothesis_requests)
+        assert loop.run_next_seed(partial_request).replayed
+        assert len(model.hypothesis_requests) == calls
+
     _append_completed_cases(
         connection_factory,
         instant,
@@ -302,8 +361,9 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
         object_registry,
         tenant,
         viewer,
-        projects,
+        projects[1:] if partial_progress else projects,
         store,
+        index_start=1 if partial_progress else 0,
     )
     second_snapshot = snapshot("completed-snapshot")
     if locally_resolved:
@@ -356,6 +416,14 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
         return
     assert issued.resumable_investigations[0].investigation_id == inquiry_id
     assert issued.resumable_investigations[0].status == ("resolved" if locally_resolved else "open")
+    if partial_progress:
+        assert issued.resumable_investigations[0].working_state == progress.reason
+        assert issued.resumable_investigations[0].next_needed == (
+            "Observe the remaining five approval outcomes."
+        )
+        assert issued.resumable_investigations[0].resolution_need != (
+            issued.resumable_investigations[0].next_needed
+        )
     from fyralis.providers.codex_cli import _learning_discovery_schema
 
     schema = _learning_discovery_schema(issued)

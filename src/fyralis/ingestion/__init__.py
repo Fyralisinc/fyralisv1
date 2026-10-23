@@ -29,6 +29,7 @@ from fyralis.ingestion.jira import (
     adapt_jira_snapshot_v1,
 )
 from fyralis.ingestion.observation import (
+    FirefliesTranscriptObservationPayloadV1,
     JiraCommentObservationPayloadV2,
     JiraIssueObservationPayloadV2,
     JiraSourceContainerClaimV2,
@@ -42,6 +43,7 @@ from fyralis.ingestion.observation import (
     SlackMessageObservationPayloadV1,
     SourceContainerClaimV1,
     TrialSourceAuthorityAssertionV1,
+    WebDocumentObservationPayloadV1,
     deserialize_normalized_observation,
     deserialize_normalized_observation_v1,
     deserialize_normalized_observation_v2,
@@ -60,9 +62,11 @@ from fyralis.ingestion.outcomes import (
     QuarantinedIngestionDeliveryV1,
 )
 from fyralis.ingestion.trial_adapter import (
+    adapt_trial_fireflies_transcript_v1,
     adapt_trial_jira_evidence_v2,
     adapt_trial_notion_document_v1,
     adapt_trial_slack_evidence_v1,
+    adapt_trial_web_document_v1,
     trial_source_descriptor_v1,
     trial_source_descriptor_v2,
 )
@@ -122,6 +126,7 @@ __all__ = [
     "EvidenceSnapshotEnvelopeV1",
     "EvidenceSnapshotPayloadV1",
     "EvidenceStoredPendingGroundingV1",
+    "FirefliesTranscriptObservationPayloadV1",
     "IngestionCoordinator",
     "IngestionCoordinatorError",
     "IngestionDeliveryOutcomeV1",
@@ -158,10 +163,13 @@ __all__ = [
     "TrustedJiraAuthorityV1",
     "TrustedJiraProjectAccessV1",
     "TrustedSourceAuthorityV1",
+    "WebDocumentObservationPayloadV1",
     "adapt_jira_snapshot_v1",
+    "adapt_trial_fireflies_transcript_v1",
     "adapt_trial_jira_evidence_v2",
     "adapt_trial_notion_document_v1",
     "adapt_trial_slack_evidence_v1",
+    "adapt_trial_web_document_v1",
     "canonical_evidence_append_command_basis_bytes_v1",
     "classify_evidence_command_replay_v1",
     "command_basis_digest_v1",

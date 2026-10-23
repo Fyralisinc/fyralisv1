@@ -23,7 +23,10 @@ from fyralis.objects.discovery import (
     IdentityValidationError,
     validate_identity_output,
 )
-from fyralis.objects.identity_context import IdentityContextReader, identity_candidate_names
+from fyralis.objects.identity_context import (
+    IdentityContextReader,
+    identity_candidate_names,
+)
 from fyralis.objects.payload import normalize_alias
 from fyralis.objects.postgres import (
     ConnectionFactory,
@@ -45,6 +48,20 @@ from fyralis.objects.types import (
     RegisterObjectRequest,
     SourceReferenceInput,
 )
+
+
+def _whole_name_occurrences(source: str, name: str) -> int:
+    if not name:
+        return 0
+    count = start = 0
+    while (index := source.find(name, start)) >= 0:
+        end = index + len(name)
+        if (index == 0 or not source[index - 1].isalnum()) and (
+            end == len(source) or not source[end].isalnum()
+        ):
+            count += 1
+        start = end
+    return count
 
 
 class DirectoryIdentity(Contract):
@@ -226,26 +243,93 @@ class IdentityService:
         trigger_id: EvidenceId,
         *,
         names: tuple[str, ...] | None = None,
+        candidate_ids: tuple[ObjectId, ...] = (),
+        exclude_candidate_ids: tuple[ObjectId, ...] = (),
+        as_of_sequence: int,
+        exact_names_only: bool = False,
     ) -> IdentityContext:
         """Candidate orientation without prematurely preparing a later batch member."""
         trigger = self._evidence.get(tenant, trigger_id, principal)
         if trigger is None:
             raise IdentityValidationError("trigger not visible")
-        if names is not None and (not 1 <= len(names) <= 8 or any(len(n) > 200 for n in names)):
-            raise IdentityValidationError("bounded lookup requires one to eight names")
+        if names is not None and (len(names) > 8 or any(len(n) > 200 for n in names)):
+            raise IdentityValidationError("bounded lookup requires at most eight names")
+        if len(candidate_ids) > 64 or (candidate_ids and names is not None):
+            raise IdentityValidationError("bounded lookup requires one candidate route")
         normalized = tuple(normalize_alias(n) for n in names) if names is not None else ()
         context, _ = self._contexts.read(
             tenant,
             principal,
             trigger_id,
             (),
-            None,
-            candidate_names=normalized
+            as_of_sequence,
+            candidate_names=()
+            if candidate_ids
+            else normalized
             if names is not None
             else identity_candidate_names(trigger.candidate.content),
             checked_names=normalized,
+            candidate_ids=candidate_ids,
+            exclude_candidate_ids=exclude_candidate_ids,
+            exact_names_only=exact_names_only,
         )
         return context
+
+    def preview_exact_source_names(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        trigger_id: EvidenceId,
+        *,
+        as_of_sequence: int,
+        visible_names: tuple[str, ...] | None = None,
+    ) -> IdentityContext:
+        """Prepare exact source-written name/alias hits, never a semantic binding.
+
+        This uses the same source/access/snapshot checks as on-demand lookup. The
+        bounded initial hit list is only a hint; other names remain discoverable
+        through lookup_objects.
+        """
+        trigger = self._evidence.get(tenant, trigger_id, principal)
+        if trigger is None:
+            raise IdentityValidationError("trigger not visible")
+        source_text = normalize_alias(trigger.candidate.content)
+        labels = (
+            self._contexts.visible_exact_names(tenant, principal)
+            if visible_names is None
+            else visible_names
+        )
+        counts = {
+            name: count for name in labels if (count := _whole_name_occurrences(source_text, name))
+        }
+        names = tuple(sorted(counts, key=lambda name: (-counts[name], -len(name), name))[:64])
+        context, _ = self._contexts.read(
+            tenant,
+            principal,
+            trigger_id,
+            (),
+            as_of_sequence,
+            candidate_names=names,
+            exact_names_only=True,
+        )
+        priorities = {
+            ObjectKind.ORGANIZATION: 0,
+            ObjectKind.PROJECT: 1,
+            ObjectKind.SYSTEM: 2,
+            ObjectKind.PERSON: 3,
+            ObjectKind.DOCUMENT: 4,
+            ObjectKind.OTHER: 5,
+        }
+        return context.model_copy(
+            update={
+                "candidates": tuple(
+                    sorted(context.candidates, key=lambda item: priorities[item.kind])
+                )
+            }
+        )
+
+    def visible_exact_names(self, tenant: TenantId, principal: PrincipalContext) -> tuple[str, ...]:
+        return self._contexts.visible_exact_names(tenant, principal)
 
     def prepare(
         self,
@@ -257,12 +341,13 @@ class IdentityService:
         context_ids: tuple[EvidenceId, ...] = (),
         as_of_sequence: int | None = None,
         compact: bool = False,
+        candidate_names: tuple[str, ...] | None = None,
         expected_registry_version: int | None = None,
     ) -> PreparedIdentity:
         """Freeze identity context without invoking a model or releasing source routing."""
         if tenant != principal.tenant_id or not command_id.strip():
             raise IdentityValidationError("invalid identity request")
-        request = dict(
+        request: dict[str, object] = dict(
             tenant=str(tenant),
             principal=principal.model_dump(mode="json"),
             trigger=str(trigger_id),
@@ -272,6 +357,8 @@ class IdentityService:
         )
         if compact:
             request["identity_protocol"] = "compact-v1"
+            if candidate_names is not None:
+                request["prepared_candidate_names"] = list(candidate_names)
         digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
@@ -308,7 +395,13 @@ class IdentityService:
             trigger = self._evidence.get(tenant, trigger_id, principal)
             if trigger is None:
                 raise IdentityValidationError("trigger not visible")
-            names = identity_candidate_names(trigger.candidate.content) if compact else None
+            names = (
+                candidate_names
+                if compact and candidate_names is not None
+                else identity_candidate_names(trigger.candidate.content)
+                if compact
+                else None
+            )
             context, version = self._contexts.read(
                 tenant,
                 principal,
@@ -440,6 +533,8 @@ class IdentityService:
         trigger_id: EvidenceId,
         command_id: str,
         names: tuple[str, ...],
+        *,
+        exact_names_only: bool = False,
     ) -> IdentityContext:
         """Persist scoped collision checks before creation; no LLM or global enumeration."""
         if not 1 <= len(names) <= 8 or any(not n.strip() or len(n) > 200 for n in names):
@@ -482,14 +577,12 @@ class IdentityService:
                 request["as_of_sequence"],
                 candidate_names=scope,
                 checked_names=scope,
+                exclude_candidate_ids=tuple(c.object_id for c in old.candidates),
+                exact_names_only=exact_names_only,
             )
             if version != saved["request_json"]["registry_version"]:
                 raise IdentityValidationError("identity registry changed; prepare a new request")
             candidates = {c.object_id: c for c in (*old.candidates, *found.candidates)}
-            if len(candidates) > 128:
-                raise IdentityValidationError(
-                    "identity candidate budget exhausted; retain uncertainty"
-                )
             context = old.model_copy(
                 update={
                     "candidates": tuple(candidates.values()),
@@ -553,10 +646,6 @@ class IdentityService:
                     "issued candidate is no longer visible in source scope"
                 )
             candidates = {c.object_id: c for c in (*old.candidates, *found.candidates)}
-            if len(candidates) > 128:
-                raise IdentityValidationError(
-                    "identity candidate budget exhausted; retain uncertainty"
-                )
             context = old.model_copy(update={"candidates": tuple(candidates.values())})
             self._authorize_context(tenant, principal, context)
             cursor.execute(

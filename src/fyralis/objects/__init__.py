@@ -37,6 +37,7 @@ from fyralis.objects.errors import (
     ObjectRegistryError,
     ObjectSourceIdentityConflict,
 )
+from fyralis.objects.identity_review import IdentityReviewPopulation, IdentityReviewReader
 from fyralis.objects.identity_service import (
     DirectoryIdentity,
     IdentityCheckpoint,
@@ -104,6 +105,8 @@ __all__ = [
     "IdentityPriorBinding",
     "IdentityProposal",
     "IdentityResult",
+    "IdentityReviewPopulation",
+    "IdentityReviewReader",
     "IdentityService",
     "IdentitySource",
     "IdentitySupport",

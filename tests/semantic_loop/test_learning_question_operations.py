@@ -41,13 +41,12 @@ def test_ordinary_learning_uses_shared_operations_and_publishes_once(
         assert outcome.search_count == 1 and outcome.provider_calls == 2
         expanded = model.hypothesis_requests[-1]
         assert expanded.search_rounds and expanded.owner_candidates
-        # Shared context already includes its Search receipt; a second round is rejected
-        # before retrieval/journaling. The preparation request belongs to this same seed.
-        with pytest.raises(SemanticRunConflict, match="one Search round"):
+        # The allowance is explicit; exhaustion rejects before retrieval/journaling.
+        with pytest.raises(SemanticRunConflict, match="Search allowance"):
             loop.search_question(
                 seed_request,
                 frontier.seed_ids[0],
-                expanded,
+                expanded.model_copy(update={"search_round_limit": 1}),
                 ("another question",),
                 (),
                 attempt_number=2,

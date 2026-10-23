@@ -1,0 +1,205 @@
+.goal-conversation {
+  border-top: 1px solid #e3e8df;
+  margin: 0.5rem 0 1.3rem;
+  padding-top: 1.3rem;
+  overflow-anchor: none;
+  animation: goal-reading-reveal 160ms ease-out;
+}
+.goal-conversation[hidden] {
+  display: none;
+}
+.goal-conversation-context > small {
+  color: #879080;
+  font-size: 0.75rem;
+}
+.goal-conversation .answer-segment {
+  margin: 1rem 0;
+}
+.goal-conversation .answer-segment p {
+  white-space: pre-wrap;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: #40503f;
+  margin: 0.6rem 0;
+}
+.goal-conversation code {
+  font-size: 0.86em;
+  padding: 0.1em 0.25em;
+  background: #edf0e9;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.goal-conversation .answer-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.2rem 0 0.8rem;
+}
+.goal-conversation .source-open {
+  border: 0;
+  background: transparent;
+  padding: 0.2rem 0;
+  font-size: 0.75rem;
+  color: #63735c;
+  cursor: pointer;
+}
+.goal-conversation-turn {
+  margin-top: 1.7rem;
+  padding-top: 0.2rem;
+}
+.goal-conversation-question {
+  display: table;
+  margin: 0 0 1rem auto;
+  max-width: 90%;
+  padding: 0.65rem 1rem;
+  border-radius: 14px 14px 3px 14px;
+  background: #edf1e9;
+  color: #36503e;
+  font-size: 0.95rem;
+  white-space: pre-wrap;
+}
+.goal-conversation-working {
+  color: #899281;
+  font-size: 0.88rem;
+}
+.goal-conversation-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.3rem 0 0.8rem;
+}
+.goal-conversation-prompts button {
+  border: 1px solid #dde5d8;
+  border-radius: 999px;
+  padding: 0.4rem 0.7rem;
+  color: #62725a;
+  background: #fafbf7;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.goal-conversation-composer {
+  margin-top: 1.2rem;
+}
+.goal-conversation-input {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  border: 1px solid #d9e1d3;
+  border-radius: 14px;
+  padding: 0.6rem;
+  background: #fafbf8;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+.goal-conversation-input:focus-within {
+  border-color: #a5b99f;
+  box-shadow: 0 0 0 3px #e8eee4;
+}
+.goal-conversation-input textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  padding: 0.35rem 0.45rem;
+  line-height: 1.6;
+  font: inherit;
+  font-size: 0.9rem;
+  max-height: 12rem;
+}
+.goal-conversation-send {
+  border: 0;
+  border-radius: 50%;
+  background: #36543f;
+  color: white;
+  font-size: 1.1rem;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  cursor: pointer;
+}
+.goal-conversation-send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.goal-conversation-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  color: #5e6c58;
+  font-size: 0.72rem;
+}
+.goal-conversation-footer button {
+  border: 0;
+  background: transparent;
+  color: #687c60;
+  cursor: pointer;
+  padding: 0;
+  font-size: inherit;
+}
+.goal-conversation-quote {
+  padding: 0.7rem 1rem;
+  border-left: 2px solid #aebfa4;
+  margin-bottom: 0.7rem;
+  background: #f6f8f2;
+  font-size: 0.85rem;
+}
+.goal-conversation-quote > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #7e8d73;
+}
+.goal-conversation-quote button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+}
+.goal-conversation-quote blockquote {
+  margin: 0.35rem 0 0;
+  max-height: 6rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  color: #5f7056;
+  line-height: 1.6;
+}
+@keyframes goal-reading-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .goal-conversation {
+    animation: none;
+  }
+}
+@media (max-width: 600px) {
+  .goal-conversation-question {
+    max-width: 95%;
+  }
+  .goal-conversation-footer {
+    font-size: 0.75rem;
+  }
+}
+.conversation-receipt {
+  margin: 0.8rem 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 2px solid #b6c8ae;
+  color: #65775c;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.conversation-receipt button {
+  margin-right: 0.6rem;
+}

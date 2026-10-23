@@ -1,0 +1,134 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {render, screen, within, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createPreviewApi } from "../preview/api";
+import { createScenario } from "../preview/scenario";
+import { useUI } from "../state/ui";
+import { App } from "./App";
+import { AnswerGoalLinks } from "./AnswerGoalLinks";
+
+describe("answer to goal continuity", () => {
+  beforeEach(() => {
+    window.history.replaceState({}, "", "/");
+    useUI.setState({
+      section: "home",
+      selectedGoalId: undefined,
+      inspectorOpen: false,
+      askOpen: false,
+      selectedDecisionId: undefined,
+      utility: undefined,
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+  it("bounds shared-source links without claiming a common blocker", async () => {
+    const s = createScenario();
+    const onOpen = vi.fn();
+    render(
+      <AnswerGoalLinks
+        records={Object.values(s.focuses).slice(0, 3)}
+        onOpen={onOpen}
+      />,
+    );
+    const links = screen.getAllByRole("button");
+    expect(links).toHaveLength(3);
+    expect(links[0]).toBeVisible();
+    expect(links[1]).toBeVisible();
+    expect(links[2]).not.toBeVisible();
+    expect(
+      screen.getByText(/A shared source may describe different work/),
+    ).toBeVisible();
+    const user = userEvent.setup();
+    await user.click(screen.getByText("1 more linked goal"));
+    await user.click(
+      screen.getByRole("button", {
+        name: "Open goal from answer: Launch Atlas for enterprise customers",
+      }),
+    );
+    expect(onOpen).toHaveBeenCalledWith("atlas", expect.any(HTMLButtonElement));
+  });
+  it("keeps a real client answer through a source, goal, edited draft and return without another Ask", async () => {
+    const preview = createPreviewApi();
+    preview.delay(0);
+    const fetch = vi.fn(preview.fetch);
+    vi.stubGlobal("fetch", fetch);
+    vi.stubGlobal(
+      "EventSource",
+      class extends EventTarget {
+        close() {}
+      },
+    );
+    const user = userEvent.setup();
+    render(
+      <QueryClientProvider
+        client={
+          new QueryClient({
+            defaultOptions: {
+              queries: { retry: false },
+              mutations: { retry: false },
+            },
+          })
+        }
+      >
+        <App />
+      </QueryClientProvider>,
+    );
+    await user.click(
+      (await screen.findAllByRole("button", { name: /Ask about your company/ }))[0],
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "Ask Fyralis" }),
+      "What needs my attention first?{Enter}",
+    );
+    const result = await screen.findByRole("region", { name: "Ask result" });
+    const open = within(result).getByRole("button", {
+      name: "Open goal from answer: Keep Acme’s renewal on track",
+    });
+    await user.click(
+      within(result).getByRole("button", {
+        name: "Keep Acme’s renewal on track — team update ↗",
+      }),
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "Close source" }),
+    );
+    await user.click(open);
+    expect(result).not.toBeVisible();
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Open request: Review Maya’s recovery commitments before the October 20 renewal call.",
+      }),
+    );
+    await user.clear(
+      screen.getByRole("textbox", { name: "Follow-up message" }),
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "Follow-up message" }),
+      "Maya, can we review the recovery commitments?",
+    );
+    await user.click(screen.getByRole("button", { name: /Return to answer/ }));
+    expect(result).toBeVisible();
+    await waitFor(() => expect(open).toHaveFocus());
+    const anotherQuestion = within(result).getByRole("button", {
+      name: /Ask another question/,
+    });
+    await user.click(anotherQuestion);
+    await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
+    await waitFor(() => expect(anotherQuestion).toHaveFocus());
+    expect(screen.getByRole("region", { name: "Ask result" })).toBe(result);
+    await user.click(open);
+    expect(
+      screen.getByRole("textbox", { name: "Follow-up message" }),
+    ).toHaveValue("Maya, can we review the recovery commitments?");
+    expect(
+      fetch.mock.calls.filter(([path]) => String(path) === "/api/ask"),
+    ).toHaveLength(1);
+    await user.click(
+      screen.getByRole("button", { name: "Dismiss saved answer" }),
+    );
+    expect(
+      screen.queryByRole("region", { name: "Ask result", hidden: true }),
+    ).toBeNull();
+    expect(screen.getByRole("main", { name: "Goal detail" })).toBeVisible();
+  });
+});

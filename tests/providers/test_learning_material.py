@@ -1,9 +1,29 @@
 import json
+from datetime import UTC, datetime
 
 import pytest
 
 from fyralis.providers.learning_material import material_context, material_entries, read_material
+from fyralis.semantic_loop.learning import LearningSourceMetadata
 from tests.support.providers_learning_material import request_with_entries
+
+
+def test_source_record_chronology_survives_native_material_read():
+    request = request_with_entries()
+    history = request.trajectories[0]
+    metadata = LearningSourceMetadata(
+        evidence_id="source-",
+        source_created_at=datetime(2026, 8, 6, tzinfo=UTC),
+        source_locator="jira://offline/requirement",
+    )
+    entry = history.entries[0].model_copy(update={"source_metadata": (metadata,)})
+    request = request.model_copy(
+        update={"trajectories": (history.model_copy(update={"entries": (entry,)}),)}
+    )
+    delivered = read_material(request, ("entry-0",)).entries[0]
+    assert delivered.source_metadata == (metadata.model_dump(mode="json"),)
+    assert delivered.source_metadata[0]["source_updated_at"] is None
+    assert "source_metadata" not in material_context(request).index[0].model_dump()
 
 
 def test_every_kind_is_indexed_and_exactly_readable():
@@ -42,9 +62,12 @@ def test_complete_record_batch_bound_reports_remaining_and_makes_progress():
     assert all(len(e.source_lineage_ids[0]) == 7007 for e in read)
 
 
-def test_oversized_single_record_is_explicit_not_silently_truncated():
-    with pytest.raises(ValueError, match="One issued record exceeds"):
-        read_material(request_with_entries(lineage_size=24000), ("entry-0",))
+def test_oversized_single_record_remains_exactly_readable():
+    request = request_with_entries(lineage_size=24000)
+    first = read_material(request, ("entry-0", "entry-1"))
+    assert first.entries == (material_entries(request)["entry-0"],)
+    assert first.remaining_entry_version_ids == ("entry-1",)
+    assert read_material(request, first.remaining_entry_version_ids).entries
 
 
 def test_index_delta_preserves_membership_and_all_previously_issued_versions():
@@ -93,3 +116,45 @@ def test_session_catalog_preserves_changed_metadata_and_resets_between_conversat
         material_context(changed).index
     )
     assert len(LearningMaterialDelivery().context(request).index) == 7
+
+
+def test_goal_delivery_survives_typed_roundtrip_change_removal_and_fresh_session():
+    from fyralis.foundation import ObjectId, PrincipalContext, PrincipalId, TenantId
+    from fyralis.providers.learning_material import LearningMaterialDelivery, MaterialContext
+    from fyralis.semantic_loop.learning_goals import LearningGoalContext, LearningGoalLead
+
+    goal = LearningGoalContext(
+        principal=PrincipalContext(
+            tenant_id=TenantId("company"), principal_id=PrincipalId("reader"), policy_version=1
+        ),
+        goals=(
+            LearningGoalLead(
+                goal_id="goal",
+                goal_version_id="v1",
+                owner_object_id=ObjectId("company"),
+                desired_state="Customers can recover deposits.",
+            ),
+        ),
+        authorization_inputs=({"private_receipt": "host-only"},),
+    )
+    request = request_with_entries().model_copy(update={"goal_context": goal})
+    full = material_context(request)
+    delivery = LearningMaterialDelivery(goal_context=goal.orientation())
+
+    def roundtrip(view):
+        return MaterialContext.model_validate_json(view.model_dump_json()).model_dump(mode="json")
+
+    reused = roundtrip(delivery.context(request))
+    assert reused["goal_context_update"] == "reuse" and "goal_context" not in reused
+    resumed = roundtrip(LearningMaterialDelivery().context(request))
+    assert resumed["goal_context_update"] == "replace"
+    assert resumed["goal_context"] == full.goal_context
+    assert "private_receipt" not in str(resumed)
+    changed_goal = goal.model_copy(update={"complete": True})
+    changed = request.model_copy(update={"seed_id": "other", "goal_context": changed_goal})
+    update = roundtrip(delivery.context(changed))
+    assert update["goal_context_update"] == "replace"
+    assert update["goal_context"] == changed_goal.orientation()
+    cleared = roundtrip(delivery.context(changed.model_copy(update={"goal_context": None})))
+    assert cleared["goal_context_update"] == "replace" and "goal_context" not in cleared
+    assert material_context(request) == full

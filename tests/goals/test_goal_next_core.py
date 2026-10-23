@@ -18,6 +18,7 @@ from fyralis.semantic_loop import (
     AnswerCall,
     AnswerSegment,
     GoalGapAnswerDetails,
+    GoalGapBrief,
     GoalGapInquiryProposal,
     GoalNextAnswer,
     GoalNextQuestion,
@@ -42,8 +43,8 @@ class NextCoreModel:
             )
         source = next(
             e
-            for r in request.search_results
-            for e in r.results.visible_evidence
+            for context in (*(r.results for r in request.search_results), request.context)
+            for e in context.visible_evidence
             if CASES[0].marker in e.content
         )
         proposal = None
@@ -87,6 +88,16 @@ class NextCoreModel:
             )
         if proposal is not None and self.recommendation is not None:
             proposal = self.recommendation(request, source, proposal)
+        if gap_details is not None:
+            gap_details = gap_details.model_copy(
+                update={
+                    "brief": GoalGapBrief(
+                        title="Launch Atlas",
+                        position="The certificate is unissued; timing remains unknown.",
+                        basis_evidence=(source.handle,),
+                    )
+                }
+            )
         return SemanticTurnResponse(
             calls=(
                 AnswerCall(
@@ -134,7 +145,9 @@ def next_core(connection_factory):
     return app, model, reader, gap.get(reader, goal.goal_id).goal, gap, service
 
 
-def test_read_only_next_after_gap_uses_search_and_replays(next_core, connection_factory):
+def test_read_only_next_after_gap_uses_search_and_replays(
+    next_core, connection_factory, monkeypatch
+):
     _app, model, reader, goal, gap, service = next_core
     assessed = gap.refresh(reader, goal.goal_id, "initial-gap")
     command = GoalNextResolveRequest(
@@ -146,11 +159,27 @@ def test_read_only_next_after_gap_uses_search_and_replays(next_core, connection_
     frozen = service.prepare(reader, goal.goal_id, command)
     assert frozen.question.question.startswith("As of 2026-07-16T12:00:00+00:00,")
     service._clock._instant = datetime(2026, 7, 17, 12, tzinfo=UTC)
+    state_searches = []
+    original_search = _app.object_states.search
+
+    def record_state_search(*args, **kwargs):
+        state_searches.append(kwargs)
+        return original_search(*args, **kwargs)
+
+    monkeypatch.setattr(_app.object_states, "search", record_state_search)
     before = len(model.requests)
     result = service.compute(reader, frozen)
     assert result.released.answer.goal_next.recommendation.type == "question"
     assert result.released.answer.searches == 1
     assert len(model.requests) == before + 2
+    # Bounded orientation and explicit native Search both consult canonical State.
+    assert len(state_searches) == 2
+    assert state_searches[0]["max_objects"] == 12
+    assert state_searches[0]["max_entries"] == 32
+    assert state_searches[0]["max_characters"] == 16_000
+    assert state_searches[1]["max_objects"] == 128
+    assert state_searches[1]["max_entries"] == 256
+    assert state_searches[1]["max_characters"] == 100_000
     assert service.compute(reader, frozen).released.answer.replayed
     assert len(model.requests) == before + 2
     with connection_factory() as conn:
@@ -194,6 +223,42 @@ def test_next_cannot_release_uncited_recommendation_basis(next_core):
         service.compute(reader, frozen)
 
 
+def test_uncited_next_basis_receives_feedback_corrects_and_publishes(next_core):
+    _app, model, reader, goal, gap, service = next_core
+    # This evaluation fixture disables repair; grant exactly one injected correction locally.
+    service._config = service._config.model_copy(update={"max_semantic_repairs": 1})
+    assessed = gap.refresh(reader, goal.goal_id, "correction-gap")
+    command = GoalNextResolveRequest(
+        command_id="explicit-basis-correction",
+        expected_goal_version_id=goal.version_id,
+        expected_gap_assessment_id=assessed.assessment_id,
+    )
+    original = model.deliberate
+    corrected = []
+    model.uncited_basis = True
+
+    def correct_after_native_feedback(request):
+        if request.phase == "semantic_repair":
+            assert request.repair_scope is not None
+            assert any(
+                issue.code == "goal_next_basis_not_cited_in_answer"
+                for issue in request.repair_scope.issues
+            )
+            model.uncited_basis = False
+            corrected.append(True)
+        return original(request)
+
+    model.deliberate = correct_after_native_feedback
+    result = service.resolve(reader, goal.goal_id, command)
+    assert result.status == "completed" and result.answer is not None and corrected == [True]
+    assert service.read(reader, goal.goal_id, result.run_id).answer == result.answer
+    used = len(model.requests)
+    replay = service.resolve(reader, goal.goal_id, command)
+    assert replay.run_id == result.run_id and replay.answer == result.answer
+    assert len(model.requests) == used
+    assert gap.get(reader, goal.goal_id).goal == goal
+
+
 def test_durable_resolve_and_inquiry_acceptance_replay(next_core, connection_factory):
     from fyralis.answering import GoalNextAcceptRequest
 
@@ -225,6 +290,17 @@ def test_durable_resolve_and_inquiry_acceptance_replay(next_core, connection_fac
     with connection_factory() as conn:
         assert conn.execute("SELECT count(*) FROM semantic_runs.investigations").fetchone() == (1,)
         assert conn.execute("SELECT count(*) FROM semantic_runs.goal_entries").fetchone() == (1,)
+        from fyralis.app.goal_next_acceptance import next_inputs
+
+        saved = service._store.get(reader, run_id=first.run_id)
+        evidence, objects = next_inputs(service._store.released(saved))
+        row = conn.execute(
+            "SELECT input_evidence_ids,input_object_ids,focus_object_ids "
+            "FROM semantic_runs.investigations"
+        ).fetchone()
+        assert set(row[0]) == set(evidence)
+        assert set(row[1]) == set(objects)
+        assert len(row[2]) == 1
 
 
 def resolve_next(next_core, command_id="saved-next"):
@@ -242,6 +318,43 @@ def accept_request(run, command):
     from fyralis.answering import GoalNextAcceptRequest
 
     return GoalNextAcceptRequest(**command.model_dump(), proposal_digest=run.proposal_digest)
+
+
+def test_saved_next_authorizes_current_once_and_falls_back_for_history(next_core, monkeypatch):
+    _app, model, reader, goal, gap, service = next_core
+    first, _command = resolve_next(next_core)
+    original = service.reauthorize
+    modes = []
+
+    def record_authorization(*args, current):
+        modes.append(current)
+        return original(*args, current=current)
+
+    monkeypatch.setattr(service, "reauthorize", record_authorization)
+    calls = len(model.requests)
+
+    def unwanted_connections(*args, **kwargs):
+        raise AssertionError("Saved Next authorization must not expand the company graph")
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(gap, "_connection_reader", unwanted_connections)
+        current = service.read(reader, goal.goal_id, first.run_id)
+    assert current.freshness == "current" and current.answer == first.answer
+    assert modes == [True]
+    assert len(model.requests) == calls
+
+    modes.clear()
+    recovered, _ = resolve_next(next_core)
+    assert recovered.answer == first.answer and modes == [True]
+    assert len(model.requests) == calls
+
+    gap.refresh(reader, goal.goal_id, "new-assessment-for-saved-read")
+    modes.clear()
+    calls = len(model.requests)
+    historical = service.read(reader, goal.goal_id, first.run_id)
+    assert historical.freshness == "historical" and historical.answer == first.answer
+    assert modes == [True, False]
+    assert len(model.requests) == calls
 
 
 def test_goal_acceptance_is_atomic_and_owner_authorized(next_core, connection_factory, monkeypatch):
@@ -517,6 +630,32 @@ def test_private_uncited_input_blocks_declassification_and_revoked_replay(
     with pytest.raises((QuestionAnsweringError, PermissionError, ValueError)):
         service.read(reader, goal.goal_id, first.run_id)
     assert len(model.requests) == calls
+    documents.append_document_entitlement(
+        reader.tenant_id,
+        SourceInstanceId("knowledge-docs"),
+        "annual-plan",
+        _entitlement(str(reader.principal_id), observed_at=datetime(2026, 9, 17, tzinfo=UTC)),
+        "restore-next-input",
+    )
+    # Restoring access does not restore the old frozen entitlement version. Keep
+    # that receipt denied; explicit reassessment produces a readable new receipt.
+    with pytest.raises(GoalNextDenied):
+        service.read(reader, goal.goal_id, first.run_id)
+    assert len(model.requests) == calls
+    refreshed = _gap.refresh(reader, goal.goal_id, "after-entitlement-restored")
+    recovered = service.resolve(
+        reader,
+        goal.goal_id,
+        GoalNextResolveRequest(
+            command_id="next-after-entitlement-restored",
+            expected_goal_version_id=goal.version_id,
+            expected_gap_assessment_id=refreshed.assessment_id,
+        ),
+    )
+    assert recovered.status == "completed" and recovered.freshness == "current"
+    calls = len(model.requests)
+    assert service.read(reader, goal.goal_id, recovered.run_id).answer == recovered.answer
+    assert len(model.requests) == calls
     with connection_factory() as conn:
         assert conn.execute("SELECT count(*) FROM semantic_runs.investigations").fetchone() == (0,)
 
@@ -746,3 +885,141 @@ def test_indeterminate_provider_result_is_exposed_without_retry(next_core, monke
     replay = service.resolve(reader, goal.goal_id, command)
     assert replay.status == "indeterminate" and replay.replayed
     assert len(attempts) == 1
+
+
+def test_proposed_goal_cannot_start_next_execution(next_core, monkeypatch):
+    _app, model, reader, goal, gap, service = next_core
+    view = gap.get(reader, goal.goal_id)
+    proposed = view.model_copy(
+        update={"goal": view.goal.model_copy(update={"standing": "inferred"})}
+    )
+    monkeypatch.setattr(gap, "get", lambda *_args, **_kwargs: proposed)
+    command = GoalNextResolveRequest(
+        command_id="proposed-next",
+        expected_goal_version_id=goal.version_id,
+        expected_gap_assessment_id="unassessed",
+    )
+    with pytest.raises(GoalNextDenied, match="explicit adoption"):
+        service.prepare(reader, goal.goal_id, command)
+    assert not model.requests
+
+
+@pytest.mark.parametrize("seed_mode", ["producer", "explicit", "legacy"])
+def test_next_reissues_assessed_originals_when_keyword_bootstrap_misses(
+    next_core, monkeypatch, seed_mode
+):
+    """Known originals need fresh Next handles, not another lucky lexical hit."""
+    from fyralis.answering import GoalNextAcceptRequest, GoalNextDenied
+    from fyralis.semantic_loop import GoalNextAction
+    from fyralis.semantic_loop.goal_outcomes import GoalExpectationDraft
+
+    app, model, reader, goal, gaps, service = next_core
+    # The discovery fixture uses a 256-character bootstrap; this test exercises
+    # the current production source-first allowance, without increasing it at runtime.
+    if seed_mode != "legacy":
+        service._config = service._config.model_copy(update={"bootstrap_max_characters": 100_000})
+    gap = gaps.refresh(reader, goal.goal_id, "handoff-gap")
+    assessment = PostgresGoalGapStore(app.connect).get_assessment(reader, gap.assessment_id)
+    originals = tuple(dict.fromkeys(
+        citation.evidence_id
+        for segment in assessment.released.answer.segments
+        for citation in segment.citations
+    ))
+    prior_handles = {
+        citation.handle
+        for segment in assessment.released.answer.segments
+        for citation in segment.citations
+    }
+    prepare = service.prepare
+
+    def prepared(*args, **kwargs):
+        frozen = prepare(*args, **kwargs)
+        if seed_mode != "producer":
+            frozen = frozen.model_copy(update={"question": frozen.question.model_copy(
+                update={"context_evidence_ids": originals if seed_mode == "explicit" else ()}
+            )})
+        if seed_mode != "legacy":
+            assert set(originals) <= set(frozen.question.context_evidence_ids)
+        return frozen
+
+    monkeypatch.setattr(service, "prepare", prepared)
+    bootstrap = app.retrieval.bootstrap
+
+    def no_keyword_originals(*args, **kwargs):
+        context = bootstrap(*args, **kwargs)
+        if str(context.snapshot.scope_id).startswith("goal-next:"):
+            context = context.model_copy(update={
+                "visible_evidence": (), "source_context": (), "resolved_objects": (),
+                "current_propositions": (), "historical_predecessors": (),
+                "directly_affected_propositions": (), "counterevidence_candidates": (),
+                "why_retrieved": (),
+                "retrieval_coverage": context.retrieval_coverage.model_copy(
+                    update={"searched_sources": ()}
+                ),
+                "budget_report": context.budget_report.model_copy(update={
+                    "consumed_results": 0, "consumed_characters": 0,
+                }),
+            })
+        return context
+
+    monkeypatch.setattr(app.retrieval, "bootstrap", no_keyword_originals)
+    deliberate = model.deliberate
+
+    def source_backed_action(turn):
+        if turn.goal_next_context is None or seed_mode == "legacy":
+            return deliberate(turn)
+        assert not turn.search_results
+        source = next(
+            item for item in turn.context.visible_evidence if CASES[0].marker in item.content
+        )
+        assert source.handle not in prior_handles
+        return SemanticTurnResponse(calls=(AnswerCall(
+            segments=(AnswerSegment(
+                text=source.content, factual=True, citation_handles=(source.handle,),
+            ),),
+            coverage_statement="Original supplied from the assessed Goal, without keyword recall.",
+            goal_next=GoalNextAnswer(status="ready", recommendation=GoalNextAction(
+                statement="Record the agreed certificate follow-up for Atlas.",
+                intended_effect="Create the outstanding internal follow-up record.",
+                rationale="The supplied original grounds the pending certificate work.",
+                constraints="Recommendation only; execution remains separate.",
+                subject_handles=(), state_entry_version_ids=(), capability_entry_version_ids=(),
+                basis_evidence=(source.handle,),
+                target_condition_ids=tuple(c.condition_id for c in turn.goal_next_context.gap_conditions),
+                expectation=GoalExpectationDraft(
+                    parent_effect="A recorded follow-up makes the remaining certificate work reviewable.",
+                    observation_basis="The dated follow-up record and its stated limits.",
+                    evaluation_horizon=None,
+                ),
+            )),
+        ),))
+
+    monkeypatch.setattr(model, "deliberate", source_backed_action)
+    command = GoalNextResolveRequest(
+        command_id="handoff-" + seed_mode,
+        expected_goal_version_id=goal.version_id,
+        expected_gap_assessment_id=gap.assessment_id,
+    )
+    result = service.resolve(reader, goal.goal_id, command)
+    assert result.status == "completed", result
+    if seed_mode == "legacy":
+        assert result.answer.searches == 1
+        return
+    assert result.answer.searches == 0
+    assert result.answer.goal_next.recommendation.type == "action"
+    accepted = service.accept(reader, goal.goal_id, result.run_id, GoalNextAcceptRequest(
+        **(command.model_dump() | {"command_id": "accept-handoff-" + seed_mode}),
+        proposal_digest=result.proposal_digest,
+    ))
+    assert accepted.acceptance.expectation_id
+    before = len(model.requests)
+    assert service.resolve(reader, goal.goal_id, command).proposal_digest == result.proposal_digest
+    assert len(model.requests) == before
+    read = app.evidence.get_many
+    with monkeypatch.context() as denied:
+        denied.setattr(app.evidence, "get_many", lambda tenant, ids, principal: tuple(
+            item for item in read(tenant, ids, principal) if item.evidence_id not in originals
+        ))
+        with pytest.raises(GoalNextDenied):
+            service.read(reader, goal.goal_id, result.run_id)
+    assert service.read(reader, goal.goal_id, result.run_id).proposal_digest == result.proposal_digest

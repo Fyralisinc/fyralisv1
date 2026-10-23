@@ -24,24 +24,18 @@ def _entry(ordinal: int, statement: str) -> ObjectLocalStateEntryContext:
     )
 
 
-def test_state_entry_accepts_1980_characters_and_sixty_four_evidence_handles() -> None:
+def test_state_entry_accepts_long_statements_and_sixty_four_evidence_handles() -> None:
     entry = StateEntryAdd(
         dimension="execution status",
-        statement="x" * 1_980,
+        statement="x" * 20_000,
         basis_evidence_handles=_evidence_handles(64),
     )
 
-    assert len(entry.statement) == 1_980
+    assert len(entry.statement) == 20_000
     assert len(entry.basis_evidence_handles) == 64
 
 
-def test_state_entry_rejects_1981_characters_or_sixty_five_evidence_handles() -> None:
-    with pytest.raises(ValidationError, match="at most 1980 characters"):
-        StateEntryAdd(
-            dimension="execution status",
-            statement="x" * 1_981,
-            basis_evidence_handles=_evidence_handles(1),
-        )
+def test_state_entry_rejects_sixty_five_evidence_handles() -> None:
     with pytest.raises(ValidationError, match="at most 64 items"):
         StateEntryAdd(
             dimension="execution status",
@@ -52,7 +46,7 @@ def test_state_entry_rejects_1981_characters_or_sixty_five_evidence_handles() ->
 
 @pytest.mark.parametrize("entry_count", [5, 16, 64])
 def test_object_state_has_no_aggregate_character_cap(entry_count: int) -> None:
-    entries = tuple(_entry(i, "x" * 1_980) for i in range(entry_count))
+    entries = tuple(_entry(i, "x" * 20_000) for i in range(entry_count))
     context = ObjectLocalStateContext(
         object_handle=RunHandle(kind=HandleKind.OBJECT, token="atlas"), entries=entries
     )

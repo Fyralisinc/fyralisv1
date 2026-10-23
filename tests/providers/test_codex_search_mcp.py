@@ -60,6 +60,34 @@ def test_private_mcp_exposes_only_search_and_stays_alive_between_calls() -> None
         ("What changed for Atlas?",),
         ("What evidence establishes the owner?",),
     ]
+    assert [item.breadth for item in calls] == ["focused", "focused"]
+
+
+def test_search_breadth_defaults_focused_and_can_expand_the_same_question() -> None:
+    calls: list[InlineSearchQuestions] = []
+
+    async def invoke(server: CodexSearchMcpServer) -> None:
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            focused = await session.call_tool("search_memory", {"questions": ["Atlas approval?"]})
+            expanded = await session.call_tool(
+                "search_memory",
+                {"questions": ["Atlas approval?"], "breadth": "expanded"},
+            )
+            assert not focused.is_error
+            assert not expanded.is_error
+
+    with CodexSearchMcpServer(_callback(calls)) as server:  # type: ignore[arg-type]
+        asyncio.run(invoke(server))
+
+    assert [item.effective_breadth for item in calls] == ["focused", "expanded"]
+    assert calls[0].budget_limits(20, 20_000) == (8, 8_000)
+    assert calls[1].budget_limits(20, 20_000) == (20, 20_000)
+    assert calls[0].question_keys() != calls[1].question_keys()
 
 
 @pytest.mark.parametrize("authorization", [None, "Bearer wrong"])
@@ -177,8 +205,17 @@ def test_native_material_json_roundtrip_preserves_resumed_inquiry(tool, malforme
     view = LearningHandles().issue(material_context(request).model_dump(mode="json"))
     if malformed:
         view["inquiry"]["focus_object_ids"] = [3]
-    callbacks = {tool: lambda _: view}
-    with CodexSearchMcpServer(None, learning_pass_tools=callbacks) as server:
+    received = []
+
+    def callback(payload):
+        received.append(payload)
+        return view
+
+    callbacks = {tool: callback}
+    journal = []
+    with CodexSearchMcpServer(
+        None, learning_pass_tools=callbacks, tool_result_sink=journal.append
+    ) as server:
 
         async def invoke():
             async with (
@@ -190,8 +227,16 @@ def test_native_material_json_roundtrip_preserves_resumed_inquiry(tool, malforme
                 args = {"seed_id": "seed"}
                 if tool == "search_state_history":
                     args["questions"] = ["Did responsibility persist?"]
+                    args["source_reads"] = ["jira://offline/DEMO-112"]
                 result = await session.call_tool(tool, args)
                 assert result.is_error == malformed, result
+                recorded_args = next(e for e in journal if e["event"] == "learning_tool_arguments")
+                recorded_result = next(e for e in journal if e["event"] == "learning_tool_result")
+                assert recorded_args["arguments"]["seed_id"] == "seed"
+                assert recorded_args["tool_call_ordinal"] == recorded_result["tool_call_ordinal"]
+                assert recorded_args["mcp_session_id"] == recorded_result["mcp_session_id"]
+                if tool == "search_state_history":
+                    assert tuple(received[0]["source_reads"]) == ("jira://offline/DEMO-112",)
                 if not malformed:
                     assert result.structured_content == view
                     assert result.content[0].text == "Learning result is in structuredContent."
@@ -201,6 +246,7 @@ def test_native_material_json_roundtrip_preserves_resumed_inquiry(tool, malforme
 
 def test_batch_identity_tools_use_resolvable_strict_schemas():
     calls = []
+    receipts = []
 
     def lookup(value):
         calls.append(value)
@@ -240,9 +286,16 @@ def test_batch_identity_tools_use_resolvable_strict_schemas():
             assert len(calls) == 2
 
     with CodexSearchMcpServer(
-        _callback([]), identity_batch_tools={"lookup": lookup, "apply": apply}
+        _callback([]),
+        identity_batch_tools={"lookup": lookup, "apply": apply},
+        tool_result_sink=receipts.append,
     ) as server:
         asyncio.run(exercise(server))
+    assert receipts[0]["event"] == "identity_batch_lookup"
+    assert receipts[0]["arguments"] == {
+        "lookup": {"sources": [{"source": "S1", "names": ["Lantern"]}]}
+    }
+    assert receipts[0]["result"] == {"sources": []}
 
 
 def test_search_delivers_context_refresh_after_execution():
@@ -412,3 +465,118 @@ def test_goal_lookup_gateway_refreshes_issued_context_and_scopes_rejection():
     ) as server:
         asyncio.run(exercise(server))
     assert len(calls) == 2
+
+
+def test_cleanup_failure_preserves_primary_provider_failure(monkeypatch) -> None:
+    server = CodexSearchMcpServer(_callback([]))
+
+    def fail_close(**_):
+        raise RuntimeError("MCP server failed to stop")
+
+    monkeypatch.setattr(server, "close", fail_close)
+    original = TimeoutError("provider deadline")
+    server.__exit__(type(original), original, None)
+    assert original.__notes__ == ["MCP cleanup also failed: MCP server failed to stop"]
+    with pytest.raises(RuntimeError, match="MCP server failed to stop"):
+        server.__exit__(None, None, None)
+
+
+def test_provider_timeout_drains_active_mcp_callback_before_recovery() -> None:
+    from threading import Event, Thread, Timer
+
+    entered, release, finished = Event(), Event(), Event()
+    events: list[dict[str, object]] = []
+
+    def execute(value):
+        entered.set()
+        assert release.wait(15), "test must release its active callback"
+        finished.set()
+        return _callback([])(value)
+
+    server = CodexSearchMcpServer(execute, event_sink=events.append).start()
+
+    async def invoke():
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            await session.call_tool("search_memory", {"questions": ["Inspect the original"]})
+
+    def client():
+        try:
+            asyncio.run(invoke())
+        except BaseException:
+            # The provider transport has gone away; the host callback must still settle.
+            pass
+
+    thread = Thread(target=client, daemon=True)
+    thread.start()
+    assert entered.wait(10)
+    timer = Timer(6, release.set)
+    timer.start()
+    timeout = TimeoutError("provider deadline")
+    try:
+        server.__exit__(type(timeout), timeout, None)
+        assert finished.is_set(), "recovery must not race its unfinished host callback"
+        assert not getattr(timeout, "__notes__", ())
+        assert events[-1]["event"] == "server_stopped"
+    finally:
+        release.set()
+        timer.join()
+        thread.join(5)
+        if server._thread is not None:
+            server.close()
+
+
+def test_evidence_read_errors_are_actionable_safe_and_recorded():
+    from fyralis.providers.evidence_navigation import EvidenceNavigation
+
+    records = {"evidence": [{"handle": "h_visible", "content": "authorized source"}]}
+    navigation = EvidenceNavigation(records, lambda: records)
+    receipts = []
+    events = []
+
+    async def invoke(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            for arguments in (
+                {"evidence": "secret unissued input"},
+                {"reads": "secret malformed input"},
+                {"reads": [{"evidence": "secret unissued input", "start": 0, "end": 1}]},
+                {"reads": [{"evidence": "h_visible", "start": 17, "end": 999}]},
+            ):
+                result = await session.call_tool("read_evidence", arguments)
+                assert (
+                    result.is_error
+                    or result.structured_content["error"] == "evidence_read_rejected"
+                )
+                assert "secret" not in json.dumps(result.model_dump())
+                assert "authorized source" not in json.dumps(result.model_dump())
+            valid = await session.call_tool(
+                "read_evidence", {"reads": [{"evidence": "h_visible", "start": 0, "end": 4}]}
+            )
+            assert not valid.is_error
+            overlong = await session.call_tool(
+                "read_evidence", {"reads": [{"evidence": "h_visible", "start": 0, "end": 999}]}
+            )
+            assert not overlong.is_error
+            assert overlong.structured_content["reads"][0]["end"] == len("authorized source")
+
+    with CodexSearchMcpServer(
+        _callback([]),
+        identity_batch_tools={"lookup": lambda _: {}, "apply": lambda _: {}},
+        evidence_navigation=navigation,
+        tool_result_sink=receipts.append,
+        event_sink=events.append,
+    ) as server:
+        asyncio.run(invoke(server))
+    failures = [r for r in receipts if r["event"] == "evidence_read_rejected"]
+    assert len(failures) == 4
+    assert "secret" not in json.dumps(failures)
+    assert "authorized source" not in json.dumps(failures)

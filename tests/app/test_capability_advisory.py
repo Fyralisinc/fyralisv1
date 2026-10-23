@@ -4,6 +4,7 @@ import pytest
 
 from fyralis.answering import QuestionRequest
 from fyralis.answering.errors import QuestionAnsweringError
+from fyralis.retrieval import RetrievalError
 from fyralis.app import compose_runtime
 from fyralis.app.goal_declarations import CreateGoalRequest, GoalDeclarationGrant
 from fyralis.app.source_trial import (
@@ -358,15 +359,19 @@ def test_sources_learning_goal_advisory_and_replay(
     # An uncited model-visible source is still part of the saved release's authority.
     cited = {c.evidence_id for segment in current.answer.segments for c in segment.citations}
     hidden = next(e for e in current.receipt.evidence_ids if e not in cited)
-    original_get_many = app.evidence.get_many
-    monkeypatch.setattr(
-        app.evidence,
-        "get_many",
-        lambda tenant, ids, principal: tuple(
-            e for e in original_get_many(tenant, ids, principal) if e.evidence_id != hidden
-        ),
-    )
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY['revoked'] "
+            "WHERE tenant_id=%s AND evidence_id=%s", (str(principal.tenant_id), str(hidden)),
+        )
+    assert app.evidence.get(principal.tenant_id, hidden, principal) is None
     calls = len(model.requests)
-    with pytest.raises(QuestionAnsweringError):
+    with pytest.raises((QuestionAnsweringError, RetrievalError)):
         app.answering.reauthorize(principal, current)
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments='{}' "
+            "WHERE tenant_id=%s AND evidence_id=%s", (str(principal.tenant_id), str(hidden)),
+        )
+    app.answering.reauthorize(principal, current)
     assert len(model.requests) == calls

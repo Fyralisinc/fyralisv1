@@ -1,7 +1,20 @@
 """Validate optional assessment proposals without rejecting the factual answer."""
 
+from fyralis.foundation import RunHandle
 from fyralis.semantic_loop.goal_gap import reject_goal_gap
 from fyralis.semantic_loop.types import AnswerOutcome, SemanticTurnRequest
+
+
+def goal_gap_people(turn: SemanticTurnRequest) -> dict[RunHandle, str]:
+    """The same issued Person set for schema, correction and native admission."""
+    return {
+        item.handle: item.canonical_name
+        for item in (
+            *turn.context.resolved_objects,
+            *(item for result in turn.search_results for item in result.results.resolved_objects),
+        )
+        if item.kind == "person"
+    }
 
 
 def validate_goal_gap(answer: AnswerOutcome, turn: SemanticTurnRequest) -> AnswerOutcome:
@@ -14,7 +27,23 @@ def validate_goal_gap(answer: AnswerOutcome, turn: SemanticTurnRequest) -> Answe
     objects.update(
         item.handle for result in turn.search_results for item in result.results.resolved_objects
     )
-    evidence = set(turn.model_evidence_handles)
+    evidence = {
+        *turn.model_evidence_handles,
+        *(
+            handle
+            for state in turn.object_local_states
+            for entry in state.entries
+            for handle in (
+                *entry.supporting_evidence_handles,
+                *entry.corroborating_evidence_handles,
+            )
+        ),
+    }
+    people = goal_gap_people(turn)
+    interventions = tuple(i for condition in details.conditions for i in condition.interventions)
+    factual = {
+        h for segment in answer.segments if segment.factual for h in segment.citation_handles
+    }
     inquiries = {
         item.investigation_id
         for item in turn.question_uncertainties
@@ -22,6 +51,12 @@ def validate_goal_gap(answer: AnswerOutcome, turn: SemanticTurnRequest) -> Answe
     }
     if not turn.allow_goal_gap:
         code = "goal_gap_not_enabled"
+    elif any(
+        i.person not in people or not set(i.basis_evidence) <= evidence for i in interventions
+    ):
+        code = "goal_gap_intervention_person_or_evidence_not_issued"
+    elif any(not set(i.basis_evidence) <= factual for i in interventions):
+        code = "goal_gap_intervention_basis_not_factually_cited"
     elif (
         any(
             not set(item.focus_objects) <= objects
@@ -29,9 +64,24 @@ def validate_goal_gap(answer: AnswerOutcome, turn: SemanticTurnRequest) -> Answe
             or not set(item.reviewed_investigation_ids) <= inquiries
             for item in details.supporting_inquiries
         )
+        or any(not set(item.basis_evidence) <= evidence for item in details.conditions)
         or not set(details.review_basis_evidence) <= evidence
+        or (details.brief is not None and not set(details.brief.basis_evidence) <= evidence)
     ):
         code = "goal_gap_input_not_issued"
+    elif any(
+        not set(item.basis_evidence)
+        <= {handle for segment in answer.segments for handle in segment.citation_handles}
+        for item in details.conditions
+    ):
+        code = "goal_gap_condition_basis_not_cited"
+    elif details.brief is not None and not set(details.brief.basis_evidence) <= {
+        handle
+        for segment in answer.segments
+        if segment.factual
+        for handle in segment.citation_handles
+    }:
+        code = "goal_gap_brief_basis_not_cited"
     elif (
         details.next_review_at is not None
         and details.next_review_at <= turn.context.snapshot.frozen_at

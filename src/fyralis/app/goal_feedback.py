@@ -1,6 +1,7 @@
 """Bounded derived context and flat original-input authorization for Goal feedback."""
 
 import json
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -16,23 +17,107 @@ from fyralis.answering import (
     ReleasedGoalNext,
     ReleasedQuestionAnswer,
 )
-from fyralis.foundation import FyralisError, PrincipalContext, RunId
+from fyralis.evidence import EvidenceLedger
+from fyralis.foundation import EvidenceId, FyralisError, PrincipalContext, RunId
+from fyralis.retrieval import RetrievalSnapshot
 from fyralis.semantic_loop import GoalFeedbackContext, GoalFeedbackEpisode, goal_digest
+
+GOAL_FEEDBACK_SOURCES = (
+    "fyralis:human-feedback:v1",
+    "fyralis:human-goal-clarifications:v1",
+    "fyralis:human-goal-outcomes:v1",
+    "fyralis:human-goal-decisions:v1",
+)
+
+
+def load_feedback_sources(
+    connect: Callable[[], Connection[Any]], principal: PrincipalContext,
+    goal_id: str, snapshot: RetrievalSnapshot,
+    *, expectation_id: str | None = None,
+) -> tuple[EvidenceId, ...]:
+    """Offer recent completed native reports even when assimilation made no State change.
+
+    Discovery is bounded and is not authorization. The existing Evidence reader checks
+    the exact originals again; the normal frozen Question receipt retains their custody.
+    """
+    with connect() as connection:
+        rows = connection.execute(
+            """SELECT item.evidence_id FROM evidence.items item
+               CROSS JOIN LATERAL (
+                 SELECT jsonb_object_agg(pair->>0,pair->>1) AS value
+                 FROM jsonb_array_elements(item.attributes) pair
+               ) attrs
+               WHERE item.tenant_id=%s AND item.source_instance_id=ANY(%s)
+                 AND item.evidence_sequence<=%s
+                 AND item.access_compartments <@ %s::text[]
+                 AND attrs.value->>'authenticated_principal_id'=%s
+                 AND (attrs.value->>'goal_id'=%s OR %s=ANY(
+                   string_to_array(attrs.value->>'related_goal_ids',',')))
+                 AND (%s::text IS NULL OR attrs.value->>'expectation_id'=%s)
+                 AND EXISTS (
+                   SELECT 1 FROM workflow_assimilation.batch_members member
+                   JOIN workflow_assimilation.batches batch USING(tenant_id,batch_id)
+                   JOIN evidence.route_outbox route
+                     ON route.tenant_id=member.tenant_id AND route.event_id=member.event_id
+                   WHERE member.tenant_id=item.tenant_id
+                     AND member.evidence_id=item.evidence_id
+                     AND batch.status='complete' AND route.status='published')
+                 AND NOT EXISTS (
+                   SELECT 1 FROM evidence.route_outbox route
+                   WHERE route.tenant_id=item.tenant_id AND route.evidence_id=item.evidence_id
+                     AND route.semantic_route='assimilate' AND route.status<>'published')
+               ORDER BY item.evidence_sequence DESC LIMIT 8""",
+            (str(principal.tenant_id), list(GOAL_FEEDBACK_SOURCES),
+             snapshot.evidence_cutoff_sequence, sorted(principal.compartments),
+             str(principal.principal_id), goal_id, goal_id, expectation_id, expectation_id),
+        ).fetchall()
+    ids = tuple(EvidenceId(row[0]) for row in rows)
+    ledger = EvidenceLedger(connect)
+    reports = {item.evidence_id: item for item in ledger.get_many(
+        principal.tenant_id, ids, principal
+    )} if ids else {}
+    # Explicit original IDs in a report are discovery leads, never read authority.
+    # Load them mechanically so lexical Search cannot drop the cited counterexample.
+    references = tuple(dict.fromkeys(
+        EvidenceId(match)
+        for identifier in ids if identifier in reports
+        for match in (
+            *re.findall(r"\bev_[a-f0-9]{32}\b", reports[identifier].candidate.content),
+            *(value for key, value in reports[identifier].candidate.attributes
+              if key == "corrects_evidence_id" and value),
+        )
+    ))[:8]
+    originals = {item.evidence_id for item in ledger.get_many(
+        principal.tenant_id, references, principal
+    ) if item.evidence_sequence <= snapshot.evidence_cutoff_sequence} if references else set()
+    return tuple(dict.fromkeys((
+        *(identifier for identifier in ids if identifier in reports),
+        *(identifier for identifier in references if identifier in originals),
+    )))
 
 
 def release_inputs(released: ReleasedQuestionAnswer) -> tuple[GoalFeedbackInput, ...]:
     receipt = released.receipt
     own = GoalFeedbackInput(
+        learning_run_inputs=receipt.request.learning_run_inputs,
         principal=receipt.request.principal,
         inputs=receipt.inputs,
         evidence_ids=tuple(
             sorted(
                 set(receipt.inputs.evidence_ids)
+                | set(receipt.request.context_evidence_ids)
                 | {e for g in receipt.goal_history for e in g.supporting_evidence_ids},
                 key=str,
             )
         ),
-        object_ids=tuple(sorted(set(receipt.inputs.object_ids) | set(receipt.goal_names), key=str)),
+        object_ids=tuple(
+            sorted(
+                set(receipt.inputs.object_ids)
+                | set(receipt.goal_names)
+                | set(receipt.request.context_object_ids),
+                key=str,
+            )
+        ),
     )
     return (*receipt.request.goal_feedback_inputs, own)
 

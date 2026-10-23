@@ -308,6 +308,22 @@ class PostgresRunJournal:
             if cursor.rowcount != 1:
                 raise SemanticRunLeaseLost("semantic run Object-state context fence was lost")
 
+    def investigation_context(
+        self, tenant_id: TenantId, semantic_run_id: RunId
+    ) -> InvestigationActivation | None:
+        """Read frozen inquiry context for authorization of receipt-only batch replay."""
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT investigation_context FROM semantic_runs.runs "
+                "WHERE tenant_id=%s AND semantic_run_id=%s",
+                (str(tenant_id), str(semantic_run_id)),
+            ).fetchone()
+        return (
+            None
+            if row is None or row[0] is None
+            else _validate_json(InvestigationActivation, row[0])
+        )
+
     def goal_lookup_receipts(
         self, tenant_id: TenantId, semantic_run_id: RunId
     ) -> tuple[GoalLookupReceipt, ...]:

@@ -77,7 +77,7 @@ def test_runtime_composition_defaults_to_the_current_state_only_path() -> None:
     assert application.assimilation._config.prompt_version == STATE_ONLY_PROMPT_VERSION
     assert application.assimilation._config.protocol_version == STATE_ONLY_PROTOCOL_VERSION
     assert application.reconciliation._config == application.assimilation._config
-    assert application.semantic_loop._evidence_hydrator is None
+    assert application.semantic_loop._evidence_hydrator is application.retrieval
 
 
 def test_runtime_composition_selects_one_declarative_reconciler_without_contacting_it() -> None:
@@ -165,7 +165,7 @@ def test_runtime_composition_reuses_authoritative_instances_across_every_path() 
     assert application.answering._document_catalog is application.evidence
 
     assert application.scientific_learning_loop is not None
-    assert not hasattr(application.scientific_learning_loop, "_retrieval")
+    assert application.scientific_learning_loop._retrieval is application.retrieval
     assert application.scientific_learning_loop._object_states is application.object_states
     assert application.scientific_learning_loop._state_writer is application.learning
     assert application.scientific_learning_loop._investigations is application.investigations

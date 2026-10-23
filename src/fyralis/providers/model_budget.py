@@ -2,6 +2,7 @@ import json
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from fyralis.foundation import UsageAccounting
 from fyralis.semantic_loop import (
@@ -78,6 +79,12 @@ class ModelCallRecord:
     usage: UsageAccounting
     succeeded: bool
     token_counts_are_estimates: bool
+    response_schema_characters: int = 0
+    effective_input_characters: int = 0
+    reported_input_tokens: int | None = None
+    reported_cached_input_tokens: int | None = None
+    reported_output_tokens: int | None = None
+    reported_reasoning_output_tokens: int | None = None
     response_kind: str | None = None
     error_type: str | None = None
     failure_category: str | None = None
@@ -167,11 +174,26 @@ class BudgetedModelAdapter:
             self._delegate, InlineSearchCapableModel
         ) and self._delegate.supports_inline_search(request)
 
+    @property
+    def supports_investigation_lookup(self) -> bool:
+        return bool(getattr(self._delegate, "supports_investigation_lookup", False))
+
+    @property
+    def supports_proposal_validation(self) -> bool:
+        return bool(getattr(self._delegate, "supports_proposal_validation", False))
+
+    @property
+    def supports_goal_lookup(self) -> bool:
+        return bool(getattr(self._delegate, "supports_goal_lookup", False))
+
     def deliberate_with_search(
         self,
         request: SemanticTurnRequest,
         execute_search: InlineSearchExecutor,
         current_turn: Callable[[], SemanticTurnRequest],
+        lookup_investigations: Callable[[dict[str, object]], dict[str, object]] | None = None,
+        lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        validate_proposal: Callable[[SemanticTurnResponse], tuple[str, ...]] | None = None,
     ) -> SemanticTurnResponse:
         delegate = self._delegate
         if not isinstance(delegate, InlineSearchCapableModel):
@@ -183,9 +205,17 @@ class BudgetedModelAdapter:
             searches.append(result)
             return result
 
+        callbacks: dict[str, object] = {}
+        if lookup_investigations is not None and self.supports_investigation_lookup:
+            callbacks["lookup_investigations"] = lookup_investigations
+        if lookup_goals is not None and self.supports_goal_lookup:
+            callbacks["lookup_goals"] = lookup_goals
+        if validate_proposal is not None and self.supports_proposal_validation:
+            callbacks["validate_proposal"] = validate_proposal
+        deliberate = delegate.deliberate_with_search
         return self._recorded_deliberation(
             request,
-            lambda: delegate.deliberate_with_search(request, recorded_search, current_turn),
+            lambda: deliberate(request, recorded_search, current_turn, **callbacks),
             searches,
         )
 
@@ -200,9 +230,11 @@ class BudgetedModelAdapter:
         semantic_request_characters = len(request.model_dump_json())
         (
             rendered_prompt_characters,
+            response_schema_characters,
             provider_projection_characters,
             provider_payload,
         ) = self.preflight(request)
+        effective_input_characters = rendered_prompt_characters + response_schema_characters
         prompt_component_sizes = _prompt_component_sizes(
             request,
             semantic_request_characters=semantic_request_characters,
@@ -210,14 +242,17 @@ class BudgetedModelAdapter:
             provider_projection_characters=provider_projection_characters,
             provider_payload=provider_payload,
         )
-        input_tokens = _estimated_tokens(rendered_prompt_characters)
+        input_tokens = _estimated_tokens(effective_input_characters)
         phase = request.__dict__.get("phase")
         semantic_phase = "unknown" if phase is None else phase.value
         semantic_run_id = _semantic_run_id(request)
+        _take_reported_usage(self._delegate)
         started = time.perf_counter_ns()
         try:
             response = invoke()
         except Exception as error:
+            reported_usage = _take_reported_usage(self._delegate)
+            reported_input, reported_output = _reported_token_counts(reported_usage)
             search_accounting = _inline_search_accounting(searches)
             self._record(
                 ModelCallRecord(
@@ -225,16 +260,24 @@ class BudgetedModelAdapter:
                     semantic_phase=semantic_phase,
                     semantic_request_characters=semantic_request_characters,
                     rendered_prompt_characters=rendered_prompt_characters,
+                    response_schema_characters=response_schema_characters,
+                    effective_input_characters=effective_input_characters,
                     usage=_usage(
-                        input_characters=rendered_prompt_characters,
+                        input_characters=effective_input_characters,
                         output_characters=0,
-                        input_tokens=input_tokens,
-                        output_tokens=0,
+                        input_tokens=input_tokens if reported_input is None else reported_input,
+                        output_tokens=0 if reported_output is None else reported_output,
                         elapsed_ns=time.perf_counter_ns() - started,
                         pricing=self._pricing,
                     ),
                     succeeded=False,
-                    token_counts_are_estimates=True,
+                    token_counts_are_estimates=reported_input is None,
+                    reported_input_tokens=(reported_usage or {}).get("input_tokens"),
+                    reported_cached_input_tokens=(reported_usage or {}).get("cached_input_tokens"),
+                    reported_output_tokens=(reported_usage or {}).get("output_tokens"),
+                    reported_reasoning_output_tokens=(reported_usage or {}).get(
+                        "reasoning_output_tokens"
+                    ),
                     error_type=type(error).__name__,
                     failure_category=_failure_category(error),
                     prompt_component_sizes=prompt_component_sizes,
@@ -250,6 +293,8 @@ class BudgetedModelAdapter:
             raise
         output_characters = len(response.model_dump_json())
         output_tokens = _estimated_tokens(output_characters)
+        reported_usage = _take_reported_usage(self._delegate)
+        reported_input, reported_output = _reported_token_counts(reported_usage)
         search_accounting = _inline_search_accounting(searches)
         self._record(
             ModelCallRecord(
@@ -257,16 +302,24 @@ class BudgetedModelAdapter:
                 semantic_phase=semantic_phase,
                 semantic_request_characters=semantic_request_characters,
                 rendered_prompt_characters=rendered_prompt_characters,
+                response_schema_characters=response_schema_characters,
+                effective_input_characters=effective_input_characters,
                 usage=_usage(
-                    input_characters=rendered_prompt_characters,
+                    input_characters=effective_input_characters,
                     output_characters=output_characters,
-                    input_tokens=input_tokens,
-                    output_tokens=output_tokens,
+                    input_tokens=input_tokens if reported_input is None else reported_input,
+                    output_tokens=output_tokens if reported_output is None else reported_output,
                     elapsed_ns=time.perf_counter_ns() - started,
                     pricing=self._pricing,
                 ),
                 succeeded=True,
-                token_counts_are_estimates=True,
+                token_counts_are_estimates=reported_input is None or reported_output is None,
+                reported_input_tokens=(reported_usage or {}).get("input_tokens"),
+                reported_cached_input_tokens=(reported_usage or {}).get("cached_input_tokens"),
+                reported_output_tokens=(reported_usage or {}).get("output_tokens"),
+                reported_reasoning_output_tokens=(reported_usage or {}).get(
+                    "reasoning_output_tokens"
+                ),
                 response_kind="search"
                 if any(isinstance(call, SearchCall) for call in response.calls)
                 else "finalization",
@@ -282,19 +335,21 @@ class BudgetedModelAdapter:
         )
         return response
 
-    def preflight(self, request: SemanticTurnRequest) -> tuple[int, int, object | None]:
+    def preflight(self, request: SemanticTurnRequest) -> tuple[int, int, int, object | None]:
         """Render and enforce the quality limit without beginning a physical call."""
 
         rendered, projection, provider_payload = _rendered_prompt_details(self._delegate, request)
+        response_schema = _response_schema_characters(self._delegate, request)
+        effective = rendered + response_schema
         if (
             self._rendered_prompt_character_limit is not None
-            and rendered > self._rendered_prompt_character_limit
+            and effective > self._rendered_prompt_character_limit
         ):
             raise RenderedPromptLimitExceeded(
-                rendered_characters=rendered,
+                rendered_characters=effective,
                 limit=self._rendered_prompt_character_limit,
             )
-        return rendered, projection, provider_payload
+        return rendered, response_schema, projection, provider_payload
 
     def _record(self, record: ModelCallRecord) -> None:
         self._records.append(record)
@@ -331,6 +386,38 @@ def _rendered_prompt_details(
             json.dumps(projection, ensure_ascii=False, separators=(",", ":"))
         )
     return len(prompt), projection_characters, projection
+
+
+def _response_schema_characters(delegate: SemanticModel, request: SemanticTurnRequest) -> int:
+    render = getattr(delegate, "response_schema_characters", None)
+    if render is None:
+        return 0
+    characters = render(request)
+    if not isinstance(characters, int) or characters < 0:
+        raise TypeError("model response_schema_characters must return a nonnegative int")
+    return characters
+
+
+def _take_reported_usage(delegate: SemanticModel) -> dict[str, int] | None:
+    consume = getattr(delegate, "consume_reported_usage", None)
+    if consume is None:
+        return None
+    usage = consume()
+    if usage is None:
+        return None
+    if not isinstance(usage, dict):
+        raise TypeError("model consume_reported_usage must return a dict or None")
+    return {
+        key: value
+        for key, value in usage.items()
+        if isinstance(key, str) and type(value) is int and value >= 0
+    }
+
+
+def _reported_token_counts(usage: dict[str, int] | None) -> tuple[int | None, int | None]:
+    if usage is None:
+        return None, None
+    return usage.get("input_tokens"), usage.get("output_tokens")
 
 
 def _semantic_run_id(request: SemanticTurnRequest) -> str | None:

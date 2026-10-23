@@ -1,0 +1,250 @@
+.company-news-panel {
+  width: min(800px, 100%);
+  background: #f6f7f2;
+}
+.company-news-panel > h2 {
+  margin: 0.5rem 0;
+  font-family: Georgia, serif;
+  font-size: 2.2rem;
+  font-weight: 400;
+}
+.feed-intro {
+  margin: 0.25rem 0 1.4rem;
+  color: #6a7367;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  max-width: 38rem;
+}
+.feed-filters {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin: 0 0 1.5rem;
+}
+.feed-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+.feed-search input {
+  min-width: 0;
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #d7dfd2;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+}
+.feed-search button {
+  flex-shrink: 0;
+  min-height: 44px;
+}
+.feed-filters button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #6d7668;
+  border-radius: 999px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.feed-filters button[aria-pressed="true"] {
+  color: #294d3e;
+  background: #e5ece2;
+  border-color: #dae4d6;
+}
+.company-feed [role="feed"] {
+  display: grid;
+  gap: 1rem;
+}
+.feed-card {
+  background: #fff;
+  border: 1px solid #e1e6dc;
+  border-radius: 15px;
+  padding: 1.4rem 1.6rem;
+  box-shadow: 0 2px 4px #28412904;
+}
+.feed-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-size: 0.72rem;
+  color: #87907f;
+}
+.feed-kind {
+  color: #526f59;
+  font-weight: 600;
+}
+.feed-kind.goal {
+  color: #737664;
+}
+.feed-meta time {
+  margin-left: auto;
+}
+.feed-unread {
+  color: #366246;
+  background: #edf3e9;
+  border-radius: 5px;
+  padding: 0.15rem 0.4rem;
+}
+.feed-card h3 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 1.35rem;
+  line-height: 1.4;
+  margin: 0.65rem 0;
+  color: #293e2e;
+}
+.feed-body {
+  margin: 0.6rem 0;
+  font-size: 0.94rem;
+  line-height: 1.75;
+  color: #56634f;
+  white-space: pre-line;
+}
+.feed-details {
+  font-size: 0.86rem;
+  color: #687561;
+  margin: 0.65rem 0;
+}
+.feed-details summary,
+.feed-more-sources summary {
+  cursor: pointer;
+  color: #50694e;
+}
+.feed-details p {
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+.feed-details > div {
+  border-left: 2px solid #e2e8dc;
+  margin-top: 0.8rem;
+  padding-left: 1rem;
+}
+.feed-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem 1.2rem;
+  flex-wrap: wrap;
+  border-top: 1px solid #eef0e9;
+  padding-top: 0.85rem;
+  margin-top: 1rem;
+}
+.feed-actions button {
+  border: 0;
+  background: transparent;
+  padding: 0.2rem 0;
+  color: #536c50;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.feed-actions .feed-goal {
+  font-weight: 600;
+}
+.feed-actions .feed-mark-read {
+  margin-left: auto;
+  color: #839079;
+}
+.feed-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.feed-more-sources {
+  font-size: 0.8rem;
+}
+.feed-related-goals {
+  font-size: 0.8rem;
+}
+.feed-related-goals summary {
+  color: #536c50;
+  cursor: pointer;
+}
+.feed-related-goals > div {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.7rem 0;
+}
+.feed-related-goals button {
+  text-align: left;
+  max-width: 26rem;
+}
+.feed-more-sources button {
+  display: block;
+}
+.feed-status,
+.feed-empty,
+.feed-coverage {
+  color: #7f8b74;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+.feed-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+.feed-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1.4rem 0 0.5rem;
+}
+.feed-pagination button {
+  border: 1px solid #dae3d3;
+  background: #fff;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  color: #526a48;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .company-news-panel {
+    padding: 1.25rem;
+  }
+  .feed-card {
+    padding: 1.1rem;
+  }
+  .feed-meta time {
+    margin-left: 0;
+  }
+  .feed-card h3 {
+    font-size: 1.22rem;
+  }
+  .feed-actions {
+    gap: 0.8rem;
+  }
+}
+.feed-goal-impacts {
+  margin: 0.8rem 0;
+  font-size: 0.86rem;
+  color: #52634e;
+}
+.feed-goal-impacts > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.feed-goal-impacts section {
+  border-top: 1px solid #e3e8df;
+  padding: 0.7rem 0;
+}
+.feed-goal-impacts ul {
+  padding-left: 1.2rem;
+}
+.feed-goal-impacts li {
+  margin: 0.6rem 0;
+}
+.feed-goal-impacts li p {
+  margin: 0.3rem 0;
+  line-height: 1.6;
+}
+.feed-goal-impacts button {
+  border: 0;
+  background: transparent;
+  color: #345945;
+  cursor: pointer;
+  padding: 0.3rem 0.5rem 0.3rem 0;
+  text-align: left;
+}

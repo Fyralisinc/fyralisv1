@@ -11,6 +11,43 @@ mandatory evidence for the relevant decision, not a requirement to reread the en
 
 Treat current code, migrations, tests and proof output as stronger evidence than planning prose.
 
+## Fix requirements and verification
+
+- Before a fix, state the violated requirement and inventory all existing affected producers,
+  consumers and active wiring, including issuance, decoding, authorized reads, staging,
+  publication and durable recovery where relevant. Do not assume the observed fixture covers
+  every producer or that a guard rejecting an input completes the intended user interaction.
+- When the same failure family recurs, consult earlier incidents and convert the shared lesson
+  into executable gates before closing another isolated repair. Cover every known affected path
+  with the smallest meaningful checks; do not repeat unrelated suites for test-count confidence.
+- For intended correction paths, prove the original mistaken request can receive actionable
+  feedback, undergo explicit correction and complete through the actual native boundary within
+  authorized budgets. Preserve fault, authorization and publication rejection controls. A
+  rejection-only assertion proves containment, not successful correction or live reliability.
+- At closeout, report requirement -> affected paths -> executed proof -> remaining gaps. Identify
+  unverified requirements and keep component, provider-free, live-model and production claims
+  separate. Passing test counts or one recovered batch do not establish lower failure incidence.
+- Keep the implementation minimal and verification broad enough for the evidenced impact. These
+  proof requirements do not authorize paid calls, allowance increases, runtime policy changes or
+  resumption of a human-paused run.
+
+## Keep testing within the change's scope
+
+- Only add or run tests for behavior affected by the requested change. Include a dependent path
+  only when a concrete code, contract or data-flow dependency shows that the change affects it;
+  general architectural proximity or possible future impact is not enough.
+- Choose the smallest checks that prove the affected behavior. Before broadening verification,
+  identify the specific changed boundary or observed regression that requires the additional
+  checks. Do not run unrelated suites for reassurance or test-count confidence.
+- Do not expand a backend task into frontend changes, browser checks or Vitest work unless the
+  requested behavior requires a frontend change or an existing frontend contract is demonstrably
+  affected. Adding an unsolicited UI enhancement does not justify that scope expansion.
+- Do not investigate or repair unrelated test infrastructure, or make its failures a blocker for
+  the requested work. Once the relevant checks pass, stop testing unless a new change or concrete
+  unresolved failure justifies more verification.
+- For documentation-only changes, review the edited text and run scoped diff/whitespace checks.
+  Do not run application tests when no executable behavior or contract changed.
+
 ## Engineering simplicity
 
 - Always choose the simplest engineering path that satisfies the current, evidenced requirement.
@@ -54,6 +91,35 @@ implementation:
 - Preserve failed approaches, root causes and corrective guardrails for the closeout record.
 - Keep proof claims narrow: component tests, provider-free integration, live-model quality and
   production operation are different states.
+
+## Local independent database copies
+
+The human's current physical-retention rule is lesson-first and based on actual recent working use;
+old named keepers, copied `preexisting` catalogs and target-write denylists are not permanent keeps.
+Use current working data by default. When a requested proof needs an isolated full copy, record its
+source/target and why isolation is necessary, then include its retirement in that proof's closeout.
+After preserving compact failure/model/tool/quality receipts, retire completed owned copies that
+have no current consumer. Recheck exact local OID and active clients immediately before PostgreSQL
+`DROP DATABASE`; do not force clients off or delete cluster files. Execute a final catalog check that
+every retired target is absent, and record free space plus every retained owned copy's current use.
+Do not make a full backup solely to delete a copy. Preserve original run evidence and human pauses.
+This applies to independent repair, before/after, model, comparison and small synthetic databases;
+continuation ancestry pruning alone does not cover them. Current examples/receipts are in
+`docs/reports/database-cleanup-20261020.md`. No unattended scheduler is authorized by this rule.
+
+## Local Alpen continuation databases
+
+Each local PostgreSQL `CREATE DATABASE ... TEMPLATE` continuation is a full copy. After a new
+continuation bundle and database have passed their preparation checks, run
+`scripts/prune_alpen_continuation_databases.py` first as a dry run, then with `--apply` using the
+trial directory as `--trial-root` and that bundle as `--head-bundle`. This is part of the
+continuation handoff; do not accumulate every
+superseded database as a checkpoint. The command keeps the head, one predecessor, paused or
+unfinished runs, databases referenced by other run bundles, and any explicitly named extra
+checkpoint. It checks the manifest/preparation lineage and active database connections before
+dropping only superseded ancestors. Preserve all run bundles and receipts, and record the prune
+receipt and resulting free space. Do not use file age or delete PostgreSQL data files directly for
+this lineage cleanup. See `docs/plans/alpen-continuation-database-retention-20261006.md`.
 
 ## Before closing implementation work
 

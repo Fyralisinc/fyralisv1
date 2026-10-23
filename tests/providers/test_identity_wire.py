@@ -13,12 +13,33 @@ from fyralis.objects.discovery import (
     anchor_identity_output,
 )
 from fyralis.objects.types import ObjectKind
-from fyralis.providers.identity_batch import IdentityBatchDecisions
+from fyralis.providers.identity_batch import IdentityBatchDecisions, IdentityWireBatchDecisions
 from fyralis.providers.identity_wire import (
     COMPACT_IDENTITY_GUIDANCE,
     ReconciliationDelta,
     compact_identity_context,
 )
+
+
+def test_shared_wire_accepts_quote_or_occurrence_but_requires_an_anchor():
+    proposal = {
+        "action": "match",
+        "mention": {"text": "Jessica Payne", "occurrence": 2},
+        "targets": ["S1/C1"],
+        "local_id": None,
+        "name": None,
+        "kind": None,
+        "support": [],
+        "reason": "The second named mention is the established person.",
+        "author_fallback": False,
+    }
+    envelope = {"sources": [{"source": "S1", "decisions": {"proposals": [proposal]}}]}
+    assert IdentityWireBatchDecisions.model_validate_json(json.dumps(envelope)).sources[0]
+    proposal["mention"] = {"text": "Jessica Payne", "quote": "Jessica Payne approved."}
+    assert IdentityWireBatchDecisions.model_validate_json(json.dumps(envelope)).sources[0]
+    proposal["mention"] = {"text": "Jessica Payne"}
+    with pytest.raises(ValidationError):
+        IdentityWireBatchDecisions.model_validate_json(json.dumps(envelope))
 
 
 def test_compact_cards_do_not_repeat_candidate_history_or_source_already_read():

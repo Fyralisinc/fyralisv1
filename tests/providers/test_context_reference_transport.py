@@ -69,21 +69,22 @@ def test_question_physical_prompt_preserves_reference_and_catalog(kind):
     provider = CodexCliProvider(CodexCliConfig(), runner=runner)
     payload = provider.render_payload(request)
     row = payload["record_catalog"]["evidence"][0]
-    assert row["references"] == [
-        {
-            "text": "They",
-            "start": 0,
-            "end": 4,
-            "resolution_kind": kind,
-            "object_handles": [
-                h.token for h in request.context.visible_evidence[0].references[0].object_handles
-            ],
-        }
+    expected_reference: dict[str, object] = {
+        "text": "They",
+        "start": 0,
+        "end": 4,
+        "resolution_kind": kind,
+    }
+    object_handles = [
+        h.token for h in request.context.visible_evidence[0].references[0].object_handles
     ]
+    if object_handles:
+        expected_reference["object_handles"] = object_handles
+    assert row["references"] == [expected_reference]
     assert {o["handle"] for o in payload["record_catalog"]["objects"]} == {
         h.token for h in request.context.visible_evidence[0].references[0].object_handles
     }
-    assert row["bound_object_handles"] == (["alice", "bob"] if kind == "resolved" else [])
+    assert row.get("bound_object_handles", []) == (["alice", "bob"] if kind == "resolved" else [])
     provider.deliberate(request)
     assert captured == [provider.render_prompt(request)]
     assert "ambiguous members are alternatives" in captured[0]

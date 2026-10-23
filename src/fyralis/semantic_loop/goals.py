@@ -52,6 +52,7 @@ class GoalLookupCall(Contract):
 
 
 class GoalContext(Contract):
+    superseded_by: GoalHandle | None = Field(default=None, exclude_if=lambda v: v is None)
     handle: GoalHandle
     owner: RunHandle
     desired_state: Annotated[str, Field(min_length=1, max_length=4000)]
@@ -59,6 +60,7 @@ class GoalContext(Contract):
     status: Literal["active", "closed"] = "active"
     close_reason: GoalCloseReason | None = None
     grounded_objects: tuple[RunHandle, ...] = ()
+    contextual_objects: tuple[RunHandle, ...] = ()
     basis_evidence: tuple[RunHandle, ...] = ()
     version: Annotated[int, Field(ge=1)]
 
@@ -71,6 +73,7 @@ class GoalUpdateCall(Contract):
     desired_state: Annotated[str, Field(min_length=1, max_length=4000)] | None = None
     standing: Literal["declared", "inferred"] = "declared"
     grounded_objects: Annotated[tuple[RunHandle, ...], Field(max_length=32)] = ()
+    contextual_objects: Annotated[tuple[RunHandle, ...], Field(max_length=32)] = ()
     basis_evidence: Annotated[tuple[RunHandle, ...], Field(min_length=1, max_length=64)]
     inherit_prior_support: bool = False
     close_reason: GoalCloseReason | None = None
@@ -88,7 +91,7 @@ class GoalUpdateCall(Contract):
         if self.operation == "revise" and self.desired_state is None:
             raise ValueError("Goal REVISE requires desired state")
         if self.operation in {"close", "reopen"} and (
-            self.desired_state is not None or self.grounded_objects
+            self.desired_state is not None or self.grounded_objects or self.contextual_objects
         ):
             raise ValueError("close/reopen preserve the pursuit")
         if (self.close_reason is not None) != (self.operation == "close"):
@@ -97,9 +100,11 @@ class GoalUpdateCall(Contract):
             raise ValueError("Goal owner requires Object handle")
         if any(h.kind != HandleKind.OBJECT for h in self.grounded_objects):
             raise ValueError("Goal grounding requires Object handles")
+        if any(h.kind != HandleKind.OBJECT for h in self.contextual_objects):
+            raise ValueError("Goal contextual participants require Object handles")
         if any(h.kind != HandleKind.EVIDENCE for h in self.basis_evidence):
             raise ValueError("Goal support requires Evidence handles")
-        for values in (self.grounded_objects, self.basis_evidence):
+        for values in (self.grounded_objects, self.contextual_objects, self.basis_evidence):
             if len(values) != len(set(values)):
                 raise ValueError("Goal references must be unique")
         if self.desired_state is not None and not self.desired_state.strip():
@@ -113,6 +118,7 @@ class GoalRejection(Contract):
 
 
 class GoalOperation(Contract):
+    superseded_by_goal_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_id: NonEmpty
     operation: Literal["add", "revise", "close", "reopen"]
     ordinal: Annotated[int, Field(ge=1)]
@@ -123,6 +129,9 @@ class GoalOperation(Contract):
     status: Literal["active", "closed"] = "active"
     close_reason: GoalCloseReason | None = None
     grounded_object_ids: tuple[ObjectId, ...] = ()
+    contextual_object_ids: tuple[ObjectId, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     operation_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1, max_length=64)]
     supporting_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1, max_length=256)]
     inherit_prior_support: bool = False
@@ -132,10 +141,16 @@ class GoalOperation(Contract):
 
     @model_validator(mode="after")
     def coherent(self) -> "GoalOperation":
+        if self.superseded_by_goal_id is not None and (
+            self.close_reason != "superseded" or self.superseded_by_goal_id == self.goal_id
+        ):
+            raise ValueError("Consolidation requires a different survivor and superseded closure")
         if (self.expected_version == 0) != (self.operation == "add"):
             raise ValueError("Goal ADD alone has no predecessor")
-        if (self.status == "closed") != (self.operation == "close"):
-            raise ValueError("only CLOSE produces closed Goal")
+        if (self.operation == "close" and self.status != "closed") or (
+            self.status == "closed" and self.operation not in {"close", "revise"}
+        ):
+            raise ValueError("only CLOSE or a closed-Goal metadata REVISE produces closed Goal")
         if (self.close_reason is not None) != (self.status == "closed"):
             raise ValueError("closed Goal requires reason")
         if not self.desired_state.strip():
@@ -144,6 +159,7 @@ class GoalOperation(Contract):
             raise ValueError("operation Evidence must remain in complete support")
         for values in (
             self.grounded_object_ids,
+            self.contextual_object_ids,
             self.operation_evidence_ids,
             self.supporting_evidence_ids,
         ):

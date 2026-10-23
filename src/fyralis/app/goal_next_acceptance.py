@@ -23,9 +23,14 @@ def next_inputs(result: ReleasedGoalNext) -> tuple[tuple[EvidenceId, ...], tuple
     return tuple(sorted(evidence, key=str)), tuple(sorted(objects, key=str))
 
 
-def check_next_changes(
-    connection: Connection[Any], principal: PrincipalContext, result: ReleasedGoalNext
-) -> None:
+def next_change_ids(
+    connection: Connection[Any],
+    principal: PrincipalContext,
+    result: ReleasedGoalNext,
+    *,
+    first_only: bool = False,
+) -> tuple[int, ...]:
+    """Return the existing bounded, authorized input changes for the exact frozen request."""
     evidence, objects = next_inputs(result)
     receipts = (result.frozen.gap.released.receipt, result.released.receipt)
     keys = [
@@ -62,8 +67,20 @@ def check_next_changes(
         changes = cursor.fetchall()
         if len(changes) > 1024:
             raise GoalNextConflict("Next change check exceeds its bound; resolve again")
-        if any(goal_change_visible(cursor, principal, change) for change in changes):
-            raise GoalNextConflict("Next input changed; resolve again")
+        visible = []
+        for change in changes:
+            if goal_change_visible(cursor, principal, change):
+                visible.append(change["change_id"])
+                if first_only:
+                    break
+        return tuple(visible)
+
+
+def check_next_changes(
+    connection: Connection[Any], principal: PrincipalContext, result: ReleasedGoalNext
+) -> None:
+    if next_change_ids(connection, principal, result, first_only=True):
+        raise GoalNextConflict("Next input changed; resolve again")
 
 
 def lock_next_inputs(

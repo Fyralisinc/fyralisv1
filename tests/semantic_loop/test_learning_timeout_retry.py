@@ -83,7 +83,7 @@ def test_timeout_retry_is_bounded_preserved_and_replayed(
         ).fetchone()[0]
         retry = c.execute(
             "SELECT request_digest FROM semantic_runs.attempts "
-            "WHERE semantic_run_id=%s AND attempt_number=3",
+            "WHERE semantic_run_id=%s AND attempt_number=5",
             (request.seed_id,),
         ).fetchone()
     assert retained == original

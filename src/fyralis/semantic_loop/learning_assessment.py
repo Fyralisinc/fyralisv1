@@ -62,7 +62,7 @@ class LearningAssessedCase(Contract):
 class LearningMeaningAssessment(Contract):
     claim_change: Literal["new", "retained", "narrowed", "strengthened", "retired"]
     comparison_unit: Text
-    cases: Annotated[tuple[LearningAssessedCase, ...], Field(max_length=12)]
+    cases: Annotated[tuple[LearningAssessedCase, ...], Field()]
     case_separation: Text
     contribution: Literal["additional_understanding", "already_represented"]
     contribution_explanation: Text

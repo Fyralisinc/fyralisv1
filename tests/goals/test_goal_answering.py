@@ -677,3 +677,89 @@ def test_goal_history_comparison_uses_existing_closed_state_source_discovery(
     assert answer.goal_history_version_ids == (store.goal.version_id, old_goal.version_id)
     assert answer.searches == 1
     assert old_source.evidence_id in {item.evidence_id for item in answer.segments[0].citations}
+
+
+@pytest.mark.parametrize("nominated", [False, True])
+def test_product_goal_exact_support_answers_replays_and_reauthorizes_without_broad_search(
+    connection_factory, monkeypatch, nominated
+):
+    from fyralis.retrieval import RetrievalHandleError
+    from fyralis.semantic_loop import AnswerCall, AnswerSegment, SemanticTurnResponse
+    from fyralis.semantic_loop.goal_store import PostgresGoalStore
+    from fyralis.semantic_loop.goals import GoalOperation
+
+    class ExactSources:
+        calls = 0
+        def deliberate(self, turn):
+            self.calls += 1
+            assert turn.search_results == ()
+            assert {e.content for e in turn.context.visible_evidence} == expected_originals
+            assert len(turn.context.visible_evidence) == len(support)
+            # Uncited delivered support remains part of the protected input closure.
+            original = turn.context.visible_evidence[0]
+            return SemanticTurnResponse(calls=(AnswerCall(segments=(AnswerSegment(
+                text=original.content, factual=True, citation_handles=(original.handle,),
+            ),), coverage_statement="Only the Goal's exact authorized support."),))
+
+    model = ExactSources()
+    app = compose_runtime(connection_factory, model)
+    goal, additional, run_id = seed_discovery(app)
+    viewer = principal(goal.tenant_id)
+    support = tuple(dict.fromkeys((*goal.supporting_evidence_ids, additional)))
+    expected_originals = {
+        app.evidence.get(goal.tenant_id, identifier, viewer).candidate.content
+        for identifier in support
+    }
+    snapshot = app.retrieval.freeze_snapshot(goal.tenant_id, viewer, run_id)
+    store = PostgresGoalStore(connection_factory)
+    receipt = store.apply(goal.tenant_id, RunId("g0-guided-state"), viewer, (
+        GoalOperation(
+            goal_id=goal.goal_id, operation="add", ordinal=1, expected_version=0,
+            owner_object_id=goal.owner_object_id, desired_state=goal.desired_state,
+            grounded_object_ids=tuple(dict.fromkeys((goal.owner_object_id, *goal.grounded_object_ids))),
+            operation_evidence_ids=support, supporting_evidence_ids=support,
+            reason="Declared fixture pursuit with original intent and readiness support.",
+            access_scope_digest=snapshot.access_scope_digest,
+        ),
+    ), expected_publication_sequence=0)
+    with connection_factory() as connection:
+        candidates = tuple(r[0] for r in connection.execute(
+            "SELECT entry_version_id FROM semantic_runs.object_local_state_entry_versions"
+        ).fetchall()) if nominated else ()
+    if nominated:
+        assert candidates
+    request = goal_request(goal, run_id).model_copy(update={
+        "question": "Distinguish reported completion, verified results and pending options.",
+        "state_candidate_version_ids": candidates,
+        "config": discovery_config().model_copy(update={
+            "product_question": True, "bootstrap_max_characters": 36_000,
+            "max_search_rounds": 0,
+        }),
+    })
+    def no_broad_bootstrap(*args, **kwargs):
+        raise AssertionError("Goal source pointers must precede optional broad recall")
+    monkeypatch.setattr(app.retrieval, "bootstrap", no_broad_bootstrap)
+    service = selected_service(app, store)
+    released = service.ask_with_receipt(request)
+    assert released.answer.goal_version_id == receipt.versions[0].version_id
+    assert set(released.receipt.evidence_ids) >= set(support)
+    for citation in released.answer.segments[0].citations:
+        original = app.evidence.get(goal.tenant_id, citation.evidence_id, viewer)
+        assert original is not None and original.candidate.content in expected_originals
+    pinned = request.model_copy(update={
+        "snapshot": released.answer.snapshot,
+        "goal_publication_sequence": receipt.versions[0].publication_sequence,
+    })
+    assert service.ask_with_receipt(pinned).answer.replayed and model.calls == 1
+    with connection_factory() as connection:
+        connection.execute("UPDATE evidence.items SET access_compartments=ARRAY['private'] "
+                           "WHERE tenant_id=%s AND evidence_id=%s",
+                           (str(goal.tenant_id), str(support[-1])))
+    with pytest.raises((QuestionNotAnswered, RetrievalHandleError)):
+        service.reauthorize(viewer, released)
+    with connection_factory() as connection:
+        connection.execute("UPDATE evidence.items SET access_compartments=ARRAY[]::text[] "
+                           "WHERE tenant_id=%s AND evidence_id=%s",
+                           (str(goal.tenant_id), str(support[-1])))
+    service.reauthorize(viewer, released)
+    assert model.calls == 1

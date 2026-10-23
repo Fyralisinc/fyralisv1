@@ -24,7 +24,7 @@ def test_actual_state_only_wire_has_one_policy_and_preserves_evidence_and_identi
     assert payload["instructions"] == fixture.request.instructions
     assert payload["instructions"].count("CONSTRUCT THE RESULTING UNDERSTANDING") == 1
     assert "CURRENT-STATE PROJECTION" not in payload["instructions"]
-    assert "Do not execute external tools" in rendered
+    assert "Do not execute tools" in rendered
     assert "or private reasoning" not in rendered
     visible = {item["handle"]: item for item in payload["record_catalog"]["evidence"]}
     for evidence in fixture.request.context.visible_evidence:
@@ -49,5 +49,5 @@ def test_investigation_scope_guidance_is_capability_selected_without_action_auth
     )
     assert "INVESTIGATIONS\n" not in plain
     assert "local progress must not silently settle a broader question" in followup
-    assert "do not perform company actions" in followup
-    assert "Preserve\nexplicit source-reported policies" in followup
+    assert "do not perform\ncompany actions" in followup
+    assert "Evidence establishes only what its source" in followup

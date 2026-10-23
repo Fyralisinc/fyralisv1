@@ -141,6 +141,8 @@ class WorldModelLearningPhaseReceipt(Contract):
             "learned_belief",
             "admission_rejected",
             "reviewed_without_change",
+            "inquiry_resolved",
+            "inquiry_rejected",
         ],
         ...,
     ]

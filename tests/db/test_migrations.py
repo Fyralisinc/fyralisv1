@@ -5,6 +5,7 @@ import psycopg
 import pytest
 from psycopg import Connection
 
+from fyralis.app.migrations import load_migration_bundle
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import (
     FrozenClock,
@@ -61,7 +62,17 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 99
+        bundle = load_migration_bundle(MIGRATIONS)
+        assert count is not None and count[0] == bundle.migration_count
+        assert {
+            (component, path): checksum
+            for component, path, checksum in connection.execute(
+                "SELECT component,migration_id,checksum FROM fyralis_migrations.applied_migrations"
+            )
+        } == {
+            (component.name, path): bundle.file_digests[path]
+            for component in bundle.components for path in component.migrations
+        }
         assert connection.execute(
             "SELECT to_regclass('semantic_runs.learning_conversations')"
         ).fetchone() == ("semantic_runs.learning_conversations",)
@@ -220,6 +231,8 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
                 "scientific-learning-v17",
                 "scientific-learning-v18",
                 "scientific-learning-v19",
+                "scientific-learning-v46",
+                "scientific-learning-v47",
             )
         )
         state_entry_columns = connection.execute(

@@ -57,6 +57,12 @@ class GoalNextAcceptance(Contract):
     rejection_code: str | None = None
 
 
+class GoalNextOwnerChoice(Contract):
+    status: Literal["ready", "missing_requirements", "recorded"]
+    missing_requirements: tuple[str, ...] = ()
+    decision_id: str | None = None
+
+
 class GoalNextRun(Contract):
     goal_id: str
     goal_version_id: str
@@ -70,3 +76,4 @@ class GoalNextRun(Contract):
     acceptance: GoalNextAcceptance | None = None
     followup_pending: bool = False
     replayed: bool = False
+    owner_choice: GoalNextOwnerChoice | None = Field(default=None, exclude_if=lambda v: v is None)

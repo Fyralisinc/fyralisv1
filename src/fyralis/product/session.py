@@ -4,6 +4,7 @@ import json
 import secrets
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
+from urllib.parse import urlsplit
 
 from pydantic import SecretStr
 
@@ -21,13 +22,32 @@ class ProductBrowserSessionApp:
         origin: str,
         secure_cookie: bool = True,
         token_factory: Callable[[], str] | None = None,
+        actor_object_id: str | None = None,
+        operation_availability: Mapping[str, bool] | None = None,
+        goal_owner_options: tuple[Mapping[str, str], ...] = (),
+        direct_local_access: bool = False,
     ) -> None:
         self._app = app
         self._bearer = bearer_secret
         self._origin = origin.rstrip("/")
+        if direct_local_access and (
+            urlsplit(self._origin).scheme != "http"
+            or urlsplit(self._origin).hostname not in {"127.0.0.1", "::1"}
+        ):
+            raise ValueError("Direct local access requires an HTTP loopback origin")
+        self._direct_local_access = direct_local_access
         self._secure_cookie = secure_cookie
         self._token_factory = token_factory or (lambda: secrets.token_urlsafe(32))
         self._sessions: dict[str, str] = {}
+        self._metadata = (
+            {
+                "actor_object_id": actor_object_id,
+                "operations": dict(operation_availability or {}),
+                "goal_owner_options": [dict(item) for item in goal_owner_options],
+            }
+            if actor_object_id is not None or operation_availability is not None
+            else {}
+        )
 
     async def __call__(
         self,
@@ -44,7 +64,23 @@ class ProductBrowserSessionApp:
             if method == "POST":
                 await self._bootstrap(headers, send)
             elif method == "GET":
-                await self._status(headers, send)
+                if self._direct_local_access and self._session(headers) is None:
+                    client = scope.get("client")
+                    if (
+                        not client or client[0] not in {"127.0.0.1", "::1"}
+                        or headers.get("host") != urlsplit(self._origin).netloc
+                        or headers.get("origin", self._origin) != self._origin
+                        or headers.get("sec-fetch-site") == "cross-site"
+                    ):
+                        await self._json(send, 403, {"error": "origin_denied"})
+                        return
+                    await self._bootstrap(
+                        {**headers, "origin": self._origin,
+                         "authorization": "Bearer " + self._bearer.get_secret_value()},
+                        send,
+                    )
+                else:
+                    await self._status(headers, send)
             elif method == "DELETE":
                 await self._logout(headers, send)
             else:
@@ -92,7 +128,7 @@ class ProductBrowserSessionApp:
         await self._json(
             send,
             201,
-            {"authenticated": True, "csrf_token": csrf},
+            {"authenticated": True, "csrf_token": csrf, **self._metadata},
             extra_headers=[(b"set-cookie", f"fyralis_session={token}{flags}".encode())],
         )
 
@@ -103,7 +139,9 @@ class ProductBrowserSessionApp:
         if session is None:
             await self._json(send, 401, {"error": "authentication_required"})
             return
-        await self._json(send, 200, {"authenticated": True, "csrf_token": session[1]})
+        await self._json(
+            send, 200, {"authenticated": True, "csrf_token": session[1], **self._metadata}
+        )
 
     async def _logout(
         self, headers: Mapping[str, str], send: Callable[[dict[str, Any]], Awaitable[None]]

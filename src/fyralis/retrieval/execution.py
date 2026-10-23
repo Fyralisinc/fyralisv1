@@ -18,6 +18,21 @@ from fyralis.retrieval.query import TimeRole
 from fyralis.retrieval.types import RetrievalSnapshot
 
 _LEXICAL_TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
+_OPAQUE_LEXICAL_TOKEN = re.compile(r"(?:[a-f0-9]{8,}|[a-z]\d[a-z0-9]{6,})", re.IGNORECASE)
+_FOCUS_ISO_DATE = (
+    r"\d{4}-\d{2}-\d{2}"
+    r"(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?"
+)
+_EVIDENCE_TIME_CLAUSE = re.compile(
+    r"\b(?:(?:sources?|evidence|last)\s+)?"
+    r"(?:publish(?:ed)?|created|creation time|updated|update time|modified|recorded|stored|"
+    r"publication time|time)\s+"
+    rf"(?:(?:between\s+{_FOCUS_ISO_DATE}\s+and\s+{_FOCUS_ISO_DATE})|"
+    rf"(?:from\s+{_FOCUS_ISO_DATE}\s+to\s+{_FOCUS_ISO_DATE})|"
+    rf"(?:(?:(?:on|at|before|after)\s+)?{_FOCUS_ISO_DATE})|"
+    r"(?:(?:in\s+)?the\s+last\s+\d{1,3}\s+days?))",
+    re.IGNORECASE,
+)
 _LEXICAL_STOP_WORDS = frozenset(
     {
         "a",
@@ -54,6 +69,22 @@ _LEXICAL_STOP_WORDS = frozenset(
         "who",
         "why",
         "with",
+        "author",
+        "channel",
+        "content",
+        "fireflies",
+        "id",
+        "jira",
+        "message",
+        "metadata",
+        "notion",
+        "record",
+        "slack",
+        "source",
+        "thread",
+        "timestamp",
+        "url",
+        "user",
     }
 )
 
@@ -254,6 +285,9 @@ def _evidence_rows(
                 where=where,
                 parameters=parameters,
                 lexical_query=lexical_query,
+                focus_query=_lexical_focus_query(
+                    program.full_text, has_time_constraint=bool(program.time_constraints)
+                ),
                 max_candidates=max_candidates,
             ),
             object_omissions,
@@ -459,18 +493,41 @@ def _lexical_evidence_rows(
     parameters: list[object],
     lexical_query: str,
     max_candidates: int,
+    focus_query: str | None = None,
 ) -> list[Any]:
     """Rank section content separately from one bounded document-title navigation hit."""
 
     cursor.execute(
         f"""
-        WITH document_items AS (
+        WITH content_matches AS MATERIALIZED (
+            SELECT item.*,
+                   parsed.query_document,
+                   ts_rank_cd(
+                       parsed.query_document,
+                       websearch_to_tsquery('simple', %s)
+                   ) AS lexical_rank
+            FROM evidence.items AS item
+            CROSS JOIN LATERAL (
+                -- Keep one parse per match for both ranking and term-frequency scoring.
+                SELECT to_tsvector('simple', item.content) AS query_document OFFSET 0
+            ) AS parsed
+            WHERE to_tsvector('simple', item.content)
+                  @@ websearch_to_tsquery('simple', %s)
+              AND {" AND ".join(where)}
+        ), query_terms AS (
+            SELECT plainto_tsquery('simple', term) AS term_query
+            FROM unnest(%s::text[]) AS term
+        ), term_frequencies AS MATERIALIZED (
+            SELECT terms.term_query, count(*) AS frequency
+            FROM query_terms AS terms
+            JOIN content_matches AS matches ON matches.query_document @@ terms.term_query
+            GROUP BY terms.term_query
+        ), document_items AS (
             SELECT section.evidence_id,
                    section.source_instance_id AS document_source_id,
                    section.document_key,
                    section.revision_key AS document_revision_key,
-                   section.ordinal AS document_section_ordinal,
-                   revision.title AS document_title
+                   section.ordinal AS document_section_ordinal
             FROM evidence.document_heads AS head
             JOIN evidence.document_revision_sections AS section
               ON section.tenant_id = head.tenant_id
@@ -485,10 +542,32 @@ def _lexical_evidence_rows(
             WHERE head.tenant_id = %s
               AND head.is_active
               AND head.catalog_version <= %s
-        ), eligible_items AS (
-            SELECT item.*
-            FROM evidence.items AS item
-            WHERE {" AND ".join(where)}
+        ), title_documents AS MATERIALIZED (
+            SELECT section.evidence_id,
+                   section.source_instance_id AS document_source_id,
+                   section.document_key,
+                   section.revision_key AS document_revision_key,
+                   ts_rank_cd(
+                       to_tsvector('simple', revision.title),
+                       websearch_to_tsquery('simple', %s)
+                   ) AS lexical_rank
+            FROM evidence.document_heads AS head
+            JOIN evidence.document_revision_sections AS section
+              ON section.tenant_id = head.tenant_id
+             AND section.source_instance_id = head.source_instance_id
+             AND section.document_key = head.document_key
+             AND section.revision_key = head.current_revision_key
+             AND section.ordinal = 1
+            JOIN evidence.document_revisions AS revision
+              ON revision.tenant_id = section.tenant_id
+             AND revision.source_instance_id = section.source_instance_id
+             AND revision.document_key = section.document_key
+             AND revision.revision_key = section.revision_key
+            WHERE head.tenant_id = %s
+              AND head.is_active
+              AND head.catalog_version <= %s
+              AND to_tsvector('simple', revision.title)
+                  @@ websearch_to_tsquery('simple', %s)
         ), content_candidates AS (
             SELECT item.evidence_id,
                    item.evidence_sequence,
@@ -499,15 +578,11 @@ def _lexical_evidence_rows(
                    document.document_key,
                    document.document_revision_key,
                    document.document_section_ordinal,
-                   ts_rank_cd(
-                       to_tsvector('simple', item.content),
-                       websearch_to_tsquery('simple', %s)
-                   ) AS lexical_rank
-            FROM eligible_items AS item
+                   item.lexical_rank,
+                   item.query_document
+            FROM content_matches AS item
             LEFT JOIN document_items AS document
               ON document.evidence_id = item.evidence_id
-            WHERE to_tsvector('simple', item.content)
-                  @@ websearch_to_tsquery('simple', %s)
         ), ranked_content AS (
             SELECT candidate.*,
                    row_number() OVER (
@@ -536,19 +611,14 @@ def _lexical_evidence_rows(
                    item.source_instance_id,
                    item.source_item_key,
                    item.revision_key,
-                   ts_rank_cd(
-                       to_tsvector('simple', document.document_title),
-                       websearch_to_tsquery('simple', %s)
-                   ) AS lexical_rank,
+                   document.lexical_rank,
                    'document_title_navigation'::text AS document_match_kind,
                    1::bigint AS document_match_count,
                    1 AS match_priority
-            FROM eligible_items AS item
-            JOIN document_items AS document
+            FROM evidence.items AS item
+            JOIN title_documents AS document
               ON document.evidence_id = item.evidence_id
-            WHERE document.document_section_ordinal = 1
-              AND to_tsvector('simple', document.document_title)
-                  @@ websearch_to_tsquery('simple', %s)
+            WHERE {" AND ".join(where)}
               AND NOT EXISTS (
                   SELECT 1
                   FROM content_candidates AS content
@@ -563,6 +633,7 @@ def _lexical_evidence_rows(
                    candidate.source_item_key,
                    candidate.revision_key,
                    candidate.lexical_rank,
+                   candidate.query_document,
                    'document_section_match'::text AS document_match_kind,
                    candidate.document_match_count,
                    2 AS match_priority
@@ -576,6 +647,7 @@ def _lexical_evidence_rows(
                    navigation.source_item_key,
                    navigation.revision_key,
                    navigation.lexical_rank,
+                   NULL::tsvector AS query_document,
                    navigation.document_match_kind,
                    navigation.document_match_count,
                    navigation.match_priority
@@ -590,6 +662,9 @@ def _lexical_evidence_rows(
                candidate.document_match_count
         FROM candidates AS candidate
         ORDER BY candidate.match_priority DESC,
+                 (SELECT min(terms.frequency)
+                  FROM term_frequencies AS terms
+                  WHERE candidate.query_document @@ terms.term_query) ASC NULLS LAST,
                  candidate.lexical_rank DESC,
                  candidate.evidence_sequence DESC,
                  candidate.source_instance_id,
@@ -599,13 +674,17 @@ def _lexical_evidence_rows(
         LIMIT %s
         """,
         (
+            lexical_query,
+            lexical_query,
+            *parameters,
+            re.findall(r'"([^"]+)"', focus_query or lexical_query),
             str(tenant_id),
             snapshot.document_catalog_version,
+            lexical_query,
+            str(tenant_id),
+            snapshot.document_catalog_version,
+            lexical_query,
             *parameters,
-            lexical_query,
-            lexical_query,
-            lexical_query,
-            lexical_query,
             MAX_LEXICAL_SECTIONS_PER_DOCUMENT,
             max_candidates,
         ),
@@ -843,15 +922,75 @@ def _object_group_arrays(
     return group_ids, member_group_ids, member_ids
 
 
-def _lexical_websearch_query(value: str) -> str:
-    terms = tuple(
-        dict.fromkeys(
-            token
-            for token in (item.casefold() for item in _LEXICAL_TOKEN.findall(value))
-            if len(token) >= 2 and token not in _LEXICAL_STOP_WORDS
-        )
+def _lexical_focus_query(value: str, *, has_time_constraint: bool = False) -> str | None:
+    """Rank by names or a dated query's topic, without narrowing lexical recall."""
+    topical = _EVIDENCE_TIME_CLAUSE.sub(" ", value) if has_time_constraint else value
+    instructions = {
+        "find",
+        "read",
+        "show",
+        "open",
+        "fetch",
+        "include",
+        "return",
+        "identify",
+        "determine",
+        "trace",
+        "search",
+        "compare",
+        "check",
+        "use",
+        "does",
+        "is",
+        "what",
+        "which",
+        "how",
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
+        "december",
+    }
+    names = " ".join(
+        token
+        for token in _LEXICAL_TOKEN.findall(topical)
+        if any(c.isupper() for c in token) and token.casefold() not in instructions
     )
-    return " OR ".join(f'"{term}"' for term in terms)
+    named_focus = _lexical_websearch_query(names)
+    if named_focus:
+        return named_focus
+    if topical != value:
+        topical = re.sub(
+            r"^\s*(?:find|read|show|fetch|retrieve)\b", "", topical, flags=re.IGNORECASE
+        )
+        return _lexical_websearch_query(topical) or None
+    return None
+
+
+def _lexical_websearch_query(value: str) -> str:
+    candidates: dict[str, int] = {}
+    for position, item in enumerate(_LEXICAL_TOKEN.findall(value)):
+        token = item.casefold()
+        if (
+            len(token) < 2
+            or token in _LEXICAL_STOP_WORDS
+            or _OPAQUE_LEXICAL_TOKEN.fullmatch(token)
+            or (
+                len(token) >= 12
+                and any(character.isalpha() for character in token)
+                and any(character.isdigit() for character in token)
+            )
+        ):
+            continue
+        candidates.setdefault(token, position)
+    return " OR ".join(f'"{term}"' for term in candidates)
 
 
 def _append_time(

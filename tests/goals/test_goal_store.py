@@ -4,7 +4,7 @@ import pytest
 
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock, RunId, TenantId
-from fyralis.objects import ObjectKind, ObjectRegistry
+from fyralis.objects import MergeObjectsRequest, ObjectKind, ObjectRegistry
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import PostgresRunJournal
 from fyralis.semantic_loop.goal_store import PostgresGoalStore
@@ -102,6 +102,9 @@ def test_goal_lifecycle_preserves_support_history_and_exact_replay(scenario):
         publication_sequence=first.versions[0].publication_sequence,
     )
     assert old.goals[0].desired_state.endswith("September 30.")
+    assert store.load_versions(
+        tenant, viewer, context.snapshot, (first.versions[0].version_id,)
+    ) == first.versions
     run("close", 2)
     close = op(
         operation="close",
@@ -135,6 +138,171 @@ def test_goal_lifecycle_preserves_support_history_and_exact_replay(scenario):
     )
     assert [v.version for v in history] == [4, 3, 2, 1]
     assert third.versions[0].close_reason == "achieved"
+
+
+def test_goal_contextual_participant_is_retrievable_without_source_binding(scenario):
+    tenant, viewer, _, _, store, run, op, _, registry, _ = scenario
+    other = register_object(registry, tenant, "OL", "other")
+    context = run("contextual")
+    accepted = store.apply(
+        tenant, RunId("contextual"), viewer,
+        (op(contextual_object_ids=(other.object_id,)),),
+        expected_publication_sequence=0,
+    )
+    assert accepted.versions[0].contextual_object_ids == (other.object_id,)
+    found = store.load(
+        tenant, viewer, context.snapshot, object_ids=(other.object_id,)
+    )
+    assert len(found.goals) == 1
+    assert found.goals[0].contextual_object_ids == (other.object_id,)
+    assert other.object_id not in found.goals[0].grounded_object_ids
+    successor = register_object(registry, tenant, "OL successor", "goal-context-merge")
+    registry.merge(
+        MergeObjectsRequest(
+            tenant_id=tenant,
+            source_object_id=other.object_id,
+            target_object_id=successor.object_id,
+            expected_object_registry_version=registry.object_registry_version(tenant),
+        ),
+        "goal-context-merge-command",
+    )
+    refreshed = run("after-context-merge")
+    merged = store.load(
+        tenant, viewer, refreshed.snapshot, goal_ids=(accepted.versions[0].goal_id,)
+    )
+    assert len(merged.goals) == 1
+    assert merged.goals[0].contextual_object_ids == ()
+
+
+def test_hidden_contextual_object_cannot_select_a_public_goal(scenario, connection_factory):
+    tenant, viewer, sources, _, store, _, op, retrieval, registry, ledger = scenario
+    hidden = register_object(registry, tenant, "Private partner", "private-partner")
+    private = commit_evidence(
+        ledger,
+        tenant,
+        source="goal-private-partner",
+        item="one",
+        content="Private partner is under review.",
+        compartments=frozenset({"private"}),
+    )
+    bind_objects(registry, private, (hidden,), viewer)
+    with connection_factory() as connection:
+        connection.execute(
+            """INSERT INTO objects.identity_definition_support
+            (tenant_id, object_id, evidence_ids) VALUES (%s,%s,%s)""",
+            (str(tenant), str(hidden.object_id), [str(private.evidence_id)]),
+        )
+    accepted = store.apply(
+        tenant,
+        RunId("first"),
+        viewer,
+        (op(contextual_object_ids=(hidden.object_id,)),),
+        expected_publication_sequence=0,
+    )
+    public = principal(tenant)
+    context = retrieval.bootstrap(
+        tenant,
+        public,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("public-contextual"),
+            trigger_evidence_id=sources[0].evidence_id,
+        ),
+    )
+    by_goal = store.load(
+        tenant, public, context.snapshot, goal_ids=(accepted.versions[0].goal_id,)
+    )
+    assert len(by_goal.goals) == 1
+    assert by_goal.goals[0].contextual_object_ids == ()
+    by_hidden = store.load(tenant, public, context.snapshot, object_ids=(hidden.object_id,))
+    assert by_hidden.goals == ()
+
+
+def test_hidden_unbound_outcome_participant_hides_goal_from_public_reader(
+    scenario, connection_factory
+):
+    tenant, viewer, sources, _, store, _, op, retrieval, registry, ledger = scenario
+    hidden = register_object(registry, tenant, "Private participant", "private-goal-participant")
+    private = commit_evidence(
+        ledger,
+        tenant,
+        source="goal-private-participant",
+        item="one",
+        content="Private participant is under review.",
+        compartments=frozenset({"private"}),
+    )
+    bind_objects(registry, private, (hidden,), viewer)
+    with connection_factory() as connection:
+        connection.execute(
+            """INSERT INTO objects.identity_definition_support
+            (tenant_id, object_id, evidence_ids) VALUES (%s,%s,%s)""",
+            (str(tenant), str(hidden.object_id), [str(private.evidence_id)]),
+        )
+    accepted = store.apply(
+        tenant, RunId("first"), viewer,
+        (op(grounded_object_ids=(*op().grounded_object_ids, hidden.object_id)),),
+        expected_publication_sequence=0,
+    )
+    public = principal(tenant)
+    context = retrieval.bootstrap(
+        tenant, public,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("public-grounded"),
+            trigger_evidence_id=sources[0].evidence_id,
+        ),
+    )
+    by_goal = store.load(tenant, public, context.snapshot, goal_ids=(accepted.versions[0].goal_id,))
+    assert by_goal.goals == ()
+
+
+def test_goal_revision_can_remove_inferred_context_without_losing_source_support(scenario):
+    tenant, viewer, sources, _, store, run, op, _, registry, _ = scenario
+    partner = register_object(registry, tenant, "OL", "context-to-correct")
+    first = store.apply(
+        tenant,
+        RunId("first"),
+        viewer,
+        (op(contextual_object_ids=(partner.object_id,)),),
+        expected_publication_sequence=0,
+    )
+    run("remove-context", 1)
+    revised = op(
+        operation="revise",
+        expected_version=1,
+        operation_evidence_ids=(sources[1].evidence_id,),
+        supporting_evidence_ids=(sources[0].evidence_id, sources[1].evidence_id),
+        inherit_prior_support=True,
+        contextual_object_ids=(),
+    )
+    second = store.apply(
+        tenant,
+        RunId("remove-context"),
+        viewer,
+        (revised,),
+        expected_publication_sequence=first.versions[0].publication_sequence,
+    )
+    assert second.versions[0].contextual_object_ids == ()
+    assert set(second.versions[0].supporting_evidence_ids) == {
+        sources[0].evidence_id, sources[1].evidence_id
+    }
+
+
+def test_visible_outcome_participant_does_not_need_own_source_binding(scenario):
+    tenant, viewer, _, _, store, run, op, _, registry, _ = scenario
+    partner = register_object(registry, tenant, "OL", "goal-outcome-participant")
+    grounded = (*op().grounded_object_ids, partner.object_id)
+    receipt = store.apply(
+        tenant,
+        RunId("first"),
+        viewer,
+        (op(grounded_object_ids=grounded),),
+        expected_publication_sequence=0,
+    )
+    assert partner.object_id in receipt.versions[0].grounded_object_ids
+    current = run("visible-participant").snapshot
+    visible = store.load(tenant, viewer, current, goal_ids=("goal-atlas",))
+    assert partner.object_id in visible.goals[0].grounded_object_ids
 
 
 def test_failed_member_rolls_back_entire_goal_group(scenario, connection_factory):
@@ -344,6 +512,9 @@ def test_document_entitlement_revocation_hides_frozen_goal_and_blocks_new_revisi
         "revoke",
     )
     assert not store.load(tenant, viewer, context.snapshot, goal_ids=(mutation.goal_id,)).goals
+    assert not store.load_versions(
+        tenant, viewer, context.snapshot, (published.versions[0].version_id,)
+    )
     assert not store.history(
         tenant,
         viewer,
@@ -546,3 +717,25 @@ def test_goal_pages_traverse_omitted_heads_at_frozen_publication(scenario):
         store.load_page(tenant, viewer, context.snapshot, after_goal_id="goal-031")
     with pytest.raises(GoalStoreConflict, match="page limit"):
         store.load_page(tenant, viewer, context.snapshot, limit=33)
+
+
+def test_store_preserves_proposal_standing_and_rejects_implicit_adoption(scenario):
+    tenant, viewer, _sources, _context, store, run, op, *_ = scenario
+    first = store.apply(
+        tenant,
+        RunId("first"),
+        viewer,
+        (op(standing="inferred"),),
+        expected_publication_sequence=0,
+    )
+    assert first.versions[0].standing == "inferred"
+    run("promotion", 1)
+    promotion = op(operation="revise", expected_version=1, standing="declared")
+    with pytest.raises(GoalStoreConflict, match="explicit adoption"):
+        store.apply(
+            tenant,
+            RunId("promotion"),
+            viewer,
+            (promotion,),
+            expected_publication_sequence=first.versions[0].publication_sequence,
+        )

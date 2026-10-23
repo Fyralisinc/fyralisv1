@@ -1,9 +1,19 @@
 import type {
+  AskResponse,
+  AssessmentCoverage,
   CompanyProjection,
   DecisionVersion,
   DelegationVersion,
+  EvidenceSource,
   GoalFocus,
-  OutcomeContract,
+  GoalBriefRefreshResult,
+  GoalNextRun,
+  OutcomePage,
+  ObservationPage,
+  ProductSession,
+  ScenarioComparison,
+  StateContext,
+  PersonalGoals,
   ScenarioVersion,
   WaitingItem,
 } from "../model";
@@ -38,38 +48,117 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-async function company(): Promise<CompanyProjection> {
-  const pages: CompanyProjection[] = [];
-  const seen = new Set<string>();
-  let cursor: string | null = null;
-  do {
-    const suffix: string = cursor
-      ? `?limit=20&cursor=${encodeURIComponent(cursor)}`
-      : "?limit=20";
-    const page: CompanyProjection = await request<CompanyProjection>(
-      `/company/home${suffix}`,
-    );
-    pages.push(page);
-    cursor = page.goal_index.next_cursor;
-    if (cursor && seen.has(cursor))
-      throw new ApiError(502, "invalid_pagination");
-    if (cursor) seen.add(cursor);
-  } while (cursor);
+const pendingAskKey = "fyralis.pendingAskRequest";
+const pendingKey = (scope?: string) =>
+  scope ? `${pendingAskKey}:${scope}` : pendingAskKey;
+export const pendingAskRequest = (scope?: string) =>
+  sessionStorage.getItem(pendingKey(scope));
+
+async function finishAsk(
+  initial: Promise<AskResponse>,
+  scope?: string,
+): Promise<AskResponse> {
+  const key = pendingKey(scope);
+  try {
+    let answer = await initial;
+    if (answer.status === "pending" || answer.status === "running") {
+      sessionStorage.setItem(key, answer.conversation_id);
+      answer = await waitForAsk(answer.conversation_id);
+    }
+    sessionStorage.removeItem(key);
+    if (answer.status === "failed")
+      throw new ApiError(422, "answer_unavailable");
+    if (answer.status === "cancelled") throw new ApiError(409, "ask_cancelled");
+    return answer;
+  } catch (error) {
+    if (
+      error instanceof ApiError &&
+      [400, 401, 403, 404, 409, 422].includes(error.status)
+    )
+      sessionStorage.removeItem(key);
+    throw error;
+  }
+}
+
+async function waitForAsk(id: string): Promise<AskResponse> {
+  const response = await fetch(`/api/ask/${encodeURIComponent(id)}/events`, {
+    credentials: "same-origin",
+    headers: { Accept: "text/event-stream" },
+    signal: AbortSignal.timeout(1_200_000),
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new ApiError(response.status, body.error ?? "request_failed");
+  }
+  if (!response.body) throw new ApiError(502, "answer_stream_unavailable");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) throw new ApiError(502, "answer_stream_interrupted");
+      buffer += decoder.decode(value, { stream: true });
+      let end: number;
+      while ((end = buffer.indexOf("\n\n")) !== -1) {
+        const event = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+        const data = event
+          .split("\n")
+          .filter((line) => line.startsWith("data: "))
+          .map((line) => line.slice(6))
+          .join("\n");
+        if (data) return JSON.parse(data) as AskResponse;
+      }
+    }
+  } finally {
+    await reader.cancel();
+  }
+}
+
+async function company(
+  options: {
+    cursor?: string | null;
+    q?: string;
+    pinned?: boolean;
+    signal?: AbortSignal;
+  } = {},
+): Promise<CompanyProjection> {
+  const params = new URLSearchParams({ limit: "20" });
+  if (options.cursor) params.set("cursor", options.cursor);
+  if (options.q?.trim()) params.set("q", options.q.trim());
+  if (options.pinned) params.set("pinned", "true");
+  const page = await request<CompanyProjection>(`/company/cards?${params}`, {
+    signal: options.signal,
+  });
+  if (options.cursor && page.goal_index.next_cursor === options.cursor)
+    throw new ApiError(502, "invalid_pagination");
+  return page;
+}
+
+export function mergeCompanyPages(
+  pages: CompanyProjection[],
+  cursor: string | null,
+): CompanyProjection {
   const first = pages[0];
   const unique = <T>(items: T[], key: (item: T) => string) => [
     ...new Map(items.map((item) => [key(item), item])).values(),
   ];
   return {
     ...first,
+    decision_updates: unique(
+      pages.flatMap((page) => page.decision_updates ?? []),
+      (item) => `${item.goal_id}:${item.decision_id}`,
+    ),
     goal_index: {
       ...first.goal_index,
       goals: pages.flatMap((page) => page.goal_index.goals),
-      next_cursor: null,
+      next_cursor: cursor,
     },
     review_queue: {
       ...first.review_queue,
       items: pages.flatMap((page) => page.review_queue.items),
-      next_cursor: null,
+      next_cursor: cursor,
     },
     graph: {
       relations: unique(
@@ -89,6 +178,14 @@ async function company(): Promise<CompanyProjection> {
       pages.flatMap((page) => page.material_changes),
       (item) => item.change_id,
     ),
+    state_changes: unique(
+      pages.flatMap((page) => page.state_changes ?? []),
+      (item) => item.change_id,
+    ).sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)),
+    goal_gaps: unique(
+      pages.flatMap((page) => page.goal_gaps ?? []),
+      (item) => item.goal_id,
+    ),
     capabilities: unique(
       pages.flatMap((page) => page.capabilities),
       (item) => `${item.object_id}:${item.statement}`,
@@ -97,21 +194,20 @@ async function company(): Promise<CompanyProjection> {
 }
 
 export const api = {
+  personalGoals: (signal?: AbortSignal) =>
+    request<PersonalGoals>("/company/personal-goals", { signal }),
+  assessmentCoverage: () =>
+    request<AssessmentCoverage>("/company/assessment-coverage"),
   session: async () => {
-    const session = await request<{ authenticated: true; csrf_token: string }>(
-      "/session",
-    );
+    const session = await request<ProductSession>("/session");
     csrfToken = session.csrf_token;
     return session;
   },
   login: async (operatorSecret: string) => {
-    const session = await request<{ authenticated: true; csrf_token: string }>(
-      "/session",
-      {
-        method: "POST",
-        headers: { Authorization: `Bearer ${operatorSecret}` },
-      },
-    );
+    const session = await request<ProductSession>("/session", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${operatorSecret}` },
+    });
     csrfToken = session.csrf_token;
     return session;
   },
@@ -119,22 +215,138 @@ export const api = {
     await request<{ authenticated: false }>("/session", { method: "DELETE" });
     csrfToken = undefined;
   },
-  ask: (question: string, goalId?: string) =>
-    request<{ answer: string; goal_id: string | null; replayed: boolean }>(
-      "/ask",
-      {
+  ask: async (
+    question: string,
+    goalId?: string,
+    mode:
+      "auto" | "quick_answer" | "visual_query" | "navigate" | "action" = "auto",
+    options?: {
+      message_text?: string;
+      message_context?: string;
+      goal_version_id?: string;
+      state_entry_version_id?: string;
+      visual_type?: "model_diff" | "goal_attention";
+      action?:
+        | { type: "set_goal_pin"; pinned: boolean }
+        | { type: "refresh_goal_next" };
+    },
+    pendingScope?: string,
+  ) => {
+    const requestId = crypto.randomUUID();
+    sessionStorage.setItem(
+      pendingKey(pendingScope),
+      "product-ask:" + requestId,
+    );
+    return finishAsk(
+      request<AskResponse>("/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, goal_id: goalId }),
-      },
+        body: JSON.stringify({
+          question,
+          goal_id: goalId,
+          mode,
+          request_id: requestId,
+          ...options,
+        }),
+      }),
+      pendingScope,
+    );
+  },
+  retryAskReport: (id: string, goalVersionId?: string) =>
+    request<AskResponse>(`/ask/${encodeURIComponent(id)}/report`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ goal_version_id: goalVersionId }),
+    }),
+  resumeAsk: async (id: string, pendingScope?: string) =>
+    finishAsk(
+      request<AskResponse>(`/ask/${encodeURIComponent(id)}`),
+      pendingScope,
     ),
+  cancelAsk: async (pendingScope?: string) => {
+    const id = pendingAskRequest(pendingScope);
+    if (id)
+      await request<AskResponse>(`/ask/${encodeURIComponent(id)}/cancel`, {
+        method: "POST",
+      });
+  },
   company,
+  feedback: (body: {
+    command_id: string;
+    text: string;
+    kind: "update" | "correction" | "suggestion";
+    goal_id?: string;
+    goal_version_id?: string;
+    context?: string;
+  }) =>
+    request<{
+      evidence_id: string;
+      replayed: boolean;
+      status: "saved_for_processing";
+    }>("/ask/feedback", jsonCommand(body)),
+  evidence: (id: string) =>
+    request<EvidenceSource>(`/evidence/${encodeURIComponent(id)}`),
   markNotificationRead: (id: string) =>
     request(`/notifications/${encodeURIComponent(id)}/read`, {
       method: "POST",
     }),
+  setGoalPinned: (goalId: string, pinned: boolean) =>
+    request<{ goal_id: string; pinned: boolean }>(
+      `/goals/${encodeURIComponent(goalId)}/home-preference`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ goal_id: goalId, pinned }),
+      },
+    ),
   focus: (goalId: string) =>
-    request<GoalFocus>(`/goals/${encodeURIComponent(goalId)}/focus`),
+    request<GoalFocus>(
+      `/goals/${encodeURIComponent(goalId)}/focus?context=brief`,
+      { signal: AbortSignal.timeout(45_000) },
+    ),
+  refreshBrief: (goalId: string, goalVersionId: string, commandId: string) =>
+    request<GoalBriefRefreshResult>(
+      `/goals/${encodeURIComponent(goalId)}/brief/refresh`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          command_id: commandId,
+          expected_goal_version_id: goalVersionId,
+        }),
+      },
+    ),
+  resolveNext: (
+    goalId: string,
+    goalVersionId: string,
+    gapAssessmentId: string,
+    commandId: string = crypto.randomUUID(),
+  ) =>
+    request<GoalNextRun>(`/goals/${encodeURIComponent(goalId)}/next/resolve`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        command_id: commandId,
+        expected_goal_version_id: goalVersionId,
+        expected_gap_assessment_id: gapAssessmentId,
+      }),
+    }),
+  acceptNext: (next: GoalNextRun) => {
+    if (!next.proposal_digest) throw new ApiError(409, "next_not_acceptable");
+    return request<GoalNextRun>(
+      `/goals/${encodeURIComponent(next.goal_id)}/next/runs/${encodeURIComponent(next.run_id)}/accept`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          command_id: crypto.randomUUID(),
+          expected_goal_version_id: next.goal_version_id,
+          expected_gap_assessment_id: next.gap_assessment_id,
+          proposal_digest: next.proposal_digest,
+        }),
+      },
+    );
+  },
   waiting: async () =>
     (await request<{ items: WaitingItem[] }>("/waiting-on-you")).items,
   decision: (decisionId: string) =>
@@ -185,10 +397,97 @@ export const api = {
         }),
       },
     ),
-  outcomes: async (goalId: string) =>
-    (
-      await request<{ items: OutcomeContract[] }>(
-        `/goals/${encodeURIComponent(goalId)}/expectations`,
-      )
-    ).items,
+  outcomes: (goalId: string, cursor?: string | null) =>
+    request<OutcomePage>(
+      `/goals/${encodeURIComponent(goalId)}/expectations?limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+    ),
+  observations: (
+    goalId: string,
+    expectationId: string,
+    cursor?: string | null,
+  ) =>
+    request<ObservationPage>(
+      `/goals/${encodeURIComponent(goalId)}/expectations/${encodeURIComponent(expectationId)}/observations?limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+    ),
+  context: (goalId?: string, cursor?: string | null, signal?: AbortSignal) =>
+    request<StateContext>(
+      `${goalId ? `/goals/${encodeURIComponent(goalId)}` : "/company"}/context?limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+      {
+        signal: signal
+          ? AbortSignal.any([signal, AbortSignal.timeout(45_000)])
+          : AbortSignal.timeout(45_000),
+      },
+    ),
+  scenarioComparison: (id: string) =>
+    request<ScenarioComparison>(
+      `/scenarios/${encodeURIComponent(id)}/comparison`,
+    ),
+  clarify: (
+    goalId: string,
+    body: {
+      command_id: string;
+      assessment_id: string;
+      goal_version_id: string;
+      question_id: string;
+      response_text: string;
+      request_key?: string;
+    },
+  ) =>
+    request<{ evidence_id: string }>(
+      `/goals/${encodeURIComponent(goalId)}/gap/clarifications`,
+      jsonCommand(body),
+    ),
+  observe: (
+    goalId: string,
+    expectationId: string,
+    body: {
+      command_id: string;
+      expected_assessment_id: string | null;
+      text: string;
+      corrects_evidence_id?: string | null;
+    },
+  ) =>
+    request<{ evidence_id: string }>(
+      `/goals/${encodeURIComponent(goalId)}/expectations/${encodeURIComponent(expectationId)}/observations`,
+      jsonCommand(body),
+    ),
+  evaluate: (
+    goalId: string,
+    expectationId: string,
+    expectedAssessmentId: string | null,
+    commandId: string,
+  ) =>
+    request(
+      `/goals/${encodeURIComponent(goalId)}/expectations/${encodeURIComponent(expectationId)}/evaluate`,
+      jsonCommand({
+        command_id: commandId,
+        expected_assessment_id: expectedAssessmentId,
+      }),
+    ),
+  createGoal: (body: {
+    command_id: string;
+    owner_object_id: string;
+    desired_state: string;
+  }) => request<{ goal: GoalFocus["goal"] }>("/goals", jsonCommand(body)),
+  reviseGoal: (
+    goal: GoalFocus["goal"],
+    desiredState: string,
+    commandId: string,
+  ) =>
+    request<{ goal: GoalFocus["goal"] }>(
+      `/goals/${encodeURIComponent(goal.goal_id)}/revise`,
+      jsonCommand({
+        command_id: commandId,
+        goal_id: goal.goal_id,
+        expected_version_id: goal.version_id,
+        desired_state: desiredState,
+      }),
+    ),
 };
+function jsonCommand(body: unknown): RequestInit {
+  return {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  };
+}

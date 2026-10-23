@@ -47,6 +47,7 @@ class RetrievalReason(StrEnum):
     REVISION = "revision"
     LIFECYCLE = "lifecycle"
     DOCUMENT_NEIGHBOR = "document_neighbor"
+    SOURCE_PARENT = "source_parent"
     FUSED = "fused"
 
 
@@ -75,9 +76,9 @@ class RetrievalSnapshot(Contract):
     document_entitlement_version: Annotated[int, Field(ge=0)] = 0
     access_policy_version: AccessPolicyVersion
     access_scope_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
-    compiler_version: NonEmpty = "deterministic-query-v3"
+    compiler_version: NonEmpty = "deterministic-query-v7"
     program_version: NonEmpty = "retrieval-algebra-v3"
-    fusion_version: NonEmpty = "integer-rrf-v4"
+    fusion_version: NonEmpty = "integer-rrf-v5"
     candidate_backend: CandidateBackendSnapshot | None = None
     candidate_backend_omission: NonEmpty | None = None
 
@@ -177,8 +178,9 @@ class ContextReference(Contract):
     """Source-local interpretation; alternatives and attribution are not resolved membership."""
 
     text: NonEmpty
-    start: Annotated[int, Field(ge=0)]
-    end: Annotated[int, Field(gt=0)]
+    start: Annotated[int, Field(ge=0)] | None = None
+    end: Annotated[int, Field(gt=0)] | None = None
+    decision_key: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     resolution_kind: ResolutionKind
     object_handles: tuple[RunHandle, ...] = ()
 
@@ -188,8 +190,16 @@ class ContextReference(Contract):
             _is(handle, HandleKind.OBJECT, "reference Object")
         _unique(self.object_handles, "reference Objects")
         count = len(self.object_handles)
-        if self.end <= self.start or self.end - self.start != len(self.text):
-            raise ValueError("reference span must match its text")
+        if self.decision_key is None:
+            if (
+                self.start is None
+                or self.end is None
+                or self.end <= self.start
+                or self.end - self.start != len(self.text)
+            ):
+                raise ValueError("reference span must match its text")
+        elif self.start is not None or self.end is not None:
+            raise ValueError("source decision cannot claim a text span")
         if (
             (self.resolution_kind == "resolved" and count < 1)
             # Canonical merges may collapse historical alternatives to one handle.
@@ -202,6 +212,7 @@ class ContextReference(Contract):
 
 
 class ContextEvidence(Contract):
+    parent_source_locator: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     surface: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     parent_item_id: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     handle: RunHandle
@@ -242,11 +253,15 @@ class ContextEvidence(Contract):
         _unique(self.bound_object_handles, "Evidence bound Object handles")
         spans = set()
         for reference in self.references:
-            if self.content[reference.start : reference.end] != reference.text:
+            if (
+                reference.decision_key is None
+                and self.content[reference.start : reference.end] != reference.text
+            ):
                 raise ValueError("reference is not an exact Evidence span")
-            if (reference.start, reference.end) in spans:
+            anchor = (reference.decision_key, reference.start, reference.end)
+            if anchor in spans:
                 raise ValueError("duplicate Evidence reference")
-            spans.add((reference.start, reference.end))
+            spans.add(anchor)
             if reference.resolution_kind == "resolved" and not set(reference.object_handles) <= set(
                 self.bound_object_handles
             ):
@@ -308,6 +323,29 @@ class EvidenceHydration(Contract):
                 raise ValueError("hydrated Evidence references an unissued Object")
             if item.author_object_handle is not None and item.author_object_handle not in objects:
                 raise ValueError("hydrated Evidence references an unissued author")
+        return self
+
+
+class SourceReadPage(Contract):
+    """Complete records from one exact authorized source scope, with explicit continuation."""
+
+    source_locator: NonEmpty
+    snapshot: RetrievalSnapshot
+    offset: Annotated[int, Field(ge=0)]
+    total_records: Annotated[int, Field(ge=1)]
+    next_offset: Annotated[int, Field(ge=1)] | None
+    evidence_ids: tuple[EvidenceId, ...]
+    context: EvidenceHydration
+
+    @model_validator(mode="after")
+    def complete_page(self) -> "SourceReadPage":
+        _unique(self.evidence_ids, "source page Evidence IDs")
+        size = len(self.evidence_ids)
+        end = self.offset + size
+        if not size or size != len(self.context.evidence) or end > self.total_records:
+            raise ValueError("source page must contain complete, nonempty records")
+        if self.next_offset != (end if end < self.total_records else None):
+            raise ValueError("source page continuation must exactly follow delivered records")
         return self
 
 
@@ -711,6 +749,14 @@ class SearchAnchorSet(Contract):
 
 
 class SearchRequest(Contract):
+    delivery_breadth: Literal["focused", "expanded"] | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None or value == "expanded",
+    )
+    source_reads: Annotated[
+        tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...],
+        Field(max_length=3),
+    ] = Field(default=(), exclude_if=lambda value: not value)
     questions: Annotated[
         tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...],
         Field(min_length=1, max_length=4),

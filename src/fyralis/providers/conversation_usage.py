@@ -16,6 +16,11 @@ class ConversationUsage:
     cached_input_tokens: int | None = None
     output_tokens: int | None = None
     reasoning_output_tokens: int | None = None
+    reserved_input_tokens: int = 0
+
+
+class ConversationAllowanceExceeded(RuntimeError):
+    """An invocation allowance refused dispatch before any provider contact."""
 
 
 class ConversationBudget:
@@ -30,7 +35,9 @@ class ConversationBudget:
         with self._lock:
             return asdict(self.usage)
 
-    def begin_call(self, prompt: str, schema: bytes) -> None:
+    def begin_call(
+        self, prompt: str, schema: bytes, *, input_token_reservation: int = 0
+    ) -> None:
         with self._lock:
             usage = self.usage
             added = len(prompt.encode()) + len(schema)
@@ -39,11 +46,16 @@ class ConversationBudget:
                 usage.physical_calls >= self._calls
                 or measured + added > self._bytes
                 or (usage.input_tokens is not None and usage.input_tokens >= self._tokens)
+                or (usage.input_tokens or 0) + usage.reserved_input_tokens
+                + input_token_reservation > self._tokens
             ):
-                raise RuntimeError("conversation allowance exhausted before next provider call")
+                raise ConversationAllowanceExceeded(
+                    "conversation allowance exhausted before next provider call"
+                )
             usage.physical_calls += 1
             usage.prompt_bytes += len(prompt.encode())
             usage.response_schema_bytes += len(schema)
+            usage.reserved_input_tokens += input_token_reservation
 
     def record_output(self, value: bytes) -> None:
         with self._lock:
@@ -56,7 +68,15 @@ class ConversationBudget:
                 if type(count) is int and count >= 0:
                     self.usage.mcp_response_bytes += count
             reported = event.get("usage")
-            if event.get("cli_event") == "turn.completed" and isinstance(reported, dict):
+            if (
+                event.get("cli_event") == "turn.completed"
+                or event.get("event") == "provider_completed"
+            ) and isinstance(reported, dict):
+                reserved = event.get("reserved_input_tokens", 0)
+                if type(reserved) is int and reserved >= 0:
+                    self.usage.reserved_input_tokens -= min(
+                        self.usage.reserved_input_tokens, reserved
+                    )
                 self.usage.reported_turns += 1
                 for field in (
                     "input_tokens",

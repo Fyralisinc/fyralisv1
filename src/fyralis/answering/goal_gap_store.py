@@ -87,6 +87,28 @@ class PostgresGoalGapStore:
             (f"goal-gap-routing:{principal.tenant_id}",),
         )
 
+    @staticmethod
+    def _visible_contextual_objects(
+        cur: Any, principal: PrincipalContext, object_ids: Any
+    ) -> tuple[str, ...]:
+        if not object_ids:
+            return ()
+        cur.execute(
+            """SELECT object_id FROM objects.objects
+            WHERE tenant_id=%s AND object_id=ANY(%s::text[])
+              AND objects.identity_visible(tenant_id,object_id,%s,%s::text[])
+              AND NOT EXISTS (SELECT 1 FROM objects.object_merges AS merge
+                WHERE merge.tenant_id=objects.objects.tenant_id
+                  AND merge.source_object_id=objects.objects.object_id)""",
+            (
+                str(principal.tenant_id),
+                list(object_ids),
+                str(principal.principal_id),
+                sorted(principal.compartments),
+            ),
+        )
+        return tuple(row["object_id"] for row in cur.fetchall())
+
     def _view(
         self, cur: Any, principal: PrincipalContext, view_id: str, *, lock: bool = False
     ) -> Any:
@@ -137,6 +159,12 @@ class PostgresGoalGapStore:
             (
                 GapWatch(kind="goal", key=goal.goal_id),
                 *(GapWatch(kind="object", key=str(obj)) for obj in goal.grounded_object_ids),
+                *(
+                    GapWatch(kind="object", key=key)
+                    for key in self._visible_contextual_objects(
+                        cur, principal, goal.contextual_object_ids
+                    )
+                ),
                 *(GapWatch(kind="evidence", key=str(eid)) for eid in goal.supporting_evidence_ids),
             ),
         )
@@ -384,7 +412,9 @@ class PostgresGoalGapStore:
             row = cur.fetchone()
             return self._refresh(cur, principal, row["refresh_id"]) if row else None
 
-    def pending(self, principal: PrincipalContext, limit: int = 16) -> tuple[GapRefresh, ...]:
+    def pending(
+        self, principal: PrincipalContext, limit: int = 16, *, goal_ids: tuple[str, ...] = ()
+    ) -> tuple[GapRefresh, ...]:
         if not 1 <= limit <= 100:
             raise ValueError("pending limit must be between 1 and 100")
         with self._tx() as cur:
@@ -394,8 +424,15 @@ class PostgresGoalGapStore:
                    WHERE r.tenant_id=%s AND r.principal_digest=%s
                      AND r.refresh_id=r.canonical_refresh_id AND r.status IN ('pending','running')
                      AND (v.lease_until IS NULL OR v.lease_until<=clock_timestamp())
+                     AND (cardinality(%s::text[])=0 OR v.goal_id=ANY(%s))
                    ORDER BY r.refresh_order LIMIT %s""",
-                (str(principal.tenant_id), gap_principal_digest(principal), limit),
+                (
+                    str(principal.tenant_id),
+                    gap_principal_digest(principal),
+                    list(goal_ids),
+                    list(goal_ids),
+                    limit,
+                ),
             )
             ids = [row["refresh_id"] for row in cur.fetchall()]
             return tuple(
@@ -673,6 +710,12 @@ class PostgresGoalGapStore:
                     *(
                         GapWatch(kind="object", key=key)
                         for key in head["record"]["grounded_object_ids"]
+                    ),
+                    *(
+                        GapWatch(kind="object", key=key)
+                        for key in self._visible_contextual_objects(
+                            cur, principal, head["record"].get("contextual_object_ids", ())
+                        )
                     ),
                     *(
                         GapWatch(kind="evidence", key=key)

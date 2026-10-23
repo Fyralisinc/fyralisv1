@@ -199,7 +199,7 @@ class EvidenceLedger:
     def _check_identity_route(cursor: Any, result: AppendResult, command_id: str) -> None:
         cursor.execute(
             "SELECT identity_command_id FROM evidence.route_outbox "
-            "WHERE tenant_id=%s AND evidence_id=%s",
+            "WHERE tenant_id=%s AND evidence_id=%s AND reassessment_of_event_id IS NULL",
             (str(result.evidence.candidate.tenant_id), str(result.evidence.evidence_id)),
         )
         rows = cursor.fetchall()
@@ -474,7 +474,8 @@ class EvidenceLedger:
                     cursor.execute(
                         "UPDATE evidence.route_outbox "
                         "SET identity_ready=false, identity_command_id=%s "
-                        "WHERE tenant_id=%s AND evidence_id=%s",
+                        "WHERE tenant_id=%s AND evidence_id=%s "
+                        "AND reassessment_of_event_id IS NULL",
                         (command_id, str(candidate.tenant_id), str(evidence_id)),
                     )
                 self._hit("after_outbox_insert")
@@ -487,6 +488,36 @@ class EvidenceLedger:
     ) -> Evidence | None:
         return next(iter(self.get_many(tenant_id, (evidence_id,), principal)), None)
 
+    def visible_ids(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> frozenset[EvidenceId]:
+        """The current get_many access check without loading source content.
+
+        Current document entitlement is evaluated in the same SQL statement as the IDs.
+        No earlier version lookup or reusable permission result can outlive a revocation.
+        """
+        if principal.tenant_id != tenant_id or not evidence_ids:
+            return frozenset()
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """SELECT item.evidence_id FROM evidence.items AS item
+                WHERE item.tenant_id=%s AND item.evidence_id=ANY(%s::text[])
+                  AND item.access_compartments <@ %s::text[]
+                  AND (NOT EXISTS (
+                    SELECT 1 FROM evidence.document_revision_sections AS section
+                    WHERE section.tenant_id=item.tenant_id AND section.evidence_id=item.evidence_id
+                  ) OR evidence.current_document_evidence_visible(
+                    item.tenant_id,item.evidence_id,%s,%s::text[]))""",
+                (
+                    str(tenant_id),
+                    list(map(str, evidence_ids)),
+                    sorted(principal.compartments),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                ),
+            )
+            return frozenset(EvidenceId(row["evidence_id"]) for row in cursor.fetchall())
+
     def get_many(
         self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
     ) -> tuple[Evidence, ...]:
@@ -495,12 +526,19 @@ class EvidenceLedger:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
-                SELECT * FROM evidence.items
-                WHERE tenant_id = %s AND evidence_id = ANY(%s)
-                  AND evidence.current_document_evidence_visible(
-                      tenant_id, evidence_id, %s, %s::text[]
+                SELECT item.* FROM evidence.items AS item
+                WHERE item.tenant_id = %s AND item.evidence_id = ANY(%s)
+                  AND (
+                      NOT EXISTS (
+                          SELECT 1 FROM evidence.document_revision_sections AS section
+                          WHERE section.tenant_id=item.tenant_id
+                            AND section.evidence_id=item.evidence_id
+                      )
+                      OR evidence.current_document_evidence_visible(
+                          item.tenant_id, item.evidence_id, %s, %s::text[]
+                      )
                   )
-                ORDER BY evidence_id
+                ORDER BY item.evidence_id
                 """,
                 (
                     str(tenant_id),
@@ -824,7 +862,8 @@ class EvidenceLedger:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             rows = cursor.execute(
                 "SELECT event_id,evidence_id FROM evidence.route_outbox WHERE tenant_id=%s "
-                "AND evidence_id=ANY(%s) AND NOT identity_ready AND semantic_route='assimilate'",
+                "AND evidence_id=ANY(%s) AND NOT identity_ready AND semantic_route='assimilate' "
+                "AND reassessment_of_event_id IS NULL",
                 (str(tenant_id), list(evidence_ids)),
             ).fetchall()
         by_source = {r["evidence_id"]: r["event_id"] for r in rows}

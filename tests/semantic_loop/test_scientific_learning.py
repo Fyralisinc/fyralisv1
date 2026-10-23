@@ -194,7 +194,7 @@ def test_discovery_prompt_exposes_open_questions_and_suppresses_reworded_duplica
 
     prompt = render_learning_discovery_prompt(request)
 
-    assert "suppress broader, narrower, or reworded duplicates" in prompt
+    assert "Suppress equivalent uncertainty with the same resolution need" in prompt
     assert request.open_investigation_questions[0] in prompt
 
 
@@ -539,12 +539,14 @@ def test_frontier_does_not_resend_dismissed_state_after_durable_subject_review(
     assert first_unselected.isdisjoint(third_issued)
 
 
+@pytest.mark.parametrize("hidden_dependency", ["compartment", "input_source", "input_object"])
 def test_discovery_freezes_only_visible_open_questions_and_replays(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
+    hidden_dependency: str,
 ) -> None:
     model = ScientificModel()
     loop, frontier_request, _seed_request = _runtime(
@@ -610,6 +612,35 @@ def test_discovery_freezes_only_visible_open_questions_and_replays(
                 ),
             )
 
+    if hidden_dependency != "compartment":
+        from fyralis.objects import IdentityService
+        from tests.support.objects_identity_service import NewProject
+
+        hidden_source = commit_evidence(
+            evidence_ledger, tenant, source="inquiry-input", item="private",
+            content="Start Lantern.", compartments=frozenset({"leadership"}),
+        )
+        hidden_objects = ()
+        if hidden_dependency == "input_object":
+            private = frontier_request.principal.model_copy(
+                update={"compartments": frozenset({"leadership"})}
+            )
+            identity = IdentityService(
+                connection_factory, evidence_ledger, object_registry, NewProject()
+            ).resolve(tenant, private, hidden_source.evidence_id, "inquiry-input-object")
+            hidden_objects = identity.created_object_ids
+        with connection_factory() as connection:
+            connection.execute(
+                "UPDATE semantic_runs.investigations SET access_compartments='{}', "
+                "input_evidence_ids=%s,input_object_ids=%s,frontier_contract_version=2, "
+                "materiality='The private input determines this question.', "
+                "resolution_need='An authorized answer.',focus_object_ids=ARRAY( "
+                "SELECT object_id FROM semantic_runs.object_local_state_entry_versions "
+                "WHERE tenant_id=%s ORDER BY learning_sequence LIMIT 1) WHERE tenant_id=%s "
+                "AND investigation_id='hidden-learning-discovery-question'",
+                ([str(hidden_source.evidence_id)] if hidden_dependency == "input_source" else [],
+                 list(hidden_objects), str(tenant), str(tenant)),
+            )
     first = loop.run_frontier_once(frontier_request)
     replay = loop.run_frontier_once(frontier_request)
 
@@ -617,6 +648,7 @@ def test_discovery_freezes_only_visible_open_questions_and_replays(
     assert replay.replayed
     assert len(model.discovery_requests) == 1
     assert model.discovery_requests[0].open_investigation_questions == (visible_question,)
+    assert model.discovery_requests[0].resumable_investigations == ()
     with connection_factory() as connection:
         stored = connection.execute(
             """
@@ -841,14 +873,14 @@ def test_discovery_normalizes_set_like_model_references() -> None:
     assert output.seeds[0].source_entry_version_ids == ("entry-a-v1", "entry-z-v1")
 
 
-def test_learning_seed_rejects_more_than_twelve_source_versions() -> None:
+def test_learning_seed_rejects_more_than_frontier_source_versions() -> None:
     with pytest.raises(ValueError):
         LearningSeedProposal(
             ordinal=1,
             hypothesis="Repeated readiness waits may share a condition.",
             why_useful="The condition could improve future interpretation.",
             focus_object_ids=(ObjectId("object-a"),),
-            source_entry_version_ids=tuple(f"entry-{index}-v1" for index in range(13)),
+            source_entry_version_ids=tuple(f"entry-{index}-v1" for index in range(65)),
         )
 
 
@@ -978,6 +1010,7 @@ def test_scientific_learning_frontier_searches_then_abstains_and_replays(
     assert len(model.hypothesis_requests) == 2
     search_round = model.hypothesis_requests[1].search_rounds[0]
     assert search_round.trajectories
+    assert search_round.rationale == "Search for a disconfirming ownership case."
     assert not hasattr(search_round, "evidence")
     with connection_factory() as connection:
         response = connection.execute(

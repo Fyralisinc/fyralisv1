@@ -25,6 +25,22 @@ class InvestigationLookupPage(Contract):
     reference_authority: str = "reuse_only"
 
 
+class InquiryLookupDelivery(Contract):
+    """Host record of candidates returned for one question and resolution need."""
+
+    question: str
+    resolution_need: str
+    investigation_ids: tuple[str, ...]
+
+
+def inquiry_review_coverage(
+    delivered: tuple[str, ...], candidates: tuple[InvestigationLookupItem, ...]
+) -> tuple[str, ...]:
+    """Cover only currently available candidates actually delivered by this host scope."""
+    issued = set(delivered)
+    return tuple(item.investigation_id for item in candidates if item.investigation_id in issued)
+
+
 _STOP = frozenset(
     [
         "a",
@@ -114,10 +130,10 @@ def review_inquiry_opening(
             )
         return reuse_id
     if compatible and (
-        not set(compatible) <= reviewed or not novelty_reason or not novelty_reason.strip()
+        not set(compatible) & reviewed or not novelty_reason or not novelty_reason.strip()
     ):
         raise ValueError(
-            "Inquiry novelty lookup requires reviewing all matching same-scope candidates "
+            "Inquiry novelty lookup requires reviewing an available same-scope candidate "
             "and explaining the distinct resolution need"
         )
     return None

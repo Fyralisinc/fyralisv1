@@ -300,7 +300,7 @@ def main():
                 ["git", "branch", "--show-current"], cwd=root, text=True
             ).strip(),
             "provenance": provenance,
-            "goal_contract_version": "goal-v1",
+            "goal_contract_version": "goal-v2",
             "boundary": "guided registered identities; real native State and Goal assimilation, "
             "lifecycle replay and Goal QA; paired no-Goal control for first two steps only; "
             "not source ingestion",

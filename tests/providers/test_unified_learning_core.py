@@ -75,6 +75,10 @@ def test_real_state_search_and_grounded_submission_in_one_session(
         nonlocal calls
         calls += 1
         assert "UNIFIED LEARNING CONVERSATION" in prompt
+        assert "call search_state_history with one to three concrete questions" in prompt
+        assert "request one to three concrete Search questions" not in prompt
+        assert "compare materially different mechanisms" in prompt
+        assert "strongest unexamined alternative" in prompt
         assert "Comet release C9" not in prompt
         prefix = "mcp_servers.fyralis_search.url="
         url = json.loads(next(c[len(prefix) :] for c in command if c.startswith(prefix)))
@@ -100,7 +104,14 @@ def test_real_state_search_and_grounded_submission_in_one_session(
                 assert bad.is_error
                 assert not f.search_receipts
                 found = await session.call_tool(
-                    "search_state_history", {"questions": ["rollback release readiness"]}
+                    "search_state_history",
+                    {
+                        "questions": ["rollback release readiness"],
+                        "rationale": "Compare ownership with checksum readiness.",
+                    },
+                )
+                assert f.context.search_rounds[0].rationale == (
+                    "Compare ownership with checksum readiness."
                 )
                 assert not found.is_error, found
                 assert len(f.context.trajectories) == 3

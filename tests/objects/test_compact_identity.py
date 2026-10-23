@@ -146,12 +146,12 @@ def test_truncated_namesake_lookup_does_not_block_an_unrelated_complete_lookup(
     partial = service.lookup_prepared_objects(
         tenant, viewer, source.evidence_id, "compact", ("Lantern",)
     )
-    assert "lantern" not in partial.checked_candidate_names
+    assert "lantern" in partial.checked_candidate_names
     checked = service.lookup_prepared_objects(
         tenant, viewer, source.evidence_id, "compact", ("Quartz",)
     )
-    assert checked.checked_candidate_names == ("quartz",)
-    assert len(checked.candidates) == 64
+    assert checked.checked_candidate_names == ("lantern", "quartz")
+    assert len(checked.candidates) == 66
     assert not checked.candidate_coverage_complete
 
 
@@ -243,5 +243,84 @@ def test_large_registry_lookup_uses_label_index_before_object_hydration(
             "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + query, params
         ).fetchone()[0]
     assert "objects_identity_label_search_idx" in json.dumps(plan)
-    assert "LIMIT 65" in query
+    assert "ORDER BY (o.normalized_name=ANY" in query
     print("indexed candidate lookup:", json.dumps(plan))
+
+
+def test_ranked_initial_candidates_and_lookup_can_expand_past_128(
+    connection_factory, evidence_ledger, object_registry, tenant
+):
+    viewer = _principal(tenant)
+    target = object_registry.register(
+        RegisterObjectRequest(
+            tenant_id=tenant, canonical_name="Lantern Recovery", kind=ObjectKind.PROJECT
+        ),
+        "specific",
+    ).object
+    with connection_factory() as connection:
+        connection.execute(
+            "INSERT INTO objects.objects "
+            "(tenant_id,object_id,object_kind,canonical_name,normalized_name,object_version,"
+            "created_at,created_registry_version) "
+            "SELECT tenant_id,'000-distractor-' || lpad(n::text,3,'0'),object_kind,"
+            "'Lantern ' || n,'lantern ' || n,object_version,created_at,created_registry_version "
+            "FROM objects.objects CROSS JOIN generate_series(1,150) n "
+            "WHERE tenant_id=%s AND object_id=%s",
+            (tenant, target.object_id),
+        )
+    source = _commit_evidence(evidence_ledger, tenant, "Start Lantern Recovery.", "ranked")
+    service = IdentityService(connection_factory, evidence_ledger, object_registry, NewProject())
+    initial = service.prepare(tenant, viewer, source.evidence_id, "ranked", compact=True)
+    assert len(initial.context.candidates) == 64
+    assert target.object_id in {c.object_id for c in initial.context.candidates}
+    second = service.lookup_prepared_objects(
+        tenant, viewer, source.evidence_id, "ranked", ("Lantern",)
+    )
+    assert len(second.candidates) == 128
+    assert "lantern" not in second.checked_candidate_names
+    # A new service instance resumes from the durable issued candidates.
+    restarted = IdentityService(connection_factory, evidence_ledger, object_registry, NewProject())
+    third = restarted.lookup_prepared_objects(
+        tenant, viewer, source.evidence_id, "ranked", ("Lantern",)
+    )
+    assert len(third.candidates) == 151
+    assert third.checked_candidate_names == ("lantern",)
+    assert not third.candidate_coverage_complete
+    repeated = restarted.lookup_prepared_objects(
+        tenant, viewer, source.evidence_id, "ranked", ("Lantern",)
+    )
+    assert repeated == third
+
+
+@pytest.mark.parametrize("target_kind", [ObjectKind.PERSON, ObjectKind.PROJECT])
+def test_same_name_other_kind_is_visible_without_paging(
+    connection_factory, evidence_ledger, object_registry, tenant, target_kind
+):
+    target = object_registry.register(
+        RegisterObjectRequest(tenant_id=tenant, canonical_name="Morgan", kind=target_kind),
+        "morgan-target",
+    ).object
+    other_kind = ObjectKind.PROJECT if target_kind == ObjectKind.PERSON else ObjectKind.PERSON
+    with connection_factory() as connection:
+        connection.execute(
+            "INSERT INTO objects.objects "
+            "(tenant_id,object_id,object_kind,canonical_name,normalized_name,object_version,"
+            "created_at,created_registry_version) "
+            "SELECT tenant_id,'000-morgan-' || n,%s,canonical_name,normalized_name,"
+            "object_version,created_at,created_registry_version "
+            "FROM objects.objects CROSS JOIN generate_series(1,150) n "
+            "WHERE tenant_id=%s AND object_id=%s",
+            (other_kind.value, tenant, target.object_id),
+        )
+    source = _commit_evidence(evidence_ledger, tenant, "Morgan accepted the delivery.", "morgan")
+    service = IdentityService(connection_factory, evidence_ledger, object_registry, NewProject())
+    initial = service.prepare(tenant, _principal(tenant), source.evidence_id, "kinds", compact=True)
+    assert target.object_id in {c.object_id for c in initial.context.candidates[:2]}
+    assert len(initial.context.candidates) == 64
+    assert not initial.context.candidate_coverage_complete
+    for expected in (128, 151):
+        page = service.lookup_prepared_objects(
+            tenant, _principal(tenant), source.evidence_id, "kinds", ("Morgan",)
+        )
+        assert len(page.candidates) == expected
+    assert page.checked_candidate_names == ("morgan",)

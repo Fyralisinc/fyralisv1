@@ -24,9 +24,13 @@ CONFIG = SemanticExecutionConfig(
 )
 
 
-def staged(connection_factory, tenant, contents):
+def staged(connection_factory, tenant, contents, *, write_capabilities=None):
     app = compose_runtime(
-        connection_factory, ScriptedProvider(()), identity_model=NoModel(), semantic_config=CONFIG
+        connection_factory,
+        ScriptedProvider(()),
+        identity_model=NoModel(),
+        semantic_config=CONFIG,
+        normal_write_capabilities=write_capabilities,
     )
     app.evidence.register_source(source_descriptor(tenant, "decisions"))
     ids = []

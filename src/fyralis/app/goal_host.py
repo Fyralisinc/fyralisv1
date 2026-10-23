@@ -32,6 +32,8 @@ class GoalHostPolicy(Contract):
     declaration_owner_object_ids: frozenset[ObjectId] = frozenset()
     clarification_owner_object_ids: frozenset[ObjectId] = frozenset()
     refresh_owner_object_ids: frozenset[ObjectId] = frozenset()
+    review_owner_object_ids: frozenset[ObjectId] = frozenset()
+    consolidate_owner_object_ids: frozenset[ObjectId] = frozenset()
     outcome_owner_object_ids: frozenset[ObjectId] = frozenset()
     outcome_observation_owner_object_ids: frozenset[ObjectId] = frozenset()
     next_owner_object_ids: frozenset[ObjectId] = frozenset()
@@ -116,6 +118,20 @@ class GoalHostPolicy(Contract):
 
     def worker_authorizer(self, principal: PrincipalContext) -> bool:
         return principal == self.principal and bool(self.refresh_owner_object_ids)
+
+    def review_authorizer(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
+        return (
+            principal == self.principal
+            and goal.tenant_id == principal.tenant_id
+            and goal.owner_object_id in self.review_owner_object_ids
+            and goal.owner_object_id in self.refresh_owner_object_ids
+        )
+
+    def consolidation_authorizer(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
+        return (
+            self.review_authorizer(principal, goal)
+            and goal.owner_object_id in self.consolidate_owner_object_ids
+        )
 
     def product_goal_authorizer(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
         return (

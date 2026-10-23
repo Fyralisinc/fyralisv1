@@ -6,6 +6,19 @@ was insufficient: retrospective grounding review found an overstatement. Final v
 live-rerun. See [implementation and gate accounting](../reports/goal-gap-next-20260916.md).
 Deployment, company database changes and background execution remain outside this delivery.
 
+Update 2026-09-19: a current live Rook slice now passes external Goal declaration, Gap/Search,
+typed Goal Next, original-Evidence citations, default-deny declaration permission and exact replay.
+The existing 238-record identity and State were inherited. A minor Next narrative/typed-result
+wording mismatch remains recorded; the broader multi-type G1 matrix and source-to-recovery boundary
+are not promoted by this small test. See the
+[Rook qualification report](../reports/rook-goal-gap-next-small-qualification-20260919.md).
+
+Optimization update 2026-09-19: bound Goal Gap/Next question State to the explicitly grounded
+working set plus a small lexical neighborhood while retaining original-Evidence Search. The same
+four-call Rook scenario fell from 257,584 to 141,639 reported input tokens with quality preserved;
+both runs reported zero cached input. See the
+[context optimization report](../reports/rook-goal-context-optimization-20260919.md).
+
 Design input: `/Users/rachinkalakheti/Downloads/fyralis_goal_gap_next_system_implementation_plan.md`.
 The design document is a proposal, not an instruction to execute its phases automatically.
 
@@ -516,3 +529,77 @@ produce new durable intent. No recursive planning engine, execution subsystem or
 Report component proof, provider-free integration, bounded model-quality proof and deployment
 separately. Merge/deployment, cloud migrations and recurring execution are separate actions;
 none is implied by the plan document. List what was removed, what remains intentionally, and why.
+
+## 18. 2026-09-19 inferred-Goal live closeout
+
+A fresh small source-to-product run now proves automatic identity plus State and Goal in one
+assimilation outcome, real Search-backed Gap and Next, authenticated product projection, crash
+recovery and zero-call replay. Manual review found inquiry reuse mislabeled as Action; Goal Next v8
+now requires supplied-inquiry reuse to be a Question carrying its issued inquiry ID. A second review
+found fixture ambiguity causing unsupported launch nonoccurrence; the source and evaluation gate now
+preserve missing observation separately. Focused tests and the final five-call live run pass. See
+[the qualification report](../reports/inferred-goal-full-demo-20260919.md) for lifecycle, tokens,
+failures and the precise proof boundary.
+
+No schema, migration, route, worker, authority, feature flag or compatibility path changed. v7
+receipts and every failed database remain preserved. The ordinary worker is still configured for
+20, but this fresh unresolved identity path uses its existing one-to-eight-source shared intake and
+the demo had one member; it is not a new true width-20 qualification.
+
+## 19. 2026-09-19 product completion
+
+The product read layer now derives automatic-versus-explicit creation provenance from the original
+Goal source while leaving semantic standing untouched. Goal Focus selects the newest completed Next
+for the exact displayed Goal version and Gap assessment, then calls the existing core read method so
+authorization, input access and freshness are rechecked. React displays the recommendation and uses
+the existing exact-pinned resolve command for explicit Find/Refresh. No automatic Next scheduling,
+second store, new route or model call was introduced.
+
+Focused product and browser tests, TypeScript checking, production build, static Python checks and
+a real browser read over the preserved live database pass. The browser displayed current Goal, Gap
+and Question-type Next with zero new calls and no console errors or warnings after repairing repeated
+Evidence citation keys. Current normal width-20 and integrated Goal-story regressions also pass as
+separate gates; the special fresh-identity contract remains one to eight sources.
+
+## 20. 2026-09-19 Action and child-Goal live closeout
+
+The remaining Goal Next v9 live branches now pass on isolated current-source Rook fixtures. Action
+targets only the unsatisfied/unknown conditions advanced by executable worksheet work. Child Goal
+targets only the Quarry conditions advanced by an independently tracked quota-bounded acceptance
+outcome. Both replay without calls and preserve Objects and State.
+
+The investigation found that reference-valid Action structure can still contradict itself
+semantically. Admission now rejects the observed read-only status-determination form, and provider
+guidance states the existing classification rule explicitly. This enforces the planned boundary; it
+does not add execution authority or a new planning layer. Historical-clock State conflict, rejected
+Gap projection, authorization failures and an honest stale-work Question remain preserved as failed
+or nonqualifying receipts. See the
+[qualification report](../reports/goal-next-v9-action-child-goal-live-qualification-20260919.md).
+
+Added: the narrow admission guard, two regressions, harness scenario/current-source controls, two
+passing receipts and this closeout. Modified: Action guidance and active implementation records.
+Superseded in the active runtime: no contract or path. Retired/deleted: none. Preserved: all schemas,
+migrations, routes, workers, old contracts, original Rook data, historical receipts and unrelated
+worktree changes. No temporary compatibility path or deferred cleanup was introduced.
+
+
+## 21. 2026-09-20 acceptance and product lifecycle closeout
+
+The existing acceptance service is now reachable from the Goal cockpit. The UI confirms the exact
+displayed proposal before sending its Goal version, Gap assessment, run ID and proposal digest to the
+existing acceptance route. It reports commitment-specific results: inquiry opened, child Goal
+tracked, or recommendation adopted without execution.
+
+Fresh browser mutations over isolated live-result clones prove both durable branches. Child-Goal
+acceptance created one child origin, one open expectation and a waiting parent workstream. Action
+acceptance created one open expectation, no child Goal and no fabricated workstream. The Action's
+target conditions remain uncovered or unknown until observed work exists. Exact backend replay does
+not duplicate either acceptance. See the
+[browser lifecycle report](../reports/goal-next-v9-lifecycle-browser-qualification-20260920.md).
+
+Added: product acceptance wiring, confirmation copy, focused regressions, qualification host, cloned
+databases and receipts. Modified: typed browser projections and the React Next card. Superseded: the
+read-only Next card in the active React UI. Retired/deleted: none. Preserved: all core contracts,
+authority checks, routes, migrations, workers and historical evidence. No temporary compatibility
+path exists. Execution and Outcome assessment remain evidence-driven later events, not acceptance
+side effects.

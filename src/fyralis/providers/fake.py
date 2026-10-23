@@ -1,10 +1,12 @@
 from collections import deque
+from collections.abc import Callable
 
 from fyralis.semantic_loop import (
     LearningDiscoveryOutput,
     LearningDiscoveryRequest,
     LearningHypothesisOutput,
     LearningHypothesisRequest,
+    NativeLearningQuestion,
     SemanticTurnRequest,
     SemanticTurnResponse,
 )
@@ -46,3 +48,28 @@ class ScriptedProvider:
         if not self._learning_hypothesis_responses:
             raise RuntimeError("scripted Learning hypothesis provider exhausted")
         return self._learning_hypothesis_responses.popleft()
+
+    def run_learning_pass_with_tools(
+        self,
+        request: LearningDiscoveryRequest,
+        select_questions: Callable[[LearningDiscoveryOutput], tuple[str, ...]],
+        prepare_question: Callable[[str], NativeLearningQuestion],
+        *,
+        resume_seed_ids: tuple[str, ...] | None = None,
+    ) -> None:
+        selected = (
+            resume_seed_ids
+            if resume_seed_ids is not None
+            else select_questions(self.discover_learning(request))
+        )
+        for seed_id in selected:
+            question = prepare_question(seed_id)
+            while True:
+                output = self.test_learning_hypothesis(question.current())
+                if output.decision == "search":
+                    question.search(output.search_questions, rationale=output.reason)
+                else:
+                    assert question.explain is not None
+                    question.explain(output.reason)
+                    question.submit(output)
+                    break

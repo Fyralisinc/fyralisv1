@@ -10,6 +10,7 @@ from fyralis.semantic_loop import (
     LearningHypothesisRequest,
     LearningInvestigationContext,
     LearningOwnerCandidate,
+    SearchResultBundle,
 )
 
 
@@ -31,10 +32,26 @@ class MaterialIndexEntry(BaseModel):
 class MaterialEntry(MaterialIndexEntry):
     statement: str
     source_lineage_ids: tuple[str, ...] = ()
+    source_metadata: tuple[dict[str, Any], ...] = ()
 
 
 class MaterialContext(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+    selected_entries: tuple[MaterialEntry, ...] = Field(default=(), exclude_if=lambda v: not v)
+    remaining_selected_entry_version_ids: tuple[str, ...] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
+    goal_context: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
+    goal_context_update: Literal["replace", "reuse"] = "replace"
+    source_search_enabled: bool = False
+    complete_reads_enabled: bool = False
+    history_read_receipts: tuple[dict[str, Any], ...] = ()
+    source_read_progress: tuple[dict[str, Any], ...] = ()
+    source_searches: tuple[SearchResultBundle, ...] = ()
+    source_searches_update: Literal["replace", "append"] = "replace"
+    search_rationales: tuple[str, ...] = ()
+    working_explanation: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    budget_checkpoint: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
     seed_id: str
     question: str
     why_useful: str
@@ -44,7 +61,7 @@ class MaterialContext(BaseModel):
     open_inquiry_candidates: tuple[dict[str, Any], ...] = ()
     index: tuple[MaterialIndexEntry, ...]
     truncated_history_ids: tuple[str, ...]
-    search_used: bool
+    remaining_search_rounds: int | None
     maintenance_source_entry_version_ids: tuple[str, ...] = ()
     prior_assessed_clauses: tuple[dict[str, Any], ...] = ()
     index_update: Literal["replace", "merge"] = "replace"
@@ -56,6 +73,12 @@ class MaterialRead(BaseModel):
     seed_id: str
     entries: tuple[MaterialEntry, ...]
     remaining_entry_version_ids: tuple[str, ...] = ()
+
+
+class MaterialHistoryRead(MaterialRead):
+    object_id: str
+    after_sequence: int
+    next_after_sequence: int | None
 
 
 def material_entries(request: LearningHypothesisRequest) -> dict[str, MaterialEntry]:
@@ -81,6 +104,9 @@ def material_entries(request: LearningHypothesisRequest) -> dict[str, MaterialEn
                     else "Observed candidate: inspect scope, outcome and possible exceptions."
                 ),
                 source_lineage_ids=entry.source_lineage_ids,
+                source_metadata=tuple(
+                    item.model_dump(mode="json") for item in entry.source_metadata
+                ),
             )
     for synthesized in request.active_synthesized_entries:
         entries[synthesized.entry_version_id] = MaterialEntry(
@@ -101,12 +127,34 @@ def material_context(
     before = material_entries(previous) if previous else {}
     index = tuple(
         MaterialIndexEntry.model_validate(
-            entry.model_dump(exclude={"statement", "source_lineage_ids"})
+            entry.model_dump(exclude={"statement", "source_lineage_ids", "source_metadata"})
         )
         for key, entry in sorted(entries.items())
         if before.get(key) != entry
     )
     return MaterialContext(
+        goal_context=request.goal_context.orientation() if request.goal_context else None,
+        search_rationales=tuple(r.rationale for r in request.search_rounds if r.rationale),
+        working_explanation=request.working_explanation,
+        budget_checkpoint=request.budget_checkpoint,
+        source_search_enabled=request.source_search_enabled,
+        complete_reads_enabled=request.complete_reads_enabled,
+        history_read_receipts=tuple(
+            r.model_dump(mode="json") for r in request.history_read_receipts
+        ),
+        source_read_progress=tuple(
+            {
+                "source_locator": locator,
+                "next_offset": pages[-1].next_offset,
+                "total_records": pages[-1].total_records,
+                "available_page_offsets": tuple(p.offset for p in pages),
+            }
+            for locator in sorted({p.source_locator for p in request.source_read_pages})
+            for pages in [
+                tuple(p for p in request.source_read_pages if p.source_locator == locator)
+            ]
+        ),
+        source_searches=tuple(r.source_search for r in request.search_rounds if r.source_search),
         seed_id=request.seed_id,
         question=request.hypothesis,
         why_useful=request.why_useful,
@@ -118,7 +166,11 @@ def material_context(
         truncated_history_ids=tuple(
             history.trajectory_id for history in request.trajectories if history.context_truncated
         ),
-        search_used=bool(request.search_rounds),
+        remaining_search_rounds=(
+            None
+            if request.search_round_limit is None
+            else request.search_round_limit - len(request.search_rounds)
+        ),
         maintenance_source_entry_version_ids=request.maintenance_source_entry_version_ids,
         prior_assessed_clauses=request.prior_assessed_clauses,
         index_update="merge" if previous else "replace",
@@ -139,7 +191,8 @@ def read_material(request: LearningHypothesisRequest, ids: tuple[str, ...]) -> M
         # Bound complete records, never split or rewrite exact statements.
         if len(json.dumps(candidate.model_dump(mode="json"), ensure_ascii=False)) > 24000:
             if not result.entries:
-                raise ValueError("One issued record exceeds the material delivery envelope")
+                # The envelope is a batch target, not a ban on reading a large record.
+                return candidate
             return result.model_copy(update={"remaining_entry_version_ids": ids[position:]})
         result = candidate
     return result
@@ -148,19 +201,51 @@ def read_material(request: LearningHypothesisRequest, ids: tuple[str, ...]) -> M
 class LearningMaterialDelivery:
     """Reuse index text within one conversation, without sharing question authority."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, goal_context: dict[str, Any] | None = None) -> None:
         self._index: dict[str, MaterialIndexEntry] = {}
+        self._source_counts: dict[str, int] = {}
+        self._goal_context = goal_context
+        self._goal_delivered = goal_context is not None
 
-    def context(self, request: LearningHypothesisRequest) -> MaterialContext:
+    def context(
+        self,
+        request: LearningHypothesisRequest,
+        *,
+        selected_entry_version_ids: tuple[str, ...] = (),
+    ) -> MaterialContext:
         current = material_context(request)
-        changed = tuple(
-            entry for entry in current.index if self._index.get(entry.entry_version_id) != entry
+        selected = (
+            read_material(request, selected_entry_version_ids[:6])
+            if selected_entry_version_ids
+            else MaterialRead(seed_id=request.seed_id, entries=())
         )
-        self._index.update((entry.entry_version_id, entry) for entry in changed)
+        inline_ids = {entry.entry_version_id for entry in selected.entries}
+        changed = tuple(
+            entry
+            for entry in current.index
+            if self._index.get(entry.entry_version_id) != entry
+            and entry.entry_version_id not in inline_ids
+        )
+        self._index.update((entry.entry_version_id, entry) for entry in current.index)
+        source_count = self._source_counts.get(request.seed_id, 0)
+        self._source_counts[request.seed_id] = len(current.source_searches)
+        reuse_goal = self._goal_delivered and current.goal_context == self._goal_context
+        self._goal_context = current.goal_context
+        self._goal_delivered = True
         return current.model_copy(
             update={
+                "selected_entries": selected.entries,
+                "remaining_selected_entry_version_ids": tuple(
+                    identifier
+                    for identifier in selected_entry_version_ids
+                    if identifier not in inline_ids
+                ),
+                "goal_context": None if reuse_goal else current.goal_context,
+                "goal_context_update": "reuse" if reuse_goal else "replace",
                 "index": changed,
                 "index_update": "merge",
+                "source_searches": current.source_searches[source_count:],
+                "source_searches_update": "append",
                 "eligible_entry_version_ids": tuple(
                     entry.entry_version_id for entry in current.index
                 ),

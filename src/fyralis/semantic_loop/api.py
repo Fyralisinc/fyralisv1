@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Annotated, Protocol, runtime_checkable
+from typing import Annotated, Literal, Protocol, runtime_checkable
 
 from pydantic import Field, model_validator
 
@@ -18,6 +18,10 @@ class SemanticModel(Protocol):
 class InlineSearchQuestions(Contract):
     """The only model-controlled input accepted by an in-session Search callback."""
 
+    breadth: Literal["focused", "expanded"] | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None or value == "expanded",
+    )
     questions: Annotated[
         tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...],
         Field(min_length=1, max_length=4),
@@ -31,6 +35,22 @@ class InlineSearchQuestions(Contract):
         if sum(len(item) for item in self.questions) > 4_000:
             raise ValueError("Search question character budget exceeded")
         return self
+
+    @property
+    def effective_breadth(self) -> Literal["focused", "expanded"]:
+        # Calls and historical receipts created before breadth existed used the full budget.
+        return self.breadth or "expanded"
+
+    def budget_limits(self, max_results: int, max_characters: int) -> tuple[int, int]:
+        if self.effective_breadth == "focused":
+            return min(8, max_results), min(8_000, max_characters)
+        return max_results, max_characters
+
+    def question_keys(self) -> tuple[str, ...]:
+        return tuple(
+            f"{self.effective_breadth}:{' '.join(item.casefold().split())}"
+            for item in self.questions
+        )
 
 
 class InlineSearchResult(Contract):

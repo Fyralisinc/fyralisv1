@@ -11,7 +11,7 @@ from tests.product.test_goal_projections import TOKEN, invoke
 from tests.retrieval.conftest import principal, register_object
 
 
-def test_scenario_acceptance_and_delegated_decision_flow(connection_factory):
+def test_scenario_acceptance_and_delegated_decision_flow(connection_factory, monkeypatch):
     tenant = TenantId("product-scenarios-delegations")
     viewer = principal(tenant)
     provider = GoalProvider()
@@ -127,6 +127,12 @@ def test_scenario_acceptance_and_delegated_decision_flow(connection_factory):
     }
     draft_status, draft = invoke(alex_app, path="/scenarios", method="POST", body=scenario_body)
     assert draft_status == 200 and draft["status"] == "draft" and draft["version"] == 1
+    assert draft["allowed_actions"] == ["accept", "reject"]
+    assert draft["target_goals"] == [
+        {"goal_id": parent_id, "title": parent["goal"]["desired_state"]},
+        {"goal_id": requirement_id, "title": requirement["goal"]["desired_state"]},
+    ]
+    assert invoke(priya_app, path="/scenarios/expedited-atlas")[1]["allowed_actions"] == []
     denied_update = {
         **scenario_body,
         "command_id": "priya-edits-alex-scenario",
@@ -146,6 +152,11 @@ def test_scenario_acceptance_and_delegated_decision_flow(connection_factory):
         parent_id,
         requirement_id,
     }
+    assert comparison["target_goals"] == draft["target_goals"]
+    assert {item["goal_id"]: item["goal_title"] for item in comparison["impacts"]} == {
+        parent_id: parent["goal"]["desired_state"],
+        requirement_id: requirement["goal"]["desired_state"],
+    }
     _, before = invoke(alex_app, path=f"/goals/{parent_id}/focus")
     assert before["graph"]["routes"][0]["version"] == 1
     assert before["graph"]["routes"][0]["description"] == "Complete the standard security review."
@@ -163,7 +174,7 @@ def test_scenario_acceptance_and_delegated_decision_flow(connection_factory):
                     "description": "A concurrent operator route.",
                     "rationale": "This change makes the original Scenario base stale.",
                     "status": "active",
-                    "requirement_goal_ids": [requirement_id],
+                    "requirement_goal_ids": [outside_id],
                 },
             },
         )[0]
@@ -176,6 +187,26 @@ def test_scenario_acceptance_and_delegated_decision_flow(connection_factory):
         body={"command_id": "stale-expedited-route", "expected_version": 1},
     )
     assert stale_status == 409 and stale == {"error": "scenario_conflict"}
+    stale_comparison = invoke(alex_app, path="/scenarios/expedited-atlas/comparison")[1]
+    assert stale_comparison["comparison"]["scenario"]["allowed_actions"] == ["reject"]
+    assert {goal["goal_id"]: goal["title"] for goal in stale_comparison["target_goals"]} == {
+        parent_id: parent["goal"]["desired_state"],
+        requirement_id: requirement["goal"]["desired_state"],
+        outside_id: outside["goal"]["desired_state"],
+    }
+    assert {impact["goal_id"] for impact in stale_comparison["impacts"]} == {
+        parent_id,
+        requirement_id,
+        outside_id,
+    }
+    with monkeypatch.context() as revoked:
+        revoked.setattr(
+            runtime.scenario_service, "_authorizer", lambda p, g: g.goal_id != outside_id
+        )
+        assert invoke(alex_app, path="/scenarios/expedited-atlas/comparison") == (
+            403,
+            {"error": "scenario_denied"},
+        )
     scenario_body["command_id"] = "refresh-expedited-route"
     scenario_body["expected_version"] = 1
     scenario_body["route_changes"][0]["expected_version"] = 2
@@ -188,6 +219,7 @@ def test_scenario_acceptance_and_delegated_decision_flow(connection_factory):
         body={"command_id": "accept-expedited-route", "expected_version": 2},
     )
     assert accepted_status == 200 and accepted["status"] == "accepted"
+    assert accepted["allowed_actions"] == []
     replay_status, replay = invoke(
         alex_app,
         path="/scenarios/expedited-atlas/accept",
@@ -283,6 +315,12 @@ def test_scenario_acceptance_and_delegated_decision_flow(connection_factory):
         },
     )
     assert delegation_status == 200 and delegation["status"] == "proposed"
+    assert delegation["allowed_actions"] == ["revoke"]
+    assert delegation["delegator_name"] == "Alex" and delegation["delegate_name"] == "Priya"
+    assert delegation["target_goals"] == [
+        {"goal_id": parent_id, "title": parent["goal"]["desired_state"]}
+    ]
+    assert invoke(priya_app, path="/delegations")[1]["items"][0]["allowed_actions"] == ["accept"]
     broadened_status, broadened = invoke(
         alex_app,
         path="/delegations",
@@ -314,6 +352,10 @@ def test_scenario_acceptance_and_delegated_decision_flow(connection_factory):
         body={"command_id": "accept-atlas-approval", "expected_version": 1},
     )
     assert accept_status == 200 and delegated["status"] == "accepted"
+    assert delegated["allowed_actions"] == []
+    assert delegated["delegator_name"] == "Alex" and delegated["delegate_name"] == "Priya"
+    assert delegated["target_goals"] == delegation["target_goals"]
+    assert invoke(alex_app, path="/delegations")[1]["items"][0]["allowed_actions"] == ["revoke"]
     assert (
         invoke(
             alex_app,

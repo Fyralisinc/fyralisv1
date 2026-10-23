@@ -1,8 +1,9 @@
 import unicodedata
+from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, ValidationInfo, field_validator
 
 from fyralis.connectors.http import (
     EnvironmentSecretReferenceV1,
@@ -89,6 +90,16 @@ class SlackExportSelectionV1(Contract):
     installation_generation: PositiveInteger
     allowed_channel_ids: Annotated[frozenset[NonBlank], Field(min_length=1, max_length=10_000)]
     limits: SlackTrialLimitsV1
+    start_date: date | None = None
+    end_date: date | None = None
+
+    @field_validator("end_date")
+    @classmethod
+    def ordered_window(cls, value: date | None, info: ValidationInfo) -> date | None:
+        start = info.data.get("start_date")
+        if value is not None and start is not None and value < start:
+            raise ValueError("Slack export end date cannot precede start date")
+        return value
 
 
 class SlackExportSummaryV1(Contract):

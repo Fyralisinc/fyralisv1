@@ -191,16 +191,17 @@ def select_same_object_state_history(
     novel_terms = trigger_terms - current_query_terms
     shared_terms = trigger_terms & current_query_terms
 
+    normalized_current = _normalized(current_state)
     raw: list[_ScoredCandidate] = []
     for candidate_item in ordered:
         terms = candidate_tokens[candidate_item.state_version]
         similarity = _jaccard(terms, current_tokens)
-        duplicate = _normalized(candidate_item.summary) == _normalized(current_state) or (
+        duplicate = (
             bool(terms)
             and (
                 terms <= current_tokens or similarity >= selector_config.duplicate_jaccard_threshold
             )
-        )
+        ) or _normalized(candidate_item.summary) == normalized_current
         novel_matches = tuple(sorted(terms & novel_terms))
         shared_matches = tuple(sorted(terms & shared_terms))
         score = 4 * len(novel_matches) + 2 * len(shared_matches)
@@ -339,7 +340,7 @@ def select_same_object_state_history(
 def _tokens(value: str) -> frozenset[str]:
     return frozenset(
         token
-        for token in (item.casefold() for item in _WORD.findall(value))
+        for token in (item.casefold() for item in set(_WORD.findall(value)))
         if len(token) >= 2 and token not in _STOP_WORDS
     )
 
