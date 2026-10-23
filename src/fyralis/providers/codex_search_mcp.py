@@ -1318,6 +1318,8 @@ class CodexSearchMcpServer:
                 "finish_learning_explanation": {"seed_id", "explanation"},
                 "search_state_history": {"seed_id", "questions"},
                 "submit_learning_result": {"seed_id", "result"},
+                "read_learning_capabilities": {"seed_id", "query"},
+                "publish_learning_capabilities": {"seed_id", "publication"},
             }
 
             def pass_call(name: str, payload: dict[str, Any]) -> dict[str, object]:
@@ -1553,6 +1555,41 @@ class CodexSearchMcpServer:
                 if explanation is not None:
                     payload["explanation"] = explanation
                 return pass_call("submit_learning_result", payload)
+
+            if "read_learning_capabilities" in learning_pass_tools:
+
+                @self._mcp.tool(name="read_learning_capabilities", structured_output=True)
+                def read_learning_capabilities(
+                    seed_id: str, query: dict[str, Any]
+                ) -> dict[str, object]:
+                    """Read {references:[{capability_id,version}]} or a catalog page.
+
+                    Catalog query accepts {query, offset, limit<=8}.
+                    """
+                    return pass_call(
+                        "read_learning_capabilities", {"seed_id": seed_id, "query": query}
+                    )
+
+            if "publish_learning_capabilities" in learning_pass_tools:
+                from fyralis.providers.capability_wire import capability_schema
+                from fyralis.semantic_loop import CapabilityPublication
+
+                def publish_learning_capabilities(
+                    seed_id: str,
+                    publication: Any,
+                ) -> dict[str, object]:
+                    """Publish an atomic batch using this question's correction budget."""
+                    return pass_call(
+                        "publish_learning_capabilities",
+                        {"seed_id": seed_id, "publication": publication},
+                    )
+
+                publish_learning_capabilities.__annotations__["publication"] = Annotated[
+                    Any, WithJsonSchema(capability_schema(CapabilityPublication))
+                ]
+                self._mcp.tool(name="publish_learning_capabilities", structured_output=True)(
+                    publish_learning_capabilities
+                )
 
     @property
     def port(self) -> int:

@@ -9,6 +9,7 @@ from psycopg.types.json import Jsonb
 from fyralis.answering import GoalNextConflict, GoalNextDenied, ReleasedGoalNext
 from fyralis.app.goal_gap_worker import goal_change_visible
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
+from fyralis.semantic_loop import PostgresCapabilityStore
 
 
 def next_inputs(result: ReleasedGoalNext) -> tuple[tuple[EvidenceId, ...], tuple[ObjectId, ...]]:
@@ -29,6 +30,7 @@ def next_change_ids(
     result: ReleasedGoalNext,
     *,
     first_only: bool = False,
+    capability_reader: PostgresCapabilityStore | None = None,
 ) -> tuple[int, ...]:
     """Return the existing bounded, authorized input changes for the exact frozen request."""
     evidence, objects = next_inputs(result)
@@ -69,7 +71,7 @@ def next_change_ids(
             raise GoalNextConflict("Next change check exceeds its bound; resolve again")
         visible = []
         for change in changes:
-            if goal_change_visible(cursor, principal, change):
+            if goal_change_visible(cursor, principal, change, capability_reader=capability_reader):
                 visible.append(change["change_id"])
                 if first_only:
                     break
@@ -77,9 +79,12 @@ def next_change_ids(
 
 
 def check_next_changes(
-    connection: Connection[Any], principal: PrincipalContext, result: ReleasedGoalNext
+    connection: Connection[Any], principal: PrincipalContext, result: ReleasedGoalNext,
+    *, capability_reader: PostgresCapabilityStore | None = None,
 ) -> None:
-    if next_change_ids(connection, principal, result, first_only=True):
+    if next_change_ids(
+        connection, principal, result, first_only=True, capability_reader=capability_reader
+    ):
         raise GoalNextConflict("Next input changed; resolve again")
 
 
@@ -104,7 +109,8 @@ def lock_next_inputs(
 
 
 def fence_next(
-    connection: Connection[Any], principal: PrincipalContext, result: ReleasedGoalNext
+    connection: Connection[Any], principal: PrincipalContext, result: ReleasedGoalNext,
+    *, capability_reader: PostgresCapabilityStore | None = None,
 ) -> None:
     """Fence the publishers, then require the exact current Goal and Gap."""
     lock_next_inputs(connection, principal, result)
@@ -125,7 +131,7 @@ def fence_next(
     ).fetchone()
     if row != (frozen.command.expected_gap_assessment_id, True):
         raise GoalNextConflict("Gap changed before acceptance")
-    check_next_changes(connection, principal, result)
+    check_next_changes(connection, principal, result, capability_reader=capability_reader)
 
 
 def preserve_next_scope(

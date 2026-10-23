@@ -1,5 +1,24 @@
 # Current implementation context
 
+## 2026-10-22 — First-class Learning capabilities qualified on an isolated branch
+
+`codex/learning-first-class-capabilities` starts from the frozen current integrated working tree
+(`a8b0732931911c1062a7fb381d57b2a814f3ee7d`), not its old HEAD alone. v48/promptv60 adds
+Learning-owned capability identities with versioned operating programs, macro/micro composition,
+separate episode progress and exact support. Native MCP publication shares existing correction/tool
+limits; Goal assessment/Next receive authorized programs and originals. Capability changes use
+existing Goal delivery to invalidate dependent assessments. State ratings and Assimilation retain
+their original roles; no Goal/action authority, serving runtime or paused campaign changes.
+
+The provider-free Alpen replay creates two micro capabilities and one Testnet-release macro,
+uses them in an actual inferred Goal assessment, updates an episode and definition from withheld
+hotfix evidence, reviews/rebinds the parent, invalidates/reassesses the Goal and recovers on restart.
+It checks uncited-input revocation/restoration and initial-cutoff reads. Outputs and State summaries
+are authored over exact archived originals: autonomous discovery, comparative usefulness and
+historical forecasting remain unproven. No physical model/embedding call or full company DB copy.
+See [implementation and proof boundaries](../reports/learning-first-class-capabilities-20261022.md)
+and [lifecycle plan](../plans/learning-first-class-capabilities-20261022.md).
+
 ## 2026-10-22 — Ask basis/read repairs implemented; temporal source selection remains open
 
 Original Alpen still serves runtime11 on5176. The owned5181 delivery candidate uses Luna/xhigh,

@@ -12,8 +12,15 @@ from psycopg.rows import dict_row
 
 from fyralis.answering import PostgresGoalGapStore, gap_principal_digest
 from fyralis.app.goal_gaps import GoalGapDenied, GoalGapService
-from fyralis.foundation import Clock, Contract, PrincipalContext, SystemClock, TenantId
-from fyralis.semantic_loop import state_access_scope_digest
+from fyralis.foundation import (
+    Clock,
+    Contract,
+    FyralisError,
+    PrincipalContext,
+    SystemClock,
+    TenantId,
+)
+from fyralis.semantic_loop import PostgresCapabilityStore, state_access_scope_digest
 
 if TYPE_CHECKING:
     from fyralis.app.goal_next import GoalNextService
@@ -43,8 +50,10 @@ GoalGapWorkerAuthorizer = Callable[[PrincipalContext], bool]
 
 
 class GoalGapChangeRouter:
-    def __init__(self, connect: Callable[[], AbstractContextManager[Connection[Any]]]) -> None:
+    def __init__(self, connect: Callable[[], AbstractContextManager[Connection[Any]]], *,
+                 capability_reader: PostgresCapabilityStore | None = None) -> None:
         self._connect = connect
+        self._capability_reader = capability_reader
 
     def dispatch(self, tenant_id: TenantId, limit: int = 128, fanout_limit: int = 256) -> int:
         if not 1 <= limit <= 1024 or not 1 <= fanout_limit <= 1024:
@@ -142,7 +151,9 @@ class GoalGapChangeRouter:
             affected: set[str] = set()
             for row in rows:
                 # An event's private existence must not change a reader's public freshness.
-                visible = not row["already_assessed"] and goal_change_visible(cur, principal, row)
+                visible = not row["already_assessed"] and goal_change_visible(
+                    cur, principal, row, capability_reader=self._capability_reader
+                )
                 if visible:
                     affected.add(row["view_id"])
                 cur.execute(
@@ -170,13 +181,28 @@ class GoalGapChangeRouter:
             return bool(row and row[0])
 
 
-def goal_change_visible(cur: Any, principal: PrincipalContext, row: Any) -> bool:
+def goal_change_visible(
+    cur: Any,
+    principal: PrincipalContext,
+    row: Any,
+    *,
+    capability_reader: PostgresCapabilityStore | None = None,
+) -> bool:
     if not set(row["required_compartments"]) <= principal.compartments:
         return False
     if row["access_scope_digest"] is not None and row[
         "access_scope_digest"
     ] != state_access_scope_digest(principal):
         return False
+    if row["event_kind"] == "learning_capability":
+        if capability_reader is None:
+            return False
+        try:
+            capability_reader.authorize_publication(
+                principal, row["producer_key"].removeprefix("learning.capability:")
+            )
+        except (PermissionError, ValueError, FyralisError):
+            return False
     if row["origin_run_id"] is not None:
         cur.execute(
             "SELECT a.question_run_id FROM semantic_runs.goal_gap_views v "
@@ -254,12 +280,13 @@ class GoalGapWorker:
         person_review: Callable[[PrincipalContext], dict[str, Any]] | None = None,
         next_service: GoalNextService | None = None,
         outcome_service: GoalOutcomeService | None = None,
+        capability_reader: PostgresCapabilityStore | None = None,
     ) -> None:
         self._connect, self._service = connect, service
         self._authorize = authorizer
         self._clock = clock or SystemClock()
         self._store = PostgresGoalGapStore(connect, clock=self._clock)
-        self._router = GoalGapChangeRouter(connect)
+        self._router = GoalGapChangeRouter(connect, capability_reader=capability_reader)
         self._review = review
         self._person_review = person_review
         self._next = next_service

@@ -42,6 +42,7 @@ from fyralis.semantic_loop import (
     IdentityReviewModel,
     IdentityReviewTask,
     PostgresAuthorityBindingStore,
+    PostgresCapabilityStore,
     PostgresDecisionStore,
     PostgresDelegationStore,
     PostgresGoalGraphStore,
@@ -92,6 +93,7 @@ class RuntimeApplication:
     journal: PostgresRunJournal
     investigations: PostgresInvestigationStore
     object_states: PostgresObjectLocalStateStore
+    capabilities: PostgresCapabilityStore
     goals: PostgresGoalStore
     authority_bindings: PostgresAuthorityBindingStore
     authority_binding_service: AuthorityBindingService
@@ -374,6 +376,7 @@ def compose_runtime(
     scientific_learning_loop = (
         scientific_learning_reader if scientific_learning_model is not None else None
     )
+    answering.capability_reader = scientific_learning_reader.capabilities
     goal_reviews = GoalReviewService(
         connect,
         model=goal_review_model,
@@ -469,6 +472,7 @@ def compose_runtime(
         clock=clock,
     )
     return RuntimeApplication(
+        capabilities=scientific_learning_reader.capabilities,
         connect=connect,
         database_scope=database_scope,
         goal_reasoning=goal_reasoning,
@@ -519,6 +523,7 @@ def compose_runtime(
         goal_gap_worker=GoalGapWorker(
             connect,
             goal_gaps,
+            capability_reader=scientific_learning_reader.capabilities,
             authorizer=goal_gap_worker_authorizer,
             review=goal_reviews.run_once if goal_reviews.configured else None,
             person_review=person_goals.run_once if person_goals.configured else None,

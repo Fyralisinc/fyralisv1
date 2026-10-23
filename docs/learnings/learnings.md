@@ -1,5 +1,20 @@
 # Engineering learnings
 
+## LRN-20261022-CAPABILITY-INPUTS — Separate historical authorization from currentness review
+
+A capability's immutable input closure can include an older parent while that parent's current
+child has since changed. Reauthorizing that input must read exact historical records, without
+recursively reviewing current descendants. Mixing the operations created a cycle and exhausted
+connections in an owned empty fixture. Memoize already-authorized ancestors only within the fresh
+boundary; retain a distinct currentness review for the actual returned view. The Alpen parent
+revision/cutoff/revocation/restart gates exercise this failure family.
+
+Programs in a prompt are not successful use. An early replay delivered the new representation but
+omitted its source originals from the Goal packet. Require the actual later finding, exact source
+support and persisted capability/step references, then verify the dependent Goal becomes stale
+when only the program changes. Mechanical success still does not establish autonomous discovery
+or useful semantic judgment. [Receipts and limits](../reports/learning-first-class-capabilities-20261022.md).
+
 ## LRN-20261022-STATE-FIRST — Test reuse before improving rediscovery
 
 When qualified State already answers the question, forcing raw-source reconstruction creates a

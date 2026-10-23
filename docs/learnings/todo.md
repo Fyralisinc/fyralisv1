@@ -1,5 +1,16 @@
 # Explicitly deferred work
 
+## 2026-10-22 — First-class capability core: provider-free implementation complete
+
+The authorized Alpen core is implemented on `codex/learning-first-class-capabilities`; the native
+Goal/capability/program/update/restart loop has a new proof bundle. Existing experiments remain
+historical evidence. The user's no-model-calls boundary leaves autonomous discovery, comparative
+usefulness and long-range/company-wide qualification unrun; no live budget is open. Do not resume
+old studies, borrow old allowances or treat scripted output as autonomous Learning. Manufacturing
+execution, cross-principal transfer and broader operations are outside this bounded implementation.
+See [scope, receipts and remaining gaps](../reports/learning-first-class-capabilities-20261022.md).
+
+
 ## 2026-10-21 — Current Alpen technical activation completed; historical holds preserved
 
 The requested current-company activation and evidenced repairs are implemented and qualified:

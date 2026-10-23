@@ -1,5 +1,24 @@
 # Decision record
 
+## DEC-20261022-LEARNING-CAPABILITIES — Existing ability has a first-class Learning identity
+
+Keep Goal intent, demonstrated capability and observed State distinct. A capability is a Learning
+record under an existing provider Object, with an operating program as its detailed versioned
+view. Use the same type for macro and micro abilities, linked by supported component/step/handoff
+references. Do not add a generic ObjectKind or mirror a capability catalog into State. Existing
+State capability ratings remain their original property, not a second identity/catalog.
+
+Separate episode progress from reusable-definition changes. Parent definitions require explicit
+review when a child definition changes, not on every episode update. Preserve the existing
+scientific meaning gate, canonical inquiries, principal scope, full-input authorization and
+correction/tool budgets. Publish capability batches and existing Goal change-delivery events in
+one transaction. Change visibility and shared Next/Outcome checks reuse full publication
+authorization, not flattened Evidence metadata. Reuse the existing provider-object publisher fence.
+Keep overall research completion as a durable prefix, not a long SQL transaction.
+The native v48 boundary and optional omitted fields preserve historical requests/experiments.
+No new model role, worker, scheduler, execution authority or company-wide reliability claim.
+See [implemented core and Alpen proof](../reports/learning-first-class-capabilities-20261022.md).
+
 ## DEC-20261022-ASK-STATE-FIRST — Qualified answers are the primary Question basis
 
 Use complete authorized State for ordinary answers and complex or temporal synthesis. One shared

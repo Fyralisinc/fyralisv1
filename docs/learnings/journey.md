@@ -1,6 +1,25 @@
 # Implementation journey
 
-## Current position — 2026-10-22 — Ask basis/read repairs implemented; temporal source selection remains open
+## Current position — 2026-10-22 — First-class Learning capabilities qualified on an isolated branch
+
+`codex/learning-first-class-capabilities` starts from the frozen current integrated working tree
+(`a8b0732931911c1062a7fb381d57b2a814f3ee7d`), not its old HEAD alone. v48/promptv60 adds
+Learning-owned capability identities with versioned operating programs, macro/micro composition,
+separate episode progress and exact support. Native MCP publication shares existing correction/tool
+limits; Goal assessment/Next receive authorized programs and originals. Capability changes use
+existing Goal delivery to invalidate dependent assessments. State ratings and Assimilation retain
+their original roles; no Goal/action authority, serving runtime or paused campaign changes.
+
+The provider-free Alpen replay creates two micro capabilities and one Testnet-release macro,
+uses them in an actual inferred Goal assessment, updates an episode and definition from withheld
+hotfix evidence, reviews/rebinds the parent, invalidates/reassesses the Goal and recovers on restart.
+It checks uncited-input revocation/restoration and initial-cutoff reads. Outputs and State summaries
+are authored over exact archived originals: autonomous discovery, comparative usefulness and
+historical forecasting remain unproven. No physical model/embedding call or full company DB copy.
+See [implementation and proof boundaries](../reports/learning-first-class-capabilities-20261022.md)
+and [lifecycle plan](../plans/learning-first-class-capabilities-20261022.md).
+
+## Previous checkpoint — 2026-10-22 — Ask basis/read repairs implemented; temporal source selection remains open
 
 Original Alpen still serves runtime11 on5176. The owned5181 delivery candidate uses Luna/xhigh,
 complete learned leads, compact original metadata, bounded Search-reference correction, shared
@@ -24235,3 +24254,23 @@ scoped positive/revocation/race and same-build live gates. Current/journey, reus
 the prior report's dated correction change; decisions and TODOs do not because no implementation
 architecture or new deferral is agreed. No runtime/data/ledger/policy/host change, paid call,
 database copy or paused-run continuation occurs.
+
+## 2026-10-22 — Implemented first-class capabilities in native Learning
+
+The pure capability core passed before adding persistence. The current integrated snapshot was
+forked without resetting the donor checkout or copying historical iCloud experiment placeholders.
+The implementation adds one authoritative Learning-owned definition/program, immutable publication
+and version records, native read/publish tools, scope/correction/publication/restart gates, current
+Goal source delivery and capability-triggered invalidation through the existing change router.
+
+The real-source Alpen replay proves the requested Goal -> macro/micro -> programs -> later update
+mechanics. It preserves an inferred Goal, unsupported signoff/branch-image handoffs and mainnet
+uncertainty. Initial source-only delivery, native decoding and currentness recursion failures are
+preserved in the new qualification bundle; final gates exercise corrected source delivery,
+publication, shared correction, parent review, capability-only invalidation, privacy and replay.
+The full receipt also protects change visibility and the shared Next/Outcome acceptance fence;
+transient delivery authorization failure rolls back and retries. Immutable records are reused only
+within one fresh authorization boundary; source revocation is checked again at the next boundary.
+All company data, old experiments, ledgers and pauses remain unchanged. No paid model or embedding
+call, full company DB copy, deployment or new background service. See the dated implementation
+report for requirements, affected paths, exact proof and remaining semantic/operational gaps.

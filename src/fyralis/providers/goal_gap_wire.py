@@ -15,7 +15,7 @@ from fyralis.semantic_loop import (
 )
 
 if TYPE_CHECKING:
-    from fyralis.semantic_loop import SemanticTurnRequest
+    from fyralis.semantic_loop import CapabilityView, SemanticTurnRequest
 
 GUIDANCE = """
 GOAL_GAP_CONTRACT goal-gap-v13
@@ -114,6 +114,7 @@ def schema(
     object_tokens: list[str],
     inquiry_ids: list[str],
     person_tokens: list[str] | None = None,
+    capability_context: tuple["CapabilityView", ...] = (),
 ) -> dict[str, Any]:
     def array(tokens: list[str], minimum: int = 0, maximum: int = 8) -> dict[str, Any]:
         return {
@@ -174,6 +175,16 @@ def schema(
             },
         }
     )
+    if capability_context:
+        from fyralis.providers.capability_wire import capability_schema
+        from fyralis.semantic_loop import CapabilityUse
+
+        condition["properties"]["capability_uses"] = {
+            "type": "array",
+            "maxItems": 8,
+            "items": capability_schema(CapabilityUse),
+        }
+        condition["required"].append("capability_uses")
     return nullable(
         _object(
             {
@@ -290,7 +301,7 @@ def parse(
             )
         conditions = []
         for index, condition in enumerate(raw["conditions"]):
-            if not isinstance(condition, dict) or set(condition) != {
+            if not isinstance(condition, dict) or set(condition) - {"capability_uses"} != {
                 "label",
                 "summary",
                 "status",

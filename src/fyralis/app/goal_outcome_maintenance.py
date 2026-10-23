@@ -194,7 +194,9 @@ def _command(
             }
         )
     with service._connect() as conn:
-        changes = next_change_ids(conn, principal, check)
+        changes = next_change_ids(
+            conn, principal, check, capability_reader=service._answering.capability_reader
+        )
         # Wait for the report's ordinary identity/assimilation handoff before judging its absence.
         pending = conn.execute(
             "SELECT 1 FROM evidence.items i "

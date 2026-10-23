@@ -163,7 +163,8 @@
         "semantic_runs/090_person_goal_views.sql",
         "semantic_runs/091_investigation_input_provenance.sql",
         "semantic_runs/092_product_ask_requests.sql",
-        "semantic_runs/093_learning_cycle_progress.sql"
+        "semantic_runs/093_learning_cycle_progress.sql",
+        "semantic_runs/094_learning_capabilities.sql"
       ]
     },
     {

@@ -285,6 +285,21 @@ from fyralis.semantic_loop.types import (
     TriggerSemanticDisposition,
 )
 
+from .capabilities import (
+    CAPABILITY_GUIDANCE,
+    CapabilityChange,
+    CapabilityDefinition,
+    CapabilityEpisode,
+    CapabilityHandoff,
+    CapabilityPublication,
+    CapabilityRecord,
+    CapabilityReference,
+    CapabilityStep,
+    CapabilityUse,
+    CapabilityView,
+)
+from .capability_store import PostgresCapabilityStore
+
 __all__ = [
     "GOAL_READING_GUIDANCE",
     "IDENTITY_REVIEW_PROMPT",
@@ -598,6 +613,7 @@ from fyralis.semantic_loop.scientific_learning import (
 from fyralis.semantic_loop.state_change_review import StateChangeReview
 
 __all__ += [
+    "CAPABILITY_GUIDANCE",
     "GOAL_REVIEW_PROMPT",
     "GOAL_REVIEW_TOOL_LIMIT",
     "GOAL_REVIEW_VERSION",
@@ -641,6 +657,7 @@ __all__ += [
 
 
 __all__ += [
+    "CAPABILITY_GUIDANCE",
     "LearningBudgetPaused",
     "LearningGoalContext",
     "LearningGoalLead",
@@ -653,3 +670,18 @@ __all__ += [
 
 
 __all__ += ["goal_gap_people"]
+
+__all__ += [
+    "CAPABILITY_GUIDANCE",
+    "CapabilityChange",
+    "CapabilityDefinition",
+    "CapabilityEpisode",
+    "CapabilityHandoff",
+    "CapabilityPublication",
+    "CapabilityRecord",
+    "CapabilityReference",
+    "CapabilityStep",
+    "CapabilityUse",
+    "CapabilityView",
+    "PostgresCapabilityStore",
+]

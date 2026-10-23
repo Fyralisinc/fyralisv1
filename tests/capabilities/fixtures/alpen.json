@@ -1,0 +1,357 @@
+{
+  "goal": {
+    "reason": "Pramod described this as a current priority and Monika identified product-validation time as a launch dependency; it extends beyond the existing staging-health and deployment-repository promotion goals.",
+    "status": "active",
+    "goal_id": "goal:be52b27a6614fef3191e03629aee84ab",
+    "ordinal": 2,
+    "version": 1,
+    "standing": "inferred",
+    "operation": "add",
+    "created_at": "2026-10-11T09:41:45.474799Z",
+    "version_id": "goalv_2e8559a39bb5c08bc947fd71139bb696",
+    "close_reason": null,
+    "effective_at": null,
+    "desired_state": "Make release and upgrade promotion a clear, tested cross-functional process for mainnet changes: put each change on staging first, require risk-proportionate dwell time and testing before testnet and mainnet promotion, define engineering and product responsibilities and handoffs by feature, and obtain product checks for externally affected behavior early enough to include signoff time in launch plans. Practice the process on actual releases before treating the policy draft as operational.",
+    "effect_digest": "53b97d39c13b427f726fdb540c1fc0ee62d71dab27ce95f04d3e6addf05eec83",
+    "owner_object_id": "obj_9a8db5cdb8f34fb3ceb1923919367609",
+    "semantic_run_id": "assimilation-batch:43c4facb97afbfa5afbae005d4176bfb:1",
+    "expected_version": 0,
+    "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+    "grounded_object_ids": [
+      "obj_8e00906f09b44f8ee5e939416d76ebc1",
+      "obj_9a8db5cdb8f34fb3ceb1923919367609"
+    ],
+    "publication_sequence": 1564,
+    "contextual_object_ids": [
+      "obj_56e6c8c3445bec5ad33643a3c9d15e39",
+      "obj_7bb9674dce5ccd8e1d092e06eec07c35",
+      "obj_f8c5eafb9cf821f7769ed629e74cfeca",
+      "obj_fc846bcaff1c2ff91468520df9758011"
+    ],
+    "inherit_prior_support": false,
+    "operation_evidence_ids": [
+      "ev_0e6daecd38fd6e92f25ec2a96f640f24",
+      "ev_6819e0b437bb953518551ef6c9434dcd",
+      "ev_6e61f0fdcba35858d7f325533103dc79"
+    ],
+    "predecessor_version_id": null,
+    "supporting_evidence_ids": [
+      "ev_0e6daecd38fd6e92f25ec2a96f640f24",
+      "ev_6819e0b437bb953518551ef6c9434dcd",
+      "ev_6e61f0fdcba35858d7f325533103dc79"
+    ]
+  },
+  "sources": [
+    {
+      "evidence_id": "ev_0b20cbbb98c03edcf96fc76aefbd582b",
+      "evidence_sequence": 183,
+      "source_instance_id": "fireflies:alpen-meetings-20260918",
+      "source_item_key": "fireflies:01KWB2HEM6ATB0NX8PSFFECTV5:2026-07-07T12:00:00.000000+00:00/section/sec_3d8a572dc592757775e39937",
+      "revision_key": "2026-07-07T12:00:00.000000+00:00/a2d1ac50ba468f59",
+      "predecessor_revision_key": null,
+      "revision_order": 1,
+      "evidence_kind": "document",
+      "content": "# Core sync\nParticipants: ashish@alpenlabs.io, barak@alpenlabs.io, bibek@alpenlabs.io, dilli@alpenlabs.io, evgeniy@alpenlabs.io, fireflies@alpenlabs.io, hamid@alpenlabs.io, jose@alpenlabs.io, madan@alpenlabs.io, prajwol@alpenlabs.io, purushotam@alpenlabs.io, sapin@alpenlabs.io, trey@alpenlabs.io\n\nPurushotam Sangroula: Like if.\n\nPurushotam Sangroula: If there are more important stuff then.\n\nJose Storopoli: No, no, this is more important.\n\nPurushotam Sangroula: Okay.\n\nPurushotam Sangroula: So the idea is.\n\nPurushotam Sangroula: Let me share my screen.\n\nPurushotam Sangroula: I just created some.\n\nPurushotam Sangroula: Some drawing quickly while I was in the call, hoping it will be more helpful when we have something to visualize.\n\nPurushotam Sangroula: So the idea is, as we already know, our workflow has been something like this.\n\nPurushotam Sangroula: This is our main brands, our development brands, and this is our releases brands.\n\nPurushotam Sangroula: We have released 0.3.0 brands as our release brands and we got tags at certain comments once we feel like we need to deploy something and we.\n\nPurushotam Sangroula: We take that to the staging, we test if they're sufficiently.\n\nPurushotam Sangroula: Then after we take it to the production and while doing that at times we.\n\nPurushotam Sangroula: We resonances.\n\nPurushotam Sangroula: We do resonances in the staging.\n\nPurushotam Sangroula: That has been the workflow.\n\nPurushotam Sangroula: And, and regarding Testnet 3 production, we only very recently we deployed for the first time in the production for Testnet 3.\n\nPurushotam Sangroula: So there has not been resensis.\n\nPurushotam Sangroula: But the idea Here is as far as possible Barack wants to make releases and main brands in sync.\n\nPurushotam Sangroula: That that was his motive and I think that was also guided by the fact that like companies targeting going to mainnet as soon as possible something like September that means he seems to be not expecting lots of rating changes in the code.\n\nPurushotam Sangroula: So, so I want to discuss on like what would be our method for syncing our brands for releases and main or if we want to do it or not.\n\nPurushotam Sangroula: So I'm not saying we should be doing this or that but it's about opening a discussion and if you have some opinion we can discuss on this call or on this Slack trade that Oracle.\n\nJose Storopoli: Yeah so couple things that I have.\n\nJose Storopoli: First of all I do think that for mainnet we'll probably have releases 1.0 branch which will be for cut off close to mainnet from main.\n\nJose Storopoli: I don't think we should babysit releases 030 as the branch that will push towards mainnet.\n\nJose Storopoli: I think this is a lot of this is not worth it.\n\nJose Storopoli: I don't see any benefit of doing that.\n\nJose Storopoli: Maybe the releases 030 they have all of the keys for the operators, yada yada.\n\nJose Storopoli: Yeah but just, just, just fork off from from main and do a simple, a simple PR that adds the keys again to the to the new branch.\n\nJose Storopoli: This is one thing.\n\nJose Storopoli: The second thing is that.\n\nJose Storopoli: If we need to have more tagged if the cadence of tagging in the releases 030 like 031032 or even bumping the RC versions the release candidates if we need more faster cadence I'm fine but I'm totally against having it being manual sorry being automatic by some CI.\n\nJose Storopoli: I really think that tagging should be gated by only maintainers and admin of the repos.\n\nJose Storopoli: We can discuss this who should maintain or admin what and we can have proper distribution of that load and we already have the tag and the release security or hardening or policies in the repos that only admins and maintainers can push tags.\n\nJose Storopoli: So Those are my 2 comments on this one is more like a hard stance.\n\nJose Storopoli: Another one is pretty much we do like A releases 1.0.",
+      "source_created_at": "2026-07-07T12:00:00+00:00",
+      "source_updated_at": "2026-07-07T12:00:00+00:00",
+      "author_locator": null,
+      "source_locator": "https://app.fireflies.ai/view/01KWB2HEM6ATB0NX8PSFFECTV5",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "content_digest",
+          "a2d1ac50ba468f599a0889136e7babd838d537395e2808907c45c8d8cd647dca"
+        ],
+        [
+          "document_key",
+          "fireflies:01KWB2HEM6ATB0NX8PSFFECTV5:2026-07-07T12:00:00.000000+00:00"
+        ],
+        [
+          "native_signal_type",
+          "fireflies.transcript.sentences"
+        ],
+        [
+          "normalizer_policy_id",
+          "document-structural-v1"
+        ],
+        [
+          "section_key",
+          "sec_3d8a572dc592757775e39937"
+        ]
+      ],
+      "stable_payload_digest": "2740b8429ac8fc40582992559cc6371650dfd0d353fd01093333a4a44b4db096"
+    },
+    {
+      "evidence_id": "ev_0e6daecd38fd6e92f25ec2a96f640f24",
+      "evidence_sequence": 2923,
+      "source_instance_id": "fireflies:alpen-meetings-20260918",
+      "source_item_key": "fireflies:01M24AH2VBTFQNX1G2HKJ2A23R:2026-09-17T11:00:00.000000+00:00/section/sec_2c43a934849b775c5dbbca4c",
+      "revision_key": "2026-09-17T11:00:00.000000+00:00/22eb7f0096197393",
+      "predecessor_revision_key": null,
+      "revision_order": 1,
+      "evidence_kind": "document",
+      "content": "# Pramod <> Monika : Bi-weekly Sync\nParticipants: fireflies@alpenlabs.io, jmonika@alpenlabs.io, pramod@alpenlabs.io\n\nMonika Juskaite: So the ones that kind of are more clear like observability monitoring and alerting, like what's your kind of gut feeling on how much work is there left to do for to be like announcement at ready or is majority pretty much in place?\n\nPramod Kandel: I think Alex is working on making a system system little bit more like maintainable and, and so on.\n\nPramod Kandel: So coverage wise it's, it's almost there.\n\nPramod Kandel: We need to add a little bit more about like you know, the bridge peg and so on but right now like the way it is done is in a quick and dirty way and he's trying to make it a little bit more systematic and sustainable but I think it's fine.\n\nPramod Kandel: Like we are, we are.\n\nPramod Kandel: I mean we can start with this right?\n\nPramod Kandel: Like we can start with this like with a little bit, I mean some more, some more things but like time wise I don't think.\n\nPramod Kandel: Yeah, it's going to take, take more.\n\nPramod Kandel: Is this about the kind of maturity of the platform that we want but the result or outcome of like what we're getting from it?\n\nPramod Kandel: We are kind of ready if we want to, if we want to do it quickly for upgrades and change management.\n\nPramod Kandel: I think we need to do one round of testing of test practice for this.\n\nPramod Kandel: But the policy like draft policy is there and Alex is fine with it.\n\nPramod Kandel: Barack had a couple of comments but mostly he's okay with that.\n\nPramod Kandel: So at least on the policy side like operators and chairman, we have something there that we can, we can work with or start working with and revise along the way.\n\nMonika Juskaite: And when you say it's a test practice like what does, how does that look like?\n\nPramod Kandel: So there are, there are features right now we want to ship to domain it so we will, we will put this through this policy or runbook to like have it go through staging and testnet and mainnet and so on.\n\nPramod Kandel: So and that kind of like yeah, that's beautiful.\n\nMonika Juskaite: Okay, that's awesome.\n\nMonika Juskaite: So I guess it's also like not, not a lot of work and it's going to be kind of wrapped up in probably a few months, right?\n\nPramod Kandel: Yeah, definitely.\n\nPramod Kandel: And I guess like this one upgrades and change management, I'm planning to, to give it to engineering, some, some engineering because it's, it's mostly about engineering and new changes and as soon as like product decides okay, this is, we want these features.\n\nPramod Kandel: Pretty much everything else is like how, how to cut a release, how to do all that like is operationalized by engineering.\n\nPramod Kandel: This, this policy or framework is useful for them to follow.\n\nPramod Kandel: So it's, it's good, good to have it here.\n\nPramod Kandel: But I will, I will work.\n\nPramod Kandel: Yeah, I'll try to ask engineering to, to take a lead on this one, but.\n\nPramod Kandel: Yeah, but I'll.\n\nPramod Kandel: I'll have it.\n\nPramod Kandel: I'll have it handled while Barak is here, I'll talk with him and some engineers and Alex to come to some kind of agreement on who can own what on this one.\n\nMonika Juskaite: Okay.\n\nMonika Juskaite: And then the fund management.\n\nMonika Juskaite: So when I talked with Stefano about this, he said that the kind of.\n\nMonika Juskaite: One thing that's kind of missing here is just to have the right kind of dashboards and monitoring in place so that we can know when things need to be rebalanced and kind of notified in advance.\n\nMonika Juskaite: I think there might, there might be more things, but the overall impression that I got from him is that there's not.\n\nMonika Juskaite: Not a lot left as well.\n\nMonika Juskaite: And he's kind of already working on this.\n\nMonika Juskaite: I don't know if you have any other things to add here.\n\nPramod Kandel: Yeah, yeah.",
+      "source_created_at": "2026-09-17T11:00:00+00:00",
+      "source_updated_at": "2026-09-17T11:00:00+00:00",
+      "author_locator": null,
+      "source_locator": "https://app.fireflies.ai/view/01M24AH2VBTFQNX1G2HKJ2A23R",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "content_digest",
+          "22eb7f0096197393b15263da08da99146f018e9bc11442d5af97a55415b48c73"
+        ],
+        [
+          "document_key",
+          "fireflies:01M24AH2VBTFQNX1G2HKJ2A23R:2026-09-17T11:00:00.000000+00:00"
+        ],
+        [
+          "native_signal_type",
+          "fireflies.transcript.sentences"
+        ],
+        [
+          "normalizer_policy_id",
+          "document-structural-v1"
+        ],
+        [
+          "section_key",
+          "sec_2c43a934849b775c5dbbca4c"
+        ]
+      ],
+      "stable_payload_digest": "e06439625730c300773b3a3938d439428bc8c7f6200a71d4ace311b4eb4b857d"
+    },
+    {
+      "evidence_id": "ev_6819e0b437bb953518551ef6c9434dcd",
+      "evidence_sequence": 2926,
+      "source_instance_id": "fireflies:alpen-meetings-20260918",
+      "source_item_key": "fireflies:01M24AH2VBTFQNX1G2HKJ2A23R:2026-09-17T11:00:00.000000+00:00/section/sec_fcb2c9e1efc0c64dee2181f6",
+      "revision_key": "2026-09-17T11:00:00.000000+00:00/93410d29730f148c",
+      "predecessor_revision_key": null,
+      "revision_order": 1,
+      "evidence_kind": "document",
+      "content": "# Pramod <> Monika : Bi-weekly Sync\nParticipants: fireflies@alpenlabs.io, jmonika@alpenlabs.io, pramod@alpenlabs.io\n\nPramod Kandel: Like VK change, meaning if there is a, some, some kind of consensus change and if one full node that's running externally needs to change its code, then yeah, then we can do it easily.\n\nMonika Juskaite: Okay.\n\nMonika Juskaite: Okay.\n\nMonika Juskaite: And this is also coming end of September or October?\n\nPramod Kandel: Yeah, I think, I think that was, that's the plan.\n\nPramod Kandel: Yeah.\n\nMonika Juskaite: Okay.\n\nMonika Juskaite: And I guess, like, more generally, like, I'm a little bit burned after this when those CLI issues came up and you know, engineering, like, what's the status?\n\nMonika Juskaite: We escalate.\n\nMonika Juskaite: Like, we're finally done and then it takes another week for product to sign off.\n\nMonika Juskaite: I don't know if these kind of things happened a lot, but like, when all of these kind of features are being ready or like engineering says, like, hey, it's done but tested, you know, like what kind of happens then?\n\nMonika Juskaite: Is there a process with like the product sign off and like, what is product going to do to kind of approve it?\n\nMonika Juskaite: And how long do these things take to take into account?\n\nMonika Juskaite: Yeah, like how do we kind of do these things?\n\nMonika Juskaite: Today.\n\nPramod Kandel: Today?\n\nPramod Kandel: I mean, the way that's being done probably is like some feature goes to testnet and product tests.\n\nPramod Kandel: It is supposed to test it and sign off.\n\nPramod Kandel: But in the, in the release policy, maybe I need to expand that a little bit to include this process as well.\n\nPramod Kandel: Like, yeah, whenever a new change is requested, how it goes through, what's this life cycle.\n\nPramod Kandel: But yeah, products should, like, as soon as it's on staging, product can test it.\n\nPramod Kandel: It doesn't even need to be on testnet.\n\nPramod Kandel: And yeah, when it's on staging, we can like do a qa, we can do testing.\n\nPramod Kandel: We have all the environments.\n\nPramod Kandel: We have Explorers, we have clis, we have everything that we also have for testnet and mainnet.\n\nPramod Kandel: And we can already test internally on staging that like the functionality works before moving to testnet.\n\nPramod Kandel: So.\n\nMonika Juskaite: Yeah, but I guess there's the QA and testing that engineering does kind of regardless before they say something is ready.\n\nMonika Juskaite: Right.\n\nMonika Juskaite: So let's say like upgradability.\n\nMonika Juskaite: Right.\n\nMonika Juskaite: So Prajalen Jose says it's ready, we tested it, blah, blah, blah.\n\nMonika Juskaite: Then it kind of goes technically to Stefano.\n\nMonika Juskaite: Right.\n\nMonika Juskaite: And then is Stefano going to like go in, do additional testing and qa and then kind of when he determines it's actually ready and it's all good, then it can go kind of to mainnet.\n\nMonika Juskaite: Right.\n\nMonika Juskaite: I mean, this is an internal future, but like, is the flow more or less like that?\n\nMonika Juskaite: And how does this handover works?\n\nMonika Juskaite: And like, is there, because I've also heard from Jose, I mean, keep this to yourself.\n\nMonika Juskaite: But he was a little bit annoyed that Stefano was waiting until CLI was in production to do the testing because he found a lot of bugs, which was great.\n\nMonika Juskaite: But he's like, you know, it has, CLI was in staging for like weeks before it moved to production and he could have done, you know, testing there.\n\nMonika Juskaite: So.\n\nMonika Juskaite: Yeah, but I don't know if these kind of things happen a lot or, you know, or is it clear to everyone what, you know, how these handover works?\n\nPramod Kandel: Yeah, it may not, it may not be clear.\n\nPramod Kandel: Yeah, it may not be be clear.\n\nPramod Kandel: It's a good point.",
+      "source_created_at": "2026-09-17T11:00:00+00:00",
+      "source_updated_at": "2026-09-17T11:00:00+00:00",
+      "author_locator": null,
+      "source_locator": "https://app.fireflies.ai/view/01M24AH2VBTFQNX1G2HKJ2A23R",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "content_digest",
+          "93410d29730f148c3568bbdd57a893be7ead4669442ba8dcaef0f5c79ada3d84"
+        ],
+        [
+          "document_key",
+          "fireflies:01M24AH2VBTFQNX1G2HKJ2A23R:2026-09-17T11:00:00.000000+00:00"
+        ],
+        [
+          "native_signal_type",
+          "fireflies.transcript.sentences"
+        ],
+        [
+          "normalizer_policy_id",
+          "document-structural-v1"
+        ],
+        [
+          "section_key",
+          "sec_fcb2c9e1efc0c64dee2181f6"
+        ]
+      ],
+      "stable_payload_digest": "ff5f33d4b0614894fe36a26ad19a0f8e9990ae6f9d646071c2a15efeca3ddb79"
+    },
+    {
+      "evidence_id": "ev_6e61f0fdcba35858d7f325533103dc79",
+      "evidence_sequence": 2927,
+      "source_instance_id": "fireflies:alpen-meetings-20260918",
+      "source_item_key": "fireflies:01M24AH2VBTFQNX1G2HKJ2A23R:2026-09-17T11:00:00.000000+00:00/section/sec_258ced738261a158136865b5",
+      "revision_key": "2026-09-17T11:00:00.000000+00:00/40154f633f3d4a3d",
+      "predecessor_revision_key": null,
+      "revision_order": 1,
+      "evidence_kind": "document",
+      "content": "# Pramod <> Monika : Bi-weekly Sync\nParticipants: fireflies@alpenlabs.io, jmonika@alpenlabs.io, pramod@alpenlabs.io\n\nPramod Kandel: I think it's, we need to do an alignment here and it should be within the rollout and release policy.\n\nPramod Kandel: So the current policy kind of hints at this, but it doesn't explicitly say so things are under review and I think soon enough I will need to put different people in the same place and talk about whose role is what during this release policy.\n\nPramod Kandel: Because for this upgradability, for example, it's as a special, like it's a, yeah, it's an interesting case because upgradability is more like new features coming into the system and retesting it.\n\nPramod Kandel: So on staging it should be tested first.\n\nPramod Kandel: But like who tests what?\n\nPramod Kandel: Probably depends on what features.\n\nPramod Kandel: So this upgradability, like probably engineering would test it because it's an internal.\n\nMonika Juskaite: Feature,.\n\nPramod Kandel: But it needs to be done in coordination with product.\n\nPramod Kandel: But like it could also be just tested by engineering on staging too.\n\nPramod Kandel: So it depends on feature.\n\nPramod Kandel: But like what should be standardized is for any change it should go to staging first.\n\nPramod Kandel: And depending on the type of the change, whether it's like how severe it is, how deep it is, it needs to stay on staging for a certain amount of time and it needs to go through certain amount of testing before it can be promoted to testnet and should be done the same on testnet and then before it goes to maintenance.\n\nPramod Kandel: So that kind of process is laid out either release or policy already right now, I guess, like on who does what.\n\nPramod Kandel: So product would do, do the user facing thing.\n\nPramod Kandel: So they would always like whenever a new change is there, they would like they would see how, whether any functions externally have been affected or not and they would give the green light on staging.\n\nPramod Kandel: So, but yeah, but it may not be clear yet, but it should be clear soon.\n\nPramod Kandel: Which, yeah, which, yeah, I, I, I'll, I'll work on this.\n\nPramod Kandel: I've been working on this.\n\nPramod Kandel: But like I'll, yeah, this is My priority.\n\nMonika Juskaite: Okay, cool.\n\nMonika Juskaite: Very cool.\n\nMonika Juskaite: Yeah, because I think like, I mean there's like the bigger process for sure what you're working on, but like also even for like this main app perspective, like if you want to have like a proper plan and a roadmap, it's okay.\n\nMonika Juskaite: If things take time, like again with the cli, that's fine.\n\nMonika Juskaite: But if this is going to happen with all these features and there's going to be a lot of stuff coming out, right, like we need to account for that for the timeline because we only have two product managers, like they're not going to be able to test everything in a few days.\n\nMonika Juskaite: It's going to take few, a few weeks if not more.\n\nMonika Juskaite: So yeah, it's also like good to bring up.\n\nMonika Juskaite: If you do kind of talk to them, let me know.\n\nMonika Juskaite: If not, I can also talk to them whenever I talk to them about this.\n\nMonika Juskaite: But yeah, I would like to account for that I guess in the timeline that if we say upgradeability is a bad one, but let's say operator set rotation is done October 15th and then we know that there's like the testing, the you know, testing with Edenia potentially on testnet, but then there's also product testing that we need to account for which might take like a week or two.\n\nMonika Juskaite: So the timeline extends even more.\n\nMonika Juskaite: So yeah, I definitely want to kind of include that so that it's not just the engineering view.\n\nMonika Juskaite: But yeah, yeah, yeah, okay, very cool.\n\nMonika Juskaite: I know we're over time.\n\nMonika Juskaite: Do you have a few more minutes?\n\nMonika Juskaite: I just have a few more things.",
+      "source_created_at": "2026-09-17T11:00:00+00:00",
+      "source_updated_at": "2026-09-17T11:00:00+00:00",
+      "author_locator": null,
+      "source_locator": "https://app.fireflies.ai/view/01M24AH2VBTFQNX1G2HKJ2A23R",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "content_digest",
+          "40154f633f3d4a3d95748fb12972c2d6a429498a7bf6b15900ca473a52717136"
+        ],
+        [
+          "document_key",
+          "fireflies:01M24AH2VBTFQNX1G2HKJ2A23R:2026-09-17T11:00:00.000000+00:00"
+        ],
+        [
+          "native_signal_type",
+          "fireflies.transcript.sentences"
+        ],
+        [
+          "normalizer_policy_id",
+          "document-structural-v1"
+        ],
+        [
+          "section_key",
+          "sec_258ced738261a158136865b5"
+        ]
+      ],
+      "stable_payload_digest": "8441f97f21540a854da082c5c2b7fd7e685a231cae6a2c06a31f03c51a569081"
+    },
+    {
+      "evidence_id": "ev_0f33ab7c4d0cb0e09d6b0f31265b3516",
+      "evidence_sequence": 5995,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_item_key": "slack:C0BDYJ8EUSC:1788781120.808639:1788781120.808639",
+      "revision_key": "1788781120.808639",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: ops-testnet-mainnet\nSlack actor: slack:user:U08DYJ60LKT\n\nTeam, we applied a hotfix on testnet on Friday to resolve the proving issue -- the fix makes sure we limit how many proofs are generated concurrently.\n\nThere are a few fixes we'd like to push, though nothing is extremely urgent -- Eng recommends to roll them out though:\n1. The hotfix above is not part of the release branch, and also not deployed on mainnet. We can either revert the change in testnet (that is, make the testnet deployment match the current release code) or update the release and deploy on mainnet.\n2. There is a fix to the <https://alpen-labs.slack.com/archives/C060N6GHHAL/p1785518813750769|growing memory on alpen client>.\n3. A fix to an edge case with the Alpen prover (communicated to Pramod separately) -- this is under ongoing testing, but should be ready some time this week.\n<@U03EWKMTHR7> please advise how to continue. cc <@U0AG8JGCHRQ>.",
+      "source_created_at": "2026-09-07T11:38:40.808639+00:00",
+      "source_updated_at": "2026-09-07T11:38:40.808639+00:00",
+      "author_locator": "slack:user:U08DYJ60LKT",
+      "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0BDYJ8EUSC"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1788781120.808639"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0BDYJ8EUSC"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0BDYJ8EUSC:1788781120.808639:1788781120.808639"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0BDYJ8EUSC:1788781120.808639"
+        ]
+      ],
+      "stable_payload_digest": "d3271dfd41ca4bc4c0757e235544ee5111e198be3faa314f0ae25845658100ac"
+    },
+    {
+      "evidence_id": "ev_a38b35f2f2638d3caa9aee4ddf4ddef1",
+      "evidence_sequence": 16976,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_item_key": "slack:C0BUKLJGLDT:1788502043.418999:1788502060.000000",
+      "revision_key": "1788502060.000000",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: warroom-incident260903-2\nSlack actor: slack:user:U0AG8JGCHRQ\n\n> what do you mean by \"a lot  of changes\"?\nWhat we deployed for testnet now is ``d24ebe2`  on July 17 while you can see how many changes coming along to the relase/0.3.0. <https://github.com/alpenlabs/alpen/commits/releases/0.3.0/|github.com/alpenlabs/alpen/commits/\u2026/0.3.0> until today.",
+      "source_created_at": "2026-09-04T06:07:23.418999+00:00",
+      "source_updated_at": "2026-09-04T06:07:40+00:00",
+      "author_locator": "slack:user:U0AG8JGCHRQ",
+      "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788502043.418999",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1788501679.686139"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0BUKLJGLDT:1788502043.418999:1788502060.000000"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0BUKLJGLDT:1788502043.418999"
+        ]
+      ],
+      "stable_payload_digest": "a7b13752094f6e826ebbebd2700f041dcc6c42bfa5d07f6e4e7140f479fa0a78"
+    },
+    {
+      "evidence_id": "ev_4fb704ec5bda18ae3754b20463c4b9fa",
+      "evidence_sequence": 21559,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_item_key": "slack:C0BUKLJGLDT:1788502478.472049:1788502478.472049",
+      "revision_key": "1788502478.472049",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: warroom-incident260903-2\nSlack actor: slack:user:U0AG8JGCHRQ\n\n<@U08MM3R4JD8> can you create a separate branch and cherry pick your changes there? Then I can trigger to build the images.",
+      "source_created_at": "2026-09-04T06:14:38.472049+00:00",
+      "source_updated_at": "2026-09-04T06:14:38.472049+00:00",
+      "author_locator": "slack:user:U0AG8JGCHRQ",
+      "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788502478.472049",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1788501679.686139"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0BUKLJGLDT:1788502478.472049:1788502478.472049"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0BUKLJGLDT:1788502478.472049"
+        ]
+      ],
+      "stable_payload_digest": "879f3f80c87c5ed827119399b3e7532a18e899ae346f36222486426d0c762389"
+    }
+  ],
+  "late_id": "ev_0f33ab7c4d0cb0e09d6b0f31265b3516",
+  "provenance": "Exact archived source bodies and Goal; runtime IDs remapped in isolated fixture. State summaries and outputs are authored, source-reviewed test data. Retrospective Goal plus withheld later operational evidence is a processing-order replay, not historical availability."
+}

@@ -56,6 +56,7 @@ from fyralis.semantic_loop import (
     GOAL_READING_GUIDANCE,
     AnswerSearchCoverage,
     LearningRunInput,
+    PostgresCapabilityStore,
     RunCapability,
     RunMode,
     SemanticDisposition,
@@ -94,9 +95,11 @@ class QuestionAnsweringService:
         question_index: QuestionIndex | None = None,
         product_requests: PostgresProductRequests | None = None,
         product_config: SemanticExecutionConfig | None = None,
+        capability_reader: PostgresCapabilityStore | None = None,
         learning_input_authorizer: Callable[[PrincipalContext, LearningRunInput], None]
         | None = None,
     ) -> None:
+        self.capability_reader = capability_reader
         self._learning_input_authorizer = learning_input_authorizer
         self._bootstrapper = bootstrapper
         self._semantic_runner = semantic_runner
@@ -390,6 +393,7 @@ class QuestionAnsweringService:
             elif request.config.goal_gap and request.config.prompt_version.endswith(":goal-gap-v6"):
                 context = self._goal_gap_sources(request, context, selected_goal)
         outcome = yield SemanticRunRequest(
+            capability_context=request.capability_context,
             learning_run_inputs=request.learning_run_inputs,
             tenant_id=request.tenant_id,
             semantic_run_id=request.question_run_id,
@@ -713,6 +717,19 @@ class QuestionAnsweringService:
 
     def reauthorize_feedback(self, request: QuestionRequest) -> None:
         """Preserve every original dependency of supplied historical judgments."""
+        capability_views = list(request.capability_context)
+        for dependency in request.goal_feedback_inputs:
+            capability_views.extend(dependency.capability_context)
+        if capability_views:
+            if self.capability_reader is None:
+                raise QuestionNotAnswered("Capability input authorization unavailable")
+            self.capability_reader.authorize_views(
+                request.principal,
+                capability_views,
+                cutoff=None
+                if request.snapshot is None
+                else request.snapshot.evidence_cutoff_sequence,
+            )
         learning_inputs = list(request.learning_run_inputs)
         for dependency in request.goal_feedback_inputs:
             learning_inputs.extend(dependency.learning_run_inputs)
