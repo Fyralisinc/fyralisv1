@@ -1,5 +1,26 @@
 # Current implementation context
 
+## 2026-10-23 — Alpen request pilot reaches a real human handoff
+
+STR-4392 was selected from original Alpen evidence and entered through the protected Requests
+app with its actual criteria and an unknown deadline. One live native intake processed four
+additional originals; the final live assessment is conditional and the request is `needs_information`.
+It asks the evidence-backed release-cut owner (`slack:user:U08DYJ60LKT`) for the exact current
+integration target and whether the September backport is still required. Target-specific
+engineering compatibility/availability and an agreed deadline remain human inputs. No employee
+answer, commitment, execution or acceptance. These September records do not establish October
+company status.
+
+The pilot exposed and repaired nullable-date handling, native launcher protocol selection,
+rejected-review decoding/serial correction feedback and false staleness when a revised capability
+explicitly cites both a historical record and its successor. Three failed live assessments remain
+preserved; the fourth succeeds after the repairs and corrects its old assessment reference in the
+same conversation. Native/provider-disabled correction, reviewed-successor future invalidation,
+Alpen Goal/component/history/access and fresh-process exact review replay pass. The live app and
+one small database remain for user review; failed preparation data is retired. This is a bounded
+archived-evidence handoff pilot, not current employee participation or production reliability.
+See [request, proof, failures and human gates](../reports/alpen-request-pilot-20261023.md).
+
 ## 2026-10-23 — Human-operated capability requests implemented and qualified
 
 The integrated v50/promptv64 capability branch now supports concrete request terms, native gap/

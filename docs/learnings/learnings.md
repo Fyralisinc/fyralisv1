@@ -1,5 +1,27 @@
 # Engineering learnings
 
+## 2026-10-23 — Incomplete requests and bounded correction need honest boundaries
+
+An absent business term is information to discover, not a reason to manufacture a deadline before
+assessment. Preserve it as unknown, block commitment, and prove explicit correction can succeed.
+Completed research can also be a completed rejection: never decode its rejected wire envelope as
+an accepted assessment or human question. When independent review/reference errors coexist, return
+them together; serial feedback can consume the entire correction budget before the second error
+is visible. The native MCP check now corrects both errors and completes within the original limit.
+
+Archive restoration must include original source classifications/metadata before freezing source
+pages and capability receipts. Retrofitting metadata after issuance correctly changes source-page
+identity and invalidates historical authorization. Rebuild native issuance with complete metadata;
+do not bypass the mismatch or rewrite historical proof. The pilot preserves the failed preparation,
+retires that owned database and verifies native publication/source authorization before assessment.
+
+Freshness must account for what was explicitly reviewed. The first capability stale check treated
+every successor of a historical citation as new, even when that successor was itself cited in the
+same revised record. Repeated publication could not clear it. Exclude already-cited successors
+from that trigger; retain invalidation for a later uncited successor. The new native proof keeps
+the historical quote, publishes the reviewed update, then verifies another revision makes it stale
+again while a historical cutoff remains fresh. Existing component/Goal/restart/access gates pass.
+
 
 ## 2026-10-23 — Reauthorize a new review before releasing its operational result
 

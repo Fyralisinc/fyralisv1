@@ -8,7 +8,7 @@ export type Terms = {
   unit: string;
   destination: string;
   specification: string;
-  deliver_by: string;
+  deliver_by: string | null;
   acceptance_criteria: string[];
 };
 export type Review = {

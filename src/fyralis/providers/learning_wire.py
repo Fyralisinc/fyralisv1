@@ -484,6 +484,7 @@ def decode_learning_effect(
     for name in ("capability_review", "request_assessment", "human_question"):
         if name in value:
             canonical[name] = value[name]
+    capability_issues: list[dict[str, object]] = []
     if context.capability_review_required:
         try:
             review = (
@@ -505,7 +506,9 @@ def decode_learning_effect(
                 writes=context.capability_writes,
             )
         except ValueError as error:
-            return None, [{"path": "/result/capability_review", "message": str(error)}]
+            capability_issues = [{"path": "/result/capability_review", "message": str(error)}]
+            if context.capability_need is None:
+                return None, capability_issues
     if decision == "learned_belief":
         if context.target_entry_version_id is not None and target is None:
             return None, [
@@ -633,7 +636,10 @@ def decode_learning_effect(
         try:
             validate_capability_need_result(context, output)
         except ValueError as error:
-            return None, [{"path": "/result/request_assessment", "message": str(error)}]
+            issues.append({"path": "/result/request_assessment", "message": str(error)})
+    issues = [*capability_issues, *issues]
+    if issues:
+        output = None
     if issues and decision in {
         "investigation",
         "resolve_investigation",

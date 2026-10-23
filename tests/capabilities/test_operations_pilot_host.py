@@ -2,8 +2,13 @@
 
 import json
 
+from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+)
 from scripts import serve_capability_pilot as pilot
 from scripts.serve_company_preview import AskCalls
+from tests.capabilities.test_operations_http import invoke
 from tests.capabilities.test_operations_service import operations_env as operations_env
 
 
@@ -48,12 +53,35 @@ def test_pilot_composes_named_sessions_and_releases_its_budget_lease_on_shutdown
             str(receipt),
             "--max-calls",
             "1",
+            "--hostname",
+            "localhost",
         ],
     )
     served = []
+    composed = []
+    compose = pilot.compose_runtime
+
+    def capture_runtime(*args, **kwargs):
+        runtime = compose(*args, **kwargs)
+        composed.append(runtime)
+        return runtime
+
+    monkeypatch.setattr(pilot, "compose_runtime", capture_runtime)
     monkeypatch.setattr(pilot.uvicorn, "run", lambda app, **kw: served.append(app))
     pilot.main()
     assert len(served) == 1
+    assert composed[0].config.prompt_version == INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION
+    assert composed[0].config.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+    status, _, _ = invoke(
+        served[0],
+        "/api/session",
+        method="POST",
+        headers=(
+            (b"origin", b"http://localhost:5176"),
+            (b"authorization", b"Bearer " + secret.read_bytes()),
+        ),
+    )
+    assert status == 201
     assert json.loads((receipt / "usage.json").read_text())["physical_calls"] == 0
     # The native provider owns no persistent close lifecycle. The allowance owner must release
     # its exclusive lock so an exact, budget-preserving restart can acquire it.

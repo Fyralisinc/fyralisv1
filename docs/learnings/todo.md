@@ -1,5 +1,17 @@
 # Explicitly deferred work
 
+## 2026-10-23 — Resumed: Alpen request pilot; employee response and fulfillment still open
+
+Alpen and STR-4392 are selected, and the real evidence has reached a saved conditional assessment
+and named human question in Requests. This resumes the company/request selection portion of G5.
+It does not complete employee participation or actual work/acceptance: the source-backed release
+owner must confirm the current scope, and engineering must establish compatibility, availability
+and timing before commitment. No answer or execution is simulated; no new postponement agreed.
+The local pilot app/database is retained for this active review consumer and should be retired
+after review concludes, preserving receipts and rechecking OID/clients. The model qualification is
+bounded and includes three failed reviews before the repaired successful one, not a reliability
+claim. [Pilot report](../reports/alpen-request-pilot-20261023.md).
+
 ## 2026-10-23 — Completed: capability request software and bounded integrated qualification
 
 The authorized operations software work is implemented on the capability branch and qualified

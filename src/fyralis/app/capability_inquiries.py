@@ -209,6 +209,8 @@ class CapabilityInquiryService:
         if len(result.outcomes) != 1:
             raise ValueError("Capability review must settle exactly one assessment question")
         outcome = result.outcomes[0]
+        if outcome.disposition == "admission_rejected":
+            return CapabilityInquiryReview(learning_run_id=run, result=result)
         _context, output = self._issued(principal, outcome.seed_id)
         return CapabilityInquiryReview(
             learning_run_id=run,
@@ -230,6 +232,7 @@ class CapabilityInquiryService:
                 "FROM semantic_runs.learning_seeds seed JOIN semantic_runs.attempts attempt "
                 "ON attempt.tenant_id=seed.tenant_id AND attempt.semantic_run_id=seed.seed_id "
                 "WHERE seed.tenant_id=%s AND seed.seed_id=%s AND seed.status='completed' "
+                "AND seed.terminal_outcome->>'disposition'<>'admission_rejected' "
                 "AND attempt.status='completed' ORDER BY attempt.attempt_number DESC LIMIT 1",
                 (str(principal.tenant_id), question_id),
             ).fetchone()

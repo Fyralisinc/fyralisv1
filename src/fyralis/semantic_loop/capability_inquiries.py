@@ -70,7 +70,11 @@ def validate_capability_need_result(
         ref.version for ref in issued if ref.capability_id == need.capability.capability_id
     )
     if assessment.capability.version != latest:
-        raise ValueError("Reassess using the latest issued capability version")
+        raise ValueError(
+            "Reassess using the latest issued capability version: "
+            f"{need.capability.capability_id} version {latest} "
+            f"(received version {assessment.capability.version})"
+        )
     if assessment.status == "supported" and assessment.missing_conditions:
         raise ValueError("A supported request cannot retain missing conditions")
     entries = {

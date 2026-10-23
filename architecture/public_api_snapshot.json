@@ -49484,9 +49484,17 @@
             "$ref": "#/$defs/CapabilityReference"
           },
           "deliver_by": {
-            "format": "date-time",
-            "title": "Deliver By",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Deliver By"
           },
           "destination": {
             "maxLength": 2000,
@@ -49538,7 +49546,6 @@
           "unit",
           "destination",
           "specification",
-          "deliver_by",
           "acceptance_criteria"
         ],
         "title": "CapabilityRequestTerms",
@@ -95627,9 +95634,17 @@
             "$ref": "#/$defs/CapabilityReference"
           },
           "deliver_by": {
-            "format": "date-time",
-            "title": "Deliver By",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Deliver By"
           },
           "destination": {
             "maxLength": 2000,
@@ -95681,7 +95696,6 @@
           "unit",
           "destination",
           "specification",
-          "deliver_by",
           "acceptance_criteria"
         ],
         "title": "CapabilityRequestTerms",
@@ -96297,9 +96311,17 @@
             "$ref": "#/$defs/CapabilityReference"
           },
           "deliver_by": {
-            "format": "date-time",
-            "title": "Deliver By",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Deliver By"
           },
           "destination": {
             "maxLength": 2000,
@@ -96351,7 +96373,6 @@
           "unit",
           "destination",
           "specification",
-          "deliver_by",
           "acceptance_criteria"
         ],
         "title": "CapabilityRequestTerms",
@@ -96660,9 +96681,17 @@
         "$ref": "#/$defs/CapabilityReference"
       },
       "deliver_by": {
-        "format": "date-time",
-        "title": "Deliver By",
-        "type": "string"
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Deliver By"
       },
       "destination": {
         "maxLength": 2000,
@@ -96714,7 +96743,6 @@
       "unit",
       "destination",
       "specification",
-      "deliver_by",
       "acceptance_criteria"
     ]
   },
@@ -96861,9 +96889,17 @@
             "$ref": "#/$defs/CapabilityReference"
           },
           "deliver_by": {
-            "format": "date-time",
-            "title": "Deliver By",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Deliver By"
           },
           "destination": {
             "maxLength": 2000,
@@ -96915,7 +96951,6 @@
           "unit",
           "destination",
           "specification",
-          "deliver_by",
           "acceptance_criteria"
         ],
         "title": "CapabilityRequestTerms",

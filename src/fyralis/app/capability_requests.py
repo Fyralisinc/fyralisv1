@@ -700,6 +700,11 @@ class CapabilityRequestService:
         feedback: bool = False,
         human_evidence_id: EvidenceId | None = None,
     ) -> CapabilityRequestReceipt:
+        if any(o.disposition == "admission_rejected" for o in review.result.outcomes):
+            raise CapabilityRequestConflict(
+                "Native assessment was rejected. Reload current capabilities and run a new "
+                f"assessment; the failed run is preserved: {review.learning_run_id}"
+            )
         if (
             review.result.status != "completed"
             or review.assessment is None

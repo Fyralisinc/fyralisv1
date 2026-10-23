@@ -17,11 +17,17 @@ import uvicorn
 from pydantic import Field, SecretStr
 
 from fyralis.app import GoalHostPolicy, compose_runtime
+from fyralis.app.capability_requests import CapabilityOperationGrant
 from fyralis.foundation import Contract, ObjectId, PrincipalContext
 from fyralis.product import ProductGoalBrowserHttpApp
 from fyralis.product.session import ProductOperatorRouter
 from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.semantic_loop import RunCapability, SemanticExecutionConfig
+from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    RunCapability,
+    SemanticExecutionConfig,
+)
 from fyralis.semantic_loop.capability_operations import Role
 from scripts.serve_company_preview import AskCalls, assert_preview_schema, preview_host
 
@@ -67,6 +73,7 @@ def main() -> None:
     parser.add_argument("--receipts", type=Path, required=True)
     parser.add_argument("--max-calls", type=int, required=True)
     parser.add_argument("--port", type=int, default=5176)
+    parser.add_argument("--hostname", choices=("127.0.0.1", "localhost"), default="127.0.0.1")
     parser.add_argument("--model", default="gpt-6.1-sol")
     parser.add_argument("--reasoning-effort", default="high")
     parser.add_argument("--timeout-seconds", type=float, default=300)
@@ -80,7 +87,7 @@ def main() -> None:
     # Constructor validates credentials before admitting any sessions or inference.
     calls = AskCalls(args.receipts, calls=args.max_calls)
 
-    def connect():
+    def connect() -> psycopg.Connection[tuple[Any, ...]]:
         return psycopg.connect(
             dbname=config.database,
             application_name="fyralis-capability-pilot",
@@ -110,7 +117,9 @@ def main() -> None:
                     raise ValueError("Each operator must be an existing canonical Person")
         by_principal = {p.principal.principal_id: p for p in grants}
 
-        def authorize(principal: PrincipalContext, provider_id: ObjectId):
+        def authorize(
+            principal: PrincipalContext, provider_id: ObjectId
+        ) -> CapabilityOperationGrant | None:
             policy = by_principal.get(principal.principal_id)
             return (
                 None
@@ -127,7 +136,10 @@ def main() -> None:
             capability_operation_learning_principal=config.learning_principal,
             normal_write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
             semantic_config=SemanticExecutionConfig(
-                provider_id="codex-cli", model_version=f"{args.model}:{args.reasoning_effort}"
+                provider_id="codex-cli",
+                model_version=f"{args.model}:{args.reasoning_effort}",
+                prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+                protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
             ),
         )
         profiles = tuple(
@@ -137,7 +149,7 @@ def main() -> None:
                     runtime,
                     bearer_secret=secret,
                     policy=policy,
-                    origin=f"http://127.0.0.1:{args.port}",
+                    origin=f"http://{args.hostname}:{args.port}",
                     secure_cookie=False,
                     operation_availability={"ask": False},
                 ),
@@ -162,6 +174,7 @@ def main() -> None:
                 "model": args.model,
                 "reasoning": args.reasoning_effort,
                 "timeout_seconds": args.timeout_seconds,
+                "origin": f"http://{args.hostname}:{args.port}",
                 "scope": "human-operated pilot; no actuator",
             },
         )

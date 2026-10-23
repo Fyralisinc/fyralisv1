@@ -11,6 +11,7 @@ Use `scripts/serve_capability_pilot.py`. It mounts multiple named operators unde
 using existing opaque sessions and CSRF protection. Use a separate browser hostname/profile
 from other local Fyralis previews: localhost cookies are shared across ports. The host binds
 loopback only. Production authentication, HTTPS and deployment are separate operational work.
+Pass `--hostname localhost` to use that origin while another preview uses `127.0.0.1`.
 
 Create a private JSON configuration using actual existing IDs; keep secrets in separate files:
 
@@ -67,7 +68,9 @@ No scheduler, implicit restart allowance or resumption of unfinished native batc
 ## Operator sequence and correction
 
 1. Open Requests and create exact outcome, quantity/unit, specification, destination, timezone
-   deadline and acceptance criteria. Revise uncommitted terms explicitly if they were wrong.
+   deadline and acceptance criteria. Leave an unknown deadline blank for assessment; a human
+   must confirm it through an explicit revision and reassessment before commitment.
+   Revise uncommitted terms explicitly if they were wrong.
 2. Planner assesses. Read the missing conditions and why the named recipient was selected.
    That person signs in and answers. Alternatively attach an attributed paper/voice/human note,
    select its original source in Learn and reassess, and process it through native intake.

@@ -73,6 +73,27 @@ def requested():
     )
 
 
+def test_unknown_deadline_can_be_assessed_then_explicitly_corrected_before_commitment():
+    record = new_request(
+        "undated-request",
+        CreateCapabilityRequest(
+            command_id="undated", terms=terms().model_copy(update={"deliver_by": None})
+        ),
+        actor=ObjectId("customer"),
+        at=AT,
+        evidence_id=EvidenceId("undated-source"),
+    )
+    assert "not supplied" in record.terms.assessment_text()
+    record = review(record)
+    assert record.status == "needs_information"
+    with pytest.raises(CapabilityRequestConflict, match="Confirm a delivery deadline"):
+        act(record, "commit", commitment=commitment(record))
+    record = act(record, "revise", terms=terms())
+    assert record.assessment is None
+    record = review(record)
+    assert act(record, "commit", commitment=commitment(record)).status == "committed"
+
+
 def command(record, action, **fields):
     return CapabilityOperationCommand(
         command_id=f"{action}-{record.version}",

@@ -1,6 +1,22 @@
 # Implementation journey
 
-## Current position — 2026-10-23 — Capability request software qualified; actual company pilot pending
+## Current position — 2026-10-23 — Alpen STR-4392 reaches the human scope decision
+
+The real archived ticket is now in Requests with exact criteria and no invented deadline. The
+saved live assessment is conditional and the request needs information. Fyralis selects the
+release-cut owner from independent responsibility evidence and asks whether the original backport
+is still required and which exact branch/tag is current. A dated engineering feasibility and
+availability assessment, actual timing, human commitment and work/acceptance remain unprovided.
+No employee is impersonated or contacted.
+
+This pilot repaired real deadline, native-protocol, terminal-rejection/correction feedback and
+reviewed-successor freshness failures. Three failed model reviews are retained; the fourth succeeds
+with same-conversation old-version correction. Native future invalidation, component/Goal/access/
+history and provider-forbidden fresh-process replay pass. The existing company preview/data and
+closed campaigns remain untouched. A small native-restored database has the active local app
+consumer; failed preparation data is retired. [Proof and limits](../reports/alpen-request-pilot-20261023.md).
+
+## Previous checkpoint — 2026-10-23 — Capability request software qualified; actual company pilot pending
 
 Concrete requests now connect maintained capabilities, native gap/question/answer/reassessment,
 explicit human commitment, declared resource booking, reporting, acceptance/rework and outcome
@@ -24449,3 +24465,12 @@ Vitest worker startup remains unverified; frontend build/typecheck and a standal
 All owned empty databases and unused model allowance are retired/closed. The real company pilot
 still needs a company/request, named people and actual work/acceptance evidence.
 See [implementation, proof, failures and remaining gate](../reports/capability-operations-milestone-20261023.md).
+
+## 2026-10-23 — Alpen STR-4392 request pilot closeout
+
+A real archived request reaches a saved conditional assessment and question for the release owner
+in the Requests app after evidenced runtime repairs. Fresh-process replay and original-source UI
+reading pass; employee answers, timing, commitment and actual work remain open. Three failed model
+reviews and their publications are preserved. Five total model calls are accounted for, unused
+allowances closed, failed preparation DB retired, and one 19 MiB DB retained for the active review
+app. See [the exact human handoff and proof](../reports/alpen-request-pilot-20261023.md).

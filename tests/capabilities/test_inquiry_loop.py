@@ -457,6 +457,24 @@ class PlantLearning:
                             assert rejected["status"] == "rejected", rejected
                             assert "issued Person" in json.dumps(rejected)
                             assert rejected["remaining_corrections"] == 2
+                    if request.capability_need and capref.version > 1:
+                        stale = json.loads(json.dumps(effect))
+                        stale["request_assessment"]["capability"]["version"] = 1
+                        stale["capability_review"]["capabilities"] = [
+                            {"capability_id": "not-issued", "version": 1}
+                        ]
+                        rejected = await call(
+                            "submit_learning_result",
+                            {"seed_id": seed_id, "result": handles.display(stale)},
+                        )
+                        assert rejected["status"] == "rejected", rejected
+                        assert f"version {capref.version}" in json.dumps(rejected)
+                        assert "received version 1" in json.dumps(rejected)
+                        assert {i["path"] for i in rejected["issues"]} == {
+                            "/result/capability_review",
+                            "/result/request_assessment",
+                        }
+                        assert rejected["remaining_corrections"] == (1 if not later else 2)
                     accepted = await call(
                         "submit_learning_result",
                         {"seed_id": seed_id, "result": handles.display(effect)},

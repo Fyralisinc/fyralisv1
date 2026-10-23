@@ -143,7 +143,9 @@ export function CapabilityRequests({
       unit: value(form, "unit"),
       destination: value(form, "destination"),
       specification: value(form, "specification"),
-      deliver_by: iso(form.get("deliver_by")),
+      deliver_by: value(form, "deliver_by")
+        ? iso(form.get("deliver_by"))
+        : null,
       acceptance_criteria: lines(value(form, "criteria")),
     };
   };
@@ -294,7 +296,10 @@ export function CapabilityRequests({
               <p>
                 Requested by{" "}
                 {names[r.requester_object_id] ?? "authorized requester"}; due{" "}
-                {localTime(r.terms.deliver_by)}.
+                {r.terms.deliver_by
+                  ? localTime(r.terms.deliver_by)
+                  : "Unknown — human confirmation required before commitment"}
+                .
               </p>
               <ul>
                 {r.terms.acceptance_criteria.map((c) => (
@@ -834,10 +839,11 @@ function TermsFields({
       />
       <Field
         name="deliver_by"
-        title="Delivery deadline (your local time)"
+        title="Delivery deadline (your local time; leave blank if unknown)"
         type="datetime-local"
+        required={false}
         initial={
-          initial
+          initial?.deliver_by
             ? new Date(
                 new Date(initial.deliver_by).getTime() -
                   new Date(initial.deliver_by).getTimezoneOffset() * 60000,

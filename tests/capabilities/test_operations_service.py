@@ -46,7 +46,9 @@ from fyralis.semantic_loop.learning_assessment import LearningObservation
 from fyralis.semantic_loop.scientific_learning import (
     LearningDiscoveryOutput,
     LearningSeedProposal,
+    NativeLearningPassOutcome,
     ScientificLearningFrontierRequest,
+    ScientificLearningSeedOutcome,
     ScientificLearningSeedRequest,
 )
 from tests.capabilities.test_inquiry_loop import (
@@ -701,3 +703,60 @@ def test_attributed_paper_note_runs_native_intake_and_prospective_reassessment(o
     assert result.request.status == "ready"
     assert result.request.assessment.assessment.status == "supported"
     assert result.request.feedback is None
+
+
+def test_rejected_native_review_is_not_an_issued_question_and_new_review_can_succeed(
+    operations_env, monkeypatch
+):
+    e = operations_env
+    service = e.app.capability_requests
+    record = service.create(
+        e.origin, CreateCapabilityRequest(command_id="rejected-review-create", terms=e.terms)
+    ).request
+    inquiry = service._inquiries
+
+    def forbidden(*a, **k):
+        raise AssertionError("A rejected native envelope must never decode as an issued question")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            inquiry,
+            "_saved_requests",
+            lambda *a: (
+                SimpleNamespace(capability_need=service._need(record)),
+                SimpleNamespace(principal=e.origin),
+            ),
+        )
+        patch.setattr(inquiry._loop, "completed_input", lambda *a: None)
+        patch.setattr(inquiry, "_issued", forbidden)
+        patch.setattr(
+            inquiry._loop,
+            "run_pass_with_tools",
+            lambda *a: NativeLearningPassOutcome(
+                learning_run_id=RunId("rejected-native-review"),
+                outcomes=(
+                    ScientificLearningSeedOutcome(
+                        tenant_id=e.tenant,
+                        seed_id="rejected-seed",
+                        disposition="admission_rejected",
+                        provider_calls=0,
+                        search_count=0,
+                        reason="Stale assessment exhausted correction budget",
+                        completed_at=e.instant,
+                    ),
+                ),
+            ),
+        )
+        with pytest.raises(CapabilityRequestConflict, match="Reload current capabilities"):
+            service.assess(
+                e.planner,
+                record.request_id,
+                CapabilityReviewCommand(command_id="rejected-native", expected_version=1),
+            )
+        assert service.get(e.planner, record.request_id) == record
+    corrected = service.assess(
+        e.planner,
+        record.request_id,
+        CapabilityReviewCommand(command_id="fresh-corrected-review", expected_version=1),
+    ).request
+    assert corrected.version == 2 and corrected.assessment.human_question is not None

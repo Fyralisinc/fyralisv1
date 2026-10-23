@@ -1,5 +1,32 @@
 # Decision record
 
+## DEC-20261023-REVIEWED-SUCCESSOR — Historical support can coexist with its reviewed update
+
+Do not mark a capability stale merely because one of its cited State versions supersedes another
+version it also cites. Both are explicit accepted grounding. Flag an unaccounted successor outside
+that basis, preserving future invalidation and historical cutoffs. Keep immutable citations and
+full original-input authorization; do not erase historical steps to make the stale flag disappear.
+The pilot surfaced the false-stale case after repeated valid native capability revisions.
+
+## DEC-20261023-CAPABILITY-CORRECTION — Report independent request errors together
+
+A capability request can have both an invalid capability review and a stale assessment reference.
+Validate both against the same issued context and return both errors in one native response,
+including exact eligible review references and the expected assessment version. Preserve the
+existing admission rules and correction limit; do not rewrite the model's references for it.
+Keep non-request Learning's existing early return behavior. A terminal rejected attempt remains
+failure evidence and cannot become an issued human question. See the Alpen request pilot report.
+
+## DEC-20261023-UNKNOWN-REQUEST-DEADLINE — Assessment can precede agreed timing
+
+The real STR-4392 ticket specifies work and acceptance criteria but no delivery deadline. Accept
+an absent deadline during request creation/revision and native assessment, with explicit unknown
+wording. A supported model judgment cannot make that request ready or committed. A human must
+revise the terms with a timezone-aware future deadline and reassess before commitment. Existing
+dated requests and their checks remain unchanged; JSON persistence needs no migration. This
+separates discovery of missing terms from making a delivery promise without inventing dates.
+See [the pilot plan](../plans/alpen-request-pilot-20261023.md).
+
 ## DEC-20261023-CAPABILITY-INQUIRY — Need-driven work uses the same Learning loop
 
 Add one request-specific targeted entry into native Learning, rather than another inquiry store,

@@ -47,12 +47,13 @@ class CapabilityRequestTerms(Contract):
     unit: Key
     destination: Text
     specification: Text
-    deliver_by: datetime
+    deliver_by: datetime | None = None
     acceptance_criteria: Annotated[tuple[Key, ...], Field(min_length=1, max_length=12)]
 
     @model_validator(mode="after")
     def meaningful(self) -> Self:
-        aware(self.deliver_by)
+        if self.deliver_by is not None:
+            aware(self.deliver_by)
         if self.quantity <= 0:
             raise ValueError("Requested quantity must be positive")
         if len(set(self.acceptance_criteria)) != len(self.acceptance_criteria):
@@ -75,10 +76,15 @@ class CapabilityRequestTerms(Contract):
         return self
 
     def assessment_text(self) -> str:
+        deadline = (
+            self.deliver_by.isoformat()
+            if self.deliver_by is not None
+            else "not supplied; requires human confirmation before commitment"
+        )
         return (
             f"{self.outcome}; quantity={self.quantity} {self.unit}; "
             f"destination={self.destination}; specification={self.specification}; "
-            f"deliver by={self.deliver_by.isoformat()}; acceptance={list(self.acceptance_criteria)}"
+            f"deliver by={deadline}; acceptance={list(self.acceptance_criteria)}"
         )
 
 
@@ -284,7 +290,7 @@ def new_request(
     evidence_id: EvidenceId,
 ) -> CapabilityRequest:
     aware(at)
-    if command.terms.deliver_by <= at:
+    if command.terms.deliver_by is not None and command.terms.deliver_by <= at:
         raise CapabilityRequestConflict("Request a future delivery deadline")
     return CapabilityRequest(
         request_id=request_id,
@@ -315,6 +321,7 @@ def assessment_transition(
             "ready"
             if assessment.assessment.status == "supported"
             and not assessment.assessment.missing_conditions
+            and record.terms.deliver_by is not None
             else "needs_information"
         )
     )
@@ -354,7 +361,7 @@ def transition(
                 "Committed terms are immutable; cancel and request new terms"
             )
         assert command.terms is not None
-        if command.terms.deliver_by <= at:
+        if command.terms.deliver_by is not None and command.terms.deliver_by <= at:
             raise CapabilityRequestConflict("Request a future delivery deadline")
         if command.terms.provider_object_id != record.terms.provider_object_id:
             raise CapabilityRequestConflict("A request cannot change provider")
@@ -367,6 +374,10 @@ def transition(
     elif action == "commit":
         draft, review = command.commitment, record.assessment
         assert draft is not None
+        if record.terms.deliver_by is None:
+            raise CapabilityRequestConflict(
+                "Confirm a delivery deadline, revise the request and reassess before committing"
+            )
         if record.status not in {"ready", "needs_reconfirmation", "committed"} or review is None:
             raise CapabilityRequestConflict(
                 "Resolve missing conditions and reassess before committing"

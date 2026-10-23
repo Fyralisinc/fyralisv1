@@ -189,7 +189,11 @@ def validate_capability_review(
     if review.disposition == "retained" and not review.capabilities:
         raise ValueError("Retained review must name exact issued capabilities")
     if not set(review.capabilities) <= issued:
-        raise ValueError("Review only exact issued active capabilities without outstanding review")
+        eligible = sorted((r.capability_id, r.version) for r in issued)
+        raise ValueError(
+            "Review only exact issued active capabilities without outstanding review. "
+            f"Eligible references: {eligible}. Refresh stale support before claiming it reviewed."
+        )
     if review.disposition == "not_supported" and (review.capabilities or writes):
         raise ValueError(
             "A not_supported review cannot accompany retained or published capabilities"
