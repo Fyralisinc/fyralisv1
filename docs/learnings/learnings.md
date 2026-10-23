@@ -1,5 +1,23 @@
 # Engineering learnings
 
+## 2026-10-23 — Closing a human evidence loop crosses more than reply storage
+
+A saved human answer is not yet learned capability knowledge. The complete interaction must cross
+source classification, native identity/State admission, newly exposed inquiry-context correction,
+question continuity, capability publication and request/Goal reassessment. An acknowledged report
+that leaves State unchanged still needs its original source delivered to the targeted review.
+
+Historical knowledge must retain historical read scope while rechecking current permissions.
+Reusing mutable inquiry support for an old capability can make ordinary later progress erase its
+readability; reuse frozen inquiry read receipts instead. Retaining both requested historical and
+current capability versions also requires version selection independent of read order.
+
+Prove corrected success through native tools, not rejection alone. Keep authored discovery and
+responses distinct from live model competence. The cement fixture now checks wrong-recipient
+correction, non-changing and incomplete answers, inquiry reuse, conditional reassessment, existing
+Goal invalidation, revocation/restoration and fresh-process zero-generation replay.
+[Full proof and limits](../reports/capability-inquiry-loop-20261023.md).
+
 ## LRN-20261023-PARTIAL-ADMISSION — Separate descriptive mapping from explanatory admission
 
 The actual Alpen model never attempted capability publication: research-oriented selection and

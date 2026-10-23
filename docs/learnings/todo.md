@@ -1,5 +1,16 @@
 # Explicitly deferred work
 
+## 2026-10-23 — Completed: provider-disabled capability inquiry loop
+
+The requested four connections are implemented and mechanically qualified on the existing
+capability branch: targeted need -> linked canonical inquiry/named question -> attributed native
+answer intake -> capability revision and reassessment. No new inquiry queue or background worker.
+The complete native proof and 118 affected-path checks pass; a fresh process replays with providers
+blocked. Backend delivery through an external UI/channel and live semantic/value qualification are
+not claimed. Existing live qualification and historical-codec retention items below remain open;
+no new model allowance or human-pause change is authorized.
+See [delivery, cleanup and remaining boundaries](../reports/capability-inquiry-loop-20261023.md).
+
 ## 2026-10-23 — Preserve immutable capability assessment decoding
 
 Owner: Learning capability feature/root. New writes use `CapabilityGrounding`; retain the v48

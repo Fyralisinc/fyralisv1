@@ -92,6 +92,7 @@ from fyralis_evaluation import (
     SemanticObligations,
     evaluate_semantic_obligations,
 )
+from tests.goals.test_unified_goal_reasoning import postgres_database_url as postgres_database_url
 from tests.retrieval.conftest import (
     bind_objects,
     commit_evidence,
@@ -351,7 +352,7 @@ def test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence(
     assert first_outcome.memory_commit is None
     assert first_outcome.object_state_receipt is not None
     assert first_provider.requests[0].object_local_states == ()
-    assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v12"
+    assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v13"
     assert first_provider.requests[0].signal_types[0].model_dump(mode="json") == {
         "signal_type": "issue_tracker.issue.fields.description",
         "description": (

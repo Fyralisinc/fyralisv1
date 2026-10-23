@@ -10,6 +10,11 @@ from pydantic import ValidationError
 
 from fyralis.semantic_loop import LearningHypothesisOutput
 from fyralis.semantic_loop.capabilities import CapabilityReview, validate_capability_review
+from fyralis.semantic_loop.capability_inquiries import (
+    CapabilityHumanQuestion,
+    CapabilityRequestAssessment,
+    validate_capability_need_result,
+)
 from fyralis.semantic_loop.learning_assessment import (
     LearningMeaningAssessment,
     assess_learning_meaning,
@@ -138,6 +143,8 @@ def decode_learning_submission(
         "proposal",
         "search_questions",
         "capability_review",
+        "request_assessment",
+        "human_question",
     }
     if isinstance(value, dict) and (extra := set(value) - allowed):
         return None, [
@@ -196,6 +203,11 @@ def learning_effect_schema(*, capability_review_required: bool = False) -> dict[
         cast(dict[str, object], schema["properties"])["capability_review"] = capability_schema(
             CapabilityReview
         )
+        for name, model in (
+            ("request_assessment", CapabilityRequestAssessment),
+            ("human_question", CapabilityHumanQuestion),
+        ):
+            cast(dict[str, object], schema["properties"])[name] = capability_schema(model)
         if capability_review_required:
             cast(list[str], schema["required"]).append("capability_review")
         branches.append(schema)
@@ -416,7 +428,7 @@ def decode_learning_effect(
         return None, [{"path": "/", "message": "Provide exactly one result object."}]
     value = envelope["result"]
     decision = value.get("decision")
-    common = {"decision", "reason", "capability_review"}
+    common = {"decision", "reason", "capability_review", "request_assessment", "human_question"}
     allowed = {
         "no_candidate": common,
         "investigation": common
@@ -469,8 +481,9 @@ def decode_learning_effect(
         else None
     )
     canonical: dict[str, Any] = {"decision": decision, "reason": value.get("reason")}
-    if "capability_review" in value:
-        canonical["capability_review"] = value["capability_review"]
+    for name in ("capability_review", "request_assessment", "human_question"):
+        if name in value:
+            canonical[name] = value[name]
     if context.capability_review_required:
         try:
             review = (
@@ -616,6 +629,11 @@ def decode_learning_effect(
                 "reuse_investigation_id": value.get("reuse_investigation_id"),
             }
     output, issues = decode_learning_submission({"result": canonical})
+    if output is not None:
+        try:
+            validate_capability_need_result(context, output)
+        except ValueError as error:
+            return None, [{"path": "/result/request_assessment", "message": str(error)}]
     if issues and decision in {
         "investigation",
         "resolve_investigation",

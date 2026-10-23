@@ -48081,6 +48081,819 @@
       "binding"
     ]
   },
+  "fyralis.app.capability_inquiries.CapabilityAnswerReceipt": {
+    "additionalProperties": false,
+    "properties": {
+      "evidence_id": {
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "investigation_id": {
+        "title": "Investigation Id",
+        "type": "string"
+      },
+      "question_id": {
+        "title": "Question Id",
+        "type": "string"
+      },
+      "replayed": {
+        "title": "Replayed",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "evidence_id",
+      "question_id",
+      "investigation_id",
+      "replayed"
+    ]
+  },
+  "fyralis.app.capability_inquiries.CapabilityHumanAnswer": {
+    "additionalProperties": false,
+    "properties": {
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "question_id": {
+        "minLength": 1,
+        "title": "Question Id",
+        "type": "string"
+      },
+      "response_text": {
+        "maxLength": 20000,
+        "minLength": 1,
+        "title": "Response Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "command_id",
+      "question_id",
+      "response_text"
+    ]
+  },
+  "fyralis.app.capability_inquiries.CapabilityInquiryReview": {
+    "$defs": {
+      "CapabilityHumanQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Condition",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "recipient_object_id": {
+            "title": "Recipient Object Id",
+            "type": "string"
+          },
+          "routing_observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Routing Observations",
+            "type": "array"
+          },
+          "routing_reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Routing Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "condition",
+          "recipient_object_id",
+          "routing_reason",
+          "routing_observations"
+        ],
+        "title": "CapabilityHumanQuestion",
+        "type": "object"
+      },
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
+      "CapabilityRequestAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "missing_conditions": {
+            "default": [],
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Missing Conditions",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "conditional",
+              "blocked",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability",
+          "status",
+          "summary",
+          "observations"
+        ],
+        "title": "CapabilityRequestAssessment",
+        "type": "object"
+      },
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      },
+      "LearningStateWriteOutcome": {
+        "additionalProperties": false,
+        "description": "Durable acknowledgement for one provider-free Learning invocation.",
+        "properties": {
+          "admission_receipt_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Admission Receipt Digest",
+            "type": "string"
+          },
+          "completed_at": {
+            "format": "date-time",
+            "title": "Completed At",
+            "type": "string"
+          },
+          "learning_invocation_id": {
+            "title": "Learning Invocation Id",
+            "type": "string"
+          },
+          "object_state_receipt": {
+            "$ref": "#/$defs/ObjectLocalStateReceipt"
+          },
+          "replayed": {
+            "default": false,
+            "title": "Replayed",
+            "type": "boolean"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "learning_invocation_id",
+          "admission_receipt_digest",
+          "object_state_receipt",
+          "completed_at"
+        ],
+        "title": "LearningStateWriteOutcome",
+        "type": "object"
+      },
+      "NativeLearningPassOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "learning_run_id": {
+            "title": "Learning Run Id",
+            "type": "string"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/$defs/ScientificLearningSeedOutcome"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "paused_seed_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Paused Seed Ids",
+            "type": "array"
+          },
+          "pending_publication_seed_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Pending Publication Seed Ids",
+            "type": "array"
+          },
+          "provider_sessions": {
+            "default": 1,
+            "minimum": 0,
+            "title": "Provider Sessions",
+            "type": "integer"
+          },
+          "replayed": {
+            "default": false,
+            "title": "Replayed",
+            "type": "boolean"
+          },
+          "status": {
+            "default": "completed",
+            "enum": [
+              "completed",
+              "budget_paused",
+              "publication_pending"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "learning_run_id",
+          "outcomes"
+        ],
+        "title": "NativeLearningPassOutcome",
+        "type": "object"
+      },
+      "ObjectLocalStateReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "supports": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ObjectLocalStateSupportReceipt"
+            },
+            "title": "Supports",
+            "type": "array"
+          },
+          "updates": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ObjectLocalStateUpdateReceipt"
+            },
+            "title": "Updates",
+            "type": "array"
+          }
+        },
+        "title": "ObjectLocalStateReceipt",
+        "type": "object"
+      },
+      "ObjectLocalStateSupportReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "object_id": {
+            "title": "Object Id",
+            "type": "string"
+          },
+          "support_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Support Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_id",
+          "entry_version_id",
+          "evidence_id",
+          "support_digest"
+        ],
+        "title": "ObjectLocalStateSupportReceipt",
+        "type": "object"
+      },
+      "ObjectLocalStateUpdateReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "effect_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Effect Digest",
+            "type": "string"
+          },
+          "object_id": {
+            "title": "Object Id",
+            "type": "string"
+          },
+          "state_version": {
+            "minimum": 1,
+            "title": "State Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "object_id",
+          "state_version",
+          "effect_digest"
+        ],
+        "title": "ObjectLocalStateUpdateReceipt",
+        "type": "object"
+      },
+      "ScientificLearningSeedOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "admission_receipt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ShadowLearningReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "capability_writes": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/CapabilityReference"
+            },
+            "title": "Capability Writes",
+            "type": "array"
+          },
+          "completed_at": {
+            "format": "date-time",
+            "title": "Completed At",
+            "type": "string"
+          },
+          "disposition": {
+            "enum": [
+              "no_candidate",
+              "investigation",
+              "publication_pending",
+              "learned_belief",
+              "admission_rejected",
+              "reviewed_without_change",
+              "inquiry_resolved",
+              "inquiry_rejected"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "investigation_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Investigation Ids",
+            "type": "array"
+          },
+          "provider_calls": {
+            "minimum": 0,
+            "title": "Provider Calls",
+            "type": "integer"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "replayed": {
+            "default": false,
+            "title": "Replayed",
+            "type": "boolean"
+          },
+          "search_count": {
+            "minimum": 0,
+            "title": "Search Count",
+            "type": "integer"
+          },
+          "seed_id": {
+            "minLength": 1,
+            "title": "Seed Id",
+            "type": "string"
+          },
+          "state_write": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/LearningStateWriteOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "seed_id",
+          "disposition",
+          "provider_calls",
+          "search_count",
+          "reason",
+          "completed_at"
+        ],
+        "title": "ScientificLearningSeedOutcome",
+        "type": "object"
+      },
+      "ShadowLearningReceipt": {
+        "additionalProperties": false,
+        "description": "Digest-bound result of trusted shadow admission; ``would_write`` is always false.",
+        "properties": {
+          "assessed_grounding_case_count": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Assessed Grounding Case Count"
+          },
+          "basis_entry_version_ids": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Basis Entry Version Ids",
+            "type": "array"
+          },
+          "basis_trajectory_ids": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Basis Trajectory Ids",
+            "type": "array"
+          },
+          "candidate_id": {
+            "minLength": 1,
+            "title": "Candidate Id",
+            "type": "string"
+          },
+          "context_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Context Digest",
+            "type": "string"
+          },
+          "disposition": {
+            "enum": [
+              "candidate",
+              "rejected"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          },
+          "found_counterexample_trajectory_ids": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Found Counterexample Trajectory Ids",
+            "type": "array"
+          },
+          "independent_episode_count": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Independent Episode Count"
+          },
+          "natural_owner_id": {
+            "title": "Natural Owner Id",
+            "type": "string"
+          },
+          "proposal_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Proposal Digest",
+            "type": "string"
+          },
+          "receipt_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Receipt Digest",
+            "type": "string"
+          },
+          "rejection_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rejection Reasons",
+            "type": "array"
+          },
+          "reviewed_counterexample_trajectory_ids": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Reviewed Counterexample Trajectory Ids",
+            "type": "array"
+          },
+          "reviewed_falsification_test_trajectory_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Reviewed Falsification Test Trajectory Ids",
+            "type": "array"
+          },
+          "shadow_learning_version": {
+            "default": "shadow-learning-v2",
+            "enum": [
+              "shadow-learning-v1",
+              "shadow-learning-v2",
+              "shadow-learning-v3",
+              "shadow-learning-v4",
+              "shadow-learning-v5"
+            ],
+            "title": "Shadow Learning Version",
+            "type": "string"
+          },
+          "would_write": {
+            "const": false,
+            "default": false,
+            "title": "Would Write",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "candidate_id",
+          "context_digest",
+          "proposal_digest",
+          "disposition",
+          "rejection_reasons",
+          "natural_owner_id",
+          "basis_trajectory_ids",
+          "basis_entry_version_ids",
+          "reviewed_counterexample_trajectory_ids",
+          "found_counterexample_trajectory_ids",
+          "receipt_digest"
+        ],
+        "title": "ShadowLearningReceipt",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "assessment": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityRequestAssessment"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "human_question": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityHumanQuestion"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "investigation_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Investigation Id"
+      },
+      "learning_run_id": {
+        "title": "Learning Run Id",
+        "type": "string"
+      },
+      "question": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Question"
+      },
+      "question_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Question Id"
+      },
+      "resolution_need": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Resolution Need"
+      },
+      "result": {
+        "$ref": "#/$defs/NativeLearningPassOutcome"
+      }
+    },
+    "required": [
+      "learning_run_id",
+      "result"
+    ]
+  },
+  "fyralis.app.capability_inquiries.CapabilityIssuedQuestion": {
+    "$defs": {
+      "CapabilityHumanQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Condition",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "recipient_object_id": {
+            "title": "Recipient Object Id",
+            "type": "string"
+          },
+          "routing_observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Routing Observations",
+            "type": "array"
+          },
+          "routing_reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Routing Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "condition",
+          "recipient_object_id",
+          "routing_reason",
+          "routing_observations"
+        ],
+        "title": "CapabilityHumanQuestion",
+        "type": "object"
+      },
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "human_question": {
+        "$ref": "#/$defs/CapabilityHumanQuestion"
+      },
+      "investigation_id": {
+        "title": "Investigation Id",
+        "type": "string"
+      },
+      "question": {
+        "title": "Question",
+        "type": "string"
+      },
+      "question_id": {
+        "title": "Question Id",
+        "type": "string"
+      },
+      "resolution_need": {
+        "title": "Resolution Need",
+        "type": "string"
+      }
+    },
+    "required": [
+      "question_id",
+      "investigation_id",
+      "question",
+      "resolution_need",
+      "human_question"
+    ]
+  },
   "fyralis.app.decisions.DecisionCommitRequest": {
     "additionalProperties": false,
     "properties": {
@@ -93298,6 +94111,244 @@
       "record"
     ]
   },
+  "fyralis.semantic_loop.capability_inquiries.CapabilityHumanQuestion": {
+    "$defs": {
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "condition": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Condition",
+        "type": "string"
+      },
+      "question": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Question",
+        "type": "string"
+      },
+      "recipient_object_id": {
+        "title": "Recipient Object Id",
+        "type": "string"
+      },
+      "routing_observations": {
+        "items": {
+          "$ref": "#/$defs/LearningObservation"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Routing Observations",
+        "type": "array"
+      },
+      "routing_reason": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Routing Reason",
+        "type": "string"
+      }
+    },
+    "required": [
+      "question",
+      "condition",
+      "recipient_object_id",
+      "routing_reason",
+      "routing_observations"
+    ]
+  },
+  "fyralis.semantic_loop.capability_inquiries.CapabilityNeed": {
+    "$defs": {
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "answer_evidence_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Answer Evidence Id"
+      },
+      "capability": {
+        "$ref": "#/$defs/CapabilityReference"
+      },
+      "materiality": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Materiality",
+        "type": "string"
+      },
+      "requested_outcome": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Requested Outcome",
+        "type": "string"
+      },
+      "resume_investigation_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Resume Investigation Id"
+      }
+    },
+    "required": [
+      "capability",
+      "requested_outcome",
+      "materiality"
+    ]
+  },
+  "fyralis.semantic_loop.capability_inquiries.CapabilityRequestAssessment": {
+    "$defs": {
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "capability": {
+        "$ref": "#/$defs/CapabilityReference"
+      },
+      "missing_conditions": {
+        "default": [],
+        "items": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 12,
+        "title": "Missing Conditions",
+        "type": "array"
+      },
+      "observations": {
+        "items": {
+          "$ref": "#/$defs/LearningObservation"
+        },
+        "maxItems": 64,
+        "minItems": 1,
+        "title": "Observations",
+        "type": "array"
+      },
+      "status": {
+        "enum": [
+          "supported",
+          "conditional",
+          "blocked",
+          "unknown"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "summary": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Summary",
+        "type": "string"
+      }
+    },
+    "required": [
+      "capability",
+      "status",
+      "summary",
+      "observations"
+    ]
+  },
   "fyralis.semantic_loop.decisions.Decision": {
     "$defs": {
       "DecisionOption": {
@@ -102551,6 +103602,51 @@
         "title": "ActiveSynthesizedEntry",
         "type": "object"
       },
+      "CandidateBackendSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "dimensions": {
+            "minimum": 1,
+            "title": "Dimensions",
+            "type": "integer"
+          },
+          "generation_id": {
+            "minLength": 1,
+            "title": "Generation Id",
+            "type": "string"
+          },
+          "indexed_evidence_sequence": {
+            "minimum": 0,
+            "title": "Indexed Evidence Sequence",
+            "type": "integer"
+          },
+          "indexed_semantic_version": {
+            "minimum": 0,
+            "title": "Indexed Semantic Version",
+            "type": "integer"
+          },
+          "model_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Model Digest",
+            "type": "string"
+          },
+          "model_id": {
+            "minLength": 1,
+            "title": "Model Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "generation_id",
+          "model_id",
+          "model_digest",
+          "dimensions",
+          "indexed_semantic_version",
+          "indexed_evidence_sequence"
+        ],
+        "title": "CandidateBackendSnapshot",
+        "type": "object"
+      },
       "CapabilityAssessment": {
         "additionalProperties": false,
         "description": "Learning's assessment of a scoped ability, independent of current availability.",
@@ -102579,6 +103675,565 @@
           "confidence"
         ],
         "title": "CapabilityAssessment",
+        "type": "object"
+      },
+      "CapabilityDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "conditions": {
+            "default": [],
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Conditions",
+            "type": "array"
+          },
+          "exclusions": {
+            "default": [],
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Exclusions",
+            "type": "array"
+          },
+          "handoffs": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/CapabilityHandoff"
+            },
+            "maxItems": 32,
+            "title": "Handoffs",
+            "type": "array"
+          },
+          "inputs": {
+            "default": [],
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Inputs",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "outcome": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Outcome",
+            "type": "string"
+          },
+          "outputs": {
+            "default": [],
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Outputs",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/$defs/CapabilityStep"
+            },
+            "maxItems": 24,
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          },
+          "unknowns": {
+            "default": [],
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Unknowns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "outcome",
+          "steps"
+        ],
+        "title": "CapabilityDefinition",
+        "type": "object"
+      },
+      "CapabilityEpisode": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "step_status": {
+            "additionalProperties": {
+              "enum": [
+                "reported_done",
+                "blocked",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "propertyNames": {
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "title": "Step Status",
+            "type": "object"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          },
+          "support": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Support",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "summary",
+          "step_status",
+          "support"
+        ],
+        "title": "CapabilityEpisode",
+        "type": "object"
+      },
+      "CapabilityGrounding": {
+        "additionalProperties": false,
+        "description": "Descriptive evidence, not a scientific claim of recurrence or reliability.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "reported_action",
+              "reported_practice"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Limits",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "scope",
+          "observations",
+          "limits"
+        ],
+        "title": "CapabilityGrounding",
+        "type": "object"
+      },
+      "CapabilityHandoff": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Condition",
+            "type": "string"
+          },
+          "source_step": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Source Step",
+            "type": "string"
+          },
+          "support": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Support",
+            "type": "array"
+          },
+          "target_step": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Target Step",
+            "type": "string"
+          },
+          "transferred": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Transferred",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_step",
+          "target_step",
+          "condition",
+          "transferred",
+          "support"
+        ],
+        "title": "CapabilityHandoff",
+        "type": "object"
+      },
+      "CapabilityNeed": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Answer Evidence Id"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "materiality": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Materiality",
+            "type": "string"
+          },
+          "requested_outcome": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Requested Outcome",
+            "type": "string"
+          },
+          "resume_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resume Investigation Id"
+          }
+        },
+        "required": [
+          "capability",
+          "requested_outcome",
+          "materiality"
+        ],
+        "title": "CapabilityNeed",
+        "type": "object"
+      },
+      "CapabilityRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityGrounding"
+              },
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              }
+            ],
+            "title": "Assessment"
+          },
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "definition": {
+            "$ref": "#/$defs/CapabilityDefinition"
+          },
+          "definition_version": {
+            "minimum": 1,
+            "title": "Definition Version",
+            "type": "integer"
+          },
+          "episodes": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/CapabilityEpisode"
+            },
+            "maxItems": 32,
+            "title": "Episodes",
+            "type": "array"
+          },
+          "provider_object_id": {
+            "title": "Provider Object Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "retired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version",
+          "definition_version",
+          "provider_object_id",
+          "status",
+          "definition",
+          "assessment"
+        ],
+        "title": "CapabilityRecord",
+        "type": "object"
+      },
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
+      "CapabilityStep": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Action",
+            "type": "string"
+          },
+          "component": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "inputs": {
+            "default": [],
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Inputs",
+            "type": "array"
+          },
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "outputs": {
+            "default": [],
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Outputs",
+            "type": "array"
+          },
+          "role": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Role",
+            "type": "string"
+          },
+          "support": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Support",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "action",
+          "role",
+          "support"
+        ],
+        "title": "CapabilityStep",
+        "type": "object"
+      },
+      "CapabilityView": {
+        "additionalProperties": false,
+        "properties": {
+          "needs_review": {
+            "default": false,
+            "title": "Needs Review",
+            "type": "boolean"
+          },
+          "record": {
+            "$ref": "#/$defs/CapabilityRecord"
+          },
+          "review_reasons": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Review Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "record"
+        ],
+        "title": "CapabilityView",
+        "type": "object"
+      },
+      "InquiryReadReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Digest",
+            "type": "string"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "investigation_id": {
+            "minLength": 1,
+            "title": "Investigation Id",
+            "type": "string"
+          },
+          "object_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Object Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "investigation_id",
+          "digest",
+          "evidence_ids",
+          "object_ids"
+        ],
+        "title": "InquiryReadReceipt",
+        "type": "object"
+      },
+      "LearningAssessedCase": {
+        "additionalProperties": false,
+        "properties": {
+          "counterexample": {
+            "title": "Counterexample",
+            "type": "boolean"
+          },
+          "falsification_test": {
+            "title": "Falsification Test",
+            "type": "boolean"
+          },
+          "grounding": {
+            "title": "Grounding",
+            "type": "boolean"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "observations",
+          "grounding",
+          "falsification_test",
+          "counterexample"
+        ],
+        "title": "LearningAssessedCase",
         "type": "object"
       },
       "LearningFrontierEntry": {
@@ -102847,6 +104502,118 @@
         "title": "LearningInvestigationContext",
         "type": "object"
       },
+      "LearningMeaningAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "case_separation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Case Separation",
+            "type": "string"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/$defs/LearningAssessedCase"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "claim_change": {
+            "enum": [
+              "new",
+              "retained",
+              "narrowed",
+              "strengthened",
+              "retired"
+            ],
+            "title": "Claim Change",
+            "type": "string"
+          },
+          "comparison_unit": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Comparison Unit",
+            "type": "string"
+          },
+          "contribution": {
+            "enum": [
+              "additional_understanding",
+              "already_represented"
+            ],
+            "title": "Contribution",
+            "type": "string"
+          },
+          "contribution_explanation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Contribution Explanation",
+            "type": "string"
+          },
+          "owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Object Id"
+          },
+          "owner_reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Owner Reason",
+            "type": "string"
+          },
+          "related_entry_version_ids": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Related Entry Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "claim_change",
+          "comparison_unit",
+          "cases",
+          "case_separation",
+          "contribution",
+          "contribution_explanation",
+          "related_entry_version_ids",
+          "owner_object_id",
+          "owner_reason"
+        ],
+        "title": "LearningMeaningAssessment",
+        "type": "object"
+      },
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      },
       "LearningOwnerCandidate": {
         "additionalProperties": false,
         "properties": {
@@ -102989,6 +104756,116 @@
         ],
         "title": "PrincipalContext",
         "type": "object"
+      },
+      "RetrievalSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "access_policy_version": {
+            "minimum": 1,
+            "title": "Access Policy Version",
+            "type": "integer"
+          },
+          "access_scope_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Access Scope Digest",
+            "type": "string"
+          },
+          "binding_cutoff_sequence": {
+            "minimum": 0,
+            "title": "Binding Cutoff Sequence",
+            "type": "integer"
+          },
+          "candidate_backend": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CandidateBackendSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "candidate_backend_omission": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Candidate Backend Omission"
+          },
+          "compiler_version": {
+            "default": "deterministic-query-v7",
+            "minLength": 1,
+            "title": "Compiler Version",
+            "type": "string"
+          },
+          "document_catalog_version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Document Catalog Version",
+            "type": "integer"
+          },
+          "document_entitlement_version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Document Entitlement Version",
+            "type": "integer"
+          },
+          "evidence_cutoff_sequence": {
+            "minimum": 0,
+            "title": "Evidence Cutoff Sequence",
+            "type": "integer"
+          },
+          "frozen_at": {
+            "format": "date-time",
+            "title": "Frozen At",
+            "type": "string"
+          },
+          "fusion_version": {
+            "default": "integer-rrf-v5",
+            "minLength": 1,
+            "title": "Fusion Version",
+            "type": "string"
+          },
+          "object_cutoff_version": {
+            "minimum": 0,
+            "title": "Object Cutoff Version",
+            "type": "integer"
+          },
+          "program_version": {
+            "default": "retrieval-algebra-v3",
+            "minLength": 1,
+            "title": "Program Version",
+            "type": "string"
+          },
+          "scope_id": {
+            "title": "Scope Id",
+            "type": "string"
+          },
+          "semantic_cutoff_version": {
+            "minimum": 0,
+            "title": "Semantic Cutoff Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scope_id",
+          "frozen_at",
+          "evidence_cutoff_sequence",
+          "semantic_cutoff_version",
+          "object_cutoff_version",
+          "binding_cutoff_sequence",
+          "access_policy_version",
+          "access_scope_digest"
+        ],
+        "title": "RetrievalSnapshot",
+        "type": "object"
       }
     },
     "additionalProperties": false,
@@ -103001,6 +104878,47 @@
         "maxItems": 16,
         "title": "Active Synthesized Entries",
         "type": "array"
+      },
+      "capability_inquiry_reads": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/InquiryReadReceipt"
+        },
+        "title": "Capability Inquiry Reads",
+        "type": "array"
+      },
+      "capability_need": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityNeed"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "capability_principal": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/PrincipalContext"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "capability_snapshot": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RetrievalSnapshot"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "frontier_entries": {
         "items": {
@@ -103052,6 +104970,17 @@
         },
         "title": "Pending Work Claims",
         "type": "array"
+      },
+      "requested_capability": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityView"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "required_challenges": {
         "default": [],
@@ -103181,6 +105110,51 @@
         "title": "CapabilityAssessment",
         "type": "object"
       },
+      "CapabilityHumanQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Condition",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "recipient_object_id": {
+            "title": "Recipient Object Id",
+            "type": "string"
+          },
+          "routing_observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Routing Observations",
+            "type": "array"
+          },
+          "routing_reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Routing Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "condition",
+          "recipient_object_id",
+          "routing_reason",
+          "routing_observations"
+        ],
+        "title": "CapabilityHumanQuestion",
+        "type": "object"
+      },
       "CapabilityReference": {
         "additionalProperties": false,
         "properties": {
@@ -103201,6 +105175,58 @@
           "version"
         ],
         "title": "CapabilityReference",
+        "type": "object"
+      },
+      "CapabilityRequestAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "missing_conditions": {
+            "default": [],
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Missing Conditions",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "conditional",
+              "blocked",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability",
+          "status",
+          "summary",
+          "observations"
+        ],
+        "title": "CapabilityRequestAssessment",
         "type": "object"
       },
       "CapabilityReview": {
@@ -103384,6 +105410,17 @@
             "title": "Grounding Trajectory Ids",
             "type": "array"
           },
+          "human_question": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityHumanQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "proposal": {
             "anyOf": [
               {
@@ -103399,6 +105436,17 @@
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "request_assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityRequestAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "search_questions": {
             "default": [],
@@ -105964,6 +108012,51 @@
         "title": "CapabilityAssessment",
         "type": "object"
       },
+      "CapabilityHumanQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Condition",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "recipient_object_id": {
+            "title": "Recipient Object Id",
+            "type": "string"
+          },
+          "routing_observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Routing Observations",
+            "type": "array"
+          },
+          "routing_reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Routing Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "condition",
+          "recipient_object_id",
+          "routing_reason",
+          "routing_observations"
+        ],
+        "title": "CapabilityHumanQuestion",
+        "type": "object"
+      },
       "CapabilityReference": {
         "additionalProperties": false,
         "properties": {
@@ -105984,6 +108077,58 @@
           "version"
         ],
         "title": "CapabilityReference",
+        "type": "object"
+      },
+      "CapabilityRequestAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "missing_conditions": {
+            "default": [],
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Missing Conditions",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "conditional",
+              "blocked",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability",
+          "status",
+          "summary",
+          "observations"
+        ],
+        "title": "CapabilityRequestAssessment",
         "type": "object"
       },
       "CapabilityReview": {
@@ -106366,6 +108511,17 @@
         "title": "Grounding Trajectory Ids",
         "type": "array"
       },
+      "human_question": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityHumanQuestion"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "proposal": {
         "anyOf": [
           {
@@ -106381,6 +108537,17 @@
         "minLength": 1,
         "title": "Reason",
         "type": "string"
+      },
+      "request_assessment": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityRequestAssessment"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "search_questions": {
         "default": [],
@@ -106834,6 +109001,57 @@
           "support"
         ],
         "title": "CapabilityHandoff",
+        "type": "object"
+      },
+      "CapabilityNeed": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Answer Evidence Id"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "materiality": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Materiality",
+            "type": "string"
+          },
+          "requested_outcome": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Requested Outcome",
+            "type": "string"
+          },
+          "resume_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resume Investigation Id"
+          }
+        },
+        "required": [
+          "capability",
+          "requested_outcome",
+          "materiality"
+        ],
+        "title": "CapabilityNeed",
         "type": "object"
       },
       "CapabilityRecord": {
@@ -107944,6 +110162,43 @@
           "investigation_ids"
         ],
         "title": "InquiryLookupDelivery",
+        "type": "object"
+      },
+      "InquiryReadReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Digest",
+            "type": "string"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "investigation_id": {
+            "minLength": 1,
+            "title": "Investigation Id",
+            "type": "string"
+          },
+          "object_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Object Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "investigation_id",
+          "digest",
+          "evidence_ids",
+          "object_ids"
+        ],
+        "title": "InquiryReadReceipt",
         "type": "object"
       },
       "InvestigationLookupItem": {
@@ -109429,6 +111684,25 @@
         },
         "title": "Capability Context",
         "type": "array"
+      },
+      "capability_inquiry_reads": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/InquiryReadReceipt"
+        },
+        "title": "Capability Inquiry Reads",
+        "type": "array"
+      },
+      "capability_need": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityNeed"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "capability_review_required": {
         "default": false,
@@ -112263,6 +114537,124 @@
   },
   "fyralis.semantic_loop.scientific_learning.ScientificLearningFrontierRequest": {
     "$defs": {
+      "CandidateBackendSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "dimensions": {
+            "minimum": 1,
+            "title": "Dimensions",
+            "type": "integer"
+          },
+          "generation_id": {
+            "minLength": 1,
+            "title": "Generation Id",
+            "type": "string"
+          },
+          "indexed_evidence_sequence": {
+            "minimum": 0,
+            "title": "Indexed Evidence Sequence",
+            "type": "integer"
+          },
+          "indexed_semantic_version": {
+            "minimum": 0,
+            "title": "Indexed Semantic Version",
+            "type": "integer"
+          },
+          "model_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Model Digest",
+            "type": "string"
+          },
+          "model_id": {
+            "minLength": 1,
+            "title": "Model Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "generation_id",
+          "model_id",
+          "model_digest",
+          "dimensions",
+          "indexed_semantic_version",
+          "indexed_evidence_sequence"
+        ],
+        "title": "CandidateBackendSnapshot",
+        "type": "object"
+      },
+      "CapabilityNeed": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Answer Evidence Id"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "materiality": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Materiality",
+            "type": "string"
+          },
+          "requested_outcome": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Requested Outcome",
+            "type": "string"
+          },
+          "resume_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resume Investigation Id"
+          }
+        },
+        "required": [
+          "capability",
+          "requested_outcome",
+          "materiality"
+        ],
+        "title": "CapabilityNeed",
+        "type": "object"
+      },
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
       "PrincipalContext": {
         "additionalProperties": false,
         "properties": {
@@ -112296,10 +114688,142 @@
         ],
         "title": "PrincipalContext",
         "type": "object"
+      },
+      "RetrievalSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "access_policy_version": {
+            "minimum": 1,
+            "title": "Access Policy Version",
+            "type": "integer"
+          },
+          "access_scope_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Access Scope Digest",
+            "type": "string"
+          },
+          "binding_cutoff_sequence": {
+            "minimum": 0,
+            "title": "Binding Cutoff Sequence",
+            "type": "integer"
+          },
+          "candidate_backend": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CandidateBackendSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "candidate_backend_omission": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Candidate Backend Omission"
+          },
+          "compiler_version": {
+            "default": "deterministic-query-v7",
+            "minLength": 1,
+            "title": "Compiler Version",
+            "type": "string"
+          },
+          "document_catalog_version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Document Catalog Version",
+            "type": "integer"
+          },
+          "document_entitlement_version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Document Entitlement Version",
+            "type": "integer"
+          },
+          "evidence_cutoff_sequence": {
+            "minimum": 0,
+            "title": "Evidence Cutoff Sequence",
+            "type": "integer"
+          },
+          "frozen_at": {
+            "format": "date-time",
+            "title": "Frozen At",
+            "type": "string"
+          },
+          "fusion_version": {
+            "default": "integer-rrf-v5",
+            "minLength": 1,
+            "title": "Fusion Version",
+            "type": "string"
+          },
+          "object_cutoff_version": {
+            "minimum": 0,
+            "title": "Object Cutoff Version",
+            "type": "integer"
+          },
+          "program_version": {
+            "default": "retrieval-algebra-v3",
+            "minLength": 1,
+            "title": "Program Version",
+            "type": "string"
+          },
+          "scope_id": {
+            "title": "Scope Id",
+            "type": "string"
+          },
+          "semantic_cutoff_version": {
+            "minimum": 0,
+            "title": "Semantic Cutoff Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scope_id",
+          "frozen_at",
+          "evidence_cutoff_sequence",
+          "semantic_cutoff_version",
+          "object_cutoff_version",
+          "binding_cutoff_sequence",
+          "access_policy_version",
+          "access_scope_digest"
+        ],
+        "title": "RetrievalSnapshot",
+        "type": "object"
       }
     },
     "additionalProperties": false,
     "properties": {
+      "capability_need": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityNeed"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "capability_snapshot": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RetrievalSnapshot"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "learning_run_id": {
         "title": "Learning Run Id",
         "type": "string"

@@ -1,5 +1,21 @@
 # Current implementation context
 
+## 2026-10-23 — Capability gap to human evidence to reassessment
+
+On the existing capability branch, v50/promptv62 adds targeted capability needs to the same native
+Learning loop. Saved inputs/results link a missing condition to a canonical inquiry and an
+explicit question for an evidence-backed Person. Existing human Evidence custody and native
+identity/State intake accept the attributed reply; targeted Learning revises capability knowledge
+and reassesses the request. A non-changing/incomplete answer can keep the inquiry open and ask a
+follow-up. Frozen inquiry read receipts preserve historical capability authorization after progress;
+existing capability events invalidate dependent Goals. No new queue, worker or model role.
+
+The composed backend API and actual MCP/source/publication/restart loop pass with providers
+blocked. The scoped 118-check selection passes; strict core typing, contract and lint gates pass.
+This is authored mechanics proof, not live discovery/question quality, external delivery or physical
+execution. Serving data, existing pauses, normal five-batch discovery and closed budgets remain
+unchanged. See [implementation, full loop proof and limits](../reports/capability-inquiry-loop-20261023.md).
+
 ## 2026-10-23 — Partial capability admission repaired; autonomous result unproved
 
 On `codex/learning-first-class-capabilities`, v49/promptv61 separates descriptive capabilities

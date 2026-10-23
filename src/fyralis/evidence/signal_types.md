@@ -1,6 +1,6 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v12`
+Catalog-Version: `signal-types-v13`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
@@ -390,3 +390,13 @@ An immutable event recorded atomically with an authorized Decision commit. It na
 authenticated Person, exact question, chosen declared option and related goals. Preserve the
 choice and attribution. The choice does not establish execution, goal achievement, causal impact,
 or authority beyond the original governed request.
+
+## `human_capability_clarification.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An immutable authenticated reply from the named recipient of a capability inquiry. Preserve the
+person's exact report, date, quantity, conditions and uncertainty. It may establish a qualified
+operating description or a remaining evidence need. It does not verify performance, reserve
+capacity, authorize execution, or change Goal intent. Reassess against the original requested
+outcome and retain unresolved conditions; an answer is not automatic inquiry resolution.

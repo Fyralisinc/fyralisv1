@@ -149,10 +149,7 @@ class PostgresCapabilityStore:
             return CapabilityView(record=record)
         reasons = []
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            basis = {
-                ref.entry_version_id
-                for ref in capability_observations(record.assessment)
-            }
+            basis = {ref.entry_version_id for ref in capability_observations(record.assessment)}
             basis.update(
                 ref.entry_version_id for step in record.definition.steps for ref in step.support
             )
@@ -385,7 +382,12 @@ class PostgresCapabilityStore:
         )
         publication_id = hashlib.sha256(identity.encode()).hexdigest()[:24]
         digest = hashlib.sha256(publication.model_dump_json().encode()).hexdigest()
-        issued = {view.record.capability_id: view.record for view in context.capability_context}
+        # A targeted review retains the requested historical version alongside the current one.
+        # Read order must not turn an issued current version back into a stale write basis.
+        issued = {
+            view.record.capability_id: view.record
+            for view in sorted(context.capability_context, key=lambda v: v.record.version)
+        }
         with (
             self._connect() as connection,
             connection.transaction(),
@@ -435,14 +437,14 @@ class PostgresCapabilityStore:
                     "USING(tenant_id,learning_run_id) WHERE s.tenant_id=%s AND "
                     "s.seed_id=%s AND s.status='testing' AND p.status='inflight' "
                     "AND p.budget_checkpoint IS NULL AND "
-                    "b.contract_version='scientific-learning-v49' AND "
+                    "b.contract_version='scientific-learning-v50' AND "
                     "c.issued_context=%s::jsonb FOR UPDATE OF s,c,p"
                 ),
                 (str(principal.tenant_id), context.seed_id, context.model_dump_json()),
             ).fetchone()
             if active is None:
                 raise PermissionError(
-                    "Capability publication requires the exact active v49 Learning question"
+                    "Capability publication requires the exact active v50 Learning question"
                 )
             batch = cursor.execute(
                 (

@@ -1,6 +1,19 @@
 # Implementation journey
 
-## Current position — 2026-10-23 — Partial operating descriptions separated from scientific claims
+## Current position — 2026-10-23 — Capability inquiry loop closes through existing boundaries
+
+v50/promptv62 now reviews a concrete capability need without unrelated incoming batches, links its
+missing condition to a canonical inquiry and evidence-backed named question, preserves the human
+answer through existing Evidence/native intake, then updates and reassesses. No-State-change and
+incomplete answers retain uncertainty and can get a precise follow-up. Existing Goal invalidation
+and historical inquiry read receipts complete dependent refresh and durable recovery.
+
+The authored full MCP/source/publication loop and 118 scoped checks pass with providers disabled;
+a fresh Python process replays without model dispatch. No serving migration, paid call, new worker,
+queue, execution authority or pause/budget change. Live question quality and external delivery remain
+outside this proof. See [implementation, receipts and cleanup](../reports/capability-inquiry-loop-20261023.md).
+
+## Previous checkpoint — 2026-10-23 — Partial operating descriptions separated from scientific claims
 
 The failed v48 Alpen canary revealed an admission/objective mismatch: useful single-episode work
 mechanics were held to recurring scientific-claim requirements, and ordinary inquiry settlement
@@ -24330,3 +24343,19 @@ No extra model/embedding calls, full copy, serving mutation, new subsystem or de
 Current, plan, decision, reusable lesson, compatibility TODO and report records are updated.
 The v48 canary and earlier provider-free experiments remain historical evidence. Live autonomous
 behavior, broader company understanding and comparative usefulness remain unproved.
+
+## 2026-10-23 — Implemented the capability gap/question/answer/reassessment connections
+
+Added a targeted entry into native Learning and a composed coordinator over existing inquiries,
+human source custody and shared identity/State intake. Native result/material schemas expose an
+exact capability/request assessment and a quoted responsibility-based human question. A different
+recipient login can answer under an explicit grant while the Learning writer stays unchanged.
+Non-changing reports carry original source pages into review; partial answers keep the same inquiry.
+
+Full-boundary execution corrected native source classification and newly exposed inquiry context;
+frozen inquiry read receipts and newest-issued-version selection preserve later update/recovery.
+The complete cement fixture passes through actual MCP and source admission, Goal invalidation and
+version-3 reassessment, idempotence, privacy denial/restoration and fresh-process replay. The scoped
+118-check selection and strict core/static gates pass. Compact failed candidates and retirement
+receipts are preserved. No paid calls, full company copy, serving write, existing pause resumption,
+worker/queue or execution authority. [Proof and remaining boundaries](../reports/capability-inquiry-loop-20261023.md).

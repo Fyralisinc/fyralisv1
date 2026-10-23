@@ -49,6 +49,7 @@ from fyralis.semantic_loop.investigations import (
     InvestigationDecisionEffect,
     InvestigationOpenEffect,
     InvestigationStore,
+    _inquiry_read_receipt,
     _inquiry_writers_visible,
     _row_inputs_visible,
     normalize_investigation_question,
@@ -90,6 +91,7 @@ from fyralis.semantic_loop.object_states import (
 )
 from fyralis.semantic_loop.types import (
     DEFAULT_MAX_OPEN_INVESTIGATIONS,
+    InquiryReadReceipt,
     InvestigationDisposition,
     InvestigationDurability,
 )
@@ -99,7 +101,14 @@ from .capabilities import (
     CapabilityReference,
     CapabilityReview,
     CapabilityView,
+    capability_observations,
     validate_capability_review,
+)
+from .capability_inquiries import (
+    CapabilityHumanQuestion,
+    CapabilityNeed,
+    CapabilityRequestAssessment,
+    validate_capability_need_result,
 )
 from .capability_store import PostgresCapabilityStore
 from .inquiry_lookup import InquiryLookupDelivery, InvestigationLookupItem
@@ -134,9 +143,9 @@ NonEmpty = Annotated[str, Field(min_length=1)]
 ConnectionFactory = Callable[[], Connection[Any]]
 
 
-SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v49"] = "scientific-learning-v49"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v61"] = (
-    "scientific-learning-prompt-v61"
+SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v50"] = "scientific-learning-v50"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v62"] = (
+    "scientific-learning-prompt-v62"
 )
 
 
@@ -208,6 +217,19 @@ class LearningOwnerCandidate(Contract):
 
 
 class LearningDiscoveryRequest(Contract):
+    capability_inquiry_reads: tuple[InquiryReadReceipt, ...] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
+    capability_principal: PrincipalContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    capability_need: CapabilityNeed | None = Field(default=None, exclude_if=lambda v: v is None)
+    capability_snapshot: RetrievalSnapshot | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    requested_capability: CapabilityView | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     goal_context: LearningGoalContext | None = Field(default=None, exclude_if=lambda v: v is None)
     learning_run_id: RunId
     frontier_entries: Annotated[
@@ -309,6 +331,10 @@ class LearningHistoryReadReceipt(Contract):
 
 
 class LearningHypothesisRequest(Contract):
+    capability_inquiry_reads: tuple[InquiryReadReceipt, ...] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
+    capability_need: CapabilityNeed | None = Field(default=None, exclude_if=lambda v: v is None)
     capability_review_required: bool = Field(default=False, exclude_if=lambda v: not v)
     capability_writes: tuple[CapabilityReference, ...] = Field(
         default=(), exclude_if=lambda v: not v
@@ -391,6 +417,13 @@ class LearningProposal(Contract):
 
 class LearningHypothesisOutput(Contract):
     """One compact scientific judgment over issued Object-State histories."""
+
+    request_assessment: CapabilityRequestAssessment | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    human_question: CapabilityHumanQuestion | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
     capability_review: CapabilityReview | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -928,6 +961,10 @@ class LearningBatchModel(Protocol):
 
 
 class ScientificLearningFrontierRequest(Contract):
+    capability_need: CapabilityNeed | None = Field(default=None, exclude_if=lambda v: v is None)
+    capability_snapshot: RetrievalSnapshot | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     observed_through_sequence: Annotated[int, Field(ge=0)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -1020,6 +1057,14 @@ def validate_learning_discovery(
 ) -> None:
     """Validate issued references; trusted scheduling preserves pending work."""
 
+    if request.capability_need is not None:
+        if len(output.seeds) != 1:
+            raise ValueError("Select one question to assess the issued capability need")
+        if request.capability_need.resume_investigation_id is not None and (
+            output.seeds[0].resume_investigation_id
+            != request.capability_need.resume_investigation_id
+        ):
+            raise ValueError("Resume the exact inquiry linked to the human answer")
     issued = {item.entry_version_id: item for item in request.frontier_entries}
     targets = {item.entry_version_id: item for item in request.active_synthesized_entries}
     inquiries = {item.investigation_id: item for item in request.resumable_investigations}
@@ -1477,7 +1522,8 @@ class PostgresScientificLearningLoop:
                     digests[seed_id] = seed[1]
             checkpoint = {
                 "reason": (
-                    "time_budget" if pending_tool.get("tool") == "provider_deadline"
+                    "time_budget"
+                    if pending_tool.get("tool") == "provider_deadline"
                     else "tool_budget"
                 ),
                 "pending_tool": pending_tool,
@@ -1902,6 +1948,7 @@ class PostgresScientificLearningLoop:
                     "scientific-learning-v46",
                     "scientific-learning-v47",
                     "scientific-learning-v48",
+                    "scientific-learning-v49",
                     SCIENTIFIC_LEARNING_VERSION,
                 }:
                     initial = initial.model_copy(update={"complete_reads_enabled": True})
@@ -1916,10 +1963,10 @@ class PostgresScientificLearningLoop:
                     ),
                     (str(request.tenant_id), seed_id),
                 ).fetchone()
-            if (
-                capability_version is not None
-                and capability_version[0] == SCIENTIFIC_LEARNING_VERSION
-            ):
+            if capability_version is not None and capability_version[0] in {
+                "scientific-learning-v49",
+                SCIENTIFIC_LEARNING_VERSION,
+            }:
                 initial = initial.model_copy(
                     update={
                         "capability_review_required": shared_pass,
@@ -1931,6 +1978,37 @@ class PostgresScientificLearningLoop:
                         ),
                     }
                 )
+            if initial.capability_need is not None:
+                target = self.capabilities.get(
+                    request.principal, initial.capability_need.capability
+                )
+                initial = initial.model_copy(
+                    update={
+                        "capability_context": tuple(
+                            {
+                                (v.record.capability_id, v.record.version): v
+                                for v in (*initial.capability_context, target)
+                            }.values()
+                        )
+                    }
+                )
+            if initial.capability_need is not None and initial.capability_need.answer_evidence_id:
+                with self._connect() as connection:
+                    answer = connection.execute(
+                        "SELECT source_locator FROM evidence.items WHERE tenant_id=%s "
+                        "AND evidence_id=%s AND evidence_sequence<=%s",
+                        (
+                            str(request.tenant_id),
+                            str(initial.capability_need.answer_evidence_id),
+                            request.snapshot.evidence_cutoff_sequence,
+                        ),
+                    ).fetchone()
+                if answer is None:
+                    raise PermissionError("Targeted human answer is absent from this snapshot")
+                page = self._retrieval.read_source_page(
+                    request.tenant_id, request.principal, request.snapshot, answer[0], offset=0
+                )
+                initial = initial.model_copy(update={"source_read_pages": (page,)})
             context = initial
             if resume_checkpoint is not None:
                 self._authorize_resumed_learning_context(request, context)
@@ -2174,6 +2252,7 @@ class PostgresScientificLearningLoop:
                         views=context.capability_context,
                         writes=context.capability_writes,
                     )
+                validate_capability_need_result(context, output)
                 validate_learning_assessment_references(context, output)
                 if output.decision == "investigation" and context.investigation is None:
                     opening = self._new_inquiry_effect(request, context, output)
@@ -2303,9 +2382,34 @@ class PostgresScientificLearningLoop:
             )
             if delivery not in deliveries:
                 deliveries = (*deliveries, delivery)
-            if deliveries != context.inquiry_lookup_deliveries:
+            reads = context.capability_inquiry_reads
+            if context.capability_need is not None and page.items:
+                receipt = self._investigations.read_for_question(
+                    request.tenant_id,
+                    request.principal,
+                    question,
+                    tuple(sorted({o for item in page.items for o in item.focus_object_ids})),
+                    evidence_cutoff_sequence=request.snapshot.evidence_cutoff_sequence,
+                    max_results=len(page.items),
+                    snapshot=request.snapshot,
+                    investigation_ids=delivery.investigation_ids,
+                )
+                reads = tuple(
+                    {
+                        r.investigation_id: r for r in (*reads, *receipt.question_read_receipts)
+                    }.values()
+                )
+            if (
+                deliveries != context.inquiry_lookup_deliveries
+                or reads != context.capability_inquiry_reads
+            ):
                 save_read_context(
-                    context.model_copy(update={"inquiry_lookup_deliveries": deliveries}),
+                    context.model_copy(
+                        update={
+                            "inquiry_lookup_deliveries": deliveries,
+                            "capability_inquiry_reads": reads,
+                        }
+                    ),
                     research_changed=False,
                 )
             return page.model_dump(mode="json")
@@ -2462,6 +2566,8 @@ class PostgresScientificLearningLoop:
         self, request: ScientificLearningSeedRequest, discovery: LearningDiscoveryRequest
     ) -> None:
         principal = request.principal
+        if discovery.capability_need is not None:
+            self.capabilities.get(principal, discovery.capability_need.capability, review=False)
         self._authorize_learning_state_versions(
             request,
             {item.entry_version_id for item in discovery.frontier_entries}
@@ -2470,17 +2576,30 @@ class PostgresScientificLearningLoop:
         self._authorize_goal_context(principal, discovery.goal_context, completed=True)
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             inquiry_ids = {item.investigation_id for item in discovery.resumable_investigations}
-            inquiry_ids.update(
-                row["investigation_id"]
-                for row in cursor.execute(
-                    (
-                        "SELECT investigation_id FROM "
-                        "semantic_runs.investigations WHERE tenant_id=%s AND "
-                        "question=ANY(%s)"
-                    ),
-                    (str(principal.tenant_id), list(discovery.open_investigation_questions)),
-                ).fetchall()
-            )
+            if discovery.capability_need is None:
+                inquiry_ids.update(
+                    row["investigation_id"]
+                    for row in cursor.execute(
+                        (
+                            "SELECT investigation_id FROM "
+                            "semantic_runs.investigations WHERE tenant_id=%s AND "
+                            "question=ANY(%s)"
+                        ),
+                        (str(principal.tenant_id), list(discovery.open_investigation_questions)),
+                    ).fetchall()
+                )
+            if discovery.capability_inquiry_reads:
+                self._investigations.reauthorize_question_reads(
+                    request.tenant_id,
+                    principal,
+                    discovery.capability_inquiry_reads,
+                    evidence_cutoff_sequence=request.snapshot.evidence_cutoff_sequence,
+                    snapshot=request.snapshot,
+                    historical=True,
+                )
+                inquiry_ids.difference_update(
+                    r.investigation_id for r in discovery.capability_inquiry_reads
+                )
             if not _inquiry_writers_visible(
                 cursor, request.tenant_id, principal, tuple(inquiry_ids), request.snapshot
             ):
@@ -2564,6 +2683,10 @@ class PostgresScientificLearningLoop:
         *,
         completed: bool = False,
     ) -> None:
+        if context.capability_need is not None:
+            self.capabilities.get(
+                request.principal, context.capability_need.capability, review=False
+            )
         self.capabilities.authorize_views(
             request.principal,
             context.capability_context,
@@ -2583,6 +2706,18 @@ class PostgresScientificLearningLoop:
         inquiry_ids = {item["investigation_id"] for item in context.open_inquiry_candidates}
         if context.investigation is not None:
             inquiry_ids.add(context.investigation.investigation_id)
+        if context.capability_inquiry_reads:
+            self._investigations.reauthorize_question_reads(
+                request.tenant_id,
+                request.principal,
+                context.capability_inquiry_reads,
+                evidence_cutoff_sequence=request.snapshot.evidence_cutoff_sequence,
+                snapshot=request.snapshot,
+                historical=True,
+            )
+            inquiry_ids.difference_update(
+                r.investigation_id for r in context.capability_inquiry_reads
+            )
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             if not _inquiry_writers_visible(
                 cursor, request.tenant_id, request.principal, tuple(inquiry_ids), request.snapshot
@@ -2656,8 +2791,181 @@ class PostgresScientificLearningLoop:
     def _claim_frontier(
         self, request: ScientificLearningFrontierRequest
     ) -> tuple[dict[str, Any], bool]:
+        if request.capability_need is not None:
+            return self._claim_capability_frontier(request)
         # Intake is independent of execution capacity; unfinished work is durable.
         return self._claim_frontier_chunk(request, request.max_meaningful_transitions)
+
+    def _claim_capability_frontier(
+        self, request: ScientificLearningFrontierRequest
+    ) -> tuple[dict[str, Any], bool]:
+        """Reconsider existing knowledge for one need; never consume ordinary intake."""
+        need, snapshot = request.capability_need, request.capability_snapshot
+        if (
+            need is None
+            or snapshot is None
+            or snapshot.access_scope_digest != _access_scope_digest(request.principal)
+        ):
+            raise ValueError("Targeted capability review requires its authorized frozen snapshot")
+        view = self.capabilities.get(
+            request.principal, need.capability, cutoff=snapshot.evidence_cutoff_sequence
+        )
+        record = view.record
+        if record.status != "active":
+            raise ValueError("Review an active capability")
+        source_ids = {r.entry_version_id for r in capability_observations(record.assessment)} | {
+            r.entry_version_id for step in record.definition.steps for r in step.support
+        }
+        source_ids.update(
+            r.entry_version_id for edge in record.definition.handoffs for r in edge.support
+        )
+        digest = _digest(request.model_dump(mode="json"))
+        scope = _access_scope_digest(request.principal)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            cursor.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+                (f"capability-review:{request.tenant_id}:{request.learning_run_id}",),
+            )
+            saved = cursor.execute(
+                (
+                    "SELECT * FROM semantic_runs.learning_batches WHERE tenant_id=%s AND "
+                    "learning_run_id=%s"
+                ),
+                (str(request.tenant_id), str(request.learning_run_id)),
+            ).fetchone()
+            if saved is not None:
+                if saved["request_digest"] != digest:
+                    raise SemanticRunConflict("Targeted capability replay changed its request")
+                return saved, True
+            # Current provider State names related people; their own responsibility State supplies
+            # recipient evidence. The cap's exact original sources remain available for comparison.
+            rows = cursor.execute(
+                """WITH heads AS (
+                     SELECT DISTINCT ON (object_id) * FROM semantic_runs.object_local_state_effects
+                     WHERE tenant_id=%s AND access_scope_digest=%s
+                       AND created_at<=%s AND object_version<=%s
+                     ORDER BY object_id,state_version DESC
+                   ), active AS (
+                     SELECT e.* FROM heads h
+                     CROSS JOIN LATERAL unnest(h.active_entry_version_ids) a(id)
+                     JOIN semantic_runs.object_local_state_entry_versions e
+                       ON e.tenant_id=h.tenant_id AND e.entry_version_id=a.id
+                     WHERE e.formation_mode='observed'
+                   ), people AS (
+                     SELECT unnest(grounded_object_ids) id FROM active WHERE object_id=%s
+                   )
+                   SELECT e.*,f.state_version,
+                          f.effect_digest AS state_effect_digest,o.canonical_name
+                   FROM semantic_runs.object_local_state_entry_versions e
+                   JOIN semantic_runs.object_local_state_effects f
+                     ON f.tenant_id=e.tenant_id AND f.effect_id=e.formation_effect_id
+                   JOIN objects.objects o ON o.tenant_id=e.tenant_id AND o.object_id=e.object_id
+                   WHERE e.tenant_id=%s AND e.access_scope_digest=%s AND e.dimension IS NOT NULL
+                     AND e.formation_mode='observed' AND e.learning_sequence<=%s
+                     AND f.created_at<=%s AND f.object_version<=%s
+                     AND NOT EXISTS (SELECT 1 FROM evidence.items basis
+                       WHERE basis.tenant_id=e.tenant_id
+                         AND basis.evidence_id=ANY(e.basis_evidence_ids)
+                         AND basis.evidence_sequence>%s)
+                     AND (e.entry_version_id=ANY(%s) OR e.entry_version_id IN (
+                       SELECT entry_version_id FROM active WHERE object_id=%s OR object_id IN (
+                         SELECT id FROM people)))
+                   ORDER BY e.learning_sequence LIMIT 65""",
+                (
+                    str(request.tenant_id),
+                    scope,
+                    snapshot.frozen_at,
+                    snapshot.object_cutoff_version,
+                    str(record.provider_object_id),
+                    str(request.tenant_id),
+                    scope,
+                    request.observed_through_sequence or 9223372036854775807,
+                    snapshot.frozen_at,
+                    snapshot.object_cutoff_version,
+                    snapshot.evidence_cutoff_sequence,
+                    sorted(source_ids),
+                    str(record.provider_object_id),
+                ),
+            ).fetchall()
+            rows = [
+                r
+                for r in rows
+                if _current_evidence_visible(
+                    cursor,
+                    request.tenant_id,
+                    request.principal,
+                    _entry_support_closure(cursor, request.tenant_id, r)[0],
+                )
+            ]
+            if not rows or len(rows) > 64:
+                raise ValueError("Targeted review needs one to 64 visible observed State entries")
+            inquiries = []
+            inquiry_reads = []
+            candidates = cursor.execute(
+                "SELECT inquiry.*,ARRAY(SELECT seed.evidence_id FROM "
+                "semantic_runs.investigation_seed_evidence seed "
+                "WHERE seed.tenant_id=inquiry.tenant_id AND "
+                "seed.investigation_id=inquiry.investigation_id) AS seed_evidence_ids "
+                "FROM semantic_runs.investigations inquiry WHERE tenant_id=%s "
+                "AND frontier_contract_version=2 AND status='open' "
+                "AND (focus_object_ids && %s::text[] OR investigation_id=%s) "
+                "ORDER BY created_at,investigation_id",
+                (
+                    str(request.tenant_id),
+                    sorted({r["object_id"] for r in rows}),
+                    need.resume_investigation_id,
+                ),
+            ).fetchall()
+            for row in candidates:
+                if _row_inputs_visible(cursor, request.tenant_id, request.principal, row, snapshot):
+                    inquiry_reads.append(_inquiry_read_receipt(row))
+                    inquiries.append(
+                        LearningInvestigationContext(
+                            investigation_id=row["investigation_id"],
+                            question=row["question"],
+                            resolution_need=row["resolution_need"],
+                            working_state=row["working_state"],
+                            next_needed=row["next_needed"],
+                            focus_object_ids=tuple(ObjectId(o) for o in row["focus_object_ids"]),
+                        )
+                    )
+            if need.resume_investigation_id and not any(
+                i.investigation_id == need.resume_investigation_id for i in inquiries
+            ):
+                raise PermissionError("Linked inquiry is absent, closed or inaccessible")
+            if len(inquiries) > 16:
+                raise ValueError("Narrow targeted review: more than 16 related open inquiries")
+            model_request = LearningDiscoveryRequest(
+                capability_inquiry_reads=tuple(inquiry_reads),
+                capability_principal=request.principal,
+                capability_need=need,
+                capability_snapshot=snapshot,
+                requested_capability=view,
+                learning_run_id=request.learning_run_id,
+                frontier_entries=tuple(
+                    LearningFrontierEntry(
+                        learning_sequence=r["learning_sequence"],
+                        entry_id=r["entry_id"],
+                        entry_version_id=r["entry_version_id"],
+                        object_id=ObjectId(r["object_id"]),
+                        object_name=r["canonical_name"],
+                        dimension=r["dimension"],
+                        statement=_learning_statement(r),
+                        grounded_object_ids=tuple(sorted(r["grounded_object_ids"])),
+                    )
+                    for r in rows
+                ),
+                resumable_investigations=tuple(inquiries),
+                open_investigation_questions=tuple(sorted({i.question for i in inquiries})),
+            )
+            # Zero width: no discovery checkpoint or pending obligation is acknowledged here.
+            return self._insert_frontier_batch(
+                cursor, request, scope, digest, 0, 0, model_request, None, self._clock.now()
+            ), False
 
     def _claim_frontier_chunk(
         self, request: ScientificLearningFrontierRequest, selection_limit: int
@@ -2693,6 +3001,7 @@ class PostgresScientificLearningLoop:
                     "scientific-learning-v46",
                     "scientific-learning-v47",
                     "scientific-learning-v48",
+                    "scientific-learning-v49",
                     SCIENTIFIC_LEARNING_VERSION,
                 }:
                     raise SemanticRunConflict(
@@ -2856,9 +3165,7 @@ class PostgresScientificLearningLoop:
                 dict.fromkeys(
                     row["question"]
                     for row in cursor.fetchall()
-                    if _row_inputs_visible(
-                        cursor, request.tenant_id, request.principal, row, None
-                    )
+                    if _row_inputs_visible(cursor, request.tenant_id, request.principal, row, None)
                 )
             )
             cursor.execute(
@@ -2945,9 +3252,7 @@ class PostgresScientificLearningLoop:
                 )
                 for row in cursor.fetchall()
                 if new_objects & set(row["resume_focus_object_ids"])
-                and _row_inputs_visible(
-                    cursor, request.tenant_id, request.principal, row, None
-                )
+                and _row_inputs_visible(cursor, request.tenant_id, request.principal, row, None)
             )[:16]
 
             cursor.execute(
@@ -3425,7 +3730,7 @@ class PostgresScientificLearningLoop:
             # A selected comparison can legitimately cover more than one queued subject.
             # Attach only its exact cited versions, never acknowledge uncited future arrivals.
             for seed_id, seed in zip(seed_ids, output.seeds, strict=True):
-                if seed.target_entry_version_id is None:
+                if seed.target_entry_version_id is None and request.capability_need is None:
                     cursor.execute(
                         """UPDATE semantic_runs.learning_pending_work SET
                            claimed_by_run=%s,seed_id=%s,claimed_source_ids=ARRAY(
@@ -3496,14 +3801,15 @@ class PostgresScientificLearningLoop:
                         str(request.learning_run_id),
                     ),
                 )
-            self._advance_checkpoint(
-                cursor,
-                request,
-                scope_digest,
-                int(batch["from_learning_sequence"]),
-                int(batch["through_learning_sequence"]),
-                now,
-            )
+            if request.capability_need is None:
+                self._advance_checkpoint(
+                    cursor,
+                    request,
+                    scope_digest,
+                    int(batch["from_learning_sequence"]),
+                    int(batch["through_learning_sequence"]),
+                    now,
+                )
             changed = cursor.execute(
                 """
                     UPDATE semantic_runs.learning_batches
@@ -3575,6 +3881,7 @@ class PostgresScientificLearningLoop:
                     "scientific-learning-v46",
                     "scientific-learning-v47",
                     "scientific-learning-v48",
+                    "scientific-learning-v49",
                     SCIENTIFIC_LEARNING_VERSION,
                 }
                 for b in batches
@@ -3710,6 +4017,7 @@ class PostgresScientificLearningLoop:
                             "scientific-learning-v46",
                             "scientific-learning-v47",
                             "scientific-learning-v48",
+                            "scientific-learning-v49",
                             SCIENTIFIC_LEARNING_VERSION,
                         ]
                         if request.seed_id is not None
@@ -3850,7 +4158,22 @@ class PostgresScientificLearningLoop:
                 break
             inquiry_offset = inquiry_page.next_offset
         goal_context = self._seed_goal_context(request, seed_id)
+        with self._connect() as connection:
+            batch = connection.execute(
+                "SELECT batch.model_request FROM semantic_runs.learning_batches batch "
+                "JOIN semantic_runs.learning_seeds seed USING(tenant_id,learning_run_id) "
+                "WHERE seed.tenant_id=%s AND seed.seed_id=%s",
+                (str(request.tenant_id), seed_id),
+            ).fetchone()
+        demand = (batch[0] or {}).get("capability_need") if batch else None
         return LearningHypothesisRequest(
+            capability_inquiry_reads=tuple(
+                InquiryReadReceipt.model_validate_json(json.dumps(r))
+                for r in (batch[0] or {}).get("capability_inquiry_reads", [])
+            )
+            if batch
+            else (),
+            capability_need=CapabilityNeed.model_validate(demand) if demand else None,
             goal_context=goal_context,
             source_search_enabled=self._seed_source_search_enabled(request.tenant_id, seed_id),
             open_inquiry_candidates=tuple(inquiry_candidates),
@@ -3891,6 +4214,7 @@ class PostgresScientificLearningLoop:
             "scientific-learning-v46",
             "scientific-learning-v47",
             "scientific-learning-v48",
+            "scientific-learning-v49",
             SCIENTIFIC_LEARNING_VERSION,
         }
 
@@ -3934,6 +4258,7 @@ class PostgresScientificLearningLoop:
                 "scientific-learning-v46",
                 "scientific-learning-v47",
                 "scientific-learning-v48",
+                "scientific-learning-v49",
                 SCIENTIFIC_LEARNING_VERSION,
             }
             else 1
@@ -5394,6 +5719,7 @@ class PostgresScientificLearningLoop:
         search_count: int,
     ) -> ScientificLearningSeedOutcome:
         self._authorize_source_searches(request, model_request)
+        validate_capability_need_result(model_request, output)
         validate_learning_assessment_references(model_request, output)
         trajectories = {item.trajectory_id: item for item in model_request.trajectories}
         referenced = {
@@ -6241,6 +6567,30 @@ def _bounded_case_entries(
     )
 
 
+CAPABILITY_NEED_GUIDANCE = (
+    "\nWhen capability_need is issued, examine whether the requested outcome"
+    " is supported by the exact\ncapability and current observations. Select"
+    " one consequential assessment question even when no new\nrecords "
+    "arrived. Reuse a matching inquiry; when resuming, preserve its exact "
+    "question and population.\nSeparate ability from current availability "
+    "and commitment. A reported answer is attributed evidence,\nnot verified"
+    " performance. Reassess the request after each answer; publish "
+    "supported partial capability\nchanges through the existing tool. Do not"
+    " erase unresolved conditions or infer that an action occurred.\nFor an "
+    "unresolved condition, human_question can identify an issued Person "
+    "using exact quotes from\nthat person's responsibility State. Ask only "
+    "for the missing evidence, including quantity/time/scope\nneeded to "
+    "decide. If recipient responsibility is unknown, retain that gap "
+    "instead of inventing a person.\nEvery targeted result includes "
+    "request_assessment with the exact issued capability version, status,\n"
+    "summary, remaining missing_conditions and observed quotes. "
+    "human_question is optional and accompanies\nan investigation; its "
+    "condition must be one of those missing_conditions. After an "
+    "insufficient answer,\nkeep the same inquiry open and ask a precise "
+    "follow-up; do not declare the whole request feasible.\n"
+)
+
+
 def learning_discovery_instructions() -> str:
     return (
         GOAL_LEARNING_GUIDANCE
@@ -6373,11 +6723,15 @@ FROZEN FRONTIER
 
 
 def render_learning_discovery_prompt(request: LearningDiscoveryRequest) -> str:
-    return learning_discovery_instructions() + json.dumps(
-        learning_model_payload(request.model_dump(mode="json")),
-        ensure_ascii=False,
-        indent=2,
-        sort_keys=True,
+    return (
+        learning_discovery_instructions()
+        + CAPABILITY_NEED_GUIDANCE
+        + json.dumps(
+            learning_model_payload(request.model_dump(mode="json")),
+            ensure_ascii=False,
+            indent=2,
+            sort_keys=True,
+        )
     )
 
 
@@ -6639,8 +6993,10 @@ Return only the schema. Empty arrays and null proposal fields are used when irre
 
 def learning_hypothesis_instructions(*, exploratory: bool = False) -> str:
     """Share semantic guidance with the native pass without embedding request data."""
-    return GOAL_LEARNING_GUIDANCE + (
-        _LEARNING_EXPLORATION_INSTRUCTIONS if exploratory else _LEARNING_HYPOTHESIS_INSTRUCTIONS
+    return (
+        CAPABILITY_NEED_GUIDANCE
+        + GOAL_LEARNING_GUIDANCE
+        + (_LEARNING_EXPLORATION_INSTRUCTIONS if exploratory else _LEARNING_HYPOTHESIS_INSTRUCTIONS)
     )
 
 
@@ -6807,6 +7163,7 @@ def _settled_seed_retry(cursor: Any, tenant_id: TenantId, seed: dict[str, Any]) 
             "scientific-learning-v46",
             "scientific-learning-v47",
             "scientific-learning-v48",
+            "scientific-learning-v49",
             SCIENTIFIC_LEARNING_VERSION,
         }
         else 2

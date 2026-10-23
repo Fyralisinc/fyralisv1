@@ -5,6 +5,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from fyralis.retrieval import SourceReadPage
 from fyralis.semantic_loop import (
     CapabilityAssessment,
     CapabilityView,
@@ -37,7 +38,9 @@ class MaterialEntry(MaterialIndexEntry):
 
 
 class MaterialContext(BaseModel):
+    capability_answer: SourceReadPage | None = Field(default=None, exclude_if=lambda v: v is None)
     model_config = ConfigDict(extra="forbid", frozen=True)
+    capability_need: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
     capability_review_required: bool = Field(default=False, exclude_if=lambda v: not v)
     selected_entries: tuple[MaterialEntry, ...] = Field(default=(), exclude_if=lambda v: not v)
     remaining_selected_entry_version_ids: tuple[str, ...] = Field(
@@ -139,6 +142,18 @@ def material_context(
         if before.get(key) != entry
     )
     return MaterialContext(
+        capability_answer=next(
+            (
+                p
+                for p in request.source_read_pages
+                if request.capability_need
+                and request.capability_need.answer_evidence_id in p.evidence_ids
+            ),
+            None,
+        ),
+        capability_need=request.capability_need.model_dump(mode="json")
+        if request.capability_need
+        else None,
         capability_context=request.capability_context,
         capability_review_required=request.capability_review_required,
         goal_context=request.goal_context.orientation() if request.goal_context else None,

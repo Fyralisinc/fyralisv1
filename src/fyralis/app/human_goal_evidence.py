@@ -1,4 +1,4 @@
-"""Shared custody and attribution for the two human factual Goal report endpoints."""
+"""Shared custody and attribution for authenticated human factual reports."""
 
 from collections.abc import Callable
 from datetime import datetime
@@ -41,7 +41,7 @@ def append_goal_report(
     grant: GoalDeclarationGrant,
     *,
     clock: Clock,
-    kind: Literal["clarification", "outcome"],
+    kind: Literal["clarification", "outcome", "capability_clarification"],
     command: str,
     text: str,
     attributes: tuple[tuple[str, str], ...],
@@ -79,22 +79,27 @@ def append_goal_report(
         ),
     ).fetchone():
         raise PermissionError("Named-document source access cannot be preserved")
-    suffix = "clarifications" if kind == "clarification" else "outcomes"
-    source = SourceInstanceId(f"fyralis:human-goal-{suffix}:v1")
+    suffix = (
+        "clarifications" if kind in {"clarification", "capability_clarification"} else "outcomes"
+    )
+    domain = "capability" if kind == "capability_clarification" else "goal"
+    source = SourceInstanceId(f"fyralis:human-{domain}-{suffix}:v1")
     ledger.register_source(
         SourceDescriptor(
             tenant_id=principal.tenant_id,
             source_instance_id=source,
             descriptor_version=1,
-            source_type="human_goal_clarification"
-            if kind == "clarification"
+            source_type=f"human_{domain}_clarification"
+            if kind in {"clarification", "capability_clarification"}
             else "human_goal_outcome",
             semantic_role="human factual response",
             authority_notes=(
                 "Authenticated human response; a source claim, not verified "
                 "truth or revised intent."
             ),
-            freshness_notes="Immutable reply tied to one assessment and Goal version."
+            freshness_notes="Immutable reply tied to an issued capability inquiry."
+            if kind == "capability_clarification"
+            else "Immutable reply tied to one assessment and Goal version."
             if kind == "clarification"
             else "Immutable observation tied to one prospective expectation.",
             revision_capability=RevisionCapability.IMMUTABLE_EVENT,
@@ -135,7 +140,7 @@ def append_goal_report(
         content=text,
         source_created_at=published_at,
         author_locator="person-object:" + str(actor.object_id),
-        source_locator=f"fyralis://goal-{suffix}/" + command,
+        source_locator=f"fyralis://{domain}-{suffix}/" + command,
         access=AccessLabel(
             tenant_id=principal.tenant_id,
             required_compartments=principal.compartments | grant.required_compartments,

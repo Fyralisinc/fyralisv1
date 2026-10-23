@@ -300,6 +300,11 @@ from .capabilities import (
     CapabilityUse,
     CapabilityView,
 )
+from .capability_inquiries import (
+    CapabilityHumanQuestion,
+    CapabilityNeed,
+    CapabilityRequestAssessment,
+)
 from .capability_store import PostgresCapabilityStore
 
 __all__ = [
@@ -335,6 +340,9 @@ __all__ = [
     "BeliefReconciliationRequest",
     "BoundMemoryRequest",
     "CapabilityAssessment",
+    "CapabilityHumanQuestion",
+    "CapabilityNeed",
+    "CapabilityRequestAssessment",
     "CitationAdmissionError",
     "ContinueInvestigationCall",
     "DeadlineModel",

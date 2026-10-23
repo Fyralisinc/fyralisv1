@@ -1,5 +1,26 @@
 # Decision record
 
+## DEC-20261023-CAPABILITY-INQUIRY — Need-driven work uses the same Learning loop
+
+Add one request-specific targeted entry into native Learning, rather than another inquiry store,
+worker or truth engine. Preserve normal observation-driven discovery and its checkpoints. The
+existing canonical inquiry owns question progress; immutable Learning inputs/results own the
+capability/request/condition and recipient linkage. A separate attributed human report cannot
+implicitly resolve an inquiry or verify capability performance.
+
+Keep a precise human question separate from the stable canonical inquiry wording. Require an
+issued Person and quoted responsibility State. Allow named-recipient disclosure/reply across
+logins only through an owner-specific grant and fresh complete source/identity authorization;
+capability readers and Learning writers retain their original principal. Process the answer under
+that original principal through native intake before targeted reassessment. No new execution
+permission, budget or paused-run resumption follows from this request.
+
+Use existing frozen inquiry read receipts for historical authorization: later progress/resolution
+must not substitute its new input scope for the scope originally read. When historical and current
+capability records coexist in one review, write admission uses the newest issued version regardless
+of delivery order. Version this addition as v50/promptv62, migration096 and attributed catalog v13.
+See [proof and lifecycle](../reports/capability-inquiry-loop-20261023.md).
+
 ## DEC-20261023-PARTIAL-CAPABILITIES — Description is independent of a scientific claim
 
 Use exact observed grounding with reported-action/practice basis, bounded scope and explicit

@@ -1105,7 +1105,7 @@ def test_alpen_goal_capability_program_later_update_and_restart(
     closed_publication = initial_publication(closed_context).model_copy(
         update={"command_id": "closed-write"}
     )
-    with pytest.raises(PermissionError, match="exact active v49 Learning question"):
+    with pytest.raises(PermissionError, match="exact active v50 Learning question"):
         app.capabilities.publish(
             viewer,
             ScientificLearningSeedRequest(
