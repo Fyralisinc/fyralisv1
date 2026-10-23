@@ -1,6 +1,8 @@
 """Native work commands and one-step worker over the same runner and tool service."""
 
 import contextlib
+import hashlib
+import json
 from collections.abc import Callable
 from datetime import timedelta
 
@@ -8,7 +10,7 @@ from fyralis.execution.contracts import WorkFrame, WorkInput, WorkRequest
 from fyralis.execution.outcomes import ReviewObservation, assess_outcome
 from fyralis.execution.runner import WorkRunner
 from fyralis.execution.store import PostgresWorkStore, WorkConflict
-from fyralis.foundation import AccessLabel, PrincipalContext
+from fyralis.foundation import AccessLabel, PrincipalContext, can_read
 from fyralis.tools import ToolRejected
 
 
@@ -24,6 +26,7 @@ class WorkService:
         ] = lambda p, r: (),
         lease_duration: timedelta = timedelta(minutes=5),
         authorize_input: Callable[[PrincipalContext, WorkInput], bool] = lambda p, i: False,
+        input_is_current: Callable[[PrincipalContext, WorkInput], bool] = lambda p, i: True,
         inputs: Callable[[PrincipalContext, WorkRequest], tuple[WorkInput, ...]] = lambda p, r: (),
         prepare: Callable[[PrincipalContext, str, str, str, str], WorkRequest | None] | None = None,
     ):
@@ -33,10 +36,24 @@ class WorkService:
         self.labels, self.lease_duration = labels, lease_duration
         self.prepare = prepare
         self.inputs, self.authorize_input = inputs, authorize_input
+        self.input_is_current = input_is_current
 
     def prepare_intent(
         self, principal: PrincipalContext, command_id: str, message: str, outcome: str, kind: str
     ) -> WorkFrame | None:
+        digest = hashlib.sha256(
+            json.dumps([message, outcome, kind], separators=(",", ":")).encode()
+        ).hexdigest()
+        try:
+            previous = self.read(principal, command_id)
+        except KeyError:
+            previous = None
+        if previous is not None:
+            if previous.request.instruction_digest != digest:
+                raise WorkConflict("This command already names a different current instruction")
+            if not self.authorize(principal, previous.request):
+                raise PermissionError("Work admission has changed")
+            return previous
         if self.prepare is None:
             return None
         request = self.prepare(principal, command_id, message, outcome, kind)
@@ -44,7 +61,7 @@ class WorkService:
             return None
         if request.command_id != command_id or request.outcome != outcome:
             raise ValueError("Prepared work must preserve the current request identity and outcome")
-        return self.submit(principal, request)
+        return self.submit(principal, request.model_copy(update={"instruction_digest": digest}))
 
     def submit(
         self,
@@ -72,7 +89,9 @@ class WorkService:
         completed = {r.command_id for r in frame.results if r.status == "completed"}
         for invocation in frame.invocations:
             if invocation.command_id in completed:
-                self.runner.dispatcher.reauthorize(principal, invocation)
+                self.runner.dispatcher.reauthorize(
+                    principal, invocation, resource_ids=frame.request.resource_ids
+                )
         return frame
 
     def control(
@@ -98,7 +117,11 @@ class WorkService:
             if original.status not in {"cancelled", "needs_attention"}:
                 raise WorkConflict("Only stopped work can use operator reconciliation")
             result = self.runner.dispatcher.invoke(
-                principal, original.pending, reconcile=True, input_labels=original.labels
+                principal,
+                original.pending,
+                reconcile=True,
+                input_labels=original.labels,
+                resource_ids=original.request.resource_ids,
             )
 
             def reconciled(frame: WorkFrame) -> WorkFrame:
@@ -180,10 +203,36 @@ class WorkService:
         expected_version: int,
         observations: tuple[ReviewObservation, ...],
         authorize_observation: Callable[[PrincipalContext, ReviewObservation], bool],
+        inputs: tuple[WorkInput, ...] = (),
     ) -> WorkFrame:
         # This hook is called by an installed poll/event adapter, not message interpretation.
+        current = self.store.read(principal, work_id)
+        population = (
+            set(current.request.maintenance.finding_ids) if current.request.maintenance else set()
+        )
+        observations = tuple(item for item in observations if item.finding_id in population)
+        keys = {"observation:" + item.finding_id for item in observations}
+        inputs = tuple(item for item in inputs if item.key in keys)
+        if not observations:
+            return self.read(principal, work_id)
         if not all(authorize_observation(principal, item) for item in observations):
             raise PermissionError("Maintenance observations require current source authorization")
+        observation_labels = tuple(
+            item.access
+            or AccessLabel(
+                tenant_id=principal.tenant_id, required_compartments=principal.compartments
+            )
+            for item in observations
+        )
+        if not all(can_read(label, principal) for label in observation_labels):
+            raise PermissionError("Observation source access is absent")
+        if any(
+            item.key not in keys
+            or item.kind != "evidence"
+            or not self.authorize_input(principal, item)
+            for item in inputs
+        ):
+            raise PermissionError("Observation context requires its native evidence reader")
 
         def change(frame: WorkFrame) -> WorkFrame:
             mandate = frame.request.maintenance
@@ -259,9 +308,23 @@ class WorkService:
                 )
                 else frame.status
             )
+            history = tuple(
+                item.model_copy(
+                    update={
+                        "key": "history:observation:"
+                        + hashlib.sha256(item.model_dump_json().encode()).hexdigest()
+                    }
+                )
+                for item in frame.inputs
+                if item.key in keys and item not in inputs
+            )
+            retained = tuple(item for item in frame.inputs if item.key not in keys)
+            selected_inputs = tuple(dict.fromkeys((*inputs, *retained, *history)))
             return frame.model_copy(
                 update={
                     "outcome": outcome,
+                    "labels": tuple(dict.fromkeys((*frame.labels, *observation_labels))),
+                    "inputs": selected_inputs,
                     "repairs": repairs,
                     "invalidated_commands": invalid,
                     "status": status,
@@ -283,12 +346,18 @@ class WorkService:
             work_id,
             command_id,
             expected_version,
-            {"kind": "observe", "observations": [o.model_dump(mode="json") for o in observations]},
+            {
+                "kind": "observe",
+                "observations": [o.model_dump(mode="json") for o in observations],
+                **({"inputs": [i.model_dump(mode="json") for i in inputs]} if inputs else {}),
+            },
             change,
         )
 
     def tick(self, principal: PrincipalContext, work_id: str) -> WorkFrame:
         original = self.read(principal, work_id)
+        if not all(self.input_is_current(principal, item) for item in original.inputs):
+            raise PermissionError("Refresh current work inputs before execution")
         if not self.authorize(principal, original.request):
             raise PermissionError("Current host work grant is absent")
         lease = self.store.claim(principal, work_id, self.runner.clock.now(), self.lease_duration)
@@ -315,12 +384,14 @@ class WorkService:
                         )
                         if not self.authorize(principal, active_lease.frame.request) or not all(
                             self.authorize_input(principal, item)
+                            and self.input_is_current(principal, item)
                             for item in active_lease.frame.inputs
                         ):
                             raise WorkConflict("Work grant was revoked")
                     except WorkConflict:
                         raise ToolRejected(
-                            "work_stopped", "Work was stopped or its authority changed."
+                            "work_stopped",
+                            "Work stopped, its authority changed or inputs need refresh.",
                         ) from None
 
                 frame = self.runner.dispatch(principal, lease.frame, guard)

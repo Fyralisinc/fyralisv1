@@ -45,6 +45,8 @@ def test_bounded_http_retries_429_and_5xx_without_leaking_secret() -> None:
 
 def test_json_post_uses_canonical_body_and_never_places_secret_in_url() -> None:
     class Response:
+        status = 200
+
         def __enter__(self) -> "Response":
             return self
 
@@ -123,6 +125,17 @@ def test_auth_malformed_json_and_retry_after_fail_safely() -> None:
             client.get("/me")
 
 
+def test_capture_still_rejects_an_empty_success_body() -> None:
+    with mock_source([(204, {}, b"")]) as (base_url, _):
+        client = SourceHttpClient(
+            base_url=base_url,
+            credential=SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
+            limits=SourceHttpLimitsV1(),
+        )
+        with pytest.raises(SourceMalformedResponse, match="malformed JSON"):
+            client.get("/capture")
+
+
 def test_transport_failure_retries_are_bounded() -> None:
     class FailingOpener:
         def open(self, request: object, timeout: int) -> None:
@@ -196,6 +209,8 @@ def test_concurrent_calls_are_started_at_the_configured_minimum_interval() -> No
             now += seconds
 
     class Response:
+        status = 200
+
         def __enter__(self) -> "Response":
             return self
 
@@ -240,6 +255,8 @@ def test_retry_attempts_share_the_same_minimum_interval() -> None:
         now += seconds
 
     class Response:
+        status = 200
+
         def __enter__(self) -> "Response":
             return self
 

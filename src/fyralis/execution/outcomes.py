@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from fyralis.foundation import Contract
+from fyralis.foundation import AccessLabel, Contract
 
 
 class MaintainedOutcome(Contract):
@@ -24,6 +24,7 @@ class MaintainedOutcome(Contract):
 
 
 class ReviewObservation(Contract):
+    access: AccessLabel | None = Field(default=None, exclude_if=lambda value: value is None)
     finding_id: str
     cursor: int = Field(ge=1)
     observed_at: datetime

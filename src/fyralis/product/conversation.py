@@ -32,8 +32,17 @@ class ProductConversation:
                 "kind": interpretation.work_kind, "status": "needs_scope",
                 "message": "Prepared work needs its exact inputs, completion checks and permitted scope."}
             if self.work is not None:
-                work = self.work.prepare_intent(request.principal, str(request.question_run_id),
-                    request.user_message, interpretation.work_outcome, str(interpretation.work_kind))
+                try:
+                    work = self.work.prepare_intent(
+                        request.principal, str(request.question_run_id), request.user_message,
+                        interpretation.work_outcome, str(interpretation.work_kind),
+                    )
+                except PermissionError:
+                    work = None
+                    result["work_proposal"].update(
+                        status="not_authorized",
+                        message="This work needs a current permitted company scope.",
+                    )
                 if work is not None:
                     result["work"] = work.model_dump(mode="json")
                     del result["work_proposal"]

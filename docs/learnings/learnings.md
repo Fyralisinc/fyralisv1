@@ -10560,3 +10560,23 @@ contention and finite model quality from production readiness.
 - Preserve failed live output and physical-call receipts before a corrected run. The controlled
   success, real company operation, canonical semantic learning and adopted business value remain
   distinct gates. See [evidence and limits](../reports/company-harness-runtime-20261023.md).
+
+
+## 2026-10-23 — Learn procedures through native identity and prove the stated contract
+
+- A demonstration receipt alone does not establish writable Object targets. Use native identity
+  binding before assimilation; preserve failed setup and distinguish known identity scaffolding
+  from a model-authored State/procedure. Never repair a learning proof by authoring its capability.
+- An exact audit vocabulary must be issued before generation if exact words are part of the
+  contract. A semantically correct “not established for R3” packet cannot be classified as accepted
+  merely because a hidden audit expected “pending.” Preserve that failed gate and qualify the
+  corrected request independently; do not silently rewrite it into a pass.
+- Source permissions, source currentness and saved custody differ. A new head stops stale effects;
+  an authorized old source stays readable after stop. Replaced observation inputs still protect
+  saved derived results: withdraw/restore an older supporting source after replacement to prove
+  native authorization was not dropped. Gate source advance during reasoning plus positive linked
+  correction through the actual dispatcher, not only a pre-dispatch rejection.
+- A poll of old Evidence is not a fresh provider observation. Preserve its original time and let
+  stale coverage become unknown until actual capture freshness is established. Native controlled
+  Learning publication and one unseen transfer do not prove real company participation, sustained
+  operation, general reliability or benefit. See the connected-loop report and preserved receipts.

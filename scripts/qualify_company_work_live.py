@@ -219,6 +219,7 @@ def main() -> None:
     deadline = datetime.now(UTC) + timedelta(minutes=35)
     request = WorkRequest(
         command_id="controlled-review-" + uuid4().hex[:12],
+        resource_ids=frozenset({"pilot"}),
         outcome="Prepare review-packet.json for F-77 at its current fix. Read finding.json, "
         "candidate tests and acceptance.json. Apply the supplied demonstration with its limits. "
         "Use the qualified checker and current test evidence. Write a JSON packet containing "

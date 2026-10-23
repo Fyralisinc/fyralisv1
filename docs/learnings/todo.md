@@ -15,6 +15,13 @@ semantic, connected and adoption gates stay active work, not a new agreed postpo
 [runtime proof and remaining requirements](../reports/company-harness-runtime-20261023.md).
 No temporary compatibility flag, second ability store or owned company-data copy is introduced.
 
+Continuation checkpoint: controlled native demonstration learning and one unseen work transfer now
+pass, with ordinary Ask preparation, native observation/worker/currentness and more Jira/Slack
+operations. Authentic company walkthrough/correction, current accounts/recipients, remaining tool
+families, capture freshness, sustained operation and adopted improvement stay active, not newly
+deferred. All five owned empty continuation proof DBs are retired. See
+[scope, proof and cleanup](../reports/company-harness-connected-loop-20261023.md).
+
 ## 2026-10-23 — Company harness implementation held after planning
 
 The human explicitly requested “Don't implement yet.” The

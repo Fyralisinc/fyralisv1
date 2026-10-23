@@ -38,6 +38,12 @@ class CompletionCheck(Contract):
 
 class WorkRequest(Contract):
     command_id: Key
+    instruction_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    resource_ids: frozenset[str] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     outcome: Text
     checks: Annotated[tuple[CompletionCheck, ...], Field(min_length=1, max_length=24)]
     tools: Annotated[tuple[ToolRef, ...], Field(min_length=1, max_length=100)]
@@ -52,8 +58,16 @@ class WorkRequest(Contract):
     capability_id: Key | None = None
     capability_version: Annotated[int, Field(ge=1)] | None = None
 
+    @field_serializer("resource_ids", when_used="json")
+    def sorted_scope(self, value: frozenset[str] | None) -> tuple[str, ...] | None:
+        return tuple(sorted(value)) if value is not None else None
+
     @model_validator(mode="after")
     def coherent(self) -> "WorkRequest":
+        if self.resource_ids is not None and any(
+            not check.resource_ids <= self.resource_ids for check in self.checks
+        ):
+            raise ValueError("Completion checks must stay within the work resource scope")
         if self.maintenance is not None and any(
             not check.depends_on_resource_ids
             or not check.depends_on_resource_ids <= set(self.maintenance.finding_ids)

@@ -6,14 +6,18 @@ The new branch combines the current Ask/founder journey with main history and in
 first-class capability/inquiry work. Durable work/controls, scoped tools, demonstrations, canonical
 execution bindings, native Ask/Goal launch, checker construction and maintenance mechanics are
 implemented and qualified at controlled boundaries. A fresh live model generated a checker and
-produced an independently checked R3 review packet; decision-shape failures remain preserved.
+produced an independently checked R3 review packet. The continuation also publishes a learned
+capability through native Learning and transfers it to unseen F-77 under controlled conditions;
+setup/readiness/vocabulary failures remain preserved.
 The [implementation specification](../plans/fyralis-company-harness-implementation-spec-20261023.md)
 tracks the remaining packets. The previous planning hold is superseded for this implementation;
 fresh model spending and necessary resources were subsequently authorized in this chat. Existing
 closed ledgers and pauses remain separate. Connected company operation, remaining tool coverage,
-live canonical learning, general host-code isolation and actual adoption/value gates remain open.
+authentic demonstrations/wider transfer, general host-code isolation and actual adoption/value
+gates remain open.
 Overall system delivery is incomplete; no production activation is claimed. See the
-[runtime proof record](../reports/company-harness-runtime-20261023.md).
+[runtime proof record](../reports/company-harness-runtime-20261023.md) and the
+[connected-loop checkpoint](../reports/company-harness-connected-loop-20261023.md).
 
 ## Current position — 2026-10-23 — Company harness scope expanded; implementation held
 
@@ -24456,3 +24460,22 @@ pilot DBs are retired after durable receipts; no company data, old ledger, host 
 See [requirements, paths, proof and remaining work](../reports/company-harness-runtime-20261023.md).
 Connected provider breadth, real canonical demonstration learning/transfer, general host-code
 isolation, actual Alpen handoff and adopted business improvement remain active requirements.
+
+
+## 2026-10-23 — Connect current instructions, native observations and learned work
+
+Extended Jira/Slack actions over the same native dispatcher/journal; introduced trusted exact-scope
+Ask preparation, stable current-instruction recovery and optional shared host factory. Native source
+head observation adds labels, currentness checks and retained historical source authorization.
+A source advance during reasoning now prevents effects and completes after refresh/linked
+correction; explicit worker repair and cancelled/historical-source reads are qualified separately.
+
+Fresh controlled run06 learned a descriptive procedure through native assimilation/Learning,
+published/validated an exact binding and completed different finding F-77 with the correct R3 test,
+pending acceptance and unassessed adequacy. Earlier failed setup/readiness/vocabulary receipts stay
+intact. Twenty-five fresh contacts across this continuation; all five owned empty proof DBs are
+retired after compact/canonical receipts and exact checks. No serving company host/data, old ledger,
+human pause or concurrent founder work was activated/overwritten. Updated scope, material authority
+and proof lessons, resumed status and installation notes. Full tool breadth, authentic company
+participation, capture freshness, sustained outcomes and adopted benefit remain active requirements.
+See [requirement, paths, proof and cleanup](../reports/company-harness-connected-loop-20261023.md).

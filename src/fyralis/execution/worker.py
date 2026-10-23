@@ -13,8 +13,10 @@ class WorkWorker:
         service: WorkService,
         *,
         principal: Callable[[TenantId, PrincipalId], PrincipalContext | None],
+        observe: Callable[[PrincipalContext, str], WorkFrame] | None = None,
     ):
         self.service, self.principal = service, principal
+        self.observe = observe
 
     def run_once(self, *, limit: int = 8) -> tuple[WorkFrame, ...]:
         if not 1 <= limit <= 100:
@@ -37,6 +39,10 @@ class WorkWorker:
             if principal is None:
                 continue
             try:
+                if self.observe is not None:
+                    frame = self.service.store.read(principal, work_id)
+                    if frame.request.maintenance is not None:
+                        self.observe(principal, work_id)
                 results.append(self.service.tick(principal, work_id))
             except (PermissionError, KeyError):
                 # Revocation is not a scheduler instruction to regain access or spend more.

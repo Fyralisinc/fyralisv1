@@ -142,6 +142,34 @@ def test_invalid_live_decision_shape_corrects_through_native_work_without_reset(
     assert completed.tool_calls == 1 and len(state["calls"]) == 1
 
 
+def test_work_scope_filters_discovery_and_corrects_out_of_scope_write(work_database):
+    from fyralis.execution import WorkDecision
+
+    svc, state, model = service(
+        work_database,
+        [
+            WorkDecision(
+                kind="invoke",
+                invocation=request('{"resource_id":"public","count":2}', command="outside"),
+            ),
+            WorkDecision(
+                kind="invoke",
+                invocation=request('{"resource_id":"F-1","count":2}', command="inside"),
+            ),
+            WorkDecision(kind="complete", evidence_commands=("inside",)),
+        ],
+        effect="write",
+    )
+    req = frame(command_id="per-work-scope", resource_ids=frozenset({"F-1"})).request
+    svc.submit(P, req)
+    rejected = svc.tick(P, req.command_id)
+    assert rejected.results[0].feedback.code == "work_scope_denied" and not state["calls"]
+    assert model.contexts[0].tools[0].resource_ids == ("F-1",)
+    svc.tick(P, req.command_id)
+    completed = svc.tick(P, req.command_id)
+    assert completed.status == "completed" and len(state["calls"]) == 1
+
+
 def test_lost_worker_reservation_preserves_charge_and_requires_resume(work_database):
     svc, _, model = service(work_database, [])
     req = frame(command_id="lost-model").request

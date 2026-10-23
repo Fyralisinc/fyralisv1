@@ -70583,6 +70583,17 @@
             "default": null,
             "title": "Accepted Revision"
           },
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AccessLabel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "complete": {
             "title": "Complete",
             "type": "boolean"
@@ -71231,6 +71242,19 @@
             "default": null,
             "title": "Goal Version"
           },
+          "instruction_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Instruction Digest"
+          },
           "maintenance": {
             "anyOf": [
               {
@@ -71259,6 +71283,22 @@
             "minLength": 1,
             "title": "Outcome",
             "type": "string"
+          },
+          "resource_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resource Ids"
           },
           "tools": {
             "items": {
@@ -71698,6 +71738,17 @@
             ],
             "default": null,
             "title": "Accepted Revision"
+          },
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AccessLabel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "complete": {
             "title": "Complete",
@@ -72143,6 +72194,19 @@
             "default": null,
             "title": "Goal Version"
           },
+          "instruction_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Instruction Digest"
+          },
           "maintenance": {
             "anyOf": [
               {
@@ -72171,6 +72235,22 @@
             "minLength": 1,
             "title": "Outcome",
             "type": "string"
+          },
+          "resource_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resource Ids"
           },
           "tools": {
             "items": {
@@ -72695,6 +72775,19 @@
         "default": null,
         "title": "Goal Version"
       },
+      "instruction_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Instruction Digest"
+      },
       "maintenance": {
         "anyOf": [
           {
@@ -72723,6 +72816,22 @@
         "minLength": 1,
         "title": "Outcome",
         "type": "string"
+      },
+      "resource_ids": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Resource Ids"
       },
       "tools": {
         "items": {
@@ -73163,6 +73272,29 @@
   },
   "fyralis.execution.outcomes.OutcomeAssessment": {
     "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
       "ReviewObservation": {
         "additionalProperties": false,
         "properties": {
@@ -73189,6 +73321,17 @@
             ],
             "default": null,
             "title": "Accepted Revision"
+          },
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AccessLabel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "complete": {
             "title": "Complete",
@@ -73309,6 +73452,31 @@
     ]
   },
   "fyralis.execution.outcomes.ReviewObservation": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      }
+    },
     "additionalProperties": false,
     "properties": {
       "acceptance_source_id": {
@@ -73334,6 +73502,17 @@
         ],
         "default": null,
         "title": "Accepted Revision"
+      },
+      "access": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "complete": {
         "title": "Complete",

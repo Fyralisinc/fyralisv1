@@ -12935,3 +12935,21 @@ Wasmtime49 with integer signatures, fresh state, no guest memories/tables and fi
 independently qualified exact artifacts can register; general Python/shell remains unavailable.
 This explicitly extends the earlier declarative-only core; it does not weaken the failed Python
 sandbox gate or add a second execution architecture. See the [runtime record](../reports/company-harness-runtime-20261023.md).
+
+
+## 2026-10-23 — Host preparation, currentness and historical source custody
+
+Prepare ordinary Ask work only from one current host-issued exact template; model interpretation
+supplies the current instruction/outcome, never tool scope, completion criteria or allowance.
+Persist its original-instruction digest, and recover accepted work without recomputing admission.
+New templates must pin resources; discovery, native resolution and reconciliation intersect them.
+Historical optional request fields remain decodable without retroactively narrowing old grants.
+
+Compose installed work after native Evidence/capability services exist, with one factory or one
+prebuilt service path. Keep canonical definitions and exact execution bindings separate. Native
+source observations add their actual labels and metadata; currentness is checked before model
+reservation and again at dispatch. Read authorization remains separate, retaining historical
+supporting inputs after replacement so revocation cannot be bypassed by refreshing an observation.
+No new truth store, migration, scheduler, default account or activated serving host is introduced.
+Polls do not fabricate provider freshness. One controlled native transfer is not an authentic
+company demonstration, sustained operation or adoption/value proof. See the connected-loop report.

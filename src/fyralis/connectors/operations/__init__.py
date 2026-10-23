@@ -11,10 +11,15 @@ __all__ = [
     "McpSessionTransport",
     "OperationalHttpClient",
     "jira_bindings",
+    "jira_mutation_bindings",
+    "jira_work_bindings",
     "mcp_bindings",
     "slack_bindings",
+    "slack_edit_binding",
     "workspace_bindings",
 ]
 
+from fyralis.connectors.operations.jira_work import jira_work_bindings
 from fyralis.connectors.operations.mcp import McpOperation, McpSessionTransport, mcp_bindings
+from fyralis.connectors.operations.mutations import jira_mutation_bindings, slack_edit_binding
 from fyralis.connectors.operations.workspace import workspace_bindings

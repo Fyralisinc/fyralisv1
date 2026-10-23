@@ -9,6 +9,7 @@ from fyralis.execution.contracts import (
     WorkRequest,
     WorkWait,
 )
+from fyralis.execution.preparation import WorkPreparer, WorkTemplate
 from fyralis.execution.runner import WorkModel, WorkRunner, completion_satisfied
 
 __all__ = [
@@ -26,9 +27,11 @@ __all__ = [
     "WorkInput",
     "WorkLease",
     "WorkModel",
+    "WorkPreparer",
     "WorkRequest",
     "WorkRunner",
     "WorkService",
+    "WorkTemplate",
     "WorkWait",
     "WorkWorker",
     "assess_outcome",

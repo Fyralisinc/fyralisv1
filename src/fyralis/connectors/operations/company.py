@@ -8,7 +8,12 @@ from urllib.parse import quote
 
 from pydantic import Field
 
-from fyralis.connectors.http import SourceHttpClient, SourceHttpLimitsV1, SourceRuntimeCredentialV1
+from fyralis.connectors.http import (
+    SourceHttpClient,
+    SourceHttpLimitsV1,
+    SourceJsonResponseV1,
+    SourceRuntimeCredentialV1,
+)
 from fyralis.foundation import AccessLabel, Contract
 from fyralis.tools import (
     ToolBinding,
@@ -37,6 +42,19 @@ class OperationalHttpClient(SourceHttpClient):
             credential=credential,
             limits=selected,
             authorization_scheme=authorization_scheme,
+        )
+
+    def _decode_response(self, raw: bytes, status: int) -> dict[str, object]:
+        if not raw and status in {201, 204}:
+            return {}
+        return super()._decode_response(raw, status)
+
+    def put_json(self, path: str, payload: Mapping[str, object]) -> SourceJsonResponseV1:
+        return self._request(
+            "PUT",
+            path,
+            body=canonical_json(dict(payload)).encode(),
+            extra_headers={"Content-Type": "application/json"},
         )
 
 

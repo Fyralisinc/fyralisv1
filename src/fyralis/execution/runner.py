@@ -110,6 +110,17 @@ class WorkRunner:
         catalog = tuple(
             t for t in self.dispatcher.discover(principal) if t.tool in frame.request.tools
         )
+        if frame.request.resource_ids is not None:
+            catalog = tuple(
+                t.model_copy(
+                    update={
+                        "resource_ids": tuple(
+                            sorted(set(t.resource_ids) & frame.request.resource_ids)
+                        )
+                    }
+                )
+                for t in catalog
+            )
         context = WorkContext(frame=frame, tools=catalog)
         if len(context.model_dump_json().encode()) > 262_144:
             return frame.model_copy(
@@ -240,6 +251,7 @@ class WorkRunner:
             reconcile=uncertain,
             input_labels=frame.labels,
             pre_dispatch=guard,
+            resource_ids=frame.request.resource_ids,
         )
         results = (*[r for r in frame.results if r.command_id != result.command_id], result)
         labels = (

@@ -193,6 +193,27 @@ class CapabilityExecutionService:
         *,
         extra_inputs: tuple[WorkInput, ...] = (),
     ) -> WorkFrame:
+        if (
+            request.capability_id != capability.capability_id
+            or request.capability_version != capability.version
+            or request.execution_binding_version != binding_version
+        ):
+            raise ValueError("Work must pin its capability and execution binding")
+        return self.work.submit(
+            principal, request, inputs=(*self.work_inputs(principal, request), *extra_inputs)
+        )
+
+    def work_inputs(
+        self, principal: PrincipalContext, request: WorkRequest
+    ) -> tuple[WorkInput, ...]:
+        if request.capability_id is None:
+            return ()
+        if request.capability_version is None or request.execution_binding_version is None:
+            raise ValueError("Pin the capability and execution binding before preparation")
+        capability = CapabilityReference(
+            capability_id=request.capability_id, version=request.capability_version
+        )
+        binding_version = request.execution_binding_version
         binding = self.read(principal, capability, binding_version)
         if (
             request.capability_id != capability.capability_id
@@ -218,4 +239,4 @@ class CapabilityExecutionService:
                 tenant_id=principal.tenant_id, required_compartments=principal.compartments
             ),
         )
-        return self.work.submit(principal, request, inputs=(context, *extra_inputs))
+        return (context,)

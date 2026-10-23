@@ -185,6 +185,11 @@ def compose_runtime(
     work: WorkService | None = None,
     demonstration_authorizer: GoalDeclarationAuthorizer | None = None,
     capability_execution: CapabilityExecutionService | None = None,
+    work_factory: Callable[
+        [EvidenceLedger, PostgresCapabilityStore],
+        tuple[WorkService, CapabilityExecutionService | None],
+    ]
+    | None = None,
 ) -> RuntimeApplication:
     """Wire every implemented runtime component through its public contract.
 
@@ -192,6 +197,8 @@ def compose_runtime(
     contacts an external model and is the only non-test composition root for the current runtime.
     """
 
+    if work_factory is not None and (work is not None or capability_execution is not None):
+        raise ValueError("Choose one work installation path")
     if capability_execution is not None and (
         work is None
         or capability_execution.work is not work
@@ -397,6 +404,14 @@ def compose_runtime(
     scientific_learning_loop = (
         scientific_learning_reader if scientific_learning_model is not None else None
     )
+    if work_factory is not None:
+        work, capability_execution = work_factory(evidence, scientific_learning_reader.capabilities)
+        if capability_execution is not None and (
+            capability_execution.work is not work
+            or capability_execution.tools is not work.runner.dispatcher
+            or capability_execution.capabilities is not scientific_learning_reader.capabilities
+        ):
+            raise ValueError("Work installation must share native capability and tool services")
     answering.capability_reader = scientific_learning_reader.capabilities
     goal_reviews = GoalReviewService(
         connect,

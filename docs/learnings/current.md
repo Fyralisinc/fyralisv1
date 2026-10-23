@@ -1,5 +1,23 @@
 # Current implementation context
 
+## 2026-10-23 — Company work learns and transfers a controlled procedure
+
+The harness continuation adds seven Jira operations and Slack editing, trusted ordinary-Ask work
+preparation, exact per-work resources, native source observation/currentness and explicit shared
+host installation. Fresh run06 imported an attributed controlled walkthrough, published a native
+capability through ordinary Learning, bound exact tools and completed unseen F-77 using the R3
+execution with pending acceptance/unassessed adequacy. Earlier setup, readiness and vocabulary
+failures remain evidence. This is one controlled transfer, not authentic Alpen participation or
+reliable business operation. Source replacement retains historical authorization custody; source
+changes during reasoning require refresh and linked correction before effects. Scoped native,
+contract, type/lint and architecture-delta gates pass; no full-release gate is claimed.
+
+All five owned empty proof DBs are retired after receipts/OID/client/absence checks. Twenty-five
+fresh provider contacts use separate finite receipts; serving company data, closed ledgers, pauses
+and concurrent founder work are preserved. Actual accounts/recipients, remaining tool families,
+provider capture freshness, sustained operation and adopted improvement remain open. See
+[implementation, proof, cleanup and exact remaining scope](../reports/company-harness-connected-loop-20261023.md).
+
 ## 2026-10-23 — Durable company work and controlled live execution
 
 The integrated harness branch now includes durable bounded work, native Ask/Goal launch and

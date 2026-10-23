@@ -89,6 +89,7 @@ from fyralis.app.goal_outcomes import (
     GoalOutcomeService,
 )
 from fyralis.app.identity_ingestion import IdentityIngestionResult, SourceIdentityIngestor
+from fyralis.app.review_observer import ReviewEvidenceObserver, ReviewSource
 from fyralis.app.scenario_http import ScenarioHttpApp
 from fyralis.app.scenarios import (
     ScenarioAuthorizer,
@@ -102,13 +103,14 @@ from fyralis.app.scenarios import (
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 
 __all__ = [
-    "DemoArtifact", "DemonstrationImport", "DemonstrationService", "DemoStep", "CapabilityExecutionBinding", "CapabilityExecutionService", "StepTool",
     "AuthorityBindingAuthorizer",
     "AuthorityBindingDenied",
     "AuthorityBindingHttpApp",
     "AuthorityBindingService",
     "AuthorityBindingWriteRequest",
     "CapabilityAnswerReceipt",
+    "CapabilityExecutionBinding",
+    "CapabilityExecutionService",
     "CapabilityHumanAnswer",
     "CapabilityInquiryReview",
     "CapabilityInquiryService",
@@ -127,6 +129,10 @@ __all__ = [
     "DelegationProposalRequest",
     "DelegationService",
     "DelegationTransitionRequest",
+    "DemoArtifact",
+    "DemoStep",
+    "DemonstrationImport",
+    "DemonstrationService",
     "GapInquiryAdmission",
     "GapSupportingQuestion",
     "GoalApiHttpApp",
@@ -171,6 +177,8 @@ __all__ = [
     "GoalWithGap",
     "HumanGoalClarificationRequest",
     "IdentityIngestionResult",
+    "ReviewEvidenceObserver",
+    "ReviewSource",
     "ReviseGoalRequest",
     "RuntimeApplication",
     "ScenarioAuthorizer",
@@ -183,6 +191,7 @@ __all__ = [
     "ScenarioWriteRequest",
     "SharedIdentityBatchRunner",
     "SourceIdentityIngestor",
+    "StepTool",
     "WaitingOnUserQueue",
     "compose_runtime",
 ]

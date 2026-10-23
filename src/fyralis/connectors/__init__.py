@@ -57,7 +57,6 @@ from fyralis.connectors.slack import (
 )
 
 __all__ = [
-    "workspace_bindings", "McpOperation", "McpSessionTransport", "mcp_bindings",
     "DocumentCheckpoint",
     "DocumentConnector",
     "DocumentConnectorRunner",
@@ -79,6 +78,8 @@ __all__ = [
     "JiraNormalizationSummaryV2",
     "JiraTrialObservationSpoolManifestV2",
     "JiraTrialObservationSpoolV2",
+    "McpOperation",
+    "McpSessionTransport",
     "NotionDiscoveryClientV1",
     "NotionDiscoveryConfigV1",
     "NotionDiscoveryResultV1",
@@ -100,11 +101,16 @@ __all__ = [
     "TrialObservationSpool",
     "TrialObservationSpoolManifestV1",
     "jira_bindings",
+    "jira_mutation_bindings",
+    "jira_work_bindings",
+    "mcp_bindings",
     "normalize_document",
     "normalize_jira_trial_capture_v2",
     "normalize_synthetic",
     "slack_bindings",
+    "slack_edit_binding",
     "validate_trial_base_url",
+    "workspace_bindings",
 ]
 
 from fyralis.connectors.operations import (
@@ -112,7 +118,10 @@ from fyralis.connectors.operations import (
     McpSessionTransport,
     OperationalHttpClient,
     jira_bindings,
+    jira_mutation_bindings,
+    jira_work_bindings,
     mcp_bindings,
     slack_bindings,
+    slack_edit_binding,
     workspace_bindings,
 )

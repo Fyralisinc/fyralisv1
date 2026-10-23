@@ -159,6 +159,30 @@ def test_learning_owned_definition_binding_restart_currentness_and_retirement(
         connection_factory, NoCalls(), work=work, capability_execution=service
     )
     assert installed.work is work and installed.capability_execution is service
+    with pytest.raises(ValueError, match="one work installation"):
+        compose_runtime(
+            connection_factory,
+            NoCalls(),
+            work=work,
+            work_factory=lambda evidence, capabilities: (work, None),
+        )
+
+    def install(evidence, capabilities):
+        bound = CapabilityExecutionService(
+            connection_factory,
+            capabilities=capabilities,
+            work=work,
+            tools=work.runner.dispatcher,
+            authorize=service.authorize,
+            read_demonstration=service.read_demonstration,
+        )
+        work.authorize_input = bound.authorize_input
+        work.inputs = bound.work_inputs
+        return work, bound
+
+    composed = compose_runtime(connection_factory, NoCalls(), work_factory=install)
+    assert composed.capability_execution.capabilities is composed.capabilities
+    assert composed.work is work
     record = runtime.capabilities.current(viewer, definition.capability.capability_id).record
     req = frame(
         command_id="bound-work",

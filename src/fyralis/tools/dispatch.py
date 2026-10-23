@@ -193,7 +193,13 @@ class ToolDispatcher:
             )
         return tuple(available)
 
-    def reauthorize(self, principal: PrincipalContext, request: ToolInvocation) -> None:
+    def reauthorize(
+        self,
+        principal: PrincipalContext,
+        request: ToolInvocation,
+        *,
+        resource_ids: frozenset[str] | None = None,
+    ) -> None:
         """Recheck saved work visibility through the installed native resource resolver."""
         binding = self._bindings.get(request.tool)
         if binding is None:
@@ -210,6 +216,7 @@ class ToolDispatcher:
             )
             if not resources or any(
                 r.resource_id not in grant.resource_ids
+                or (resource_ids is not None and r.resource_id not in resource_ids)
                 or r.connection_id != connection.connection_id
                 or not can_read(r.label, principal)
                 for r in resources
@@ -228,6 +235,7 @@ class ToolDispatcher:
         reconcile: bool = False,
         input_labels: tuple[AccessLabel, ...] = (),
         pre_dispatch: Callable[[], None] = lambda: None,
+        resource_ids: frozenset[str] | None = None,
     ) -> ToolResult:
         binding = None if request.tool in self._withdrawn else self._bindings.get(request.tool)
         started_effect = False
@@ -258,6 +266,10 @@ class ToolDispatcher:
                     "resource_required", "Resolve at least one explicitly scoped resource."
                 )
             for resource in resources:
+                if resource_ids is not None and resource.resource_id not in resource_ids:
+                    raise ToolRejected(
+                        "work_scope_denied", "Choose a resource permitted for this work."
+                    )
                 if (
                     resource.connection_id != conn.connection_id
                     or resource.resource_id not in grant.resource_ids

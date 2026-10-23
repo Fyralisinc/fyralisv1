@@ -194,20 +194,23 @@ allocated only after inspecting the merged manifest at their storage gate.
 | --- | --- | --- |
 | I0 | Current source snapshot plus main/capability integration; capability and unified Ask native checks pass | Full system and production qualification remain separate |
 | C1 | Typed dispatcher, native original read, authorization/correction and exposure-label controls implemented | No current host activation; full planned operation inventory remains open |
-| C2 | Native original read, five Jira and five Slack operations, four workspace/repository operations, qualified checker and approved MCP bridge; controlled HTTP and actual MCP SDK transport | Remaining operation matrix and real provider accounts; bridge support does not qualify every provider family |
+| C2 | Native original read, twelve Jira and six Slack operations, four workspace/repository operations, qualified checker and approved MCP bridge; controlled HTTP and actual MCP SDK transport | Remaining operation matrix and real provider accounts; bridge support does not qualify every provider family |
 | C3 | PostgreSQL intent/CAS/events/acknowledgment/reconciliation; server-owned grants/connections, native operator reconciliation; controlled restart/upgrade/replay | Real provider failure/credential behavior and current account installation |
 | R1/R2 | One bounded runner and durable store/worker, charged reservations, wait/reply/steer/cancel, fenced dispatch, exact completion and saved-input authorization | Host activation and sustained operational load; no automatic worker starts |
 | B1 | Declarative checker and real generated WAT, independent qualification, immutable activation/invocation/withdrawal; no-import/fuel/memory/start and positive live code gates | General Python/shell and provider wrappers remain open; local Python sandbox probe aborted |
-| P1 | Authenticated work APIs, unified Ask proposal/submission, Goal Next pinned launch, shared work receipt and dedicated model lane | Matched activated host/user journey; full normal frontend test gate remains unverified |
-| L1/L2 | Native attributed demonstration import/correction and canonical Learning capability execution binding; native publication-to-dispatch/revocation proof | Real Alpen walkthrough, autonomous live canonical discovery and independent unseen transfer |
+| P1 | Authenticated work APIs, host-issued exact Ask templates/current-instruction recovery, per-work resource closure, native Ask-to-result receipt, Goal Next pinned launch, shared work receipt/model lane and explicit native-store factory | Matched activated host/live Ask/user journey; full normal frontend test gate remains unverified |
+| L1/L2 | Native attributed demonstration import/correction; fresh controlled assimilation/Learning publication and ordinary settlement → exact step/tool binding → correct unseen F-77 packet; one canonical definition/executor | Authentic Alpen walkthrough/correction, wider transfer and general reliability |
 | A1 | Live model executes a controlled Alpen-shaped artifact case and generates an independently inspected packet | Current real finding/reviewer/provider handoff and actual response remain open |
-| O1 | Exact population/cursors/freshness, targeted invalidation, bounded repair, expiry and observation hook; live R3→R4 repair with known rejection and contract correction | Connected observation adapter and ongoing real operation |
+| O1 | Exact population/cursors/freshness, targeted invalidation, bounded repair, expiry and native Evidence observer/worker hook; source labels/currentness and retained history authorization; source advance during reasoning → blocked effect → corrected success; earlier live R3→R4 repair | Real provider capture completeness/freshness and event integration, repeated stable/change/outage operation under an activated finite mandate |
 | V1 | Matched held-out measurement core distinguishes proposal, adoption and observed results | Real adopted process/CI improvement, verified measurement provenance and business effect |
 
 The work remains active implementation. The human authorized fresh live calls and necessary
 resources; the current connected inventory does not provide verified Alpen Jira/Slack credentials.
 See the [runtime proof record](../reports/company-harness-runtime-20261023.md). Later connected,
 semantic and business gates must not be reported complete from component or controlled proof.
+The [connected-loop checkpoint](../reports/company-harness-connected-loop-20261023.md) records
+the continuation's exact changed paths, failed attempts, controlled live transfer and remaining
+implementation/account/adoption scope. No new schema, dependency, UI or scheduler in that packet.
 
 ## R2 exact implementation contract — 2026-10-23 continuation
 

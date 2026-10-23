@@ -194,7 +194,9 @@ class SourceHttpClient:
                         raise SourceMalformedResponse(
                             "source response exceeded the configured byte bound"
                         )
-                    return SourceJsonResponseV1(raw=raw, payload=_closed_json_object(raw))
+                    return SourceJsonResponseV1(
+                        raw=raw, payload=self._decode_response(raw, response.status)
+                    )
             except HTTPError as error:
                 if error.code == 401:
                     raise SourceAuthenticationError("source authentication failed") from error
@@ -224,3 +226,6 @@ class SourceHttpClient:
                 raise SourceHttpError("source HTTP retry limit exhausted")
             self._sleep(delay)
         raise AssertionError("unreachable")
+
+    def _decode_response(self, raw: bytes, status: int) -> dict[str, object]:
+        return _closed_json_object(raw)
