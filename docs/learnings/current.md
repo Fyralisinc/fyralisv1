@@ -1,5 +1,17 @@
 # Current implementation context
 
+## 2026-10-22 — First autonomous capability canary stopped at discovery
+
+Frozen `b045123a` passed the provider-disabled two-conversation wrapper on actual Alpen State,
+Goal and complete original support. One authorized GPT-6.1 Sol/high launch then completed an
+investigation and published zero capabilities; it never attempted capability publication. The
+macro/micro discovery gate failed, so no later-update call ran. One used slot and one unused slot
+are closed. The physical transport stopped at300.04s during subsequent Goal work and exposed a
+closed-Learning timeout-checkpoint conflict. Completed Learning/inquiry replay passed with model
+dispatch blocked; the Goal remains failed. No autonomous capability/update or comparative value
+claim. All seven owned empty fixtures are retired; all experiments, data and pauses are preserved.
+See [inputs, exact outputs, proof boundaries and failure](../reports/capability-autonomy-alpen-20261022.md).
+
 ## 2026-10-22 — First-class Learning capabilities qualified on an isolated branch
 
 `codex/learning-first-class-capabilities` starts from the frozen current integrated working tree

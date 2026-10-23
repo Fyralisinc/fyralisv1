@@ -1,5 +1,15 @@
 # Explicitly deferred work
 
+## 2026-10-22 — Capability autonomy canary attempted; discovery gate failed and budget closed
+
+The newly authorized up-to-two-call canary used one GPT-6.1 Sol/high launch after frozen
+provider-free qualification. Learning completed an investigation with no capability publication;
+therefore macro/micro discovery and the later live update are not proved. The unused call is closed.
+No continuation/retry budget is open. A separate unified Goal timeout/checkpoint conflict is
+recorded as an open defect, without a runtime repair or a new architectural decision in this run.
+The earlier provider-free implementation and all historical experiments remain preserved.
+[Observed result and remaining gaps](../reports/capability-autonomy-alpen-20261022.md).
+
 ## 2026-10-22 — First-class capability core: provider-free implementation complete
 
 The authorized Alpen core is implemented on `codex/learning-first-class-capabilities`; the native

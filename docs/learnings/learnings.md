@@ -1,5 +1,25 @@
 # Engineering learnings
 
+## LRN-20261022-CAPABILITY-AUTONOMY — Available tools do not establish an autonomous output
+
+The frozen native provider offered capability guidance/tools, but the live model completed an
+uncertain cross-case investigation and deliberately withheld a capability. A successful authored
+MCP publication proves host mechanics, not a discovery agenda or semantic eligibility. Inspect
+actual selection, source grounding, exact submissions and absence of publication attempts before
+blaming storage or assuming more time would produce a program. A partial operating description
+and a new scientific recurring claim may require different evidence judgments; this run does not
+resolve that design question or prove the selected packet supports the required hierarchy.
+
+Source-matched restoration needs the complete predecessor/support closure, not just the latest
+State row's added Evidence. Native target/Person grounding and source roles remain required even
+for a provider-free adapter. The wrapper preserves exact text and passes those native boundaries.
+
+A unified conversation can have completed Learning and pending Goal work at its deadline. The
+observed timeout unconditionally tried a Learning checkpoint and was rejected because that phase
+was already completed. Preserve and replay the completed prefix; do not turn the conflict into a
+new call or overwrite it as a successful Goal result. This newly observed boundary remains unfixed.
+[Actual receipts and limits](../reports/capability-autonomy-alpen-20261022.md).
+
 ## LRN-20261022-CAPABILITY-INPUTS — Separate historical authorization from currentness review
 
 A capability's immutable input closure can include an older parent while that parent's current

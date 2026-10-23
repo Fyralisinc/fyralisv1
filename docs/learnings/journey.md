@@ -1,6 +1,18 @@
 # Implementation journey
 
-## Current position — 2026-10-22 — First-class Learning capabilities qualified on an isolated branch
+## Current position — 2026-10-22 — First autonomous capability canary stopped at discovery
+
+Frozen `b045123a` passed the provider-disabled two-conversation wrapper on actual Alpen State,
+Goal and complete original support. One authorized GPT-6.1 Sol/high launch then completed an
+investigation and published zero capabilities; it never attempted capability publication. The
+macro/micro discovery gate failed, so no later-update call ran. One used slot and one unused slot
+are closed. The physical transport stopped at300.04s during subsequent Goal work and exposed a
+closed-Learning timeout-checkpoint conflict. Completed Learning/inquiry replay passed with model
+dispatch blocked; the Goal remains failed. No autonomous capability/update or comparative value
+claim. All seven owned empty fixtures are retired; all experiments, data and pauses are preserved.
+See [inputs, exact outputs, proof boundaries and failure](../reports/capability-autonomy-alpen-20261022.md).
+
+## Previous checkpoint — 2026-10-22 — First-class Learning capabilities qualified on an isolated branch
 
 `codex/learning-first-class-capabilities` starts from the frozen current integrated working tree
 (`a8b0732931911c1062a7fb381d57b2a814f3ee7d`), not its old HEAD alone. v48/promptv60 adds
@@ -24274,3 +24286,20 @@ within one fresh authorization boundary; source revocation is checked again at t
 All company data, old experiments, ledgers and pauses remain unchanged. No paid model or embedding
 call, full company DB copy, deployment or new background service. See the dated implementation
 report for requirements, affected paths, exact proof and remaining semantic/operational gaps.
+
+## 2026-10-22 — Qualified and stopped the two-call capability autonomy canary
+
+Added only evaluation wrappers and a new frozen plan/bundle. Replaced the earlier authored live
+input proposal with four exact existing State records plus the actual inferred Goal and complete
+predecessor support (26 initial originals; one held update). Development checks caught restoration
+roles, target/Person grounding and stale-explanation handling; the frozen wrapper then passed both
+native MCP conversations with providers forbidden, bounded correction, parent/Goal updates,
+restart/replay and shared launch-limit denial. Runtime source remains `b045123a`.
+
+The first live launch settled one source-grounded investigation without capability creation, then
+entered Goal work. The required discovery gate failed; the unused second call is closed and its
+update evidence was never added. The300-second transport limit exposed a separate attempt to
+checkpoint already completed Learning while Goal work was active. Preserve that error and completed
+prefix; no mid-study runtime change or model retry. Fresh blocked-model composition replays the
+completed investigation. Goal remains failed, all seven empty owned databases are retired after
+receipts/OID/client checks, and no original experiment is changed. See the canary report.
