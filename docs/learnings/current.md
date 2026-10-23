@@ -1,5 +1,21 @@
 # Current implementation context
 
+## 2026-10-23 — Real Alpen inquiry behavior qualified in two live passes
+
+On frozen v50/promptv62, two fresh Sol/high conversations selected a consequential hotfix-delivery
+gap, chose the release-cut owner using independent responsibility evidence, and continued the
+same inquiry after a physically held archived report from that person arrived. The same capability
+reached version3; reported Testnet progress was added without inventing branch/build continuity or
+mainnet completion. The assessment stayed appropriately unknown and narrowed its follow-up.
+One stale-version submission received native feedback and succeeded within the same conversation.
+Fresh-process replay passed with providers blocked. Both calls and unused allowance are closed;
+owned empty fixtures retired. No serving/runtime/schema/pause changes.
+
+This is live model reasoning over curated real evidence and exact persisted State, not a new
+authenticated employee reply, live Assimilation extraction, external delivery or historical
+forecasting. Initial question burden and a wider-benefit requirement remain quality cautions.
+See [source review, actual outputs and limits](../reports/capability-inquiry-alpen-live-20261023.md).
+
 ## 2026-10-23 — Capability gap to human evidence to reassessment
 
 On the existing capability branch, v50/promptv62 adds targeted capability needs to the same native

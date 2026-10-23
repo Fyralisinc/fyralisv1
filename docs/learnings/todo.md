@@ -1,5 +1,15 @@
 # Explicitly deferred work
 
+## 2026-10-23 — Completed: bounded real Alpen inquiry qualification
+
+Two authorized live calls now demonstrate consequential gap selection, a source-supported named
+recipient and evidence-sensitive capability revision/reassessment of the same inquiry. Fresh
+provider-blocked replay passed. This completes the bounded live inquiry gate, while earlier
+company-wide discovery/composition, comparative value and external human delivery items retain
+their narrower open scope. The archived reply and persisted State were restored; live human
+submission/extraction was not exercised. No new work is postponed by this record. Both calls and
+unused allowance are closed. [Proof and boundaries](../reports/capability-inquiry-alpen-live-20261023.md).
+
 ## 2026-10-23 — Completed: provider-disabled capability inquiry loop
 
 The requested four connections are implemented and mechanically qualified on the existing

@@ -10545,3 +10545,18 @@ removing nearby operations speculatively: the current original Next traverses sh
 authorization repeatedly, executing437 SQL execute calls for one4.09s read. Deduplicate work only
 within matching stable authority/snapshot/currentness boundaries; preserve fresh checks across
 model waits and writes. See [the investigation](../reports/ask-remaining-root-causes-20261022.md).
+
+## LRN-20261023-INQUIRY-REASSESSMENT — Progress can preserve an unknown verdict
+
+In the live Alpen inquiry, a later source changed Testnet application from missing to reported,
+but left release integration, artifact continuity and mainnet decision/acceptance unproved.
+Successful reassessment kept the status unknown while changing the capability, evidence and next
+question. Do not require a positive verdict or a status flip as proof of learning. Keep separate
+progress episodes and explicit unknown links instead of connecting plausible dated actions into
+an unsupported execution chain. The model's native stale-version correction also demonstrates why
+the assessment must name the latest issued capability after all definition/episode writes.
+
+For recipient tests, retain independent Person responsibility evidence and plausible alternative
+roles. An archived report by the selected person can qualify source-sensitive reasoning, but it
+cannot stand in for authenticated reply intake or evidence that someone answered the system.
+See [real outputs, correction and limits](../reports/capability-inquiry-alpen-live-20261023.md).

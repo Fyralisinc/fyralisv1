@@ -1,6 +1,17 @@
 # Implementation journey
 
-## Current position — 2026-10-23 — Capability inquiry loop closes through existing boundaries
+## Current position — 2026-10-23 — Real Alpen inquiry and reassessment pass
+
+Two fresh bounded live Sol/high passes on v50/promptv62 selected a consequential delivery gap,
+chose a source-supported release owner, and revised/reassessed the same capability/inquiry after
+held archived evidence from that person. Testnet progress was reported; branch/build continuity
+and mainnet remained unproved. The model corrected an old capability version using native feedback.
+Fresh-process provider-blocked replay passed, both calls and unused allowance are closed, and
+owned empty fixtures are retired. No production/runtime/schema or pause changes. This qualifies
+one real-evidence reasoning loop, not new employee response/extraction, company-wide discovery or
+production reliability. See [actual outputs and receipts](../reports/capability-inquiry-alpen-live-20261023.md).
+
+## Previous checkpoint — 2026-10-23 — Capability inquiry loop closes through existing boundaries
 
 v50/promptv62 now reviews a concrete capability need without unrelated incoming batches, links its
 missing condition to a canonical inquiry and evidence-backed named question, preserves the human
@@ -24359,3 +24370,21 @@ version-3 reassessment, idempotence, privacy denial/restoration and fresh-proces
 118-check selection and strict core/static gates pass. Compact failed candidates and retirement
 receipts are preserved. No paid calls, full company copy, serving write, existing pause resumption,
 worker/queue or execution authority. [Proof and remaining boundaries](../reports/capability-inquiry-loop-20261023.md).
+
+## 2026-10-23 — Qualified the inquiry loop on held real Alpen evidence
+
+Restored an exact earlier live partial capability and real company/Person observations into an
+empty fixture. With no suggested gap or recipient, one live pass selected missing incident-delivery
+conditions and asked the documented release owner. After direct source review, the held report from
+that same person entered the native answer page and exact persisted State. A second live pass
+continued the canonical inquiry, revised the capability and recorded reported progress, then
+reassessed version3 with a narrower release-decision/artifact follow-up. Unknown lineage and
+mainnet outcomes remained explicit. A stale-version effect received actionable native feedback
+and the model corrected it within the same call.
+
+Fresh-process blocked-provider replay and the two affected archive regression tests passed.
+Preparation failures/complete native receipts remain preserved. Two physical launches used
+509.49 seconds in total; zero embeddings. All owned empty fixtures and the unused allowance are
+retired/closed. Current, plan, report, reusable lesson and bounded-qualification TODO are updated;
+no material runtime architecture decision required a decisions.md edit. No employee messaging,
+new authenticated human response, extraction-quality or production-readiness claim.
