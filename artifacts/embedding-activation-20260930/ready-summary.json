@@ -1,0 +1,43 @@
+{
+  "status": "ready_idle_no_assimilation_authorized",
+  "runtime_commit": "99ccc5af04a55d98728fd33a85afbbf4cc2aa10e",
+  "database": "fyralis_alpen_embedding_ready_20260930_02",
+  "batch_plan": [
+    119,
+    120,
+    121,
+    122,
+    123
+  ],
+  "last_completed_batch": 118,
+  "exact_pending_selected_routes": 80,
+  "semantic_embedding_enabled": true,
+  "embedding_model": "text-embedding-3-small",
+  "retrieval_version": "deterministic-algebra-v2:state-discovery-v4:state-ranking-embedding-v1:69e7c726fccf14c9c1497f5122df00f403ef667ac461e14a139579480ac49d6f",
+  "vector_cache_rows_before": 0,
+  "vector_cache_rows_after": 2269,
+  "copied_vectors_exact": 2269,
+  "ready_canonical_data_and_routes_unchanged": true,
+  "original_database_unchanged": true,
+  "probe_canonical_entity_state_goal_data_unchanged": true,
+  "probe_bookkeeping_changes": [
+    "route claim fields",
+    "14 derived goal_gap_changes processing notices"
+  ],
+  "assimilation_model_calls": 0,
+  "worker_started": false,
+  "embedding_requests": 38,
+  "embedding_texts": 2269,
+  "embedding_local_input_tokens": 318120,
+  "cold_context_seconds": 58.89369795890525,
+  "warm_context_seconds": 6.89463537489064,
+  "warm_new_embedding_requests": 0,
+  "identical_cold_warm_context": true,
+  "rendered_prompt_characters": 174629,
+  "prior_V31_prompt_characters": 555155,
+  "prior_prompt_comparison": "Descriptive only; new snapshot and ranking differ",
+  "token_cost": "Tokenizer count is measured locally; provider-billed usage/cost unavailable",
+  "python_executable": "/Users/rachinkalakheti/fyralis-company-trial-alpen/retrieval-latency-20260929/.venv/bin/python",
+  "preflight_tiktoken_version": "0.14.0",
+  "next_boundary": "Integrate side-task citation repair into a new versioned runtime before any later authorized assimilation qualification; preserve this snapshot"
+}

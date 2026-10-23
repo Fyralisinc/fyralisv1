@@ -28,6 +28,70 @@ test-current:
 test-unit:
 	PYTHONPATH=src:. uv run pytest tests -m "not postgres"
 
+# Real composition, boundary values, local repair and recovery; inference is
+# forbidden by tests/conftest.py. Run before any paid Alpen qualification.
+.PHONY: test-assimilation-gate test-assimilation-fast test-assimilation-integration
+test-assimilation-gate:
+	$(MAKE) test-assimilation-fast
+	$(MAKE) typecheck architecture contracts
+	$(MAKE) test-assimilation-integration
+
+test-assimilation-fast:
+	PYTHONPATH=src:. uv run --extra qualification pytest -x --tb=short \
+	  tests/providers/test_openai_embeddings.py \
+	  tests/semantic_loop/test_state_embedding_ranking.py \
+	  tests/semantic_loop/test_company_state_fallback.py \
+	  tests/semantic_loop/test_cross_object_write_selection.py \
+	  tests/providers/test_joint_repair_gate.py \
+	  tests/providers/test_evidence_navigation.py \
+	  tests/goals/test_shared_goal_preparation.py \
+	  tests/app/test_document_continuation.py \
+	  tests/providers/test_native_joint_wire.py \
+	  tests/app/test_assimilation_short_references.py \
+	  tests/app/test_batched_resolve_read.py \
+	  tests/app/test_alpen_recovery_timing.py \
+	  tests/app/test_alpen_worker.py \
+	  tests/app/test_alpen_recovery.py
+
+test-assimilation-integration:
+	PYTHONPATH=src:. uv run pytest -x --tb=short \
+	  tests/architecture \
+	  tests/app/test_atomic_joint_validator.py \
+	  tests/app/test_current_command.py \
+	  tests/app/test_shared_identity_batch.py \
+	  tests/app/test_identity_repair_prevention.py \
+	  tests/app/test_shared_state_readiness.py \
+	  tests/app/test_shared_lookup_refresh.py \
+	  tests/app/test_incremental_tool_context.py \
+	  tests/app/test_system_soundness.py \
+	  tests/providers/test_atomic_joint_contract.py \
+	  tests/providers/test_precise_repair_feedback.py \
+	  tests/providers/test_precise_context_delivery.py \
+	  tests/providers/test_host_defect_abort.py \
+	  tests/app/test_shared_evidence_reads.py \
+	  tests/providers/test_codex_search_mcp.py \
+	  tests/providers/test_assimilation_handles.py \
+	  tests/providers/test_native_initial_packet.py \
+	  tests/providers/test_object_lookup_refresh.py \
+	  tests/semantic_loop/test_catalog_composition_gate.py \
+	  tests/semantic_loop/test_inquiry_lookup.py \
+	  tests/semantic_loop/test_investigations.py \
+	  tests/workflows/test_assimilation.py \
+	  tests/evidence/test_document_store.py \
+	  tests/goals/test_goal_safety.py \
+	  tests/goals/test_goal_rejection_diagnostics.py \
+	  tests/goals/test_goal_continuation_sequences.py \
+	  tests/goals/test_goal_shared_lookup.py \
+	  tests/goals/test_goal_native_lookup_recovery.py \
+	  tests/providers/test_goal_lookup_batch.py \
+	  tests/objects/test_source_scoped_identity.py \
+	  tests/semantic_loop/test_runtime_state_entry_routing.py \
+	  tests/semantic_loop/test_state_entry_routing.py \
+	  tests/semantic_loop/test_state_discovery.py \
+	  tests/semantic_loop/test_state_discovery_operation.py \
+	  tests/retrieval/test_fusion.py \
+	  tests/app/test_company_sources.py
+
 test-historical:
 	PYTHONPATH=src:. uv run pytest --historical tests/evaluation tests/scripts tests/historical
 
