@@ -32,6 +32,25 @@ This is authored mechanics proof, not live discovery/question quality, external 
 execution. Serving data, existing pauses, normal five-batch discovery and closed budgets remain
 unchanged. See [implementation, full loop proof and limits](../reports/capability-inquiry-loop-20261023.md).
 
+## 2026-10-23 — Composition instructions and deadline orientation repaired; live behavior unproved
+
+The exact e859 Alpen run published three partial programs with six inline steps and no component
+links, then budget-paused before ordinary settlement. The host already supported composition;
+model-visible schemas/tool docs omitted same-batch reference syntax and useful within-program
+granularity. The 300.02-second trace contains4.23seconds of matched host callback spans, not a
+measured backend bottleneck. Its10,509-character account arrived at221seconds; separate initial
+episode publication consumed another interaction before the deadline.
+
+On `codex/capability-composition-completion-repair`, promptv63 exposes child-first references,
+useful sub-capability criteria, create+initial-episode batching and honest deadline orientation.
+Ephemeral time hints use the existing native timeout; scientificv49, authority, correction/tool
+limits, durable identity and checkpoint behavior stay intact.115 scoped provider-disabled checks
+pass. The new authored native proof decomposes the saved hotfix program, corrects a bad reference,
+publishes one atomic batch, settles an inquiry and replays after restart. No new model/embedding
+calls; all old experiments/closed budgets and the separate dirty inquiry checkout are preserved.
+Autonomous hierarchy quality, live300-second completion and comparative value remain unproved.
+See [actual trace, repair, proof and limits](../reports/capability-composition-completion-20261023.md).
+
 ## 2026-10-23 — Partial capability admission repaired; autonomous result unproved
 
 On `codex/learning-first-class-capabilities`, v49/promptv61 separates descriptive capabilities

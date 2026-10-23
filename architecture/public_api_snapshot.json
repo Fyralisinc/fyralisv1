@@ -627,7 +627,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -5197,7 +5198,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -8151,7 +8153,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -12800,7 +12803,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -15978,7 +15982,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -22697,7 +22702,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -27347,7 +27353,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -33896,7 +33903,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -37667,7 +37675,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -40778,7 +40787,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -44003,7 +44013,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -91569,7 +91580,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -91695,7 +91707,8 @@
             "type": "null"
           }
         ],
-        "default": null
+        "default": null,
+        "description": "Dated execution/progress is distinct from the reusable definition. Include an initial episode in the SAME create change when supported; no second publication is needed. Later episode-only updates preserve the definition."
       },
       "expected_version": {
         "anyOf": [
@@ -91711,6 +91724,7 @@
         "title": "Expected Version"
       },
       "key": {
+        "description": "Unique change key. Later changes in this batch may reference a created capability as new:<key> at version 1; the host returns its permanent ID.",
         "maxLength": 200,
         "minLength": 1,
         "title": "Key",
@@ -91826,7 +91840,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -92262,7 +92277,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Dated execution/progress is distinct from the reusable definition. Include an initial episode in the SAME create change when supported; no second publication is needed. Later episode-only updates preserve the definition."
           },
           "expected_version": {
             "anyOf": [
@@ -92278,6 +92294,7 @@
             "title": "Expected Version"
           },
           "key": {
+            "description": "Unique change key. Later changes in this batch may reference a created capability as new:<key> at version 1; the host returns its permanent ID.",
             "maxLength": 200,
             "minLength": 1,
             "title": "Key",
@@ -92588,7 +92605,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -92670,6 +92688,7 @@
     "additionalProperties": false,
     "properties": {
       "changes": {
+        "description": "Ordered atomic batch: create child capabilities before a parent that references new:<child key> at version 1.",
         "items": {
           "$ref": "#/$defs/CapabilityChange"
         },
@@ -92974,7 +92993,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -93421,7 +93441,8 @@
             "type": "null"
           }
         ],
-        "default": null
+        "default": null,
+        "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
       },
       "inputs": {
         "default": [],
@@ -93879,7 +93900,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -104077,7 +104099,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -109161,7 +109184,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -129419,7 +129443,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -133815,7 +133840,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],

@@ -10560,3 +10560,19 @@ For recipient tests, retain independent Person responsibility evidence and plaus
 roles. An archived report by the selected person can qualify source-sensitive reasoning, but it
 cannot stand in for authenticated reply intake or evidence that someone answered the system.
 See [real outputs, correction and limits](../reports/capability-inquiry-alpen-live-20261023.md).
+
+## LRN-20261023-COMPOSITION-COMPLETION — Test the visible contract and whole settlement, not a hand-authored hierarchy alone
+
+A capable host and successful authored macro/micro fixture do not show the model can discover
+how to use it. The actual e859 output had six supported inline actions but no component references;
+same-batch aliases and useful within-program granularity were absent from its visible contract.
+Gate the exact native schema/tool docs/prompt, supported positive decomposition, bad-reference
+correction, atomic publication and ordinary settlement together. Preserve unsupported downstream
+work as unknown; do not repair an evaluation by forcing links across separate episodes.
+
+A300-second deadline is not automatically a backend latency failure. In this incident13matched
+callback spans totaled4.23seconds inside transport, while the account arrived at221seconds and
+publications at268/280seconds. Remaining time includes unmeasured provider/CLI/other work; it is
+not pure model time. Explain existing batching and expose time orientation before adding another
+runtime layer. Simulated clock/native MCP proofs establish mechanics, not autonomous decisions
+or a live speedup. Exact canonical equality must be checked after authorized handle decoding.

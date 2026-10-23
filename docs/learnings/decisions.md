@@ -12856,3 +12856,20 @@ command; it cannot issue a new legacy command. Owner and removal gate are in TOD
 remains separate. Existing input authorization, publication fences, corrections and model/access/
 token-byte policies remain in force. Qualification data and calls are isolated, and no original
 company data or old allowance is rewritten. See the core repair report for scope and failed gates.
+
+
+## DEC-20261023-CAPABILITY-COMPOSITION — Explain existing hierarchy and time boundaries before adding machinery
+
+A supported action may remain inline; separately useful sub-work with its own interface and
+responsibility/decision boundary may receive an identity referenced by its parent. A bounded
+partial macro need not complete a Goal. Do not force links between separate dated programs or
+create a hierarchy quota. Surface existing child-first `new:<key>` references in schemas, native
+tool docs and instructions, with actionable correction feedback. Keep initial episode and
+reusable definition in distinct fields of the same create change when supported.
+
+Expose elapsed/remaining time from the actual native runner and existing deadline as ephemeral
+orientation after selection/explanation. Do not store it as evidence, reset budgets during tool
+reads, alter idempotent receipts or force incomplete research into a finished inquiry. Keepv49
+admission and recovery; new promptv63 and proof receipts supersede instructions only. See the
+[trace and scoped proof](../reports/capability-composition-completion-20261023.md). Autonomous
+quality and live deadline improvement remain unproved, so no fresh live allowance is inferred.

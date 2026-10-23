@@ -1,6 +1,13 @@
 # Implementation journey
 
-## Current position — 2026-10-23 — Real Alpen inquiry and reassessment pass
+## Current position — 2026-10-23 — Integrated capability operations under implementation
+
+The inquiry and composition/deadline branches are now combined as v50/promptv64. The operational
+request milestone is authorized and follows the gated capability-operations plan. Existing proof
+claims remain tied to their historical builds; combined qualification is being executed before
+request persistence or product changes. No serving deployment or old paused-run continuation.
+
+## Previous checkpoint — 2026-10-23 — Real Alpen inquiry and reassessment pass
 
 Two fresh bounded live Sol/high passes on v50/promptv62 selected a consequential delivery gap,
 chose a source-supported release owner, and revised/reassessed the same capability/inquiry after
@@ -23,6 +30,22 @@ The authored full MCP/source/publication loop and 118 scoped checks pass with pr
 a fresh Python process replays without model dispatch. No serving migration, paid call, new worker,
 queue, execution authority or pause/budget change. Live question quality and external delivery remain
 outside this proof. See [implementation, receipts and cleanup](../reports/capability-inquiry-loop-20261023.md).
+
+## Previous checkpoint — 2026-10-23 — Useful composition made explicit; time awareness qualified
+
+The e859 live trace produced three supported flat programs, no component links and no ordinary
+settlement before300seconds. Existing composition syntax and useful within-program decomposition
+were insufficiently explained; episode instructions obscured same-create batching. The13matched
+host spans total4.23seconds inside transport, so this incident does not justify another speculative
+backend optimization. Promptv63 now explains those existing mechanisms and the native session
+exposes elapsed/remaining time without changing budgets, evidence, authority or recovery.
+
+The new branch's authored provider-disabled native proof decomposes the actual hotfix description,
+retains every original action/quote/limit, corrects an invalid component, publishes parent/children
+and an initial episode, then settles an inquiry and recovers.115 scoped checks pass. No paid calls,
+old experiment edits, serving-data writes or separate dirty-checkout changes. Live autonomous
+composition, deadline success and later maintenance remain unproved. See
+[the evidence and limits](../reports/capability-composition-completion-20261023.md).
 
 ## Previous checkpoint — 2026-10-23 — Partial operating descriptions separated from scientific claims
 
@@ -87,7 +110,7 @@ exact;43 new physical calls and2 embedding calls remain settled and preserved. O
 copy remains for the unfinished work, with current consumer and retirement gate recorded. See
 [implementation, failures, proof and remaining work](../reports/ask-answer-basis-repair-20261022.md).
 
-## Current position — 2026-10-22 — Remaining Ask causes investigated; repair proposal only
+## Previous checkpoint — 2026-10-22 — Remaining Ask causes investigated; repair proposal only
 
 Original Alpen still serves unchanged runtime11. Actual packets trace the missing finance
 constraint from an existing complete State answer through silent400-character lead clipping and
@@ -103,7 +126,7 @@ Correct the prior unanchored Monika prototype expectation to unverified. No impl
 call, data/ledger/host change, database copy or pause resumption occurs. See
 [the investigation and explicit qualification gates](../reports/ask-remaining-root-causes-20261022.md).
 
-## Current position — 2026-10-22 — Ask core repairs deployed; semantic completeness and latency remain open
+## Previous checkpoint — 2026-10-22 — Ask core repairs deployed; semantic completeness and latency remain open
 
 Frozen11 (`7445b23c8e0bfac7b7dce57ad80d805aaae352d638b6c92032312a645bacffc2`) now
 serves original Alpen on5176. Existing paths now clarify detected ambiguous ticket subjects,
@@ -126,7 +149,7 @@ All123 original table fingerprints and both old serving ledgers match before/aft
 labelled copy data or paused work is promoted. The owned full copy is retired after compact
 delta/model/tool/source retention and exact-OID/zero-client checks; no owned full copy remains. See [implemented scope, timings and open limits](../reports/ask-core-repair-20261022.md).
 
-## Current position — 2026-10-22 — Accuracy and latency diagnosis complete; implementation unchanged
+## Previous checkpoint — 2026-10-22 — Accuracy and latency diagnosis complete; implementation unchanged
 
 Read-only analysis has reopened the human-skipped accuracy/latency findings. It separates
 question subject/coverage from valid citations, Product API latency from native tool latency,
@@ -140,7 +163,7 @@ See [the analysis and bounded next gates](../reports/ask-core-accuracy-latency-a
 
 Earlier current-position evidence, preserved:
 
-## Current position — 2026-10-22 — Goal ownership and reference correction repaired on the local host
+## Previous checkpoint — 2026-10-22 — Goal ownership and reference correction repaired on the local host
 
 The shared complete-basis owner rule now covers active and closed Goal corrections. Native
 reference feedback carries decoder field/kind/eligible choices instead of interpreting English
@@ -195,7 +218,7 @@ scheduler, authentic business outcome or production reliability is claimed.
 
 Earlier current-position evidence, preserved:
 
-## Current position — 2026-10-22 — Active-system audit remains in progress
+## Previous checkpoint — 2026-10-22 — Active-system audit remains in progress
 
 Frozen21serves the isolated5180copy with F032's minimal shared dated-authority decoder.39affected
 native checks pass; the original failed Decision command now completes through authenticated
@@ -24388,3 +24411,17 @@ Preparation failures/complete native receipts remain preserved. Two physical lau
 retired/closed. Current, plan, report, reusable lesson and bounded-qualification TODO are updated;
 no material runtime architecture decision required a decisions.md edit. No employee messaging,
 new authenticated human response, extraction-quality or production-readiness claim.
+
+## 2026-10-23 — Repaired composition visibility and bounded-completion guidance from the live trace
+
+Forked exact e859 into `codex/capability-composition-completion-repair` to preserve newer uncommitted
+inquiry work. Audited the actual prompt, six inline steps, two publications and300.02-second trace.
+Changed only capability/schema/reference feedback, native documentation, mapping instructions and
+ephemeral deadline orientation; scientific admission, budgets, authority and pause policy remain.
+Added an exact saved-output fixture and positive native correction/publication/inquiry/restart
+proof.115 affected provider-disabled checks pass; static typing retains the same eight e859 errors.
+Preserved the first test's handle/canonical-ID assertion failure and all31 old declared receipt
+hashes. Retired all owned empty fixtures, with final catalog/free-space receipt and zero retained
+copies. No model calls or live speedup/autonomy claim. Updated current position, plan/report,
+material decision and reusable lesson. TODO is unchanged because no newly agreed deferral or
+compatibility cleanup was introduced; the report lists explicit unproved live requirements.
