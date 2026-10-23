@@ -63,7 +63,17 @@ Gap, Next or Outcome summaries. Do not revise Goals, accept recommendations or g
 
 def learning_model_payload(payload: dict[str, Any]) -> dict[str, Any]:
     """Hide host authorization receipts while keeping the same frozen orientation in all modes."""
-    payload = {key: value for key, value in payload.items() if key != "inquiry_lookup_deliveries"}
+    payload = {
+        key: value
+        for key, value in payload.items()
+        if key
+        not in {
+            "inquiry_lookup_deliveries",
+            "capability_principal",
+            "capability_snapshot",
+            "capability_inquiry_reads",
+        }
+    }
     context = payload.get("goal_context")
     if context is not None:
         payload = dict(payload)

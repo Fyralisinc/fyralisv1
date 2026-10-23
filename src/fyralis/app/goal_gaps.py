@@ -48,6 +48,7 @@ from fyralis.foundation import (
 )
 from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot, make_run_handle
 from fyralis.semantic_loop import (
+    CapabilityUse,
     GoalVersion,
     LearningRunInput,
     PostgresGoalStore,
@@ -88,6 +89,7 @@ class GoalGapInterventionRead(Contract):
 
 
 class GoalGapConditionRead(Contract):
+    capability_uses: tuple[CapabilityUse, ...] = Field(default=(), exclude_if=lambda v: not v)
     condition_id: str
     label: str
     summary: str
@@ -413,11 +415,30 @@ class GoalGapService:
                 per_search = self._config.search_max_characters - (
                     (reserved + search_rounds - 1) // search_rounds if search_rounds else 0
                 )
+                capability_context = (
+                    self._answering.capability_reader.catalog(
+                        principal,
+                        (goal.owner_object_id, *goal.grounded_object_ids),
+                        query=goal.desired_state[:1000],
+                        cutoff=snapshot.evidence_cutoff_sequence,
+                    )
+                    if self._answering.capability_reader is not None
+                    else ()
+                )
+                capability_sources = (
+                    self._answering.capability_reader.source_evidence_ids(
+                        principal, capability_context
+                    )
+                    if capability_context and self._answering.capability_reader is not None
+                    else ()
+                )
                 request = QuestionRequest(
+                    capability_context=capability_context,
                     learning_run_inputs=learning_run_inputs,
                     context_evidence_ids=tuple(
                         dict.fromkeys(
                             (
+                                *capability_sources,
                                 *feedback_sources,
                                 *prior_sources,
                                 *(
@@ -525,7 +546,9 @@ class GoalGapService:
                     watches,
                     change_snapshot=frozen.change_snapshot,
                 )
-                router = GoalGapChangeRouter(borrowed)
+                router = GoalGapChangeRouter(
+                    borrowed, capability_reader=self._answering.capability_reader
+                )
                 router.deliver(principal, limit=1024, view_id=lease.view_id)
                 if router.has_pending_deliveries(principal, lease.view_id):
                     raise GoalGapConflict("Gap change catch-up exceeds publication budget")
@@ -777,6 +800,7 @@ class GoalGapService:
                     condition_id=f"{assessment.assessment_id}:condition:{index}",
                     label=condition.label,
                     summary=condition.summary,
+                    capability_uses=condition.capability_uses,
                     status=condition.status,
                     evidence_ids=tuple(
                         evidence_by_handle[item] for item in condition.basis_evidence

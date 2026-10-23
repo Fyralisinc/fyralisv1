@@ -29,6 +29,7 @@ from fyralis.retrieval import (
     SearchRequest,
     make_run_handle,
 )
+from fyralis.semantic_loop.capabilities import CapabilityView
 from fyralis.semantic_loop.goal_gap import GoalGapAnswerDetails, GoalGapRejection
 from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt
 from fyralis.semantic_loop.goal_next import GoalNextAnswer, GoalNextContext
@@ -882,6 +883,7 @@ class SemanticSignalType(Contract):
 
 class SemanticTurnRequest(Contract):
     question_user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    capability_context: tuple[CapabilityView, ...] = Field(default=(), exclude_if=lambda v: not v)
     question_state_entry_version_ids: tuple[str, ...] = Field(
         default=(), exclude_if=lambda v: not v
     )
@@ -1468,6 +1470,7 @@ class PriorSearch(Contract):
 
 class SemanticRunRequest(Contract):
     question_user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    capability_context: tuple[CapabilityView, ...] = Field(default=(), exclude_if=lambda v: not v)
     learning_run_inputs: tuple[LearningRunInput, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )

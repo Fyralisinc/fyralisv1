@@ -10,6 +10,7 @@ from fyralis.semantic_loop.admission import _admit_state_epistemic_form
 from fyralis.semantic_loop.belief_reconciliation import reconciliation_request
 from tests.goals.test_goal_clarifications import clarifications  # noqa: F401
 from tests.goals.test_goal_declarations import declarations  # noqa: F401
+from tests.goals.test_unified_goal_reasoning import postgres_database_url as postgres_database_url
 from tests.support.providers_native_belief_search import native_turn
 
 
@@ -51,7 +52,7 @@ def assert_native_projection(app, reader, evidence_id, expected):
     )
     packet = reconciliation_request(turn, identity_pending=True)
     assert next(e for e in packet.evidence if e.handle == item.handle).signal_type == expected
-    assert packet.signal_type_catalog_version == "signal-types-v12"
+    assert packet.signal_type_catalog_version == "signal-types-v13"
     assert (
         _admit_state_epistemic_form(
             StateEntryEpistemicForm.ATTRIBUTED_REPORT,

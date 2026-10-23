@@ -15,6 +15,7 @@ from fyralis.foundation import (
 )
 from fyralis.retrieval import BootstrapRequest, ReconciliationCoverageInput, RetrievalSnapshot
 from fyralis.semantic_loop import (
+    CapabilityView,
     GoalFeedbackContext,
     GoalGapAnswerDetails,
     GoalGapRejection,
@@ -34,6 +35,7 @@ NonEmpty = Annotated[str, Field(min_length=1)]
 class GoalFeedbackInput(Contract):
     """Flat authorization dependencies of derived goal context, never model-issued facts."""
 
+    capability_context: tuple[CapabilityView, ...] = Field(default=(), exclude_if=lambda v: not v)
     learning_run_inputs: tuple[LearningRunInput, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
@@ -50,6 +52,7 @@ class QuestionRequest(Contract):
     unpinned context is rejected by the semantic journal rather than silently refreshed.
     """
 
+    capability_context: tuple[CapabilityView, ...] = Field(default=(), exclude_if=lambda v: not v)
     learning_run_inputs: tuple[LearningRunInput, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )

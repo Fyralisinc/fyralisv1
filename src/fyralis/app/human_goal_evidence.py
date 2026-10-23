@@ -1,4 +1,4 @@
-"""Shared custody and attribution for the two human factual Goal report endpoints."""
+"""Shared custody and attribution for authenticated human factual reports."""
 
 from collections.abc import Callable
 from datetime import datetime
@@ -41,7 +41,7 @@ def append_goal_report(
     grant: GoalDeclarationGrant,
     *,
     clock: Clock,
-    kind: Literal["clarification", "outcome", "feedback"],
+    kind: Literal["clarification", "outcome", "feedback", "capability_clarification"],
     command: str,
     text: str,
     attributes: tuple[tuple[str, str], ...],
@@ -79,21 +79,19 @@ def append_goal_report(
         ),
     ).fetchone():
         raise PermissionError("Named-document source access cannot be preserved")
-    suffix = {"clarification": "clarifications", "outcome": "outcomes", "feedback": "feedback"}[
-        kind
-    ]
-    source = SourceInstanceId(
-        "fyralis:human-feedback:v1" if kind == "feedback" else f"fyralis:human-goal-{suffix}:v1"
-    )
+    suffix = {"clarification": "clarifications", "outcome": "outcomes",
+              "feedback": "feedback", "capability_clarification": "clarifications"}[kind]
+    domain = "capability" if kind == "capability_clarification" else "goal"
+    source = SourceInstanceId("fyralis:human-feedback:v1" if kind == "feedback"
+                              else f"fyralis:human-{domain}-{suffix}:v1")
     ledger.register_source(
         SourceDescriptor(
             tenant_id=principal.tenant_id,
             source_instance_id=source,
             descriptor_version=1,
-            source_type="human_goal_clarification"
-            if kind == "clarification"
-            else "human_feedback"
-            if kind == "feedback"
+            source_type="human_feedback" if kind == "feedback"
+            else f"human_{domain}_clarification"
+            if kind in {"clarification", "capability_clarification"}
             else "human_goal_outcome",
             semantic_role="human factual response",
             authority_notes=(
@@ -102,7 +100,8 @@ def append_goal_report(
             ),
             freshness_notes=(
                 "Immutable human report; quoted reading context is not verified truth."
-                if kind == "feedback"
+                if kind == "feedback" else "Immutable reply tied to an issued capability inquiry."
+                if kind == "capability_clarification"
                 else "Immutable reply tied to one assessment and Goal version."
                 if kind == "clarification"
                 else "Immutable observation tied to one prospective expectation."
@@ -145,7 +144,7 @@ def append_goal_report(
         content=text,
         source_created_at=published_at,
         author_locator="person-object:" + str(actor.object_id),
-        source_locator=f"fyralis://goal-{suffix}/" + command,
+        source_locator=f"fyralis://{domain}-{suffix}/" + command,
         access=AccessLabel(
             tenant_id=principal.tenant_id,
             required_compartments=principal.compartments | grant.required_compartments,

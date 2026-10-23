@@ -49,7 +49,23 @@ def validate_goal_gap(answer: AnswerOutcome, turn: SemanticTurnRequest) -> Answe
         for item in turn.question_uncertainties
         if item.investigation_id is not None
     }
-    if not turn.allow_goal_gap:
+    issued_capabilities = {
+        (view.record.capability_id, view.record.version): view.record
+        for view in turn.capability_context
+    }
+    invalid_capability = False
+    for condition in details.conditions:
+        for use in condition.capability_uses:
+            record = issued_capabilities.get((use.capability.capability_id, use.capability.version))
+            if (
+                record is None
+                or record.status != "active"
+                or not set(use.step_keys) <= {step.key for step in record.definition.steps}
+            ):
+                invalid_capability = True
+    if invalid_capability:
+        code = "goal_gap_capability_or_step_not_issued"
+    elif not turn.allow_goal_gap:
         code = "goal_gap_not_enabled"
     elif any(
         i.person not in people or not set(i.basis_evidence) <= evidence for i in interventions

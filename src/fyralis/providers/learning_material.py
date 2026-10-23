@@ -5,8 +5,10 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from fyralis.retrieval import SourceReadPage
 from fyralis.semantic_loop import (
     CapabilityAssessment,
+    CapabilityView,
     LearningHypothesisRequest,
     LearningInvestigationContext,
     LearningOwnerCandidate,
@@ -36,10 +38,17 @@ class MaterialEntry(MaterialIndexEntry):
 
 
 class MaterialContext(BaseModel):
+    capability_answer: SourceReadPage | None = Field(default=None, exclude_if=lambda v: v is None)
     model_config = ConfigDict(extra="forbid", frozen=True)
+    capability_need: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
+    capability_review_required: bool = Field(default=False, exclude_if=lambda v: not v)
     selected_entries: tuple[MaterialEntry, ...] = Field(default=(), exclude_if=lambda v: not v)
     remaining_selected_entry_version_ids: tuple[str, ...] = Field(
         default=(), exclude_if=lambda v: not v
+    )
+    capability_context: tuple[CapabilityView, ...] = Field(default=(), exclude_if=lambda v: not v)
+    capability_context_update: Literal["replace", "reuse"] | None = Field(
+        default=None, exclude_if=lambda v: v is None
     )
     goal_context: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_context_update: Literal["replace", "reuse"] = "replace"
@@ -133,6 +142,20 @@ def material_context(
         if before.get(key) != entry
     )
     return MaterialContext(
+        capability_answer=next(
+            (
+                p
+                for p in request.source_read_pages
+                if request.capability_need
+                and request.capability_need.answer_evidence_id in p.evidence_ids
+            ),
+            None,
+        ),
+        capability_need=request.capability_need.model_dump(mode="json")
+        if request.capability_need
+        else None,
+        capability_context=request.capability_context,
+        capability_review_required=request.capability_review_required,
         goal_context=request.goal_context.orientation() if request.goal_context else None,
         search_rationales=tuple(r.rationale for r in request.search_rounds if r.rationale),
         working_explanation=request.working_explanation,
@@ -206,6 +229,7 @@ class LearningMaterialDelivery:
         self._source_counts: dict[str, int] = {}
         self._goal_context = goal_context
         self._goal_delivered = goal_context is not None
+        self._capability_context: tuple[CapabilityView, ...] | None = None
 
     def context(
         self,
@@ -232,6 +256,11 @@ class LearningMaterialDelivery:
         reuse_goal = self._goal_delivered and current.goal_context == self._goal_context
         self._goal_context = current.goal_context
         self._goal_delivered = True
+        reuse_capabilities = self._capability_context == current.capability_context
+        capability_update = None
+        if current.capability_context or self._capability_context is not None:
+            capability_update = "reuse" if reuse_capabilities else "replace"
+            self._capability_context = current.capability_context
         return current.model_copy(
             update={
                 "selected_entries": selected.entries,
@@ -240,6 +269,8 @@ class LearningMaterialDelivery:
                     for identifier in selected_entry_version_ids
                     if identifier not in inline_ids
                 ),
+                "capability_context": () if reuse_capabilities else current.capability_context,
+                "capability_context_update": capability_update,
                 "goal_context": None if reuse_goal else current.goal_context,
                 "goal_context_update": "reuse" if reuse_goal else "replace",
                 "index": changed,

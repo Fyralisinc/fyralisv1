@@ -15,6 +15,7 @@ from fyralis.app.goal_gaps import GoalGapService
 from fyralis.objects import ObjectKind
 from fyralis.semantic_loop import AnswerCall, AnswerSegment, SearchCall, SemanticTurnResponse
 from fyralis_evaluation.goals.gap_cases import CASES, gap_config, seed_gap_case
+from tests.goals.test_unified_goal_reasoning import postgres_database_url as postgres_database_url
 from tests.retrieval.conftest import principal, register_object
 
 

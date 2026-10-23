@@ -99,6 +99,7 @@ def load_feedback_sources(
 def release_inputs(released: ReleasedQuestionAnswer) -> tuple[GoalFeedbackInput, ...]:
     receipt = released.receipt
     own = GoalFeedbackInput(
+        capability_context=receipt.request.capability_context,
         learning_run_inputs=receipt.request.learning_run_inputs,
         principal=receipt.request.principal,
         inputs=receipt.inputs,

@@ -1,15 +1,35 @@
 """Model-native effect producers for provider-free Learning scenarios."""
 
+from fyralis.semantic_loop.capabilities import CapabilityReview
 from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisOutput,
     LearningHypothesisRequest,
 )
 
 
+def capability_review(context: LearningHypothesisRequest) -> CapabilityReview:
+    """Explicit scripted judgment for native fixtures, never a runtime inference."""
+    from fyralis.semantic_loop.learning_assessment import LearningObservation
+
+    entry = context.trajectories[0].entries[0]
+    return CapabilityReview(
+        disposition="published" if context.capability_writes else "not_supported",
+        reason="Authored scenario checks its specified research effect; capability publication "
+        "is checked separately where authored, not inferred by this fixture.",
+        observations=(
+            LearningObservation(entry_version_id=entry.entry_version_id, quote=entry.statement),
+        ),
+    )
+
+
 def native_effect(
     output: LearningHypothesisOutput, context: LearningHypothesisRequest
 ) -> dict[str, object]:
     effect: dict[str, object] = {"decision": output.decision, "reason": output.reason}
+    if context.capability_review_required:
+        effect["capability_review"] = (
+            output.capability_review or capability_review(context)
+        ).model_dump(mode="json")
     if output.decision == "no_candidate":
         return effect
     assert output.assessment is not None

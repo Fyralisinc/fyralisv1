@@ -9,6 +9,7 @@ from fyralis.answering import PostgresGoalGapStore, QuestionAnsweringService
 from fyralis.answering.product_requests import PostgresProductRequests
 from fyralis.answering.question_index import QuestionIndex
 from fyralis.app.authority_bindings import AuthorityBindingAuthorizer, AuthorityBindingService
+from fyralis.app.capability_inquiries import CapabilityInquiryService
 from fyralis.app.database_scope import RuntimeDatabaseScope
 from fyralis.app.decisions import DecisionAuthorizer, DecisionService
 from fyralis.app.delegations import DelegationAuthorizer, DelegationService
@@ -42,6 +43,7 @@ from fyralis.semantic_loop import (
     IdentityReviewModel,
     IdentityReviewTask,
     PostgresAuthorityBindingStore,
+    PostgresCapabilityStore,
     PostgresDecisionStore,
     PostgresDelegationStore,
     PostgresGoalGraphStore,
@@ -92,6 +94,7 @@ class RuntimeApplication:
     journal: PostgresRunJournal
     investigations: PostgresInvestigationStore
     object_states: PostgresObjectLocalStateStore
+    capabilities: PostgresCapabilityStore
     goals: PostgresGoalStore
     authority_bindings: PostgresAuthorityBindingStore
     authority_binding_service: AuthorityBindingService
@@ -103,6 +106,7 @@ class RuntimeApplication:
     scenario_service: ScenarioService
     goal_graphs: GoalGraphService
     goal_declarations: GoalDeclarationService
+    capability_inquiries: CapabilityInquiryService
     goal_clarifications: GoalClarificationService
     goal_gaps: GoalGapService
     goal_outcomes: GoalOutcomeService
@@ -170,6 +174,7 @@ def compose_runtime(
     goal_next_authorizer: GoalGapAuthorizer | None = None,
     goal_next_inquiry_authorizer: GoalGapAuthorizer | None = None,
     goal_clarification_authorizer: GoalDeclarationAuthorizer | None = None,
+    capability_inquiry_authorizer: GoalDeclarationAuthorizer | None = None,
     goal_gap_worker_authorizer: GoalGapWorkerAuthorizer | None = None,
 ) -> RuntimeApplication:
     """Wire every implemented runtime component through its public contract.
@@ -374,6 +379,7 @@ def compose_runtime(
     scientific_learning_loop = (
         scientific_learning_reader if scientific_learning_model is not None else None
     )
+    answering.capability_reader = scientific_learning_reader.capabilities
     goal_reviews = GoalReviewService(
         connect,
         model=goal_review_model,
@@ -469,6 +475,15 @@ def compose_runtime(
         clock=clock,
     )
     return RuntimeApplication(
+        capability_inquiries=CapabilityInquiryService(
+            connect,
+            loop=scientific_learning_reader,
+            retrieval=retrieval,
+            evidence=evidence,
+            authorizer=capability_inquiry_authorizer,
+            clock=clock,
+        ),
+        capabilities=scientific_learning_reader.capabilities,
         connect=connect,
         database_scope=database_scope,
         goal_reasoning=goal_reasoning,
@@ -519,6 +534,7 @@ def compose_runtime(
         goal_gap_worker=GoalGapWorker(
             connect,
             goal_gaps,
+            capability_reader=scientific_learning_reader.capabilities,
             authorizer=goal_gap_worker_authorizer,
             review=goal_reviews.run_once if goal_reviews.configured else None,
             person_review=person_goals.run_once if person_goals.configured else None,

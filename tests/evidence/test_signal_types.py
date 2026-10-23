@@ -39,6 +39,7 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         "human_goal_declaration.event.content",
         "human_goal_clarification.event.content",
         "human_feedback.event.content",
+        "human_capability_clarification.event.content",
         "human_goal_outcome.event.content",
         "human_goal_decision.event.content",
     }
@@ -107,6 +108,10 @@ def test_local_records_have_explicit_attributed_report_ceiling(key: str) -> None
     [
         ("fyralis:human-goal-declarations:v1", "human_goal_declaration.event.content"),
         ("fyralis:human-goal-clarifications:v1", "human_goal_clarification.event.content"),
+        (
+            "fyralis:human-capability-clarifications:v1",
+            "human_capability_clarification.event.content",
+        ),
     ],
 )
 def test_builtin_human_v1_sources_project_without_mutating_payload(source, key):

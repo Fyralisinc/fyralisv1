@@ -5,6 +5,13 @@ from fyralis.app.authority_bindings import (
     AuthorityBindingService,
     AuthorityBindingWriteRequest,
 )
+from fyralis.app.capability_inquiries import (
+    CapabilityAnswerReceipt,
+    CapabilityHumanAnswer,
+    CapabilityInquiryReview,
+    CapabilityInquiryService,
+    CapabilityIssuedQuestion,
+)
 from fyralis.app.compose import (
     RuntimeApplication,
     compose_runtime,
@@ -100,6 +107,11 @@ __all__ = [
     "AuthorityBindingHttpApp",
     "AuthorityBindingService",
     "AuthorityBindingWriteRequest",
+    "CapabilityAnswerReceipt",
+    "CapabilityHumanAnswer",
+    "CapabilityInquiryReview",
+    "CapabilityInquiryService",
+    "CapabilityIssuedQuestion",
     "CreateGoalRequest",
     "DecisionAuthorizer",
     "DecisionCommitRequest",

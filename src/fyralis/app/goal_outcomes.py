@@ -420,7 +420,9 @@ class GoalOutcomeService:
                 ).fetchone()
                 promote = head == (frozen.command.expected_assessment_id,)
                 try:
-                    check_next_changes(conn, principal, check)
+                    check_next_changes(
+                        conn, principal, check, capability_reader=self._answering.capability_reader
+                    )
                 except ValueError:
                     promote = False
                 updated = conn.execute(
@@ -500,7 +502,10 @@ class GoalOutcomeService:
                         }
                     )
                     with self._connect() as conn:
-                        check_next_changes(conn, principal, check)
+                        check_next_changes(
+                            conn, principal, check,
+                            capability_reader=self._answering.capability_reader,
+                        )
                 except (ValueError, FyralisError):
                     freshness = "historical"
         except (FyralisError, PermissionError) as error:

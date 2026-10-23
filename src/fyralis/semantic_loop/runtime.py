@@ -1704,6 +1704,7 @@ class SemanticLoop:
         )
         turn = SemanticTurnRequest(
             question_user_message=request.question_user_message,
+            capability_context=request.capability_context,
             question_state_entry_version_ids=request.question_state_entry_version_ids,
             # Two intact 20k Search reads, selected State, opaque references and
             # the response schema must fit together, not merely each read alone.

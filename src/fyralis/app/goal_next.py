@@ -280,7 +280,10 @@ class GoalNextService:
                 self._answering.reauthorize(principal, result.released)
                 self.check_state_versions(principal, result.released.receipt.state_entry_ids)
                 with self._connect() as connection:
-                    check_next_changes(connection, principal, result)
+                    check_next_changes(
+                        connection, principal, result,
+                        capability_reader=self._answering.capability_reader,
+                    )
         except (GoalNextConflict, QuestionAnsweringError):
             freshness = "historical"
             try:
@@ -416,7 +419,10 @@ class GoalNextService:
                 except GoalOutcomeConflict as error:
                     raise GoalNextConflict(str(error)) from error
                 self.check_feedback(principal, frozen)
-                fence_next(connection, principal, result)
+                fence_next(
+                    connection, principal, result,
+                    capability_reader=self._answering.capability_reader,
+                )
                 saved = connection.execute(
                     "SELECT acceptance FROM semantic_runs.goal_next_runs "
                     "WHERE tenant_id=%s AND run_id=%s FOR UPDATE",
@@ -746,17 +752,40 @@ class GoalNextService:
         feedback, feedback_inputs = load_feedback(
             self._connect, self._answering, principal, goal_id
         )
+        capability_context = (
+            self._answering.capability_reader.catalog(
+                principal,
+                (current.goal.owner_object_id, *current.goal.grounded_object_ids),
+                query=current.goal.desired_state[:1000],
+                cutoff=snapshot.evidence_cutoff_sequence,
+            )
+            if self._answering.capability_reader is not None
+            else ()
+        )
+        capability_sources = (
+            self._answering.capability_reader.source_evidence_ids(principal, capability_context)
+            if capability_context and self._answering.capability_reader is not None
+            else ()
+        )
         request = QuestionRequest(
+            capability_context=capability_context,
             goal_feedback_context=feedback if feedback.episodes else None,
             goal_feedback_inputs=feedback_inputs,
-            context_evidence_ids=tuple(dict.fromkeys((
-                *load_feedback_sources(self._connect, principal, goal_id, snapshot),
-                *(citation.evidence_id
-                  for segment in assessment.released.answer.segments
-                  for citation in segment.citations),
-                *current.goal.operation_evidence_ids,
-                *current.goal.supporting_evidence_ids,
-            ))),
+            context_evidence_ids=tuple(
+                dict.fromkeys(
+                    (
+                        *capability_sources,
+                        *load_feedback_sources(self._connect, principal, goal_id, snapshot),
+                        *(
+                            citation.evidence_id
+                            for segment in assessment.released.answer.segments
+                            for citation in segment.citations
+                        ),
+                        *current.goal.operation_evidence_ids,
+                        *current.goal.supporting_evidence_ids,
+                    )
+                )
+            ),
             tenant_id=principal.tenant_id,
             principal=principal,
             question_run_id=run_id,
@@ -803,7 +832,10 @@ class GoalNextService:
         self._answering.reauthorize(principal, released)
         self.check_state_versions(principal, released.receipt.state_entry_ids)
         with self._connect() as connection:
-            check_next_changes(connection, principal, result)
+            check_next_changes(
+                connection, principal, result,
+                capability_reader=self._answering.capability_reader,
+            )
         return result
 
     def reauthorize(

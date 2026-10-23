@@ -398,3 +398,12 @@ that the identified author reported or proposed the text. A suggestion is not an
 or revised Goal; quoted reading context is not independently verified evidence. Event dates inside
 the report retain their stated scope; the submission timestamp dates authorship only.
 
+## `human_capability_clarification.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An immutable authenticated reply from the named recipient of a capability inquiry. Preserve the
+person's exact report, date, quantity, conditions and uncertainty. It may establish a qualified
+operating description or a remaining evidence need. It does not verify performance, reserve
+capacity, authorize execution, or change Goal intent. Reassess against the original requested
+outcome and retain unresolved conditions; an answer is not automatic inquiry resolution.

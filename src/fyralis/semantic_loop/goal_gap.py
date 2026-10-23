@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator
 
 from fyralis.foundation import Contract, HandleKind, RunHandle
+from fyralis.semantic_loop.capabilities import CapabilityUse
 
 ShortText = Annotated[str, Field(min_length=1, max_length=1000)]
 LongText = Annotated[str, Field(min_length=1, max_length=2000)]
@@ -60,6 +61,9 @@ class GoalGapIntervention(Contract):
 class GoalGapCondition(Contract):
     """One assessment-scoped condition separating Gap structure from its prose."""
 
+    capability_uses: tuple[CapabilityUse, ...] = Field(
+        default=(), max_length=8, exclude_if=lambda v: not v
+    )
     label: ShortText
     summary: LongText
     status: Literal["satisfied", "unsatisfied", "blocked", "unknown"]
