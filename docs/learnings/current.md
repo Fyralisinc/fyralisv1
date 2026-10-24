@@ -1,5 +1,25 @@
 # Current implementation context
 
+## 2026-10-24 — STR-4392 completes the controlled browser Request loop
+
+The actual Requests controls now exercise archived-original gathering, same-inquiry learning,
+named-recipient answer intake, canonical update/reassessment, an explicit deadline, human
+reservation/commitment, separate operator start/report and independent acceptance, then outcome
+Learning. The disposable test ends at Request revision 14 and capability version 9. Engine work
+completion leaves the business request in progress until the human report/acceptance steps.
+All human declarations and delivery are labelled simulations; only the local archive reads are
+actual work. No fresh external model/company API call or real employee interaction occurred.
+
+Actual source-grounding correction clears canonical supporting-State review before ready/commit.
+An issuance-failure browser test preserves the old run and requires an explicit separate review.
+Native canonical/correction/revocation/history gates pass. The final combined UI and committed
+35b50106 backend read the saved result and Plan1 without reissue or changed work counters; this
+readback and the earlier full-control frontend are distinct proof. All 13 owned copies are retired
+with compact receipts; the real Request on 5198 exactly matches revision 5, still needs information,
+with capability version 5 and no commitment/report/acceptance. Its real owner question stays open.
+No live semantic-quality, physical delivery, old-pilot upgrade or production-readiness claim.
+See [requirements, paths, proof, cleanup and human gates](../reports/alpen-request-browser-20261024.md).
+
 ## 2026-10-24 — Actual app qualifies the controlled Alpen work lifecycle
 
 Ordinary Ask now reaches saved planning, wrong-report and reviewer correction, R3 maintained

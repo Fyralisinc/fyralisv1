@@ -1,5 +1,27 @@
 # Decision record
 
+## DEC-20261024-REQUEST-READINESS — Canonical currentness and explicit review continuation
+
+Use the existing canonical capability current view when linking prospective Request assessments
+and before commitment/start. Latest version plus active status is insufficient: changed supporting
+State or components can require review. Preserve the native semantic assessment and derive
+business needs-information/reconfirmation separately, with an explicit reason. Outcome feedback
+preserves accepted historical deliveries. No second readiness model or schema is introduced.
+
+Enrich native indeterminate-review errors with their saved run ID and return an actionable HTTP 409.
+The existing browser can settle its pending command and require an explicit separate assessment.
+An exact retry never restarts unknown reasoning, resets an old correction budget or increases a
+provider allowance. The original pass and journals remain intact; this is Request continuation,
+not recovery of the unacknowledged conversation. The September 12 acknowledgement decision remains
+authoritative. A native WorkNotFound subtype distinguishes actual absence from internal errors.
+
+Reuse the existing canonical authorization boundary inside one Request authorization and one
+human disclosure. Each later read starts fresh; recipient evidence/identity checks remain in
+force. No global authorization cache is added. Preserve immutable historical grounding, including
+already reviewed successors, when revising the ability; do not erase old steps to clear a flag.
+
+Evidence: [Alpen browser qualification](../reports/alpen-request-browser-20261024.md).
+
 ## DEC-20261023-REQUESTS-SHARED-WORK — Business contract, one engine and historical custody
 
 Use native WorkInput references to connect Requests to the existing company work engine;

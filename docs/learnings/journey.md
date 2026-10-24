@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-10-24 — Controlled STR-4392 Request loop reaches outcome Learning
+
+Requests and the shared engine have a complete provider-disabled browser trace on isolated
+Alpen data: source gathering, same inquiry, named answer, capability publication/reassessment,
+deadline, human commitment, operator start/shared read/report, separate reviewer acceptance and
+outcome feedback. Final test state is Request revision 14 / fulfilled, capability version 9. Final combined-UI
+saved readback on integrated backend 35b50106 preserves exact work frames and counters. The real
+pilot remains exactly Request revision 5 / needs information and capability version 5; its unanswered owner question
+is shown to the user. All test declarations/delivery are simulations, no new external provider
+calls occurred, and all 13 owned copies are retired after compact native/browser receipts.
+[Requirement → paths → proof → remaining human and qualification gaps](../reports/alpen-request-browser-20261024.md).
+
 ## Current position — 2026-10-24 — Actual app qualifies controlled Alpen work
 
 The actual Ask/work app now completes R2 correction, current R3 packet/reviewer clarification,
@@ -25019,3 +25031,22 @@ The app reaches R4 acceptance and cancellation, and native correction gates pres
 admission/follow-ups. Original failed and positive receipts plus exact database retirements are
 preserved. No real provider/model contact, old allowance reset, pause resume, schema or scheduler.
 See the [full proof record](../reports/company-harness-app-qualification-20261024.md).
+
+## 2026-10-24 — STR-4392 browser handoffs and accepted-report learning
+
+The real release archive was reread through shared work and native Learning while the same
+scope inquiry remained open. In an isolated copy, an exact named-recipient test answer entered
+identity/State and revised the capability; absence of a deadline still blocked readiness.
+Explicit test terms, retained reviewed grounding, reassessment, human resource commitment,
+operator start/shared read/report and separate exact-report acceptance then completed. Feedback
+published a bounded reported episode: Request revision 14 / fulfilled and capability version 9. No real backport,
+employee reply or independent performance verification is inferred.
+
+An issuance failure and KeyError misclassification produced positive recovery gates. A real
+canonical supporting-State review signal exposed the duplicate latest-version SQL check; both
+readiness and commit/start now use the same canonical view as execution. The integrated 35b50106
+backend and frozen shared UI read the persisted result, plan and unchanged counters without
+reexecution. All 13 owned copies and nine temporary restart dumps are retired after compact
+native/failure/browser receipts. The real Request exactly matches saved revision 5, with no
+commitment/report/acceptance; its current human question remains open in the app.
+See [requirements, affected paths, proof, records and remaining gaps](../reports/alpen-request-browser-20261024.md).

@@ -72,8 +72,18 @@ identity and the terminal active-maintenance wording. The small existing working
 CSRF handler is a required reused dependency of the issuance fix; unrelated founder/Ask edits stay
 preserved separately. No backend schema, account, scheduler or second executor was added.
 
-The parallel Requests actual-app run exposed incomplete-review retry and canonical readiness
-divergence; its narrow native corrections and final browser handoffs remain part of this gate.
-Do not claim its real archived STR-4392 handoff fulfilled merely because simulated later stages
-succeed. Vitest startup remains unavailable; executed compiled-client/native/browser gates and
-authored component cases are recorded separately.
+The parallel Requests actual-app gate is also complete: attributed test answer, capability
+update/reassessment, explicit deadline/commitment, shared execution, operator report, independent
+acceptance and outcome Learning reach Request revision14/capability version9. Its interrupted-review
+and canonical-readiness corrections are integrated in `35b50106`. The final combined UI reads the
+saved result without reexecution; that readback is separate from the earlier mutating frontend.
+The [Requests proof](../reports/alpen-request-browser-20261024.md) preserves both boundaries.
+
+All 13 Requests-owned database copies and nine temporary dumps are retired after compact receipts;
+the two F-77 copies are separately retired. The real STR-4392 Request remains exactly revision5,
+needs information, with no commitment/report/acceptance. Its release owner must confirm current
+scope/target; engineering must confirm compatibility/capacity; a planner must set terms and
+reserve resources; actual delivery needs an operator report and separate acceptance. APIs remain
+disconnected. Vitest startup remains unavailable; executed compiled-client/native/browser gates
+and authored component cases are recorded separately. This finite provider-disabled app gate is
+closed; real company fulfillment and production qualification remain open.

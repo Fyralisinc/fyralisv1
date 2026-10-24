@@ -138,6 +138,31 @@ served bundle. That failed refresh observation is retained, and its owned empty 
 retired before a fresh current-build scenario. The finite helper now provides protected
 `reload-static` for this evidenced test need, retaining the exact product/runtime/work.
 
+## Final Requests handoff and saved-result check
+
+The coordinated [STR-4392 app proof](alpen-request-browser-20261024.md) completes the other native
+path: gap -> named-recipient test answer -> capability publication/reassessment -> explicit
+deadline and human reservation/commitment -> shared execution -> operator report -> separate
+reviewer acceptance -> outcome Learning. It ends at Request revision14 / fulfilled and capability
+version9 in a labelled simulation. Actual local archive reads complete; engineering delivery,
+human declarations and semantic decisions are authored test inputs.
+
+The final saved result opens through the combined `index-Eup01VEJ.js` UI and committed
+`35b50106` backend, with its plan, local tool result, report, acceptance and Learning feedback
+visible. Exact Request and both work frames match the saved pre-restart snapshots; each job
+retains three authored decisions and one local read. No business command is posted or repeated.
+This final readback is distinct from the mutating trace on the earlier frozen Requests frontend.
+Docs/proof checkpoint `3f8ba326` is integrated selectively; all 82 archive member hashes verify.
+Source, scripts and tests in that checkpoint are unchanged from `35b50106`.
+
+The real original Request is exactly revision5 / needs information, capability version5, without
+commitment, report or acceptance. Human input remains concrete:
+
+1. Release owner: whether another STR-4392 backport is needed, and the exact branch/tag.
+2. Engineering: compatibility, required tests/docs and current capacity.
+3. Planner: agreed deadline and authorized resource reservation/commitment.
+4. After actual work: operator result evidence and independent acceptance of that exact report.
+
 ## Cleanup and limits
 
 No native schema, dependency, connection/account, scheduler, second execution engine or second
@@ -149,9 +174,29 @@ acceptance for STR-4392 require attributable humans; archive records do not answ
 Both F-77 owned databases are retired after original journals and source/authority/Ask receipts:
 `fyralis_alpen_browser_b646d138dd88` (OID563971150) and
 `fyralis_alpen_browser_7017ed3d6c12` (OID564101118). Exact OIDs and zero active clients were
-checked, no force was used, absence was verified, and final free space is 33,953,845,248 bytes
+checked, no force was used, absence was verified, and free space at F-77 retirement was 33,953,845,248 bytes
 (about31.62GiB). Their test workers/hosts and temporary browser tabs are closed. Original failed
 and successful bundles remain; no company database or serving pilot was retired.
+
+Requests separately retires all 13 exact owned browser-copy OIDs and nine temporary preparation/
+restart dumps after preserving native/failure/browser receipts. Its final catalog has no unknown
+browser copies; final free space is 35,016,060,928 bytes (32.61GiB). The retained working database
+`fyralis_cap_autonomy_0062a2e8868f` (OID562604865, 21,003,287 bytes) serves the real saved-review app
+on5198, with the original unanswered owner question still open. Test hosts are stopped. The
+versioned [Requests archive and per-file manifest](artifacts/alpen-request-browser-20261024/manifest.json)
+preserve exact cleanup/readback receipts. No forced clients or cluster-file deletion was used.
+The final [read-only catalog and listener check](artifacts/company-harness-final-closeout-20261024.json)
+again verifies all 15 exact names/OIDs absent, the retained real database unchanged in identity/size,
+test ports5199/5200 closed and saved-review port5198 listening. Free space at that final check is
+34,981,142,528 bytes; the receipt also carries the exact saved-result/counter comparison.
+
+Current position and journey include both controlled app gates; decisions and learnings record
+canonical readiness and explicit interrupted-review continuation. The existing TODO preserves the
+human/API hold; no new deferral or compatibility path is invented. Removed now: owned test hosts,
+15 total browser database copies, temporary build copies and nine restart dumps. Preserved:
+original journals/failures/screenshots, finite test helper, historical migrations, real company
+data/accounts/pauses and unrelated dirty founder/Ask work. No production schema, dependency,
+configuration, scheduler or replacement execution architecture was added.
 
 The empty test company intentionally has no populated Home/Goal projection; those entry views
 are not qualified by this Ask/work proof. Real providers, real CI, employee adoption, security

@@ -1,5 +1,23 @@
 # Engineering learnings
 
+## 2026-10-24 — A supported assessment is not the canonical readiness decision
+
+The STR-4392 browser fixture revised capability grounding but dropped a previously reviewed
+State successor. Its new version was active and the authored Request assessment was supported,
+while the canonical store correctly required review and execution refused. Latest-version SQL
+cannot replace that shared current view. Cover both readiness display and commit/start admission,
+then prove source review, native publication, reassessment and explicit commitment can succeed.
+The existing reviewed-successor producer gate and a new Request consumer correction gate now
+cover this family. The real Alpen archive remains conditional; the browser declarations are tests.
+
+A failed review can also leave a valid browser command permanently pending. Missing work and
+internal resolver/learning failure need different exceptions. Exact retry must preserve unknown
+reasoning and its allowance; an actionable response can permit an explicitly separate assessment
+without claiming the original conversation recovered. Test issuance failure, no-dispatch retry
+and successful continued intake/publication, not rejection alone.
+
+See [requirements, boundaries, original failures and proof](../reports/alpen-request-browser-20261024.md).
+
 ## 2026-10-23 — Learning must not erase the execution receipt that taught it
 
 A completed delivery can legitimately advance its canonical capability. Requiring the current
