@@ -32,6 +32,52 @@ identities. One tool dispatcher owns effects; native semantic writers remain aut
 
 ## Work packages and gates
 
+### 2026-10-23 continuation: explicit planning and complete interaction
+
+The human now requests a small plan before execution, implementation of the remaining gaps on
+the current branch, and complete Alpen workflow qualification. This supersedes no historical
+pause or ledger. Work proceeds in these concrete tasks:
+
+1. **Planning:** add a bounded versioned plan to the existing WorkFrame and a typed `plan`
+   decision to the existing model lane. A new work item must persist a valid initial plan before
+   invoking tools. Revisions retain history and reason, refer only to original completion keys,
+   and cannot modify outcome, tools, grants, deadline or allowances. Planning contacts consume
+   the same durable model allowance. Replan after steering and material source invalidation.
+   Legacy saved receipts remain readable; unplanned active work must plan before another effect.
+2. **Grounded admission:** reuse canonical identities and company context to select exact people,
+   case, revisions and destinations. Replace bespoke exact-case template dependence with trusted
+   bounded request construction; ambiguity stays explicit. Trusted code owns completion checks,
+   scopes and limits, and recovery returns the original accepted request.
+3. **External interaction:** bind exact actor/conversation/originating action to an expiring wait;
+   durably deduplicate provider events, validate source custody, wake only the matching live wait,
+   and handle wrong-revision artifacts through correction. No source/event text grants authority.
+4. **Tools and verification:** add the actual missing pilot operations, including permitted Slack
+   person-to-DM interaction and source-backed review checks. Inventory remaining families rather
+   than treating MCP/catalog availability as connected implementation. Preserve the common
+   dispatcher, action journal, qualified-code boundary and source information-flow controls.
+5. **Complete Alpen proof:** instruction/admission -> persisted plan -> finding/fix/test discovery
+   -> request -> outdated response -> corrected report -> packet/readback -> reviewer handoff and
+   response -> changed revision -> targeted replan/repair -> stop. Prove restart, duplicate/late
+   events, revoke/cancel, source race, uncertainty and finite budget at affected boundaries.
+   Controlled transport/model proof and authentic Alpen participation remain separate gates.
+
+Add/change inventory: execution contracts/runner/provider prompt, existing work/store/control and
+Ask wiring, native operational adapters, forward migrations only for necessary durable records,
+scoped tests and compact proof/runbook records. Preserve canonical knowledge/capability writers,
+historical migrations/receipts, current company data, other dirty changes and original budgets.
+Retire direct unplanned dispatch and any replaced ordinary request producer once its replacement
+gate passes; retain exact host recipes as optional admission policies, not a second executor.
+No new frontend, account, scheduler or general Python/shell activation is implied by these tasks.
+Each task freezes its actual contracts before coding and records implementation versus proof gaps.
+
+Continuation checkpoint: all five tasks now have implemented production boundaries and passing
+controlled gates, including the complete R3→R4 request/correction/reviewer/maintenance lifecycle.
+The [planning checkpoint report](../reports/company-harness-planning-20261023.md) records exact
+paths, lifecycle cleanup and narrow proof claims. Original source-output custody/currentness and
+transitive capability validation are included. Actual company API participation is held by the
+human's later “keep working without the api for now”; live model quality, sustained operation,
+remaining tool families and adoption are separate requirements and remain open.
+
 An implementing agent must read the packet, inspect its current named boundaries, and record its
 exact changed files/proof. Shared interfaces change in one packet before dependent consumers.
 Each packet names no-change categories so architecture preparation cannot create dormant runtime.

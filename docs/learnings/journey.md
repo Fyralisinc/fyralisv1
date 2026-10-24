@@ -2,6 +2,10 @@
 
 ## Current position — 2026-10-23 — Integrated company harness implementation in progress
 
+The planning continuation now qualifies the complete controlled report/reviewer/R4 repair
+loop, grounded admission and original source-output custody. Real company APIs remain explicitly
+held. See the [planning checkpoint](../reports/company-harness-planning-20261023.md).
+
 The new branch combines the current Ask/founder journey with main history and incremental
 first-class capability/inquiry work. Durable work/controls, scoped tools, demonstrations, canonical
 execution bindings, native Ask/Goal launch, checker construction and maintenance mechanics are
@@ -24479,3 +24483,16 @@ human pause or concurrent founder work was activated/overwritten. Updated scope,
 and proof lessons, resumed status and installation notes. Full tool breadth, authentic company
 participation, capture freshness, sustained outcomes and adopted benefit remain active requirements.
 See [requirement, paths, proof and cleanup](../reports/company-harness-connected-loop-20261023.md).
+
+## 2026-10-23 — Plan, ground and verify a complete maintained company interaction
+
+Implemented five parallel tasks over the existing executor: durable plans, grounded admission,
+external replies/follow-ups, exact Slack operations and source-backed verification, then full Alpen
+qualification. The controlled native workflow now corrects an old report, handles reviewer
+clarification, verifies exact acceptance and repairs after R4. Independent source-custody review
+found aggregate-only checks insufficient; original receipts now remain authorized separately from
+current reuse, with successful refresh/replan proof. Canonical transitive currentness also covers
+retired/changed descendants without holding the recursive pool connection. Scoped native, type,
+lint, migration, contract and architecture-delta gates pass. The [report](../reports/company-harness-planning-20261023.md)
+records lifecycle and explicit proof limits. Real company APIs remain held by the human; parallel
+Requests integration uses the same engine. Existing source/history/data/budgets/pauses are preserved.

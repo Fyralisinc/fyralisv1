@@ -12953,3 +12953,17 @@ supporting inputs after replacement so revocation cannot be bypassed by refreshi
 No new truth store, migration, scheduler, default account or activated serving host is introduced.
 Polls do not fabricate provider freshness. One controlled native transfer is not an authentic
 company demonstration, sustained operation or adoption/value proof. See the connected-loop report.
+
+## 2026-10-23 — Plans precede work; currentness does not replace original custody
+
+Save the same bounded model's short plan before ordinary effects and revise it when material
+sources, instructions or attributable replies change. Exact completion checks and host-issued
+scope remain immutable; plans create neither authority nor proof. Reuse optional recipes,
+canonical abilities and one WorkService rather than adding a second planner/executor.
+
+For derived tool results, native output readers reauthorize exact original source receipts on
+saved reads. Independently check currentness before model contact, after non-effect decisions and
+before dispatch. A new head can preserve historical readability while requiring observation and
+replanning for current completion. This choice follows a concrete selective-source withdrawal/race
+found during full-workflow review, not hypothetical extensibility. Both review tools install these
+readers; other tools keep their established boundaries. See the [checkpoint](../reports/company-harness-planning-20261023.md).

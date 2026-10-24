@@ -1,5 +1,17 @@
 # Current implementation context
 
+## 2026-10-23 — Planned company work and complete controlled Alpen interaction
+
+Ordinary work now uses durable short plans, grounded native company references, attributed Slack
+DM/thread responses, bounded follow-ups and source-backed review acceptance over the same
+executor. The controlled F-77 lifecycle corrects R2→R3, answers a reviewer clarification, verifies
+acceptance and repairs readiness for R4. Selective original-source withdrawal and three currentness
+race boundaries now have native correction-to-success gates. No actual Alpen API is connected;
+the human explicitly requested continuing without it. See [implementation, proof and remaining
+qualification](../reports/company-harness-planning-20261023.md). No historical allowance, pause,
+company data or serving host changed.
+
+
 ## 2026-10-23 — Company work learns and transfers a controlled procedure
 
 The harness continuation adds seven Jira operations and Slack editing, trusted ordinary-Ask work

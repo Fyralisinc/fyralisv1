@@ -35,6 +35,17 @@ class ReviewObservation(Contract):
     test_artifact_id: str | None = None
     accepted_revision: str | None = None
     acceptance_source_id: str | None = None
+    readiness_status: Literal["satisfied", "unsatisfied", "unknown"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    acceptance_status: Literal["satisfied", "unsatisfied", "unknown"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    verification_digest: str | None = Field(
+        default=None,
+        pattern=r"^[a-f0-9]{64}$",
+        exclude_if=lambda value: value is None,
+    )
 
     @model_validator(mode="after")
     def aware(self) -> "ReviewObservation":
@@ -77,6 +88,9 @@ def assess_outcome(
             old.accepted_revision,
             old.acceptance_source_id,
             old.complete,
+            old.readiness_status,
+            old.acceptance_status,
+            old.verification_digest,
         ) != (
             incoming_item.repository,
             incoming_item.fix_revision,
@@ -85,6 +99,9 @@ def assess_outcome(
             incoming_item.accepted_revision,
             incoming_item.acceptance_source_id,
             incoming_item.complete,
+            incoming_item.readiness_status,
+            incoming_item.acceptance_status,
+            incoming_item.verification_digest,
         ):
             changed.add(incoming_item.finding_id)
     selected = tuple(current[key] for key in mandate.finding_ids if key in current)
@@ -121,8 +138,22 @@ def assess_outcome(
             reasons.append(f"Repair test evidence for current fix of {finding}")
             if finding in changed:
                 repairs.append(finding)
+        elif item.readiness_status == "unknown" or (
+            mandate.desired == "review_accepted" and item.acceptance_status == "unknown"
+        ):
+            missing = True
+            reasons.append(f"Acquire source-backed review verification for {finding}")
+            if finding in changed:
+                repairs.append(finding)
+        elif item.readiness_status == "unsatisfied":
+            needs = True
+            reasons.append(f"Repair current execution/checklist/packet requirements for {finding}")
+            if finding in changed:
+                repairs.append(finding)
         elif mandate.desired == "review_accepted" and (
-            item.accepted_revision != item.fix_revision or not item.acceptance_source_id
+            item.accepted_revision != item.fix_revision
+            or not item.acceptance_source_id
+            or item.acceptance_status == "unsatisfied"
         ):
             needs = True
             reasons.append(f"Acquire review acceptance for current revision of {finding}")

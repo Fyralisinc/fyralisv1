@@ -86,13 +86,40 @@ class WorkService:
         frame = self.store.expire(principal, work_id, self.runner.clock.now())
         if not all(self.authorize_input(principal, item) for item in frame.inputs):
             raise PermissionError("Company work context is no longer authorized")
-        completed = {r.command_id for r in frame.results if r.status == "completed"}
+        completed = {r.command_id: r for r in frame.results if r.status == "completed"}
         for invocation in frame.invocations:
             if invocation.command_id in completed:
                 self.runner.dispatcher.reauthorize(
-                    principal, invocation, resource_ids=frame.request.resource_ids
+                    principal,
+                    invocation,
+                    resource_ids=frame.request.resource_ids,
+                    result=completed[invocation.command_id],
                 )
         return frame
+
+    def _context_is_current(self, principal: PrincipalContext, frame: WorkFrame) -> bool:
+        """One guard for model reservation, non-effect decisions and effect dispatch."""
+        if not all(
+            self.authorize_input(principal, item) and self.input_is_current(principal, item)
+            for item in frame.inputs
+        ):
+            return False
+        invocations = {invocation.command_id: invocation for invocation in frame.invocations}
+        try:
+            return all(
+                result.command_id in invocations
+                and self.runner.dispatcher.result_is_current(
+                    principal,
+                    invocations[result.command_id],
+                    result,
+                    resource_ids=frame.request.resource_ids,
+                )
+                for result in frame.results
+                if result.status == "completed"
+                and result.command_id not in frame.invalidated_commands
+            )
+        except (PermissionError, ToolRejected):
+            return False
 
     def control(
         self,
@@ -182,6 +209,8 @@ class WorkService:
                     "wait": None,
                     "phase": "tool_reserved" if frame.pending else "idle",
                     "messages": (*frame.messages, f"Requester {kind}: {message}"),
+                    "plan_needs_revision": frame.plan_needs_revision
+                    or (kind == "steer" and frame.request.planning_required),
                 }
             )
 
@@ -192,6 +221,50 @@ class WorkService:
             expected_version,
             {"kind": kind, "message": message, "wait_key": wait_key},
             change,
+        )
+
+    def control_intent(
+        self,
+        principal: PrincipalContext,
+        work_id: str,
+        *,
+        command_id: str,
+        kind: str,
+        message: str,
+    ) -> WorkFrame:
+        """Bind an authenticated conversational control to its original native version.
+
+        Lost response recovery uses the saved control's version/wait identity, never a
+        freshly read version or a newly guessed wait. Provider replies use WorkEventService.
+        """
+        if kind not in {"cancel", "resume", "reply", "steer"}:
+            raise ValueError("Choose a supported conversational work control")
+        frame = self.read(principal, work_id)
+        with self.store.connect() as conn:
+            saved = conn.execute(
+                "SELECT intent_json FROM tool_execution.work_commands "
+                "WHERE tenant_id=%s AND principal_id=%s AND work_id=%s AND command_id=%s",
+                (*self.store.key(principal, work_id), command_id),
+            ).fetchone()
+        wait_key = None
+        expected_version = frame.version
+        if saved is not None:
+            intent = json.loads(saved[0])
+            if intent.get("kind") != kind or intent.get("message") != message:
+                raise WorkConflict("This control command already names a different instruction")
+            expected_version, wait_key = intent["version"], intent.get("wait_key")
+        elif kind == "reply":
+            if frame.wait is None or frame.wait.reason != "human_decision":
+                raise WorkConflict("Reply to the exact active human decision request")
+            wait_key = frame.wait.key
+        return self.control(
+            principal,
+            work_id,
+            command_id=command_id,
+            expected_version=expected_version,
+            kind=kind,
+            message=message,
+            wait_key=wait_key,
         )
 
     def observe(
@@ -257,6 +330,9 @@ class WorkService:
                         or old.test_artifact_id != item.test_artifact_id
                         or old.accepted_revision != item.accepted_revision
                         or old.acceptance_source_id != item.acceptance_source_id
+                        or old.readiness_status != item.readiness_status
+                        or old.acceptance_status != item.acceptance_status
+                        or old.verification_digest != item.verification_digest
                     )
                     for old in previous
                 )
@@ -327,6 +403,8 @@ class WorkService:
                     "inputs": selected_inputs,
                     "repairs": repairs,
                     "invalidated_commands": invalid,
+                    "plan_needs_revision": frame.plan_needs_revision
+                    or (bool(changed) and frame.request.planning_required),
                     "status": status,
                     "wait": None if status != "waiting" else frame.wait,
                     "messages": (
@@ -356,8 +434,8 @@ class WorkService:
 
     def tick(self, principal: PrincipalContext, work_id: str) -> WorkFrame:
         original = self.read(principal, work_id)
-        if not all(self.input_is_current(principal, item) for item in original.inputs):
-            raise PermissionError("Refresh current work inputs before execution")
+        if not self._context_is_current(principal, original):
+            raise PermissionError("Refresh current work inputs and result sources before execution")
         if not self.authorize(principal, original.request):
             raise PermissionError("Current host work grant is absent")
         lease = self.store.claim(principal, work_id, self.runner.clock.now(), self.lease_duration)
@@ -370,7 +448,23 @@ class WorkService:
                     principal, lease, frame, "model_reserved", self.runner.clock.now()
                 )
                 if frame.status == "running":
-                    frame = self.runner.decide(principal, lease.frame)
+                    decision_lease = lease
+
+                    def decision_guard() -> None:
+                        try:
+                            self.store.assert_lease(
+                                principal, work_id, decision_lease.fence, self.runner.clock.now()
+                            )
+                            if not self.authorize(
+                                principal, decision_lease.frame.request
+                            ) or not self._context_is_current(principal, decision_lease.frame):
+                                raise WorkConflict("Work authority or source inputs changed")
+                        except WorkConflict:
+                            raise ToolRejected(
+                                "work_stopped", "Refresh current authority and source inputs."
+                            ) from None
+
+                    frame = self.runner.decide(principal, lease.frame, decision_guard)
                     lease = self.store.save(
                         principal, lease, frame, "decided", self.runner.clock.now()
                     )
@@ -382,11 +476,9 @@ class WorkService:
                         self.store.assert_lease(
                             principal, work_id, active_lease.fence, self.runner.clock.now()
                         )
-                        if not self.authorize(principal, active_lease.frame.request) or not all(
-                            self.authorize_input(principal, item)
-                            and self.input_is_current(principal, item)
-                            for item in active_lease.frame.inputs
-                        ):
+                        if not self.authorize(
+                            principal, active_lease.frame.request
+                        ) or not self._context_is_current(principal, active_lease.frame):
                             raise WorkConflict("Work grant was revoked")
                     except WorkConflict:
                         raise ToolRejected(

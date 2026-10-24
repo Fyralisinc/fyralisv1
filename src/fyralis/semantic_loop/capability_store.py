@@ -109,6 +109,7 @@ class PostgresCapabilityStore:
         *,
         cutoff: int | None = None,
         review: bool = True,
+        _review_stack: frozenset[str] = frozenset(),
     ) -> CapabilityView:
         records = self._records.get()
         assert records is not None
@@ -159,7 +160,12 @@ class PostgresCapabilityStore:
             )
         if not review:
             return CapabilityView(record=record)
+        if record.capability_id in _review_stack:
+            return CapabilityView(
+                record=record, needs_review=True, review_reasons=("component_cycle",)
+            )
         reasons = []
+        components: list[tuple[str, CapabilityRecord, CapabilityRecord]] = []
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             basis = {ref.entry_version_id for ref in capability_observations(record.assessment)}
             basis.update(
@@ -211,20 +217,25 @@ class PostgresCapabilityStore:
                     candidate = CapabilityRecord.model_validate_json(
                         json.dumps(child_row["record"])
                     )
-                    child = self.get(
-                        principal,
-                        CapabilityReference(
-                            capability_id=candidate.capability_id, version=candidate.version
-                        ),
-                        cutoff=cutoff,
-                        review=False,
-                    ).record
                     prior = CapabilityRecord.model_validate_json(json.dumps(prior_row["record"]))
-                    if (
-                        child.definition_version != prior.definition_version
-                        or child.status != "active"
-                    ):
-                        reasons.append("component_definition_changed:" + step.key)
+                    components.append((step.key, candidate, prior))
+        # Release this read connection before traversing a child. Graph depth must
+        # not consume one pooled connection per ancestor or hold nested transactions.
+        for step_key, candidate, prior in components:
+            child_view = self._get(
+                principal,
+                CapabilityReference(
+                    capability_id=candidate.capability_id, version=candidate.version
+                ),
+                cutoff=cutoff,
+                review=True,
+                _review_stack=_review_stack | {record.capability_id},
+            )
+            child = child_view.record
+            if child.definition_version != prior.definition_version or child.status != "active":
+                reasons.append("component_definition_changed:" + step_key)
+            elif child_view.needs_review:
+                reasons.append("component_needs_review:" + step_key)
         return CapabilityView(
             record=record, needs_review=bool(reasons), review_reasons=tuple(reasons)
         )

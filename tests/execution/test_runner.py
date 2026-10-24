@@ -15,6 +15,8 @@ from tests.tools.test_dispatch import NOW, REF, P, request, setup
 def frame(**changes):
     args = dict(
         command_id="review",
+        # Retained pre-planning mechanics fixtures; planning has its own full native gates.
+        planning_required=False,
         outcome="Read the exact finding and acquire reviewer context",
         checks=(
             CompletionCheck(

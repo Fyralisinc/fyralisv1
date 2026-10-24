@@ -1,5 +1,20 @@
 # Explicitly deferred work
 
+## 2026-10-23 — Actual company API activation explicitly held
+
+The human replied “keep working without the api for now” to the request for connected Slack/Jira
+and an authorized current reviewer. Continue local implementation and controlled qualification;
+do not activate actual company providers or invent current participants. Reopen this connected
+handoff only after the human supplies/authorizes current account scope. Existing fresh-model
+allowance is separate; no historical ledger, pause or unattended scheduler is reopened.
+
+Planning, grounded admission, attributed replies, bounded follow-ups and the full controlled
+R3→R4 loop now pass; see [proof and remaining scope](../reports/company-harness-planning-20261023.md).
+Remaining tool families, general host-code isolation, authentic demonstration transfer, provider
+freshness, sustained operation and adopted improvement remain open requirements, not new agreed
+deferrals. No temporary compatibility path was introduced by this slice.
+
+
 ## 2026-10-23 — Company harness implementation resumed; connected gates remain open
 
 The human's subsequent instruction supersedes the earlier “Don't implement yet” hold for the

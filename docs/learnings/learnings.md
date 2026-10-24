@@ -10580,3 +10580,16 @@ contention and finite model quality from production readiness.
   stale coverage become unknown until actual capture freshness is established. Native controlled
   Learning publication and one unseen transfer do not prove real company participation, sustained
   operation, general reliability or benefit. See the connected-loop report and preserved receipts.
+
+## 2026-10-23 — Prove original custody and actual corrective interaction
+
+A green aggregate condition can conceal a withdrawn or advanced original source, especially when
+a scripted harness refreshes observations immediately. Check exact source receipt authorization
+and currentness independently at reads, model contact, non-effect completion and dispatch; then
+prove native refresh → replan → successful current completion under the original budget.
+
+Controlled replies must inspect actual outgoing revision/packet/correction content and be captured
+after independent provider readback. Reply counts and preconstructed acceptance are not semantic
+proof. Preserve original model/action/event journals before retiring an owned proof database.
+Transitive canonical capability validation must visit the full current closure and release pooled
+connections before recursion. Executable gates and limits are in the [planning report](../reports/company-harness-planning-20261023.md).

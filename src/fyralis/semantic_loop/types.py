@@ -420,16 +420,41 @@ class MessageInterpretation(Contract):
     """A proposed interpretation of the current user message, never write authority."""
 
     report_kind: Literal["none", "update", "correction", "suggestion"] = "none"
-    report_passages: Annotated[tuple[Annotated[str, Field(min_length=1, max_length=4000)], ...], Field(max_length=4)] = ()
+    report_passages: Annotated[
+        tuple[Annotated[str, Field(min_length=1, max_length=4000)], ...], Field(max_length=4)
+    ] = ()
     action: Literal["pin", "unpin", "refresh_next", "open_goal"] | None = None
-    work_outcome: Annotated[str, Field(min_length=1, max_length=2000)] | None = Field(default=None, exclude_if=lambda v: v is None)
-    work_passage: Annotated[str, Field(min_length=1, max_length=4000)] | None = Field(default=None, exclude_if=lambda v: v is None)
-    work_kind: Literal["execute", "build_tool", "learn_demonstration", "maintain_outcome"] | None = Field(default=None, exclude_if=lambda v: v is None)
-
+    work_outcome: Annotated[str, Field(min_length=1, max_length=2000)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    work_passage: Annotated[str, Field(min_length=1, max_length=4000)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    work_kind: Literal["execute", "build_tool", "learn_demonstration", "maintain_outcome"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    work_control: Literal["cancel", "resume", "reply", "steer"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    work_id: Annotated[str, Field(min_length=1, max_length=200)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def coherent(self) -> "MessageInterpretation":
-        if len([v for v in (self.work_outcome, self.work_passage, self.work_kind) if v is not None]) not in {0, 3}:
+        if self.work_control is not None:
+            if (
+                self.work_id is None
+                or self.work_passage is None
+                or self.work_outcome is not None
+                or self.work_kind is not None
+            ):
+                raise ValueError("Work control requires exact work identity and verbatim instruction")
+        elif self.work_id is not None:
+            raise ValueError("Only work control references an existing work identity")
+        elif sum(
+            value is not None for value in (self.work_outcome, self.work_passage, self.work_kind)
+        ) not in {0, 3}:
             raise ValueError("A work proposal requires outcome, verbatim command and kind")
         if (self.report_kind != "none") != bool(self.report_passages):
             raise ValueError("Only a report has verbatim current-message passages")
