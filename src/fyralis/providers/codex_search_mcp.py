@@ -1578,7 +1578,15 @@ class CodexSearchMcpServer:
                     seed_id: str,
                     publication: Any,
                 ) -> dict[str, object]:
-                    """Publish an atomic batch using this question's correction budget."""
+                    """Publish an ordered atomic batch using this question's correction budget.
+
+                    Create supported children before a parent; in the same batch its component
+                    uses capability_id="new:<child change key>", version=1. Previously issued
+                    children use exact permanent IDs/versions. Keep trivial actions inline;
+                    expose independently useful supported sub-work. An initial episode may be
+                    included in the create change. This tool does not settle the question;
+                    submit the ordinary Learning effect afterwards.
+                    """
                     return pass_call(
                         "publish_learning_capabilities",
                         {"seed_id": seed_id, "publication": publication},

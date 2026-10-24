@@ -37,6 +37,7 @@ export interface GoalIntervention {
 }
 
 export type ProductOperation =
+  | "capability_requests"
   | "company_write"
   | "ask"
   | "assessment_refresh"
@@ -56,6 +57,7 @@ export interface ProductSession {
   csrf_token: string;
   actor_object_id?: string | null;
   operations?: Partial<Record<ProductOperation, boolean>>;
+  capability_provider_options?: { object_id: string; name: string }[];
   goal_owner_options?: { object_id: string; name: string }[];
 }
 export interface GapRead {

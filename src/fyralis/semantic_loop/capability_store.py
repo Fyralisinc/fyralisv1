@@ -168,17 +168,27 @@ class PostgresCapabilityStore:
             basis.update(
                 ref.entry_version_id for edge in record.definition.handoffs for ref in edge.support
             )
+            # A record may preserve historical support while explicitly citing its revision.
+            # Only a successor outside that reviewed basis makes the record stale.
             stale = cursor.execute(
                 (
                     "SELECT 1 FROM "
                     "semantic_runs.object_local_state_entry_versions WHERE "
                     "tenant_id=%s AND predecessor_version_id=ANY(%s) AND "
+                    "NOT entry_version_id=ANY(%s) AND "
                     "(%s::bigint IS NULL OR NOT EXISTS(SELECT 1 FROM "
                     "evidence.items e WHERE e.tenant_id=%s AND "
                     "e.evidence_id=ANY(basis_evidence_ids) AND "
                     "e.evidence_sequence>%s)) LIMIT 1"
                 ),
-                (str(principal.tenant_id), sorted(basis), cutoff, str(principal.tenant_id), cutoff),
+                (
+                    str(principal.tenant_id),
+                    sorted(basis),
+                    sorted(basis),
+                    cutoff,
+                    str(principal.tenant_id),
+                    cutoff,
+                ),
             ).fetchone()
             if stale:
                 reasons.append("supporting_state_changed")

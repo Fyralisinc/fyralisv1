@@ -418,3 +418,16 @@ One demonstration remains one case. Preserve whether a statement describes obser
 personal preference, workaround, inference or authorized policy; narration alone does not establish
 that policy was authorized. A captured action is not independent confirmation of its effect.
 Corrections revise applicability without erasing the earlier trace or becoming universal rules.
+
+## `human_capability_operation.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An authenticated human work-request declaration, scoped commitment, progress/correction report,
+or delivery acceptance/rejection tied to exact request terms. Preserve the actor, quantity/unit,
+observed versus reported time, reservation references and original evidence. The requester’s
+intent applies to this work order, not standing company Goal intent. A planner commitment is
+not execution; reported completion is not verification; authorized acceptance is the named
+person’s acceptance under the recorded criteria, not independent measurement or causal benefit.
+Explicit corrected reports supersede their named report without erasing history. Model
+assessments and generated capability descriptions are not original human operational evidence.

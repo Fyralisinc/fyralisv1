@@ -2,6 +2,85 @@
 
 ## 2026-10-23 — Company work learns and transfers a controlled procedure
 
+## 2026-10-23 — Later Alpen release evidence narrows STR-4392's scope gap
+
+Seven exact archived originals plus an attributed reviewer note entered native identity/State
+intake, then the protected app's existing Learn command continued the same request/inquiry.
+The original capability advances from version 4 to 5; request revision 5 remains conditional /
+needs information with unchanged terms. The September 15 release metadata reports 0.3.3 on
+releases/0.3.0 including concurrency-bound PR 2273. Later records choose PR 2288's compatibility
+workaround and report passing CI, with approvals still needed. The owner question now asks
+whether another backport is required given that progress. Exact current scope, compatibility,
+availability, default/harness tests, sizing documentation, image lineage and timing remain gaps.
+
+Reassessment exposed an old-terms-only source projection. Source choices now include exact
+assessed versions and cited assessment/routing State; complete-input authorization is preserved.
+Scoped native/HTTP checks pass, and the new release original opens in the actual app. Two live
+calls were used, with an old-version submission corrected within the second call. Fresh-process
+exact Learn replay passes with providers/process launches blocked; all seven new
+originals are disclosed/readable and their metadata/content match the archive. The saved
+review host has no provider; prior company data/hosts, allowances and pauses remain untouched.
+These September archives are not October company confirmation or employee participation.
+See [sources, saved result, read-path proof and remaining gaps](../reports/alpen-str4392-later-evidence-20261023.md).
+
+## 2026-10-23 — Alpen request pilot reaches a real human handoff
+
+STR-4392 was selected from original Alpen evidence and entered through the protected Requests
+app with its actual criteria and an unknown deadline. One live native intake processed four
+additional originals; the final live assessment is conditional and the request is `needs_information`.
+It asks the evidence-backed release-cut owner (`slack:user:U08DYJ60LKT`) for the exact current
+integration target and whether the September backport is still required. Target-specific
+engineering compatibility/availability and an agreed deadline remain human inputs. No employee
+answer, commitment, execution or acceptance. These September records do not establish October
+company status.
+
+The pilot exposed and repaired nullable-date handling, native launcher protocol selection,
+rejected-review decoding/serial correction feedback and false staleness when a revised capability
+explicitly cites both a historical record and its successor. Three failed live assessments remain
+preserved; the fourth succeeds after the repairs and corrects its old assessment reference in the
+same conversation. Native/provider-disabled correction, reviewed-successor future invalidation,
+Alpen Goal/component/history/access and fresh-process exact review replay pass. The live app and
+one small database remain for user review; failed preparation data is retired. This is a bounded
+archived-evidence handoff pilot, not current employee participation or production reliability.
+See [request, proof, failures and human gates](../reports/alpen-request-pilot-20261023.md).
+
+## 2026-10-23 — Human-operated capability requests implemented and qualified
+
+The integrated v50/promptv64 capability branch now supports concrete request terms, native gap/
+named-person review, human/paper evidence intake, explicit commitments and resource bookings,
+reported delivery, acceptance/rework and outcome learning. One additive immutable-version table,
+existing Evidence/State/Learning and the existing session/CSRF boundary supply the implementation;
+there is no Goal per order, actuator, external messaging or background worker.
+
+Provider-disabled native/HTTP and browser qualification traverses the full human workflow,
+including capability revision, conflicting booking correction, stale-input reconfirmation and
+complete-source revocation/restoration. Three live Sol/high calls separately discovered six
+bounded Alpen capabilities with four component references and reassessed the same request/inquiry
+after held archived evidence. The live request remains unknown/uncommitted and its QA capability
+is correctly retained; it does not demonstrate a real employee reply or physical fulfillment.
+Vitest worker startup remains unverified; frontend build/typecheck and a standalone retry gate pass.
+All owned empty databases and unused model allowance are retired/closed. The real company pilot
+still needs a company/request, named people and actual work/acceptance evidence.
+See [implementation, proof, failures and remaining gate](../reports/capability-operations-milestone-20261023.md).
+
+## 2026-10-23 — Real Alpen inquiry behavior qualified in two live passes
+
+On frozen v50/promptv62, two fresh Sol/high conversations selected a consequential hotfix-delivery
+gap, chose the release-cut owner using independent responsibility evidence, and continued the
+same inquiry after a physically held archived report from that person arrived. The same capability
+reached version3; reported Testnet progress was added without inventing branch/build continuity or
+mainnet completion. The assessment stayed appropriately unknown and narrowed its follow-up.
+One stale-version submission received native feedback and succeeded within the same conversation.
+Fresh-process replay passed with providers blocked. Both calls and unused allowance are closed;
+owned empty fixtures retired. No serving/runtime/schema/pause changes.
+
+This is live model reasoning over curated real evidence and exact persisted State, not a new
+authenticated employee reply, live Assimilation extraction, external delivery or historical
+forecasting. Initial question burden and a wider-benefit requirement remain quality cautions.
+See [source review, actual outputs and limits](../reports/capability-inquiry-alpen-live-20261023.md).
+
+## 2026-10-23 — Capability gap to human evidence to reassessment
+
 The harness continuation adds seven Jira operations and Slack editing, trusted ordinary-Ask work
 preparation, exact per-work resources, native source observation/currentness and explicit shared
 host installation. Fresh run06 imported an attributed controlled walkthrough, published a native
@@ -19,6 +98,27 @@ provider capture freshness, sustained operation and adopted improvement remain o
 [implementation, proof, cleanup and exact remaining scope](../reports/company-harness-connected-loop-20261023.md).
 
 ## 2026-10-23 — Durable company work and controlled live execution
+
+## 2026-10-23 — Composition instructions and deadline orientation repaired; live behavior unproved
+
+The exact e859 Alpen run published three partial programs with six inline steps and no component
+links, then budget-paused before ordinary settlement. The host already supported composition;
+model-visible schemas/tool docs omitted same-batch reference syntax and useful within-program
+granularity. The 300.02-second trace contains4.23seconds of matched host callback spans, not a
+measured backend bottleneck. Its10,509-character account arrived at221seconds; separate initial
+episode publication consumed another interaction before the deadline.
+
+On `codex/capability-composition-completion-repair`, promptv63 exposes child-first references,
+useful sub-capability criteria, create+initial-episode batching and honest deadline orientation.
+Ephemeral time hints use the existing native timeout; scientificv49, authority, correction/tool
+limits, durable identity and checkpoint behavior stay intact.115 scoped provider-disabled checks
+pass. The new authored native proof decomposes the saved hotfix program, corrects a bad reference,
+publishes one atomic batch, settles an inquiry and replays after restart. No new model/embedding
+calls; all old experiments/closed budgets and the separate dirty inquiry checkout are preserved.
+Autonomous hierarchy quality, live300-second completion and comparative value remain unproved.
+See [actual trace, repair, proof and limits](../reports/capability-composition-completion-20261023.md).
+
+## 2026-10-23 — Partial capability admission repaired; autonomous result unproved
 
 The integrated harness branch now includes durable bounded work, native Ask/Goal launch and
 controls, server-owned grants, native demonstrations, canonical capability execution bindings,

@@ -254,17 +254,22 @@ class Trial:
             )
             grounds = tuple(mapped(key) for key in row["grounded_object_ids"])
             identifier = "restored:" + row["entry_version_id"]
+            predecessor = (
+                next((e for e in head.active_entries if e.dimension == row["dimension"]), None)
+                if head
+                else None
+            )
             mutation = make_object_local_state_entry_mutation(
                 operation_ordinal=1,
-                operation="add",
-                entry_id=identifier,
-                entry_version=1,
+                operation="revise" if predecessor else "add",
+                entry_id=predecessor.entry_id if predecessor else identifier,
+                entry_version=predecessor.entry_version + 1 if predecessor else 1,
                 entry_version_id=identifier + ":1",
                 dimension=row["dimension"],
                 statement=row["statement"],
                 basis_evidence_ids=sources,
                 grounded_object_ids=grounds,
-                predecessor_version_id=None,
+                predecessor_version_id=predecessor.entry_version_id if predecessor else None,
                 close_disposition=None,
                 close_reason=None,
             )
@@ -278,7 +283,11 @@ class Trial:
                 grounded_object_ids=tuple(dict.fromkeys((owner.object_id, *grounds))),
                 entry_mutations=(mutation,),
                 active_entry_version_ids=(
-                    *(head.active_entry_version_ids if head else ()),
+                    *(
+                        key
+                        for key in (head.active_entry_version_ids if head else ())
+                        if predecessor is None or key != predecessor.entry_version_id
+                    ),
                     mutation.entry_version_id,
                 ),
                 access_scope_digest=context.snapshot.access_scope_digest,

@@ -5,15 +5,20 @@ function locationState() {
   const selectedGoalId = params.get("goal") || undefined;
   return {
     section:
-      params.get("view") === "company" ? ("goals" as const) : ("home" as const),
+      params.get("view") === "requests"
+        ? ("requests" as const)
+        : params.get("view") === "company"
+          ? ("goals" as const)
+          : ("home" as const),
     selectedGoalId,
     inspectorOpen: Boolean(selectedGoalId),
   };
 }
 
-function navigate(section: "home" | "goals", goalId?: string) {
+function navigate(section: "home" | "goals" | "requests", goalId?: string) {
   const url = new URL(window.location.href);
-  if (section === "goals") url.searchParams.set("view", "company");
+  if (section === "requests") url.searchParams.set("view", "requests");
+  else if (section === "goals") url.searchParams.set("view", "company");
   else url.searchParams.delete("view");
   if (goalId) url.searchParams.set("goal", goalId);
   else url.searchParams.delete("goal");
@@ -21,14 +26,14 @@ function navigate(section: "home" | "goals", goalId?: string) {
 }
 
 interface UIState {
-  section: "home" | "goals";
+  section: "home" | "goals" | "requests";
   selectedGoalId?: string;
   inspectorOpen: boolean;
   askOpen: boolean;
   selectedDecisionId?: string;
   utility?: "waiting" | "scenarios" | "delegations" | "notifications";
   selectGoal: (goalId?: string) => void;
-  setSection: (section: "home" | "goals") => void;
+  setSection: (section: "home" | "goals" | "requests") => void;
   setAskOpen: (open: boolean) => void;
   openDecision: (decisionId?: string) => void;
   setUtility: (

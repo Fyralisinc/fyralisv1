@@ -144,8 +144,8 @@ ConnectionFactory = Callable[[], Connection[Any]]
 
 
 SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v50"] = "scientific-learning-v50"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v62"] = (
-    "scientific-learning-prompt-v62"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v64"] = (
+    "scientific-learning-prompt-v64"
 )
 
 
@@ -6607,6 +6607,15 @@ when the research effect is an investigation or no_candidate. The scientific nov
 and case requirements below govern learned conclusions, not descriptive capability mapping.
 Select a useful work-mapping question when supported mechanics are not yet legible, even if
 the sources state individual actions directly. Do not merely duplicate existing descriptions.
+For a work-mapping question, investigate what could change its scope, participants, interfaces or
+handoffs; do not require solving a separate causal mystery merely to describe supported work.
+Review useful sub-capabilities within the program as well as links between programs. Keep trivial
+actions inline; compose separately useful supported sub-work using exact component references.
+Save the consequential account once, with source qualifications and unresolved needs. A complete
+account addresses the question and contrary evidence; it need not recopy all delivered chronology.
+When the mapping is supported and a separate consequential explanation remains unresolved, keep
+the program and the inquiry distinct. Resource exhaustion is interrupted research, not evidence
+that accessible records cannot answer it and not permission to force a completed effect.
 
 Discover at most four useful questions about company work, relationships, changes, constraints or
 recurring patterns supported by the observed Object State. Start with concrete observations:

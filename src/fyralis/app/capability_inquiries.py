@@ -19,6 +19,7 @@ from fyralis.semantic_loop.capability_inquiries import (
     CapabilityNeed,
     CapabilityRequestAssessment,
 )
+from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.scientific_learning import (
     LearningDiscoveryRequest,
     LearningHypothesisOutput,
@@ -80,6 +81,63 @@ class CapabilityInquiryService:
         self._connect, self._loop = connect, loop
         self._retrieval, self._evidence = retrieval, evidence
         self._authorizer, self._clock = authorizer, clock or SystemClock()
+
+    def authorize_capability_disclosure(
+        self, origin: PrincipalContext, recipient: PrincipalContext, reference: CapabilityReference
+    ) -> None:
+        """Check a complete capability basis for an already granted operational recipient.
+
+        This grants no access or writer identity: the caller must first enforce its provider
+        role grant. Ordinary capability reads remain exactly principal-bound.
+        """
+        try:
+            self._loop.capabilities.get(origin, reference, review=False)
+        except SemanticRunConflict as error:
+            raise PermissionError("Capability original input is inaccessible") from error
+        if recipient == origin:
+            return
+        if recipient.tenant_id != origin.tenant_id or recipient.compartments != origin.compartments:
+            raise PermissionError("Capability disclosure requires the same authorized access scope")
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT p.context FROM semantic_runs.capability_versions v JOIN "
+                "semantic_runs.capability_publications p "
+                "USING(tenant_id,scope_digest,publication_id) "
+                "WHERE v.tenant_id=%s AND v.scope_digest=%s AND v.capability_id=%s AND "
+                "v.version=%s",
+                (
+                    *self._loop.capabilities._scope(origin),
+                    reference.capability_id,
+                    reference.version,
+                ),
+            ).fetchone()
+        if row is None:
+            raise PermissionError("Capability publication is absent")
+        context = LearningHypothesisRequest.model_validate_json(json.dumps(row[0]))
+        try:
+            self._authorize_disclosure(recipient, origin, context)
+        except SemanticRunConflict as error:
+            raise PermissionError("Capability original input is inaccessible") from error
+
+    def authorize_review_disclosure(
+        self, origin: PrincipalContext, recipient: PrincipalContext, seed_id: str
+    ) -> LearningHypothesisRequest:
+        """An operational provider grant must precede this complete input visibility check."""
+        try:
+            context, _output = self._issued(origin, seed_id)
+        except SemanticRunConflict as error:
+            raise PermissionError("Review original input is inaccessible") from error
+        if recipient != origin:
+            if (
+                recipient.tenant_id != origin.tenant_id
+                or recipient.compartments != origin.compartments
+            ):
+                raise PermissionError("Review disclosure requires the same authorized access scope")
+            try:
+                self._authorize_disclosure(recipient, origin, context)
+            except SemanticRunConflict as error:
+                raise PermissionError("Review original input is inaccessible") from error
+        return context
 
     def _requests(
         self,
@@ -151,6 +209,8 @@ class CapabilityInquiryService:
         if len(result.outcomes) != 1:
             raise ValueError("Capability review must settle exactly one assessment question")
         outcome = result.outcomes[0]
+        if outcome.disposition == "admission_rejected":
+            return CapabilityInquiryReview(learning_run_id=run, result=result)
         _context, output = self._issued(principal, outcome.seed_id)
         return CapabilityInquiryReview(
             learning_run_id=run,
@@ -172,6 +232,7 @@ class CapabilityInquiryService:
                 "FROM semantic_runs.learning_seeds seed JOIN semantic_runs.attempts attempt "
                 "ON attempt.tenant_id=seed.tenant_id AND attempt.semantic_run_id=seed.seed_id "
                 "WHERE seed.tenant_id=%s AND seed.seed_id=%s AND seed.status='completed' "
+                "AND seed.terminal_outcome->>'disposition'<>'admission_rejected' "
                 "AND attempt.status='completed' ORDER BY attempt.attempt_number DESC LIMIT 1",
                 (str(principal.tenant_id), question_id),
             ).fetchone()

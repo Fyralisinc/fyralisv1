@@ -103,10 +103,18 @@ def test_empty_selection_never_prepares_material():
     prepare = Mock(side_effect=AssertionError("Empty selection must not prepare"))
 
     def invoke(tools):
-        for _ in range(2):
-            assert tools["select_learning_questions"]({"result": {"seeds": []}}) == {
-                "seed_ids": [],
-            }
+        selected = tools["select_learning_questions"]({"result": {"seeds": []}})
+        assert selected == {
+            "seed_ids": [],
+            "session_time_budget": {
+                "limit_seconds": CodexCliConfig().timeout_seconds,
+                "elapsed_seconds": 0.0,
+                "remaining_seconds": CodexCliConfig().timeout_seconds,
+            },
+        }
+        assert tools["select_learning_questions"]({"result": {"seeds": []}}) == {
+            "seed_ids": [],
+        }
 
     select = Mock(return_value=())
     _drive(invoke, select, prepare)
@@ -125,7 +133,15 @@ def test_preparation_failure_keeps_selection_and_its_remaining_correction_budget
         select.assert_not_called()
         prepare.assert_not_called()
         selected = tools["select_learning_questions"]({"result": {"seeds": []}})
-        assert selected == {"seed_ids": ["seed"], "preparation_error": "Material unavailable"}
+        assert selected == {
+            "seed_ids": ["seed"],
+            "preparation_error": "Material unavailable",
+            "session_time_budget": {
+                "limit_seconds": CodexCliConfig().timeout_seconds,
+                "elapsed_seconds": 0.0,
+                "remaining_seconds": CodexCliConfig().timeout_seconds,
+            },
+        }
         # This would exhaust the selection budget if preparation's error counted as selection.
         assert tools["select_learning_questions"]({"result": {"seeds": []}}) == {
             "seed_ids": ["seed"],
@@ -286,5 +302,23 @@ def test_provider_reissues_checkpointed_research_without_selection_or_sibling_wo
 
 
 def test_combined_session_uses_bounded_aggregate_deadline():
-    session = SimpleNamespace(completed=False)
-    _drive(lambda tools: None, Mock(), Mock(), goal_reasoning=session)
+    session = SimpleNamespace(completed=False, started=False)
+
+    def invoke(tools):
+        selected = tools["select_learning_questions"]({"result": {"seeds": []}})
+        assert selected["session_time_budget"] == {
+            "limit_seconds": 3 * CodexCliConfig().timeout_seconds,
+            "elapsed_seconds": 0.0,
+            "remaining_seconds": 3 * CodexCliConfig().timeout_seconds,
+        }
+
+    def inspect_prompt(prompt):
+        assert (
+            f"This native session has {3 * CodexCliConfig().timeout_seconds:g} seconds in total"
+            in prompt
+        )
+
+    _drive(
+        invoke, Mock(return_value=()), Mock(), goal_reasoning=session,
+        inspect_prompt=inspect_prompt,
+    )

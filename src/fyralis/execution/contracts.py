@@ -123,7 +123,7 @@ class WorkDecision(Contract):
 
 class WorkInput(Contract):
     key: Key
-    kind: Literal["capability", "evidence", "goal"]
+    kind: Literal["capability", "evidence", "goal", "capability_request"]
     reference: Key
     version: Key
     content_json: Annotated[str, Field(max_length=64000)]

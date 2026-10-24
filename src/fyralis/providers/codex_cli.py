@@ -8,6 +8,7 @@ from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from functools import partial
 from pathlib import Path
+from time import monotonic
 from typing import Any, cast
 from uuid import UUID
 
@@ -3064,6 +3065,17 @@ treat an existing Object as new.
         goal_reasoning: Any = None,
     ) -> None:
         """One provider session for discovery and up to four independently submitted questions."""
+        session_timeout = self.config.timeout_seconds * (3 if goal_reasoning is not None else 1)
+        session_started: float | None = None
+
+        def session_time_budget() -> dict[str, float]:
+            elapsed = 0.0 if session_started is None else max(0.0, monotonic() - session_started)
+            return {
+                "limit_seconds": session_timeout,
+                "elapsed_seconds": round(elapsed, 1),
+                "remaining_seconds": round(max(0.0, session_timeout - elapsed), 1),
+            }
+
         selected: tuple[str, ...] | None = resume_seed_ids
         selection: LearningDiscoveryOutput | None = None
         prepared: dict[str, Any] = {}
@@ -3116,6 +3128,7 @@ treat an existing Object as new.
                     result["prepared_question"] = prepare({"seed_id": selected[0]})
                 except ValueError as error:
                     result["preparation_error"] = str(error)
+            result["session_time_budget"] = session_time_budget()
             return result
 
         def prepare(payload: dict[str, Any]) -> dict[str, object]:
@@ -3244,6 +3257,7 @@ treat an existing Object as new.
             saved = prepared[seed_id].explain(payload["explanation"])
             result: dict[str, object] = {
                 "status": saved["status"],
+                "session_time_budget": session_time_budget(),
                 "instruction": "Your full working explanation is saved separately. Now assess "
                 "what qualifies for publication under these rules. Keep the publication reason "
                 "focused on that judgment; the host preserves the explanation. If Search adds "
@@ -3541,6 +3555,13 @@ treat an existing Object as new.
 
         prompt += (
             "\n"
+            + f"This native session has {session_timeout:g} seconds in total. Selection and "
+            "explanation responses show the elapsed and remaining time; this is orientation, "
+            "not evidence or extra allowance. Reserve time for supported publication, ordinary "
+            "question settlement and final completion. Do not spend the remainder retelling "
+            "already delivered chronology or making avoidable episode-only calls. Finish "
+            "started reads and preserve consequential qualifications. A deadline never permits "
+            "invented certainty or false completion: interrupted research stays budget-paused.\n"
             + CAPABILITY_GUIDANCE
             + (
                 "\nUse read_learning_capabilities(seed_id, query) for exact "
@@ -3548,7 +3569,8 @@ treat an existing Object as new.
                 "publish_learning_capabilities(seed_id, publication) after saving "
                 "the working explanation. Publication does not settle the "
                 "research question; settle it with the ordinary result "
-                "afterwards. An episode update cannot change a reusable "
+                "afterwards. An initial episode can be included in its create change. "
+                "An episode update cannot change a reusable "
                 "definition.\n"
             )
         )
@@ -3602,6 +3624,8 @@ treat an existing Object as new.
             def run(
                 command: tuple[str, ...], text: str, workspace: Path, timeout: float
             ) -> subprocess.CompletedProcess[str]:
+                nonlocal session_started
+                session_started = monotonic()
                 return self._tool_runner(
                     (*command[:-1], *extra, command[-1]),
                     text,
@@ -3619,11 +3643,7 @@ treat an existing Object as new.
                     response_label="Learning pass",
                     runner=run,
                     # Share the existing aggregate deadline across the three native tasks.
-                    timeout_seconds=(
-                        3 * self.config.timeout_seconds
-                        if goal_reasoning is not None
-                        else self.config.timeout_seconds
-                    ),
+                    timeout_seconds=session_timeout,
                 )
             except CodexCliTimeout:
                 if not prepared:

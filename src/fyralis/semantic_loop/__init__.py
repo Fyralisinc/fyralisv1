@@ -48,6 +48,20 @@ from fyralis.semantic_loop.belief_reconciliation import (
     compile_reconciliation,
     reconciliation_request,
 )
+from fyralis.semantic_loop.capability_operations import (
+    AcceptanceInput,
+    CapabilityAcceptance,
+    CapabilityCommitment,
+    CapabilityDeliveryReport,
+    CapabilityOperationCommand,
+    CapabilityRequest,
+    CapabilityRequestConflict,
+    CapabilityRequestTerms,
+    CommitmentInput,
+    CreateCapabilityRequest,
+    DeliveryReportInput,
+    ResourceWindow,
+)
 from fyralis.semantic_loop.citations import (
     citation_tokens,
     escape_reserved_citations,
@@ -684,19 +698,31 @@ __all__ += ["goal_gap_people"]
 
 __all__ += [
     "CAPABILITY_GUIDANCE",
+    "AcceptanceInput",
+    "CapabilityAcceptance",
     "CapabilityChange",
+    "CapabilityCommitment",
     "CapabilityDefinition",
+    "CapabilityDeliveryReport",
     "CapabilityEpisode",
     "CapabilityGrounding",
     "CapabilityHandoff",
+    "CapabilityOperationCommand",
     "CapabilityPublication",
     "CapabilityRecord",
     "CapabilityReference",
+    "CapabilityRequest",
+    "CapabilityRequestConflict",
+    "CapabilityRequestTerms",
     "CapabilityReview",
     "CapabilityStep",
     "CapabilityUse",
     "CapabilityView",
+    "CommitmentInput",
+    "CreateCapabilityRequest",
+    "DeliveryReportInput",
     "PostgresCapabilityStore",
+    "ResourceWindow",
 ]
 
 from fyralis.semantic_loop.goal_next import GoalNextExecutionRef

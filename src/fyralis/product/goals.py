@@ -647,9 +647,11 @@ class ProductGoalService:
                 "Recorded open inquiry: " + item.question + " Needed: " + item.resolution_need
                 for item in page.items
             ]
-            note = (f"Showing {len(page.items)} of {page.total} visible company-wide recorded "
-                    "inquiries, with selected Goal topics prioritized when provided. "
-                    "These are unanswered questions, not facts or exhaustive unknowns.")
+            note = (
+                f"Showing {len(page.items)} of {page.total} visible company-wide recorded "
+                "inquiries, with selected Goal topics prioritized when provided. "
+                "These are unanswered questions, not facts or exhaustive unknowns."
+            )
             return {
                 "answer": "\n".join([*texts, note]),
                 "coverage_statement": note,
@@ -678,8 +680,9 @@ class ProductGoalService:
             return {
                 "answer": text,
                 "segments": [{"text": text, "factual": False, "citations": []}],
-                "coverage_statement": ("Current authorized Goal record; "
-                                       "no progress assessment was generated."),
+                "coverage_statement": (
+                    "Current authorized Goal record; no progress assessment was generated."
+                ),
             }
         current = self._gaps.get(principal, goal_id, include_connections=False)
         if not self._authorizer(principal, current.goal):
@@ -943,8 +946,13 @@ class ProductGoalService:
                            jsonb_build_array('authenticated_principal_id',%s::text))
                      ))
                    ORDER BY v.goal_id""",
-                (str(principal.tenant_id), gap_principal_digest(principal), str(person),
-                 'person-object:' + str(person), str(principal.principal_id)),
+                (
+                    str(principal.tenant_id),
+                    gap_principal_digest(principal),
+                    str(person),
+                    "person-object:" + str(person),
+                    str(principal.principal_id),
+                ),
             ).fetchall()
         for (goal_id,) in assessed:
             selected = self._goals.load(
@@ -2780,6 +2788,18 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 name: permitted and operation_availability.get(name, permitted)
                 for name, permitted in operations.items()
             }
+        capability_options: tuple[dict[str, str], ...] = ()
+        if (
+            operations.get("capability_requests")
+            and policy.capability_provider_object_id is not None
+        ):
+            provider = runtime.objects.get(
+                policy.principal.tenant_id, policy.capability_provider_object_id, policy.principal
+            )
+            if provider is not None:
+                capability_options = (
+                    {"object_id": str(provider.object_id), "name": provider.canonical_name},
+                )
         super().__init__(
             ProductGoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy),
             bearer_secret=bearer_secret,
@@ -2789,4 +2809,5 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
             operation_availability=operations,
             goal_owner_options=owner_options if operations["goal_create"] else (),
             direct_local_access=direct_local_access,
+            capability_provider_options=capability_options,
         )

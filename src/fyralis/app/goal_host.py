@@ -4,16 +4,20 @@ import json
 import re
 import secrets
 from collections.abc import Awaitable, Callable, Mapping
-from typing import Any
+from typing import Any, cast
 
 from pydantic import SecretStr, model_validator
 
+from fyralis.app.capability_request_http import CapabilityRequestHttpApp
+from fyralis.app.capability_requests import CapabilityOperationGrant
 from fyralis.app.compose import RuntimeApplication
 from fyralis.app.goal_declaration_http import GoalDeclarationHttpApp
 from fyralis.app.goal_declarations import GoalDeclarationGrant
 from fyralis.app.goal_gap_http import GoalGapHttpApp
+from fyralis.app.shared_identity_batch import SharedBatchModel, SharedIdentityBatchRunner
 from fyralis.foundation import Contract, ObjectId, PrincipalContext
 from fyralis.semantic_loop import GoalVersion
+from fyralis.semantic_loop.capability_operations import Role
 
 _TOKEN = re.compile(r"[A-Za-z0-9._~+/-]+=*", re.ASCII)
 _AUTHORIZATION = re.compile(r"Bearer +([A-Za-z0-9._~+/-]+=*)", re.ASCII | re.IGNORECASE)
@@ -29,6 +33,9 @@ class GoalHostPolicy(Contract):
     principal: PrincipalContext
     company_name: str = "Company"
     actor_object_id: ObjectId | None = None
+    capability_provider_object_id: ObjectId | None = None
+    capability_roles: frozenset[Role] = frozenset()
+    capability_resource_object_ids: frozenset[ObjectId] = frozenset()
     declaration_owner_object_ids: frozenset[ObjectId] = frozenset()
     clarification_owner_object_ids: frozenset[ObjectId] = frozenset()
     refresh_owner_object_ids: frozenset[ObjectId] = frozenset()
@@ -48,7 +55,8 @@ class GoalHostPolicy(Contract):
     @model_validator(mode="after")
     def attributed_writes(self) -> "GoalHostPolicy":
         if (
-            self.declaration_owner_object_ids
+            self.capability_provider_object_id
+            or self.declaration_owner_object_ids
             or self.clarification_owner_object_ids
             or self.outcome_observation_owner_object_ids
             or self.graph_owner_object_ids
@@ -58,7 +66,27 @@ class GoalHostPolicy(Contract):
             or self.scenario_owner_object_ids
         ) and self.actor_object_id is None:
             raise ValueError("Human write permission requires a trusted actor Person Object ID")
+        if self.capability_provider_object_id is None and (
+            self.capability_roles or self.capability_resource_object_ids
+        ):
+            raise ValueError("Capability permissions require an explicit provider")
         return self
+
+    def capability_operation_authorizer(
+        self, principal: PrincipalContext, provider: ObjectId
+    ) -> CapabilityOperationGrant | None:
+        if (
+            principal != self.principal
+            or provider != self.capability_provider_object_id
+            or self.actor_object_id is None
+        ):
+            return None
+        return CapabilityOperationGrant(
+            actor_object_id=self.actor_object_id,
+            required_compartments=self.principal.compartments,
+            roles=self.capability_roles,
+            resource_object_ids=self.capability_resource_object_ids,
+        )
 
     def _grant(
         self,
@@ -209,6 +237,29 @@ class GoalApiHttpApp:
             next_service=runtime.goal_next,
             outcomes=runtime.goal_outcomes,
         )
+        self._requests = None
+        if policy.capability_provider_object_id is not None:
+            model = (
+                runtime.scientific_learning_loop._model
+                if runtime.scientific_learning_loop
+                else None
+            )
+            native_intake = runtime.identities is not None and (
+                callable(getattr(model, "propose_atomic_joint_batch", None))
+                or callable(getattr(model, "reconcile_identity_batch", None))
+            )
+            self._requests = CapabilityRequestHttpApp(
+                runtime.capability_requests,
+                authenticate=self._authenticate,
+                work=runtime.capability_request_work,
+                runner_factory=(
+                    lambda: SharedIdentityBatchRunner(
+                        runtime, cast(SharedBatchModel, model), runtime.config
+                    )
+                )
+                if native_intake
+                else None,
+            )
 
     def _authenticate(self, headers: Mapping[str, str]) -> PrincipalContext | None:
         match = _AUTHORIZATION.fullmatch(headers.get("authorization", ""))
@@ -254,7 +305,12 @@ class GoalApiHttpApp:
             await self._error(send, 401, "authentication_required")
             return
         path = str(scope.get("path", ""))
-        if path == "/goals":
+        if path == "/capabilities" or path.startswith("/capability-requests"):
+            if self._requests is None:
+                await self._error(send, 403, "capability_request_denied")
+            else:
+                await self._requests(scope, receive, send)
+        elif path == "/goals":
             await self._declaration(scope, receive, send)
         elif path.startswith("/goals/"):
             await self._gap(scope, receive, send)

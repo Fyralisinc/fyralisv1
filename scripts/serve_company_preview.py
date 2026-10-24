@@ -24,7 +24,7 @@ from fyralis.product import ProductGoalBrowserHttpApp
 from fyralis.providers.ask_responses import AskResponsesProvider
 from fyralis.providers.codex_transport import CodexCliConfig, _run_process
 from fyralis.providers.conversation_usage import ConversationBudget, ConversationUsage
-from fyralis.semantic_loop import SemanticExecutionConfig
+from fyralis.semantic_loop import RunCapability, SemanticExecutionConfig
 
 
 class NoModel:
@@ -185,8 +185,11 @@ class AskCalls:
         # An indeterminate transport failure retains this reservation across restart.
         reserved = len(json.dumps(body).encode()) + 1024
         with self._dispatch_lock, self._receipt_lock:
-            self.budget.begin_call(body.get("instructions", "") + body["input"], schema,
-                                   input_token_reservation=reserved)
+            self.budget.begin_call(
+                body.get("instructions", "") + body["input"],
+                schema,
+                input_token_reservation=reserved,
+            )
             ordinal = self.budget.snapshot()["physical_calls"]
             self.save("usage.json", self.budget.snapshot())
             self.save(f"call-{ordinal:04d}-request.json", body)
@@ -194,25 +197,40 @@ class AskCalls:
         try:
             result: dict[str, Any] = send(body)
         except Exception as error:
-            self.save(f"call-{ordinal:04d}-failure.json", {"type": type(error).__name__,
-                      "message": str(error), "elapsed_seconds": time.perf_counter() - started})
+            self.save(
+                f"call-{ordinal:04d}-failure.json",
+                {
+                    "type": type(error).__name__,
+                    "message": str(error),
+                    "elapsed_seconds": time.perf_counter() - started,
+                },
+            )
             raise
         usage = result.get("usage", {})
         self.save(f"call-{ordinal:04d}-response.json", result)
         self.budget.record_output(json.dumps(result).encode())
-        self.event({"event": "provider_completed", "ordinal": ordinal,
-                    "elapsed_seconds": time.perf_counter() - started,
-                    "request_id": result.get("request_id"), "response_id": result.get("id"),
-                    "model": result.get("model"), "effort": body["reasoning"]["effort"],
-                    "reserved_input_tokens": reserved,
-                    "usage": {
-                        "input_tokens": usage.get("input_tokens", 0),
-                        "cached_input_tokens": usage.get("input_tokens_details", {}).get(
-                            "cached_tokens", 0),
-                        "output_tokens": usage.get("output_tokens", 0),
-                        "reasoning_output_tokens": usage.get("output_tokens_details", {}).get(
-                            "reasoning_tokens", 0),
-                    }})
+        self.event(
+            {
+                "event": "provider_completed",
+                "ordinal": ordinal,
+                "elapsed_seconds": time.perf_counter() - started,
+                "request_id": result.get("request_id"),
+                "response_id": result.get("id"),
+                "model": result.get("model"),
+                "effort": body["reasoning"]["effort"],
+                "reserved_input_tokens": reserved,
+                "usage": {
+                    "input_tokens": usage.get("input_tokens", 0),
+                    "cached_input_tokens": usage.get("input_tokens_details", {}).get(
+                        "cached_tokens", 0
+                    ),
+                    "output_tokens": usage.get("output_tokens", 0),
+                    "reasoning_output_tokens": usage.get("output_tokens_details", {}).get(
+                        "reasoning_tokens", 0
+                    ),
+                },
+            }
+        )
         return result
 
 
@@ -259,9 +277,10 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
                 and api_path != "/session"
                 and not (
                     method == "POST"
-                    and (api_path == "/ask" or (
-                        api_path.startswith("/ask/") and api_path.endswith("/cancel")
-                    ))
+                    and (
+                        api_path == "/ask"
+                        or (api_path.startswith("/ask/") and api_path.endswith("/cancel"))
+                    )
                 )
             ):
                 body = json.dumps({"error": "read_only_preview"}).encode()
@@ -348,10 +367,20 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=5174)
     parser.add_argument("--authorize-ask", action="store_true")
     parser.add_argument(
-        "--authorize-company", action="store_true",
+        "--authorize-company",
+        action="store_true",
         help="Enable existing native product writes in the explicitly selected owner scope",
     )
     parser.add_argument("--write-owner-object-id", action="append", default=[])
+    parser.add_argument("--capability-provider-object-id")
+    parser.add_argument(
+        "--capability-role",
+        action="append",
+        default=[],
+        choices=("request", "plan", "execute", "accept"),
+    )
+    parser.add_argument("--capability-resource-object-id", action="append", default=[])
+    parser.add_argument("--capability-learning-principal")
     parser.add_argument("--resume-ask", action="store_true")
     parser.add_argument("--question-embeddings", action="store_true")
     parser.add_argument("--embedding-receipts", type=Path)
@@ -375,9 +404,24 @@ def main() -> None:
     elif args.write_owner_object_id:
         parser.error("Company write scope requires --authorize-company")
 
+    if args.capability_provider_object_id:
+        if not args.authorize_ask or not args.actor_object_id:
+            parser.error(
+                "Capability operations require a canonical actor and bounded authorized inference"
+            )
+    elif (
+        args.capability_role
+        or args.capability_resource_object_id
+        or args.capability_learning_principal
+    ):
+        parser.error("Capability permissions require --capability-provider-object-id")
+
     from psycopg_pool import ConnectionPool
 
-    pool = ConnectionPool(min_size=2, max_size=8, kwargs={
+    pool = ConnectionPool(
+        min_size=2,
+        max_size=8,
+        kwargs={
             "dbname": args.database,
             "application_name": "fyralis-company-preview",
             # Question journals/snapshots are operational writes. Company commands need
@@ -387,7 +431,8 @@ def main() -> None:
                 if args.authorize_ask
                 else "-c default_transaction_read_only=on -c statement_timeout=30000"
             ),
-    })
+        },
+    )
     pool.wait(timeout=10)
 
     def connect() -> Any:
@@ -421,6 +466,13 @@ def main() -> None:
         ),
         company_name=args.company,
         actor_object_id=ObjectId(args.actor_object_id) if args.actor_object_id else None,
+        capability_provider_object_id=ObjectId(args.capability_provider_object_id)
+        if args.capability_provider_object_id
+        else None,
+        capability_roles=frozenset(args.capability_role),
+        capability_resource_object_ids=frozenset(
+            ObjectId(x) for x in args.capability_resource_object_id
+        ),
         product_goal_owner_object_ids=owners,
         declaration_owner_object_ids=write_owners,
         clarification_owner_object_ids=write_owners,
@@ -441,7 +493,9 @@ def main() -> None:
         assert args.receipts is not None and args.max_calls is not None
         config = CodexCliConfig(
             model=args.model,
-            reasoning_effort="xhigh",
+            reasoning_effort=args.reasoning_effort
+            if args.capability_provider_object_id
+            else "xhigh",
             timeout_seconds=args.timeout_seconds,
         )
         host_settings = {
@@ -451,10 +505,24 @@ def main() -> None:
             "actor_object_id": args.actor_object_id,
             "model": config.model,
             "reasoning_effort": args.reasoning_effort,
-            "transport": "openai-responses; non-Product=codex-cli:xhigh",
+            "transport": f"openai-responses; non-Product=codex-cli:{config.reasoning_effort}",
             "timeout_seconds": config.timeout_seconds,
-            **({"company_write_owner_object_ids": sorted(map(str, write_owners))}
-               if args.authorize_company else {}),
+            **(
+                {
+                    "capability_provider_object_id": args.capability_provider_object_id,
+                    "capability_roles": sorted(args.capability_role),
+                    "capability_resource_object_ids": sorted(args.capability_resource_object_id),
+                    "capability_learning_principal": args.capability_learning_principal
+                    or args.principal,
+                }
+                if args.capability_provider_object_id
+                else {}
+            ),
+            **(
+                {"company_write_owner_object_ids": sorted(map(str, write_owners))}
+                if args.authorize_company
+                else {}
+            ),
         }
         if (
             args.resume_ask
@@ -481,6 +549,7 @@ def main() -> None:
             )
         from fyralis.providers.embedding_receipts import EmbeddingReceipts
         from fyralis.providers.openai_embeddings import OpenAIEmbeddingTransport
+
         question_embeddings = EmbeddingReceipts(
             OpenAIEmbeddingTransport(timeout_seconds=2), args.embedding_receipts,
             resume=args.resume_ask and args.embedding_receipts.exists(),
@@ -489,7 +558,21 @@ def main() -> None:
         connect,
         model,
         question_embedding_transport=question_embeddings,
-        scientific_learning_model=model if args.authorize_company and args.authorize_ask else None,
+        scientific_learning_model=model
+        if args.authorize_ask and (args.authorize_company or args.capability_provider_object_id)
+        else None,
+        identity_model=model if args.capability_provider_object_id else None,
+        normal_write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE})
+        if args.capability_provider_object_id
+        else None,
+        capability_operation_authorizer=policy.capability_operation_authorizer,
+        capability_operation_learning_principal=policy.principal.model_copy(
+            update={
+                "principal_id": PrincipalId(args.capability_learning_principal or args.principal)
+            }
+        )
+        if args.capability_provider_object_id
+        else None,
         semantic_config=SemanticExecutionConfig(
             provider_id="openai-responses" if args.authorize_ask else "disabled",
             model_version=f"{args.model}:{args.reasoning_effort}",
@@ -528,7 +611,7 @@ def main() -> None:
         direct_local_access=args.direct_local_access,
     )
     try:
-        uvicorn.run(preview_host(product, args.static_root, company_writes=args.authorize_company,
+        uvicorn.run(preview_host(product, args.static_root, company_writes=bool(args.authorize_company or args.capability_provider_object_id),
                                 on_shutdown=lambda: pool.close(timeout=0)),
                     host="127.0.0.1", port=args.port,
                     timeout_graceful_shutdown=10,

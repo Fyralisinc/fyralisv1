@@ -32,7 +32,13 @@ class CapabilityStep(Contract):
     inputs: Annotated[tuple[Text, ...], Field(max_length=12)] = ()
     outputs: Annotated[tuple[Text, ...], Field(max_length=12)] = ()
     # A macro step can invoke a supported micro capability. No arbitrary name matching.
-    component: CapabilityReference | None = None
+    component: CapabilityReference | None = Field(
+        default=None,
+        description="Use null for a local action. For separately useful supported sub-work, "
+        "reference its exact issued capability/version. To compose new capabilities in one "
+        "batch, create the child earlier and use capability_id='new:<child change key>', "
+        "version=1. A macro may be partial; its outcome need not complete a Goal.",
+    )
     support: Annotated[tuple[LearningObservation, ...], Field(min_length=1, max_length=16)]
 
 
@@ -98,19 +104,35 @@ class CapabilityRecord(Contract):
 
 class CapabilityChange(Contract):
     # New IDs are host-issued from publication_id + key; references use new:<key> at v1.
-    key: Key
+    key: Key = Field(
+        description="Unique change key. Later changes in this batch may reference a created "
+        "capability as new:<key> at version 1; the host returns its permanent ID."
+    )
     operation: Literal["create", "revise", "episode", "retire"]
     capability_id: Key | None = None
     expected_version: Annotated[int, Field(ge=1)] | None = None
     provider_object_id: ObjectId
     definition: CapabilityDefinition | None = None
     assessment: CapabilityGrounding | None = None
-    episode: CapabilityEpisode | None = None
+    episode: CapabilityEpisode | None = Field(
+        default=None,
+        description="Dated execution/progress is distinct from the reusable definition. "
+        "Include an initial episode in the SAME create change when supported; no second "
+        "publication is needed. Later episode-only updates preserve the definition.",
+    )
 
 
 class CapabilityPublication(Contract):
     command_id: Key
-    changes: Annotated[tuple[CapabilityChange, ...], Field(min_length=1, max_length=8)]
+    changes: Annotated[
+        tuple[CapabilityChange, ...],
+        Field(
+            min_length=1,
+            max_length=8,
+            description="Ordered atomic batch: create child "
+            "capabilities before a parent that references new:<child key> at version 1.",
+        ),
+    ]
 
 
 class CapabilityUse(Contract):
@@ -167,7 +189,11 @@ def validate_capability_review(
     if review.disposition == "retained" and not review.capabilities:
         raise ValueError("Retained review must name exact issued capabilities")
     if not set(review.capabilities) <= issued:
-        raise ValueError("Review only exact issued active capabilities without outstanding review")
+        eligible = sorted((r.capability_id, r.version) for r in issued)
+        raise ValueError(
+            "Review only exact issued active capabilities without outstanding review. "
+            f"Eligible references: {eligible}. Refresh stale support before claiming it reviewed."
+        )
     if review.disposition == "not_supported" and (review.capabilities or writes):
         raise ValueError(
             "A not_supported review cannot accompany retained or published capabilities"
@@ -264,7 +290,9 @@ def apply_capability_changes(
                         or child.status != "active"
                     ):
                         raise ValueError(
-                            "Program component must be an exact issued active capability"
+                            "Program component must be an exact issued active capability; "
+                            "read and copy its returned ID/version, or create a child earlier "
+                            "in this batch and use new:<child change key> at version 1"
                         )
 
                     def check_composition(
@@ -340,6 +368,17 @@ Goals describe desired change. Before settling a selected question, review what 
 mechanics can already be made legible, even when the question still needs an investigation or no
 scientific belief is warranted. Record this judgment in capability_review. Read existing
 capabilities before creating or changing one. Do not create duplicates or select a quota.
+Review granularity within supported work, not just connections between different dated programs.
+A macro describes a bounded outcome delivered by useful sub-capabilities. When sub-work has its
+own supported inputs, output and responsibility or decision boundary, expose it as a capability
+and reference it from the parent. Keep trivial local actions inline. Do not create aliases of the
+same ability or split every step just to fill a hierarchy. Evidence for a bounded sequence may
+support both its overall program and its sub-work; this does not claim independent repeated cases.
+Do not join separate dated programs without supported composition, but do not require a complete
+company Goal before describing a partial macro. Create children first; a later parent in the same
+batch can reference capability_id="new:<child change key>", version=1. Existing children use their
+exact issued permanent IDs/versions. Explain retained inline granularity when no useful supported
+sub-capability exists. Never fabricate a relationship merely to produce a macro.
 A program records concrete inputs, outputs, actors, steps, supported decision conditions and
 handoffs, limits and unknowns. Compose macro steps from exact micro capabilities only where the
 evidence supports their relationship. Partial programs are useful: one reported action or
@@ -352,8 +391,11 @@ reliable end-to-end execution. For example, a confirmed purchasing decision and 
 to a supplier support a decision-to-request handoff, not receipt of goods or a reliable procurement
 policy. Keep unsupported downstream work in unknowns/exclusions; never
 invent a component or handoff to complete a diagram. Use existing inquiries for consequential gaps.
-An inquiry and partial capabilities may be published in the SAME question. Publish episode progress
-separately from reusable-definition changes. Knowledge conveys no current availability, authority,
+An inquiry and partial capabilities may be published in the SAME question. Episode progress and
+reusable definitions are separate fields, not a requirement for separate tool calls. Include a
+supported initial episode in its create change; reserve episode-only publications for later
+updates. Finish by submitting the ordinary research effect; capability publication alone does not
+settle the question. Knowledge conveys no current availability, authority,
 accepted intent, commitment or permission to execute. A not_supported review is legitimate when
 the observed material supports no bounded work description; cite its exact observations and explain
 the limitation rather than treating unresolved scientific causality as a reason to discard

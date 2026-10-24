@@ -11,6 +11,8 @@ from fyralis.answering.question_index import QuestionIndex
 from fyralis.app.authority_bindings import AuthorityBindingAuthorizer, AuthorityBindingService
 from fyralis.app.capability_execution import CapabilityExecutionService
 from fyralis.app.capability_inquiries import CapabilityInquiryService
+from fyralis.app.capability_request_work import CapabilityRequestWorkService
+from fyralis.app.capability_requests import CapabilityRequestService, OperationAuthorizer
 from fyralis.app.database_scope import RuntimeDatabaseScope
 from fyralis.app.decisions import DecisionAuthorizer, DecisionService
 from fyralis.app.delegations import DelegationAuthorizer, DelegationService
@@ -110,6 +112,7 @@ class RuntimeApplication:
     goal_graphs: GoalGraphService
     goal_declarations: GoalDeclarationService
     capability_inquiries: CapabilityInquiryService
+    capability_requests: CapabilityRequestService
     goal_clarifications: GoalClarificationService
     goal_gaps: GoalGapService
     goal_outcomes: GoalOutcomeService
@@ -135,6 +138,7 @@ class RuntimeApplication:
     work: WorkService | None = None
     demonstrations: DemonstrationService | None = None
     capability_execution: CapabilityExecutionService | None = None
+    capability_request_work: CapabilityRequestWorkService | None = None
 
 
 def compose_runtime(
@@ -181,6 +185,8 @@ def compose_runtime(
     goal_next_inquiry_authorizer: GoalGapAuthorizer | None = None,
     goal_clarification_authorizer: GoalDeclarationAuthorizer | None = None,
     capability_inquiry_authorizer: GoalDeclarationAuthorizer | None = None,
+    capability_operation_authorizer: OperationAuthorizer | None = None,
+    capability_operation_learning_principal: PrincipalContext | None = None,
     goal_gap_worker_authorizer: GoalGapWorkerAuthorizer | None = None,
     work: WorkService | None = None,
     demonstration_authorizer: GoalDeclarationAuthorizer | None = None,
@@ -510,9 +516,47 @@ def compose_runtime(
         observation_authorizer=goal_outcome_observation_authorizer,
         clock=clock,
     )
+    capability_inquiries = CapabilityInquiryService(
+        connect,
+        loop=scientific_learning_reader,
+        retrieval=retrieval,
+        evidence=evidence,
+        authorizer=capability_inquiry_authorizer or capability_operation_authorizer,
+        clock=clock,
+    )
+    capability_requests = CapabilityRequestService(
+        connect,
+        inquiries=capability_inquiries,
+        retrieval=retrieval,
+        evidence=evidence,
+        objects=objects,
+        authorizer=capability_operation_authorizer,
+        learning_principal=capability_operation_learning_principal,
+        clock=clock,
+    )
+    if capability_execution is not None and capability_operation_learning_principal is not None:
+        capability_execution.capability_reader = lambda p: capability_operation_learning_principal
+        capability_execution.disclose_capability = (
+            capability_inquiries.authorize_capability_disclosure
+        )
+    if capability_execution is not None and work is not None:
+        existing_currentness = work.input_is_current
+        work.input_is_current = lambda p, i: (
+            existing_currentness(p, i) and (
+                i.kind != "capability" or capability_execution.input_is_current(p, i)
+            )
+        )
+    request_work = (
+        CapabilityRequestWorkService(capability_requests, work, capability_execution)
+        if work
+        else None
+    )
+    if request_work is not None:
+        request_work.install()
     return RuntimeApplication(
         work=work,
         capability_execution=capability_execution,
+        capability_request_work=request_work,
         demonstrations=DemonstrationService(
             connect,
             retrieval=retrieval,
@@ -522,14 +566,8 @@ def compose_runtime(
         )
         if demonstration_authorizer is not None
         else None,
-        capability_inquiries=CapabilityInquiryService(
-            connect,
-            loop=scientific_learning_reader,
-            retrieval=retrieval,
-            evidence=evidence,
-            authorizer=capability_inquiry_authorizer,
-            clock=clock,
-        ),
+        capability_inquiries=capability_inquiries,
+        capability_requests=capability_requests,
         capabilities=scientific_learning_reader.capabilities,
         connect=connect,
         database_scope=database_scope,

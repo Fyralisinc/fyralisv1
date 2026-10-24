@@ -2,6 +2,60 @@
 
 ## 2026-10-23 — Recover the acknowledged effect under changed authorization
 
+## 2026-10-23 — An authorized reassessment also needs its actual original-source leads
+
+A request's terms can intentionally retain an older capability reference while Learning assesses
+a newer version and cites additional request-only State. Listing only the terms' sources leaves
+a valid saved assessment impossible to inspect. Include exact assessment/feedback versions and
+cited assessment/routing State closures in the existing source projection; retain full original-
+input authorization before disclosure. Extend the native new-source revocation/restoration gate
+to read the original after fresh composition, then check the actual browser source path.
+
+Release metadata can resolve reported inclusion without resolving work scope or fulfillment.
+Preserve source publication and archive-arrival dates separately, revise the old gap claim and
+ask only for the remaining scope decision. An attributed archive-intake note is not a fresh
+employee reply. [Live Alpen case and limits](../reports/alpen-str4392-later-evidence-20261023.md).
+
+## 2026-10-23 — Incomplete requests and bounded correction need honest boundaries
+
+An absent business term is information to discover, not a reason to manufacture a deadline before
+assessment. Preserve it as unknown, block commitment, and prove explicit correction can succeed.
+Completed research can also be a completed rejection: never decode its rejected wire envelope as
+an accepted assessment or human question. When independent review/reference errors coexist, return
+them together; serial feedback can consume the entire correction budget before the second error
+is visible. The native MCP check now corrects both errors and completes within the original limit.
+
+Archive restoration must include original source classifications/metadata before freezing source
+pages and capability receipts. Retrofitting metadata after issuance correctly changes source-page
+identity and invalidates historical authorization. Rebuild native issuance with complete metadata;
+do not bypass the mismatch or rewrite historical proof. The pilot preserves the failed preparation,
+retires that owned database and verifies native publication/source authorization before assessment.
+
+Freshness must account for what was explicitly reviewed. The first capability stale check treated
+every successor of a historical citation as new, even when that successor was itself cited in the
+same revised record. Repeated publication could not clear it. Exclude already-cited successors
+from that trigger; retain invalidation for a later uncited successor. The new native proof keeps
+the historical quote, publishes the reviewed update, then verifies another revision makes it stale
+again while a historical cutoff remains fresh. Existing component/Goal/restart/access gates pass.
+
+
+## 2026-10-23 — Reauthorize a new review before releasing its operational result
+
+A provider role and a readable old request do not authorize every source a new model review
+might acquire. Recheck the new native review's complete original input before saving or returning
+it to an operational recipient. The executable gate revokes a newly acquired source after native
+completion but before release, denies publication, then restores access and reuses the saved native
+result without another model call. Keep the same check on current reads, historical reads and
+exact-command replay; protecting only cited evidence or the old capability basis misses this path.
+
+Keep attributed context, prospective feasibility, explicit commitment, reported delivery and human
+acceptance separate. A paper note can close a current information gap without becoming execution
+proof. Reassessment after commitment requires explicit reconfirmation; outcome learning after
+execution preserves the operational history. Actual resource conflict correction and native human
+intake exercise more than rejection-only guards. See the capability-operations plan and report.
+
+## 2026-10-23 — Closing a human evidence loop crosses more than reply storage
+
 A successful dispatch followed by a failed/unauthorized readback must remain uncertain, even if
 the host error is an ordinary rejection type. Persist the provider acknowledgment before readback;
 prove restart → fresh authorization → readback confirmation without another write. The tool proof
@@ -10580,3 +10634,34 @@ contention and finite model quality from production readiness.
   stale coverage become unknown until actual capture freshness is established. Native controlled
   Learning publication and one unseen transfer do not prove real company participation, sustained
   operation, general reliability or benefit. See the connected-loop report and preserved receipts.
+
+## LRN-20261023-INQUIRY-REASSESSMENT — Progress can preserve an unknown verdict
+
+In the live Alpen inquiry, a later source changed Testnet application from missing to reported,
+but left release integration, artifact continuity and mainnet decision/acceptance unproved.
+Successful reassessment kept the status unknown while changing the capability, evidence and next
+question. Do not require a positive verdict or a status flip as proof of learning. Keep separate
+progress episodes and explicit unknown links instead of connecting plausible dated actions into
+an unsupported execution chain. The model's native stale-version correction also demonstrates why
+the assessment must name the latest issued capability after all definition/episode writes.
+
+For recipient tests, retain independent Person responsibility evidence and plausible alternative
+roles. An archived report by the selected person can qualify source-sensitive reasoning, but it
+cannot stand in for authenticated reply intake or evidence that someone answered the system.
+See [real outputs, correction and limits](../reports/capability-inquiry-alpen-live-20261023.md).
+
+## LRN-20261023-COMPOSITION-COMPLETION — Test the visible contract and whole settlement, not a hand-authored hierarchy alone
+
+A capable host and successful authored macro/micro fixture do not show the model can discover
+how to use it. The actual e859 output had six supported inline actions but no component references;
+same-batch aliases and useful within-program granularity were absent from its visible contract.
+Gate the exact native schema/tool docs/prompt, supported positive decomposition, bad-reference
+correction, atomic publication and ordinary settlement together. Preserve unsupported downstream
+work as unknown; do not repair an evaluation by forcing links across separate episodes.
+
+A300-second deadline is not automatically a backend latency failure. In this incident13matched
+callback spans totaled4.23seconds inside transport, while the account arrived at221seconds and
+publications at268/280seconds. Remaining time includes unmeasured provider/CLI/other work; it is
+not pure model time. Explain existing batching and expose time orientation before adding another
+runtime layer. Simulated clock/native MCP proofs establish mechanics, not autonomous decisions
+or a live speedup. Exact canonical equality must be checked after authorized handle decoding.

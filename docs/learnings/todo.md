@@ -2,6 +2,48 @@
 
 ## 2026-10-23 — Company harness implementation resumed; connected gates remain open
 
+## 2026-10-23 — Resumed: Alpen request pilot; employee response and fulfillment still open
+
+The later archive follow-up reports 0.3.3 release inclusion of PR 2273 on releases/0.3.0 and
+narrows the same inquiry's scope question; request revision 5 stays conditional with unchanged
+terms. Compatibility-workaround preparation/CI are reported, without completed promotion.
+The owner must still decide whether another original backport is required. This advances G5's
+evidence/reassessment portion, without completing employee participation or work acceptance.
+See [later-evidence result and explicit gaps](../reports/alpen-str4392-later-evidence-20261023.md).
+
+Alpen and STR-4392 are selected, and the real evidence has reached a saved conditional assessment
+and named human question in Requests. This resumes the company/request selection portion of G5.
+It does not complete employee participation or actual work/acceptance: the source-backed release
+owner must confirm the current scope, and engineering must establish compatibility, availability
+and timing before commitment. No answer or execution is simulated; no new postponement agreed.
+The local pilot app/database is retained for this active review consumer and should be retired
+after review concludes, preserving receipts and rechecking OID/clients. The model qualification is
+bounded and includes three failed reviews before the repaired successful one, not a reliability
+claim. [Pilot report](../reports/alpen-request-pilot-20261023.md).
+
+## 2026-10-23 — Completed: capability request software and bounded integrated qualification
+
+The authorized operations software work is implemented on the capability branch and qualified
+through native services, authenticated HTTP, browser interaction and three live Alpen reasoning
+calls. Existing inquiry, source custody, State and Learning machinery are reused. No owned test
+database or unused new model allowance remains open. This completes the software work; G5 actual
+company acceptance remains unfulfilled because company/request/people and genuine work evidence
+are still needed. This record does not infer agreement to postpone the real pilot or authorize
+production deployment. Existing broader composition/value/production items keep their scope.
+[Full implementation and boundaries](../reports/capability-operations-milestone-20261023.md).
+
+## 2026-10-23 — Completed: bounded real Alpen inquiry qualification
+
+Two authorized live calls now demonstrate consequential gap selection, a source-supported named
+recipient and evidence-sensitive capability revision/reassessment of the same inquiry. Fresh
+provider-blocked replay passed. This completes the bounded live inquiry gate, while earlier
+company-wide discovery/composition, comparative value and external human delivery items retain
+their narrower open scope. The archived reply and persisted State were restored; live human
+submission/extraction was not exercised. No new work is postponed by this record. Both calls and
+unused allowance are closed. [Proof and boundaries](../reports/capability-inquiry-alpen-live-20261023.md).
+
+## 2026-10-23 — Completed: provider-disabled capability inquiry loop
+
 The human's subsequent instruction supersedes the earlier “Don't implement yet” hold for the
 company-harness implementation on `codex/company-harness-20261023`. Work packages are tracked in
 the [implementation specification](../plans/fyralis-company-harness-implementation-spec-20261023.md).

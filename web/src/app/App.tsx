@@ -1,3 +1,4 @@
+import { CapabilityRequests } from "./CapabilityRequests";
 import { DecisionRequests } from "./DecisionRequests";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -586,7 +587,10 @@ function ProductApp() {
       personal.data?.view?.person_name ??
       identity.current.person;
   }
-  const companyName = identity.current.company ?? "Company";
+  const companyName =
+    identity.current.company ??
+    session.data?.capability_provider_options?.[0]?.name ??
+    "Company";
   const displayPersonName = identity.current.person;
   const selectedNeedsUpdate =
     selected &&
@@ -660,7 +664,7 @@ function ProductApp() {
           <span className="brand-mark">F</span>
           <strong>Fyralis</strong>
           <span className="company-name">{companyName}</span>
-          {!writes && (
+          {!writes && !session.data?.operations?.capability_requests && (
             <small className="brief-scope-note">
               Saved view · changes unavailable
             </small>
@@ -685,6 +689,14 @@ function ProductApp() {
           >
             Company goals
           </button>
+          {session.data?.operations?.capability_requests && (
+            <button
+              className={ui.section === "requests" ? "active" : ""}
+              onClick={() => ui.setSection("requests")}
+            >
+              Requests
+            </button>
+          )}
         </nav>
         <button className="ask-top" onClick={openDefaultAsk}>
           ⌕{" "}
@@ -874,8 +886,15 @@ function ProductApp() {
           </button>
         </section>
       )}
+      {ui.section === "requests" &&
+        session.data?.operations?.capability_requests && (
+          <CapabilityRequests
+            providers={session.data.capability_provider_options ?? []}
+            actor={session.data.actor_object_id ?? ""}
+          />
+        )}
       <div
-        className={`home-surface ${ui.inspectorOpen || showingAnswer ? "workspace-hidden" : ""}`}
+        className={`home-surface ${ui.section === "requests" || ui.inspectorOpen || showingAnswer ? "workspace-hidden" : ""}`}
       >
         <div
           className={`home-surface ${ui.section !== "home" || fixture() ? "workspace-hidden" : ""}`}

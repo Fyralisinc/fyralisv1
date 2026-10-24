@@ -11,6 +11,7 @@ from fyralis.execution import WorkFrame, WorkInput, WorkRequest, WorkService
 from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext
 from fyralis.semantic_loop import (
     CapabilityReference,
+    CapabilityView,
     GoalNextExecutionRef,
     GoalVersion,
     PostgresCapabilityStore,
@@ -40,15 +41,61 @@ class CapabilityExecutionService:
         tools: ToolDispatcher,
         authorize: Callable[[PrincipalContext, CapabilityExecutionBinding], bool],
         read_demonstration: Callable[[PrincipalContext, EvidenceId], None],
+        capability_reader: Callable[[PrincipalContext], PrincipalContext] = lambda p: p,
+        disclose_capability: Callable[
+            [PrincipalContext, PrincipalContext, CapabilityReference], None
+        ]
+        | None = None,
     ):
         self.connect, self.capabilities, self.work, self.tools = connect, capabilities, work, tools
         self.authorize, self.read_demonstration = authorize, read_demonstration
+        self.capability_reader, self.disclose_capability = capability_reader, disclose_capability
 
-    def _validate(self, principal: PrincipalContext, binding: CapabilityExecutionBinding) -> None:
-        view = self.capabilities.current(principal, binding.capability.capability_id)
+    def _current(self, principal: PrincipalContext, capability_id: str) -> CapabilityView:
+        origin = self.capability_reader(principal)
+        if origin != principal and (
+            origin.tenant_id != principal.tenant_id or self.disclose_capability is None
+        ):
+            raise PermissionError("Company capability requires its native disclosure reader")
+        view = self.capabilities.current(origin, capability_id)
+        if self.disclose_capability is not None:
+            self.disclose_capability(
+                origin,
+                principal,
+                CapabilityReference(capability_id=capability_id, version=view.record.version),
+            )
+        return view
+
+    def _version(
+        self, principal: PrincipalContext, reference: CapabilityReference
+    ) -> CapabilityView:
+        origin = self.capability_reader(principal)
+        if origin != principal and (
+            origin.tenant_id != principal.tenant_id or self.disclose_capability is None
+        ):
+            raise PermissionError("Company capability requires its native disclosure reader")
+        view = self.capabilities.get(origin, reference, review=False)
+        if self.disclose_capability is not None:
+            self.disclose_capability(origin, principal, reference)
+        return view
+
+    def _validate(
+        self,
+        principal: PrincipalContext,
+        binding: CapabilityExecutionBinding,
+        *,
+        current: bool = True,
+    ) -> None:
+        if not self.authorize(principal, binding):
+            raise PermissionError("Execution binding requires its current host grant")
+        view = (
+            self._current(principal, binding.capability.capability_id)
+            if current
+            else self._version(principal, binding.capability)
+        )
         if (
             view.record.status != "active"
-            or view.needs_review
+            or (current and view.needs_review)
             or view.record.version != binding.capability.version
         ):
             raise PermissionError("Reassess the capability before execution")
@@ -60,8 +107,6 @@ class CapabilityExecutionService:
             )
         for evidence_id in binding.demonstrations:
             self.read_demonstration(principal, evidence_id)
-        if not self.authorize(principal, binding):
-            raise PermissionError("Publishing an execution binding requires a host grant")
 
     def publish(self, principal: PrincipalContext, binding: CapabilityExecutionBinding) -> None:
         self._validate(principal, binding)
@@ -98,6 +143,16 @@ class CapabilityExecutionService:
     def read(
         self, principal: PrincipalContext, capability: CapabilityReference, version: int
     ) -> CapabilityExecutionBinding:
+        return self._read(principal, capability, version, current=True)
+
+    def _read(
+        self,
+        principal: PrincipalContext,
+        capability: CapabilityReference,
+        version: int,
+        *,
+        current: bool,
+    ) -> CapabilityExecutionBinding:
         with self.connect() as conn:
             row = conn.execute(
                 "SELECT payload_json,retired FROM tool_execution.capability_bindings "
@@ -115,7 +170,7 @@ class CapabilityExecutionService:
         if row is None or row[1]:
             raise PermissionError("Execution binding is unavailable or retired")
         binding = CapabilityExecutionBinding.model_validate_json(row[0])
-        self._validate(principal, binding)
+        self._validate(principal, binding, current=current)
         return binding
 
     def retire(self, principal: PrincipalContext, binding: CapabilityExecutionBinding) -> None:
@@ -145,11 +200,22 @@ class CapabilityExecutionService:
                 binding.capability.version
             ):
                 return False
-            current = self.read(principal, binding.capability, binding.version)
-            view = self.capabilities.current(principal, item.reference)
+            current = self._read(principal, binding.capability, binding.version, current=False)
+            view = self._version(principal, binding.capability)
             return (
                 current == binding and view.record.model_dump(mode="json") == payload["capability"]
             )
+        except (PermissionError, KeyError, ValueError):
+            return False
+
+    def input_is_current(self, principal: PrincipalContext, item: WorkInput) -> bool:
+        if not self.authorize_input(principal, item):
+            return False
+        try:
+            binding = CapabilityExecutionBinding.model_validate(
+                json.loads(item.content_json)["binding"]
+            )
+            return self.read(principal, binding.capability, binding.version) == binding
         except (PermissionError, KeyError, ValueError):
             return False
 
@@ -157,7 +223,7 @@ class CapabilityExecutionService:
         self, principal: PrincipalContext, goal: GoalVersion
     ) -> tuple[GoalNextExecutionRef, ...]:
         views = self.capabilities.catalog(
-            principal, (goal.owner_object_id, *goal.grounded_object_ids)
+            self.capability_reader(principal), (goal.owner_object_id, *goal.grounded_object_ids)
         )
         result = []
         for view in views:
@@ -222,7 +288,7 @@ class CapabilityExecutionService:
             or not set(request.tools) <= {item.tool for item in binding.step_tools}
         ):
             raise ValueError("Work must pin its capability and permitted execution tools")
-        view = self.capabilities.current(principal, capability.capability_id)
+        view = self._current(principal, capability.capability_id)
         context = WorkInput(
             key="procedure",
             kind="capability",

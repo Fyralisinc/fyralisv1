@@ -627,7 +627,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -5377,7 +5378,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -8395,7 +8397,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -13224,7 +13227,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -16466,7 +16470,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -23500,7 +23505,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -28330,7 +28336,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -35213,7 +35220,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -39119,7 +39127,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -42294,7 +42303,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -45583,7 +45593,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -50797,6 +50808,816 @@
       "question",
       "resolution_need",
       "human_question"
+    ]
+  },
+  "fyralis.app.capability_requests.CapabilityOperationGrant": {
+    "additionalProperties": false,
+    "properties": {
+      "actor_object_id": {
+        "title": "Actor Object Id",
+        "type": "string"
+      },
+      "required_compartments": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "resource_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Resource Object Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "roles": {
+        "default": [],
+        "items": {
+          "enum": [
+            "request",
+            "plan",
+            "execute",
+            "accept"
+          ],
+          "type": "string"
+        },
+        "title": "Roles",
+        "type": "array",
+        "uniqueItems": true
+      }
+    },
+    "required": [
+      "actor_object_id"
+    ]
+  },
+  "fyralis.app.capability_requests.CapabilityReplyCommand": {
+    "additionalProperties": false,
+    "properties": {
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Id",
+        "type": "string"
+      },
+      "expected_version": {
+        "minimum": 1,
+        "title": "Expected Version",
+        "type": "integer"
+      },
+      "response_text": {
+        "maxLength": 20000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Response Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "command_id",
+      "expected_version",
+      "response_text"
+    ]
+  },
+  "fyralis.app.capability_requests.CapabilityRequestReceipt": {
+    "$defs": {
+      "CapabilityAcceptance": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted_at": {
+            "format": "date-time",
+            "title": "Accepted At",
+            "type": "string"
+          },
+          "actor_object_id": {
+            "title": "Actor Object Id",
+            "type": "string"
+          },
+          "confirmed_criteria": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Confirmed Criteria",
+            "type": "array"
+          },
+          "destination_confirmed": {
+            "title": "Destination Confirmed",
+            "type": "boolean"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "report_evidence_id": {
+            "title": "Report Evidence Id",
+            "type": "string"
+          },
+          "specification_confirmed": {
+            "title": "Specification Confirmed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "report_evidence_id",
+          "confirmed_criteria",
+          "destination_confirmed",
+          "specification_confirmed",
+          "note",
+          "actor_object_id",
+          "evidence_id",
+          "accepted_at"
+        ],
+        "title": "CapabilityAcceptance",
+        "type": "object"
+      },
+      "CapabilityCommitment": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_object_id": {
+            "title": "Actor Object Id",
+            "type": "string"
+          },
+          "assessment_run_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Assessment Run Id",
+            "type": "string"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "committed_at": {
+            "format": "date-time",
+            "title": "Committed At",
+            "type": "string"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "inventory_evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Inventory Evidence Ids",
+            "type": "array"
+          },
+          "promised_by": {
+            "format": "date-time",
+            "title": "Promised By",
+            "type": "string"
+          },
+          "reservation_reference": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reservation Reference",
+            "type": "string"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/$defs/ResourceWindow"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Resources",
+            "type": "array"
+          },
+          "terms_version": {
+            "title": "Terms Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assessment_run_id",
+          "capability",
+          "promised_by",
+          "reservation_reference",
+          "inventory_evidence_ids",
+          "resources",
+          "actor_object_id",
+          "terms_version",
+          "evidence_id",
+          "committed_at"
+        ],
+        "title": "CapabilityCommitment",
+        "type": "object"
+      },
+      "CapabilityDeliveryReport": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_object_id": {
+            "title": "Actor Object Id",
+            "type": "string"
+          },
+          "completed": {
+            "default": false,
+            "title": "Completed",
+            "type": "boolean"
+          },
+          "corrects_evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Corrects Evidence Id"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,14}|(?=[\\d.]{1,21}0*$)\\d{0,14}\\.\\d{0,6}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "reported_at": {
+            "format": "date-time",
+            "title": "Reported At",
+            "type": "string"
+          },
+          "source_evidence_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Source Evidence Ids",
+            "type": "array"
+          },
+          "unit": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quantity",
+          "unit",
+          "observed_at",
+          "note",
+          "actor_object_id",
+          "evidence_id",
+          "reported_at"
+        ],
+        "title": "CapabilityDeliveryReport",
+        "type": "object"
+      },
+      "CapabilityHumanQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Condition",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "recipient_object_id": {
+            "title": "Recipient Object Id",
+            "type": "string"
+          },
+          "routing_observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Routing Observations",
+            "type": "array"
+          },
+          "routing_reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Routing Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "condition",
+          "recipient_object_id",
+          "routing_reason",
+          "routing_observations"
+        ],
+        "title": "CapabilityHumanQuestion",
+        "type": "object"
+      },
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
+      "CapabilityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityAcceptance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RequestAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "commitment": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityCommitment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "evidence_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RequestAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "last_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Last Reason"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityDeliveryReport"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "request_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Request Id",
+            "type": "string"
+          },
+          "requester_object_id": {
+            "title": "Requester Object Id",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Started At"
+          },
+          "status": {
+            "default": "requested",
+            "enum": [
+              "requested",
+              "needs_information",
+              "ready",
+              "committed",
+              "needs_reconfirmation",
+              "in_progress",
+              "awaiting_acceptance",
+              "fulfilled",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "terms": {
+            "$ref": "#/$defs/CapabilityRequestTerms"
+          },
+          "terms_version": {
+            "minimum": 1,
+            "title": "Terms Version",
+            "type": "integer"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_id",
+          "version",
+          "terms_version",
+          "terms",
+          "requester_object_id",
+          "created_at"
+        ],
+        "title": "CapabilityRequest",
+        "type": "object"
+      },
+      "CapabilityRequestAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "missing_conditions": {
+            "default": [],
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Missing Conditions",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "conditional",
+              "blocked",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability",
+          "status",
+          "summary",
+          "observations"
+        ],
+        "title": "CapabilityRequestAssessment",
+        "type": "object"
+      },
+      "CapabilityRequestTerms": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance_criteria": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Acceptance Criteria",
+            "type": "array"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "deliver_by": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Deliver By"
+          },
+          "destination": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Destination",
+            "type": "string"
+          },
+          "outcome": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Outcome",
+            "type": "string"
+          },
+          "provider_object_id": {
+            "title": "Provider Object Id",
+            "type": "string"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,14}|(?=[\\d.]{1,21}0*$)\\d{0,14}\\.\\d{0,6}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "specification": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Specification",
+            "type": "string"
+          },
+          "unit": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability",
+          "provider_object_id",
+          "outcome",
+          "quantity",
+          "unit",
+          "destination",
+          "specification",
+          "acceptance_criteria"
+        ],
+        "title": "CapabilityRequestTerms",
+        "type": "object"
+      },
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      },
+      "RequestAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "assessment": {
+            "$ref": "#/$defs/CapabilityRequestAssessment"
+          },
+          "human_question": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityHumanQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Investigation Id"
+          },
+          "learning_run_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Learning Run Id",
+            "type": "string"
+          },
+          "question_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Question Id"
+          },
+          "seed_id": {
+            "default": "",
+            "title": "Seed Id",
+            "type": "string"
+          },
+          "terms_version": {
+            "minimum": 1,
+            "title": "Terms Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "learning_run_id",
+          "terms_version",
+          "assessment"
+        ],
+        "title": "RequestAssessment",
+        "type": "object"
+      },
+      "ResourceWindow": {
+        "additionalProperties": false,
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "resource_object_id": {
+            "title": "Resource Object Id",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_object_id",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "ResourceWindow",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "replayed": {
+        "default": false,
+        "title": "Replayed",
+        "type": "boolean"
+      },
+      "request": {
+        "$ref": "#/$defs/CapabilityRequest"
+      }
+    },
+    "required": [
+      "request"
+    ]
+  },
+  "fyralis.app.capability_requests.CapabilityReviewCommand": {
+    "additionalProperties": false,
+    "properties": {
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Id",
+        "type": "string"
+      },
+      "evidence_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Evidence Id"
+      },
+      "expected_version": {
+        "minimum": 1,
+        "title": "Expected Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "command_id",
+      "expected_version"
     ]
   },
   "fyralis.app.decisions.DecisionCommitRequest": {
@@ -59596,6 +60417,42 @@
           "type": "string"
         },
         "title": "Authority Binding Owner Object Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "capability_provider_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Capability Provider Object Id"
+      },
+      "capability_resource_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Capability Resource Object Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "capability_roles": {
+        "default": [],
+        "items": {
+          "enum": [
+            "request",
+            "plan",
+            "execute",
+            "accept"
+          ],
+          "type": "string"
+        },
+        "title": "Capability Roles",
         "type": "array",
         "uniqueItems": true
       },
@@ -97699,7 +98556,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -97825,7 +98683,8 @@
             "type": "null"
           }
         ],
-        "default": null
+        "default": null,
+        "description": "Dated execution/progress is distinct from the reusable definition. Include an initial episode in the SAME create change when supported; no second publication is needed. Later episode-only updates preserve the definition."
       },
       "expected_version": {
         "anyOf": [
@@ -97841,6 +98700,7 @@
         "title": "Expected Version"
       },
       "key": {
+        "description": "Unique change key. Later changes in this batch may reference a created capability as new:<key> at version 1; the host returns its permanent ID.",
         "maxLength": 200,
         "minLength": 1,
         "title": "Key",
@@ -97956,7 +98816,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -98392,7 +99253,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Dated execution/progress is distinct from the reusable definition. Include an initial episode in the SAME create change when supported; no second publication is needed. Later episode-only updates preserve the definition."
           },
           "expected_version": {
             "anyOf": [
@@ -98408,6 +99270,7 @@
             "title": "Expected Version"
           },
           "key": {
+            "description": "Unique change key. Later changes in this batch may reference a created capability as new:<key> at version 1; the host returns its permanent ID.",
             "maxLength": 200,
             "minLength": 1,
             "title": "Key",
@@ -98718,7 +99581,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -98800,6 +99664,7 @@
     "additionalProperties": false,
     "properties": {
       "changes": {
+        "description": "Ordered atomic batch: create child capabilities before a parent that references new:<child key> at version 1.",
         "items": {
           "$ref": "#/$defs/CapabilityChange"
         },
@@ -99104,7 +99969,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -99551,7 +100417,8 @@
             "type": "null"
           }
         ],
-        "default": null
+        "default": null,
+        "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
       },
       "inputs": {
         "default": [],
@@ -100009,7 +100876,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -100477,6 +101345,1854 @@
       "status",
       "summary",
       "observations"
+    ]
+  },
+  "fyralis.semantic_loop.capability_operations.AcceptanceInput": {
+    "additionalProperties": false,
+    "properties": {
+      "confirmed_criteria": {
+        "items": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 12,
+        "minItems": 1,
+        "title": "Confirmed Criteria",
+        "type": "array"
+      },
+      "destination_confirmed": {
+        "title": "Destination Confirmed",
+        "type": "boolean"
+      },
+      "note": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Note",
+        "type": "string"
+      },
+      "report_evidence_id": {
+        "title": "Report Evidence Id",
+        "type": "string"
+      },
+      "specification_confirmed": {
+        "title": "Specification Confirmed",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "report_evidence_id",
+      "confirmed_criteria",
+      "destination_confirmed",
+      "specification_confirmed",
+      "note"
+    ]
+  },
+  "fyralis.semantic_loop.capability_operations.CapabilityAcceptance": {
+    "additionalProperties": false,
+    "properties": {
+      "accepted_at": {
+        "format": "date-time",
+        "title": "Accepted At",
+        "type": "string"
+      },
+      "actor_object_id": {
+        "title": "Actor Object Id",
+        "type": "string"
+      },
+      "confirmed_criteria": {
+        "items": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 12,
+        "minItems": 1,
+        "title": "Confirmed Criteria",
+        "type": "array"
+      },
+      "destination_confirmed": {
+        "title": "Destination Confirmed",
+        "type": "boolean"
+      },
+      "evidence_id": {
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "note": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Note",
+        "type": "string"
+      },
+      "report_evidence_id": {
+        "title": "Report Evidence Id",
+        "type": "string"
+      },
+      "specification_confirmed": {
+        "title": "Specification Confirmed",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "report_evidence_id",
+      "confirmed_criteria",
+      "destination_confirmed",
+      "specification_confirmed",
+      "note",
+      "actor_object_id",
+      "evidence_id",
+      "accepted_at"
+    ]
+  },
+  "fyralis.semantic_loop.capability_operations.CapabilityCommitment": {
+    "$defs": {
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
+      "ResourceWindow": {
+        "additionalProperties": false,
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "resource_object_id": {
+            "title": "Resource Object Id",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_object_id",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "ResourceWindow",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "actor_object_id": {
+        "title": "Actor Object Id",
+        "type": "string"
+      },
+      "assessment_run_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Assessment Run Id",
+        "type": "string"
+      },
+      "capability": {
+        "$ref": "#/$defs/CapabilityReference"
+      },
+      "committed_at": {
+        "format": "date-time",
+        "title": "Committed At",
+        "type": "string"
+      },
+      "evidence_id": {
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "inventory_evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 16,
+        "minItems": 1,
+        "title": "Inventory Evidence Ids",
+        "type": "array"
+      },
+      "promised_by": {
+        "format": "date-time",
+        "title": "Promised By",
+        "type": "string"
+      },
+      "reservation_reference": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Reservation Reference",
+        "type": "string"
+      },
+      "resources": {
+        "items": {
+          "$ref": "#/$defs/ResourceWindow"
+        },
+        "maxItems": 12,
+        "minItems": 1,
+        "title": "Resources",
+        "type": "array"
+      },
+      "terms_version": {
+        "title": "Terms Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "assessment_run_id",
+      "capability",
+      "promised_by",
+      "reservation_reference",
+      "inventory_evidence_ids",
+      "resources",
+      "actor_object_id",
+      "terms_version",
+      "evidence_id",
+      "committed_at"
+    ]
+  },
+  "fyralis.semantic_loop.capability_operations.CapabilityDeliveryReport": {
+    "additionalProperties": false,
+    "properties": {
+      "actor_object_id": {
+        "title": "Actor Object Id",
+        "type": "string"
+      },
+      "completed": {
+        "default": false,
+        "title": "Completed",
+        "type": "boolean"
+      },
+      "corrects_evidence_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Corrects Evidence Id"
+      },
+      "evidence_id": {
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "note": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Note",
+        "type": "string"
+      },
+      "observed_at": {
+        "format": "date-time",
+        "title": "Observed At",
+        "type": "string"
+      },
+      "quantity": {
+        "anyOf": [
+          {
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,14}|(?=[\\d.]{1,21}0*$)\\d{0,14}\\.\\d{0,6}0*$)",
+            "type": "string"
+          }
+        ],
+        "title": "Quantity"
+      },
+      "reported_at": {
+        "format": "date-time",
+        "title": "Reported At",
+        "type": "string"
+      },
+      "source_evidence_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 16,
+        "title": "Source Evidence Ids",
+        "type": "array"
+      },
+      "unit": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Unit",
+        "type": "string"
+      }
+    },
+    "required": [
+      "quantity",
+      "unit",
+      "observed_at",
+      "note",
+      "actor_object_id",
+      "evidence_id",
+      "reported_at"
+    ]
+  },
+  "fyralis.semantic_loop.capability_operations.CapabilityOperationCommand": {
+    "$defs": {
+      "AcceptanceInput": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed_criteria": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Confirmed Criteria",
+            "type": "array"
+          },
+          "destination_confirmed": {
+            "title": "Destination Confirmed",
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "report_evidence_id": {
+            "title": "Report Evidence Id",
+            "type": "string"
+          },
+          "specification_confirmed": {
+            "title": "Specification Confirmed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "report_evidence_id",
+          "confirmed_criteria",
+          "destination_confirmed",
+          "specification_confirmed",
+          "note"
+        ],
+        "title": "AcceptanceInput",
+        "type": "object"
+      },
+      "CapabilityNoteInput": {
+        "additionalProperties": false,
+        "properties": {
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "reference": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reference",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "reference",
+          "observed_at"
+        ],
+        "title": "CapabilityNoteInput",
+        "type": "object"
+      },
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
+      "CapabilityRequestTerms": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance_criteria": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Acceptance Criteria",
+            "type": "array"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "deliver_by": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Deliver By"
+          },
+          "destination": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Destination",
+            "type": "string"
+          },
+          "outcome": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Outcome",
+            "type": "string"
+          },
+          "provider_object_id": {
+            "title": "Provider Object Id",
+            "type": "string"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,14}|(?=[\\d.]{1,21}0*$)\\d{0,14}\\.\\d{0,6}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "specification": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Specification",
+            "type": "string"
+          },
+          "unit": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability",
+          "provider_object_id",
+          "outcome",
+          "quantity",
+          "unit",
+          "destination",
+          "specification",
+          "acceptance_criteria"
+        ],
+        "title": "CapabilityRequestTerms",
+        "type": "object"
+      },
+      "CommitmentInput": {
+        "additionalProperties": false,
+        "properties": {
+          "assessment_run_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Assessment Run Id",
+            "type": "string"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "inventory_evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Inventory Evidence Ids",
+            "type": "array"
+          },
+          "promised_by": {
+            "format": "date-time",
+            "title": "Promised By",
+            "type": "string"
+          },
+          "reservation_reference": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reservation Reference",
+            "type": "string"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/$defs/ResourceWindow"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Resources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "assessment_run_id",
+          "capability",
+          "promised_by",
+          "reservation_reference",
+          "inventory_evidence_ids",
+          "resources"
+        ],
+        "title": "CommitmentInput",
+        "type": "object"
+      },
+      "DeliveryReportInput": {
+        "additionalProperties": false,
+        "properties": {
+          "completed": {
+            "default": false,
+            "title": "Completed",
+            "type": "boolean"
+          },
+          "corrects_evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Corrects Evidence Id"
+          },
+          "note": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,14}|(?=[\\d.]{1,21}0*$)\\d{0,14}\\.\\d{0,6}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "source_evidence_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Source Evidence Ids",
+            "type": "array"
+          },
+          "unit": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quantity",
+          "unit",
+          "observed_at",
+          "note"
+        ],
+        "title": "DeliveryReportInput",
+        "type": "object"
+      },
+      "ResourceWindow": {
+        "additionalProperties": false,
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "resource_object_id": {
+            "title": "Resource Object Id",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_object_id",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "ResourceWindow",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "acceptance": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/AcceptanceInput"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "action": {
+        "enum": [
+          "revise",
+          "commit",
+          "start",
+          "report",
+          "accept",
+          "reject",
+          "fail",
+          "cancel",
+          "note"
+        ],
+        "title": "Action",
+        "type": "string"
+      },
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "commitment": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CommitmentInput"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "expected_version": {
+        "minimum": 1,
+        "title": "Expected Version",
+        "type": "integer"
+      },
+      "note": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityNoteInput"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "reason": {
+        "anyOf": [
+          {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Reason"
+      },
+      "report": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/DeliveryReportInput"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "terms": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityRequestTerms"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      }
+    },
+    "required": [
+      "command_id",
+      "expected_version",
+      "action"
+    ]
+  },
+  "fyralis.semantic_loop.capability_operations.CapabilityRequest": {
+    "$defs": {
+      "CapabilityAcceptance": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted_at": {
+            "format": "date-time",
+            "title": "Accepted At",
+            "type": "string"
+          },
+          "actor_object_id": {
+            "title": "Actor Object Id",
+            "type": "string"
+          },
+          "confirmed_criteria": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Confirmed Criteria",
+            "type": "array"
+          },
+          "destination_confirmed": {
+            "title": "Destination Confirmed",
+            "type": "boolean"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "report_evidence_id": {
+            "title": "Report Evidence Id",
+            "type": "string"
+          },
+          "specification_confirmed": {
+            "title": "Specification Confirmed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "report_evidence_id",
+          "confirmed_criteria",
+          "destination_confirmed",
+          "specification_confirmed",
+          "note",
+          "actor_object_id",
+          "evidence_id",
+          "accepted_at"
+        ],
+        "title": "CapabilityAcceptance",
+        "type": "object"
+      },
+      "CapabilityCommitment": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_object_id": {
+            "title": "Actor Object Id",
+            "type": "string"
+          },
+          "assessment_run_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Assessment Run Id",
+            "type": "string"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "committed_at": {
+            "format": "date-time",
+            "title": "Committed At",
+            "type": "string"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "inventory_evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Inventory Evidence Ids",
+            "type": "array"
+          },
+          "promised_by": {
+            "format": "date-time",
+            "title": "Promised By",
+            "type": "string"
+          },
+          "reservation_reference": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reservation Reference",
+            "type": "string"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/$defs/ResourceWindow"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Resources",
+            "type": "array"
+          },
+          "terms_version": {
+            "title": "Terms Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assessment_run_id",
+          "capability",
+          "promised_by",
+          "reservation_reference",
+          "inventory_evidence_ids",
+          "resources",
+          "actor_object_id",
+          "terms_version",
+          "evidence_id",
+          "committed_at"
+        ],
+        "title": "CapabilityCommitment",
+        "type": "object"
+      },
+      "CapabilityDeliveryReport": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_object_id": {
+            "title": "Actor Object Id",
+            "type": "string"
+          },
+          "completed": {
+            "default": false,
+            "title": "Completed",
+            "type": "boolean"
+          },
+          "corrects_evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Corrects Evidence Id"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,14}|(?=[\\d.]{1,21}0*$)\\d{0,14}\\.\\d{0,6}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "reported_at": {
+            "format": "date-time",
+            "title": "Reported At",
+            "type": "string"
+          },
+          "source_evidence_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Source Evidence Ids",
+            "type": "array"
+          },
+          "unit": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quantity",
+          "unit",
+          "observed_at",
+          "note",
+          "actor_object_id",
+          "evidence_id",
+          "reported_at"
+        ],
+        "title": "CapabilityDeliveryReport",
+        "type": "object"
+      },
+      "CapabilityHumanQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Condition",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "recipient_object_id": {
+            "title": "Recipient Object Id",
+            "type": "string"
+          },
+          "routing_observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Routing Observations",
+            "type": "array"
+          },
+          "routing_reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Routing Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "condition",
+          "recipient_object_id",
+          "routing_reason",
+          "routing_observations"
+        ],
+        "title": "CapabilityHumanQuestion",
+        "type": "object"
+      },
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
+      "CapabilityRequestAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "missing_conditions": {
+            "default": [],
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Missing Conditions",
+            "type": "array"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "conditional",
+              "blocked",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability",
+          "status",
+          "summary",
+          "observations"
+        ],
+        "title": "CapabilityRequestAssessment",
+        "type": "object"
+      },
+      "CapabilityRequestTerms": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance_criteria": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Acceptance Criteria",
+            "type": "array"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "deliver_by": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Deliver By"
+          },
+          "destination": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Destination",
+            "type": "string"
+          },
+          "outcome": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Outcome",
+            "type": "string"
+          },
+          "provider_object_id": {
+            "title": "Provider Object Id",
+            "type": "string"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,14}|(?=[\\d.]{1,21}0*$)\\d{0,14}\\.\\d{0,6}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "specification": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Specification",
+            "type": "string"
+          },
+          "unit": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability",
+          "provider_object_id",
+          "outcome",
+          "quantity",
+          "unit",
+          "destination",
+          "specification",
+          "acceptance_criteria"
+        ],
+        "title": "CapabilityRequestTerms",
+        "type": "object"
+      },
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      },
+      "RequestAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "assessment": {
+            "$ref": "#/$defs/CapabilityRequestAssessment"
+          },
+          "human_question": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityHumanQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Investigation Id"
+          },
+          "learning_run_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Learning Run Id",
+            "type": "string"
+          },
+          "question_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Question Id"
+          },
+          "seed_id": {
+            "default": "",
+            "title": "Seed Id",
+            "type": "string"
+          },
+          "terms_version": {
+            "minimum": 1,
+            "title": "Terms Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "learning_run_id",
+          "terms_version",
+          "assessment"
+        ],
+        "title": "RequestAssessment",
+        "type": "object"
+      },
+      "ResourceWindow": {
+        "additionalProperties": false,
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "resource_object_id": {
+            "title": "Resource Object Id",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_object_id",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "ResourceWindow",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "acceptance": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityAcceptance"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "assessment": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RequestAssessment"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "commitment": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityCommitment"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "evidence_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Evidence Ids",
+        "type": "array"
+      },
+      "feedback": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RequestAssessment"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "last_reason": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Last Reason"
+      },
+      "report": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityDeliveryReport"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "request_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Request Id",
+        "type": "string"
+      },
+      "requester_object_id": {
+        "title": "Requester Object Id",
+        "type": "string"
+      },
+      "started_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Started At"
+      },
+      "status": {
+        "default": "requested",
+        "enum": [
+          "requested",
+          "needs_information",
+          "ready",
+          "committed",
+          "needs_reconfirmation",
+          "in_progress",
+          "awaiting_acceptance",
+          "fulfilled",
+          "failed",
+          "cancelled"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "terms": {
+        "$ref": "#/$defs/CapabilityRequestTerms"
+      },
+      "terms_version": {
+        "minimum": 1,
+        "title": "Terms Version",
+        "type": "integer"
+      },
+      "version": {
+        "minimum": 1,
+        "title": "Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "request_id",
+      "version",
+      "terms_version",
+      "terms",
+      "requester_object_id",
+      "created_at"
+    ]
+  },
+  "fyralis.semantic_loop.capability_operations.CapabilityRequestTerms": {
+    "$defs": {
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "acceptance_criteria": {
+        "items": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 12,
+        "minItems": 1,
+        "title": "Acceptance Criteria",
+        "type": "array"
+      },
+      "capability": {
+        "$ref": "#/$defs/CapabilityReference"
+      },
+      "deliver_by": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Deliver By"
+      },
+      "destination": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Destination",
+        "type": "string"
+      },
+      "outcome": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Outcome",
+        "type": "string"
+      },
+      "provider_object_id": {
+        "title": "Provider Object Id",
+        "type": "string"
+      },
+      "quantity": {
+        "anyOf": [
+          {
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,14}|(?=[\\d.]{1,21}0*$)\\d{0,14}\\.\\d{0,6}0*$)",
+            "type": "string"
+          }
+        ],
+        "title": "Quantity"
+      },
+      "specification": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Specification",
+        "type": "string"
+      },
+      "unit": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Unit",
+        "type": "string"
+      }
+    },
+    "required": [
+      "capability",
+      "provider_object_id",
+      "outcome",
+      "quantity",
+      "unit",
+      "destination",
+      "specification",
+      "acceptance_criteria"
+    ]
+  },
+  "fyralis.semantic_loop.capability_operations.CommitmentInput": {
+    "$defs": {
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
+      "ResourceWindow": {
+        "additionalProperties": false,
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "resource_object_id": {
+            "title": "Resource Object Id",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_object_id",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "ResourceWindow",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "assessment_run_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Assessment Run Id",
+        "type": "string"
+      },
+      "capability": {
+        "$ref": "#/$defs/CapabilityReference"
+      },
+      "inventory_evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 16,
+        "minItems": 1,
+        "title": "Inventory Evidence Ids",
+        "type": "array"
+      },
+      "promised_by": {
+        "format": "date-time",
+        "title": "Promised By",
+        "type": "string"
+      },
+      "reservation_reference": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Reservation Reference",
+        "type": "string"
+      },
+      "resources": {
+        "items": {
+          "$ref": "#/$defs/ResourceWindow"
+        },
+        "maxItems": 12,
+        "minItems": 1,
+        "title": "Resources",
+        "type": "array"
+      }
+    },
+    "required": [
+      "assessment_run_id",
+      "capability",
+      "promised_by",
+      "reservation_reference",
+      "inventory_evidence_ids",
+      "resources"
+    ]
+  },
+  "fyralis.semantic_loop.capability_operations.CreateCapabilityRequest": {
+    "$defs": {
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
+      "CapabilityRequestTerms": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance_criteria": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Acceptance Criteria",
+            "type": "array"
+          },
+          "capability": {
+            "$ref": "#/$defs/CapabilityReference"
+          },
+          "deliver_by": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Deliver By"
+          },
+          "destination": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Destination",
+            "type": "string"
+          },
+          "outcome": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Outcome",
+            "type": "string"
+          },
+          "provider_object_id": {
+            "title": "Provider Object Id",
+            "type": "string"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,14}|(?=[\\d.]{1,21}0*$)\\d{0,14}\\.\\d{0,6}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "specification": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Specification",
+            "type": "string"
+          },
+          "unit": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability",
+          "provider_object_id",
+          "outcome",
+          "quantity",
+          "unit",
+          "destination",
+          "specification",
+          "acceptance_criteria"
+        ],
+        "title": "CapabilityRequestTerms",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "terms": {
+        "$ref": "#/$defs/CapabilityRequestTerms"
+      }
+    },
+    "required": [
+      "command_id",
+      "terms"
+    ]
+  },
+  "fyralis.semantic_loop.capability_operations.DeliveryReportInput": {
+    "additionalProperties": false,
+    "properties": {
+      "completed": {
+        "default": false,
+        "title": "Completed",
+        "type": "boolean"
+      },
+      "corrects_evidence_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Corrects Evidence Id"
+      },
+      "note": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Note",
+        "type": "string"
+      },
+      "observed_at": {
+        "format": "date-time",
+        "title": "Observed At",
+        "type": "string"
+      },
+      "quantity": {
+        "anyOf": [
+          {
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,14}|(?=[\\d.]{1,21}0*$)\\d{0,14}\\.\\d{0,6}0*$)",
+            "type": "string"
+          }
+        ],
+        "title": "Quantity"
+      },
+      "source_evidence_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 16,
+        "title": "Source Evidence Ids",
+        "type": "array"
+      },
+      "unit": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Unit",
+        "type": "string"
+      }
+    },
+    "required": [
+      "quantity",
+      "unit",
+      "observed_at",
+      "note"
+    ]
+  },
+  "fyralis.semantic_loop.capability_operations.ResourceWindow": {
+    "additionalProperties": false,
+    "properties": {
+      "ends_at": {
+        "format": "date-time",
+        "title": "Ends At",
+        "type": "string"
+      },
+      "resource_object_id": {
+        "title": "Resource Object Id",
+        "type": "string"
+      },
+      "starts_at": {
+        "format": "date-time",
+        "title": "Starts At",
+        "type": "string"
+      }
+    },
+    "required": [
+      "resource_object_id",
+      "starts_at",
+      "ends_at"
     ]
   },
   "fyralis.semantic_loop.decisions.Decision": {
@@ -110400,7 +113116,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -115484,7 +118201,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -136281,7 +138999,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
@@ -140727,7 +143446,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, create the child earlier and use capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
           },
           "inputs": {
             "default": [],
