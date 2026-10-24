@@ -98,6 +98,12 @@ See [scope, receipts and remaining gaps](../reports/learning-first-class-capabil
 
 ## 2026-10-23 — Actual company API activation explicitly held
 
+2026-10-24 checkpoint: the same branch now includes Requests integration and a fresh controlled
+model completing both R3 and R4 acceptance/repair, plus native wait/progress correction gates.
+All owned pilot databases are retired and no scheduler remains. This completes that finite
+controlled gate; it does not reopen the actual API hold or close sustained/adopted outcomes.
+See [proof and remaining scope](../reports/company-harness-planning-20261023.md).
+
 The human replied “keep working without the api for now” to the request for connected Slack/Jira
 and an authorized current reviewer. Continue local implementation and controlled qualification;
 do not activate actual company providers or invent current participants. Reopen this connected

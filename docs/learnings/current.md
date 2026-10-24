@@ -1,5 +1,18 @@
 # Current implementation context
 
+## 2026-10-24 — Planned work, Requests and the controlled Alpen loop converge
+
+The current harness branch combines Requests with the same executor/canonical capabilities and
+adds grounded admission, persisted short plans, exact Slack responses and source-backed outcome
+checks. Fresh controlled run04 completes wrong-report correction, reviewer clarification, R3
+acceptance and R4 repair with 53/64 contacts and no operator correction. Three failed probes remain
+preserved and produced native correction gates for requester/provider waits, settled wait reuse
+and repeated planning. Native integration, full scripted workflow, scoped type/lint/contracts and
+merged TypeScript pass; Vitest worker startup prevented DOM proof. All four owned pilot databases
+are retired. Real company APIs remain held; production operation/adoption is not claimed. See
+[implementation, evidence, cleanup and remaining scope](../reports/company-harness-planning-20261023.md).
+
+
 ## 2026-10-23 — Requests and gap learning use the company work engine
 
 Requests now launches gap gathering and explicitly committed fulfillment through the same

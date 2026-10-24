@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-10-24 — Planned company work and Requests share one engine
+
+The branch includes Requests integration `17f0520a` and runtime guard checkpoint `e05f84aa`. Native
+company grounding, saved plans, provider responses, canonical capability reuse and Learning
+return use existing stores and authority. Fresh model run04 completes the controlled R3→R4
+Alpen lifecycle with 53/64 contacts, 35 tools and no operator correction; earlier model/harness
+failures remain recorded. The full scripted workflow and native correction/integration gates
+pass. This is a finite controlled success, not authentic company handoff, elapsed maintenance,
+security adequacy or production reliability. Company APIs are explicitly held. Concurrent
+founder/Ask work remains preserved and unstaged. See the [planning closeout](../reports/company-harness-planning-20261023.md).
+
+
 ## Current position — 2026-10-23 — Requests joins the shared engine and returns replies to Learning
 
 The coordinated integration combines the capability/pilot history with harness checkpoint
@@ -24966,3 +24978,21 @@ Repaired the retired human-report producer and historical/current binding-read s
 restored whole documentation sections after merge, and preserved all failure receipts.
 No second architecture, background continuation, paid call or real company effect was added.
 See [scope, executed proof and limits](../reports/requests-harness-integration-20261023.md).
+
+## 2026-10-24 — Converge Requests, close runtime mistakes and qualify the full controlled loop
+
+Fast-forwarded the coordinated Requests integration and reconciled ten overlapping dirty paths,
+keeping both founder/Ask and Requests behavior. Three fresh model probes exposed mistaken wait
+routing, a ready-checkpoint/maintenance misunderstanding and repeated planning from historical
+feedback. Preserved their original work/model/tool/native receipts before exact database retirement;
+added minimal existing-state guards, actionable native correction checks and clearer guidance.
+
+The final live controlled run independently chooses all 53 decisions, corrects the old report and
+reviewer request, records R3 readiness, repairs R4 and verifies its acceptance. It needs no scripted
+operator correction, then the finite pilot is cancelled. All four exact owned databases are absent;
+about 31.87 GiB is free. Native Request/source/event/canonical, complete scripted, correction, contract,
+type/lint and merged TypeScript gates pass. DOM proof remains unverified after Vitest startup
+failure; no infrastructure repair was added. Updated current position, material behavior decision,
+reusable lesson, existing API hold status, plan/runbook and proof report. No company account/data,
+old allowance, unattended scheduler or human pause changed. Broader real operation/adoption stays
+open. [Exact evidence and limits](../reports/company-harness-planning-20261023.md).

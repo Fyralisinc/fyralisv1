@@ -53,7 +53,8 @@ existing work/observer/outcome/HTTP and migration/message-wire/contract groups p
 workflow passes after saved-output currentness integration. Scoped Ruff and strict mypy pass.
 The [architecture delta](artifacts/company-harness-planning-20261023/architecture-delta.json)
 adds zero violations across changed source files; existing repository violations remain. No
-frontend behavior changed and no frontend gate is claimed.
+frontend behavior changed in this initial checkpoint. The follow-up below changes only the
+existing reply control's eligibility; its DOM gate remains unverified.
 
 One attempted test command named a nonexistent `tests/providers/test_work.py`; it executed no
 tests. The actual provider gate is `tests/execution/test_work_provider.py` and passes. Earlier
@@ -99,3 +100,75 @@ wider transfer, sustained outcome operation and adopted preventive CI improvemen
 The parallel Requests integration reuses this engine and canonical capability model; its own
 native boundary proof must pass before integration is described as delivered. See the updated
 [host installation](../plans/company-harness-work-installation-20261023.md) for explicit wiring.
+
+## 2026-10-24 — Converged Requests integration and corrective runtime gates
+
+The current harness branch fast-forwarded to Requests integration `17f0520a`, then added runtime
+corrections in `e05f84aa`. Requests business terms, commitment and acceptance now connect to this
+same work engine, canonical capabilities and existing Learning/inquiry return path. Complete and
+partial captured replies, exact canonical recipient selection among namesakes, fresh composition,
+event replay and native reassessment pass on this checkout. The
+[Requests report](requests-harness-integration-20261023.md) owns its broader scope and limitations.
+No additional Request link store, executor, permission system, inbox or scheduler was introduced.
+
+Ten overlapping dirty paths were snapshotted and restored through reviewed three-way merges.
+Four UI conflict regions preserve both Requests and founder behavior: shared HTTP export/CSRF
+retry, actor/operation cleanup, Home visibility and navigation panel cleanup. Founder/Ask changes
+remain unstaged. The exact owned temporary stash was removed only after restored-byte checks,
+merged TypeScript and the native integration gates passed; the
+[integration receipt](artifacts/company-harness-planning-20261023/requests-integration.json)
+records identities and hashes.
+
+Fresh controlled model failures were preserved before each empty database was retired:
+
+| Original receipt | Observed result | Corrective change and positive native proof |
+| --- | --- | --- |
+| [run01](artifacts/company-harness-planning-20261023/live-run01.json) | 31 model/23 tool reservations; corrected R2 and built R3 packet, then used requester `human_decision` for a Slack reviewer; exact event registration rejected it | Guidance distinguishes requester controls from provider responses; mistaken wait → explicit native steering → revised plan/external wait → verified event → completion within original limits |
+| [run02](artifacts/company-harness-planning-20261023/live-run02.json) | 32 model/19 tool reservations; verified R3 acceptance, then used an external wait as a maintenance timer; driver redundantly answered a consumed wait | Guidance defines ready checkpoints; driver stops unchanged wait replies; consumed/closed current-wait reuse rejects with actionable feedback while historical registration replay remains valid; fresh corrected waits complete |
+| [run03](artifacts/company-harness-planning-20261023/live-run03.json) | 18 charged contacts/zero tools; repeated plans before action; only this pilot's current model subprocess was stopped | First-plan guidance is conditional, historical messages are audit data, and native runner blocks consecutive plans without an intervening step or explicit revision need; duplicate plans → restart → corrected invocation → verified completion under original five-call limit |
+
+Requester replies now require `human_decision` consistently through conversational, lower-level
+native and authenticated HTTP producers. Slack reviewers use verified events. The existing
+WorkReceipt shows its reply button only for human decisions and retains steering for provider
+waits; its existing TypeScript wait type now includes the native reason. Positive human reply and
+replay/completion pass. TypeScript passes; scoped Vitest failed to start its worker before any
+test executed. No unrelated infrastructure repair or browser/DOM pass is claimed.
+
+The [second full scripted workflow receipt](artifacts/company-harness-planning-20261023/scripted-workflow-run02.json)
+passes after these guards on the converged code. Affected Requests/event/canonical/migration and
+contract gates, final planning/work/provider/HTTP gates, scoped Ruff/strict mypy and merged
+TypeScript pass. The [final architecture delta](artifacts/company-harness-planning-20261023/architecture-delta-final.json)
+adds zero violations relative to the integrated baseline. Existing repository violations remain.
+
+The follow-up adds no schema, migration, account, worker or model-policy default. It reuses the
+current plan/step/revision fields and native controls, removes repeated-plan acceptance before
+progress, closes requester/provider control inconsistency and stops settled-wait reuse. Historical
+plans, registrations, events and original failed model/tool journals remain intact. A fresh finite
+pilot uses a separately issued 64-contact limit; the old 48/64-contact requests were never
+replenished. Actual company APIs and original company data/ledgers/pauses remain unchanged.
+
+### Final fresh-model gate
+
+[Run04](artifacts/company-harness-planning-20261023/live-run04.json), pinned to committed
+`e05f84aa`, passes the complete controlled R3→R4 workflow with **53/64 model contacts, 35/80 work
+tools and ten plan versions**. Both native source-backed checkpoints verify current acceptance.
+The model explains the R2/R3 mismatch, satisfies the reviewer's explicit clarification request,
+uses fresh external waits, records ready checkpoints and repairs the changed revision. The host
+issued **zero wait corrections and zero maintenance corrections** in this run. Controlled external
+responses and source capture remain fixture-authored; no authentic Alpen person or real CI job
+is claimed. This finite success does not establish a lower failure rate or broad reliability.
+
+All four runs total 134 charged model contacts, including the interrupted reservation in run03.
+They use separate original work limits; no existing Ask/Learning allowance was reset. All original
+contexts, guidance/provenance where captured, decisions, sources, provider writes and native
+journals remain in their original `artifacts/company-harness-planning-20261023/live-run0*` bundles,
+with compact committed receipts and hashes. The successful finite mandate was explicitly
+cancelled after the second ready checkpoint; no scheduler or continuation remains active.
+
+The [final retirement receipt](artifacts/company-harness-planning-20261023/database-retirement.json)
+rechecks all four exact owned pilot names absent after their original OID/no-client/non-force
+retirement. No owned proof database is retained and no full company database copy was made.
+Current serving data, the independent saved Alpen review consumer and human pauses remain
+untouched. Authentic handoff, provider freshness, elapsed maintenance, wider demonstration
+transfer, remaining tool families/general host-code isolation and adopted preventive improvement
+retain their open qualification boundaries. The real-company API hold remains explicit.

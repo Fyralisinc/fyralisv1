@@ -13112,3 +13112,18 @@ before dispatch. A new head can preserve historical readability while requiring 
 replanning for current completion. This choice follows a concrete selective-source withdrawal/race
 found during full-workflow review, not hypothetical extensibility. Both review tools install these
 readers; other tools keep their established boundaries. See the [checkpoint](../reports/company-harness-planning-20261023.md).
+
+## 2026-10-24 — Native wait identity and progress define work continuation
+
+Requester decisions use native human_decision replies; human responses through Slack or another
+provider use verified external events. Enforce this in the shared native control, conversational
+entry and existing reply UI. A consumed/closed expectation cannot become a new current wait;
+original-version registration and event replay remain recoverable.
+
+A saved plan must reach a step before another plan, unless explicit steering/source changes
+require revision. Reuse existing plan/step/revision fields; add no convergence store or schema.
+With a maintenance mandate, complete means a verified ready checkpoint and the runtime owns its
+next maintained wait. It grants no future success. These rules address concrete failed probes and
+have native correction-to-success gates under original limits. The final controlled live run
+passes without operator correction; broader reliability and actual APIs remain separate. See
+[proof and lifecycle](../reports/company-harness-planning-20261023.md).

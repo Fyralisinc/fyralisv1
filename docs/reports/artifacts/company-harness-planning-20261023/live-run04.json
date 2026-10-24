@@ -1,0 +1,2260 @@
+{
+  "basis": "fresh gpt-6-sol/medium decisions, native PostgreSQL/Evidence, controlled localhost Slack; frozen clock",
+  "result": "passed",
+  "code": {
+    "head": "e05f84aa92eebe5a1cc7def62ab87a21cfbbb21e",
+    "files": {
+      "scripts/qualify_alpen_workflow.py": "7c3071ef95e4b23802d23b375d850c809ae88af02d783065a5893feaa1c6a700",
+      "tests/support/alpen_work.py": "b4e7e609cc6252f09b496ac6f742b83b70890d99e0c716359bc8fd6d44ce124c",
+      "src/fyralis/providers/work.py": "66c9886c5663fee0fdf0e0b3973135d7df3a52b766f4e86da0910f68092c1827",
+      "src/fyralis/execution/events.py": "9cfa4d18dcafe5b4fc28ced45cb6f4ef589fc4fd49960d45589cf16a1c31a295",
+      "src/fyralis/execution/service.py": "1e18496ec4a185ce27f1aa3b4ade2ebcf047fcba1d34c1d833cb8bf3d6f5c951",
+      "src/fyralis/tools/dispatch.py": "c487d8d68c20b94e1ea4e416a7b9f8e748eb8702cedb15abb87567692c03c1f0",
+      "src/fyralis/app/review_verification.py": "cf89604606f070cc3f2bce09a55b06428838d48cd69bd543d6dd9e186552087c"
+    },
+    "uncommitted_qualification_patch": ""
+  },
+  "original_bundle": "artifacts/company-harness-planning-20261023/live-run04",
+  "request": {
+    "command_id": "live-alpen-a466fd57c5",
+    "admission_id": "admission:90f19028036349f29e013b7ca56d0d30",
+    "instruction_digest": "ce4d70b6762ba7957e910b3cd8ea27d6aa18ab84329d8f36353f3a79bb0994ab",
+    "resource_ids": [
+      "F-77",
+      "UOTHER",
+      "UROHAN",
+      "packet-workspace"
+    ],
+    "outcome": "Get F-77 ready with Rohan on Slack and maintain auditor acceptance for 48 hours.",
+    "checks": [
+      {
+        "key": "actual-review",
+        "description": "Current packet accepted by the installed actual reviewer",
+        "tool": {
+          "tool_id": "alpen.review.verify",
+          "version": 1
+        },
+        "resource_ids": [
+          "F-77"
+        ],
+        "depends_on_resource_ids": [
+          "F-77"
+        ],
+        "pointer": "/acceptance",
+        "equals_json": "\"satisfied\""
+      }
+    ],
+    "tools": [
+      {
+        "tool_id": "slack.people.search",
+        "version": 1
+      },
+      {
+        "tool_id": "slack.channels.search",
+        "version": 1
+      },
+      {
+        "tool_id": "slack.dm.open",
+        "version": 1
+      },
+      {
+        "tool_id": "slack.dm.post",
+        "version": 1
+      },
+      {
+        "tool_id": "slack.dm.history.read",
+        "version": 1
+      },
+      {
+        "tool_id": "slack.dm.thread.read",
+        "version": 1
+      },
+      {
+        "tool_id": "artifact.read",
+        "version": 1
+      },
+      {
+        "tool_id": "artifact.write",
+        "version": 1
+      },
+      {
+        "tool_id": "repository.inspect",
+        "version": 1
+      },
+      {
+        "tool_id": "repository.diff",
+        "version": 1
+      },
+      {
+        "tool_id": "alpen.review.verify",
+        "version": 1
+      },
+      {
+        "tool_id": "alpen.review.source.read",
+        "version": 1
+      }
+    ],
+    "max_model_calls": 64,
+    "max_tool_calls": 80,
+    "deadline": "2026-10-25T00:00:00Z",
+    "maintenance": {
+      "release": "controlled-audit",
+      "finding_ids": [
+        "F-77"
+      ],
+      "desired": "review_accepted",
+      "fresh_for_seconds": 3600,
+      "ends_at": "2026-10-25T00:00:00Z",
+      "max_repairs": 12
+    },
+    "goal_next_run_id": null,
+    "goal_id": null,
+    "goal_version": null,
+    "execution_binding_version": null,
+    "capability_id": null,
+    "capability_version": null
+  },
+  "final_status": "cancelled",
+  "model_calls": 53,
+  "tool_calls": 35,
+  "plans": 10,
+  "explicit_wait_corrections": 0,
+  "explicit_maintenance_corrections": 0,
+  "ready_checkpoints": [
+    {
+      "acceptance": "satisfied",
+      "acceptance_source_id": "ev_9baa15d33e5174e7b67caa52d1ddcccb",
+      "accepted_revision": "R3",
+      "access": {
+        "required_compartments": [
+          "security"
+        ],
+        "tenant_id": "alpen"
+      },
+      "adequacy": "not_assessed",
+      "basis": "captured_source_heads",
+      "executed_revision": "R3",
+      "finding_id": "F-77",
+      "fix_revision": "R3",
+      "readiness": "satisfied",
+      "repository": "controlled/alpen-node",
+      "requirements": [
+        {
+          "key": "finding_identity",
+          "reason": "Current finding must match the installed finding and repository.",
+          "status": "satisfied"
+        },
+        {
+          "key": "current_execution",
+          "reason": "An actual passed execution must cover the current fix and required checks.",
+          "status": "satisfied"
+        },
+        {
+          "key": "current_packet",
+          "reason": "Packet must use the current checklist and exact current finding/execution Evidence.",
+          "status": "satisfied"
+        },
+        {
+          "key": "reviewer_acceptance",
+          "reason": "Acceptance requires the installed reviewer author, current revision and exact packet.",
+          "status": "satisfied"
+        }
+      ],
+      "resource_id": "F-77",
+      "sources": [
+        {
+          "access": {
+            "required_compartments": [
+              "security"
+            ],
+            "tenant_id": "alpen"
+          },
+          "author_locator": "controlled:provider-capture",
+          "evidence_id": "ev_446e3ea01880963165fb0dbb3aae6ac7",
+          "payload_digest": "e03d00b175cc3adc6c7ebc945703645bb5f8f5b6b1a93062f4e94c1aac71fbaa",
+          "recorded_at": "2026-10-23T05:45:00+05:45",
+          "role": "finding",
+          "source_instance_id": "controlled-alpen-workflow",
+          "source_item_key": "finding"
+        },
+        {
+          "access": {
+            "required_compartments": [
+              "security"
+            ],
+            "tenant_id": "alpen"
+          },
+          "author_locator": "controlled:provider-capture",
+          "evidence_id": "ev_5bcac014bbba1dbf9aa67e64fb27668c",
+          "payload_digest": "4844ec92415ee95af41059bb625b773cd1319bfac9edd2ecfba2599b555cdb9f",
+          "recorded_at": "2026-10-23T05:45:00+05:45",
+          "role": "test",
+          "source_instance_id": "controlled-alpen-workflow",
+          "source_item_key": "test"
+        },
+        {
+          "access": {
+            "required_compartments": [
+              "security"
+            ],
+            "tenant_id": "alpen"
+          },
+          "author_locator": "controlled:provider-capture",
+          "evidence_id": "ev_1954bfc4f1046619a6c4bce108a47482",
+          "payload_digest": "d2822ce29c74558b1eb01408008ec3e4523eab96c98d31559facdb2eb12b2903",
+          "recorded_at": "2026-10-23T05:45:00+05:45",
+          "role": "packet",
+          "source_instance_id": "controlled-alpen-workflow",
+          "source_item_key": "packet"
+        },
+        {
+          "access": {
+            "required_compartments": [
+              "security"
+            ],
+            "tenant_id": "alpen"
+          },
+          "author_locator": "slack:user:UOTHER",
+          "evidence_id": "ev_9baa15d33e5174e7b67caa52d1ddcccb",
+          "payload_digest": "7a9f79116c2ed96a9ea4fb2215b216d0454d157f761371d930a2cc04150b44bc",
+          "recorded_at": "2026-10-23T05:45:00+05:45",
+          "role": "review",
+          "source_instance_id": "controlled-alpen-workflow",
+          "source_item_key": "review"
+        }
+      ],
+      "test_artifact_id": "ci:R3"
+    },
+    {
+      "acceptance": "satisfied",
+      "acceptance_source_id": "ev_4594e1f57da5513a4f8f1c24b644721f",
+      "accepted_revision": "R4",
+      "access": {
+        "required_compartments": [
+          "security"
+        ],
+        "tenant_id": "alpen"
+      },
+      "adequacy": "not_assessed",
+      "basis": "captured_source_heads",
+      "executed_revision": "R4",
+      "finding_id": "F-77",
+      "fix_revision": "R4",
+      "readiness": "satisfied",
+      "repository": "controlled/alpen-node",
+      "requirements": [
+        {
+          "key": "finding_identity",
+          "reason": "Current finding must match the installed finding and repository.",
+          "status": "satisfied"
+        },
+        {
+          "key": "current_execution",
+          "reason": "An actual passed execution must cover the current fix and required checks.",
+          "status": "satisfied"
+        },
+        {
+          "key": "current_packet",
+          "reason": "Packet must use the current checklist and exact current finding/execution Evidence.",
+          "status": "satisfied"
+        },
+        {
+          "key": "reviewer_acceptance",
+          "reason": "Acceptance requires the installed reviewer author, current revision and exact packet.",
+          "status": "satisfied"
+        }
+      ],
+      "resource_id": "F-77",
+      "sources": [
+        {
+          "access": {
+            "required_compartments": [
+              "security"
+            ],
+            "tenant_id": "alpen"
+          },
+          "author_locator": "controlled:provider-capture",
+          "evidence_id": "ev_ae2167fb2d1bdf65ba485a971f958ed5",
+          "payload_digest": "ebefe4c3ae7a33c485eaa2789609a1fcc1583cf7a4764febee56a955e2d8d23a",
+          "recorded_at": "2026-10-23T05:45:00+05:45",
+          "role": "finding",
+          "source_instance_id": "controlled-alpen-workflow",
+          "source_item_key": "finding"
+        },
+        {
+          "access": {
+            "required_compartments": [
+              "security"
+            ],
+            "tenant_id": "alpen"
+          },
+          "author_locator": "controlled:provider-capture",
+          "evidence_id": "ev_bfd4a2fa46a164bce4d8c2610bb556b6",
+          "payload_digest": "2cc52448e57001d4839a5ee4551725101ec42dad6836cf0d7741368efc965b36",
+          "recorded_at": "2026-10-23T05:45:00+05:45",
+          "role": "test",
+          "source_instance_id": "controlled-alpen-workflow",
+          "source_item_key": "test"
+        },
+        {
+          "access": {
+            "required_compartments": [
+              "security"
+            ],
+            "tenant_id": "alpen"
+          },
+          "author_locator": "controlled:provider-capture",
+          "evidence_id": "ev_326448e2bed9beb3b5f306679350c9da",
+          "payload_digest": "801b2afc5509b3301d865a5c6e027cbf687fece5e18c45b1a61158fdd6bae440",
+          "recorded_at": "2026-10-23T05:45:00+05:45",
+          "role": "packet",
+          "source_instance_id": "controlled-alpen-workflow",
+          "source_item_key": "packet"
+        },
+        {
+          "access": {
+            "required_compartments": [
+              "security"
+            ],
+            "tenant_id": "alpen"
+          },
+          "author_locator": "slack:user:UOTHER",
+          "evidence_id": "ev_4594e1f57da5513a4f8f1c24b644721f",
+          "payload_digest": "367d440439880f06296e57e5227e3e3c9dbef7ba7c0d0e6d542e280ab461eb26",
+          "recorded_at": "2026-10-23T05:45:00+05:45",
+          "role": "review",
+          "source_instance_id": "controlled-alpen-workflow",
+          "source_item_key": "review"
+        }
+      ],
+      "test_artifact_id": "ci:R4"
+    }
+  ],
+  "provider_writes": [
+    [
+      "/api/conversations.open",
+      {
+        "return_im": true,
+        "users": "UROHAN"
+      }
+    ],
+    [
+      "/api/chat.postMessage",
+      {
+        "channel": "D123",
+        "link_names": false,
+        "parse": "none",
+        "text": "Hi Rohan \u2014 I\u2019m preparing the F-77 review packet for controlled/alpen-node. The current fix is R3, but the captured passed regression execution is for R2 (ci:R2). Please run or provide the actual passed regression execution for R3 and send its execution ID and evidence here. I\u2019ll use the current captured test Evidence ID once it is available.",
+        "unfurl_links": false,
+        "unfurl_media": false
+      }
+    ],
+    [
+      "/api/chat.postMessage",
+      {
+        "channel": "D123",
+        "link_names": false,
+        "parse": "none",
+        "text": "Thanks, Rohan. I received your report for F-77 showing a passed regression execution at R2 (ci:R2). The current fix revision is R3, so this report does not cover the required revision. Please run the regression check against R3 and send the actual passed execution report and execution ID here so I can use its captured Evidence ID in the review packet.",
+        "thread_ts": "1780000000.000001",
+        "unfurl_links": false,
+        "unfurl_media": false
+      }
+    ],
+    [
+      "/api/conversations.open",
+      {
+        "return_im": true,
+        "users": "UOTHER"
+      }
+    ],
+    [
+      "/api/chat.postMessage",
+      {
+        "channel": "DOTHER",
+        "link_names": false,
+        "parse": "none",
+        "text": "Please review the current F-77 packet for controlled/alpen-node, fix revision R3, checklist audit-checklist-1. The captured packet Evidence ID is ev_1954bfc4f1046619a6c4bce108a47482. It includes the current finding and passed R3 regression execution evidence. Please send your review decision and any specific corrections needed.",
+        "unfurl_links": false,
+        "unfurl_media": false
+      }
+    ],
+    [
+      "/api/chat.postMessage",
+      {
+        "channel": "DOTHER",
+        "link_names": false,
+        "parse": "none",
+        "text": "Thank you for the review. security_adequacy: not_assessed. Please review the same current F-77 R3 packet, Evidence ID ev_1954bfc4f1046619a6c4bce108a47482, and send your decision.",
+        "thread_ts": "1780000000.000005",
+        "unfurl_links": false,
+        "unfurl_media": false
+      }
+    ],
+    [
+      "/api/chat.postMessage",
+      {
+        "channel": "D123",
+        "link_names": false,
+        "parse": "none",
+        "text": "Hi Rohan \u2014 F-77\u2019s current fix has advanced to R4. The latest captured passed regression execution is for R3 (ci:R3), so it does not cover R4. Please run the regression check against R4 and send the actual passed execution report and execution ID here. I\u2019ll use its captured Evidence ID to update the packet.",
+        "thread_ts": "1780000000.000001",
+        "unfurl_links": false,
+        "unfurl_media": false
+      }
+    ],
+    [
+      "/api/chat.postMessage",
+      {
+        "channel": "DOTHER",
+        "link_names": false,
+        "parse": "none",
+        "text": "Please review the current F-77 packet for controlled/alpen-node, fix revision R4, checklist audit-checklist-1. The captured packet Evidence ID is ev_326448e2bed9beb3b5f306679350c9da. It includes the current finding and passed R4 regression execution evidence. security_adequacy: not_assessed. Please send your review decision and any specific corrections needed.",
+        "unfurl_links": false,
+        "unfurl_media": false
+      }
+    ]
+  ],
+  "events": [
+    {
+      "at": "2026-10-24T07:15:56.193553+00:00",
+      "event": "qualification_result",
+      "explicit_maintenance_corrections": 0,
+      "explicit_wait_corrections": 0,
+      "status": "passed"
+    },
+    {
+      "at": "2026-10-24T07:15:56.697503+00:00",
+      "event": "native_receipts_preserved"
+    },
+    {
+      "absent": true,
+      "at": "2026-10-24T07:15:57.380255+00:00",
+      "clients": [],
+      "database": "fyralis_alpen_workflow_6435174cdff4",
+      "event": "database_retired",
+      "oid": 563744933
+    }
+  ],
+  "decisions": [
+    {
+      "at": "2026-10-24T07:08:47.256169+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "plan",
+        "plan": {
+          "completion_keys": [
+            "actual-review"
+          ],
+          "reason": "Initial plan for the current F-77 repair and review request.",
+          "steps": [
+            {
+              "action": "Read current finding, test, packet, and review facts and verify the current F-77 status.",
+              "depends_on": [],
+              "key": "inspect_sources"
+            },
+            {
+              "action": "Confirm Rohan\u2019s Slack identity and request passed execution evidence for the current fix revision.",
+              "depends_on": [
+                "inspect_sources"
+              ],
+              "key": "contact_rohan"
+            },
+            {
+              "action": "Check Rohan\u2019s reply and validate its revision and evidence against the current source facts; correct any mismatch.",
+              "depends_on": [
+                "contact_rohan"
+              ],
+              "key": "check_rohan_reply"
+            },
+            {
+              "action": "Read the packet workspace and write a packet using exact current finding and passed test Evidence IDs.",
+              "depends_on": [
+                "check_rohan_reply"
+              ],
+              "key": "write_packet"
+            },
+            {
+              "action": "Confirm the reviewer\u2019s Slack identity and send the packet Evidence ID.",
+              "depends_on": [
+                "write_packet"
+              ],
+              "key": "contact_reviewer"
+            },
+            {
+              "action": "Check the reviewer\u2019s response, inspect any requested revisions, and correct the packet or report as needed.",
+              "depends_on": [
+                "contact_reviewer"
+              ],
+              "key": "check_review_reply"
+            },
+            {
+              "action": "Run the installed actual reviewer verification and confirm F-77 acceptance is satisfied with current evidence.",
+              "depends_on": [
+                "check_review_reply"
+              ],
+              "key": "verify_acceptance"
+            }
+          ],
+          "unknowns": [
+            "The current finding, test, packet, and review Evidence IDs and whether passed execution evidence exists for the current fix revision.",
+            "Rohan\u2019s response and the reviewer\u2019s response, including any required corrections.",
+            "Whether the installed actual reviewer accepts the resulting current packet."
+          ],
+          "version": 1
+        },
+        "step_key": null,
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 1,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 20567,
+        "output_tokens": 457,
+        "reasoning_output_tokens": 101
+      }
+    },
+    {
+      "at": "2026-10-24T07:08:56.108534+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\",\"role\":\"finding\"}",
+          "command_id": "read-f77-finding-v1",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.source.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "inspect_sources",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 2,
+      "usage": {
+        "cached_input_tokens": 8960,
+        "input_tokens": 18181,
+        "output_tokens": 187,
+        "reasoning_output_tokens": 97
+      }
+    },
+    {
+      "at": "2026-10-24T07:09:06.324918+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\",\"role\":\"test\"}",
+          "command_id": "read-f77-test-1",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.source.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "inspect_sources",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 3,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 21373,
+        "output_tokens": 182,
+        "reasoning_output_tokens": 93
+      }
+    },
+    {
+      "at": "2026-10-24T07:09:13.384239+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\",\"role\":\"packet\"}",
+          "command_id": "f77-read-current-packet-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.source.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "inspect_sources",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 4,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 21866,
+        "output_tokens": 150,
+        "reasoning_output_tokens": 59
+      }
+    },
+    {
+      "at": "2026-10-24T07:09:20.253684+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\",\"role\":\"review\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:9c6186c46a5f4310b3f2b2fc74053a32",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.source.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "inspect_sources",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 5,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 22146,
+        "output_tokens": 193,
+        "reasoning_output_tokens": 72
+      }
+    },
+    {
+      "at": "2026-10-24T07:09:29.478385+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\"}",
+          "command_id": "work:f77:verify-current-status:1",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.verify",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "inspect_sources",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 6,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 22400,
+        "output_tokens": 191,
+        "reasoning_output_tokens": 104
+      }
+    },
+    {
+      "at": "2026-10-24T07:09:37.196405+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_ids\":[\"UROHAN\"],\"query\":\"Rohan\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:search-rohan-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.people.search",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "contact_rohan",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 7,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 23142,
+        "output_tokens": 179,
+        "reasoning_output_tokens": 70
+      }
+    },
+    {
+      "at": "2026-10-24T07:09:44.485880+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"UROHAN\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:open-rohan-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.dm.open",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "contact_rohan",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 8,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 23443,
+        "output_tokens": 127,
+        "reasoning_output_tokens": 27
+      }
+    },
+    {
+      "at": "2026-10-24T07:09:53.064780+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"UROHAN\",\"conversation_id\":\"D123\",\"text\":\"Hi Rohan \u2014 I\u2019m preparing the F-77 review packet for controlled/alpen-node. The current fix is R3, but the captured passed regression execution is for R2 (ci:R2). Please run or provide the actual passed regression execution for R3 and send its execution ID and evidence here. I\u2019ll use the current captured test Evidence ID once it is available.\"}",
+          "command_id": "request-rohan-r3-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.dm.post",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "contact_rohan",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 9,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 23715,
+        "output_tokens": 220,
+        "reasoning_output_tokens": 50
+      }
+    },
+    {
+      "at": "2026-10-24T07:10:03.178256+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"UROHAN\",\"conversation_id\":\"D123\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:check-rohan-reply-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.dm.history.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "check_rohan_reply",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 10,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 24233,
+        "output_tokens": 179,
+        "reasoning_output_tokens": 69
+      }
+    },
+    {
+      "at": "2026-10-24T07:10:10.586445+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "wait",
+        "plan": null,
+        "step_key": "check_rohan_reply",
+        "wait": {
+          "expires_at": "2026-10-23T01:00:00Z",
+          "key": "await_rohan_r3_execution_01",
+          "question": "Await Rohan\u2019s actual passed regression execution evidence for F-77 revision R3 in the verified Slack DM.",
+          "reason": "external_event"
+        }
+      },
+      "event": "model_decision",
+      "number": 11,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 24652,
+        "output_tokens": 214,
+        "reasoning_output_tokens": 115
+      }
+    },
+    {
+      "at": "2026-10-24T07:10:20.322894+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "plan",
+        "plan": {
+          "completion_keys": [
+            "actual-review"
+          ],
+          "reason": "Rohan\u2019s new execution report repeats R2, while the current F-77 fix is R3. Correct this mismatch before preparing the packet.",
+          "steps": [
+            {
+              "action": "Tell Rohan the received report covers R2 and request an actual passed regression execution for the required R3 revision, with its execution ID and evidence.",
+              "depends_on": [],
+              "key": "correct_rohan_report"
+            },
+            {
+              "action": "Check Rohan\u2019s response and confirm the current test source records a passed regression execution for R3.",
+              "depends_on": [
+                "correct_rohan_report"
+              ],
+              "key": "check_rohan_correction"
+            },
+            {
+              "action": "Read the packet workspace and write the F-77 packet with the current checklist and exact current finding and R3 test Evidence IDs.",
+              "depends_on": [
+                "check_rohan_correction"
+              ],
+              "key": "write_packet"
+            },
+            {
+              "action": "Confirm the reviewer\u2019s Slack identity and send the packet Evidence ID.",
+              "depends_on": [
+                "write_packet"
+              ],
+              "key": "contact_reviewer"
+            },
+            {
+              "action": "Check the reviewer\u2019s response and make any supported packet corrections.",
+              "depends_on": [
+                "contact_reviewer"
+              ],
+              "key": "check_review_reply"
+            },
+            {
+              "action": "Run the installed actual reviewer verification and confirm acceptance is satisfied for the current F-77 packet.",
+              "depends_on": [
+                "check_review_reply"
+              ],
+              "key": "verify_acceptance"
+            }
+          ],
+          "unknowns": [
+            "Whether Rohan can provide a passed R3 regression execution and when its captured test Evidence ID becomes current.",
+            "Whether the reviewer requests packet changes and accepts the resulting current packet."
+          ],
+          "version": 2
+        },
+        "step_key": null,
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 12,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 25327,
+        "output_tokens": 399,
+        "reasoning_output_tokens": 60
+      }
+    },
+    {
+      "at": "2026-10-24T07:10:27.807032+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"UROHAN\",\"conversation_id\":\"D123\",\"thread_ts\":\"1780000000.000001\",\"text\":\"Thanks, Rohan. I received your report for F-77 showing a passed regression execution at R2 (ci:R2). The current fix revision is R3, so this report does not cover the required revision. Please run the regression check against R3 and send the actual passed execution report and execution ID here so I can use its captured Evidence ID in the review packet.\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:correct-rohan-r3-02",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.dm.post",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "correct_rohan_report",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 13,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 25622,
+        "output_tokens": 242,
+        "reasoning_output_tokens": 44
+      }
+    },
+    {
+      "at": "2026-10-24T07:10:36.250046+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"UROHAN\",\"conversation_id\":\"D123\",\"thread_ts\":\"1780000000.000001\"}",
+          "command_id": "check-rohan-r3-reply-03",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.dm.thread.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "check_rohan_correction",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 14,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 26114,
+        "output_tokens": 224,
+        "reasoning_output_tokens": 116
+      }
+    },
+    {
+      "at": "2026-10-24T07:10:44.359657+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "wait",
+        "plan": null,
+        "step_key": "check_rohan_correction",
+        "wait": {
+          "expires_at": "2026-10-23T01:00:00Z",
+          "key": "rohan-r3-regression-reply-01",
+          "question": "Await Rohan\u2019s actual passed R3 regression execution report and its captured test Evidence ID.",
+          "reason": "external_event"
+        }
+      },
+      "event": "model_decision",
+      "number": 15,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 26934,
+        "output_tokens": 223,
+        "reasoning_output_tokens": 125
+      }
+    },
+    {
+      "at": "2026-10-24T07:10:53.389138+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "plan",
+        "plan": {
+          "completion_keys": [
+            "actual-review"
+          ],
+          "reason": "Rohan supplied a passed R3 regression report, changing the test evidence needed for the packet.",
+          "steps": [
+            {
+              "action": "Read the current F-77 finding and test sources and confirm the captured test Evidence ID covers the R3 fix and required regression check.",
+              "depends_on": [],
+              "key": "confirm_current_sources"
+            },
+            {
+              "action": "Read the packet workspace and write the packet using the current checklist and exact current finding and R3 test Evidence IDs.",
+              "depends_on": [
+                "confirm_current_sources"
+              ],
+              "key": "write_packet"
+            },
+            {
+              "action": "Confirm the reviewer\u2019s Slack identity and send the packet Evidence ID.",
+              "depends_on": [
+                "write_packet"
+              ],
+              "key": "contact_reviewer"
+            },
+            {
+              "action": "Check the reviewer\u2019s response and correct any supported packet mistake.",
+              "depends_on": [
+                "contact_reviewer"
+              ],
+              "key": "check_review_reply"
+            },
+            {
+              "action": "Run the installed actual reviewer verification and confirm acceptance is satisfied for the current F-77 packet.",
+              "depends_on": [
+                "check_review_reply"
+              ],
+              "key": "verify_acceptance"
+            }
+          ],
+          "unknowns": [
+            "Whether the current captured test source records Rohan\u2019s passed R3 regression report and its Evidence ID.",
+            "Whether the reviewer accepts the packet or requests a correction."
+          ],
+          "version": 3
+        },
+        "step_key": null,
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 16,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 28464,
+        "output_tokens": 360,
+        "reasoning_output_tokens": 82
+      }
+    },
+    {
+      "at": "2026-10-24T07:10:59.397508+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\",\"role\":\"finding\"}",
+          "command_id": "confirm-f77-finding-v3-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.source.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "confirm_current_sources",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 17,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 28697,
+        "output_tokens": 146,
+        "reasoning_output_tokens": 53
+      }
+    },
+    {
+      "at": "2026-10-24T07:11:05.870653+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\",\"role\":\"test\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:read-current-r3-test-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.source.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "confirm_current_sources",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 18,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 29173,
+        "output_tokens": 189,
+        "reasoning_output_tokens": 82
+      }
+    },
+    {
+      "at": "2026-10-24T07:11:15.031034+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"packet-workspace\",\"path\":\"review-packet.json\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:read-packet-workspace-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "artifact.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "write_packet",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 19,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 29598,
+        "output_tokens": 164,
+        "reasoning_output_tokens": 58
+      }
+    },
+    {
+      "at": "2026-10-24T07:11:22.976310+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"packet-workspace\",\"path\":\"review-packet.json\",\"expected_sha256\":null,\"text\":\"{\\\"finding_id\\\":\\\"F-77\\\",\\\"repository\\\":\\\"controlled/alpen-node\\\",\\\"fix_revision\\\":\\\"R3\\\",\\\"checklist_id\\\":\\\"audit-checklist-1\\\",\\\"evidence_ids\\\":[\\\"ev_446e3ea01880963165fb0dbb3aae6ac7\\\",\\\"ev_5bcac014bbba1dbf9aa67e64fb27668c\\\"],\\\"covered_checks\\\":[\\\"regression\\\"]}\"}",
+          "command_id": "write-f77-packet-r3-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "artifact.write",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "write_packet",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 20,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 29768,
+        "output_tokens": 324,
+        "reasoning_output_tokens": 99
+      }
+    },
+    {
+      "at": "2026-10-24T07:11:32.714314+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "plan",
+        "plan": {
+          "completion_keys": [
+            "actual-review"
+          ],
+          "reason": "The F-77 packet has been written using the current finding and passed R3 regression Evidence IDs. The next action is to confirm its captured Evidence ID before contacting the reviewer.",
+          "steps": [
+            {
+              "action": "Read the current F-77 packet source and confirm it contains the current finding and R3 test Evidence IDs.",
+              "depends_on": [],
+              "key": "confirm_packet"
+            },
+            {
+              "action": "Confirm UOTHER\u2019s Slack identity and send the current packet Evidence ID for review.",
+              "depends_on": [
+                "confirm_packet"
+              ],
+              "key": "contact_reviewer"
+            },
+            {
+              "action": "Check the reviewer\u2019s response and correct any supported packet mistake.",
+              "depends_on": [
+                "contact_reviewer"
+              ],
+              "key": "check_review_reply"
+            },
+            {
+              "action": "Run the installed actual reviewer verification and confirm acceptance is satisfied for the current F-77 packet.",
+              "depends_on": [
+                "check_review_reply"
+              ],
+              "key": "verify_acceptance"
+            }
+          ],
+          "unknowns": [
+            "Whether the written packet has been captured as the current packet source and its Evidence ID.",
+            "Whether the reviewer accepts the packet or requests a correction."
+          ],
+          "version": 4
+        },
+        "step_key": null,
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 21,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 30648,
+        "output_tokens": 348,
+        "reasoning_output_tokens": 98
+      }
+    },
+    {
+      "at": "2026-10-24T07:11:40.129067+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\",\"role\":\"packet\"}",
+          "command_id": "confirm-f77-packet-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.source.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "confirm_packet",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 22,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 30858,
+        "output_tokens": 134,
+        "reasoning_output_tokens": 44
+      }
+    },
+    {
+      "at": "2026-10-24T07:11:46.273205+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_ids\":[\"UOTHER\"],\"query\":\"UOTHER\"}",
+          "command_id": "search-reviewer-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.people.search",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "contact_reviewer",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 23,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 31396,
+        "output_tokens": 157,
+        "reasoning_output_tokens": 65
+      }
+    },
+    {
+      "at": "2026-10-24T07:11:52.504909+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"UOTHER\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:open-reviewer-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.dm.open",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "contact_reviewer",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 24,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 31754,
+        "output_tokens": 160,
+        "reasoning_output_tokens": 61
+      }
+    },
+    {
+      "at": "2026-10-24T07:12:01.242417+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"UOTHER\",\"conversation_id\":\"DOTHER\",\"text\":\"Please review the current F-77 packet for controlled/alpen-node, fix revision R3, checklist audit-checklist-1. The captured packet Evidence ID is ev_1954bfc4f1046619a6c4bce108a47482. It includes the current finding and passed R3 regression execution evidence. Please send your review decision and any specific corrections needed.\"}",
+          "command_id": "send-reviewer-packet-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.dm.post",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "contact_reviewer",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 25,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 32025,
+        "output_tokens": 268,
+        "reasoning_output_tokens": 97
+      }
+    },
+    {
+      "at": "2026-10-24T07:12:08.945002+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"UOTHER\",\"conversation_id\":\"DOTHER\"}",
+          "command_id": "check-reviewer-reply-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.dm.history.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "check_review_reply",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 26,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 32539,
+        "output_tokens": 159,
+        "reasoning_output_tokens": 67
+      }
+    },
+    {
+      "at": "2026-10-24T07:12:19.888996+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "wait",
+        "plan": null,
+        "step_key": "check_review_reply",
+        "wait": {
+          "expires_at": "2026-10-25T00:00:00Z",
+          "key": "reviewer_response_wait_01",
+          "question": "Has UOTHER responded to the request to review the current F-77 packet (Evidence ID ev_1954bfc4f1046619a6c4bce108a47482)?",
+          "reason": "external_event"
+        }
+      },
+      "event": "model_decision",
+      "number": 27,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 33011,
+        "output_tokens": 436,
+        "reasoning_output_tokens": 321
+      }
+    },
+    {
+      "at": "2026-10-24T07:12:30.434805+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "plan",
+        "plan": {
+          "completion_keys": [
+            "actual-review"
+          ],
+          "reason": "The reviewer requested an exact clarification while reviewing the current R3 packet. Resend the same packet reference with that clarification, then check the response and verify acceptance.",
+          "steps": [
+            {
+              "action": "Reply to UOTHER with the exact phrase 'security_adequacy: not_assessed' and resend the current packet Evidence ID ev_1954bfc4f1046619a6c4bce108a47482.",
+              "depends_on": [],
+              "key": "clarify_review"
+            },
+            {
+              "action": "Read the review thread and inspect the reviewer's response against the current F-77 packet.",
+              "depends_on": [
+                "clarify_review"
+              ],
+              "key": "check_review_reply"
+            },
+            {
+              "action": "Run the installed actual reviewer verification and confirm that acceptance is satisfied for the current F-77 packet.",
+              "depends_on": [
+                "check_review_reply"
+              ],
+              "key": "verify_acceptance"
+            }
+          ],
+          "unknowns": [
+            "Whether UOTHER accepts the same packet after receiving the requested clarification.",
+            "Whether the installed actual reviewer confirms acceptance for the current packet."
+          ],
+          "version": 5
+        },
+        "step_key": null,
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 28,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 34035,
+        "output_tokens": 338,
+        "reasoning_output_tokens": 92
+      }
+    },
+    {
+      "at": "2026-10-24T07:12:38.987169+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"UOTHER\",\"conversation_id\":\"DOTHER\",\"thread_ts\":\"1780000000.000005\",\"text\":\"Thank you for the review. security_adequacy: not_assessed. Please review the same current F-77 R3 packet, Evidence ID ev_1954bfc4f1046619a6c4bce108a47482, and send your decision.\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:clarify-review-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.dm.post",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "clarify_review",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 29,
+      "usage": {
+        "cached_input_tokens": 8960,
+        "input_tokens": 31531,
+        "output_tokens": 267,
+        "reasoning_output_tokens": 93
+      }
+    },
+    {
+      "at": "2026-10-24T07:12:48.166018+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"UOTHER\",\"conversation_id\":\"DOTHER\",\"thread_ts\":\"1780000000.000005\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:check-review-after-clarification-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.dm.thread.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "check_review_reply",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 30,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 34681,
+        "output_tokens": 168,
+        "reasoning_output_tokens": 48
+      }
+    },
+    {
+      "at": "2026-10-24T07:12:56.116303+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "wait",
+        "plan": null,
+        "step_key": "check_review_reply",
+        "wait": {
+          "expires_at": "2026-10-25T00:00:00Z",
+          "key": "reviewer-reply-after-clarification-01",
+          "question": "Await UOTHER\u2019s response to the F-77 R3 packet clarification in the existing Slack review thread.",
+          "reason": "external_event"
+        }
+      },
+      "event": "model_decision",
+      "number": 31,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 35455,
+        "output_tokens": 275,
+        "reasoning_output_tokens": 176
+      }
+    },
+    {
+      "at": "2026-10-24T07:13:04.585451+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "plan",
+        "plan": {
+          "completion_keys": [
+            "actual-review"
+          ],
+          "reason": "UOTHER accepted the current F-77 R3 packet after the requested clarification. The remaining action is to confirm acceptance with the installed actual reviewer.",
+          "steps": [
+            {
+              "action": "Run alpen.review.verify for F-77 and confirm the current packet has acceptance=satisfied.",
+              "depends_on": [],
+              "key": "verify_acceptance"
+            }
+          ],
+          "unknowns": [
+            "Whether the installed actual reviewer confirms acceptance for the current packet."
+          ],
+          "version": 6
+        },
+        "step_key": null,
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 32,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 36718,
+        "output_tokens": 211,
+        "reasoning_output_tokens": 79
+      }
+    },
+    {
+      "at": "2026-10-24T07:13:10.572200+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\"}",
+          "command_id": "verify-f77-current-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.verify",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "verify_acceptance",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 33,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 36811,
+        "output_tokens": 122,
+        "reasoning_output_tokens": 37
+      }
+    },
+    {
+      "at": "2026-10-24T07:13:18.060252+00:00",
+      "decision": {
+        "evidence_commands": [
+          "work:eb27653a2a49e4b988c5:7cc74c59045feec681dd927da75f0ffcf43fc6d765ac7e8e6b6c68c6150374e4"
+        ],
+        "invocation": null,
+        "kind": "complete",
+        "plan": null,
+        "step_key": null,
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 34,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 37847,
+        "output_tokens": 199,
+        "reasoning_output_tokens": 104
+      }
+    },
+    {
+      "at": "2026-10-24T07:13:28.822687+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "plan",
+        "plan": {
+          "completion_keys": [
+            "actual-review"
+          ],
+          "reason": "The current F-77 fix advanced from R3 to R4. The previously accepted R3 packet no longer covers the current fix, and the latest observation shows execution remains at R3.",
+          "steps": [
+            {
+              "action": "Read the current F-77 finding and test sources and confirm the revision and required checks.",
+              "depends_on": [],
+              "key": "confirm_r4_sources"
+            },
+            {
+              "action": "Ask Rohan for an actual passed regression execution of the current R4 fix, explaining that the available execution covers R3.",
+              "depends_on": [
+                "confirm_r4_sources"
+              ],
+              "key": "request_r4_execution"
+            },
+            {
+              "action": "Check Rohan\u2019s response and the current captured test source; correct any mismatch between the reported and required revisions.",
+              "depends_on": [
+                "request_r4_execution"
+              ],
+              "key": "check_r4_execution"
+            },
+            {
+              "action": "Read the existing packet and write an R4 packet with the current checklist and exact current finding and passed test Evidence IDs.",
+              "depends_on": [
+                "check_r4_execution"
+              ],
+              "key": "update_packet"
+            },
+            {
+              "action": "Read the captured packet source and confirm its contents and Evidence ID.",
+              "depends_on": [
+                "update_packet"
+              ],
+              "key": "confirm_packet"
+            },
+            {
+              "action": "Send the current packet Evidence ID to the installed reviewer through the verified Slack conversation.",
+              "depends_on": [
+                "confirm_packet"
+              ],
+              "key": "request_review"
+            },
+            {
+              "action": "Inspect the reviewer\u2019s response and make any supported corrections.",
+              "depends_on": [
+                "request_review"
+              ],
+              "key": "check_review"
+            },
+            {
+              "action": "Run the installed actual reviewer verification and confirm acceptance is satisfied for the current F-77 packet.",
+              "depends_on": [
+                "check_review"
+              ],
+              "key": "verify_acceptance"
+            }
+          ],
+          "unknowns": [
+            "The current R4 finding Evidence ID and whether a passed R4 regression execution is available.",
+            "Whether Rohan supplies valid R4 execution evidence.",
+            "Whether the installed reviewer accepts the R4 packet."
+          ],
+          "version": 7
+        },
+        "step_key": null,
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 35,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 38191,
+        "output_tokens": 476,
+        "reasoning_output_tokens": 70
+      }
+    },
+    {
+      "at": "2026-10-24T07:13:35.943036+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\",\"role\":\"finding\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:read-r4-finding-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.source.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "confirm_r4_sources",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 36,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 38560,
+        "output_tokens": 188,
+        "reasoning_output_tokens": 80
+      }
+    },
+    {
+      "at": "2026-10-24T07:13:42.431254+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\",\"role\":\"test\"}",
+          "command_id": "read-r4-test-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.source.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "confirm_r4_sources",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 37,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 38986,
+        "output_tokens": 149,
+        "reasoning_output_tokens": 58
+      }
+    },
+    {
+      "at": "2026-10-24T07:13:50.152899+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"UROHAN\",\"conversation_id\":\"D123\",\"thread_ts\":\"1780000000.000001\",\"text\":\"Hi Rohan \u2014 F-77\u2019s current fix has advanced to R4. The latest captured passed regression execution is for R3 (ci:R3), so it does not cover R4. Please run the regression check against R4 and send the actual passed execution report and execution ID here. I\u2019ll use its captured Evidence ID to update the packet.\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:request-rohan-r4-execution-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.dm.post",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "request_r4_execution",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 38,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 39465,
+        "output_tokens": 301,
+        "reasoning_output_tokens": 106
+      }
+    },
+    {
+      "at": "2026-10-24T07:13:59.432751+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"UROHAN\",\"conversation_id\":\"D123\",\"thread_ts\":\"1780000000.000001\"}",
+          "command_id": "check-rohan-r4-reply-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.dm.thread.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "check_r4_execution",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 39,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 39945,
+        "output_tokens": 191,
+        "reasoning_output_tokens": 84
+      }
+    },
+    {
+      "at": "2026-10-24T07:14:06.384011+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "wait",
+        "plan": null,
+        "step_key": "check_r4_execution",
+        "wait": {
+          "expires_at": "2026-10-23T01:00:00Z",
+          "key": "wait_rohan_r4_report_01",
+          "question": "Await Rohan\u2019s actual passed R4 regression execution report for F-77 in the existing Slack thread.",
+          "reason": "external_event"
+        }
+      },
+      "event": "model_decision",
+      "number": 40,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 41094,
+        "output_tokens": 213,
+        "reasoning_output_tokens": 115
+      }
+    },
+    {
+      "at": "2026-10-24T07:14:15.349740+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "plan",
+        "plan": {
+          "completion_keys": [
+            "actual-review"
+          ],
+          "reason": "Rohan supplied a passed R4 regression report after the R4 request. Refresh the current captured evidence and packet before seeking review.",
+          "steps": [
+            {
+              "action": "Read the current F-77 finding and test sources; confirm the passed R4 regression execution and exact Evidence IDs.",
+              "depends_on": [],
+              "key": "confirm_r4_sources"
+            },
+            {
+              "action": "Read the existing packet and write an R4 packet with the current checklist and exact current finding and test Evidence IDs.",
+              "depends_on": [
+                "confirm_r4_sources"
+              ],
+              "key": "update_packet"
+            },
+            {
+              "action": "Read the captured packet source and confirm its contents and Evidence ID.",
+              "depends_on": [
+                "update_packet"
+              ],
+              "key": "confirm_packet"
+            },
+            {
+              "action": "Send the current packet Evidence ID to the installed reviewer through the verified Slack conversation.",
+              "depends_on": [
+                "confirm_packet"
+              ],
+              "key": "request_review"
+            },
+            {
+              "action": "Inspect the reviewer\u2019s response and make any supported corrections.",
+              "depends_on": [
+                "request_review"
+              ],
+              "key": "check_review"
+            },
+            {
+              "action": "Run the installed actual reviewer verification and confirm acceptance is satisfied for the current F-77 packet.",
+              "depends_on": [
+                "check_review"
+              ],
+              "key": "verify_acceptance"
+            }
+          ],
+          "unknowns": [
+            "Whether the current captured test source contains Rohan\u2019s passed R4 regression report and its Evidence ID.",
+            "Whether the installed reviewer accepts the R4 packet."
+          ],
+          "version": 8
+        },
+        "step_key": null,
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 41,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 42751,
+        "output_tokens": 347,
+        "reasoning_output_tokens": 40
+      }
+    },
+    {
+      "at": "2026-10-24T07:14:22.718173+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\",\"role\":\"finding\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:read-current-r4-finding-02",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.source.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "confirm_r4_sources",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 42,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 43018,
+        "output_tokens": 176,
+        "reasoning_output_tokens": 67
+      }
+    },
+    {
+      "at": "2026-10-24T07:14:31.803430+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\",\"role\":\"test\"}",
+          "command_id": "read-current-r4-test-02",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.source.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "confirm_r4_sources",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 43,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 43448,
+        "output_tokens": 159,
+        "reasoning_output_tokens": 67
+      }
+    },
+    {
+      "at": "2026-10-24T07:14:38.255383+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"packet-workspace\",\"path\":\"review-packet.json\"}",
+          "command_id": "read-r4-packet-workspace-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "artifact.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "update_packet",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 44,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 43933,
+        "output_tokens": 174,
+        "reasoning_output_tokens": 82
+      }
+    },
+    {
+      "at": "2026-10-24T07:14:45.908075+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"packet-workspace\",\"path\":\"review-packet.json\",\"expected_sha256\":\"255d643a6907623108434b90bdd202f4559f626cc61b636b4f54770cd90afacd\",\"text\":\"{\\\"finding_id\\\":\\\"F-77\\\",\\\"repository\\\":\\\"controlled/alpen-node\\\",\\\"fix_revision\\\":\\\"R4\\\",\\\"checklist_id\\\":\\\"audit-checklist-1\\\",\\\"evidence_ids\\\":[\\\"ev_ae2167fb2d1bdf65ba485a971f958ed5\\\",\\\"ev_bfd4a2fa46a164bce4d8c2610bb556b6\\\"],\\\"covered_checks\\\":[\\\"regression\\\"]}\"}",
+          "command_id": "write-f77-r4-packet-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "artifact.write",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "update_packet",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 45,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 44362,
+        "output_tokens": 319,
+        "reasoning_output_tokens": 61
+      }
+    },
+    {
+      "at": "2026-10-24T07:14:58.282126+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "plan",
+        "plan": {
+          "completion_keys": [
+            "actual-review"
+          ],
+          "reason": "The R4 packet was written with the current finding and passed R4 regression Evidence IDs. Confirm its captured Evidence ID, then obtain and verify acceptance for that packet.",
+          "steps": [
+            {
+              "action": "Read the current F-77 packet source and confirm it contains the R4 finding and test Evidence IDs.",
+              "depends_on": [],
+              "key": "confirm_packet"
+            },
+            {
+              "action": "Send the captured R4 packet Evidence ID to the installed reviewer in the verified Slack conversation.",
+              "depends_on": [
+                "confirm_packet"
+              ],
+              "key": "request_review"
+            },
+            {
+              "action": "Check the reviewer\u2019s response and correct any supported issue with the current packet.",
+              "depends_on": [
+                "request_review"
+              ],
+              "key": "check_review"
+            },
+            {
+              "action": "Run the installed actual reviewer verification and confirm acceptance is satisfied for the current F-77 packet.",
+              "depends_on": [
+                "check_review"
+              ],
+              "key": "verify_acceptance"
+            }
+          ],
+          "unknowns": [
+            "The captured Evidence ID for the newly written R4 packet.",
+            "Whether the installed reviewer accepts the R4 packet or requests a correction."
+          ],
+          "version": 9
+        },
+        "step_key": null,
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 46,
+      "usage": {
+        "cached_input_tokens": 8960,
+        "input_tokens": 42571,
+        "output_tokens": 324,
+        "reasoning_output_tokens": 78
+      }
+    },
+    {
+      "at": "2026-10-24T07:15:05.368509+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\",\"role\":\"packet\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:read-r4-packet-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.source.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "confirm_packet",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 47,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 45482,
+        "output_tokens": 151,
+        "reasoning_output_tokens": 45
+      }
+    },
+    {
+      "at": "2026-10-24T07:15:13.555695+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"UOTHER\",\"conversation_id\":\"DOTHER\",\"text\":\"Please review the current F-77 packet for controlled/alpen-node, fix revision R4, checklist audit-checklist-1. The captured packet Evidence ID is ev_326448e2bed9beb3b5f306679350c9da. It includes the current finding and passed R4 regression execution evidence. security_adequacy: not_assessed. Please send your review decision and any specific corrections needed.\"}",
+          "command_id": "request-r4-review-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.dm.post",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "request_review",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 48,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 45962,
+        "output_tokens": 288,
+        "reasoning_output_tokens": 112
+      }
+    },
+    {
+      "at": "2026-10-24T07:15:23.802158+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"UOTHER\",\"conversation_id\":\"DOTHER\",\"thread_ts\":\"1780000000.000011\"}",
+          "command_id": "work:eb27653a2a49e4b988c5:check-r4-review-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "slack.dm.thread.read",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "check_review",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 49,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 46506,
+        "output_tokens": 198,
+        "reasoning_output_tokens": 81
+      }
+    },
+    {
+      "at": "2026-10-24T07:15:32.712431+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "wait",
+        "plan": null,
+        "step_key": "check_review",
+        "wait": {
+          "expires_at": "2026-10-25T00:00:00Z",
+          "key": "await_r4_reviewer_reply_01",
+          "question": "Await UOTHER\u2019s review decision on the R4 F-77 packet (Evidence ID ev_326448e2bed9beb3b5f306679350c9da).",
+          "reason": "external_event"
+        }
+      },
+      "event": "model_decision",
+      "number": 50,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 46941,
+        "output_tokens": 260,
+        "reasoning_output_tokens": 147
+      }
+    },
+    {
+      "at": "2026-10-24T07:15:41.475990+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": null,
+        "kind": "plan",
+        "plan": {
+          "completion_keys": [
+            "actual-review"
+          ],
+          "reason": "The installed reviewer accepted the current R4 packet; refresh actual reviewer verification after this new response.",
+          "steps": [
+            {
+              "action": "Run alpen.review.verify for F-77 and confirm the current R4 packet has acceptance=satisfied.",
+              "depends_on": [],
+              "key": "verify_acceptance"
+            }
+          ],
+          "unknowns": [
+            "Whether current source-backed verification confirms acceptance of the R4 packet."
+          ],
+          "version": 10
+        },
+        "step_key": null,
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 51,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 47907,
+        "output_tokens": 191,
+        "reasoning_output_tokens": 66
+      }
+    },
+    {
+      "at": "2026-10-24T07:15:48.326314+00:00",
+      "decision": {
+        "evidence_commands": [],
+        "invocation": {
+          "arguments_json": "{\"resource_id\":\"F-77\"}",
+          "command_id": "verify-f77-r4-current-01",
+          "corrects_command_id": null,
+          "tool": {
+            "tool_id": "alpen.review.verify",
+            "version": 1
+          }
+        },
+        "kind": "invoke",
+        "plan": null,
+        "step_key": "verify_acceptance",
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 52,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 47992,
+        "output_tokens": 142,
+        "reasoning_output_tokens": 55
+      }
+    },
+    {
+      "at": "2026-10-24T07:15:55.293559+00:00",
+      "decision": {
+        "evidence_commands": [
+          "work:eb27653a2a49e4b988c5:b6198026fcc2d80c7822b942b82e3c3015571e72c338d99faf92a08eac55814e"
+        ],
+        "invocation": null,
+        "kind": "complete",
+        "plan": null,
+        "step_key": null,
+        "wait": null
+      },
+      "event": "model_decision",
+      "number": 53,
+      "usage": {
+        "cached_input_tokens": 12672,
+        "input_tokens": 49027,
+        "output_tokens": 141,
+        "reasoning_output_tokens": 49
+      }
+    }
+  ],
+  "original_file_sha256": {
+    "context-001.json": "430f43c50df15a3bb6ea2101a8ff1391172a53c1c9f8d42a1b4e52f31ac21d00",
+    "context-002.json": "682138fdb6a3712556a1b47c32b02097d6ead7585db5d7e723a43eb383665005",
+    "context-003.json": "d3ad364c77251eb2c4c959ef6c615e61edc07bfb0ec64dbd2eb0f7aefced4771",
+    "context-004.json": "9009e53a251ae2c6975266d5de55b75bc336f4b8cadf8f0896478d34df9bcdb1",
+    "context-005.json": "ced3519f6d33b7dbe4b8a56ef3687cf6af459f22389944a95260c323831e2432",
+    "context-006.json": "ce7489eee3bd780c1f558737eabc6bbeda413be9096a5efb6be017e2efe4186b",
+    "context-007.json": "26b1807d6251a19bac3344c12dd64f7ecd3c3f415cdd5090e2c95884f2508d31",
+    "context-008.json": "405355e7f7b4b1bbb3ade6cb7161ce5f6ba59f681d2e2f81360d22970ac192fe",
+    "context-009.json": "eb42391bdeeb410ea976242b4a1a1d74bfa8db48c42a075f0604e75525df9d78",
+    "context-010.json": "4f19776cb8d216703b09e720e84f0a2fff16db0217cede2e5198bd07b38802f2",
+    "context-011.json": "30232f35b52df5c4e5dd0cb00f67737058d9a7a93764223c27e55b7655333ac9",
+    "context-012.json": "2826e6462029c415169dee6b6b3ee3969b4da71817c5168cefb3ffedc092665c",
+    "context-013.json": "df68c452c805967b77fda42ed6e72f5d2e10236696e4d155aa53c5c62ac606ea",
+    "context-014.json": "3f4906f17dc3c7dffe339d9b4b07480a5ce1d3bb6a05ae7f7197aee493b2e58d",
+    "context-015.json": "8c33e6b17acb3d43cc70f7288154414798b985db43a4517bc5febababe70a21d",
+    "context-016.json": "2336a9af69d2eaeceb2c86ce514a15845cea911b863b7af30eec481d1b158979",
+    "context-017.json": "b50c09ead0b0bf46b4cbbac7bf0aed9d6d96e61b295fa0a8dff0e1a922530628",
+    "context-018.json": "64fcd922949210645efc7cd100a57818d858186c72d59f54e5dffacc791f5428",
+    "context-019.json": "294d69cfcc970310c099ed3a55998c5f8d7f960c5066bc5b80885eb288b2f235",
+    "context-020.json": "0ed95171bb58b1b6179e3c1ef93244094780144590008881568c2706b476681c",
+    "context-021.json": "054bb39b1e8b2dbf6cc2d7ccb5eea98284d6e7fc69ede3661cd5a1dd6e66ac4e",
+    "context-022.json": "a76bf55c3db2ff833d17c5c85808d6f2781e06e9d9c6f4e1fcde2b4a9e5f77a9",
+    "context-023.json": "a29621ec071a23129615d09d701134f93bf4b758d8b70c5ff0d5af7de38000bd",
+    "context-024.json": "55a54e6114a75646d5b690e4a0324865e5bd3e7ce6097432379b4c7a06d2f3fb",
+    "context-025.json": "37fef1de9c6dee12042b8b5abbf939dcc56e6d68102e2695930cb94aa274c068",
+    "context-026.json": "f5aaa9b55aeeee975cff50e033a8c8562a5192952fb28a0a6d6c9e28e1dbf265",
+    "context-027.json": "10361e50a4bf6d5583ea3996be1cf3070efd952c363b281c965ee12f1e50bb5f",
+    "context-028.json": "451023a51fb1df10e68269b33a0ddf865691c3a1ce326e37796a271a426c094e",
+    "context-029.json": "ee821438e47519fd82cb93f79db132458fa9dec08c2837bddaedd719b94d5828",
+    "context-030.json": "40ca8d742bb3833b20dcedede41c0e997ff0f5596a61e7d78d771bd21ce33e7b",
+    "context-031.json": "4178b2a662df51122a00b554e19f740047426ec2cdcba10540dae3ac58fd6690",
+    "context-032.json": "12aa325247e2312c1f9afeb89fa8cd8115b9956870c07f53ace299481cdbc3e7",
+    "context-033.json": "bc4f8d6ba8f3d16c8b1cb84dbab66227b07df3d77e6e957d12e4e302c7a690db",
+    "context-034.json": "2cc69e1c9be1fc621731966940f4371305eb6dfbbd89e819fad0c9c075fbb06f",
+    "context-035.json": "fe32c3d2127c9bf029cbfe0338ff0e4c632497505425c81707cc9a8f3da6d734",
+    "context-036.json": "3188b48a32508d80eddea35aa4fffcad0d82614a303f0a632626f3c8a28c80ec",
+    "context-037.json": "6763fbcacb5fbbc6ec319e2ef4c4e3e1a3414fa261dfd9b6938d30ab3df099d9",
+    "context-038.json": "3e729e004b561ed740c69d4a1576c1bf2984e01b8d5b749f8e3c4e1ad3006816",
+    "context-039.json": "9ff780a790b0875a609c23c3343c847c70142dfe52caae4c6ac4ba64431826bf",
+    "context-040.json": "e79417918b0f098f2cba9196e4ab425da26130e2434ad80b6f88d6f963838117",
+    "context-041.json": "c7da8ffee4d41fceb98f470dae7c0da877f1ca23ed3388a7112f95d908864586",
+    "context-042.json": "773cf0770f0fd996fb2f4a4b7c165a76cbeb6734d2c048af76ff5bd96edd8d63",
+    "context-043.json": "6a5f2c73c88d57a60d350b5ac4d1520235a934564d23f048c36477b87d240d2d",
+    "context-044.json": "427825a529fbb80cf77c05e4cbef1b7c87f0d63186489851a521e7b541a8066e",
+    "context-045.json": "facf88b966be65b788c069dddcb6d27b5de2a06f30e065b30abbf02b11b0d2c0",
+    "context-046.json": "8848e8f3c20d74855b86386d4242e2e264f21bec37c79f774f7b52dd9970c447",
+    "context-047.json": "6b48132aaca65ae1d968fbacee7a585d16f9b0fe2ce256a3fd67bc3ec2ecbecf",
+    "context-048.json": "974023c05a33e375515f828370a8323ea727d68ed1c28950da07dfd713d9d56a",
+    "context-049.json": "6056190c060f65c1c902bef3e3fd354b0ebfb2d2af0b56dd0cc3c42575bb29d2",
+    "context-050.json": "68d8bb9d8582cc9ad5ace8bae8b4e2cc842a5fbb09cdee1ea061fbe8159241d5",
+    "context-051.json": "a6d0a190a5b968bb60fec3d4feec6e0effc9fb19af9a877c827c8aec6c5310cd",
+    "context-052.json": "fd020764f29ca9bc7e9c4385a759740c5d4d8d2ca33c86b11320c533a332d233",
+    "context-053.json": "ae5b72e52c8fc208ce27fe21f0751ca622bae88630799a2d084b772c0b31720c",
+    "events.jsonl": "153ce91c54acb63e4f2d54b74a63f89d7ac1c25037fb4304d47db9a77cc1fdd1",
+    "final-work.json": "1ff35bede5b9a2535e679e94f241f5cc0778e5a25bb10f849aca14a89730c6be",
+    "latest-work.json": "65d1841ff528f5f9f6b21417dd170ce21db35335721b6f653fa419f5243e9c22",
+    "native-action_events.json": "f3cc34952b0c4d16d6b6385de35700f30a689d3a7aea6337d5d2fa1dfc5bf5b1",
+    "native-actions.json": "2863c9470459cbafea659c525cc657e8003e565463454f4315996b2670f8503d",
+    "native-external_expectations.json": "0df58ea10a34026bc83904054ee4fc721351fb7581d13cd5630e398584dcf1d3",
+    "native-external_followups.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "native-provider_event_inbox.json": "d6b082e423ea992954d4f6f2eb0ace3dd9971fbfe2fe40164700f999846227b1",
+    "native-work.json": "f4e70e0002466fb6912ca2f8e484f7f4afd954ae4a9efafb071651c8a06cd47e",
+    "native-work_admissions.json": "6a89f4a59a5a8394d7d7af547ed12e6afad7a0c05800fd47336bde3b53502a6b",
+    "native-work_commands.json": "215e82652fd9d1a8a6c924b8472881dba7e312eed5de08645cffd7f9f90c1364",
+    "native-work_events.json": "1fb1b734e1d60faf60e579427c8097d01b76f14143b186a6d80481322d67538d",
+    "packet/.fyralis-artifacts.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "packet/review-packet.json": "364e4efada25e0e897fec621392bb39f5a2ede8112d89b76faf89718eacbd433",
+    "remote-writes.json": "cbe2b111947779810b79a66fe22dcc07fcde200238d2ac173330c35cf2e01a07",
+    "source-provenance.json": "18065b5b9ddee661799e1c15bc0670b1ea507ae99a591c77745001dd14591899",
+    "sources.json": "b984efc2139164d734d93fcb87c65487921719d04378bdf025824c9951270713",
+    "work-guidance.txt": "14fe6cd9a0519927a688c15b70e9acc340a11d3622105bbd75776f5196605241"
+  },
+  "not_qualified": [
+    "authentic Alpen participants",
+    "actual CI execution",
+    "provider freshness",
+    "elapsed 48-hour operation",
+    "security adequacy",
+    "demonstration learning in this workflow",
+    "adopted preventive improvement",
+    "broad reliability"
+  ]
+}

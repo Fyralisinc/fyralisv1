@@ -78,6 +78,13 @@ transitive capability validation are included. Actual company API participation 
 human's later “keep working without the api for now”; live model quality, sustained operation,
 remaining tool families and adoption are separate requirements and remain open.
 
+2026-10-24 qualification: Requests now joins the same engine and canonical capability model.
+After three preserved failed probes and minimal wait/progress corrections, fresh controlled run04
+completes both R3 and R4 acceptance with 53/64 model contacts and no operator correction. Native
+correction, full scripted workflow, integration and scoped contract/type gates pass. All four
+owned pilot databases are retired. This closes the finite controlled workflow gate, not real
+company handoff, elapsed maintenance or broad reliability; see the report's exact boundaries.
+
 An implementing agent must read the packet, inspect its current named boundaries, and record its
 exact changed files/proof. Shared interfaces change in one packet before dependent consumers.
 Each packet names no-change categories so architecture preparation cannot create dormant runtime.

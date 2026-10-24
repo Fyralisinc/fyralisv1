@@ -10758,3 +10758,17 @@ after independent provider readback. Reply counts and preconstructed acceptance 
 proof. Preserve original model/action/event journals before retiring an owned proof database.
 Transitive canonical capability validation must visit the full current closure and release pooled
 connections before recursion. Executable gates and limits are in the [planning report](../reports/company-harness-planning-20261023.md).
+
+## 2026-10-24 — Progress and wait semantics must be explicit in both model and native boundaries
+
+A generic “first plan” directive plus persistent historical correction text can cause endless
+valid replanning. Condition the directive on current saved state, treat old messages as history,
+and require progress before another plan while allowing explicit material revisions. Prove the
+mistake can recover through restart and complete under its original allowance.
+
+Human provider reviewers are external responses; requester controls are a different route.
+Maintenance completion is a current checkpoint, not termination or a future guarantee. A host
+driver must not manufacture repeated responses to an unchanged consumed wait. Keep exact replay
+receipts, reject settled identity reuse and prove explicit fresh-wait correction. Preserve failed
+model journals before retiring owned databases; a final finite pass does not erase earlier
+semantic failures or establish broad reliability. [Executable gates and original receipts](../reports/company-harness-planning-20261023.md).
