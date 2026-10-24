@@ -1,6 +1,24 @@
 # Implementation journey
 
-## Current position — 2026-10-23 — Alpen STR-4392 reaches the human scope decision
+## Current position — 2026-10-23 — Later archive evidence narrows the same STR-4392 inquiry
+
+Native intake and the app's existing Learn command process seven later originals plus an
+attributed reviewer note. The same capability reaches version 5 and the same request/inquiry
+remains conditional, with unchanged terms. Published 0.3.3 reports inclusion of the bound on
+releases/0.3.0; later compatibility-workaround preparation and CI are also reported. The owner
+must still reconcile whether another backport is required and identify the current exact target.
+Compatibility, availability, request-specific criteria, lineage and an agreed deadline remain
+unresolved. No employee reply, commitment or work is simulated.
+
+The actual source-read check found and repaired an old-terms-only source list. Scoped native/
+HTTP checks preserve fresh composition, denied/restored access and reading; the new original
+opens in the browser. Fresh-process exact Learn replay passes with providers blocked, including
+all seven original reads, unchanged terms, the same open inquiry and a fresh version-5 capability.
+Two bounded live calls are preserved; unused new allowances close and
+the local saved-review host has no provider. No company copy or production-data write.
+[Evidence, native result and proof boundaries](../reports/alpen-str4392-later-evidence-20261023.md).
+
+## Previous checkpoint — 2026-10-23 — Alpen STR-4392 reaches the human scope decision
 
 The real archived ticket is now in Requests with exact criteria and no invented deadline. The
 saved live assessment is conditional and the request needs information. Fyralis selects the
@@ -24474,3 +24492,19 @@ reading pass; employee answers, timing, commitment and actual work remain open. 
 reviews and their publications are preserved. Five total model calls are accounted for, unused
 allowances closed, failed preparation DB retired, and one 19 MiB DB retained for the active review
 app. See [the exact human handoff and proof](../reports/alpen-request-pilot-20261023.md).
+
+## 2026-10-23 — Learned later release evidence and reassessed the same request
+
+The real archive reports the concurrency fix in 0.3.3 on releases/0.3.0, selects a distinct
+compatibility workaround and later reports CI progress. Exact source custody and native State
+intake feed the existing note/Learn path; capability 4 -> 5 and request 3 -> note 4 -> review 5
+preserve the same inquiry and original terms. The saved owner question incorporates the new
+release facts and retains the remaining scope decision. One stale assessment reference receives
+existing actionable feedback and is corrected in the same physical call.
+
+The saved-source gate also exposed a presentation omission. The smallest backend-only change
+adds exact assessment/feedback versions and cited State source closure. The existing new-source
+revocation/restoration test now proves original reading after fresh composition; the affected
+HTTP workflow passes and the actual release original opens in the app. Current, plan/report,
+reusable lesson and existing pilot TODO progress are updated. No architecture decision, new
+deferral, schema/migration, frontend or provider-policy change. [Full receipt boundaries](../reports/alpen-str4392-later-evidence-20261023.md).

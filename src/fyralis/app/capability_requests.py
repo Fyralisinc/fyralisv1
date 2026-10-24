@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any, cast
 from uuid import uuid4
 
 from psycopg import Connection
+from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import Field
 
@@ -208,10 +209,26 @@ class CapabilityRequestService:
                 names[str(oid)] = obj.canonical_name
         with self._connect() as c:
             _, origin = self._load(c, principal, record.request_id)
-        view = self._capabilities.get(origin, record.terms.capability, review=False)
-        ids = set(record.evidence_ids) | set(
-            self._capabilities.source_evidence_ids(origin, (view,))
+        references = {record.terms.capability}
+        states: set[str] = set()
+        for review in (record.assessment, record.feedback):
+            if review:
+                references.add(review.assessment.capability)
+                states.update(o.entry_version_id for o in review.assessment.observations)
+                if review.human_question:
+                    states.update(
+                        o.entry_version_id for o in review.human_question.routing_observations
+                    )
+        views = tuple(
+            self._capabilities.get(origin, reference, review=False)
+            for reference in sorted(references, key=lambda ref: (ref.capability_id, ref.version))
         )
+        ids = set(record.evidence_ids) | set(self._capabilities.source_evidence_ids(origin, views))
+        with self._connect() as c, c.cursor(row_factory=dict_row) as cursor:
+            ids.update(
+                EvidenceId(eid)
+                for eid in self._capabilities._state_evidence_ids(cursor, origin, states)
+            )
         sources = []
         for eid in sorted(ids, key=str):
             evidence = self._evidence.get(principal.tenant_id, eid, principal)

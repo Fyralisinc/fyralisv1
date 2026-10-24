@@ -2,6 +2,13 @@
 
 ## 2026-10-23 — Resumed: Alpen request pilot; employee response and fulfillment still open
 
+The later archive follow-up reports 0.3.3 release inclusion of PR 2273 on releases/0.3.0 and
+narrows the same inquiry's scope question; request revision 5 stays conditional with unchanged
+terms. Compatibility-workaround preparation/CI are reported, without completed promotion.
+The owner must still decide whether another original backport is required. This advances G5's
+evidence/reassessment portion, without completing employee participation or work acceptance.
+See [later-evidence result and explicit gaps](../reports/alpen-str4392-later-evidence-20261023.md).
+
 Alpen and STR-4392 are selected, and the real evidence has reached a saved conditional assessment
 and named human question in Requests. This resumes the company/request selection portion of G5.
 It does not complete employee participation or actual work/acceptance: the source-backed release

@@ -1,5 +1,26 @@
 # Current implementation context
 
+## 2026-10-23 — Later Alpen release evidence narrows STR-4392's scope gap
+
+Seven exact archived originals plus an attributed reviewer note entered native identity/State
+intake, then the protected app's existing Learn command continued the same request/inquiry.
+The original capability advances from version 4 to 5; request revision 5 remains conditional /
+needs information with unchanged terms. The September 15 release metadata reports 0.3.3 on
+releases/0.3.0 including concurrency-bound PR 2273. Later records choose PR 2288's compatibility
+workaround and report passing CI, with approvals still needed. The owner question now asks
+whether another backport is required given that progress. Exact current scope, compatibility,
+availability, default/harness tests, sizing documentation, image lineage and timing remain gaps.
+
+Reassessment exposed an old-terms-only source projection. Source choices now include exact
+assessed versions and cited assessment/routing State; complete-input authorization is preserved.
+Scoped native/HTTP checks pass, and the new release original opens in the actual app. Two live
+calls were used, with an old-version submission corrected within the second call. Fresh-process
+exact Learn replay passes with providers/process launches blocked; all seven new
+originals are disclosed/readable and their metadata/content match the archive. The saved
+review host has no provider; prior company data/hosts, allowances and pauses remain untouched.
+These September archives are not October company confirmation or employee participation.
+See [sources, saved result, read-path proof and remaining gaps](../reports/alpen-str4392-later-evidence-20261023.md).
+
 ## 2026-10-23 — Alpen request pilot reaches a real human handoff
 
 STR-4392 was selected from original Alpen evidence and entered through the protected Requests

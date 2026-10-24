@@ -670,6 +670,36 @@ def test_review_new_source_revocation_and_restored_replay(operations_env, monkey
         )
     accepted = e.app.capability_requests.assess(e.planner, record.request_id, command)
     assert accepted.request.status == "ready" and e.learning.calls == calls
+    # The terms still point to the original capability; this source occurs only in the
+    # later request assessment. It must be offered and readable after a fresh composition.
+    record = accepted.request
+    assert added.evidence_id not in record.evidence_ids
+    assert record.assessment.assessment.capability == record.terms.capability
+    restored = e.compose().capability_requests
+    sources = restored.presentation(e.planner, record)["sources"]
+    assert str(added.evidence_id) in {source["evidence_id"] for source in sources}
+    assert (
+        restored.original_source(e.planner, record.request_id, added.evidence_id)["content"]
+        == added.candidate.content
+    )
+    with e.connection_factory() as c:
+        c.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY['restricted'] "
+            "WHERE evidence_id=%s",
+            (str(added.evidence_id),),
+        )
+    with pytest.raises(PermissionError):
+        restored.original_source(e.planner, record.request_id, added.evidence_id)
+    with e.connection_factory() as c:
+        c.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY[]::text[] WHERE evidence_id=%s",
+            (str(added.evidence_id),),
+        )
+    assert (
+        restored.original_source(e.planner, record.request_id, added.evidence_id)["content"]
+        == added.candidate.content
+    )
+    assert e.learning.calls == calls
 
 
 def test_attributed_paper_note_runs_native_intake_and_prospective_reassessment(operations_env):

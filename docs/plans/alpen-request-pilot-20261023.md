@@ -69,3 +69,23 @@ The new native publication test keeps old+new grounding, clears the flag, then v
 State revision invalidates again and the earlier cutoff stays fresh. The existing Alpen
 component/Goal/authorization/restart path is the concrete dependent check. No new persistence,
 mutation, compatibility path, feature flag or cleanup debt.
+
+## Later archived evidence and source-read correction
+
+Continue the same pilot request/inquiry with exact later archive records through Evidence,
+native identity/State intake and the existing attributed-note/Learn operation. Preserve the
+original terms, archive dates, unknown deadline and every unresolved condition; do not submit
+an employee answer or infer acceptance from a release note. Use the active small pilot DB,
+fresh bounded model ledgers and complete receipts; no company copy or paused-run continuation.
+
+The live reassessment succeeded, but its original-source list still used only the old terms'
+capability. The required read interaction is current assessment -> its actual original evidence,
+including assessment-only observations and routing support. Inventory: the native review and
+request assessment/feedback produce exact references; request presentation produces source
+choices; the HTTP detail/evidence endpoints and unchanged Requests UI consume them. Current,
+history and replay authorization already check complete review inputs and must remain intact.
+Modify only presentation to include the exact assessed capability versions and cited State
+closures, and extend the existing new-source revocation/restoration gate with original reading
+after restart. Re-run the directly affected HTTP workflow and the real saved pilot read/replay.
+No publication, staging, schema, migration, contract shape, frontend, provider, role or budget
+change. No compatibility path, retired contract, deleted artifact or cleanup deferral is needed.

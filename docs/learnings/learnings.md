@@ -1,5 +1,19 @@
 # Engineering learnings
 
+## 2026-10-23 — An authorized reassessment also needs its actual original-source leads
+
+A request's terms can intentionally retain an older capability reference while Learning assesses
+a newer version and cites additional request-only State. Listing only the terms' sources leaves
+a valid saved assessment impossible to inspect. Include exact assessment/feedback versions and
+cited assessment/routing State closures in the existing source projection; retain full original-
+input authorization before disclosure. Extend the native new-source revocation/restoration gate
+to read the original after fresh composition, then check the actual browser source path.
+
+Release metadata can resolve reported inclusion without resolving work scope or fulfillment.
+Preserve source publication and archive-arrival dates separately, revise the old gap claim and
+ask only for the remaining scope decision. An attributed archive-intake note is not a fresh
+employee reply. [Live Alpen case and limits](../reports/alpen-str4392-later-evidence-20261023.md).
+
 ## 2026-10-23 — Incomplete requests and bounded correction need honest boundaries
 
 An absent business term is information to discover, not a reason to manufacture a deadline before
