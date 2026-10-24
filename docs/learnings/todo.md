@@ -1,7 +1,5 @@
 # Explicitly deferred work
 
-## 2026-10-23 — Company harness implementation resumed; connected gates remain open
-
 ## 2026-10-23 — Resumed: Alpen request pilot; employee response and fulfillment still open
 
 The later archive follow-up reports 0.3.3 release inclusion of PR 2273 on releases/0.3.0 and
@@ -43,6 +41,49 @@ submission/extraction was not exercised. No new work is postponed by this record
 unused allowance are closed. [Proof and boundaries](../reports/capability-inquiry-alpen-live-20261023.md).
 
 ## 2026-10-23 — Completed: provider-disabled capability inquiry loop
+
+The requested four connections are implemented and mechanically qualified on the existing
+capability branch: targeted need -> linked canonical inquiry/named question -> attributed native
+answer intake -> capability revision and reassessment. No new inquiry queue or background worker.
+The complete native proof and 118 affected-path checks pass; a fresh process replays with providers
+blocked. Backend delivery through an external UI/channel and live semantic/value qualification are
+not claimed. Existing live qualification and historical-codec retention items below remain open;
+no new model allowance or human-pause change is authorized.
+See [delivery, cleanup and remaining boundaries](../reports/capability-inquiry-loop-20261023.md).
+
+## 2026-10-23 — Preserve immutable capability assessment decoding
+
+Owner: Learning capability feature/root. New writes use `CapabilityGrounding`; retain the v48
+`LearningMeaningAssessment` record reader and its observation expansion for historical publication
+receipts. There is no second current writer or automatic data conversion. Cleanup gate: inventory
+all persisted capability/publication/Goal dependencies, establish that no retained receipt requires
+the old codec, and qualify historical reads/recovery before removal. Old experiments and migrations
+remain evidence. The user still forbids further model calls; this repair opens no allowance and
+claims no autonomous discovery/value. The separate closed-Learning Goal timeout issue remains open.
+See [scope and proof](../reports/learning-partial-capabilities-20261023.md).
+
+## 2026-10-22 — Capability autonomy canary attempted; discovery gate failed and budget closed
+
+The newly authorized up-to-two-call canary used one GPT-6.1 Sol/high launch after frozen
+provider-free qualification. Learning completed an investigation with no capability publication;
+therefore macro/micro discovery and the later live update are not proved. The unused call is closed.
+No continuation/retry budget is open. A separate unified Goal timeout/checkpoint conflict is
+recorded as an open defect, without a runtime repair or a new architectural decision in this run.
+The earlier provider-free implementation and all historical experiments remain preserved.
+[Observed result and remaining gaps](../reports/capability-autonomy-alpen-20261022.md).
+
+## 2026-10-22 — First-class capability core: provider-free implementation complete
+
+The authorized Alpen core is implemented on `codex/learning-first-class-capabilities`; the native
+Goal/capability/program/update/restart loop has a new proof bundle. Existing experiments remain
+historical evidence. The user's no-model-calls boundary leaves autonomous discovery, comparative
+usefulness and long-range/company-wide qualification unrun; no live budget is open. Do not resume
+old studies, borrow old allowances or treat scripted output as autonomous Learning. Manufacturing
+execution, cross-principal transfer and broader operations are outside this bounded implementation.
+See [scope, receipts and remaining gaps](../reports/learning-first-class-capabilities-20261022.md).
+
+
+## 2026-10-23 — Company harness implementation resumed; connected gates remain open
 
 The human's subsequent instruction supersedes the earlier “Don't implement yet” hold for the
 company-harness implementation on `codex/company-harness-20261023`. Work packages are tracked in

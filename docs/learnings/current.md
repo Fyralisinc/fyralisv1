@@ -1,7 +1,5 @@
 # Current implementation context
 
-## 2026-10-23 — Company work learns and transfers a controlled procedure
-
 ## 2026-10-23 — Later Alpen release evidence narrows STR-4392's scope gap
 
 Seven exact archived originals plus an attributed reviewer note entered native identity/State
@@ -81,23 +79,19 @@ See [source review, actual outputs and limits](../reports/capability-inquiry-alp
 
 ## 2026-10-23 — Capability gap to human evidence to reassessment
 
-The harness continuation adds seven Jira operations and Slack editing, trusted ordinary-Ask work
-preparation, exact per-work resources, native source observation/currentness and explicit shared
-host installation. Fresh run06 imported an attributed controlled walkthrough, published a native
-capability through ordinary Learning, bound exact tools and completed unseen F-77 using the R3
-execution with pending acceptance/unassessed adequacy. Earlier setup, readiness and vocabulary
-failures remain evidence. This is one controlled transfer, not authentic Alpen participation or
-reliable business operation. Source replacement retains historical authorization custody; source
-changes during reasoning require refresh and linked correction before effects. Scoped native,
-contract, type/lint and architecture-delta gates pass; no full-release gate is claimed.
+On the existing capability branch, v50/promptv62 adds targeted capability needs to the same native
+Learning loop. Saved inputs/results link a missing condition to a canonical inquiry and an
+explicit question for an evidence-backed Person. Existing human Evidence custody and native
+identity/State intake accept the attributed reply; targeted Learning revises capability knowledge
+and reassesses the request. A non-changing/incomplete answer can keep the inquiry open and ask a
+follow-up. Frozen inquiry read receipts preserve historical capability authorization after progress;
+existing capability events invalidate dependent Goals. No new queue, worker or model role.
 
-All five owned empty proof DBs are retired after receipts/OID/client/absence checks. Twenty-five
-fresh provider contacts use separate finite receipts; serving company data, closed ledgers, pauses
-and concurrent founder work are preserved. Actual accounts/recipients, remaining tool families,
-provider capture freshness, sustained operation and adopted improvement remain open. See
-[implementation, proof, cleanup and exact remaining scope](../reports/company-harness-connected-loop-20261023.md).
-
-## 2026-10-23 — Durable company work and controlled live execution
+The composed backend API and actual MCP/source/publication/restart loop pass with providers
+blocked. The scoped 118-check selection passes; strict core typing, contract and lint gates pass.
+This is authored mechanics proof, not live discovery/question quality, external delivery or physical
+execution. Serving data, existing pauses, normal five-batch discovery and closed budgets remain
+unchanged. See [implementation, full loop proof and limits](../reports/capability-inquiry-loop-20261023.md).
 
 ## 2026-10-23 — Composition instructions and deadline orientation repaired; live behavior unproved
 
@@ -119,6 +113,74 @@ Autonomous hierarchy quality, live300-second completion and comparative value re
 See [actual trace, repair, proof and limits](../reports/capability-composition-completion-20261023.md).
 
 ## 2026-10-23 — Partial capability admission repaired; autonomous result unproved
+
+On `codex/learning-first-class-capabilities`, v49/promptv61 separates descriptive capabilities
+from scientific State-belief admission. A supported reported action/practice can yield a bounded
+partial program with exact quotes and explicit limits. Current whole-pass settlement requires an
+independent capability review, including when its research effect opens an investigation. No
+quota or extra model/tool budget; standalone hypothesis paths without capability tools remain
+unchanged. Old immutable assessments retain read compatibility; migration095 adds v49 only.
+
+The new provider-disabled replay uses the exact failed-canary Alpen packet, publishes baseline
+assessment + isolated-branch request micro programs and their supported partial macro alongside
+an inquiry, and preserves missing execution/long-term policy. Later hotfix evidence updates an
+episode without asserting it fulfilled the earlier request. Native MCP correction/publication,
+Goal use and fresh recovery remain qualified separately from the exact-input proof. The v1 live
+run, frozen experiments and closed budgets remain unchanged. No new model/embedding calls,
+serving-data writes, full company copy or human-pause changes. Autonomous discovery, semantic
+quality and comparative value remain unproved; the separate Goal timeout conflict remains open.
+See [audit, repair, proof and limitations](../reports/learning-partial-capabilities-20261023.md).
+
+## 2026-10-22 — First autonomous capability canary stopped at discovery
+
+Frozen `b045123a` passed the provider-disabled two-conversation wrapper on actual Alpen State,
+Goal and complete original support. One authorized GPT-6.1 Sol/high launch then completed an
+investigation and published zero capabilities; it never attempted capability publication. The
+macro/micro discovery gate failed, so no later-update call ran. One used slot and one unused slot
+are closed. The physical transport stopped at300.04s during subsequent Goal work and exposed a
+closed-Learning timeout-checkpoint conflict. Completed Learning/inquiry replay passed with model
+dispatch blocked; the Goal remains failed. No autonomous capability/update or comparative value
+claim. All seven owned empty fixtures are retired; all experiments, data and pauses are preserved.
+See [inputs, exact outputs, proof boundaries and failure](../reports/capability-autonomy-alpen-20261022.md).
+
+## 2026-10-22 — First-class Learning capabilities qualified on an isolated branch
+
+`codex/learning-first-class-capabilities` starts from the frozen current integrated working tree
+(`a8b0732931911c1062a7fb381d57b2a814f3ee7d`), not its old HEAD alone. v48/promptv60 adds
+Learning-owned capability identities with versioned operating programs, macro/micro composition,
+separate episode progress and exact support. Native MCP publication shares existing correction/tool
+limits; Goal assessment/Next receive authorized programs and originals. Capability changes use
+existing Goal delivery to invalidate dependent assessments. State ratings and Assimilation retain
+their original roles; no Goal/action authority, serving runtime or paused campaign changes.
+
+The provider-free Alpen replay creates two micro capabilities and one Testnet-release macro,
+uses them in an actual inferred Goal assessment, updates an episode and definition from withheld
+hotfix evidence, reviews/rebinds the parent, invalidates/reassesses the Goal and recovers on restart.
+It checks uncited-input revocation/restoration and initial-cutoff reads. Outputs and State summaries
+are authored over exact archived originals: autonomous discovery, comparative usefulness and
+historical forecasting remain unproven. No physical model/embedding call or full company DB copy.
+See [implementation and proof boundaries](../reports/learning-first-class-capabilities-20261022.md)
+and [lifecycle plan](../plans/learning-first-class-capabilities-20261022.md).
+
+## 2026-10-23 — Company work learns and transfers a controlled procedure
+
+The harness continuation adds seven Jira operations and Slack editing, trusted ordinary-Ask work
+preparation, exact per-work resources, native source observation/currentness and explicit shared
+host installation. Fresh run06 imported an attributed controlled walkthrough, published a native
+capability through ordinary Learning, bound exact tools and completed unseen F-77 using the R3
+execution with pending acceptance/unassessed adequacy. Earlier setup, readiness and vocabulary
+failures remain evidence. This is one controlled transfer, not authentic Alpen participation or
+reliable business operation. Source replacement retains historical authorization custody; source
+changes during reasoning require refresh and linked correction before effects. Scoped native,
+contract, type/lint and architecture-delta gates pass; no full-release gate is claimed.
+
+All five owned empty proof DBs are retired after receipts/OID/client/absence checks. Twenty-five
+fresh provider contacts use separate finite receipts; serving company data, closed ledgers, pauses
+and concurrent founder work are preserved. Actual accounts/recipients, remaining tool families,
+provider capture freshness, sustained operation and adopted improvement remain open. See
+[implementation, proof, cleanup and exact remaining scope](../reports/company-harness-connected-loop-20261023.md).
+
+## 2026-10-23 — Durable company work and controlled live execution
 
 The integrated harness branch now includes durable bounded work, native Ask/Goal launch and
 controls, server-owned grants, native demonstrations, canonical capability execution bindings,

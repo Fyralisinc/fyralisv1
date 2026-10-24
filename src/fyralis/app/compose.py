@@ -542,9 +542,8 @@ def compose_runtime(
     if capability_execution is not None and work is not None:
         existing_currentness = work.input_is_current
         work.input_is_current = lambda p, i: (
-            existing_currentness(p, i) and (
-                i.kind != "capability" or capability_execution.input_is_current(p, i)
-            )
+            existing_currentness(p, i)
+            and (i.kind != "capability" or capability_execution.input_is_current(p, i))
         )
     request_work = (
         CapabilityRequestWorkService(capability_requests, work, capability_execution)

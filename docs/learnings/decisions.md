@@ -1,7 +1,5 @@
 # Decision record
 
-## DEC-20261023-HARNESS-IMPLEMENTATION — Integrate current source and preserve one capability lineage
-
 ## DEC-20261023-REVIEWED-SUCCESSOR — Historical support can coexist with its reviewed update
 
 Do not mark a capability stale merely because one of its cited State versions supersedes another
@@ -30,6 +28,106 @@ separates discovery of missing terms from making a delivery promise without inve
 See [the pilot plan](../plans/alpen-request-pilot-20261023.md).
 
 ## DEC-20261023-CAPABILITY-INQUIRY — Need-driven work uses the same Learning loop
+
+Add one request-specific targeted entry into native Learning, rather than another inquiry store,
+worker or truth engine. Preserve normal observation-driven discovery and its checkpoints. The
+existing canonical inquiry owns question progress; immutable Learning inputs/results own the
+capability/request/condition and recipient linkage. A separate attributed human report cannot
+implicitly resolve an inquiry or verify capability performance.
+
+Keep a precise human question separate from the stable canonical inquiry wording. Require an
+issued Person and quoted responsibility State. Allow named-recipient disclosure/reply across
+logins only through an owner-specific grant and fresh complete source/identity authorization;
+capability readers and Learning writers retain their original principal. Process the answer under
+that original principal through native intake before targeted reassessment. No new execution
+permission, budget or paused-run resumption follows from this request.
+
+Use existing frozen inquiry read receipts for historical authorization: later progress/resolution
+must not substitute its new input scope for the scope originally read. When historical and current
+capability records coexist in one review, write admission uses the newest issued version regardless
+of delivery order. Version this addition as v50/promptv62, migration096 and attributed catalog v13.
+See [proof and lifecycle](../reports/capability-inquiry-loop-20261023.md).
+
+## DEC-20261023-PARTIAL-CAPABILITIES — Description is independent of a scientific claim
+
+Use exact observed grounding with reported-action/practice basis, bounded scope and explicit
+limits for capability definitions/lifecycle. One episode can support a partial work description;
+it does not establish recurrence, reliability, broad effectiveness or requested downstream
+completion. Preserve ordinary scientific admission for synthesized State/rated ability.
+
+Current whole-pass Learning separately records its capability judgment before settling research:
+publish supported partial programs, retain exact issued records, or explain observed absence of
+support. An unresolved inquiry does not invalidate known work mechanics. Use the same tools,
+correction counter, authority and journals; do not add a second Learning subsystem or publication
+quota. Standalone hypothesis paths without capability tools keep their old settlement contract.
+Keep immutable v48 assessment decoding, but make new writes use descriptive grounding only.
+Migration095 and v49/promptv61 explicitly version this change. Old canary manifests/closed budgets
+cannot be reused for live dispatch. No autonomous or production claim follows from authored proof.
+
+## DEC-20261022-LEARNING-CAPABILITIES — Existing ability has a first-class Learning identity
+
+Keep Goal intent, demonstrated capability and observed State distinct. A capability is a Learning
+record under an existing provider Object, with an operating program as its detailed versioned
+view. Use the same type for macro and micro abilities, linked by supported component/step/handoff
+references. Do not add a generic ObjectKind or mirror a capability catalog into State. Existing
+State capability ratings remain their original property, not a second identity/catalog.
+
+Separate episode progress from reusable-definition changes. Parent definitions require explicit
+review when a child definition changes, not on every episode update. Preserve the existing
+scientific meaning gate, canonical inquiries, principal scope, full-input authorization and
+correction/tool budgets. Publish capability batches and existing Goal change-delivery events in
+one transaction. Change visibility and shared Next/Outcome checks reuse full publication
+authorization, not flattened Evidence metadata. Reuse the existing provider-object publisher fence.
+Keep overall research completion as a durable prefix, not a long SQL transaction.
+The native v48 boundary and optional omitted fields preserve historical requests/experiments.
+No new model role, worker, scheduler, execution authority or company-wide reliability claim.
+See [implemented core and Alpen proof](../reports/learning-first-class-capabilities-20261022.md).
+
+## DEC-20261023-CAPABILITY-COMPOSITION — Explain existing hierarchy and time boundaries before adding machinery
+
+A supported action may remain inline; separately useful sub-work with its own interface and
+responsibility/decision boundary may receive an identity referenced by its parent. A bounded
+partial macro need not complete a Goal. Do not force links between separate dated programs or
+create a hierarchy quota. Surface existing child-first `new:<key>` references in schemas, native
+tool docs and instructions, with actionable correction feedback. Keep initial episode and
+reusable definition in distinct fields of the same create change when supported.
+
+Expose elapsed/remaining time from the actual native runner and existing deadline as ephemeral
+orientation after selection/explanation. Do not store it as evidence, reset budgets during tool
+reads, alter idempotent receipts or force incomplete research into a finished inquiry. Keepv49
+admission and recovery; new promptv63 and proof receipts supersede instructions only. See the
+[trace and scoped proof](../reports/capability-composition-completion-20261023.md). Autonomous
+quality and live deadline improvement remain unproved, so no fresh live allowance is inferred.
+
+## DEC-20261023-CAPABILITY-OPERATIONS — Human-operated requests over the maintained capability model
+
+The authorized milestone needs concrete work requests, explicit commitments, reports and acceptance.
+Keep those operational declarations in immutable request versions and keep empirical understanding
+in existing Evidence/State/Learning. Do not create a Goal per dispatch simply to reuse Decision
+storage: current Decisions require Goal-scoped authority, which would change the product meaning
+and revive task-like Goal proliferation. Existing authority/custody/transaction patterns are reused.
+The pure lifecycle gate passed before adding the operational table.
+
+A provider grant names the authenticated actor, roles and allowed resource Objects. Commitments
+pin exact terms and a current native assessment; knowledge changes require human reconfirmation
+before starting. Check declared exclusive resource windows within the pilot provider and require
+planner inventory/reservation evidence. This is a human-operated scheduling boundary, not an
+industrial capacity solver. A completion report is attributed; fulfilled means the authorized
+acceptor accepted delivery against exact quantity/unit, deadline, destination/specification and
+criteria. No equipment or software deployment adapter is invoked by these commands.
+
+Named inquiry recipients may answer without gaining a planning role. Native custody still checks
+the exact issued Person; response processing continues the planner-issued assessment under its
+original company Learning identity and bounded provider. No answering action grants commitment,
+execution or acceptance authority. A server-owned Learning principal supports multiple operational
+people; clients cannot select it. Full source/identity disclosure is freshly checked for each actor,
+and ordinary capability reads/writes retain their exact original principal binding.
+
+The inquiry/composition foundations are combined as Learningv50/promptv64. Historical contracts,
+failed experiments, closed budgets and pauses remain preserved. Operational request models are
+new contracts, not changes to historical Learning bytes. Proof and release gates are specified in
+[the milestone plan](../plans/capability-operations-milestone-20261023.md).
+## DEC-20261023-HARNESS-IMPLEMENTATION — Integrate current source and preserve one capability lineage
 
 The human authorized adding the formal implementation specification and starting the full
 company-harness implementation on a new branch. Preserve the actual dirty consolidated source
@@ -12982,48 +13080,3 @@ supporting inputs after replacement so revocation cannot be bypassed by refreshi
 No new truth store, migration, scheduler, default account or activated serving host is introduced.
 Polls do not fabricate provider freshness. One controlled native transfer is not an authentic
 company demonstration, sustained operation or adoption/value proof. See the connected-loop report.
-
-## DEC-20261023-CAPABILITY-COMPOSITION — Explain existing hierarchy and time boundaries before adding machinery
-
-A supported action may remain inline; separately useful sub-work with its own interface and
-responsibility/decision boundary may receive an identity referenced by its parent. A bounded
-partial macro need not complete a Goal. Do not force links between separate dated programs or
-create a hierarchy quota. Surface existing child-first `new:<key>` references in schemas, native
-tool docs and instructions, with actionable correction feedback. Keep initial episode and
-reusable definition in distinct fields of the same create change when supported.
-
-Expose elapsed/remaining time from the actual native runner and existing deadline as ephemeral
-orientation after selection/explanation. Do not store it as evidence, reset budgets during tool
-reads, alter idempotent receipts or force incomplete research into a finished inquiry. Keepv49
-admission and recovery; new promptv63 and proof receipts supersede instructions only. See the
-[trace and scoped proof](../reports/capability-composition-completion-20261023.md). Autonomous
-quality and live deadline improvement remain unproved, so no fresh live allowance is inferred.
-
-## DEC-20261023-CAPABILITY-OPERATIONS — Human-operated requests over the maintained capability model
-
-The authorized milestone needs concrete work requests, explicit commitments, reports and acceptance.
-Keep those operational declarations in immutable request versions and keep empirical understanding
-in existing Evidence/State/Learning. Do not create a Goal per dispatch simply to reuse Decision
-storage: current Decisions require Goal-scoped authority, which would change the product meaning
-and revive task-like Goal proliferation. Existing authority/custody/transaction patterns are reused.
-The pure lifecycle gate passed before adding the operational table.
-
-A provider grant names the authenticated actor, roles and allowed resource Objects. Commitments
-pin exact terms and a current native assessment; knowledge changes require human reconfirmation
-before starting. Check declared exclusive resource windows within the pilot provider and require
-planner inventory/reservation evidence. This is a human-operated scheduling boundary, not an
-industrial capacity solver. A completion report is attributed; fulfilled means the authorized
-acceptor accepted delivery against exact quantity/unit, deadline, destination/specification and
-criteria. No equipment or software deployment adapter is invoked by these commands.
-
-Named inquiry recipients may answer without gaining a planning role. Native custody still checks
-the exact issued Person; response processing continues the planner-issued assessment under its
-original company Learning identity and bounded provider. No answering action grants commitment,
-execution or acceptance authority. A server-owned Learning principal supports multiple operational
-people; clients cannot select it. Full source/identity disclosure is freshly checked for each actor,
-and ordinary capability reads/writes retain their exact original principal binding.
-
-The inquiry/composition foundations are combined as Learningv50/promptv64. Historical contracts,
-failed experiments, closed budgets and pauses remain preserved. Operational request models are
-new contracts, not changes to historical Learning bytes. Proof and release gates are specified in
-[the milestone plan](../plans/capability-operations-milestone-20261023.md).

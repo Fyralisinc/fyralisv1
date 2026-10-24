@@ -1,7 +1,5 @@
 # Engineering learnings
 
-## 2026-10-23 — Recover the acknowledged effect under changed authorization
-
 ## 2026-10-23 — An authorized reassessment also needs its actual original-source leads
 
 A request's terms can intentionally retain an older capability reference while Learning assesses
@@ -55,6 +53,104 @@ execution preserves the operational history. Actual resource conflict correction
 intake exercise more than rejection-only guards. See the capability-operations plan and report.
 
 ## 2026-10-23 — Closing a human evidence loop crosses more than reply storage
+
+A saved human answer is not yet learned capability knowledge. The complete interaction must cross
+source classification, native identity/State admission, newly exposed inquiry-context correction,
+question continuity, capability publication and request/Goal reassessment. An acknowledged report
+that leaves State unchanged still needs its original source delivered to the targeted review.
+
+Historical knowledge must retain historical read scope while rechecking current permissions.
+Reusing mutable inquiry support for an old capability can make ordinary later progress erase its
+readability; reuse frozen inquiry read receipts instead. Retaining both requested historical and
+current capability versions also requires version selection independent of read order.
+
+Prove corrected success through native tools, not rejection alone. Keep authored discovery and
+responses distinct from live model competence. The cement fixture now checks wrong-recipient
+correction, non-changing and incomplete answers, inquiry reuse, conditional reassessment, existing
+Goal invalidation, revocation/restoration and fresh-process zero-generation replay.
+[Full proof and limits](../reports/capability-inquiry-loop-20261023.md).
+
+## LRN-20261023-PARTIAL-ADMISSION — Separate descriptive mapping from explanatory admission
+
+The actual Alpen model never attempted capability publication: research-oriented selection and
+an explicit scientific multi-case/falsification requirement led it to withhold capabilities along
+with an unresolved explanatory claim. The timeout happened after Learning settled, so it was not
+the cause of zero writes. Repeated structural fixture success had concealed the admission mismatch
+because authored positives supplied scientific cases by construction.
+
+Make that lesson executable: accept an exact single-episode partial program while rejecting the
+same single-case scientific claim; publish partial programs alongside an inquiry; require a
+separate evidence-backed judgment; prove bounded native correction and saved-result recovery.
+Use the original packet and retain its negative/unknown qualifications. A later hotfix report is
+not proof that an earlier branch request was executed. Exact quotes and scripted success cannot
+certify semantic entailment, autonomous selection, reliable execution or comparative usefulness.
+
+## LRN-20261022-CAPABILITY-AUTONOMY — Available tools do not establish an autonomous output
+
+The frozen native provider offered capability guidance/tools, but the live model completed an
+uncertain cross-case investigation and deliberately withheld a capability. A successful authored
+MCP publication proves host mechanics, not a discovery agenda or semantic eligibility. Inspect
+actual selection, source grounding, exact submissions and absence of publication attempts before
+blaming storage or assuming more time would produce a program. A partial operating description
+and a new scientific recurring claim may require different evidence judgments; this run does not
+resolve that design question or prove the selected packet supports the required hierarchy.
+
+Source-matched restoration needs the complete predecessor/support closure, not just the latest
+State row's added Evidence. Native target/Person grounding and source roles remain required even
+for a provider-free adapter. The wrapper preserves exact text and passes those native boundaries.
+
+A unified conversation can have completed Learning and pending Goal work at its deadline. The
+observed timeout unconditionally tried a Learning checkpoint and was rejected because that phase
+was already completed. Preserve and replay the completed prefix; do not turn the conflict into a
+new call or overwrite it as a successful Goal result. This newly observed boundary remains unfixed.
+[Actual receipts and limits](../reports/capability-autonomy-alpen-20261022.md).
+
+## LRN-20261022-CAPABILITY-INPUTS — Separate historical authorization from currentness review
+
+A capability's immutable input closure can include an older parent while that parent's current
+child has since changed. Reauthorizing that input must read exact historical records, without
+recursively reviewing current descendants. Mixing the operations created a cycle and exhausted
+connections in an owned empty fixture. Memoize already-authorized ancestors only within the fresh
+boundary; retain a distinct currentness review for the actual returned view. The Alpen parent
+revision/cutoff/revocation/restart gates exercise this failure family.
+
+Programs in a prompt are not successful use. An early replay delivered the new representation but
+omitted its source originals from the Goal packet. Require the actual later finding, exact source
+support and persisted capability/step references, then verify the dependent Goal becomes stale
+when only the program changes. Mechanical success still does not establish autonomous discovery
+or useful semantic judgment. [Receipts and limits](../reports/learning-first-class-capabilities-20261022.md).
+
+## LRN-20261023-INQUIRY-REASSESSMENT — Progress can preserve an unknown verdict
+
+In the live Alpen inquiry, a later source changed Testnet application from missing to reported,
+but left release integration, artifact continuity and mainnet decision/acceptance unproved.
+Successful reassessment kept the status unknown while changing the capability, evidence and next
+question. Do not require a positive verdict or a status flip as proof of learning. Keep separate
+progress episodes and explicit unknown links instead of connecting plausible dated actions into
+an unsupported execution chain. The model's native stale-version correction also demonstrates why
+the assessment must name the latest issued capability after all definition/episode writes.
+
+For recipient tests, retain independent Person responsibility evidence and plausible alternative
+roles. An archived report by the selected person can qualify source-sensitive reasoning, but it
+cannot stand in for authenticated reply intake or evidence that someone answered the system.
+See [real outputs, correction and limits](../reports/capability-inquiry-alpen-live-20261023.md).
+
+## LRN-20261023-COMPOSITION-COMPLETION — Test the visible contract and whole settlement, not a hand-authored hierarchy alone
+
+A capable host and successful authored macro/micro fixture do not show the model can discover
+how to use it. The actual e859 output had six supported inline actions but no component references;
+same-batch aliases and useful within-program granularity were absent from its visible contract.
+Gate the exact native schema/tool docs/prompt, supported positive decomposition, bad-reference
+correction, atomic publication and ordinary settlement together. Preserve unsupported downstream
+work as unknown; do not repair an evaluation by forcing links across separate episodes.
+
+A300-second deadline is not automatically a backend latency failure. In this incident13matched
+callback spans totaled4.23seconds inside transport, while the account arrived at221seconds and
+publications at268/280seconds. Remaining time includes unmeasured provider/CLI/other work; it is
+not pure model time. Explain existing batching and expose time orientation before adding another
+runtime layer. Simulated clock/native MCP proofs establish mechanics, not autonomous decisions
+or a live speedup. Exact canonical equality must be checked after authorized handle decoding.
+## 2026-10-23 — Recover the acknowledged effect under changed authorization
 
 A successful dispatch followed by a failed/unauthorized readback must remain uncertain, even if
 the host error is an ordinary rejection type. Persist the provider acknowledgment before readback;
@@ -10634,34 +10730,3 @@ contention and finite model quality from production readiness.
   stale coverage become unknown until actual capture freshness is established. Native controlled
   Learning publication and one unseen transfer do not prove real company participation, sustained
   operation, general reliability or benefit. See the connected-loop report and preserved receipts.
-
-## LRN-20261023-INQUIRY-REASSESSMENT — Progress can preserve an unknown verdict
-
-In the live Alpen inquiry, a later source changed Testnet application from missing to reported,
-but left release integration, artifact continuity and mainnet decision/acceptance unproved.
-Successful reassessment kept the status unknown while changing the capability, evidence and next
-question. Do not require a positive verdict or a status flip as proof of learning. Keep separate
-progress episodes and explicit unknown links instead of connecting plausible dated actions into
-an unsupported execution chain. The model's native stale-version correction also demonstrates why
-the assessment must name the latest issued capability after all definition/episode writes.
-
-For recipient tests, retain independent Person responsibility evidence and plausible alternative
-roles. An archived report by the selected person can qualify source-sensitive reasoning, but it
-cannot stand in for authenticated reply intake or evidence that someone answered the system.
-See [real outputs, correction and limits](../reports/capability-inquiry-alpen-live-20261023.md).
-
-## LRN-20261023-COMPOSITION-COMPLETION — Test the visible contract and whole settlement, not a hand-authored hierarchy alone
-
-A capable host and successful authored macro/micro fixture do not show the model can discover
-how to use it. The actual e859 output had six supported inline actions but no component references;
-same-batch aliases and useful within-program granularity were absent from its visible contract.
-Gate the exact native schema/tool docs/prompt, supported positive decomposition, bad-reference
-correction, atomic publication and ordinary settlement together. Preserve unsupported downstream
-work as unknown; do not repair an evaluation by forcing links across separate episodes.
-
-A300-second deadline is not automatically a backend latency failure. In this incident13matched
-callback spans totaled4.23seconds inside transport, while the account arrived at221seconds and
-publications at268/280seconds. Remaining time includes unmeasured provider/CLI/other work; it is
-not pure model time. Explain existing batching and expose time orientation before adding another
-runtime layer. Simulated clock/native MCP proofs establish mechanics, not autonomous decisions
-or a live speedup. Exact canonical equality must be checked after authorized handle decoding.

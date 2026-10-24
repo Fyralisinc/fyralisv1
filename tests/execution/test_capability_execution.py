@@ -141,7 +141,7 @@ def build_binding(connection_factory, tenant, instant):
         demonstrations=(demo_id,),
     )
     work.authorize_input = service.authorize_input
-    work.input_is_current = service.input_is_current
+    work.input_is_current = lambda p, i: i.kind != "capability" or service.input_is_current(p, i)
     service.publish(viewer, definition)
     service.publish(viewer, definition)
     assert service.read(viewer, definition.capability, 1) == definition

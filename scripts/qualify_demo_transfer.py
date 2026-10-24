@@ -135,7 +135,7 @@ def transfer(app, model, contact, record, root, viewer, demos, demo, views):
         read_demonstration=lambda p, e: demos.read(p, e),
     )
     work.authorize_input, work.inputs = execution.authorize_input, execution.work_inputs
-    work.input_is_current = execution.input_is_current
+    work.input_is_current = lambda p, i: i.kind != "capability" or execution.input_is_current(p, i)
     catalog = [v.record for v in views]
     schema = {
         "type": "object",

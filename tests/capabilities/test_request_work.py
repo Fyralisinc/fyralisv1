@@ -40,17 +40,37 @@ from tests.support.app_shared_identity_batch import CONFIG
 from tests.tools.test_dispatch import REF, request, setup
 
 
-def install(e):
-    dispatcher, state, _ = setup()
+def install(e, *, external=False):
+    dispatcher, state, binding = setup("write" if external else "read")
     state["connection"] = state["connection"].model_copy(update={"tenant_id": e.tenant})
     state["resources"] = (
         ToolResource(
             connection_id="jira",
             resource_id="F-1",
-            role="input",
+            role="target" if external else "input",
             label=AccessLabel(tenant_id=e.tenant),
         ),
     )
+    if external:
+        from dataclasses import replace
+
+        from fyralis.connectors.operations.company import ProviderRecord
+        from fyralis.tools import PostgresActionExecutor
+        from tests.tools.test_actions import dispatcher as persistent_dispatcher
+
+        def send(ctx, args):
+            state["calls"].append(ctx.command_id)
+            return ProviderRecord(
+                resource_id=args.resource_id,
+                native_id="native:" + ctx.command_id,
+                content_json="{}",
+                complete=True,
+            )
+
+        binding = replace(binding, output_type=ProviderRecord, invoke=send)
+        dispatcher = persistent_dispatcher(
+            state, binding, PostgresActionExecutor(e.connection_factory)
+        )
     source_inputs = []
     prepared = []
     services = {}
@@ -65,6 +85,21 @@ def install(e):
                 capability_id=capability.record.capability_id,
                 capability_version=capability.record.version,
                 execution_binding_version=1,
+            )
+        if external:
+            from fyralis.execution import CompletionCheck
+
+            pin.update(
+                planning_required=True,
+                checks=(
+                    CompletionCheck(
+                        key="answer",
+                        description="Capture the attributed answer",
+                        tool=REF,
+                        pointer="/complete",
+                        equals_json="true",
+                    ),
+                ),
             )
         return frame(
             command_id=command_id,
@@ -99,7 +134,7 @@ def install(e):
             authorize=lambda p, b: p == e.loader,
             read_demonstration=lambda p, eid: services["demonstrations"].read(p, eid),
         )
-        services.update(work=work, execution=execution)
+        services.update(work=work, execution=execution, factory=factory)
         return work, execution
 
     e.app = e.compose(work_factory=factory)
@@ -154,12 +189,23 @@ def test_gap_work_original_intake_same_inquiry_reassessment_and_committed_execut
         e.app.capability_request_work.launch(e.loader, rid, cmd)
     launched = e.app.capability_request_work.launch(e.planner, rid, cmd)
     work_id = launched.request.command_id
-    assert prepared[-1][0] == e.planner and prepared[-1][1].startswith("Ask Maya:")
+    assert prepared[-1][0] == e.planner
+    assert prepared[-1][1].startswith(f"Ask Maya ({e.actors['Maya'].object_id}):")
     assert (
         launched.inputs[-1].reference == rid
         and len(e.app.capability_request_work.list(e.planner, rid)) == 1
     )
     assert e.app.capability_request_work.launch(e.planner, rid, cmd) == launched
+    assert (
+        e.app.capability_request_work.original_source(e.planner, rid, work_id, answer.evidence_id)[
+            "content"
+        ]
+        == candidate.content
+    )
+    with pytest.raises(PermissionError):
+        e.app.capability_request_work.original_source(
+            e.planner, rid, work_id, e.private.evidence_id
+        )
     assert len(prepared) == 1
     with pytest.raises(CapabilityRequestConflict):
         e.app.capability_request_work.launch(
@@ -206,7 +252,29 @@ def test_gap_work_original_intake_same_inquiry_reassessment_and_committed_execut
             learn.model_copy(update={"evidence_id": e.private.evidence_id}),
             runner=runner,
         )
-    r = e.app.capability_request_work.learn(e.planner, rid, learn, runner=runner).request
+    from fyralis.app.capability_request_http import CapabilityRequestHttpApp
+    from tests.capabilities.test_operations_http import invoke
+
+    api = CapabilityRequestHttpApp(
+        e.app.capability_requests,
+        authenticate=lambda h: e.planner,
+        runner_factory=lambda: runner,
+        work=e.app.capability_request_work,
+    )
+    status, _, source = invoke(
+        api,
+        f"/capability-requests/{rid}/work-evidence?work_id={work_id}&evidence_id={answer.evidence_id}",
+    )
+    assert status == 200 and source["content"] == candidate.content
+    status, _, learned = invoke(
+        api,
+        f"/capability-requests/{rid}/work-learn",
+        method="POST",
+        body=learn.model_dump(mode="json"),
+        headers=((b"content-type", b"application/json"),),
+    )
+    assert status == 200, learned
+    r = e.app.capability_requests.get(e.planner, rid)
     assert r.status == "ready" and r.assessment.assessment.capability.version == 2
     assert r.assessment.investigation_id == inquiry
     assert answer.evidence_id in r.evidence_ids

@@ -12,7 +12,7 @@ from fyralis.app.capability_requests import (
     CapabilityReviewCommand,
 )
 from fyralis.execution import WorkFrame, WorkInput, WorkService
-from fyralis.foundation import AccessLabel, Contract, PrincipalContext
+from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext
 from fyralis.semantic_loop.capability_operations import CapabilityRequest, CapabilityRequestConflict
 from fyralis.semantic_loop.goals import goal_digest
 
@@ -118,6 +118,22 @@ class CapabilityRequestWorkService:
             ).fetchall()
         return tuple(self.read(principal, request_id, row[0]) for row in rows)
 
+    def original_source(
+        self, principal: PrincipalContext, request_id: str, work_id: str, evidence_id: EvidenceId
+    ) -> dict[str, str]:
+        frame = self.read(principal, request_id, work_id)
+        if not any(i.kind == "evidence" and i.reference == str(evidence_id) for i in frame.inputs):
+            raise PermissionError("Select an original source captured by this request's work")
+        source = self.requests._evidence.get(principal.tenant_id, evidence_id, principal)
+        if source is None:
+            raise PermissionError("Original work source is inaccessible")
+        return {
+            "evidence_id": str(evidence_id),
+            "content": source.candidate.content,
+            "source_locator": source.candidate.source_locator,
+            "recorded_at": source.recorded_at.isoformat(),
+        }
+
     def launch(
         self, principal: PrincipalContext, request_id: str, command: RequestWorkCommand
     ) -> WorkFrame:
@@ -163,7 +179,9 @@ class CapabilityRequestWorkService:
             )
             if recipient is None:
                 raise PermissionError("Question recipient is inaccessible")
-            message = f"Ask {recipient.canonical_name}: {question.question}"
+            message = (
+                f"Ask {recipient.canonical_name} ({recipient.object_id}): {question.question}"
+            )
             outcome = "Obtain original evidence for: " + question.condition
         else:
             if (

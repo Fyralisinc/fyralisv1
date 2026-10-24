@@ -212,8 +212,8 @@ class CapabilityExecutionService:
         if not self.authorize_input(principal, item):
             return False
         try:
-            binding = CapabilityExecutionBinding.model_validate(
-                json.loads(item.content_json)["binding"]
+            binding = CapabilityExecutionBinding.model_validate_json(
+                json.dumps(json.loads(item.content_json)["binding"])
             )
             return self.read(principal, binding.capability, binding.version) == binding
         except (PermissionError, KeyError, ValueError):

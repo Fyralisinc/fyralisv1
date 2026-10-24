@@ -112,6 +112,14 @@ class CapabilityRequestHttpApp:
                     result = await asyncio.to_thread(
                         self._service.original_source, principal, parts[1], EvidenceId(eid)
                     )
+                elif parts[2] == "work-evidence" and self._work is not None:
+                    result = await asyncio.to_thread(
+                        self._work.original_source,
+                        principal,
+                        parts[1],
+                        query.get("work_id", [""])[0],
+                        EvidenceId(query.get("evidence_id", [""])[0]),
+                    )
                 elif parts[2] == "history":
                     values = await asyncio.to_thread(self._service.history, principal, parts[1])
                     result = {"items": [v.model_dump(mode="json") for v in values]}

@@ -102,8 +102,8 @@ export async function sendOperation(
   sessionStorage.setItem(key(actor), JSON.stringify(operation));
   try {
     const result = await request<{
-      request?: OperationRequest;
-      replayed?: boolean;
+      request: OperationRequest;
+      replayed: boolean;
     }>(operation.path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -138,5 +138,9 @@ export const operationApi = {
   source: (id: string, eid: string) =>
     request<{ content: string; source_locator: string; recorded_at: string }>(
       `/capability-requests/${encodeURIComponent(id)}/evidence?evidence_id=${encodeURIComponent(eid)}`,
+    ),
+  workSource: (id: string, work: string, eid: string) =>
+    request<{ content: string; source_locator: string; recorded_at: string }>(
+      `/capability-requests/${encodeURIComponent(id)}/work-evidence?work_id=${encodeURIComponent(work)}&evidence_id=${encodeURIComponent(eid)}`,
     ),
 };

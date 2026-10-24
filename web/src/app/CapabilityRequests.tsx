@@ -97,7 +97,7 @@ export function CapabilityRequests({
     setError("");
     try {
       const result = await sendOperation(actor, { path, body }, retry);
-      if (result.request?.request_id) setSelected(result.request.request_id);
+      setSelected(result.request.request_id);
       setCreating(false);
       await refresh();
     } catch (e) {
@@ -497,6 +497,25 @@ export function CapabilityRequests({
               {detail.data.work?.map((work) => (
                 <div key={work.request.command_id}>
                   <WorkReceipt initial={work} />
+                  {work.inputs
+                    .filter((i) => i.kind === "evidence")
+                    .map((i, index) => (
+                      <button
+                        key={i.reference}
+                        onClick={() => {
+                          void operationApi
+                            .workSource(
+                              r.request_id,
+                              work.request.command_id,
+                              i.reference,
+                            )
+                            .then(setSource)
+                            .catch((e) => setError(String(e)));
+                        }}
+                      >
+                        Read captured original {index + 1}
+                      </button>
+                    ))}
                   {!terminal &&
                     roles.includes("plan") &&
                     work.inputs.some((i) => i.kind === "evidence") && (
@@ -516,9 +535,9 @@ export function CapabilityRequests({
                             <option value="">Select captured evidence</option>
                             {work.inputs
                               .filter((i) => i.kind === "evidence")
-                              .map((i) => (
+                              .map((i, index) => (
                                 <option key={i.reference} value={i.reference}>
-                                  {i.reference}
+                                  Captured original {index + 1}
                                 </option>
                               ))}
                           </select>
