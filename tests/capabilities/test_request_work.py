@@ -21,7 +21,15 @@ from fyralis.app.demonstrations import (
 )
 from fyralis.app.goal_declarations import GoalDeclarationGrant
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
-from fyralis.execution import PostgresWorkStore, WorkDecision, WorkInput, WorkRunner, WorkService
+from fyralis.execution import (
+    PostgresWorkStore,
+    WorkDecision,
+    WorkInput,
+    WorkPlan,
+    WorkPlanStep,
+    WorkRunner,
+    WorkService,
+)
 from fyralis.foundation import AccessLabel, EvidenceId
 from fyralis.semantic_loop.capability_operations import (
     AcceptanceInput,
@@ -101,6 +109,7 @@ def install(e, *, external=False):
                     ),
                 ),
             )
+        pin["planning_required"] = True
         return frame(
             command_id=command_id,
             outcome=outcome,
@@ -150,6 +159,22 @@ def assess(e, key="create"):
         r.request_id,
         CapabilityReviewCommand(command_id=key + "-assess", expected_version=r.version),
     ).request
+
+
+def plan():
+    return WorkDecision(
+        kind="plan",
+        plan=WorkPlan(
+            version=1,
+            reason="Execute the admitted request and inspect the actual result",
+            steps=(
+                WorkPlanStep(
+                    key="operate", action="Use the permitted exact resource and inspect feedback"
+                ),
+            ),
+            completion_keys=("finding",),
+        ),
+    )
 
 
 def test_gap_work_original_intake_same_inquiry_reassessment_and_committed_execution(operations_env):
@@ -220,16 +245,21 @@ def test_gap_work_original_intake_same_inquiry_reassessment_and_committed_execut
     )
     work.runner.model = Script(
         [
+            plan(),
             WorkDecision(
-                kind="invoke", invocation=request('{"resource_id":"F-1"}', command="mistaken")
+                kind="invoke",
+                step_key="operate",
+                invocation=request('{"resource_id":"F-1"}', command="mistaken"),
             ),
             WorkDecision(
                 kind="invoke",
+                step_key="operate",
                 invocation=request('{"resource_id":"F-1","count":2}', command="corrected"),
             ),
             WorkDecision(kind="complete", evidence_commands=("corrected",)),
         ]
     )
+    assert len(work.tick(e.planner, work_id).plan_history) == 1 and not state["calls"]
     rejected = work.tick(e.planner, work_id)
     assert rejected.results[-1].feedback.code == "invalid_arguments"
     work.tick(e.planner, work_id)
@@ -377,13 +407,16 @@ def test_gap_work_original_intake_same_inquiry_reassessment_and_committed_execut
     assert e.app.capability_request_work.launch(e.loader, rid, execution_cmd) == launched
     work.runner.model = Script(
         [
+            plan(),
             WorkDecision(
                 kind="invoke",
+                step_key="operate",
                 invocation=request('{"resource_id":"F-1","count":2}', command="delivery-read"),
             ),
             WorkDecision(kind="complete", evidence_commands=("delivery-read",)),
         ]
     )
+    assert len(work.tick(e.loader, launched.request.command_id).plan_history) == 1
     work.tick(e.loader, launched.request.command_id)
     assert work.tick(e.loader, launched.request.command_id).status == "completed"
     assert e.app.capability_requests.get(e.loader, rid).status == "in_progress"

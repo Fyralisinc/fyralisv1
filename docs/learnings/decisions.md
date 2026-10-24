@@ -1,5 +1,23 @@
 # Decision record
 
+## DEC-20261023-REQUESTS-SHARED-WORK — Business contract, one engine and historical custody
+
+Use native WorkInput references to connect Requests to the existing company work engine;
+do not add a link table, plan store, event receiver or executor. Existing host preparation
+owns finite deadlines, checks, tool versions, resources and allowances. The issued canonical
+Person ID accompanies the gap question; a display name cannot reselect the recipient.
+Fulfillment requires explicit commitment/start and the exact canonical capability/binding.
+An engine completion cannot substitute for a human delivery/acceptance act or automatically
+spend a Learning allowance. Captured originals return through the existing authorized Learn
+operation, identity/State intake and native inquiry review.
+
+Capability execution resolves the server-owned Learning principal through the existing full
+source-disclosure reader, while work/bindings/actions retain the actual operator and grants.
+Historical input authorization checks the exact original version and current custody/grants;
+currentness separately gates each next effect. Learning's later revision must not hide old
+work, and historical visibility must not authorize executing it again. Preserve explicit
+binding retirement denial and every other native input reader/currentness hook.
+
 ## DEC-20261023-REVIEWED-SUCCESSOR — Historical support can coexist with its reviewed update
 
 Do not mark a capability stale merely because one of its cited State versions supersedes another
@@ -13080,3 +13098,17 @@ supporting inputs after replacement so revocation cannot be bypassed by refreshi
 No new truth store, migration, scheduler, default account or activated serving host is introduced.
 Polls do not fabricate provider freshness. One controlled native transfer is not an authentic
 company demonstration, sustained operation or adoption/value proof. See the connected-loop report.
+
+## 2026-10-23 — Plans precede work; currentness does not replace original custody
+
+Save the same bounded model's short plan before ordinary effects and revise it when material
+sources, instructions or attributable replies change. Exact completion checks and host-issued
+scope remain immutable; plans create neither authority nor proof. Reuse optional recipes,
+canonical abilities and one WorkService rather than adding a second planner/executor.
+
+For derived tool results, native output readers reauthorize exact original source receipts on
+saved reads. Independently check currentness before model contact, after non-effect decisions and
+before dispatch. A new head can preserve historical readability while requiring observation and
+replanning for current completion. This choice follows a concrete selective-source withdrawal/race
+found during full-workflow review, not hypothetical extensibility. Both review tools install these
+readers; other tools keep their established boundaries. See the [checkpoint](../reports/company-harness-planning-20261023.md).

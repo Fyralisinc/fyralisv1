@@ -85,6 +85,10 @@ class ToolBinding:
     resolve: Callable[[ToolContext, Contract], tuple[ToolResource, ...]]
     invoke: Callable[[ToolContext, Contract], Contract]
     reconcile: Callable[[ToolContext, Contract], Contract | None] | None = None
+    # Read-only native readers for saved derived output. Currentness is separate:
+    # a newer source head does not erase authorization of an older receipt.
+    authorize_output: Callable[[ToolContext, Contract, Contract], bool] | None = None
+    output_is_current: Callable[[ToolContext, Contract, Contract], bool] | None = None
 
     def describe(self) -> ToolDescription:
         return ToolDescription(
@@ -199,6 +203,7 @@ class ToolDispatcher:
         request: ToolInvocation,
         *,
         resource_ids: frozenset[str] | None = None,
+        result: ToolResult | None = None,
     ) -> None:
         """Recheck saved work visibility through the installed native resource resolver."""
         binding = self._bindings.get(request.tool)
@@ -222,10 +227,49 @@ class ToolDispatcher:
                 for r in resources
             ):
                 raise PermissionError("The saved operation's resources are no longer accessible")
-        except ToolRejected:
+            if result is not None:
+                if (
+                    result.command_id != request.command_id
+                    or result.tool != request.tool
+                    or result.status != "completed"
+                    or result.data_json is None
+                    or not can_read(result.access, principal)
+                ):
+                    raise PermissionError("Saved output does not match its confirmed operation")
+                output = binding.output_type.model_validate_json(result.data_json)
+                if binding.authorize_output is not None and not binding.authorize_output(
+                    ToolContext(principal, request.command_id, connection), arguments, output
+                ):
+                    raise PermissionError("Saved output's native source custody is unavailable")
+        except (ToolRejected, ValidationError, ValueError, TypeError):
             raise PermissionError(
                 "Current tool/source permission no longer covers this result"
             ) from None
+
+    def result_is_current(
+        self,
+        principal: PrincipalContext,
+        request: ToolInvocation,
+        result: ToolResult,
+        *,
+        resource_ids: frozenset[str] | None = None,
+    ) -> bool:
+        """Check whether an authorized saved result may guide another current step."""
+        self.reauthorize(principal, request, result=result, resource_ids=resource_ids)
+        binding = self._bindings[request.tool]
+        if binding.output_is_current is None:
+            return True
+        connection, _ = self._authorize(
+            principal, binding, self._clock.now(), reconcile=binding.effect == "write"
+        )
+        arguments = binding.input_type.model_validate_json(
+            canonical_json(_object(request.arguments_json))
+        )
+        assert result.data_json is not None
+        output = binding.output_type.model_validate_json(result.data_json)
+        return binding.output_is_current(
+            ToolContext(principal, request.command_id, connection), arguments, output
+        )
 
     def invoke(
         self,

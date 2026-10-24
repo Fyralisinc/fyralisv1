@@ -1,5 +1,18 @@
 # Explicitly deferred work
 
+## 2026-10-23 — Completed: Requests and gap-learning software integration with shared Work
+
+The authorized integration now reuses one capability model, work engine, native reply path
+and identity/State/Learning machinery. Scoped provider-disabled proofs cover both resolving
+and incomplete answers, exact recipient grounding, saved planning/wait/restart/replay, bound
+execution and explicit human delivery/acceptance. Historical capability reads and affected
+Goal/currentness consumers are repaired. No new deferred subsystem or compatibility flag.
+
+Actual company APIs remain on the human's explicit hold in the harness chat. The existing
+Alpen review host remains provider-disabled; authentic current scope, commitment, delivery
+and acceptance are still unfulfilled, not silently completed or newly postponed. No old
+campaign/allowance/pause is resumed. See the integration report for gates and limits.
+
 ## 2026-10-23 — Resumed: Alpen request pilot; employee response and fulfillment still open
 
 The later archive follow-up reports 0.3.3 release inclusion of PR 2273 on releases/0.3.0 and
@@ -81,6 +94,21 @@ usefulness and long-range/company-wide qualification unrun; no live budget is op
 old studies, borrow old allowances or treat scripted output as autonomous Learning. Manufacturing
 execution, cross-principal transfer and broader operations are outside this bounded implementation.
 See [scope, receipts and remaining gaps](../reports/learning-first-class-capabilities-20261022.md).
+
+
+## 2026-10-23 — Actual company API activation explicitly held
+
+The human replied “keep working without the api for now” to the request for connected Slack/Jira
+and an authorized current reviewer. Continue local implementation and controlled qualification;
+do not activate actual company providers or invent current participants. Reopen this connected
+handoff only after the human supplies/authorizes current account scope. Existing fresh-model
+allowance is separate; no historical ledger, pause or unattended scheduler is reopened.
+
+Planning, grounded admission, attributed replies, bounded follow-ups and the full controlled
+R3→R4 loop now pass; see [proof and remaining scope](../reports/company-harness-planning-20261023.md).
+Remaining tool families, general host-code isolation, authentic demonstration transfer, provider
+freshness, sustained operation and adopted improvement remain open requirements, not new agreed
+deferrals. No temporary compatibility path was introduced by this slice.
 
 
 ## 2026-10-23 — Company harness implementation resumed; connected gates remain open

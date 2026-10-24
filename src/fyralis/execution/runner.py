@@ -103,7 +103,12 @@ class WorkRunner:
             }
         )
 
-    def decide(self, principal: PrincipalContext, frame: WorkFrame) -> WorkFrame:
+    def decide(
+        self,
+        principal: PrincipalContext,
+        frame: WorkFrame,
+        guard: Callable[[], None] = lambda: None,
+    ) -> WorkFrame:
         self._check(principal, frame)
         if frame.phase != "model_reserved":
             raise ValueError("Persist a model reservation before deciding")
@@ -141,7 +146,8 @@ class WorkRunner:
                     "phase": "idle",
                     "messages": (
                         *frame.messages,
-                        "Invalid work decision. Return exactly one kind: invoke carries invocation "
+                        "Invalid work decision. Return exactly one kind: plan carries plan; "
+                        "invoke carries invocation "
                         "and null wait; wait carries wait and null invocation; complete carries "
                         "null invocation and null wait. evidence_commands must be empty unless "
                         "kind is complete. Follow the issued schema and preserve "
@@ -150,7 +156,58 @@ class WorkRunner:
                 }
             )
         changes: dict[str, object] = {"phase": "idle"}
-        if decision.kind == "invoke":
+        try:
+            # A source may advance while reasoning, including a final completion decision.
+            # Dispatch has the same guard again; planning/completion cannot skip this edge.
+            if decision.kind != "invoke":
+                guard()
+        except ToolRejected:
+            return frame.model_copy(
+                update={
+                    "phase": "idle",
+                    "plan_needs_revision": frame.request.planning_required,
+                    "messages": (
+                        *frame.messages,
+                        "Work authority, ownership or source inputs changed during reasoning. "
+                        "Refresh current inputs before continuing; the contact remains charged.",
+                    ),
+                }
+            )
+        active_plan = frame.plan_history[-1] if frame.plan_history else None
+        if decision.kind == "plan":
+            assert decision.plan is not None
+            expected_version = active_plan.version + 1 if active_plan else 1
+            if decision.plan.version != expected_version or set(decision.plan.completion_keys) != {
+                check.key for check in frame.request.checks
+            }:
+                changes["messages"] = (
+                    *frame.messages,
+                    "Plan must use the next version and exactly the original completion keys; "
+                    "it cannot change the requested outcome, authority or limits.",
+                )
+            else:
+                changes.update(
+                    plan_history=(*frame.plan_history, decision.plan),
+                    plan_needs_revision=False,
+                    active_step_key=None,
+                )
+        elif frame.request.planning_required and (active_plan is None or frame.plan_needs_revision):
+            changes["messages"] = (
+                *frame.messages,
+                "Persist a current small plan before invoking tools, waiting or completing. "
+                "Return kind=plan with ordered steps, dependencies, unknowns and exactly "
+                "the original completion keys. Planning uses the existing model allowance.",
+            )
+        elif (
+            frame.request.planning_required
+            and decision.kind in {"invoke", "wait"}
+            and (
+                active_plan is None
+                or decision.step_key not in {step.key for step in active_plan.steps}
+            )
+        ):
+            changes["messages"] = (*frame.messages, "Choose a step_key from the current plan.")
+        elif decision.kind == "invoke":
             assert decision.invocation is not None
             invocation = decision.invocation.model_copy(
                 update={
@@ -182,13 +239,16 @@ class WorkRunner:
                     phase="tool_reserved",
                     tool_calls=frame.tool_calls + 1,
                     invocations=(*frame.invocations, invocation),
+                    active_step_key=decision.step_key,
                 )
         elif decision.kind == "wait":
             assert decision.wait is not None
             if not self.clock.now() < decision.wait.expires_at <= frame.request.deadline:
                 changes["messages"] = (*frame.messages, "Choose a wait inside the work deadline.")
             else:
-                changes.update(status="waiting", wait=decision.wait)
+                changes.update(
+                    status="waiting", wait=decision.wait, active_step_key=decision.step_key
+                )
         elif completion_satisfied(
             frame,
             tuple(operation_id(frame.request.command_id, c) for c in decision.evidence_commands),
@@ -241,6 +301,10 @@ class WorkRunner:
         self._check(principal, frame)
         if frame.phase != "tool_reserved" or frame.pending is None:
             raise ValueError("Persist the tool reservation before dispatch")
+        if frame.request.planning_required and (
+            not frame.plan_history or frame.plan_needs_revision
+        ):
+            raise ToolRejected("plan_required", "Persist a current small plan before dispatch.")
         uncertain = any(
             r.command_id == frame.pending.command_id and r.status == "uncertain"
             for r in frame.results

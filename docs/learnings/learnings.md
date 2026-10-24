@@ -1,5 +1,20 @@
 # Engineering learnings
 
+## 2026-10-23 — Learning must not erase the execution receipt that taught it
+
+A completed delivery can legitimately advance its canonical capability. Requiring the current
+capability version merely to read that old WorkInput hides the successful workflow immediately
+after feedback. Reauthorize the exact historical capability/binding and full source custody;
+check currentness separately before the next model/tool action. Keep retirement and grant
+revocation effective. Exercise feedback -> capability revision -> historical read as well as
+stale-action rejection. Dispatch a kind-specific hook without replacing checks for Goal,
+Evidence or Request inputs. The integration found and corrected both failure families.
+
+Pass the issued canonical Person ID into existing native grounding. Reconstructing a question
+as only a name can introduce ambiguity after Learning already selected the right person.
+Test two same-name candidates and the actual native reply/wait path; an attributed original
+can enter Learning without impersonating the named product /answer actor.
+
 ## 2026-10-23 — An authorized reassessment also needs its actual original-source leads
 
 A request's terms can intentionally retain an older capability reference while Learning assesses
@@ -10730,3 +10745,16 @@ contention and finite model quality from production readiness.
   stale coverage become unknown until actual capture freshness is established. Native controlled
   Learning publication and one unseen transfer do not prove real company participation, sustained
   operation, general reliability or benefit. See the connected-loop report and preserved receipts.
+
+## 2026-10-23 — Prove original custody and actual corrective interaction
+
+A green aggregate condition can conceal a withdrawn or advanced original source, especially when
+a scripted harness refreshes observations immediately. Check exact source receipt authorization
+and currentness independently at reads, model contact, non-effect completion and dispatch; then
+prove native refresh → replan → successful current completion under the original budget.
+
+Controlled replies must inspect actual outgoing revision/packet/correction content and be captured
+after independent provider readback. Reply counts and preconstructed acceptance are not semantic
+proof. Preserve original model/action/event journals before retiring an owned proof database.
+Transitive canonical capability validation must visit the full current closure and release pooled
+connections before recursion. Executable gates and limits are in the [planning report](../reports/company-harness-planning-20261023.md).

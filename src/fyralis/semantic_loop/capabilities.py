@@ -298,20 +298,22 @@ def apply_capability_changes(
                     def check_composition(
                         candidate: CapabilityRecord, seen: set[str], root_id: str
                     ) -> None:
-                        if candidate.capability_id == root_id:
+                        if candidate.capability_id == root_id or candidate.capability_id in seen:
                             raise ValueError("Capability composition cannot contain a cycle")
-                        if candidate.capability_id in seen:
-                            return
                         for nested in candidate.definition.steps:
                             if nested.component is not None:
-                                if nested.component.capability_id == root_id:
-                                    raise ValueError(
-                                        "Capability composition cannot contain a cycle"
-                                    )
                                 descendant = resolved.get(nested.component.capability_id)
                                 if descendant is None:
                                     raise ValueError(
                                         "Read the component closure before composing a program"
+                                    )
+                                if (
+                                    descendant.version != nested.component.version
+                                    or descendant.status != "active"
+                                ):
+                                    raise ValueError(
+                                        "Program component closure must use exact issued active "
+                                        "capabilities; read and correct the nested binding"
                                     )
                                 check_composition(
                                     descendant, seen | {candidate.capability_id}, root_id

@@ -14,13 +14,17 @@ class WorkWorker:
         *,
         principal: Callable[[TenantId, PrincipalId], PrincipalContext | None],
         observe: Callable[[PrincipalContext, str], WorkFrame] | None = None,
+        before_poll: Callable[[int], None] | None = None,
     ):
         self.service, self.principal = service, principal
         self.observe = observe
+        self.before_poll = before_poll
 
     def run_once(self, *, limit: int = 8) -> tuple[WorkFrame, ...]:
         if not 1 <= limit <= 100:
             raise ValueError("A worker poll must be bounded")
+        if self.before_poll is not None:
+            self.before_poll(limit)
         now = self.service.runner.clock.now()
         with self.service.store.connect() as conn:
             rows = conn.execute(

@@ -1,5 +1,23 @@
 # Current implementation context
 
+## 2026-10-23 — Requests and gap learning use the company work engine
+
+Requests now launches gap gathering and explicitly committed fulfillment through the same
+WorkService/WorkRunner/ToolDispatcher and exact canonical capability bindings as Ask/Goal.
+Existing work inputs provide durable Request links; no second executor, capability store,
+link schema, event queue or scheduler was added. Captured originals can be read and applied
+through the existing native identity/State/Learning and same-inquiry reassessment path.
+
+Provider-disabled native proof covers a saved plan, exact recipient identity despite namesakes,
+confirmed outgoing action/wait, matching reply after restart, duplicate/unrelated replies,
+complete and partial answers, bounded tool correction, commitment/execution/report/acceptance
+and outcome learning. Historical execution remains readable after Learning revises a capability;
+changed terms/source access stop further actions. Scoped binding/Goal, old Requests HTTP/pilot,
+composition, public contract, type/lint and TypeScript checks pass. Vitest worker startup failed;
+new controls do not have a DOM/browser qualification. No company APIs, real employees, serving
+pilot configuration, old budgets or pauses were changed. See
+[requirements, paths, proof, failures and remaining limits](../reports/requests-harness-integration-20261023.md).
+
 ## 2026-10-23 — Later Alpen release evidence narrows STR-4392's scope gap
 
 Seven exact archived originals plus an attributed reviewer note entered native identity/State
@@ -161,6 +179,18 @@ are authored over exact archived originals: autonomous discovery, comparative us
 historical forecasting remain unproven. No physical model/embedding call or full company DB copy.
 See [implementation and proof boundaries](../reports/learning-first-class-capabilities-20261022.md)
 and [lifecycle plan](../plans/learning-first-class-capabilities-20261022.md).
+
+## 2026-10-23 — Planned company work and complete controlled Alpen interaction
+
+Ordinary work now uses durable short plans, grounded native company references, attributed Slack
+DM/thread responses, bounded follow-ups and source-backed review acceptance over the same
+executor. The controlled F-77 lifecycle corrects R2→R3, answers a reviewer clarification, verifies
+acceptance and repairs readiness for R4. Selective original-source withdrawal and three currentness
+race boundaries now have native correction-to-success gates. No actual Alpen API is connected;
+the human explicitly requested continuing without it. See [implementation, proof and remaining
+qualification](../reports/company-harness-planning-20261023.md). No historical allowance, pause,
+company data or serving host changed.
+
 
 ## 2026-10-23 — Company work learns and transfers a controlled procedure
 

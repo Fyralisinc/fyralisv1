@@ -4,11 +4,17 @@ import json
 from datetime import timedelta
 
 import pytest
-from fyralis.execution.events import ExternalEvent, ExternalExpectation, WorkEventService
 
 from fyralis.app.capability_request_work import RequestWorkCommand, RequestWorkEvidenceCommand
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 from fyralis.execution import WorkDecision, WorkInput, WorkPlan, WorkPlanStep, WorkWait
+from fyralis.execution.events import ExternalEvent, ExternalExpectation, WorkEventService
+from fyralis.execution.grounding import (
+    CompanyReferenceCandidate,
+    CompanyReferenceResolver,
+    GroundedReference,
+)
+from fyralis.foundation import AccessLabel
 from tests.capabilities.test_operations_service import CONFIRMED, OperationalIntake
 from tests.capabilities.test_operations_service import operations_env as operations_env
 from tests.capabilities.test_request_work import assess, install
@@ -17,11 +23,48 @@ from tests.support.app_shared_identity_batch import CONFIG
 from tests.tools.test_dispatch import request
 
 
-def test_planned_question_verified_native_reply_restart_and_same_inquiry_learning(operations_env):
+@pytest.mark.parametrize("confirmed", [False, True])
+def test_planned_question_verified_native_reply_restart_and_same_inquiry_learning(
+    operations_env, confirmed
+):
     e = operations_env
     services, state, _, _ = install(e, external=True)
     r = assess(e)
     bridge, work = e.app.capability_request_work, services["work"]
+    refs = tuple(
+        CompanyReferenceCandidate(
+            reference=GroundedReference(
+                key="person",
+                connection_id="jira",
+                native_kind="person",
+                native_id=native,
+                canonical_id=str(obj.object_id),
+                source_reference=str(e.private.evidence_id),
+                source_version=e.private.stable_payload_digest,
+                access=AccessLabel(tenant_id=e.tenant),
+            ),
+            aliases=("Maya",),
+        )
+        for native, obj in (("native-maya", e.actors["Maya"]), ("other-maya", e.actors["loader"]))
+    )
+    resolver = CompanyReferenceResolver(
+        candidates=lambda p: refs,
+        current=lambda p, ref: (
+            e.app.evidence.get(p.tenant_id, e.private.evidence_id, p) is not None
+        ),
+        policy_id="request-question",
+        policy_version=1,
+        kind="execute",
+        required_keys=("person",),
+    )
+    prepare = work.prepare
+
+    def grounded_prepare(p, command_id, message, outcome, kind):
+        resolved = resolver(p, message, outcome, kind)
+        assert resolved.status == "resolved" and resolved.references[0].native_id == "native-maya"
+        return prepare(p, command_id, message, outcome, kind)
+
+    work.prepare = grounded_prepare
     state["grant"] = state["grant"].model_copy(
         update={
             "tenant_id": e.tenant,
@@ -98,9 +141,14 @@ def test_planned_question_verified_native_reply_restart_and_same_inquiry_learnin
         update={
             "source_item_key": "event-maya-answer",
             "revision_key": "r1",
-            "content": "CementCo: "
-            + CONFIRMED
-            + " Planner confirms this request's allocation and booking.",
+            "content": (
+                "CementCo: "
+                + CONFIRMED
+                + " Planner confirms this request's allocation and booking."
+            )
+            if confirmed
+            else "CementCo: Stock is present, but this request's allocation "
+            "and booking are still unknown.",
             "author_locator": "person-object:" + str(e.actors["Maya"].object_id),
             "source_locator": "fixture://captured-native/maya-answer",
         }
@@ -162,7 +210,12 @@ def test_planned_question_verified_native_reply_restart_and_same_inquiry_learnin
     learned = bridge.learn(
         e.planner, r.request_id, command, runner=SharedIdentityBatchRunner(e.app, intake, CONFIG)
     ).request
-    assert learned.status == "ready" and learned.assessment.assessment.capability.version == 2
+    assert learned.status == ("ready" if confirmed else "needs_information")
+    assert learned.assessment.assessment.capability.version == (2 if confirmed else 1)
+    if not confirmed:
+        assert learned.assessment.assessment.missing_conditions
+        assert learned.assessment.human_question is not None and learned.commitment is None
     assert learned.assessment.investigation_id == r.assessment.investigation_id
     assert source.evidence_id in learned.evidence_ids
     assert len(bridge.list(e.planner, r.request_id)) == 1
+    assert events.replay(e.planner, "jira", "maya-answer").status == "delivered"

@@ -38,6 +38,8 @@ class CompletionCheck(Contract):
 
 class WorkRequest(Contract):
     command_id: Key
+    admission_id: Key | None = Field(default=None, exclude_if=lambda value: value is None)
+    planning_required: bool = Field(default=True, exclude_if=lambda value: value is True)
     instruction_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -104,14 +106,47 @@ class WorkWait(Contract):
         return self
 
 
+class WorkPlanStep(Contract):
+    key: Key
+    action: Text
+    depends_on: Annotated[tuple[Key, ...], Field(max_length=12)] = ()
+
+
+class WorkPlan(Contract):
+    version: Annotated[int, Field(ge=1, le=1000)]
+    reason: Text
+    steps: Annotated[tuple[WorkPlanStep, ...], Field(min_length=1, max_length=12)]
+    completion_keys: Annotated[tuple[Key, ...], Field(min_length=1, max_length=24)]
+    unknowns: Annotated[tuple[Text, ...], Field(max_length=12)] = ()
+
+    @model_validator(mode="after")
+    def coherent(self) -> "WorkPlan":
+        seen: set[str] = set()
+        for step in self.steps:
+            if step.key in seen or len(set(step.depends_on)) != len(step.depends_on):
+                raise ValueError("Plan steps and dependencies must be unique")
+            if not set(step.depends_on) <= seen:
+                raise ValueError("Plan dependencies must name preceding steps")
+            seen.add(step.key)
+        if len(set(self.completion_keys)) != len(self.completion_keys):
+            raise ValueError("Plan completion keys must be unique")
+        return self
+
+
 class WorkDecision(Contract):
-    kind: Literal["invoke", "wait", "complete"]
+    kind: Literal["plan", "invoke", "wait", "complete"]
+    plan: WorkPlan | None = None
+    step_key: Key | None = None
     invocation: ToolInvocation | None = None
     wait: WorkWait | None = None
     evidence_commands: tuple[Key, ...] = ()
 
     @model_validator(mode="after")
     def coherent(self) -> "WorkDecision":
+        if (self.kind == "plan") != (self.plan is not None):
+            raise ValueError("Only plan carries a plan")
+        if self.step_key is not None and self.kind not in {"invoke", "wait"}:
+            raise ValueError("Only invoke or wait identifies a plan step")
         if (self.kind == "invoke") != (self.invocation is not None):
             raise ValueError("Only invoke carries a tool command")
         if (self.kind == "wait") != (self.wait is not None):
@@ -123,7 +158,7 @@ class WorkDecision(Contract):
 
 class WorkInput(Contract):
     key: Key
-    kind: Literal["capability", "evidence", "goal", "capability_request"]
+    kind: Literal["capability", "capability_request", "evidence", "goal"]
     reference: Key
     version: Key
     content_json: Annotated[str, Field(max_length=64000)]
@@ -148,6 +183,9 @@ class WorkFrame(Contract):
     invalidated_commands: tuple[Key, ...] = ()
     outcome: OutcomeAssessment | None = None
     repairs: int = 0
+    plan_history: tuple[WorkPlan, ...] = ()
+    plan_needs_revision: bool = False
+    active_step_key: Key | None = None
 
 
 class WorkContext(Contract):

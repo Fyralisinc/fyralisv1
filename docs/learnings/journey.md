@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-10-23 — Requests joins the shared engine and returns replies to Learning
+
+The coordinated integration combines the capability/pilot history with harness checkpoint
+`efa71087`. Requests keeps business terms and human commitment/acceptance; native Work owns
+planning, tools, waits and controls. Exact canonical capabilities and existing source disclosure
+remain shared. The full provider-disabled return path, including an incomplete answer, is
+qualified through native event delivery, intake, capability publication and same-inquiry
+reassessment. The saved Alpen review host remains unchanged with no executor installed.
+[Proof and boundaries](../reports/requests-harness-integration-20261023.md).
+
 ## Current position — 2026-10-23 — Later archive evidence narrows the same STR-4392 inquiry
 
 Native intake and the app's existing Learn command process seven later originals plus an
@@ -449,6 +459,10 @@ HTTP workflow passes and the actual release original opens in the app. Current, 
 reusable lesson and existing pilot TODO progress are updated. No architecture decision, new
 deferral, schema/migration, frontend or provider-policy change. [Full receipt boundaries](../reports/alpen-str4392-later-evidence-20261023.md).
 ## Current position — 2026-10-23 — Integrated company harness implementation in progress
+
+The planning continuation now qualifies the complete controlled report/reviewer/R4 repair
+loop, grounded admission and original source-output custody. Real company APIs remain explicitly
+held. See the [planning checkpoint](../reports/company-harness-planning-20261023.md).
 
 The new branch combines the current Ask/founder journey with main history and incremental
 first-class capability/inquiry work. Durable work/controls, scoped tools, demonstrations, canonical
@@ -24927,3 +24941,28 @@ human pause or concurrent founder work was activated/overwritten. Updated scope,
 and proof lessons, resumed status and installation notes. Full tool breadth, authentic company
 participation, capture freshness, sustained outcomes and adopted benefit remain active requirements.
 See [requirement, paths, proof and cleanup](../reports/company-harness-connected-loop-20261023.md).
+
+## 2026-10-23 — Plan, ground and verify a complete maintained company interaction
+
+Implemented five parallel tasks over the existing executor: durable plans, grounded admission,
+external replies/follow-ups, exact Slack operations and source-backed verification, then full Alpen
+qualification. The controlled native workflow now corrects an old report, handles reviewer
+clarification, verifies exact acceptance and repairs after R4. Independent source-custody review
+found aggregate-only checks insufficient; original receipts now remain authorized separately from
+current reuse, with successful refresh/replan proof. Canonical transitive currentness also covers
+retired/changed descendants without holding the recursive pool connection. Scoped native, type,
+lint, migration, contract and architecture-delta gates pass. The [report](../reports/company-harness-planning-20261023.md)
+records lifecycle and explicit proof limits. Real company APIs remain held by the human; parallel
+Requests integration uses the same engine. Existing source/history/data/budgets/pauses are preserved.
+
+## 2026-10-23 — Coordinate Requests with company-harness execution
+
+Combined the two committed foundations in an isolated managed worktree and merged the safe
+engine checkpoint, preserving the active pilot and the other chat's unrelated dirty work.
+A thin coordinator links exact Request inputs to native work and returns captured originals
+through existing intake/Learning. Provider-disabled integrated success, incomplete-answer,
+correction, authority/source/currentness, replay/restart and human acceptance gates pass.
+Repaired the retired human-report producer and historical/current binding-read separation,
+restored whole documentation sections after merge, and preserved all failure receipts.
+No second architecture, background continuation, paid call or real company effect was added.
+See [scope, executed proof and limits](../reports/requests-harness-integration-20261023.md).

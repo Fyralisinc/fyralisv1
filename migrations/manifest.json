@@ -198,7 +198,10 @@
         "tool_execution/001_actions.sql",
         "tool_execution/002_work.sql",
         "tool_execution/003_bindings.sql",
-        "tool_execution/004_authority.sql"
+        "tool_execution/004_authority.sql",
+        "tool_execution/005_external_events.sql",
+        "tool_execution/006_work_admissions.sql",
+        "tool_execution/007_external_followups.sql"
       ]
     }
   ]

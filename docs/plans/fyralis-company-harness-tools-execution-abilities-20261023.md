@@ -360,6 +360,14 @@ or a successful API status code cannot substitute for it.
 
 ## 9 E1 Prove the smallest work execution loop
 
+2026-10-23 planning requirement: after enough authorized context to understand the request, the
+same execution model must create and persist a short versioned plan before invoking a tool.
+The plan names steps, dependencies, unknowns and the original completion keys; it grants no
+authority. Execute -> inspect -> revise the plan -> continue. Revisions preserve history, record
+why they changed, and keep the outcome/limits fixed. Planning uses the same work allowance and
+survives restart. Steering or a material dependency change requires a current plan before further
+effects. See the [concrete continuation tasks](fyralis-company-harness-implementation-spec-20261023.md#2026-10-23-continuation-explicit-planning-and-complete-interaction).
+
 Add one bounded execution driver over the T3 tool service. Initially use an in-memory work
 checkpoint with a scripted provider and controlled adapters to prove the loop before adding
 durable work tables, dashboards or a scheduler.

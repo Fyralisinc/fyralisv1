@@ -6,15 +6,35 @@ from fyralis.execution.contracts import (
     WorkDecision,
     WorkFrame,
     WorkInput,
+    WorkPlan,
+    WorkPlanStep,
     WorkRequest,
     WorkWait,
+)
+from fyralis.execution.grounding import (
+    CompanyReferenceCandidate,
+    CompanyReferenceResolver,
+    GroundedReference,
+    GroundedWorkAdmission,
+    GroundedWorkPolicy,
+    GroundingResult,
+    WorkPreparationNeeded,
 )
 from fyralis.execution.preparation import WorkPreparer, WorkTemplate
 from fyralis.execution.runner import WorkModel, WorkRunner, completion_satisfied
 
 __all__ = [
     "CaseMeasurement",
+    "CompanyReferenceCandidate",
+    "CompanyReferenceResolver",
     "CompletionCheck",
+    "EventDelivery",
+    "ExternalEvent",
+    "ExternalExpectation",
+    "GroundedReference",
+    "GroundedWorkAdmission",
+    "GroundedWorkPolicy",
+    "GroundingResult",
     "ImprovementComparison",
     "MaintainedOutcome",
     "OutcomeAssessment",
@@ -23,10 +43,14 @@ __all__ = [
     "WorkConflict",
     "WorkContext",
     "WorkDecision",
+    "WorkEventService",
     "WorkFrame",
     "WorkInput",
     "WorkLease",
     "WorkModel",
+    "WorkPlan",
+    "WorkPlanStep",
+    "WorkPreparationNeeded",
     "WorkPreparer",
     "WorkRequest",
     "WorkRunner",
@@ -39,6 +63,12 @@ __all__ = [
     "completion_satisfied",
 ]
 
+from fyralis.execution.events import (
+    EventDelivery,
+    ExternalEvent,
+    ExternalExpectation,
+    WorkEventService,
+)
 from fyralis.execution.improvement import (
     CaseMeasurement,
     ImprovementComparison,

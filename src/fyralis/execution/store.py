@@ -143,6 +143,7 @@ class PostgresWorkStore:
                             "status": "queued",
                             "wait": None,
                             "outcome": outcome,
+                            "plan_needs_revision": frame.request.planning_required,
                             "messages": (
                                 *frame.messages,
                                 "Refresh the mandate's expiring source observations.",
