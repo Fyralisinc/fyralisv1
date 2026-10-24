@@ -191,11 +191,12 @@ class WorkService:
                 if (
                     frame.status != "waiting"
                     or frame.wait is None
+                    or frame.wait.reason != "human_decision"
                     or frame.wait.key != wait_key
                     or frame.wait.expires_at <= now
                     or not message.strip()
                 ):
-                    raise WorkConflict("Reply to the exact current unexpired wait")
+                    raise WorkConflict("Reply to the exact current unexpired human decision wait")
             elif kind == "resume":
                 if frame.status != "needs_attention":
                     raise WorkConflict("Only attention work needs explicit resumption")

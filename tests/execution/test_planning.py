@@ -132,7 +132,7 @@ def test_native_restart_steer_replan_and_verified_completion(work_database):
         kind="steer",
         message="Inspect the finding before completing",
     )
-    assert steered.plan_needs_revision
+    assert steered.plan_needs_revision and steered.active_step_key is None
     blocked = restarted.tick(P, req.command_id)
     assert not state["calls"] and blocked.model_calls == 2
     revised = restarted.tick(P, req.command_id)
@@ -142,3 +142,79 @@ def test_native_restart_steer_replan_and_verified_completion(work_database):
     assert done.status == "completed" and done.model_calls == 5 and done.tool_calls == 1
     assert len(state["calls"]) == 1 and done.request == req
     assert restarted.read(P, req.command_id).plan_history == (plan(), plan(version=2))
+
+
+def test_native_duplicate_plans_correct_to_action_and_completion_under_original_budget(
+    work_database,
+):
+    svc, _, _ = service(
+        work_database,
+        [
+            WorkDecision(kind="plan", plan=plan()),
+            WorkDecision(kind="plan", plan=plan()),
+            WorkDecision(kind="plan", plan=plan(version=2)),
+        ],
+    )
+    req = frame(
+        command_id="duplicate-plan-correction", planning_required=True, max_model_calls=5
+    ).request
+    svc.submit(P, req)
+    initial = svc.tick(P, req.command_id)
+    assert initial.plan_history == (plan(),) and initial.model_calls == 1
+    duplicate = svc.tick(P, req.command_id)
+    assert duplicate.plan_history == initial.plan_history and duplicate.model_calls == 2
+    assert "already saved" in duplicate.messages[-1] and "kind=invoke" in duplicate.messages[-1]
+    unnecessary = svc.tick(P, req.command_id)
+    assert unnecessary.plan_history == initial.plan_history and unnecessary.model_calls == 3
+    assert "already saved" in unnecessary.messages[-1] and unnecessary.tool_calls == 0
+    restarted, state, model = service(
+        work_database,
+        [
+            WorkDecision(
+                kind="invoke",
+                invocation=request('{"resource_id":"F-1","count":2}', command="after-plan"),
+                step_key="inspect",
+            ),
+            WorkDecision(kind="complete", evidence_commands=("after-plan",)),
+        ],
+    )
+    invoked = restarted.tick(P, req.command_id)
+    assert "already saved" in model.contexts[0].frame.messages[-1]
+    assert invoked.active_step_key == "inspect" and invoked.tool_calls == 1
+    completed = restarted.tick(P, req.command_id)
+    assert completed.status == "completed" and completed.model_calls == 5
+    assert completed.request == req and completed.plan_history == initial.plan_history
+    assert len(state["calls"]) == 1
+
+
+def test_after_a_step_replanning_preserves_version_and_completion_key_checks():
+    dispatcher, state, _ = setup()
+    runner = WorkRunner(
+        dispatcher,
+        Script(
+            [
+                WorkDecision(kind="plan", plan=plan()),
+                WorkDecision(
+                    kind="invoke",
+                    invocation=request('{"resource_id":"F-1","count":2}', command="inspected"),
+                    step_key="inspect",
+                ),
+                WorkDecision(kind="plan", plan=plan(version=3)),
+                WorkDecision(kind="plan", plan=plan(version=2, keys=("easier",))),
+                WorkDecision(kind="plan", plan=plan(version=2)),
+                WorkDecision(kind="complete", evidence_commands=("inspected",)),
+            ]
+        ),
+        clock=FrozenClock(NOW),
+    )
+    value = advance(runner, frame(planning_required=True, max_model_calls=6))
+    value = advance(runner, value)
+    assert value.active_step_key == "inspect" and len(state["calls"]) == 1
+    value = advance(runner, value)
+    assert value.plan_history == (plan(),) and "next version" in value.messages[-1]
+    value = advance(runner, value)
+    assert value.plan_history == (plan(),) and "original completion keys" in value.messages[-1]
+    value = advance(runner, value)
+    assert value.plan_history == (plan(), plan(version=2))
+    assert value.active_step_key is None and not value.plan_needs_revision
+    assert advance(runner, value).status == "completed"

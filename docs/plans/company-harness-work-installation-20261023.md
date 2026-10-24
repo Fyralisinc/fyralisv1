@@ -1,6 +1,6 @@
 # Explicit installation of the implemented company-work core
 
-Updated 2026-10-23 for grounded admission, persisted planning, source-backed review, provider
+Updated 2026-10-24 for grounded admission, persisted planning, source-backed review, provider
 responses and finite follow-ups. This is a host runbook, not a completed company installation.
 The [implementation specification](fyralis-company-harness-implementation-spec-20261023.md) owns
 the delivery gates; the [previous connected-loop checkpoint](../reports/company-harness-connected-loop-20261023.md)
@@ -109,7 +109,7 @@ def install_work(evidence, capabilities):
         if item.key.startswith(("observation:", "history:observation:")):
             return observer.input_is_current(principal, item)
         if item.kind == "capability":
-            return execution.authorize_input(principal, item)
+            return execution.input_is_current(principal, item)
         return installed_source_input_is_current(principal, item)
 
     work.authorize_input = authorize_input
@@ -146,6 +146,15 @@ independent qualification, immutable artifact identity and trusted activation. T
 checker/Wasm path does not qualify arbitrary Python/shell or unrestricted provider wrappers.
 
 ## Persist the plan before execution
+
+After a plan is accepted, the runner requires a step before accepting another plan. Explicit
+steering or changed source inputs can require revision even before the first step. Historical
+feedback is an audit trail; the current plan, revision flag and actual results determine what
+remains to do. Replanning cannot replenish allowances.
+
+When `request.maintenance` is present, `kind="complete"` records verified current readiness and
+the runtime creates its own maintained wait. It does not terminate the mandate or prove future
+success. Do not use a provider-response expectation merely as a maintenance timer.
 
 New grounded work must first persist `WorkDecision(kind="plan", plan=WorkPlan(...))`. The plan has
 a monotonic version, reason, at most 12 ordered steps, preceding-step dependencies, unknowns and
@@ -220,6 +229,10 @@ remain ambiguous. Cancelled, expired and replaced waits cannot wake. Responses a
 queued/running follow-up work remain pending; `replay`/`retry_pending` recover them against a
 later unique current wait without inventing a child reply identity. Saved source custody is
 reauthorized on replay. Retrying receipt delivery is not resending a message.
+
+Each new wait episode needs a fresh wait/expectation identity. A consumed or closed expectation
+cannot be registered as a new current wait; its original-version registration remains replayable
+for lost-response recovery. Do not answer an unchanged settled wait repeatedly in a host driver.
 
 `follow_up_at=()` is the default. An installed policy may issue at most six unique, ordered,
 timezone-aware future timestamps before expectation expiry. `wake_due(principal, limit=...)`

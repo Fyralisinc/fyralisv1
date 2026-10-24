@@ -1,13 +1,18 @@
 import asyncio
 import json
+from datetime import timedelta
 from types import SimpleNamespace
 
+import pytest
+
+from fyralis.execution import WorkDecision, WorkWait
 from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.work import ProductWorkHttpApp
 from tests.execution.test_runner import frame
 from tests.execution.test_work import service
 from tests.execution.test_work import work_database as work_database
 from tests.tools.test_actions import action_database as action_database
+from tests.tools.test_dispatch import NOW, P, request
 
 
 async def call(app, path, method="GET", body=None, authenticated=True):
@@ -70,5 +75,65 @@ def test_native_http_submission_replay_control_and_ask_share_work_service(work_d
         )
         assert status == 202 and accepted["work"]["request"]["command_id"] == "ask-work"
         assert not model.contexts
+
+    asyncio.run(workflow())
+
+
+@pytest.mark.parametrize("reason", ["external_event", "human_decision"])
+def test_authenticated_http_reply_requires_exact_current_human_wait(work_database, reason):
+    work_id = "http-reply-" + reason
+    svc, state, model = service(
+        work_database,
+        [
+            WorkDecision(
+                kind="invoke", invocation=request('{"resource_id":"F-1","count":2}', "read")
+            ),
+            WorkDecision(
+                kind="wait",
+                wait=WorkWait(
+                    key="reviewer",
+                    reason=reason,
+                    question="Waiting for the reviewer response",
+                    expires_at=NOW + timedelta(minutes=10),
+                ),
+            ),
+            WorkDecision(kind="complete", evidence_commands=("read",)),
+        ],
+    )
+    app = ProductWorkHttpApp(
+        svc,
+        authenticate=lambda headers: P if headers.get("authorization") == "fixture" else None,
+    )
+
+    async def workflow():
+        status, _ = await call(
+            app, "/work", "POST", frame(command_id=work_id).request.model_dump(mode="json")
+        )
+        assert status == 202
+        svc.tick(P, work_id)
+        waiting = svc.tick(P, work_id)
+        assert waiting.status == "waiting"
+        control = {
+            "command_id": "reply",
+            "expected_version": waiting.version,
+            "kind": "reply",
+            "wait_key": waiting.wait.key,
+            "message": "The reviewer is Arjun",
+        }
+        path = "/work/" + work_id + "/control"
+        assert (await call(app, path, "POST", control, authenticated=False))[0] == 401
+        status, response = await call(app, path, "POST", control)
+        if reason == "external_event":
+            assert status == 409 and response["error"] == "work_version_conflict"
+            assert svc.read(P, work_id) == waiting
+            assert len(model.contexts) == 2 and len(state["calls"]) == 1
+            return
+        assert status == 200 and response["work"]["status"] == "queued"
+        assert (await call(app, path, "POST", control))[1] == response
+        completed = svc.tick(P, work_id)
+        assert completed.status == "completed" and completed.model_calls == 3
+        assert len(state["calls"]) == 1
+        assert (await call(app, path, "POST", control))[1]["work"]["status"] == "completed"
+        assert svc.read(P, work_id).version == completed.version
 
     asyncio.run(workflow())

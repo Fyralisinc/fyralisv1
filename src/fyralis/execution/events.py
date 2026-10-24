@@ -107,7 +107,7 @@ class WorkEventService:
             row = self.work.store._load(conn, principal, work_id, lock=True)
             frame = cast(WorkFrame, row["frame"])
             saved = conn.execute(
-                "SELECT work_id,payload_json FROM tool_execution.external_expectations "
+                "SELECT work_id,payload_json,status FROM tool_execution.external_expectations "
                 "WHERE tenant_id=%s AND principal_id=%s AND expectation_id=%s",
                 (*self.work.store.key(principal, work_id)[:2], expectation.expectation_id),
             ).fetchone()
@@ -121,6 +121,19 @@ class WorkEventService:
             ):
                 raise PermissionError("External expectation requires current host admission")
             if saved:
+                if (
+                    saved[2] in {"consumed", "closed"}
+                    and frame.status == "waiting"
+                    and frame.wait is not None
+                    and frame.wait.key == expectation.wait_key
+                    and expected_version == row["version"]
+                ):
+                    raise WorkConflict(
+                        "This expectation is already settled. "
+                        "Use a fresh wait/expectation identity for the current wait. "
+                        "Replay the original registration version only to "
+                        "recover its receipt."
+                    )
                 return expectation
             now = self.work.runner.clock.now()
             if row["version"] != expected_version:

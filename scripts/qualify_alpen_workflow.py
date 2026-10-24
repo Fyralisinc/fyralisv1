@@ -6,8 +6,10 @@ source, tool, failure and database retirement receipts; never touch a historical
 """
 
 import argparse
+import hashlib
 import json
 import os
+import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -16,8 +18,10 @@ import psycopg
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
+from fyralis.execution import WorkConflict
 from fyralis.providers import CodexWorkModel
 from fyralis.providers.codex_transport import CodexCliConfig
+from fyralis.providers.work import GUIDANCE
 from scripts.migrate import apply_migrations
 from tests.support.alpen_work import CASE, AlpenWorkflow, P
 from tests.tools.test_slack_work import slack
@@ -27,11 +31,40 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--allow-live", required=True, action="store_true")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--max-model-calls", type=int, default=48, choices=range(1, 49))
+    parser.add_argument("--max-model-calls", type=int, default=64, choices=range(1, 73))
     parser.add_argument("--model", default="gpt-6-sol")
     args = parser.parse_args()
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
+    checkout = Path(__file__).resolve().parents[1]
+    source_paths = (
+        "scripts/qualify_alpen_workflow.py",
+        "tests/support/alpen_work.py",
+        "src/fyralis/providers/work.py",
+        "src/fyralis/execution/events.py",
+        "src/fyralis/execution/service.py",
+        "src/fyralis/tools/dispatch.py",
+        "src/fyralis/app/review_verification.py",
+    )
+    (root / "work-guidance.txt").write_text(GUIDANCE)
+    (root / "source-provenance.json").write_text(
+        json.dumps(
+            {
+                "head": subprocess.check_output(
+                    ["git", "rev-parse", "HEAD"], cwd=checkout, text=True
+                ).strip(),
+                "files": {
+                    name: hashlib.sha256((checkout / name).read_bytes()).hexdigest()
+                    for name in source_paths
+                },
+                "uncommitted_qualification_patch": subprocess.check_output(
+                    ["git", "diff", "--", *source_paths], cwd=checkout, text=True
+                ),
+            },
+            indent=2,
+        )
+        + "\n"
+    )
 
     def receipt(event, **details):
         payload = {"at": datetime.now(UTC).isoformat(), "event": event, **details}
@@ -92,6 +125,9 @@ def main():
         receipt("admitted", request=frame.request.model_dump(mode="json"))
         report_replies = 0
         reviewer_replies = 0
+        wait_corrections = 0
+        maintenance_corrections = 0
+        answered_waits = set()
         revision_changed = False
         for _ in range(args.max_model_calls + 8):
             frame = workflow.tick()
@@ -125,6 +161,29 @@ def main():
                     continue
                 success = report_replies >= 3 and reviewer_replies >= 3
                 break
+            wait_episode = (frame.wait.key, frame.version)
+            if wait_episode in answered_waits:
+                raise WorkConflict("The same wait did not advance after its controlled reply")
+            if workflow.verifier.verify(P, CASE).acceptance == "satisfied":
+                if maintenance_corrections >= 1:
+                    raise WorkConflict("Ready checkpoint still awaits explicit completion")
+                maintenance_corrections += 1
+                workflow.work.control_intent(
+                    P,
+                    workflow.work_id,
+                    command_id="correct-maintenance-checkpoint",
+                    kind="steer",
+                    message=(
+                        "Current source-backed acceptance is satisfied. Obtain or use the "
+                        "current installed verifier result and return kind=complete with its "
+                        "evidence command to record a ready checkpoint. The runtime preserves "
+                        "the maintenance mandate and waits for source changes; completion "
+                        "does not claim future success. Do not request another reviewer reply "
+                        "merely to represent a maintenance timer."
+                    ),
+                )
+                receipt("explicit_maintenance_correction", corrections=maintenance_corrections)
+                continue
             outgoing = next(
                 (
                     result
@@ -141,7 +200,30 @@ def main():
             # expect accepts local command identity; lookup the preserved invocation through
             # the prefix-stable operation_id mapping by passing its already namespaced ID.
             assert operation_id(workflow.work_id, outgoing.command_id) == outgoing.command_id
-            expectation = workflow.expect(outgoing.command_id, data["resource_id"])
+            try:
+                expectation = workflow.expect(outgoing.command_id, data["resource_id"])
+            except WorkConflict:
+                # Explicit controlled operator correction through the existing native controls.
+                # Do not translate the wait or weaken provider-event registration. Other
+                # conflicts remain failures, and correction cannot replenish the original work.
+                if frame.wait.reason != "human_decision" or wait_corrections >= 2:
+                    raise
+                wait_corrections += 1
+                workflow.work.control_intent(
+                    P,
+                    workflow.work_id,
+                    command_id=f"correct-provider-wait-{wait_corrections}",
+                    kind="steer",
+                    message=(
+                        "The confirmed request awaits a response through Slack. Use an "
+                        "external_event wait for that provider response; human_decision is "
+                        "only for a decision requested from me through the native work controls. "
+                        "Revise the plan and correct the wait without resending the request."
+                    ),
+                )
+                receipt("explicit_wait_correction", corrections=wait_corrections)
+                continue
+            answered_waits.add(wait_episode)
             if data["resource_id"] == "UROHAN":
                 report_replies += 1
                 revision = (
@@ -162,6 +244,8 @@ def main():
         receipt(
             "qualification_result",
             status="passed" if success else "failed",
+            explicit_wait_corrections=wait_corrections,
+            explicit_maintenance_corrections=maintenance_corrections,
             work=final.model_dump(mode="json"),
         )
         if final.status not in {"completed", "failed", "cancelled"}:

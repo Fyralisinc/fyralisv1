@@ -177,9 +177,21 @@ class WorkRunner:
         if decision.kind == "plan":
             assert decision.plan is not None
             expected_version = active_plan.version + 1 if active_plan else 1
-            if decision.plan.version != expected_version or set(decision.plan.completion_keys) != {
-                check.key for check in frame.request.checks
-            }:
+            if (
+                active_plan is not None
+                and frame.active_step_key is None
+                and not frame.plan_needs_revision
+            ):
+                changes["messages"] = (
+                    *frame.messages,
+                    "The current plan is already saved. Continue with kind=invoke or kind=wait "
+                    "using a step_key from that plan, or kind=complete with verified evidence. "
+                    "Do not submit another plan before executing a step unless current inputs "
+                    "or the request require revision.",
+                )
+            elif decision.plan.version != expected_version or set(
+                decision.plan.completion_keys
+            ) != {check.key for check in frame.request.checks}:
                 changes["messages"] = (
                     *frame.messages,
                     "Plan must use the next version and exactly the original completion keys; "

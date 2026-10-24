@@ -10,6 +10,13 @@ from tests.execution.test_runner import frame
 def test_work_transport_closes_schema_and_exposes_only_typed_decision(tmp_path):
     def runner(command, prompt, workspace, timeout):
         assert "WORK_CONTEXT_JSON" in prompt
+        assert "reason=human_decision is only" in prompt
+        assert "uses reason=external_event, including a human" in prompt
+        assert "wait rather\nthan repeatedly polling unchanged history" in prompt
+        assert "kind=complete with current confirmed evidence records a READY" in prompt
+        assert "Each new wait episode needs a fresh key" in prompt
+        assert "continue its next action rather than planning again" in prompt
+        assert "Historical messages are an audit trail" in prompt
         schema = json.loads((workspace / "company-work-response.schema.json").read_text())
 
         def check(value):

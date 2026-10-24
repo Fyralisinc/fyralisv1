@@ -14,7 +14,11 @@ const waiting: WorkFrame = {
   },
   status: "waiting",
   version: 7,
-  wait: { key: "reviewer", question: "Who is the reviewer?" },
+  wait: {
+    key: "reviewer",
+    question: "Who is the reviewer?",
+    reason: "human_decision",
+  },
   pending: null,
   messages: [],
   results: [],
@@ -62,6 +66,44 @@ it("keeps uncertain effects visible after cancellation", async () => {
   expect(
     screen.getByRole("button", { name: "Check the recorded operation" }),
   ).toBeInTheDocument();
+});
+
+it("waits for provider evidence while keeping steering available", async () => {
+  const external: WorkFrame = {
+    ...waiting,
+    wait: {
+      key: "provider-report",
+      question: "Waiting for the Slack reviewer's report",
+      reason: "external_event",
+    },
+  };
+  vi.mocked(api.readWork).mockResolvedValue({ work: external });
+  vi.mocked(api.controlWork).mockResolvedValue({
+    work: { ...external, status: "queued", wait: null, version: 8 },
+  });
+  render(<WorkReceipt initial={external} />);
+  await waitFor(() => expect(api.readWork).toHaveBeenCalledWith("review/123"));
+  expect(
+    screen.queryByRole("button", { name: "Send reply" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByText("Waiting for the Slack reviewer's report"),
+  ).toBeInTheDocument();
+  fireEvent.change(screen.getByRole("textbox"), {
+    target: { value: "Use the existing review thread" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Update direction" }));
+  await waitFor(() =>
+    expect(api.controlWork).toHaveBeenCalledWith(
+      "review/123",
+      expect.objectContaining({
+        kind: "steer",
+        expected_version: 7,
+        wait_key: null,
+        message: "Use the existing review thread",
+      }),
+    ),
+  );
 });
 
 it("renders the confirmed artifact and reconciles stopped work without resuming", async () => {

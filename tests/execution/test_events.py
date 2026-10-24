@@ -829,3 +829,270 @@ def test_deferred_followup_does_not_starve_later_eligible_work_at_poll_limit(eve
     assert other_work.read(principal, "eligible-second").status == "queued"
     assert work.read(principal, "deferred-first") == first
     assert len(state["calls"]) == len(other_state["calls"]) == 1
+
+
+def test_wrong_human_wait_corrects_to_provider_wait_and_completes_with_original_limits(
+    event_database,
+):
+    """A misclassified Slack response wait receives native correction, never relaxed admission."""
+    work_id = "provider-wait-reason-correction"
+
+    def plan(version):
+        return WorkDecision(
+            kind="plan",
+            plan=WorkPlan(
+                version=version,
+                reason="Obtain and verify the current provider response",
+                steps=(WorkPlanStep(key="review", action="Request and inspect provider evidence"),),
+                completion_keys=("current-response",),
+            ),
+        )
+
+    mistaken_wait = WorkWait(
+        key="reviewer-response",
+        reason="human_decision",
+        question="Await the Slack reviewer's current R3 response",
+        expires_at=NOW + timedelta(minutes=10),
+    )
+    work, events, state = event_service(
+        event_database,
+        [
+            plan(1),
+            WorkDecision(kind="invoke", step_key="review", invocation=request(command="request")),
+            WorkDecision(kind="wait", step_key="review", wait=mistaken_wait),
+        ],
+    )
+    original = frame(
+        command_id=work_id,
+        planning_required=True,
+        max_model_calls=8,
+        checks=(
+            CompletionCheck(
+                key="current-response",
+                description="Verify the response's actual current revision",
+                tool=REF,
+                pointer="/content_json",
+                equals_json=json.dumps(canonical_json({"revision": "R3"})),
+            ),
+        ),
+    ).request
+    work.submit(P, original)
+    for _ in range(3):
+        mistaken = work.tick(P, work_id)
+    assert mistaken.status == "waiting" and mistaken.wait.reason == "human_decision"
+    expectation = expected(mistaken)
+    with pytest.raises(WorkConflict, match="exact current unexpired external wait"):
+        events.register(P, work_id, expectation, expected_version=mistaken.version)
+    assert work.read(P, work_id) == mistaken
+    assert mistaken.model_calls == 3 and mistaken.tool_calls == 1
+
+    feedback = (
+        "The Slack reviewer's response must arrive through verified provider capture. "
+        "Revise the plan and wait with reason=external_event; human_decision is only for "
+        "a decision from the authenticated requester. Preserve the current outcome and limits."
+    )
+    corrected = work.control_intent(
+        P, work_id, command_id="correct-provider-wait", kind="steer", message=feedback
+    )
+    assert corrected.status == "queued" and corrected.plan_needs_revision
+    assert corrected.request == original and corrected.model_calls == 3
+    assert (
+        work.control_intent(
+            P, work_id, command_id="correct-provider-wait", kind="steer", message=feedback
+        )
+        == corrected
+    )
+    work.runner.model = Script(
+        [
+            plan(2),
+            WorkDecision(
+                kind="wait",
+                step_key="review",
+                wait=mistaken_wait.model_copy(update={"reason": "external_event"}),
+            ),
+            plan(3),
+            WorkDecision(
+                kind="invoke",
+                step_key="review",
+                invocation=request('{"resource_id":"F-1","count":3}', "verify-response"),
+            ),
+            WorkDecision(kind="complete", evidence_commands=("verify-response",)),
+        ]
+    )
+    work.tick(P, work_id)
+    waiting_for_provider = work.tick(P, work_id)
+    assert waiting_for_provider.wait.reason == "external_event"
+    assert len(waiting_for_provider.plan_history) == 2 and waiting_for_provider.model_calls == 5
+    # Requester prose cannot impersonate the provider response even after explicit correction.
+    with pytest.raises(WorkConflict, match="active human decision"):
+        work.control_intent(
+            P, work_id, command_id="not-a-provider-response", kind="reply", message="R3 is ready"
+        )
+    with pytest.raises(WorkConflict, match="unexpired human decision wait"):
+        work.control(
+            P,
+            work_id,
+            command_id="direct-requester-is-not-provider",
+            expected_version=waiting_for_provider.version,
+            kind="reply",
+            message="R3 is ready",
+            wait_key=waiting_for_provider.wait.key,
+        )
+    assert work.read(P, work_id) == waiting_for_provider
+    expectation = expected(waiting_for_provider)
+    events.register(P, work_id, expectation, expected_version=waiting_for_provider.version)
+    received = events.ingest(P, response("corrected-provider-wait-response", expectation)).frame
+    assert received.status == "queued" and received.plan_needs_revision
+    assert received.model_calls == 5 and received.tool_calls == 1
+    state["artifact"] = json.loads(received.inputs[-1].content_json)["revision"]
+    work.tick(P, work_id)
+    work.tick(P, work_id)
+    completed = work.tick(P, work_id)
+    assert completed.status == "completed" and completed.request == original
+    assert completed.model_calls == 8 and completed.tool_calls == 2
+    assert len(completed.plan_history) == 3 and len(state["calls"]) == 2
+
+
+@pytest.mark.parametrize("settled_status", ["consumed", "closed"])
+def test_settled_expectation_replay_cannot_register_reused_current_wait_and_corrects(
+    event_database, settled_status
+):
+    work_id = "settled-expectation-" + settled_status
+    version = 0
+
+    def next_plan():
+        nonlocal version
+        version += 1
+        return WorkDecision(
+            kind="plan",
+            plan=WorkPlan(
+                version=version,
+                reason="Obtain current provider evidence with distinct wait identity",
+                steps=(WorkPlanStep(key="report", action="Request and verify the current report"),),
+                completion_keys=("current-report",),
+            ),
+        )
+
+    def external_wait(key):
+        return wait(key).model_copy(update={"step_key": "report"})
+
+    work, events, state = event_service(
+        event_database,
+        [
+            next_plan(),
+            WorkDecision(kind="invoke", step_key="report", invocation=request(command="request")),
+            external_wait("maintain"),
+        ],
+    )
+    original = frame(
+        command_id=work_id,
+        planning_required=True,
+        max_model_calls=11 if settled_status == "consumed" else 13,
+        checks=(
+            CompletionCheck(
+                key="current-report",
+                description="Verify current report",
+                tool=REF,
+                pointer="/content_json",
+                equals_json=json.dumps(canonical_json({"revision": "R3"})),
+            ),
+        ),
+    ).request
+    work.submit(P, original)
+
+    def advance(decisions):
+        work.runner.model = Script(decisions)
+        for _ in decisions:
+            result = work.tick(P, work_id)
+            assert result.status != "needs_attention", result.messages
+        return result
+
+    for _ in range(3):
+        initial_wait = work.tick(P, work_id)
+    old = expected(initial_wait)
+    events.register(P, work_id, old, expected_version=initial_wait.version)
+    if settled_status == "closed":
+        work.control_intent(
+            P,
+            work_id,
+            command_id="different-wait",
+            kind="steer",
+            message="Wait for the replacement provider response using its own identity.",
+        )
+        advance([next_plan(), external_wait("different-response")])
+    first_response = response("old-event-" + settled_status, old, "R2")
+    delivered = events.ingest(P, first_response)
+    assert delivered.status == ("delivered" if settled_status == "consumed" else "ignored")
+    with event_database() as conn:
+        assert conn.execute(
+            "SELECT status FROM tool_execution.external_expectations WHERE expectation_id=%s",
+            (old.expectation_id,),
+        ).fetchone() == (settled_status,)
+    if settled_status == "closed":
+        work.control_intent(
+            P,
+            work_id,
+            command_id="reuse-old-wait",
+            kind="steer",
+            message="Inspect the latest response and continue the original bounded request.",
+        )
+    reused_wait = advance([next_plan(), external_wait("maintain")])
+    # A lost registration response still recovers the original receipt under current access.
+    assert events.register(P, work_id, old, expected_version=initial_wait.version) == old
+    with pytest.raises(WorkConflict, match="Use a fresh wait/expectation identity"):
+        events.register(P, work_id, old, expected_version=reused_wait.version)
+    assert work.read(P, work_id) == reused_wait
+
+    work.control_intent(
+        P,
+        work_id,
+        command_id="fresh-response-identity",
+        kind="steer",
+        message="The old expectation is settled. Replan, use a fresh wait and expectation "
+        "identity, and obtain the current report within the original allowance.",
+    )
+    fresh_wait = advance(
+        [
+            next_plan(),
+            WorkDecision(
+                kind="invoke",
+                step_key="report",
+                invocation=request(
+                    canonical_json(
+                        {
+                            "resource_id": "F-1",
+                            "count": 2,
+                            "thread_ts": old.thread_id,
+                        }
+                    ),
+                    "corrected-request",
+                ),
+            ),
+            external_wait("fresh-report-response"),
+        ]
+    )
+    fresh = expected(
+        fresh_wait,
+        expectation_id=work_id + "-fresh",
+        thread_id=old.thread_id,
+    )
+    events.register(P, work_id, fresh, expected_version=fresh_wait.version)
+    current_event = response("fresh-event-" + settled_status, fresh)
+    received = events.ingest(P, current_event).frame
+    state["artifact"] = json.loads(received.inputs[-1].content_json)["revision"]
+    completed = advance(
+        [
+            next_plan(),
+            WorkDecision(
+                kind="invoke",
+                step_key="report",
+                invocation=request('{"resource_id":"F-1","count":3}', "verify-current"),
+            ),
+            WorkDecision(kind="complete", evidence_commands=("verify-current",)),
+        ]
+    )
+    assert completed.status == "completed" and completed.request == original
+    assert completed.model_calls == original.max_model_calls and completed.tool_calls == 3
+    assert len(state["calls"]) == 3
+    assert events.ingest(P, current_event).frame == completed
+    assert events.register(P, work_id, old, expected_version=initial_wait.version) == old

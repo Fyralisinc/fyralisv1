@@ -732,7 +732,11 @@ export interface WorkFrame {
     | "failed"
     | "cancelled";
   version: number;
-  wait: { key: string; question: string } | null;
+  wait: {
+    key: string;
+    question: string;
+    reason: "human_decision" | "external_event";
+  } | null;
   pending: unknown | null;
   messages: string[];
   results: {

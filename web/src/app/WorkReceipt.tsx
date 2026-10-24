@@ -57,6 +57,8 @@ export function WorkReceipt({ initial }: { initial: WorkFrame }) {
     }
   };
   const terminal = ["completed", "failed", "cancelled"].includes(work.status);
+  const canReply =
+    work.status === "waiting" && work.wait?.reason === "human_decision";
   return (
     <section aria-label="Work progress">
       <p>
@@ -91,14 +93,14 @@ export function WorkReceipt({ initial }: { initial: WorkFrame }) {
       {!terminal && (
         <>
           <label>
-            Reply or steer this work
+            {canReply ? "Reply or steer this work" : "Steer this work"}
             <textarea
               value={message}
               maxLength={4000}
               onChange={(event) => setMessage(event.target.value)}
             />
           </label>
-          {work.status === "waiting" && (
+          {canReply && (
             <button
               disabled={busy || !message.trim()}
               onClick={() => void control("reply")}
