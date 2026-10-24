@@ -93,5 +93,8 @@ Current company scope/availability/commitment and genuine fulfillment remain exp
 Proof fixtures use isolated empty databases, never a full company copy. Each fixture checks its
 exact OID and active clients before dropping it and verifies absence afterwards. The original
 small Alpen review database, serving hosts, closed ledgers and all human pauses are preserved.
+Final integration check groups pass 14 scoped checks; both native-event cases also replay the
+same delivered event after Request reassessment without a resend. The closing catalog contains
+no `fyralis_test_*` or `fyralis_tool_actions_*` copies; Data volume reports about 32 GiB available.
 Current/journey, the material single-engine/historical-read decision and reusable lesson are
 updated; TODO records software integration progress without claiming real company acceptance.
