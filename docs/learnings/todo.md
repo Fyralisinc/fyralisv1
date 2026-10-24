@@ -98,6 +98,13 @@ See [scope, receipts and remaining gaps](../reports/learning-first-class-capabil
 
 ## 2026-10-23 — Actual company API activation explicitly held
 
+2026-10-24 actual-app checkpoint: the controlled F-77 workflow now passes normal Ask, plans,
+report/reviewer correction, R4 repair/acceptance, Stop, saved replay and source restoration.
+Both owned F-77 hosts/copies are retired after original receipts. This completes that bounded
+app gate; real company APIs and genuine employee scope/commitment/acceptance remain held/open.
+No new deferral, compatibility path, model allowance or unattended continuation is introduced.
+See [app proof and limits](../reports/company-harness-app-qualification-20261024.md).
+
 2026-10-24 checkpoint: the same branch now includes Requests integration and a fresh controlled
 model completing both R3 and R4 acceptance/repair, plus native wait/progress correction gates.
 All owned pilot databases are retired and no scheduler remains. This completes that finite

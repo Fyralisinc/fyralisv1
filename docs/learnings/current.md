@@ -1,5 +1,23 @@
 # Current implementation context
 
+## 2026-10-24 — Actual app qualifies the controlled Alpen work lifecycle
+
+Ordinary Ask now reaches saved planning, wrong-report and reviewer correction, R3 maintained
+readiness, R4 invalidation/repair/acceptance, Stop and authorized saved replay through the actual
+app with company APIs disconnected. Refresh/navigation recover the same native work by opaque
+receipt ID; restored reads do not execute it again. Progress distinguishes current checks,
+historical results and cancellation, hides denied details and supports explicit read correction.
+Session-at-issuance guards prevent old instructions crossing actors during CSRF refresh.
+
+Requests preserves interrupted native reviews and requires explicit new assessment; readiness
+uses canonical needs_review. Typed absent-work handling now preserves accepted admission and
+follow-ups on internal resolver faults. Native positive/correction gates, current and isolated
+owned frontend builds, and the actual F-77 browser pass are separate proof. Vitest startup still
+prevents component assertion execution. Both owned F-77 hosts/databases are retired after exact
+source/authority/action/event/Ask receipts. No paid calls, real APIs, existing allowances/pauses
+or serving company data changed. Real STR-4392 still requires attributable current human inputs.
+See the [exact proof, lifecycle and remaining limits](../reports/company-harness-app-qualification-20261024.md).
+
 ## 2026-10-24 — Planned work, Requests and the controlled Alpen loop converge
 
 The current harness branch combines Requests with the same executor/canonical capabilities and

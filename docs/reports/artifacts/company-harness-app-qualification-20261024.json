@@ -1,0 +1,1021 @@
+{
+  "archive": "company-harness-app-qualification-20261024.tar.gz",
+  "sha256": "ed9fa47a02ca4f99ba1ca26f0209e974e09093e2d33c0ca1d4dd3ca0973bbeed",
+  "bytes": 4156640,
+  "files": {
+    "company-harness-browser-20261024/bundle-provenance.json": {
+      "sha256": "b5de1e6bfddbb69bdf8989b862f275ab01ee18b858b1d145ff2a90666660d7c6",
+      "bytes": 1030
+    },
+    "company-harness-browser-20261024/client-lifecycle/check-client.mjs": {
+      "sha256": "f3996f02db2aa9e6325d426270a0a13b671adde312b481640ef33adddce38da6",
+      "bytes": 6473
+    },
+    "company-harness-browser-20261024/client-lifecycle/check-late-csrf.mjs": {
+      "sha256": "3f71975d9f925b202d3a1ad049ec7ee89928f2cafae3c7524480645856c8547e",
+      "bytes": 2019
+    },
+    "company-harness-browser-20261024/client-lifecycle/client-lifecycle.log": {
+      "sha256": "85cb6fa19e6bc1f3b572c4e77cb02eb64b0b2c648b04bad2d7d8589943c69e87",
+      "bytes": 577
+    },
+    "company-harness-browser-20261024/client-lifecycle/client.mjs": {
+      "sha256": "f9ce581d1fc7cf3dbc7213b9ffee3ded60a42ccb36f87061589d82d5f0e4848e",
+      "bytes": 15247
+    },
+    "company-harness-browser-20261024/client-lifecycle/csrf-lifecycle.log": {
+      "sha256": "824e8fd0d881b8065d4bed6a1f236b5b62dddc57cd0960b0f56eda473758eb7f",
+      "bytes": 111
+    },
+    "company-harness-browser-20261024/client-lifecycle/provenance.json": {
+      "sha256": "ec5184623daa0a9ff8459646025870fe613c6c8506668cf5d6357c8dcc95b929",
+      "bytes": 445
+    },
+    "company-harness-browser-20261024/controlled-browser-01/01-before-refresh-recovery.json": {
+      "sha256": "19bea81278ed6dc3e1271b7f7b0aae47a66a9c54c1c5be13aa44fb57d74f8be3",
+      "bytes": 15375
+    },
+    "company-harness-browser-20261024/controlled-browser-01/action_events.json": {
+      "sha256": "54dbd4b239461c580042250056d10901a5178019b3934c32214edd8153820e93",
+      "bytes": 2224
+    },
+    "company-harness-browser-20261024/controlled-browser-01/actions.json": {
+      "sha256": "38a39ad2401683ce239a6fd91df190a3abdd581d9539d7043d9045287d6d3078",
+      "bytes": 4852
+    },
+    "company-harness-browser-20261024/controlled-browser-01/evidence-items.json": {
+      "sha256": "d6d208f4215f7967b4b3f53460d01aa2b6f03a1e59651d41016abf35c2c27b13",
+      "bytes": 5857
+    },
+    "company-harness-browser-20261024/controlled-browser-01/final-status.json": {
+      "sha256": "19bea81278ed6dc3e1271b7f7b0aae47a66a9c54c1c5be13aa44fb57d74f8be3",
+      "bytes": 15375
+    },
+    "company-harness-browser-20261024/controlled-browser-01/host.json": {
+      "sha256": "754f42cfe9ebc04d12ac093f1fee6f7f63d9adcf3c5753a8e09292a612bad81c",
+      "bytes": 430
+    },
+    "company-harness-browser-20261024/controlled-browser-01/refresh-lost-work.jpg": {
+      "sha256": "77b313607e2eb410e9e13ee76da5d47223f637efd022c686ee64e8383ce2d5aa",
+      "bytes": 25047
+    },
+    "company-harness-browser-20261024/controlled-browser-01/refresh-lost-work.txt": {
+      "sha256": "fc4f5389d140e8775519651b1eba0ad302e2b4087b0f40e7b578345bc0950219",
+      "bytes": 1039
+    },
+    "company-harness-browser-20261024/controlled-browser-01/remote-writes.json": {
+      "sha256": "8b2290b4f928a3aa4a5130eca18f538ca93abebc4d5a457fbb2db3ff2a9967c5",
+      "bytes": 354
+    },
+    "company-harness-browser-20261024/controlled-browser-01/retirement.json": {
+      "sha256": "4d3a0d83674c6c0944860a2508ace2e5dd14e2d52b22df5cf1f68d2d4e51a92d",
+      "bytes": 295
+    },
+    "company-harness-browser-20261024/controlled-browser-01/semantic_runs-product_ask_requests.json": {
+      "sha256": "9ec7ef05dfb471fa583f50f46fce32cbb355a85991a06f836ae90aa3b2d7283b",
+      "bytes": 23344
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/evidence.append_receipts.json": {
+      "sha256": "3ca874e66dcdd1696ed6295707e235caf1d3f71c3de73f32c1d03cc109b8ec9d",
+      "bytes": 1900
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/evidence.items.json": {
+      "sha256": "ed14a7bf64b62bde3d0ec776801b495f6353dbdc7f68ea4a27805c0aafd20c30",
+      "bytes": 5858
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/evidence.route_outbox.json": {
+      "sha256": "b5f4d68a6cacc20eb6291f5934623f79fbf81c2987140241f684dca63e2e5089",
+      "bytes": 2503
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/evidence.source_descriptors.json": {
+      "sha256": "1e809ce80e5f26fec4188c270950eb4e23827f1e55ebf8d224c1cc4545363f7c",
+      "bytes": 502
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/evidence.source_items.json": {
+      "sha256": "fb2bb9c726400e351382e0b971b4776a61a572b920d6a6d0cda8002a33e267d3",
+      "bytes": 1500
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/evidence.tenant_sequences.json": {
+      "sha256": "cf0d67a881957e769e03efe0822b2c45fc5b820b98d9089376473744e2bde483",
+      "bytes": 70
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/fyralis_migrations.applied_migrations.json": {
+      "sha256": "40fd3b35837e662b15b96a010ce4c7ae0a9758f8e0f3e52e0ca648baa6c7f18e",
+      "bytes": 37747
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/manifest.json": {
+      "sha256": "283857c273c9564054b1c286ef7ba72fd35496c9b1b9d03cfe6bd94fdd8773a6",
+      "bytes": 6944
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/objects.object_command_receipts.json": {
+      "sha256": "0fd23aab0f415de43f6b8cfcff832cb83e34e3d69249b3c119f5ed03ea4e2d72",
+      "bytes": 2163
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/objects.object_outbox.json": {
+      "sha256": "09bf943363820dc5235957df1561ad13a48745e14467e7b3be041bccd378a562",
+      "bytes": 1389
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/objects.objects.json": {
+      "sha256": "8e071682d338fc713cd655b4338f8c78ac4b9471bff0988776f3963965e73e20",
+      "bytes": 912
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/objects.registry_versions.json": {
+      "sha256": "5f614e6c53ec0f3540ee8e2e429f8d44df365a768dc9c707914b95c7217e7b1e",
+      "bytes": 67
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/semantic_runs.attempts.json": {
+      "sha256": "a53b94bc3e0e4e18d018ab7b721d76dc4c851d1d9f90672886f0272b20610a70",
+      "bytes": 1440
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/semantic_runs.capability_publications.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/semantic_runs.capability_versions.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/semantic_runs.goal_gap_changes.json": {
+      "sha256": "f81bdb5822a8403ccd2d548975b10dbcb485dfabc5bbe7ecc0a54d6f35430d94",
+      "bytes": 5543
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/semantic_runs.product_ask_requests.json": {
+      "sha256": "d897959974242ecaf0f38ec8d26845afd8dcb268d53e3ac8cff7a8b39ebafb92",
+      "bytes": 23345
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/semantic_runs.runs.json": {
+      "sha256": "60ed97ca86542238eb0489297300e32cb325ecc7cc012f9027cf8c93286ff0f8",
+      "bytes": 10606
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/semantic_runs.searches.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/tool_execution.action_events.json": {
+      "sha256": "e533f40fbbc88b6657911f599463fe391452201d717aca7f74e30deb457a3801",
+      "bytes": 2225
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/tool_execution.actions.json": {
+      "sha256": "d90f88bc9dd99c447155ccfb5f3e2a8739140fc9a8636c02368375cade4e2947",
+      "bytes": 4853
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/tool_execution.authority_events.json": {
+      "sha256": "252de89875c4dd851e5e75d88bef2edb21f3c0b6915e3b231fc931f6257f8f77",
+      "bytes": 7734
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/tool_execution.capability_bindings.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/tool_execution.connections.json": {
+      "sha256": "7e04decf80bfea22e06bcfa0df5487aafdf2b0f3d8f65d667ac440e47e8d0cde",
+      "bytes": 700
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/tool_execution.external_expectations.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/tool_execution.external_followups.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/tool_execution.grants.json": {
+      "sha256": "d922831c51dd71f038472d7078aa68834511a982ba1235a34d8c328d08a9a8e9",
+      "bytes": 6232
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/tool_execution.provider_event_inbox.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/tool_execution.work.json": {
+      "sha256": "975fccc88b42c8d5eb507b0c58788d2fc4f62bb9df1dab134ef9df529bb5f35a",
+      "bytes": 16904
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/tool_execution.work_admissions.json": {
+      "sha256": "899c64ba48f6e0f39504ec218d2cb00290fa44eeea06c0e677f94f3b09be4141",
+      "bytes": 3471
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/tool_execution.work_commands.json": {
+      "sha256": "3628bd5ee831bda1f75d3190710720b4e7d466d7c0f26051f24f6a57b1077344",
+      "bytes": 7003
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-3988735800a0/tool_execution.work_events.json": {
+      "sha256": "e52e79ad67a554d0f693c797b831138477812d3cf8a9ba3582d521f906aa3a39",
+      "bytes": 282241
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/evidence.append_receipts.json": {
+      "sha256": "3ca874e66dcdd1696ed6295707e235caf1d3f71c3de73f32c1d03cc109b8ec9d",
+      "bytes": 1900
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/evidence.items.json": {
+      "sha256": "ed14a7bf64b62bde3d0ec776801b495f6353dbdc7f68ea4a27805c0aafd20c30",
+      "bytes": 5858
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/evidence.route_outbox.json": {
+      "sha256": "b5f4d68a6cacc20eb6291f5934623f79fbf81c2987140241f684dca63e2e5089",
+      "bytes": 2503
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/evidence.source_descriptors.json": {
+      "sha256": "1e809ce80e5f26fec4188c270950eb4e23827f1e55ebf8d224c1cc4545363f7c",
+      "bytes": 502
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/evidence.source_items.json": {
+      "sha256": "fb2bb9c726400e351382e0b971b4776a61a572b920d6a6d0cda8002a33e267d3",
+      "bytes": 1500
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/evidence.tenant_sequences.json": {
+      "sha256": "cf0d67a881957e769e03efe0822b2c45fc5b820b98d9089376473744e2bde483",
+      "bytes": 70
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/fyralis_migrations.applied_migrations.json": {
+      "sha256": "40fd3b35837e662b15b96a010ce4c7ae0a9758f8e0f3e52e0ca648baa6c7f18e",
+      "bytes": 37747
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/manifest.json": {
+      "sha256": "035574c54594e34219ef5e6c9d45d6fcb898cbb90bcb152b621aea59fd3e9da6",
+      "bytes": 7210
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/objects.object_command_receipts.json": {
+      "sha256": "0fd23aab0f415de43f6b8cfcff832cb83e34e3d69249b3c119f5ed03ea4e2d72",
+      "bytes": 2163
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/objects.object_outbox.json": {
+      "sha256": "09bf943363820dc5235957df1561ad13a48745e14467e7b3be041bccd378a562",
+      "bytes": 1389
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/objects.objects.json": {
+      "sha256": "8e071682d338fc713cd655b4338f8c78ac4b9471bff0988776f3963965e73e20",
+      "bytes": 912
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/objects.registry_versions.json": {
+      "sha256": "5f614e6c53ec0f3540ee8e2e429f8d44df365a768dc9c707914b95c7217e7b1e",
+      "bytes": 67
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/semantic_runs.attempts.json": {
+      "sha256": "a53b94bc3e0e4e18d018ab7b721d76dc4c851d1d9f90672886f0272b20610a70",
+      "bytes": 1440
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/semantic_runs.capability_publications.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/semantic_runs.capability_versions.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/semantic_runs.goal_gap_changes.json": {
+      "sha256": "f81bdb5822a8403ccd2d548975b10dbcb485dfabc5bbe7ecc0a54d6f35430d94",
+      "bytes": 5543
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/semantic_runs.product_ask_requests.json": {
+      "sha256": "d897959974242ecaf0f38ec8d26845afd8dcb268d53e3ac8cff7a8b39ebafb92",
+      "bytes": 23345
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/semantic_runs.runs.json": {
+      "sha256": "60ed97ca86542238eb0489297300e32cb325ecc7cc012f9027cf8c93286ff0f8",
+      "bytes": 10606
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/semantic_runs.searches.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/source-diff.patch": {
+      "sha256": "2a7900db76876d5d91f8b5de6422ee2672f134279567edcd71e9ddaf4a7f0c21",
+      "bytes": 40719
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/source-provenance.json": {
+      "sha256": "52e431205c45dc3ab859da8fbf4095440364bde6eddb63ea4569fad760833152",
+      "bytes": 10748
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/tool_execution.action_events.json": {
+      "sha256": "e533f40fbbc88b6657911f599463fe391452201d717aca7f74e30deb457a3801",
+      "bytes": 2225
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/tool_execution.actions.json": {
+      "sha256": "d90f88bc9dd99c447155ccfb5f3e2a8739140fc9a8636c02368375cade4e2947",
+      "bytes": 4853
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/tool_execution.authority_events.json": {
+      "sha256": "252de89875c4dd851e5e75d88bef2edb21f3c0b6915e3b231fc931f6257f8f77",
+      "bytes": 7734
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/tool_execution.capability_bindings.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/tool_execution.connections.json": {
+      "sha256": "7e04decf80bfea22e06bcfa0df5487aafdf2b0f3d8f65d667ac440e47e8d0cde",
+      "bytes": 700
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/tool_execution.external_expectations.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/tool_execution.external_followups.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/tool_execution.grants.json": {
+      "sha256": "d922831c51dd71f038472d7078aa68834511a982ba1235a34d8c328d08a9a8e9",
+      "bytes": 6232
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/tool_execution.provider_event_inbox.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/tool_execution.work.json": {
+      "sha256": "975fccc88b42c8d5eb507b0c58788d2fc4f62bb9df1dab134ef9df529bb5f35a",
+      "bytes": 16904
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/tool_execution.work_admissions.json": {
+      "sha256": "899c64ba48f6e0f39504ec218d2cb00290fa44eeea06c0e677f94f3b09be4141",
+      "bytes": 3471
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/tool_execution.work_commands.json": {
+      "sha256": "3628bd5ee831bda1f75d3190710720b4e7d466d7c0f26051f24f6a57b1077344",
+      "bytes": 7003
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-dd97ed00d86c/tool_execution.work_events.json": {
+      "sha256": "e52e79ad67a554d0f693c797b831138477812d3cf8a9ba3582d521f906aa3a39",
+      "bytes": 282241
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/evidence.append_receipts.json": {
+      "sha256": "3ca874e66dcdd1696ed6295707e235caf1d3f71c3de73f32c1d03cc109b8ec9d",
+      "bytes": 1900
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/evidence.items.json": {
+      "sha256": "ed14a7bf64b62bde3d0ec776801b495f6353dbdc7f68ea4a27805c0aafd20c30",
+      "bytes": 5858
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/evidence.route_outbox.json": {
+      "sha256": "b5f4d68a6cacc20eb6291f5934623f79fbf81c2987140241f684dca63e2e5089",
+      "bytes": 2503
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/evidence.source_descriptors.json": {
+      "sha256": "1e809ce80e5f26fec4188c270950eb4e23827f1e55ebf8d224c1cc4545363f7c",
+      "bytes": 502
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/evidence.source_items.json": {
+      "sha256": "fb2bb9c726400e351382e0b971b4776a61a572b920d6a6d0cda8002a33e267d3",
+      "bytes": 1500
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/evidence.tenant_sequences.json": {
+      "sha256": "cf0d67a881957e769e03efe0822b2c45fc5b820b98d9089376473744e2bde483",
+      "bytes": 70
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/fyralis_migrations.applied_migrations.json": {
+      "sha256": "40fd3b35837e662b15b96a010ce4c7ae0a9758f8e0f3e52e0ca648baa6c7f18e",
+      "bytes": 37747
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/manifest.json": {
+      "sha256": "50433f5d597eac85bdbf0f3326dace1fe5581b556c7bcf60e9a3f041d3d65360",
+      "bytes": 7210
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/objects.object_command_receipts.json": {
+      "sha256": "0fd23aab0f415de43f6b8cfcff832cb83e34e3d69249b3c119f5ed03ea4e2d72",
+      "bytes": 2163
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/objects.object_outbox.json": {
+      "sha256": "09bf943363820dc5235957df1561ad13a48745e14467e7b3be041bccd378a562",
+      "bytes": 1389
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/objects.objects.json": {
+      "sha256": "8e071682d338fc713cd655b4338f8c78ac4b9471bff0988776f3963965e73e20",
+      "bytes": 912
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/objects.registry_versions.json": {
+      "sha256": "5f614e6c53ec0f3540ee8e2e429f8d44df365a768dc9c707914b95c7217e7b1e",
+      "bytes": 67
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/semantic_runs.attempts.json": {
+      "sha256": "a53b94bc3e0e4e18d018ab7b721d76dc4c851d1d9f90672886f0272b20610a70",
+      "bytes": 1440
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/semantic_runs.capability_publications.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/semantic_runs.capability_versions.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/semantic_runs.goal_gap_changes.json": {
+      "sha256": "f81bdb5822a8403ccd2d548975b10dbcb485dfabc5bbe7ecc0a54d6f35430d94",
+      "bytes": 5543
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/semantic_runs.product_ask_requests.json": {
+      "sha256": "d897959974242ecaf0f38ec8d26845afd8dcb268d53e3ac8cff7a8b39ebafb92",
+      "bytes": 23345
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/semantic_runs.runs.json": {
+      "sha256": "60ed97ca86542238eb0489297300e32cb325ecc7cc012f9027cf8c93286ff0f8",
+      "bytes": 10606
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/semantic_runs.searches.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/source-diff.patch": {
+      "sha256": "221c7a2a258d8796124287a55540e89bc328913c1254e899e60ab467d5cae4ce",
+      "bytes": 40175
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/source-provenance.json": {
+      "sha256": "fa9347fa804d69b00bd82b520f5c923e7d8828c6e3d8911ea88df8f6ce5cf9be",
+      "bytes": 10748
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/tool_execution.action_events.json": {
+      "sha256": "e533f40fbbc88b6657911f599463fe391452201d717aca7f74e30deb457a3801",
+      "bytes": 2225
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/tool_execution.actions.json": {
+      "sha256": "d90f88bc9dd99c447155ccfb5f3e2a8739140fc9a8636c02368375cade4e2947",
+      "bytes": 4853
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/tool_execution.authority_events.json": {
+      "sha256": "252de89875c4dd851e5e75d88bef2edb21f3c0b6915e3b231fc931f6257f8f77",
+      "bytes": 7734
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/tool_execution.capability_bindings.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/tool_execution.connections.json": {
+      "sha256": "7e04decf80bfea22e06bcfa0df5487aafdf2b0f3d8f65d667ac440e47e8d0cde",
+      "bytes": 700
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/tool_execution.external_expectations.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/tool_execution.external_followups.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/tool_execution.grants.json": {
+      "sha256": "d922831c51dd71f038472d7078aa68834511a982ba1235a34d8c328d08a9a8e9",
+      "bytes": 6232
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/tool_execution.provider_event_inbox.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/tool_execution.work.json": {
+      "sha256": "975fccc88b42c8d5eb507b0c58788d2fc4f62bb9df1dab134ef9df529bb5f35a",
+      "bytes": 16904
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/tool_execution.work_admissions.json": {
+      "sha256": "899c64ba48f6e0f39504ec218d2cb00290fa44eeea06c0e677f94f3b09be4141",
+      "bytes": 3471
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/tool_execution.work_commands.json": {
+      "sha256": "3628bd5ee831bda1f75d3190710720b4e7d466d7c0f26051f24f6a57b1077344",
+      "bytes": 7003
+    },
+    "company-harness-browser-20261024/controlled-browser-01/snapshots/manual-e32aa4380047/tool_execution.work_events.json": {
+      "sha256": "e52e79ad67a554d0f693c797b831138477812d3cf8a9ba3582d521f906aa3a39",
+      "bytes": 282241
+    },
+    "company-harness-browser-20261024/controlled-browser-01/sources.json": {
+      "sha256": "354f8b9267c439a6533cacf1f3d57b57e0040059f6631c31c91be0bc9ed19c57",
+      "bytes": 6370
+    },
+    "company-harness-browser-20261024/controlled-browser-01/tool_execution-external_expectations.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "company-harness-browser-20261024/controlled-browser-01/tool_execution-provider_event_inbox.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "company-harness-browser-20261024/controlled-browser-01/tool_execution-work_admissions.json": {
+      "sha256": "ceb39626fb923362297c0a6c978f5bb25a374db92721dcf7af4a0f08aa640317",
+      "bytes": 3470
+    },
+    "company-harness-browser-20261024/controlled-browser-01/work.json": {
+      "sha256": "bec6e3eb400c498198d915ad542b8e10caaa45f0792ac08b554555d56d5e7171",
+      "bytes": 16903
+    },
+    "company-harness-browser-20261024/controlled-browser-01/work_commands.json": {
+      "sha256": "870f2973d4b5dd427733621aa7a235c4aef7bb21891b1d414c69a71c7063cf46",
+      "bytes": 7002
+    },
+    "company-harness-browser-20261024/controlled-browser-01/work_events.json": {
+      "sha256": "0e571215d26157744dec10713ba92f847f08e6f7bee0540a2b2c87d942279133",
+      "bytes": 282240
+    },
+    "company-harness-browser-20261024/controlled-browser-01-host.log": {
+      "sha256": "051ff80f916c8d35d7a9d64055e8a0e5411549b0ff1275f6cb878a10f9a84f6e",
+      "bytes": 278
+    },
+    "company-harness-browser-20261024/controlled-browser-02/01-plan-wait.txt": {
+      "sha256": "8b6b3404a10d4b8aee2d37897070cca34feea5ef66751d9e26ef2b5a68b3247f",
+      "bytes": 221
+    },
+    "company-harness-browser-20261024/controlled-browser-02/02-refreshed-same-work.json": {
+      "sha256": "3145f92f8900c6e2301ebe76ddb55e91ca80123f8533ddb772706c0b61b28965",
+      "bytes": 15375
+    },
+    "company-harness-browser-20261024/controlled-browser-02/03-source-withdrawn.txt": {
+      "sha256": "8b6b3404a10d4b8aee2d37897070cca34feea5ef66751d9e26ef2b5a68b3247f",
+      "bytes": 221
+    },
+    "company-harness-browser-20261024/controlled-browser-02/04-reload-denied.jpg": {
+      "sha256": "5ca2fd232531f70a9146c6817e5d9a39b304cd4b1694b3c4b97f3f14d7e14444",
+      "bytes": 28625
+    },
+    "company-harness-browser-20261024/controlled-browser-02/05-restored-same-work.json": {
+      "sha256": "3145f92f8900c6e2301ebe76ddb55e91ca80123f8533ddb772706c0b61b28965",
+      "bytes": 15375
+    },
+    "company-harness-browser-20261024/controlled-browser-02/05-restored-same-work.txt": {
+      "sha256": "8b6b3404a10d4b8aee2d37897070cca34feea5ef66751d9e26ef2b5a68b3247f",
+      "bytes": 221
+    },
+    "company-harness-browser-20261024/controlled-browser-02/06-wrong-report-corrected.json": {
+      "sha256": "259b3e11a3e568df23d77eb406f2d60e030f73af88eb55623ef7436868cf6599",
+      "bytes": 24330
+    },
+    "company-harness-browser-20261024/controlled-browser-02/06-wrong-report-corrected.txt": {
+      "sha256": "43672c4e26f485e0c5181afe3a4d0c52b1a73109616d83d0ee3706fc943f777e",
+      "bytes": 270
+    },
+    "company-harness-browser-20261024/controlled-browser-02/07-correct-report-processing.json": {
+      "sha256": "f6d7915d02e0c33e06247e9dbf50c4df5a66ad06fdab1b7b4e7b33eb3a8a3a3d",
+      "bytes": 42236
+    },
+    "company-harness-browser-20261024/controlled-browser-02/08-current-r3-packet.json": {
+      "sha256": "1b2ad48b668dbeb9b7ab0102bb16888d40ea90bae9066f96ad9931770f7d4b92",
+      "bytes": 44073
+    },
+    "company-harness-browser-20261024/controlled-browser-02/08-current-r3-packet.txt": {
+      "sha256": "56a1238f9375e2526c833504becde3631a6aaca140778287dbf0108251ec169a",
+      "bytes": 267
+    },
+    "company-harness-browser-20261024/controlled-browser-02/09-reviewer-correction.json": {
+      "sha256": "0ee3b6ae7a576b960925183329416b91e1ee38028856dda2f72dcb031b08d032",
+      "bytes": 54222
+    },
+    "company-harness-browser-20261024/controlled-browser-02/09-reviewer-correction.txt": {
+      "sha256": "bf004663d991acb1b370db34721b7e18d804badcc7a97e048e544bf52db7241c",
+      "bytes": 270
+    },
+    "company-harness-browser-20261024/controlled-browser-02/10-r3-ready.json": {
+      "sha256": "19308215a0226abd4343a60264bfbeeb1e68a667f17715f3868820a62d004fda",
+      "bytes": 66495
+    },
+    "company-harness-browser-20261024/controlled-browser-02/10-r3-ready.txt": {
+      "sha256": "c27b0828877275d75d17b3e9c47091679277d0e867674ee181ef2336e0fb10fe",
+      "bytes": 269
+    },
+    "company-harness-browser-20261024/controlled-browser-02/11-r3-read-restored.json": {
+      "sha256": "19308215a0226abd4343a60264bfbeeb1e68a667f17715f3868820a62d004fda",
+      "bytes": 66495
+    },
+    "company-harness-browser-20261024/controlled-browser-02/11-restored-draft.txt": {
+      "sha256": "44b589cb653cc5f932f4b7d2ace48dd23f2322b9c59b46f811fd25ce303c7894",
+      "bytes": 294
+    },
+    "company-harness-browser-20261024/controlled-browser-02/12-r4-invalidated.json": {
+      "sha256": "1489293c908bbc1f1013ee38815754422cd18f729afd91a530f5683ce8261fae",
+      "bytes": 74427
+    },
+    "company-harness-browser-20261024/controlled-browser-02/12-r4-invalidates-r3.jpg": {
+      "sha256": "89e029416e6ecb92aaac8ca401f8a24ad801f3809542c1e4d71d3bc874603a6e",
+      "bytes": 42178
+    },
+    "company-harness-browser-20261024/controlled-browser-02/12-r4-invalidates-r3.txt": {
+      "sha256": "d4bdec59d377f698216fcb37269e499b4ecb37e0ffba9260b5359b49939b80c3",
+      "bytes": 1175
+    },
+    "company-harness-browser-20261024/controlled-browser-02/13-current-r4-packet.json": {
+      "sha256": "7ea74145cf7713cd1939ade250c382b3a3a52e6ba5467632bf6c2b1f83d61abd",
+      "bytes": 92640
+    },
+    "company-harness-browser-20261024/controlled-browser-02/13-current-r4-packet.txt": {
+      "sha256": "4798a23f6bda8cdbe344b9bc8690b49a88b0362162a72d711a196d7292b808c2",
+      "bytes": 267
+    },
+    "company-harness-browser-20261024/controlled-browser-02/14-r4-ready-desktop.jpg": {
+      "sha256": "5d044be25eebb3dd05cc67b3eee250d67d3db9dcda07546fcdd2db55c9bd204e",
+      "bytes": 55293
+    },
+    "company-harness-browser-20261024/controlled-browser-02/14-r4-ready.jpg": {
+      "sha256": "b125c68717cd2a143afbbf2a9072864d50acd04df979b83a558389646c70d048",
+      "bytes": 45793
+    },
+    "company-harness-browser-20261024/controlled-browser-02/14-r4-ready.json": {
+      "sha256": "60d1ef5a9e7f8efedcbda1a32db3d92662cc73a90769a3ea25a7748d71883142",
+      "bytes": 104778
+    },
+    "company-harness-browser-20261024/controlled-browser-02/14-r4-ready.txt": {
+      "sha256": "d7cd51adecd6e7af7cc3e878bba243a09f389b6c8e3becef0ff52c6d9e89ad48",
+      "bytes": 266
+    },
+    "company-harness-browser-20261024/controlled-browser-02/15-stopped.json": {
+      "sha256": "40bf990c3c1cedcbca26a03ffd8c1aa8e08d1c30ca64047e1df25f3213e20ceb",
+      "bytes": 104847
+    },
+    "company-harness-browser-20261024/controlled-browser-02/15-stopped.txt": {
+      "sha256": "105763d9d04ce11ec7bc081b6e4156902c2ba22d77f8212a6536a2a90c37257e",
+      "bytes": 294
+    },
+    "company-harness-browser-20261024/controlled-browser-02/16-refreshed-stopped.jpg": {
+      "sha256": "8014a094a7988205958c7091b6ddb82eeb17d7cee259c9dd1cc80da8d27fa8b9",
+      "bytes": 56584
+    },
+    "company-harness-browser-20261024/controlled-browser-02/16-refreshed-stopped.txt": {
+      "sha256": "35ff0a788be308ce3d849349de352c24bc77f865bb2d36e5a67f48d2d0383cd1",
+      "bytes": 221
+    },
+    "company-harness-browser-20261024/controlled-browser-02/17-cancelled-final-build.txt": {
+      "sha256": "35ff0a788be308ce3d849349de352c24bc77f865bb2d36e5a67f48d2d0383cd1",
+      "bytes": 221
+    },
+    "company-harness-browser-20261024/controlled-browser-02/18-navigation-preserves-work.txt": {
+      "sha256": "45d81408acd1efa12b68d56a1a5c79b0cb2435a39fb0d9b6dc88fa3ce1dfc33c",
+      "bytes": 233
+    },
+    "company-harness-browser-20261024/controlled-browser-02/19-final-unchanged.json": {
+      "sha256": "40bf990c3c1cedcbca26a03ffd8c1aa8e08d1c30ca64047e1df25f3213e20ceb",
+      "bytes": 104847
+    },
+    "company-harness-browser-20261024/controlled-browser-02/action_events.json": {
+      "sha256": "ba3baa3d8602ad098e65c8654f1f2a9bd9f5fc3c57f946c17f40cb434d1a52a0",
+      "bytes": 11108
+    },
+    "company-harness-browser-20261024/controlled-browser-02/actions.json": {
+      "sha256": "8586671864f13ae9ebac0fcddb0b576fa57d6e3486f0dffe665a75e022c66831",
+      "bytes": 26091
+    },
+    "company-harness-browser-20261024/controlled-browser-02/evidence-items.json": {
+      "sha256": "97f989588d050bf510a662ff4e85c35a3eab57a51dfaba7975fa3f6d2115963f",
+      "bytes": 37384
+    },
+    "company-harness-browser-20261024/controlled-browser-02/final-status.json": {
+      "sha256": "40bf990c3c1cedcbca26a03ffd8c1aa8e08d1c30ca64047e1df25f3213e20ceb",
+      "bytes": 104847
+    },
+    "company-harness-browser-20261024/controlled-browser-02/host.json": {
+      "sha256": "0b0d88551c5ac2d918d0810b282ad680d13b12a8d9ee5ee074cb3dd8a698d4cf",
+      "bytes": 430
+    },
+    "company-harness-browser-20261024/controlled-browser-02/packet/.fyralis-artifacts.lock": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "company-harness-browser-20261024/controlled-browser-02/packet/review-packet.json": {
+      "sha256": "364e4efada25e0e897fec621392bb39f5a2ede8112d89b76faf89718eacbd433",
+      "bytes": 238
+    },
+    "company-harness-browser-20261024/controlled-browser-02/remote-writes.json": {
+      "sha256": "335b89acd338e3dc2eb29554e2bcd428b65456fb09b343d4e7a07e4eaf201227",
+      "bytes": 1821
+    },
+    "company-harness-browser-20261024/controlled-browser-02/retirement.json": {
+      "sha256": "1d2c79546ce5582cbfd53d63272c07b6b273d6444b9b5c206511c0be4785b082",
+      "bytes": 295
+    },
+    "company-harness-browser-20261024/controlled-browser-02/semantic_runs-product_ask_requests.json": {
+      "sha256": "6b109aa103305f2bfa67d1601c4d76fa93254c3a84d0c8deafb2a2ec07d99b18",
+      "bytes": 23344
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/evidence.append_receipts.json": {
+      "sha256": "c055879ff3646a00b117b0f549961783ed6878c804ca034aacb5fea8a2460de8",
+      "bytes": 12941
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/evidence.items.json": {
+      "sha256": "eb51668e96db1c4948c9d3438140f087fb180743a7d4e7b8e8810c310c0a3606",
+      "bytes": 37385
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/evidence.route_outbox.json": {
+      "sha256": "98c42584150b5d9c6add9250852ca11f6a47e3c930d5a29edd60532c81be1170",
+      "bytes": 16701
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/evidence.source_descriptors.json": {
+      "sha256": "1e809ce80e5f26fec4188c270950eb4e23827f1e55ebf8d224c1cc4545363f7c",
+      "bytes": 502
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/evidence.source_items.json": {
+      "sha256": "b3c16001366e65319a81f6758e0976a9bf1c6feabf69a1acb9e8bc1d181b5e8e",
+      "bytes": 4580
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/evidence.tenant_sequences.json": {
+      "sha256": "bec6f4532738a57eb8abe97c34f85d50c0078d12026a95a10f1994d8ce145a1f",
+      "bytes": 71
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/fyralis_migrations.applied_migrations.json": {
+      "sha256": "2e9448a958d8e9e275396cfd89d9f3a4b0fc306723f23e829dfdaee9d62b7254",
+      "bytes": 37747
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/manifest.json": {
+      "sha256": "33b4353f20b2a699c3010c172338e21c7fc617cfe04de87afea2f9b9ad9cdc13",
+      "bytes": 7236
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/objects.object_command_receipts.json": {
+      "sha256": "0fd23aab0f415de43f6b8cfcff832cb83e34e3d69249b3c119f5ed03ea4e2d72",
+      "bytes": 2163
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/objects.object_outbox.json": {
+      "sha256": "09bf943363820dc5235957df1561ad13a48745e14467e7b3be041bccd378a562",
+      "bytes": 1389
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/objects.objects.json": {
+      "sha256": "8e071682d338fc713cd655b4338f8c78ac4b9471bff0988776f3963965e73e20",
+      "bytes": 912
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/objects.registry_versions.json": {
+      "sha256": "5f614e6c53ec0f3540ee8e2e429f8d44df365a768dc9c707914b95c7217e7b1e",
+      "bytes": 67
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/semantic_runs.attempts.json": {
+      "sha256": "38e25a20bb6177ad8838958bc44b641501d0581c9d68be2d8e953d3e55112746",
+      "bytes": 1440
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/semantic_runs.capability_publications.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/semantic_runs.capability_versions.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/semantic_runs.goal_gap_changes.json": {
+      "sha256": "772ca72ee2b279ff749662c3f98a1325fb7a1b5390901183f90920722364084c",
+      "bytes": 23892
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/semantic_runs.product_ask_requests.json": {
+      "sha256": "2bfa3d5e082d06254312d439735a9e7cdfba5661634df516f04a314c1db601e3",
+      "bytes": 23345
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/semantic_runs.runs.json": {
+      "sha256": "af5f623e62810b79e1ad6581d5543fe63aea25131c08ec750b4982a94906f7bc",
+      "bytes": 10606
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/semantic_runs.searches.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/source-diff.patch": {
+      "sha256": "9c53d0585df0f518570861a9705d66c4b15aef2ba4c0aac1c69ecc627c87fabf",
+      "bytes": 41115
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/source-provenance.json": {
+      "sha256": "f48dc4578dede175da24bd4530bff146b3992337a90d9109145371e4cb7d5fc9",
+      "bytes": 10748
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/tool_execution.action_events.json": {
+      "sha256": "06d62f1ab069000ff2e480b20decea4b0dff44c594c7f6fd17e271b5685943a6",
+      "bytes": 11109
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/tool_execution.actions.json": {
+      "sha256": "01d32cfc452753cd67d6003eab52f95941af2ce88c18d7430dd6fd7636e1f14d",
+      "bytes": 26092
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/tool_execution.authority_events.json": {
+      "sha256": "0e1558c1bb560b9c4a9d9b432d6aa9508387bb0a6af90c97e07e4fd1a894441b",
+      "bytes": 7733
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/tool_execution.capability_bindings.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/tool_execution.connections.json": {
+      "sha256": "7e04decf80bfea22e06bcfa0df5487aafdf2b0f3d8f65d667ac440e47e8d0cde",
+      "bytes": 700
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/tool_execution.external_expectations.json": {
+      "sha256": "58f9a9488f026ba6ad3cc0b307f0dad85c438d5b64408c0888d4052485082c34",
+      "bytes": 5967
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/tool_execution.external_followups.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/tool_execution.grants.json": {
+      "sha256": "d922831c51dd71f038472d7078aa68834511a982ba1235a34d8c328d08a9a8e9",
+      "bytes": 6232
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/tool_execution.provider_event_inbox.json": {
+      "sha256": "3e7eb8e8588541e5bab3a1c3d7013d424dbb0da3586d03c1b92c379ac78e7795",
+      "bytes": 18350
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/tool_execution.work.json": {
+      "sha256": "06e449dec15bfcd99e982659689628af23b308cf91848930a535baf960cab5b1",
+      "bytes": 99317
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/tool_execution.work_admissions.json": {
+      "sha256": "ee4d4f788c080fb3d814943d1eb941917aef2ea4bebe8ae0ff087d8175dbd3cf",
+      "bytes": 3470
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/tool_execution.work_commands.json": {
+      "sha256": "0f49ca7df74f4e7da0055df9c8152d8be4e9165e6e1e8106900814c387c3fc20",
+      "bytes": 557656
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/manual-1942fd6dee77/tool_execution.work_events.json": {
+      "sha256": "f1e760deeaade5f96b38432121dce9aaafb7471b18fffa58c2e98be5b7ab1023",
+      "bytes": 12184678
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/evidence.append_receipts.json": {
+      "sha256": "c055879ff3646a00b117b0f549961783ed6878c804ca034aacb5fea8a2460de8",
+      "bytes": 12941
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/evidence.items.json": {
+      "sha256": "eb51668e96db1c4948c9d3438140f087fb180743a7d4e7b8e8810c310c0a3606",
+      "bytes": 37385
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/evidence.route_outbox.json": {
+      "sha256": "98c42584150b5d9c6add9250852ca11f6a47e3c930d5a29edd60532c81be1170",
+      "bytes": 16701
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/evidence.source_descriptors.json": {
+      "sha256": "1e809ce80e5f26fec4188c270950eb4e23827f1e55ebf8d224c1cc4545363f7c",
+      "bytes": 502
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/evidence.source_items.json": {
+      "sha256": "b3c16001366e65319a81f6758e0976a9bf1c6feabf69a1acb9e8bc1d181b5e8e",
+      "bytes": 4580
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/evidence.tenant_sequences.json": {
+      "sha256": "bec6f4532738a57eb8abe97c34f85d50c0078d12026a95a10f1994d8ce145a1f",
+      "bytes": 71
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/fyralis_migrations.applied_migrations.json": {
+      "sha256": "2e9448a958d8e9e275396cfd89d9f3a4b0fc306723f23e829dfdaee9d62b7254",
+      "bytes": 37747
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/manifest.json": {
+      "sha256": "2697e0bec6f5eb4a16a17826e62b08526f9a101fc526c0abf3b94063b3c98bcf",
+      "bytes": 7238
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/objects.object_command_receipts.json": {
+      "sha256": "0fd23aab0f415de43f6b8cfcff832cb83e34e3d69249b3c119f5ed03ea4e2d72",
+      "bytes": 2163
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/objects.object_outbox.json": {
+      "sha256": "09bf943363820dc5235957df1561ad13a48745e14467e7b3be041bccd378a562",
+      "bytes": 1389
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/objects.objects.json": {
+      "sha256": "8e071682d338fc713cd655b4338f8c78ac4b9471bff0988776f3963965e73e20",
+      "bytes": 912
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/objects.registry_versions.json": {
+      "sha256": "5f614e6c53ec0f3540ee8e2e429f8d44df365a768dc9c707914b95c7217e7b1e",
+      "bytes": 67
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/semantic_runs.attempts.json": {
+      "sha256": "38e25a20bb6177ad8838958bc44b641501d0581c9d68be2d8e953d3e55112746",
+      "bytes": 1440
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/semantic_runs.capability_publications.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/semantic_runs.capability_versions.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/semantic_runs.goal_gap_changes.json": {
+      "sha256": "772ca72ee2b279ff749662c3f98a1325fb7a1b5390901183f90920722364084c",
+      "bytes": 23892
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/semantic_runs.product_ask_requests.json": {
+      "sha256": "2bfa3d5e082d06254312d439735a9e7cdfba5661634df516f04a314c1db601e3",
+      "bytes": 23345
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/semantic_runs.runs.json": {
+      "sha256": "af5f623e62810b79e1ad6581d5543fe63aea25131c08ec750b4982a94906f7bc",
+      "bytes": 10606
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/semantic_runs.searches.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/source-diff.patch": {
+      "sha256": "9c53d0585df0f518570861a9705d66c4b15aef2ba4c0aac1c69ecc627c87fabf",
+      "bytes": 41115
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/source-provenance.json": {
+      "sha256": "c602e946e6615f66f3bf52b3ff832e24a0cbffb94bc5a4af7c961ef85b89bed7",
+      "bytes": 10748
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/tool_execution.action_events.json": {
+      "sha256": "06d62f1ab069000ff2e480b20decea4b0dff44c594c7f6fd17e271b5685943a6",
+      "bytes": 11109
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/tool_execution.actions.json": {
+      "sha256": "01d32cfc452753cd67d6003eab52f95941af2ce88c18d7430dd6fd7636e1f14d",
+      "bytes": 26092
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/tool_execution.authority_events.json": {
+      "sha256": "0e1558c1bb560b9c4a9d9b432d6aa9508387bb0a6af90c97e07e4fd1a894441b",
+      "bytes": 7733
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/tool_execution.capability_bindings.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/tool_execution.connections.json": {
+      "sha256": "7e04decf80bfea22e06bcfa0df5487aafdf2b0f3d8f65d667ac440e47e8d0cde",
+      "bytes": 700
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/tool_execution.external_expectations.json": {
+      "sha256": "58f9a9488f026ba6ad3cc0b307f0dad85c438d5b64408c0888d4052485082c34",
+      "bytes": 5967
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/tool_execution.external_followups.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/tool_execution.grants.json": {
+      "sha256": "d922831c51dd71f038472d7078aa68834511a982ba1235a34d8c328d08a9a8e9",
+      "bytes": 6232
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/tool_execution.provider_event_inbox.json": {
+      "sha256": "3e7eb8e8588541e5bab3a1c3d7013d424dbb0da3586d03c1b92c379ac78e7795",
+      "bytes": 18350
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/tool_execution.work.json": {
+      "sha256": "06e449dec15bfcd99e982659689628af23b308cf91848930a535baf960cab5b1",
+      "bytes": 99317
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/tool_execution.work_admissions.json": {
+      "sha256": "ee4d4f788c080fb3d814943d1eb941917aef2ea4bebe8ae0ff087d8175dbd3cf",
+      "bytes": 3470
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/tool_execution.work_commands.json": {
+      "sha256": "0f49ca7df74f4e7da0055df9c8152d8be4e9165e6e1e8106900814c387c3fc20",
+      "bytes": 557656
+    },
+    "company-harness-browser-20261024/controlled-browser-02/snapshots/shutdown-f5a73ed5e8b9/tool_execution.work_events.json": {
+      "sha256": "f1e760deeaade5f96b38432121dce9aaafb7471b18fffa58c2e98be5b7ab1023",
+      "bytes": 12184678
+    },
+    "company-harness-browser-20261024/controlled-browser-02/sources.json": {
+      "sha256": "f533ae8081fdf883ec5bd3b6e988ff08f0e7ba6a925efab900910ce074ee2ec4",
+      "bytes": 21789
+    },
+    "company-harness-browser-20261024/controlled-browser-02/tool_execution-external_expectations.json": {
+      "sha256": "c43be08ab51bff7f6b2ccff8093d0f0decec7f93fa4a36db2de3415ca219193d",
+      "bytes": 5966
+    },
+    "company-harness-browser-20261024/controlled-browser-02/tool_execution-provider_event_inbox.json": {
+      "sha256": "b42b2841fcd15614ee7b8485eed34e13238ee317ddd7a45b36ee6d99537cc813",
+      "bytes": 18349
+    },
+    "company-harness-browser-20261024/controlled-browser-02/tool_execution-work_admissions.json": {
+      "sha256": "733cdddbe114a7bbea176651534507b98f8a2ba708cad01dd25c7b2e5aec0b10",
+      "bytes": 3469
+    },
+    "company-harness-browser-20261024/controlled-browser-02/work.json": {
+      "sha256": "6978304ba19610edc2965dd659082c59c602835ec1ad03582b2d4f2f7ba93542",
+      "bytes": 99316
+    },
+    "company-harness-browser-20261024/controlled-browser-02/work_commands.json": {
+      "sha256": "2e3aa5a1ec773d3f2aa796e1948a9134b303c1a3a87948f17545f8ab0beb00b9",
+      "bytes": 557655
+    },
+    "company-harness-browser-20261024/controlled-browser-02/work_events.json": {
+      "sha256": "186bed56f166cb843bcf158dcbfb4fdccd5568601d7d9a5e2ea92bc8c37c55e5",
+      "bytes": 12184677
+    },
+    "company-harness-browser-20261024/final-app-bundle/assets/index-BMT8GT2l.css": {
+      "sha256": "b93c94c67ea5a3581c4e3e0325bd4f007ac37c0d0492defee728820cf8883588",
+      "bytes": 78775
+    },
+    "company-harness-browser-20261024/final-app-bundle/assets/index-Eup01VEJ.js": {
+      "sha256": "dcb9587c368fb52e66514bdc76ff39a28487458040647388e4b68c04144b2cf7",
+      "bytes": 516931
+    },
+    "company-harness-browser-20261024/final-app-bundle/index.html": {
+      "sha256": "6ab9a486656740f133bbc3b7a571857def50ec66043ba70006bc8043d5164914",
+      "bytes": 442
+    },
+    "company-harness-browser-20261024/final-frontend-source-hashes.json": {
+      "sha256": "55778a518af6472b88eecc1ec036ba2bae0ffaa19df6c8da8386369233abcb1e",
+      "bytes": 539
+    },
+    "company-harness-browser-20261024/full-cycle-app-bundle/assets/index-0xxRgj4E.js": {
+      "sha256": "586997a3e1c7c71338873196e71b78c3f3bff5595d93702747145ecd59f652ad",
+      "bytes": 516927
+    },
+    "company-harness-browser-20261024/full-cycle-app-bundle/assets/index-BMT8GT2l.css": {
+      "sha256": "b93c94c67ea5a3581c4e3e0325bd4f007ac37c0d0492defee728820cf8883588",
+      "bytes": 78775
+    },
+    "company-harness-browser-20261024/full-cycle-app-bundle/index.html": {
+      "sha256": "85d90fedb6c5d9adca6ade144d91f2ca5b0d51812c6fb27ebab7f8e9973f0941",
+      "bytes": 442
+    },
+    "company-harness-browser-20261024/native-recovery-checks.json": {
+      "sha256": "c454e3be752b69303bed437d83c2cd9881395fc398d1f75e7fd7322171109ff9",
+      "bytes": 4070
+    },
+    "company-harness-browser-20261024/qualification.json": {
+      "sha256": "6595bbee7ddf79c7a281ac749549c2dcc6edd8c111840e3287824f75b01e4151",
+      "bytes": 1114
+    }
+  },
+  "excluded": "Ephemeral host bearer token files; all hosts already shut down.",
+  "meaning": "Original native operation/source/authority/replay journals, browser state/screenshots, compiled-client gates and exact UI bundles; no database backup or automatic restore claim."
+}

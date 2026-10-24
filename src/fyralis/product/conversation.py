@@ -12,7 +12,7 @@ from fyralis.app.goal_clarifications import (
     HumanFeedbackRequest,
 )
 from fyralis.evidence import EvidenceLedger
-from fyralis.execution import WorkConflict, WorkPreparationNeeded, WorkService
+from fyralis.execution import WorkConflict, WorkNotFound, WorkPreparationNeeded, WorkService
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
 
 
@@ -72,7 +72,7 @@ class ProductConversation:
                         message=passage,
                     )
                     result["work"] = controlled.model_dump(mode="json")
-                except (PermissionError, KeyError):
+                except (PermissionError, WorkNotFound):
                     result["action_message"] = "This work is unavailable under your current access."
                 except (WorkConflict, ValueError) as error:
                     result["action_message"] = str(error)

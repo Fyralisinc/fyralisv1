@@ -18,6 +18,10 @@ class WorkConflict(ValueError):
     pass
 
 
+class WorkNotFound(KeyError):
+    """No work row exists for this exact tenant, principal and identifier."""
+
+
 @dataclass(frozen=True)
 class WorkLease:
     frame: WorkFrame
@@ -47,7 +51,7 @@ class PostgresWorkStore:
                 self.key(principal, work_id),
             ).fetchone()
         if row is None:
-            raise KeyError("Work is unavailable")
+            raise WorkNotFound("Work is unavailable")
         frame = WorkFrame.model_validate_json(row["frame_json"])
         if any(not can_read(label, principal) for label in frame.labels):
             raise PermissionError("Current access does not cover the work inputs")

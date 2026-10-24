@@ -626,6 +626,81 @@ def test_concurrent_commitments_reject_one_booking_then_correct_it_and_reconfirm
         assert c.execute("SELECT count(*) FROM semantic_runs.goal_entries").fetchone() == (0,)
 
 
+def test_canonical_review_gate_blocks_commit_then_corrected_assessment_can_commit(
+    operations_env, monkeypatch
+):
+    e = operations_env
+    observed(e.app, e.origin, e.owner, "CementCo: " + CONFIRMED, "confirmed-review-gate")
+    r = e.app.capability_requests.create(
+        e.origin, CreateCapabilityRequest(command_id="review-gate-create", terms=e.terms)
+    ).request
+    r = e.app.capability_requests.assess(
+        e.planner,
+        r.request_id,
+        CapabilityReviewCommand(command_id="review-gate-ready", expected_version=r.version),
+    ).request
+    assert r.status == "ready"
+    native_current = e.app.capabilities.current
+    changed = [True]
+
+    def current(person, identifier):
+        view = native_current(person, identifier)
+        return (
+            view.model_copy(
+                update={"needs_review": True, "review_reasons": ("supporting_state_changed",)}
+            )
+            if changed[0]
+            else view
+        )
+
+    monkeypatch.setattr(e.app.capabilities, "current", current)
+
+    def commit(record, command):
+        return CapabilityOperationCommand(
+            command_id=command,
+            expected_version=record.version,
+            action="commit",
+            commitment=CommitmentInput(
+                assessment_run_id=record.assessment.learning_run_id,
+                capability=record.assessment.assessment.capability,
+                promised_by=e.instant + timedelta(hours=20),
+                reservation_reference="Canonical review gate test",
+                inventory_evidence_ids=(e.stock.evidence_id,),
+                resources=(
+                    ResourceWindow(
+                        resource_object_id=e.bay.object_id,
+                        starts_at=e.instant + timedelta(hours=2),
+                        ends_at=e.instant + timedelta(hours=3),
+                    ),
+                ),
+            ),
+        )
+
+    # Same active capability/version, but the canonical producer requires review.
+    with pytest.raises(CapabilityRequestConflict, match="inputs changed"):
+        e.app.capability_requests.operate(e.planner, r.request_id, commit(r, "stale-commit"))
+    assert e.app.capability_requests.get(e.planner, r.request_id) == r
+    r = e.app.capability_requests.assess(
+        e.planner,
+        r.request_id,
+        CapabilityReviewCommand(command_id="review-gate-stale", expected_version=r.version),
+    ).request
+    assert r.status == "needs_information"
+    assert r.assessment.assessment.status == "supported"  # Native meaning is preserved.
+    assert "inputs need review" in r.last_reason
+    changed[0] = False
+    r = e.app.capability_requests.assess(
+        e.planner,
+        r.request_id,
+        CapabilityReviewCommand(command_id="review-gate-corrected", expected_version=r.version),
+    ).request
+    assert r.status == "ready" and r.last_reason is None
+    r = e.app.capability_requests.operate(
+        e.planner, r.request_id, commit(r, "corrected-commit")
+    ).request
+    assert r.status == "committed"
+
+
 def test_review_new_source_revocation_and_restored_replay(operations_env, monkeypatch):
     e = operations_env
     record = e.app.capability_requests.create(

@@ -10772,3 +10772,18 @@ driver must not manufacture repeated responses to an unchanged consumed wait. Ke
 receipts, reject settled identity reuse and prove explicit fresh-wait correction. Preserve failed
 model journals before retiring owned databases; a final finite pass does not erase earlier
 semantic failures or establish broad reliability. [Executable gates and original receipts](../reports/company-harness-planning-20261023.md).
+
+## 2026-10-24 — Prove saved identity and classify failures at their real boundary
+
+A finished chat answer can contain unfinished work. Clearing the generation pointer must not
+lose access to that work; prove refresh/navigation, denied-read restoration and cancellation on
+the same native identity with unchanged execution counters. Fence instructions at issuance as
+well as display: a late CSRF rejection can otherwise resend an old actor's command under a new
+session. A generic KeyError is not evidence of absence; test fault -> no reprepare/skip/spend ->
+explicit correction -> same-work completion across every affected reader.
+
+A rebuilt UI is not necessarily the served UI: the preview snapshots assets at construction.
+Observe the actual asset, preserve exact bundles and label snapshot-time source provenance
+separately from loaded native code. A retained wait remains historical after Stop and must not
+claim ongoing maintenance. Controlled company participants prove mechanics, not real adoption,
+semantic quality, elapsed maintenance or production reliability.

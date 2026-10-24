@@ -510,6 +510,7 @@ class PlantLearning:
 class AnswerIntake:
     supports_identity_selectors = True
     supports_atomic_joint_submission = True
+    company_name = "CementCo"
 
     def __init__(self):
         self.calls = 0
@@ -541,7 +542,7 @@ class AnswerIntake:
             return result
         packet = reconciliation_request(request, identity_pending=True)
         owner = next(
-            o.object.token for o in packet.object_catalog if o.canonical_name == "CementCo"
+            o.object.token for o in packet.object_catalog if o.canonical_name == self.company_name
         )
         card = sources[0]
         link = next(c for c in card["candidate_links"] if c.get("object") == owner)
@@ -557,7 +558,7 @@ class AnswerIntake:
                                 {
                                     "action": "match",
                                     "mention": {
-                                        "text": "CementCo",
+                                        "text": self.company_name,
                                         "passage": card["passages"][0]["handle"],
                                     },
                                     "targets": [link["selector"]],

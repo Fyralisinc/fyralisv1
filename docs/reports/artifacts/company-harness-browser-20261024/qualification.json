@@ -1,0 +1,23 @@
+{
+  "qualification": "Actual app with authored semantic decisions, controlled local participants and native runtime; no company APIs or paid calls",
+  "instruction": "Get F-77 ready with Rohan on Slack and maintain auditor acceptance for 48 hours.",
+  "successful_conversation_id": "product-ask:dfa8e708-2390-4d5a-88e1-acb6ecfa196a",
+  "final_status": "cancelled",
+  "final_version": 249,
+  "ready_checkpoint_version": 248,
+  "authored_ask_contacts": 1,
+  "authored_work_contacts": 50,
+  "tool_calls": 32,
+  "plans": 10,
+  "invalidated_historical_results": 19,
+  "report_replies": 3,
+  "reviewer_replies": 3,
+  "physical_model_calls": 0,
+  "external_company_api_calls": 0,
+  "full_cycle_bundle": "index-0xxRgj4E.js",
+  "terminal_correction_bundle": "index-Eup01VEJ.js",
+  "original_failure_bundle": "index-DajWVOFp.js",
+  "native_host_code_provenance": "Snapshot-time source hashes, not captured at startup. Final actual browser bundle names independently observed.",
+  "owned_database_retirement": "Both exact OIDs retired without clients or force; original journals retained",
+  "free_space_bytes": 33953845248
+}

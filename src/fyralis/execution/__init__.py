@@ -48,6 +48,7 @@ __all__ = [
     "WorkInput",
     "WorkLease",
     "WorkModel",
+    "WorkNotFound",
     "WorkPlan",
     "WorkPlanStep",
     "WorkPreparationNeeded",
@@ -81,5 +82,5 @@ from fyralis.execution.outcomes import (
     assess_outcome,
 )
 from fyralis.execution.service import WorkService
-from fyralis.execution.store import PostgresWorkStore, WorkConflict, WorkLease
+from fyralis.execution.store import PostgresWorkStore, WorkConflict, WorkLease, WorkNotFound
 from fyralis.execution.worker import WorkWorker

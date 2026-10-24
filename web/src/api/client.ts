@@ -20,6 +20,20 @@ import type {
 } from "../model";
 
 let csrfToken: string | undefined;
+let sessionActor: string | null = null;
+let sessionKnown = false;
+let sessionEpoch = 0;
+
+function bindSession(session: ProductSession, newLogin = false) {
+  const actor = session.actor_object_id ?? null;
+  if (newLogin || (sessionKnown && actor !== sessionActor)) {
+    sessionEpoch += 1;
+    clearAskRecovery();
+  }
+  sessionKnown = true;
+  sessionActor = actor;
+  csrfToken = session.csrf_token;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -31,8 +45,10 @@ export class ApiError extends Error {
   }
 }
 
-export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit, retryCsrf = true): Promise<T> {
   const method = (init?.method ?? "GET").toUpperCase();
+  const requestEpoch = sessionEpoch;
+  const requestActor = sessionActor;
   const headers = new Headers(init?.headers);
   headers.set("Accept", "application/json");
   if (method !== "GET" && method !== "HEAD" && csrfToken)
@@ -45,6 +61,18 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const body = await response
     .json()
     .catch(() => ({ error: "invalid_response" }));
+  if (!response.ok && response.status === 403 && body.error === "csrf_required" && retryCsrf && method !== "GET" && method !== "HEAD" && path !== "/session") {
+    if (requestEpoch !== sessionEpoch || requestActor !== sessionActor)
+      throw new ApiError(401, "session_changed");
+    // Another tab can refresh the shared cookie before this tab's CSRF value.
+    // The session boundary rejected this request before executing its command.
+    const current = await request<ProductSession>("/session", undefined, false);
+    const changed = (current.actor_object_id ?? null) !== sessionActor;
+    bindSession(current);
+    if (changed || requestEpoch !== sessionEpoch || requestActor !== sessionActor)
+      throw new ApiError(401, "session_changed");
+    return request<T>(path, init, false);
+  }
   if (!response.ok)
     throw new ApiError(
       response.status,
@@ -66,28 +94,71 @@ const pendingKey = (scope?: string) =>
 export const pendingAskRequest = (scope?: string) =>
   sessionStorage.getItem(pendingKey(scope));
 
+// This bookmark contains only a native receipt ID. The server reauthorizes the
+// saved answer and its current work on every read; no company text is persisted.
+export const savedAskRequest = () =>
+  new URLSearchParams(window.location.search).get("ask");
+
+export function clearSavedAskRequest(id?: string) {
+  if (id && savedAskRequest() !== id) return;
+  const url = new URL(window.location.href);
+  url.searchParams.delete("ask");
+  window.history.replaceState(window.history.state, "", url);
+}
+
+function saveAskRequest(id: string) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("ask", id);
+  window.history.replaceState(window.history.state, "", url);
+}
+
+function clearAskRecovery() {
+  clearSavedAskRequest();
+  Object.keys(sessionStorage)
+    .filter((key) => key === pendingAskKey || key.startsWith(`${pendingAskKey}:`))
+    .forEach((key) => sessionStorage.removeItem(key));
+}
+
 async function finishAsk(
   initial: Promise<AskResponse>,
+  requestId: string,
   scope?: string,
 ): Promise<AskResponse> {
   const key = pendingKey(scope);
+  const epoch = sessionEpoch;
+  const actor = sessionActor;
+  const currentSession = () => epoch === sessionEpoch && actor === sessionActor;
+  const checkSession = () => {
+    if (!currentSession()) throw new ApiError(401, "session_changed");
+  };
+  let pendingId = requestId;
+  const ownsPending = () => sessionStorage.getItem(key) === pendingId;
+  const rememberWork = ownsPending();
   try {
     let answer = await initial;
+    checkSession();
     if (answer.status === "pending" || answer.status === "running") {
-      sessionStorage.setItem(key, answer.conversation_id);
+      if (ownsPending()) {
+        pendingId = answer.conversation_id;
+        sessionStorage.setItem(key, pendingId);
+      }
       answer = await waitForAsk(answer.conversation_id);
+      checkSession();
     }
-    sessionStorage.removeItem(key);
+    const saveWork = rememberWork && ownsPending();
+    if (ownsPending()) sessionStorage.removeItem(key);
     if (answer.status === "failed")
       throw new ApiError(422, "answer_unavailable");
     if (answer.status === "cancelled") throw new ApiError(409, "ask_cancelled");
+    if (saveWork && (answer.work || answer.message_receipt?.work))
+      saveAskRequest(answer.conversation_id);
     return answer;
   } catch (error) {
-    if (
-      error instanceof ApiError &&
-      [400, 401, 403, 404, 409, 422].includes(error.status)
-    )
-      sessionStorage.removeItem(key);
+    if (currentSession() && error instanceof ApiError) {
+      if ([400, 401, 403, 404, 409, 422].includes(error.status) && ownsPending())
+        sessionStorage.removeItem(key);
+      if (error.status === 401) clearSavedAskRequest(requestId);
+    }
     throw error;
   }
 }
@@ -219,7 +290,7 @@ export const api = {
     request<AssessmentCoverage>("/company/assessment-coverage"),
   session: async () => {
     const session = await request<ProductSession>("/session");
-    csrfToken = session.csrf_token;
+    bindSession(session);
     return session;
   },
   login: async (operatorSecret: string) => {
@@ -227,12 +298,15 @@ export const api = {
       method: "POST",
       headers: { Authorization: `Bearer ${operatorSecret}` },
     });
-    csrfToken = session.csrf_token;
+    bindSession(session, true);
     return session;
   },
   logout: async () => {
+    sessionEpoch += 1;
+    clearAskRecovery();
     await request<{ authenticated: false }>("/session", { method: "DELETE" });
     csrfToken = undefined;
+    sessionActor = null;
     Object.keys(sessionStorage)
       .filter((key) => key.startsWith("fyralis.operation."))
       .forEach((key) => sessionStorage.removeItem(key));
@@ -271,6 +345,7 @@ export const api = {
           ...options,
         }),
       }),
+      "product-ask:" + requestId,
       pendingScope,
     );
   },
@@ -283,6 +358,7 @@ export const api = {
   resumeAsk: async (id: string, pendingScope?: string) =>
     finishAsk(
       request<AskResponse>(`/ask/${encodeURIComponent(id)}`),
+      id,
       pendingScope,
     ),
   cancelAsk: async (pendingScope?: string) => {

@@ -20,6 +20,7 @@ from fyralis.semantic_loop.capability_inquiries import (
     CapabilityRequestAssessment,
 )
 from fyralis.semantic_loop.errors import SemanticRunConflict
+from fyralis.semantic_loop.learning import LearningRunIndeterminate
 from fyralis.semantic_loop.scientific_learning import (
     LearningDiscoveryRequest,
     LearningHypothesisOutput,
@@ -44,6 +45,19 @@ class CapabilityInquiryReview(Contract):
     question: str | None = None
     resolution_need: str | None = None
     human_question: CapabilityHumanQuestion | None = None
+
+
+class CapabilityReviewIncomplete(LearningRunIndeterminate):
+    """A saved review cannot settle by replay; its original journals remain intact."""
+
+    def __init__(self, run: RunId) -> None:
+        self.learning_run_id = run
+        super().__init__(
+            f"Review {run} has no complete result. Its original run is preserved; "
+            "repeating this command cannot restart reasoning. "
+            "Explicitly assess the current request again "
+            "to start a separate review within the existing authorization and allowance."
+        )
 
 
 class CapabilityHumanAnswer(Contract):
@@ -201,7 +215,10 @@ class CapabilityInquiryService:
                 raise PermissionError("Review belongs to another principal")
             if frontier.capability_need != need:
                 raise ValueError("Review command payload changed")
-        result = self._loop.run_pass_with_tools(frontier, seed)
+        try:
+            result = self._loop.run_pass_with_tools(frontier, seed)
+        except LearningRunIndeterminate as error:
+            raise CapabilityReviewIncomplete(run) from error
         if result.status != "completed":
             return CapabilityInquiryReview(learning_run_id=run, result=result)
         # Also reauthorizes completed/replayed input, including uncited source reads.
@@ -281,104 +298,110 @@ class CapabilityInquiryService:
         Receipt reference fields cover discovery, uncited reads, source pages and nested programs.
         Ordinary capability reads and all Learning writes retain their exact original principal.
         """
-        payloads = [context.model_dump(mode="json")]
-        states: set[str] = set()
-        evidence: set[str] = set()
-        objects: set[str] = set()
-        seen: set[CapabilityReference] = set()
-        inquiries: set[str] = set()
-        with self._connect() as connection:
-            batch = connection.execute(
-                "SELECT model_request FROM semantic_runs.learning_batches "
-                "WHERE tenant_id=%s AND learning_run_id=(SELECT learning_run_id FROM "
-                "semantic_runs.learning_seeds WHERE tenant_id=%s AND seed_id=%s)",
-                (str(origin.tenant_id), str(origin.tenant_id), context.seed_id),
-            ).fetchone()
-        if batch is None:
-            raise PermissionError("Question input receipt is absent")
-        payloads.append(batch[0])
-
-        def references(value: Any) -> None:
-            if isinstance(value, list):
-                for item in value:
-                    references(item)
-            elif isinstance(value, dict):
-                if "capability_id" in value and "version" in value:
-                    ref = CapabilityReference.model_validate_json(
-                        json.dumps(
-                            {"capability_id": value["capability_id"], "version": value["version"]}
-                        )
-                    )
-                    if ref not in seen:
-                        seen.add(ref)
-                        self._loop.capabilities.get(origin, ref, review=False)
-                        with self._connect() as connection:
-                            publication = connection.execute(
-                                "SELECT p.context,p.conversation_prefix FROM "
-                                "semantic_runs.capability_versions v JOIN "
-                                "semantic_runs.capability_publications p "
-                                "USING(tenant_id,scope_digest,publication_id) "
-                                "WHERE v.tenant_id=%s AND v.scope_digest=%s "
-                                "AND v.capability_id=%s AND v.version=%s",
-                                (
-                                    *self._loop.capabilities._scope(origin),
-                                    ref.capability_id,
-                                    ref.version,
-                                ),
-                            ).fetchone()
-                        assert publication is not None
-                        payloads.extend(publication)
-                goal_context = value.get("goal_context")
-                if goal_context is not None:
-                    from fyralis.semantic_loop.learning_goals import LearningGoalContext
-
-                    if self._loop._goal_reader is None:
-                        raise PermissionError("Question Goal context reader is absent")
-                    goals = LearningGoalContext.model_validate_json(json.dumps(goal_context))
-                    self._loop._goal_reader.authorize_completed(
-                        recipient, goals.model_copy(update={"principal": recipient})
-                    )
-                for key, item in value.items():
-                    values = item if isinstance(item, list) else [item]
-                    if key.endswith(("entry_version_id", "entry_version_ids")):
-                        states.update(v for v in values if isinstance(v, str))
-                    if key.endswith(("investigation_id", "investigation_ids")):
-                        inquiries.update(v for v in values if isinstance(v, str))
-                    if key.endswith(("evidence_id", "evidence_ids")):
-                        evidence.update(v for v in values if isinstance(v, str))
-                    if key in {"object_id", "object_ids"} or key.endswith(
-                        ("_object_id", "_object_ids")
-                    ):
-                        objects.update(v for v in values if isinstance(v, str))
-                    references(item)
-
-        while payloads:
-            references(payloads.pop())
-        from psycopg.rows import dict_row
-
-        from fyralis.semantic_loop.investigations import _inquiry_writers_visible
-
-        snapshot = self._retrieval.freeze_snapshot(
-            recipient.tenant_id, recipient, RunId("capability-question-disclosure")
-        )
-        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            if not _inquiry_writers_visible(
-                cursor, recipient.tenant_id, recipient, tuple(inquiries), snapshot
-            ):
-                raise PermissionError("Question inquiry input is inaccessible to recipient")
-            evidence.update(self._loop.capabilities._state_evidence_ids(cursor, origin, states))
-            for identifier in objects:
-                visible = cursor.execute(
-                    "SELECT objects.identity_visible(%s,%s,'',%s)",
-                    (str(recipient.tenant_id), identifier, sorted(recipient.compartments)),
+        with self._loop.capabilities.authorization_boundary():
+            payloads = [context.model_dump(mode="json")]
+            states: set[str] = set()
+            evidence: set[str] = set()
+            objects: set[str] = set()
+            seen: set[CapabilityReference] = set()
+            inquiries: set[str] = set()
+            with self._connect() as connection:
+                batch = connection.execute(
+                    "SELECT model_request FROM semantic_runs.learning_batches "
+                    "WHERE tenant_id=%s AND learning_run_id=(SELECT learning_run_id FROM "
+                    "semantic_runs.learning_seeds WHERE tenant_id=%s AND seed_id=%s)",
+                    (str(origin.tenant_id), str(origin.tenant_id), context.seed_id),
                 ).fetchone()
-                if visible is None or not visible["identity_visible"]:
-                    raise PermissionError("Question input identity is inaccessible to recipient")
-        if any(
-            self._evidence.get(recipient.tenant_id, EvidenceId(e), recipient) is None
-            for e in evidence
-        ):
-            raise PermissionError("Question input source is inaccessible to recipient")
+            if batch is None:
+                raise PermissionError("Question input receipt is absent")
+            payloads.append(batch[0])
+
+            def references(value: Any) -> None:
+                if isinstance(value, list):
+                    for item in value:
+                        references(item)
+                elif isinstance(value, dict):
+                    if "capability_id" in value and "version" in value:
+                        ref = CapabilityReference.model_validate_json(
+                            json.dumps(
+                                {
+                                    "capability_id": value["capability_id"],
+                                    "version": value["version"],
+                                }
+                            )
+                        )
+                        if ref not in seen:
+                            seen.add(ref)
+                            self._loop.capabilities.get(origin, ref, review=False)
+                            with self._connect() as connection:
+                                publication = connection.execute(
+                                    "SELECT p.context,p.conversation_prefix FROM "
+                                    "semantic_runs.capability_versions v JOIN "
+                                    "semantic_runs.capability_publications p "
+                                    "USING(tenant_id,scope_digest,publication_id) "
+                                    "WHERE v.tenant_id=%s AND v.scope_digest=%s "
+                                    "AND v.capability_id=%s AND v.version=%s",
+                                    (
+                                        *self._loop.capabilities._scope(origin),
+                                        ref.capability_id,
+                                        ref.version,
+                                    ),
+                                ).fetchone()
+                            assert publication is not None
+                            payloads.extend(publication)
+                    goal_context = value.get("goal_context")
+                    if goal_context is not None:
+                        from fyralis.semantic_loop.learning_goals import LearningGoalContext
+
+                        if self._loop._goal_reader is None:
+                            raise PermissionError("Question Goal context reader is absent")
+                        goals = LearningGoalContext.model_validate_json(json.dumps(goal_context))
+                        self._loop._goal_reader.authorize_completed(
+                            recipient, goals.model_copy(update={"principal": recipient})
+                        )
+                    for key, item in value.items():
+                        values = item if isinstance(item, list) else [item]
+                        if key.endswith(("entry_version_id", "entry_version_ids")):
+                            states.update(v for v in values if isinstance(v, str))
+                        if key.endswith(("investigation_id", "investigation_ids")):
+                            inquiries.update(v for v in values if isinstance(v, str))
+                        if key.endswith(("evidence_id", "evidence_ids")):
+                            evidence.update(v for v in values if isinstance(v, str))
+                        if key in {"object_id", "object_ids"} or key.endswith(
+                            ("_object_id", "_object_ids")
+                        ):
+                            objects.update(v for v in values if isinstance(v, str))
+                        references(item)
+
+            while payloads:
+                references(payloads.pop())
+            from psycopg.rows import dict_row
+
+            from fyralis.semantic_loop.investigations import _inquiry_writers_visible
+
+            snapshot = self._retrieval.freeze_snapshot(
+                recipient.tenant_id, recipient, RunId("capability-question-disclosure")
+            )
+            with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+                if not _inquiry_writers_visible(
+                    cursor, recipient.tenant_id, recipient, tuple(inquiries), snapshot
+                ):
+                    raise PermissionError("Question inquiry input is inaccessible to recipient")
+                evidence.update(self._loop.capabilities._state_evidence_ids(cursor, origin, states))
+                for identifier in objects:
+                    visible = cursor.execute(
+                        "SELECT objects.identity_visible(%s,%s,'',%s)",
+                        (str(recipient.tenant_id), identifier, sorted(recipient.compartments)),
+                    ).fetchone()
+                    if visible is None or not visible["identity_visible"]:
+                        raise PermissionError(
+                            "Question input identity is inaccessible to recipient"
+                        )
+            if any(
+                self._evidence.get(recipient.tenant_id, EvidenceId(e), recipient) is None
+                for e in evidence
+            ):
+                raise PermissionError("Question input source is inaccessible to recipient")
 
     def get_question(
         self, principal: PrincipalContext, question_id: str

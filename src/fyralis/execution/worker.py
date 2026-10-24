@@ -4,6 +4,7 @@ from collections.abc import Callable
 
 from fyralis.execution.contracts import WorkFrame
 from fyralis.execution.service import WorkService
+from fyralis.execution.store import WorkNotFound
 from fyralis.foundation import PrincipalContext, PrincipalId, TenantId
 
 
@@ -48,7 +49,7 @@ class WorkWorker:
                     if frame.request.maintenance is not None:
                         self.observe(principal, work_id)
                 results.append(self.service.tick(principal, work_id))
-            except (PermissionError, KeyError):
+            except (PermissionError, WorkNotFound):
                 # Revocation is not a scheduler instruction to regain access or spend more.
                 continue
         return tuple(results)

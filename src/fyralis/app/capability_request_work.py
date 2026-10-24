@@ -11,7 +11,7 @@ from fyralis.app.capability_requests import (
     CapabilityRequestService,
     CapabilityReviewCommand,
 )
-from fyralis.execution import WorkFrame, WorkInput, WorkService
+from fyralis.execution import WorkFrame, WorkInput, WorkNotFound, WorkService
 from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext
 from fyralis.semantic_loop.capability_operations import CapabilityRequest, CapabilityRequestConflict
 from fyralis.semantic_loop.goals import goal_digest
@@ -140,7 +140,7 @@ class CapabilityRequestWorkService:
         work_id = "request-work:" + goal_digest([request_id, command.command_id])[:40]
         try:
             prior = self.read(principal, request_id, work_id)
-        except KeyError:
+        except WorkNotFound:
             prior = None
         if prior is not None:
             item = self._context(prior, request_id)
@@ -179,9 +179,7 @@ class CapabilityRequestWorkService:
             )
             if recipient is None:
                 raise PermissionError("Question recipient is inaccessible")
-            message = (
-                f"Ask {recipient.canonical_name} ({recipient.object_id}): {question.question}"
-            )
+            message = f"Ask {recipient.canonical_name} ({recipient.object_id}): {question.question}"
             outcome = "Obtain original evidence for: " + question.condition
         else:
             if (

@@ -227,6 +227,54 @@ def test_pre_submission_loss_and_restart_recover_exact_allowance_and_deadline(ad
         restarted(P, "grounded-before-submit", "Read F-2", "Read current finding", "execute")
 
 
+def test_accepted_work_read_fault_preserves_admission_then_same_request_completes(
+    admission_database,
+):
+    install, admission_state, _ = setup(admission_database)
+    admission = install()
+    svc, state, model = install_service(
+        admission_database,
+        admission,
+        (
+            planned(),
+            WorkDecision(
+                kind="invoke",
+                step_key="read",
+                invocation=request('{"resource_id":"F-1","count":2}', command="finding"),
+            ),
+            WorkDecision(kind="complete", evidence_commands=("finding",)),
+        ),
+    )
+    intent = (P, "grounded-read-fault", "Read F-1", "Read current finding", "execute")
+    accepted = svc.prepare_intent(*intent)
+    svc.tick(P, intent[1])
+    saved = svc.tick(P, intent[1])
+    assert saved.results[0].status == "completed"
+    svc.prepare = lambda *args: pytest.fail("Accepted work must not be prepared again")
+
+    def broken_resolver():
+        raise KeyError("native resolver fault")
+
+    state["resolve_hook"] = broken_resolver
+    with pytest.raises(KeyError, match="native resolver fault"):
+        svc.prepare_intent(*intent)
+    assert svc.store.read(P, intent[1]) == saved
+    assert admission_state["builds"] == 1
+    assert saved.request == accepted.request and saved.request.admission_id
+    assert len(model.contexts) == 2 and len(state["calls"]) == 1
+    with admission_database() as conn:
+        assert conn.execute(
+            "SELECT count(*) FROM tool_execution.work_admissions WHERE command_id=%s",
+            (intent[1],),
+        ).fetchone() == (1,)
+    state["resolve_hook"] = None
+    assert svc.prepare_intent(*intent) == saved
+    completed = svc.tick(P, intent[1])
+    assert completed.status == "completed" and completed.request == accepted.request
+    assert completed.model_calls == 3 and completed.tool_calls == 1
+    assert len(model.contexts) == 3 and len(state["calls"]) == 1
+
+
 def test_concurrent_preparation_issues_once_and_principal_isolation(admission_database):
     install, _, _ = setup(admission_database)
     admission = install()

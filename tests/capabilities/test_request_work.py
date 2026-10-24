@@ -296,6 +296,11 @@ def test_gap_work_original_intake_same_inquiry_reassessment_and_committed_execut
         f"/capability-requests/{rid}/work-evidence?work_id={work_id}&evidence_id={answer.evidence_id}",
     )
     assert status == 200 and source["content"] == candidate.content
+    status, _, missing = invoke(
+        api,
+        f"/capability-requests/{rid}/work-evidence?work_id=absent&evidence_id={answer.evidence_id}",
+    )
+    assert status == 404 and missing["error"] == "request_work_not_found"
     status, _, learned = invoke(
         api,
         f"/capability-requests/{rid}/work-learn",

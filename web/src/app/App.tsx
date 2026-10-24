@@ -11,7 +11,7 @@ import type {
   ScenarioVersion,
 } from "../model";
 import { useUI } from "../state/ui";
-import { ApiError, api, pendingAskRequest } from "../api/client";
+import { ApiError, api, pendingAskRequest, savedAskRequest, clearSavedAskRequest } from "../api/client";
 import {
   useCommitDecision,
   useAcceptNext,
@@ -251,19 +251,43 @@ function ProductApp() {
   const delegations = useDelegations(ui.utility === "delegations");
   const transitionDelegation = useTransitionDelegation();
   const ask = useAsk();
-  const recoveredAsk = useRef(false);
+  const recoveredAsk = useRef<string | null>(null);
+  const savedAskId = savedAskRequest();
+  const failedSavedAskId =
+    ask.isError && ask.variables?.resumeId === savedAskId ? savedAskId : null;
   useEffect(() => {
-    if (!canAsk || recoveredAsk.current) return;
-    recoveredAsk.current = true;
-    const resumeId = pendingAskRequest();
-    if (resumeId) ask.mutate({ question: "", resumeId });
-  }, [canAsk]);
+    const resumeId = pendingAskRequest() ?? savedAskId;
+    if (!resumeId) {
+      recoveredAsk.current = null;
+      return;
+    }
+    if (!canAsk || ask.isPending || recoveredAsk.current === resumeId) return;
+    recoveredAsk.current = resumeId;
+    if (ask.data?.conversation_id === resumeId) return;
+    ask.mutate(
+      { question: "", resumeId },
+      {
+        onSuccess: () => {
+          deferReply.current = true;
+          setExploringAnswer(true);
+        },
+      },
+    );
+  }, [canAsk, savedAskId, ask.isPending, ask.data?.conversation_id]);
   const [exploringAnswer, setExploringAnswer] = useState(false);
+  const deferReply = useRef(false);
   useEffect(() => {
-    // Ordinary navigation dismisses a result. Explicit exploration keeps it.
-    if (!exploringAnswer && !ask.isPending && !pendingAskRequest()) ask.reset();
+    // A saved work receipt remains accessible while exploring another view.
+    if (savedAskRequest()) {
+      if (ask.data) setExploringAnswer(true);
+    } else if (!exploringAnswer && !ask.isPending && !pendingAskRequest()) {
+      ask.reset();
+    }
   }, [ui.section, ui.selectedGoalId, ask.reset]);
-  useEffect(() => setExploringAnswer(false), [ask.data?.conversation_id]);
+  useEffect(() => {
+    if (!deferReply.current) setExploringAnswer(false);
+    deferReply.current = false;
+  }, [ask.data?.conversation_id]);
   const markNotificationRead = useMarkNotificationRead();
   const setGoalPinned = useSetGoalPinned();
   const logout = useLogout();
@@ -547,6 +571,8 @@ function ProductApp() {
     );
   };
   const dismissAnswer = () => {
+    clearSavedAskRequest();
+    recoveredAsk.current = null;
     ask.reset();
     setExploringAnswer(false);
     requestAnimationFrame(() => {
@@ -674,7 +700,7 @@ function ProductApp() {
           <button
             className={ui.section === "home" ? "active" : ""}
             onClick={() => {
-              if (!exploringAnswer) ask.reset();
+              if (!exploringAnswer && !savedAskRequest()) ask.reset();
               ui.setSection("home");
             }}
           >
@@ -683,7 +709,7 @@ function ProductApp() {
           <button
             className={ui.section === "goals" ? "active" : ""}
             onClick={() => {
-              if (!exploringAnswer) ask.reset();
+              if (!exploringAnswer && !savedAskRequest()) ask.reset();
               ui.setSection("goals");
             }}
           >
@@ -820,6 +846,24 @@ function ProductApp() {
             </button>
           </div>
         </div>
+      )}
+      {failedSavedAskId && (
+        <aside className="answer-return" role="alert" aria-label="Saved work unavailable">
+          <p>This saved work receipt couldn’t be opened.</p>
+          <button
+            disabled={!canAsk || ask.isPending}
+            onClick={() => ask.mutate(
+              { question: "", resumeId: failedSavedAskId },
+              { onSuccess: () => {
+                deferReply.current = true;
+                setExploringAnswer(true);
+              } },
+            )}
+          >
+            Retry saved work
+          </button>
+          <button onClick={dismissAnswer}>Dismiss saved work</button>
+        </aside>
       )}
       {exploringAnswer && ask.data && (
         <aside className="answer-return" aria-label="Your saved answer">
@@ -1818,7 +1862,9 @@ function ProductApp() {
                   {ask.error instanceof ApiError &&
                   ask.error.code === "ask_cancelled"
                     ? "Question stopped. An inference already in progress may finish; no further model call will start."
-                    : "Fyralis couldn’t finish this reply. Your writing is still here; you can try sending it again."}
+                    : failedSavedAskId
+                      ? "The saved receipt is unavailable. Retry saved work to read the same request again."
+                      : "Fyralis couldn’t finish this reply. Your writing is still here; you can try sending it again."}
                 </p>
               )}
             </>

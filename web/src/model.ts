@@ -722,7 +722,11 @@ export interface AskResponse {
 }
 
 export interface WorkFrame {
-  request: { command_id: string; outcome: string };
+  request: {
+    command_id: string;
+    outcome: string;
+    planning_required?: boolean;
+  };
   status:
     | "queued"
     | "running"
@@ -739,6 +743,32 @@ export interface WorkFrame {
   } | null;
   pending: unknown | null;
   messages: string[];
+  plan_history?: {
+    version: number;
+    reason: string;
+    steps: { key: string; action: string; depends_on: string[] }[];
+    completion_keys: string[];
+    unknowns: string[];
+  }[];
+  plan_needs_revision?: boolean;
+  active_step_key?: string | null;
+  invalidated_commands?: string[];
+  outcome?: {
+    condition: "ready" | "needs_work" | "unknown" | "ended";
+    reasons: string[];
+    repair_findings: string[];
+    observations: {
+      finding_id: string;
+      observed_at: string;
+      complete: boolean;
+      repository?: string | null;
+      fix_revision?: string | null;
+      executed_revision?: string | null;
+      accepted_revision?: string | null;
+      readiness_status?: "satisfied" | "unsatisfied" | "unknown" | null;
+      acceptance_status?: "satisfied" | "unsatisfied" | "unknown" | null;
+    }[];
+  } | null;
   results: {
     command_id: string;
     tool: { tool_id: string; version: number };

@@ -8,6 +8,7 @@ from urllib.parse import parse_qs
 
 from pydantic import ValidationError
 
+from fyralis.app.capability_inquiries import CapabilityReviewIncomplete
 from fyralis.app.capability_request_work import (
     CapabilityRequestWorkService,
     RequestWorkCommand,
@@ -19,7 +20,7 @@ from fyralis.app.capability_requests import (
     CapabilityReviewCommand,
 )
 from fyralis.app.decision_http import DecisionHttpApp
-from fyralis.execution import WorkConflict
+from fyralis.execution import WorkConflict, WorkNotFound
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
 from fyralis.semantic_loop.capability_operations import (
     CapabilityOperationCommand,
@@ -223,6 +224,16 @@ class CapabilityRequestHttpApp:
                     ],
                 },
             )
+        except CapabilityReviewIncomplete as error:
+            await DecisionHttpApp._send(
+                send,
+                409,
+                {
+                    "error": "capability_review_incomplete",
+                    "message": str(error),
+                    "learning_run_id": str(error.learning_run_id),
+                },
+            )
         except PermissionError:
             await DecisionHttpApp._send(send, 403, {"error": "capability_request_denied"})
         except (CapabilityRequestConflict, WorkConflict) as error:
@@ -233,7 +244,7 @@ class CapabilityRequestHttpApp:
             await DecisionHttpApp._send(
                 send, 400, {"error": "invalid_capability_request", "message": str(error)}
             )
-        except KeyError:
+        except WorkNotFound:
             await DecisionHttpApp._send(send, 404, {"error": "request_work_not_found"})
         except Exception:
             logging.getLogger(__name__).exception("Capability request operation failed")

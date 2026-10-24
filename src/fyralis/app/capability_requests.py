@@ -152,39 +152,44 @@ class CapabilityRequestService:
     def _authorize_record(
         self, principal: PrincipalContext, record: CapabilityRequest, origin: PrincipalContext
     ) -> None:
-        self.grant(principal, record.terms.provider_object_id)
-        self._inquiries.authorize_capability_disclosure(origin, principal, record.terms.capability)
-        for review in (record.assessment, record.feedback):
-            if review:
-                self._inquiries.authorize_review_disclosure(origin, principal, review.seed_id)
-        # Operational evidence pins its original inputs. Revocation of an uncited ancestor
-        # must not be bypassed by the human report or an old saved version.
-        pending = list(record.evidence_ids)
-        seen = set()
-        object_ids = {record.requester_object_id, record.terms.provider_object_id}
-        while pending:
-            identifier = pending.pop()
-            if identifier in seen:
-                continue
-            seen.add(identifier)
-            evidence = self._evidence.get(principal.tenant_id, EvidenceId(identifier), principal)
-            if evidence is None:
-                raise PermissionError("Request original evidence is inaccessible")
-            attrs = dict(evidence.candidate.attributes)
-            pending.extend(json.loads(attrs.get("operation_input_evidence_ids", "[]")))
-            object_ids.update(json.loads(attrs.get("operation_input_object_ids", "[]")))
-        with self._connect() as c:
-            hidden = c.execute(
-                "SELECT 1 FROM unnest(%s::text[]) AS named(id) "
-                "WHERE NOT objects.identity_visible(%s,named.id,'',%s) LIMIT 1",
-                (
-                    list(map(str, object_ids)),
-                    str(principal.tenant_id),
-                    sorted(principal.compartments),
-                ),
-            ).fetchone()
-        if hidden:
-            raise PermissionError("Request input identity is inaccessible")
+        with self._capabilities.authorization_boundary():
+            self.grant(principal, record.terms.provider_object_id)
+            self._inquiries.authorize_capability_disclosure(
+                origin, principal, record.terms.capability
+            )
+            for review in (record.assessment, record.feedback):
+                if review:
+                    self._inquiries.authorize_review_disclosure(origin, principal, review.seed_id)
+            # Operational evidence pins its original inputs. Revocation of an uncited ancestor
+            # must not be bypassed by the human report or an old saved version.
+            pending = list(record.evidence_ids)
+            seen = set()
+            object_ids = {record.requester_object_id, record.terms.provider_object_id}
+            while pending:
+                identifier = pending.pop()
+                if identifier in seen:
+                    continue
+                seen.add(identifier)
+                evidence = self._evidence.get(
+                    principal.tenant_id, EvidenceId(identifier), principal
+                )
+                if evidence is None:
+                    raise PermissionError("Request original evidence is inaccessible")
+                attrs = dict(evidence.candidate.attributes)
+                pending.extend(json.loads(attrs.get("operation_input_evidence_ids", "[]")))
+                object_ids.update(json.loads(attrs.get("operation_input_object_ids", "[]")))
+            with self._connect() as c:
+                hidden = c.execute(
+                    "SELECT 1 FROM unnest(%s::text[]) AS named(id) "
+                    "WHERE NOT objects.identity_visible(%s,named.id,'',%s) LIMIT 1",
+                    (
+                        list(map(str, object_ids)),
+                        str(principal.tenant_id),
+                        sorted(principal.compartments),
+                    ),
+                ).fetchone()
+            if hidden:
+                raise PermissionError("Request input identity is inaccessible")
 
     def presentation(
         self, principal: PrincipalContext, record: CapabilityRequest
@@ -548,13 +553,12 @@ class CapabilityRequestService:
         if record.assessment is None:
             return False
         ref = record.assessment.assessment.capability
-        latest = c.execute(
-            "SELECT version,record FROM semantic_runs.capability_versions "
-            "WHERE tenant_id=%s AND scope_digest=%s AND capability_id=%s ORDER BY "
-            "version DESC LIMIT 1",
-            (*self._capabilities._scope(origin), ref.capability_id),
-        ).fetchone()
-        if latest is None or latest[0] != ref.version or latest[1]["status"] != "active":
+        latest = self._capabilities.current(origin, ref.capability_id)
+        if (
+            latest.record.version != ref.version
+            or latest.record.status != "active"
+            or latest.needs_review
+        ):
             return False
         context = self._inquiries.authorize_review_disclosure(
             origin, origin, record.assessment.seed_id
@@ -768,7 +772,13 @@ class CapabilityRequestService:
                 raise CapabilityRequestConflict(
                     "Request changed while assessing; the native result is preserved"
                 )
-            updated = assessment_transition(current, linked, feedback=feedback)
+            assessed = current.model_copy(update={"assessment": linked})
+            updated = assessment_transition(
+                current,
+                linked,
+                feedback=feedback,
+                inputs_current=feedback or self._inputs_current(c, origin, assessed),
+            )
             if human_evidence_id is not None:
                 updated = updated.model_copy(
                     update={"evidence_ids": (*updated.evidence_ids, human_evidence_id)}

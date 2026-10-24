@@ -98,6 +98,39 @@ def test_current_cancel_native_replay_changed_instruction_and_access(work_databa
     assert "work" not in denied and "current access" in denied["action_message"]
 
 
+def test_internal_control_read_fault_surfaces_then_same_native_control_recovers(work_database):
+    work, state, model = service(
+        work_database,
+        [WorkDecision(kind="invoke", invocation=invocation(command="saved-read"))],
+    )
+    work_id = "conversation-native-read-fault"
+    work.submit(P, frame(command_id=work_id).request)
+    saved = work.tick(P, work_id)
+    product = conversation(work)
+    message = "Cancel work " + work_id + "."
+    args = values(message, control("cancel", work_id, message), command="read-fault-control")
+
+    def broken_resolver():
+        raise KeyError("native resolver fault")
+
+    state["resolve_hook"] = broken_resolver
+    with pytest.raises(KeyError, match="native resolver fault"):
+        product.apply(*args)
+    assert work.store.read(P, work_id) == saved
+    with work_database() as conn:
+        assert conn.execute(
+            "SELECT count(*) FROM tool_execution.work_commands WHERE work_id=%s",
+            (work_id,),
+        ).fetchone() == (0,)
+    assert len(model.contexts) == 1 and len(state["calls"]) == 1
+    state["resolve_hook"] = None
+    stopped = product.apply(*args)["work"]
+    assert stopped["status"] == "cancelled" and stopped["version"] == saved.version + 1
+    assert stopped["request"] == saved.request.model_dump(mode="json")
+    assert product.apply(*args)["work"] == stopped
+    assert len(model.contexts) == 1 and len(state["calls"]) == 1
+
+
 @pytest.mark.parametrize(
     "message,passage",
     [

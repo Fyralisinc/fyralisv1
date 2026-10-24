@@ -79,6 +79,43 @@ def test_native_http_submission_replay_control_and_ask_share_work_service(work_d
     asyncio.run(workflow())
 
 
+def test_internal_read_key_error_is_not_missing_and_corrected_read_allows_same_work_control(
+    work_database,
+):
+    svc, state, model = service(
+        work_database,
+        [WorkDecision(kind="invoke", invocation=request(command="saved-read"))],
+    )
+    work_id = "http-native-read-fault"
+    svc.submit(P, frame(command_id=work_id).request)
+    saved = svc.tick(P, work_id)
+    app = ProductWorkHttpApp(svc, authenticate=lambda headers: P)
+
+    def broken_resolver():
+        raise KeyError("native resolver fault")
+
+    async def workflow():
+        assert await call(app, "/work/actually-missing-work") == (
+            404,
+            {"error": "work_unavailable"},
+        )
+        state["resolve_hook"] = broken_resolver
+        with pytest.raises(KeyError, match="native resolver fault"):
+            await call(app, "/work/" + work_id)
+        assert svc.store.read(P, work_id) == saved
+        assert len(model.contexts) == 1 and len(state["calls"]) == 1
+        state["resolve_hook"] = None
+        status, current = await call(app, "/work/" + work_id)
+        assert status == 200 and current["work"] == saved.model_dump(mode="json")
+        command = dict(command_id="explicit-stop", expected_version=saved.version, kind="cancel")
+        status, stopped = await call(app, "/work/" + work_id + "/control", "POST", command)
+        assert status == 200 and stopped["work"]["status"] == "cancelled"
+        assert stopped["work"]["request"] == saved.request.model_dump(mode="json")
+        assert len(model.contexts) == 1 and len(state["calls"]) == 1
+
+    asyncio.run(workflow())
+
+
 @pytest.mark.parametrize("reason", ["external_event", "human_decision"])
 def test_authenticated_http_reply_requires_exact_current_human_wait(work_database, reason):
     work_id = "http-reply-" + reason

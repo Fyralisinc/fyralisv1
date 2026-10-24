@@ -5,9 +5,11 @@ import json
 from datetime import timedelta
 from urllib.parse import urlsplit
 
+import pytest
 from pydantic import SecretStr
 
 from fyralis.app import GoalHostPolicy
+from fyralis.app.capability_requests import CreateCapabilityRequest
 from fyralis.product import ProductGoalBrowserHttpApp
 from fyralis.product.session import ProductOperatorRouter
 from tests.capabilities.test_operations_service import (
@@ -20,6 +22,131 @@ from tests.capabilities.test_operations_service import (
 )
 
 ORIGIN = "http://127.0.0.1:5197"
+
+
+@pytest.mark.parametrize("failure_type", [RuntimeError, KeyError])
+def test_incomplete_review_retry_preserves_run_and_allows_explicit_new_assessment(
+    operations_env, monkeypatch, failure_type
+):
+    e = operations_env
+    intake = OperationalIntake()
+    e.learning.propose_atomic_joint_batch = intake.propose_atomic_joint_batch
+    token = SecretStr("recovery-planner-012345678901234567890123456789")
+    grant = e.grants[str(e.planner.principal_id)]
+    app = ProductGoalBrowserHttpApp(
+        e.app,
+        bearer_secret=token,
+        policy=GoalHostPolicy(
+            principal=e.planner,
+            actor_object_id=grant.actor_object_id,
+            capability_provider_object_id=e.owner.object_id,
+            capability_roles=grant.roles,
+            capability_resource_object_ids=grant.resource_object_ids,
+        ),
+        origin=ORIGIN,
+        secure_cookie=False,
+    )
+    status, headers, session = invoke(
+        app,
+        "/session",
+        method="POST",
+        headers=(
+            (b"origin", ORIGIN.encode()),
+            (b"authorization", ("Bearer " + token.get_secret_value()).encode()),
+        ),
+    )
+    assert status == 201
+    headers = (
+        (b"cookie", headers[b"set-cookie"].split(b";", 1)[0]),
+        (b"origin", ORIGIN.encode()),
+        (b"x-fyralis-csrf", session["csrf_token"].encode()),
+        (b"content-type", b"application/json"),
+    )
+    record = e.app.capability_requests.create(
+        e.origin, CreateCapabilityRequest(command_id="recovery-create", terms=e.terms)
+    ).request
+    path = "/capability-requests/" + record.request_id
+    original = e.learning.run_learning_pass_with_tools
+    dispatches = []
+
+    def interrupted(request, select, prepare, **options):
+        dispatches.append(request.learning_run_id)
+
+        def issue_then_fail(seed):
+            prepare(seed)
+            raise failure_type("Controlled failure after native question issuance")
+
+        return original(request, select, issue_then_fail, **options)
+
+    monkeypatch.setattr(e.learning, "run_learning_pass_with_tools", interrupted)
+    command = {"command_id": "interrupted-review", "expected_version": record.version}
+    assert invoke(app, path + "/assess", method="POST", body=command, headers=headers)[0] == 500
+    assert len(dispatches) == 1
+    status, _, failure = invoke(app, path + "/assess", method="POST", body=command, headers=headers)
+    assert status == 409 and failure["error"] == "capability_review_incomplete"
+    assert failure["learning_run_id"] == dispatches[0]
+    assert "original run is preserved" in failure["message"]
+    assert len(dispatches) == 1  # Exact retry settles only; no second provider dispatch.
+    with e.connection_factory() as c:
+        failed = c.execute(
+            "SELECT status,provider_sessions FROM semantic_runs.learning_passes "
+            "WHERE tenant_id=%s AND learning_run_id=%s",
+            (e.tenant, dispatches[0]),
+        ).fetchone()
+    assert failed == ("inflight", 1)
+    assert e.app.capability_requests.get(e.planner, record.request_id) == record
+
+    monkeypatch.setattr(e.learning, "run_learning_pass_with_tools", original)
+    status, _, receipt = invoke(
+        app,
+        path + "/assess",
+        method="POST",
+        body={"command_id": "explicit-new-review", "expected_version": record.version},
+        headers=headers,
+    )
+    assert status == 200, receipt
+    updated = receipt["request"]
+    assert updated["status"] == "needs_information"
+    status, _, receipt = invoke(
+        app,
+        path + "/answer",
+        method="POST",
+        body={
+            "command_id": "recovery-answer",
+            "expected_version": updated["version"],
+            "response_text": "CementCo: " + CONFIRMED + " 120 tonnes available and booked.",
+        },
+        headers=headers,
+    )
+    assert status == 200, receipt
+    assert receipt["request"]["status"] == "ready"
+    assert receipt["request"]["assessment"]["assessment"]["capability"]["version"] == 2
+    # Terms and the newer assessment share immutable ancestors. Check each complete
+    # basis once per read, and prove that the following read starts a fresh boundary.
+    store = e.app.capabilities
+    authorize = store._authorize_basis
+    bases = []
+
+    def counted(person, request, context, prefix=None):
+        bases.append((str(person.principal_id), context["seed_id"]))
+        return authorize(person, request, context, prefix)
+
+    monkeypatch.setattr(store, "_authorize_basis", counted)
+    e.app.capability_requests.get(e.planner, record.request_id)
+    assert bases and len(bases) == len(set(bases)), bases
+    first = tuple(bases)
+    bases.clear()
+    e.app.capability_requests.get(e.planner, record.request_id)
+    assert tuple(bases) == first
+    with e.connection_factory() as c:
+        assert (
+            c.execute(
+                "SELECT status,provider_sessions FROM semantic_runs.learning_passes "
+                "WHERE tenant_id=%s AND learning_run_id=%s",
+                (e.tenant, dispatches[0]),
+            ).fetchone()
+            == failed
+        )
 
 
 def invoke(app, path, *, method="GET", body=None, headers=()):

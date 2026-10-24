@@ -7,7 +7,7 @@ from urllib.parse import unquote
 
 from pydantic import Field, ValidationError
 
-from fyralis.execution import WorkConflict, WorkRequest, WorkService
+from fyralis.execution import WorkConflict, WorkNotFound, WorkRequest, WorkService
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
 
@@ -79,7 +79,7 @@ class ProductWorkHttpApp:
                 await reply(send, 405, {"error": "method_not_allowed"})
         except PermissionError:
             await reply(send, 403, {"error": "work_denied"})
-        except KeyError:
+        except WorkNotFound:
             await reply(send, 404, {"error": "work_unavailable"})
         except WorkConflict:
             await reply(send, 409, {"error": "work_version_conflict"})

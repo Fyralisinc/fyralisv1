@@ -9,7 +9,7 @@ from datetime import timedelta
 from fyralis.execution.contracts import WorkFrame, WorkInput, WorkRequest
 from fyralis.execution.outcomes import ReviewObservation, assess_outcome
 from fyralis.execution.runner import WorkRunner
-from fyralis.execution.store import PostgresWorkStore, WorkConflict
+from fyralis.execution.store import PostgresWorkStore, WorkConflict, WorkNotFound
 from fyralis.foundation import AccessLabel, PrincipalContext, can_read
 from fyralis.tools import ToolRejected
 
@@ -46,7 +46,7 @@ class WorkService:
         ).hexdigest()
         try:
             previous = self.read(principal, command_id)
-        except KeyError:
+        except WorkNotFound:
             previous = None
         if previous is not None:
             if previous.request.instruction_digest != digest:

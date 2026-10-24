@@ -304,7 +304,11 @@ def new_request(
 
 
 def assessment_transition(
-    record: CapabilityRequest, assessment: RequestAssessment, *, feedback: bool = False
+    record: CapabilityRequest,
+    assessment: RequestAssessment,
+    *,
+    feedback: bool = False,
+    inputs_current: bool = True,
 ) -> CapabilityRequest:
     if assessment.terms_version != record.terms_version:
         raise CapabilityRequestConflict("Request terms changed; reassess the current terms")
@@ -322,11 +326,19 @@ def assessment_transition(
             if assessment.assessment.status == "supported"
             and not assessment.assessment.missing_conditions
             and record.terms.deliver_by is not None
+            and inputs_current
             else "needs_information"
         )
     )
     return record.model_copy(
-        update={"version": record.version + 1, "assessment": assessment, "status": status}
+        update={
+            "version": record.version + 1,
+            "assessment": assessment,
+            "status": status,
+            "last_reason": None
+            if inputs_current
+            else ("Capability or assessment inputs need review; reassess before commitment."),
+        }
     )
 
 

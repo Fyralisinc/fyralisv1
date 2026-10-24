@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-10-24 — Actual app qualifies controlled Alpen work
+
+The actual Ask/work app now completes R2 correction, current R3 packet/reviewer clarification,
+R3 acceptance, R4 invalidation and repaired acceptance, then Stop and native saved replay.
+Refresh/navigation and source restoration preserve the same work without new execution. The
+shared receipt shows plans, exact current checks, historical outputs and truthful terminal state.
+Canonical readiness, interrupted-review correction and internal-read fault recovery preserve the
+single engine and original authority. APIs stay disconnected; provider decisions/participants are
+controlled. Native, compiled-client, browser and production claims remain separate; Vitest
+assertions are unexecuted. Both owned F-77 copies are retired with original journals retained.
+[Requirements, affected paths, executed proof and limits](../reports/company-harness-app-qualification-20261024.md).
+
 ## Current position — 2026-10-24 — Planned company work and Requests share one engine
 
 The branch includes Requests integration `17f0520a` and runtime guard checkpoint `e05f84aa`. Native
@@ -24996,3 +25008,14 @@ failure; no infrastructure repair was added. Updated current position, material 
 reusable lesson, existing API hold status, plan/runbook and proof report. No company account/data,
 old allowance, unattended scheduler or human pause changed. Broader real operation/adoption stays
 open. [Exact evidence and limits](../reports/company-harness-planning-20261023.md).
+
+## 2026-10-24 — Actual-app Alpen correction, recovery and cleanup
+
+Observed and repaired lost completed-work identity on refresh, undisclosed plan/currentness,
+cached details after denied reads, stale control correction, cross-actor delayed CSRF retry and
+an active-maintenance claim after Stop. Requests exposes interrupted Learning explicitly and
+uses canonical readiness; exact missing-work errors are separated across all native readers.
+The app reaches R4 acceptance and cancellation, and native correction gates preserve original
+admission/follow-ups. Original failed and positive receipts plus exact database retirements are
+preserved. No real provider/model contact, old allowance reset, pause resume, schema or scheduler.
+See the [full proof record](../reports/company-harness-app-qualification-20261024.md).

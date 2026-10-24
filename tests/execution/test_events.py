@@ -668,6 +668,73 @@ def test_followup_duplicate_concurrent_restart_and_atomic_failure(event_database
     assert len(state["calls"]) == 1
 
 
+def test_internal_read_fault_preserves_due_followup_and_worker_recovers_after_resolver_correction(
+    event_database,
+):
+    principal = P.model_copy(update={"principal_id": PrincipalId("followup-read-fault")})
+    work_id = "followup-read-fault"
+    work, events, state, expectation = waiting(
+        event_database,
+        work_id,
+        principal=principal,
+        follow_up_at=(NOW + timedelta(minutes=1),),
+        request_changes={
+            "checks": (
+                CompletionCheck(
+                    key="finding",
+                    description="Read the exact controlled resource",
+                    tool=REF,
+                    pointer="/resource_id",
+                    equals_json='"F-1"',
+                ),
+            ),
+        },
+    )
+    work.runner.clock = FrozenClock(NOW + timedelta(minutes=2))
+    saved = work.store.read(principal, work_id)
+    original_model = work.runner.model
+
+    def broken_resolver():
+        raise KeyError("native resolver fault")
+
+    state["resolve_hook"] = broken_resolver
+    with pytest.raises(KeyError, match="native resolver fault"):
+        events.wake_due(principal)
+    assert work.store.read(principal, work_id) == saved
+    with event_database() as conn:
+        assert conn.execute(
+            "SELECT status,reason FROM tool_execution.external_followups WHERE expectation_id=%s",
+            (expectation.expectation_id,),
+        ).fetchone() == ("pending", None)
+    assert len(original_model.contexts) == 2 and len(state["calls"]) == 1
+    state["resolve_hook"] = None
+    (queued,) = events.wake_due(principal)
+    assert queued.status == "queued" and queued.request == saved.request
+    assert queued.model_calls == saved.model_calls and queued.tool_calls == saved.tool_calls
+    worker = WorkWorker(
+        work,
+        principal=lambda tenant, actor: principal if actor == principal.principal_id else None,
+    )
+    state["resolve_hook"] = broken_resolver
+    with pytest.raises(KeyError, match="native resolver fault"):
+        worker.run_once(limit=100)
+    assert work.store.read(principal, work_id) == queued
+    assert len(original_model.contexts) == 2 and len(state["calls"]) == 1
+    state["resolve_hook"] = None
+    corrected_model = Script([WorkDecision(kind="complete", evidence_commands=("request",))])
+    work.runner.model = corrected_model
+    (completed,) = worker.run_once(limit=100)
+    assert completed.status == "completed" and completed.request == saved.request
+    assert completed.model_calls == saved.model_calls + 1 and completed.tool_calls == 1
+    assert len(corrected_model.contexts) == 1 and len(state["calls"]) == 1
+    assert events.wake_due(principal) == ()
+    with event_database() as conn:
+        assert conn.execute(
+            "SELECT status,reason FROM tool_execution.external_followups WHERE expectation_id=%s",
+            (expectation.expectation_id,),
+        ).fetchone() == ("woken", "due")
+
+
 @pytest.mark.parametrize("condition", ["cancelled", "expired", "revoked", "pending"])
 def test_followup_never_resumes_stopped_or_unresolved_work(event_database, condition):
     principal = P.model_copy(update={"principal_id": PrincipalId("followup-" + condition)})

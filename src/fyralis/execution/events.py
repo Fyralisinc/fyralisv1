@@ -14,7 +14,7 @@ from pydantic import Field, model_validator
 
 from fyralis.execution.contracts import Key, WorkFrame, WorkInput
 from fyralis.execution.service import WorkService
-from fyralis.execution.store import WorkConflict
+from fyralis.execution.store import WorkConflict, WorkNotFound
 from fyralis.foundation import Contract, PrincipalContext, can_read
 
 
@@ -352,7 +352,7 @@ class WorkEventService:
             # the work lock; the next real effect still receives the existing fresh dispatch guard.
             try:
                 self.work.read(principal, work_id)
-            except (PermissionError, KeyError):
+            except (PermissionError, WorkNotFound):
                 with self.work.store.connect() as conn:
                     conn.execute(
                         "UPDATE tool_execution.external_followups SET status='skipped',"

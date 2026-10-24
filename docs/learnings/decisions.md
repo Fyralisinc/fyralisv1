@@ -13127,3 +13127,19 @@ next maintained wait. It grants no future success. These rules address concrete 
 have native correction-to-success gates under original limits. The final controlled live run
 passes without operator correction; broader reliability and actual APIs remain separate. See
 [proof and lifecycle](../reports/company-harness-planning-20261023.md).
+
+## 2026-10-24 — Saved work identity and explicit native recovery
+
+Persist only the opaque completed Ask receipt ID in the URL; keep generation-pending identity
+separate. Reuse authorized native GET for refresh, navigation and denied-read correction, never
+resubmit the instruction. Clear identity on explicit dismissal/logout/actor change. Reject late
+results and CSRF replays against the actor/epoch captured at issuance; same-actor retry retains
+the exact command. Reuse the existing small CSRF handler, not another session or execution layer.
+
+Only WorkNotFound means an absent native work row. Internal resolver errors propagate without
+repreparing accepted scope, fabricating a 404/access denial, or consuming follow-up eligibility.
+An indeterminate Learning review preserves its original pass; an explicitly chosen new assessment
+is a separate review under existing authorization. Requests readiness/commitment uses canonical
+needs_review, including composed support. Historical receipt readability remains independent.
+No migrations, new accounts, second engine, global authorization cache or scheduler are added.
+See [evidence and limits](../reports/company-harness-app-qualification-20261024.md).
