@@ -1,5 +1,14 @@
 # Implementation journey
 
+## Current position — 2026-10-24 — Modular expansion awaits implementation authorization
+
+The modular harness plan freezes the intended native preparation/binding/module boundaries and
+separates existing code from proposed work. It specifies thirteen packets, three domain fixtures,
+positive correction paths, historical compatibility and sixteen no-API app gates. This is a
+documentation milestone; the human's latest instruction holds implementation. Existing work,
+company data, budgets and pauses are unchanged. See the
+[implementation plan](../plans/company-harness-modular-expansion-20261024.md).
+
 ## Current position — 2026-10-24 — Controlled STR-4392 Request loop reaches outcome Learning
 
 Requests and the shared engine have a complete provider-disabled browser trace on isolated
@@ -25050,3 +25059,14 @@ reexecution. All 13 owned copies and nine temporary restart dumps are retired af
 native/failure/browser receipts. The real Request exactly matches saved revision 5, with no
 commitment/report/acceptance; its current human question remains open in the app.
 See [requirements, affected paths, proof, records and remaining gaps](../reports/alpen-request-browser-20261024.md).
+
+## 2026-10-24 — Modular harness implementation plan prepared
+
+Source review identified the common preparation contract, typed binding data and neutral
+verification/maintenance boundary as the smallest extensions to the shared engine. The plan
+records actual artifact-currentness, demonstration-correction, generated-function scope, full
+preparation replay and historical codec gaps; it assigns thirteen packets and sixteen positive
+actual-app gates across three domains. It preserves failed/historical receipts and requires
+owned-resource cleanup. No application behavior, schema, data, accounts or provider calls changed.
+Implementation remains held by the latest explicit human instruction.
+[Agent-facing plan](../plans/company-harness-modular-expansion-20261024.md).

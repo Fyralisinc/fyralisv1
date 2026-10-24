@@ -1,5 +1,16 @@
 # Current implementation context
 
+## 2026-10-24 — Modular company harness expansion planned and held
+
+The next local expansion has an agent-facing plan: parameterized execution bindings, one native
+preparation command, reusable local modules/artifacts, teaching corrections, qualified tabular
+functions, neutral maintained conditions and sourced improvement measurements. C0-C12 define
+owners, dependencies, compatibility and cleanup; sixteen app gates cover supplier reconciliation,
+release preparation and onboarding on one matched release with external APIs/models disabled.
+The human explicitly says not to implement yet. No expansion runtime, schema, worker, account or
+model call is activated. Existing Alpen and Requests proofs retain their bounded claims. See
+[contracts, lifecycle and app qualification](../plans/company-harness-modular-expansion-20261024.md).
+
 ## 2026-10-24 — STR-4392 completes the controlled browser Request loop
 
 The actual Requests controls now exercise archived-original gathering, same-inquiry learning,

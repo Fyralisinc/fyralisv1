@@ -1,5 +1,13 @@
 # Company harness implementation specification
 
+## Next local expansion planned on 2026-10-24
+
+The [modular company harness plan](company-harness-modular-expansion-20261024.md) specifies the
+next expansion on the existing engine. Its contracts, packets, cleanup and actual-app gates are
+proposed, not implemented. The human's latest instruction is "Don't implement yet" for that
+expansion; earlier authorizations below remain historical and do not override this scoped hold.
+Existing completed proof and unrelated active work retain their recorded boundaries.
+
 2026-10-23. Implementation authorized by the human in this chat, on
 `codex/company-harness-20261023`. Baseline `b28a5203` captures the consolidated working source,
 tests, migrations, scripts, web and Markdown records. Original untracked proof/data artifacts

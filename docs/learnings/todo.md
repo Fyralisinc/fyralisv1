@@ -1,5 +1,17 @@
 # Explicitly deferred work
 
+## 2026-10-24 — Modular company harness expansion held after planning
+
+The human requests a detailed systematic plan and explicitly says not to implement yet. The
+[modular expansion plan](../plans/company-harness-modular-expansion-20261024.md) specifies C0-C12,
+reuse/add/change/retire accounting, exact contracts and sixteen actual-app gates with external
+APIs/models disabled. These expansion packets are not implemented by the planning task. Resume
+only after explicit implementation authorization. This scoped hold does not cancel existing
+work, reopen old allowances, resume paused campaigns or activate company integrations. Existing
+qualified Alpen/Requests mechanics and separately open real-company/adoption gates keep their
+original status. General generated Python/shell, live accounts and production operation remain
+outside the proposed first local release, with their later qualification requirements explicit.
+
 ## 2026-10-23 — Completed: Requests and gap-learning software integration with shared Work
 
 The authorized integration now reuses one capability model, work engine, native reply path
