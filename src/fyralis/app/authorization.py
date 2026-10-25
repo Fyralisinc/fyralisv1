@@ -434,6 +434,18 @@ class AuthorizationCoordinator:
             return snapshot, frozenset(), "evidence_is_not_current_head"
         if work["primary_object_id"] is None:
             return snapshot, frozenset(), "required_primary_is_not_resolved"
+        cursor.execute(
+            "SELECT evidence.current_grounding_evidence_visible(%s,%s,%s,%s::text[]) AS visible",
+            (
+                tenant,
+                work["evidence_id"],
+                str(principal.principal_id),
+                sorted(principal.compartments),
+            ),
+        )
+        visibility = cursor.fetchone()
+        if visibility is None or not visibility["visible"]:
+            return snapshot, frozenset(), "document_entitlement_denied"
         if any(scope is None or scope["access_state"] != "allowed" for scope in scopes):
             return snapshot, frozenset(), "access_scope_denied_or_unknown"
         arrival = work["arrival_access_assertion"]

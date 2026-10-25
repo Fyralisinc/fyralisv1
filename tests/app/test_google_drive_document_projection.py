@@ -8,8 +8,12 @@ import psycopg
 import pytest
 from psycopg import Connection
 
+from fyralis.app.authorization import AuthorizationCoordinator, ScopeAuthorizationV1
 from fyralis.app.google_drive_documents import GoogleDriveDocumentProjectionService
-from fyralis.app.google_drive_grounding import GoogleDriveDocumentGroundingBridge
+from fyralis.app.google_drive_grounding import (
+    GoogleDriveDocumentAuthorizationProjector,
+    GoogleDriveDocumentGroundingBridge,
+)
 from fyralis.app.grounding import ExactGroundingWorker
 from fyralis.connectors import (
     GoogleDriveDocumentAdaptationV1,
@@ -289,3 +293,101 @@ def test_drive_pending_route_enters_shared_grounding_without_becoming_claimable(
         )
         == ()
     )
+
+
+def test_drive_current_authorization_is_entitlement_bound_and_revocable(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+) -> None:
+    evidence = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    _register_source(evidence)
+    inputs = _inputs()
+    adaptation = cast(GoogleDriveDocumentAdaptationV1, _adapt(inputs))
+    authority = cast(GoogleDriveInstallationAuthorityV1, inputs[4])
+    projection = GoogleDriveDocumentProjectionService(evidence).project(
+        adaptation,
+        principal=_principal(),
+        command_id="google-drive-document-doc-child-r1",
+    )
+    bridged = GoogleDriveDocumentGroundingBridge(
+        connection_factory, evidence, clock=FrozenClock(instant)
+    ).bridge(adaptation, projection, authority=authority)
+    ExactGroundingWorker(connection_factory, evidence, clock=FrozenClock(instant)).run_batch(
+        worker_id="drive-grounder",
+        limit=100,
+        lease_until=instant + timedelta(minutes=1),
+    )
+    projector = GoogleDriveDocumentAuthorizationProjector(
+        connection_factory, clock=FrozenClock(instant)
+    )
+    projected = projector.project(
+        adaptation,
+        bridged,
+        authority=authority,
+        authority_version=1,
+    )
+    coordinator = AuthorizationCoordinator(connection_factory, clock=FrozenClock(instant))
+
+    denied = coordinator.evaluate(
+        tenant_id=TENANT,
+        grounding_work_id=bridged.grounding_work_ids[0],
+        principal=_principal(allowed=False),
+    )
+    assert denied.decision == "ACCESS_PARKED"
+    ready = tuple(
+        coordinator.evaluate(
+            tenant_id=TENANT,
+            grounding_work_id=work_id,
+            principal=_principal(),
+        )
+        for work_id in bridged.grounding_work_ids
+    )
+    assert {item.decision for item in ready} == {"READY_FOR_THINK"}
+    assert projected.source_item_keys
+    assert all(
+        coordinator.route_is_currently_authorized(
+            tenant_id=TENANT,
+            route_event_id=item.route_event_id,
+            principal=_principal(),
+        )
+        for item in ready
+    )
+
+    coordinator.record_scope_access(
+        ScopeAuthorizationV1(
+            tenant_id=TENANT,
+            source_instance_id=SOURCE,
+            scope_kind="primary",
+            reference_namespace="google_drive.file.id",
+            reference_value="doc-child",
+            authority_version=2,
+            access_state="revoked",
+            required_compartments=frozenset(),
+        )
+    )
+
+    assert all(
+        not coordinator.route_is_currently_authorized(
+            tenant_id=TENANT,
+            route_event_id=item.route_event_id,
+            principal=_principal(),
+        )
+        for item in ready
+    )
+    assert all(evidence.get(TENANT, item.evidence_id, _principal()) is None for item in ready)
+    assert (
+        evidence.claim_outbox(
+            TENANT,
+            "think-worker",
+            100,
+            instant + timedelta(minutes=1),
+        )
+        == ()
+    )
+    with psycopg.connect(postgres_database_url) as connection:
+        states = connection.execute(
+            "SELECT current_state, count(*) FROM ingestion.grounding_readiness_work "
+            "GROUP BY current_state"
+        ).fetchall()
+    assert states == [("ACCESS_PARKED", projection.document.section_count)]

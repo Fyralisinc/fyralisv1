@@ -7273,3 +7273,14 @@ Future guardrail: translate each eligible section member into a deterministic gu
 grounding item, retain the aggregate route as the restart boundary, and reject unsupported
 lifecycle members until their semantics are explicit. Keep readiness empty after grounding; only
 the shared authorization coordinator may promote it.
+
+## LRN-20261025-INGESTION-143 — Source scope and document entitlement are independent gates
+
+A selected root compartment proves that a principal may enter that source boundary; it does not
+prove the principal appears in a child document's current fine-grained ACL. Evaluating only generic
+installation/file/item heads can therefore overstate route readiness even when final Evidence reads
+would later deny the prompt.
+
+Future guardrail: require current document-entitlement visibility inside the sole READY decision,
+not only at Retrieval or prompt construction. Preserve both checks so access narrowing prevents the
+route from being claimed and independently denies already-stored Evidence.

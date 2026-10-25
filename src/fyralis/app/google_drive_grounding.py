@@ -9,6 +9,13 @@ from psycopg import Connection
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from fyralis.app.authorization import (
+    AuthorizationCoordinator,
+    InstallationAuthorizationV1,
+    ItemLifecycleAuthorizationV1,
+    PrimaryLifecycleAuthorizationV1,
+    ScopeAuthorizationV1,
+)
 from fyralis.app.google_drive_documents import GoogleDriveDocumentProjectionReceiptV1
 from fyralis.connectors import (
     GoogleDriveDocumentAdaptationV1,
@@ -26,6 +33,11 @@ class GoogleDriveDocumentGroundingBridgeReceiptV1(Contract):
     document_object_id: ObjectId
     route_event_ids: tuple[str, ...]
     grounding_work_ids: tuple[str, ...]
+
+
+class GoogleDriveDocumentAuthorizationProjectionReceiptV1(Contract):
+    authority_version: int
+    source_item_keys: tuple[str, ...]
 
 
 class GoogleDriveDocumentGroundingBridge:
@@ -301,6 +313,143 @@ class GoogleDriveDocumentGroundingBridge:
             document_object_id=registered.object.object_id,
             route_event_ids=tuple(route_ids),
             grounding_work_ids=tuple(work_ids),
+        )
+
+
+class GoogleDriveDocumentAuthorizationProjector:
+    """Project trusted current Drive lineage into the sole shared authorization heads."""
+
+    def __init__(self, connect: ConnectionFactory, *, clock: Clock | None = None) -> None:
+        self._connect = connect
+        self._authorization = AuthorizationCoordinator(connect, clock=clock)
+
+    def project(
+        self,
+        adaptation: GoogleDriveDocumentAdaptationV1,
+        bridge: GoogleDriveDocumentGroundingBridgeReceiptV1,
+        *,
+        authority: GoogleDriveInstallationAuthorityV1,
+        authority_version: int,
+    ) -> GoogleDriveDocumentAuthorizationProjectionReceiptV1:
+        value = GoogleDriveDocumentAdaptationV1.model_validate(
+            adaptation.model_dump(mode="python"), strict=True
+        )
+        bridged = GoogleDriveDocumentGroundingBridgeReceiptV1.model_validate(
+            bridge.model_dump(mode="python"), strict=True
+        )
+        trusted_authority = GoogleDriveInstallationAuthorityV1.model_validate(
+            authority.model_dump(mode="python"), strict=True
+        )
+        occurrence = value.occurrence
+        if authority_version < 1 or not trusted_authority.enabled:
+            raise ValueError("Google Drive current authority must be active and versioned")
+        attributes = dict(occurrence.attributes)
+        if (
+            trusted_authority.tenant_id != occurrence.tenant_id
+            or trusted_authority.source_instance_id != occurrence.source_instance_id
+            or attributes.get("google_drive_authority_digest")
+            != _authority_digest(trusted_authority)
+            or attributes.get("google_drive_connector_installation_id")
+            != trusted_authority.connector_installation_id
+            or attributes.get("google_drive_installation_generation")
+            != str(trusted_authority.installation_generation)
+        ):
+            raise ValueError("Google Drive current authority differs from document lineage")
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT work.grounding_work_id, work.route_event_id, work.source_instance_id,
+                       work.connector_installation_id, work.installation_generation,
+                       work.source_authority_version, item.source_item_key
+                FROM ingestion.grounding_readiness_work AS work
+                JOIN evidence.items AS item
+                  ON item.tenant_id=work.tenant_id AND item.evidence_id=work.evidence_id
+                WHERE work.tenant_id=%s AND work.grounding_work_id=ANY(%s::text[])
+                ORDER BY work.grounding_work_id
+                """,
+                (str(occurrence.tenant_id), list(bridged.grounding_work_ids)),
+            ).fetchall()
+        if (
+            len(rows) != len(bridged.grounding_work_ids)
+            or any(
+                row[2] != str(occurrence.source_instance_id)
+                or row[3] != trusted_authority.connector_installation_id
+                or row[4] != trusted_authority.installation_generation
+                or row[5] != authority_version
+                for row in rows
+            )
+            or {str(row[1]) for row in rows} != set(bridged.route_event_ids)
+        ):
+            raise ValueError("Google Drive grounding work differs from current authority")
+        source_item_keys = tuple(sorted(str(row[6]) for row in rows))
+        self._authorization.record_installation(
+            InstallationAuthorizationV1(
+                tenant_id=occurrence.tenant_id,
+                source_instance_id=occurrence.source_instance_id,
+                connector_installation_id=trusted_authority.connector_installation_id,
+                installation_generation=trusted_authority.installation_generation,
+                authority_version=authority_version,
+                active=True,
+            )
+        )
+        self._authorization.record_scope_access(
+            ScopeAuthorizationV1(
+                tenant_id=occurrence.tenant_id,
+                source_instance_id=occurrence.source_instance_id,
+                scope_kind="installation",
+                reference_namespace="connector.installation.id",
+                reference_value=trusted_authority.connector_installation_id,
+                authority_version=authority_version,
+                access_state="allowed",
+                required_compartments=frozenset(),
+            )
+        )
+        claim = value.primary_object_claim
+        self._authorization.record_primary_lifecycle(
+            PrimaryLifecycleAuthorizationV1(
+                tenant_id=occurrence.tenant_id,
+                source_instance_id=occurrence.source_instance_id,
+                reference_namespace=claim.reference_namespace,
+                reference_value=claim.reference_value,
+                authority_version=authority_version,
+                lifecycle_state="active",
+            )
+        )
+        self._authorization.record_scope_access(
+            ScopeAuthorizationV1(
+                tenant_id=occurrence.tenant_id,
+                source_instance_id=occurrence.source_instance_id,
+                scope_kind="primary",
+                reference_namespace=claim.reference_namespace,
+                reference_value=claim.reference_value,
+                authority_version=authority_version,
+                access_state="allowed",
+                required_compartments=occurrence.access.required_compartments,
+            )
+        )
+        for source_item_key in source_item_keys:
+            self._authorization.record_item_snapshot(
+                ScopeAuthorizationV1(
+                    tenant_id=occurrence.tenant_id,
+                    source_instance_id=occurrence.source_instance_id,
+                    scope_kind="item",
+                    reference_namespace="source.item.key",
+                    reference_value=source_item_key,
+                    authority_version=authority_version,
+                    access_state="allowed",
+                    required_compartments=frozenset(),
+                ),
+                ItemLifecycleAuthorizationV1(
+                    tenant_id=occurrence.tenant_id,
+                    source_instance_id=occurrence.source_instance_id,
+                    source_item_key=source_item_key,
+                    authority_version=authority_version,
+                    lifecycle_state="active",
+                ),
+            )
+        return GoogleDriveDocumentAuthorizationProjectionReceiptV1(
+            authority_version=authority_version,
+            source_item_keys=source_item_keys,
         )
 
 

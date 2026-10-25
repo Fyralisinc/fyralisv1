@@ -11381,3 +11381,19 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   transitions.
 - Evidence: migrated PostgreSQL bridge/replay/collision tests, exact grounding completion and empty
   route claims before and after grounding.
+
+## DEC-20261025-416 — Require current document entitlement inside shared authorization
+
+- Status: accepted for local/provider-free C17A2g10; provider-derived lifecycle and live/deployed
+  behavior remain unapproved.
+- Context: C8 checks installation, primary/item lifecycle and compartment scopes, but a document's
+  fine-grained entitlement is a separate current visibility boundary. A principal could hold the
+  selected-root compartment without being in the file ACL.
+- Decision: before READY, require `current_grounding_evidence_visible` for the proposed principal in
+  addition to every existing C8 head. Project Drive installation, file and section heads only from
+  authority/generation/version-bound bridge work whose exact route set matches its receipt.
+- Consequences: an out-of-ACL principal parks rather than receiving a claimable route. Existing
+  non-document sources retain behavior because their grounding visibility is unchanged. Current
+  file-scope revocation reuses C8 invalidation to deny stored sections immediately.
+- Evidence: migrated PostgreSQL denied-principal, entitled READY, receipt/authority-lineage and
+  primary-scope revocation regressions plus the unchanged shared authorization suite.

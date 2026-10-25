@@ -923,6 +923,14 @@ reference. Grounding may use one subject already authorized by the derived docum
 read arrival content, but it grants no readiness. Removed-section lifecycle and C8 authority-head
 projection remain separate gates; route claims stay empty.
 
+C17A2g10-local projects the exact current installation, file and section facts from the same
+authority-bound adaptation/bridge lineage into the existing C8 authorization heads. The shared
+coordinator additionally requires current document-entitlement visibility for the proposed
+principal before READY, preventing a root-compartment holder outside the file ACL from becoming an
+authorized route principal. An entitled principal can reach READY; a later primary-scope revocation
+immediately parks all section work, clears readiness and hides already-stored Evidence. This is
+provider-free current-state composition, not Drive change-feed lifecycle qualification.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1070,6 +1078,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g7-local — locally complete | Canonical Google Docs occurrence projection | Exact normalized structure and internally rederived permission policy produce one deterministic complete document occurrence with root compartment ceiling and source-grounded Drive file claim; no caller-built entitlement, Evidence write or route release |
 | C17A2g8-local — locally complete | Fail-closed Google Docs Evidence projection | An authorized projector sends the exact occurrence through the shared normalizer and transactional document writer; sections, receipt and primary-claim attributes are durable while only a pending document route exists, with no generic route, grounding, readiness, Object or Think claim |
 | C17A2g9-local — locally complete | Guarded Google Docs grounding bridge | Added/changed section members become collision-checked guarded routes and shared exact grounding work against one source-referenced Drive file Object; grounding completes pending authorization while readiness and Think claims remain empty |
+| C17A2g10-local — locally complete | Current Google Docs route authorization | Exact installation/file/section heads enter the sole C8 evaluator; document entitlement is checked before READY, and file-scope revocation parks every section, clears route authorization and denies stored Evidence |
 | C17A2…live | Google Drive source certification | Restartable/incremental change-feed recovery, live revision-consistency behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

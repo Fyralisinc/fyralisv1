@@ -5094,6 +5094,9 @@ does not authorize another Codex CLI call.
   runtime composition remains absent. C17A2g9-local now fans added/changed members into guarded
   per-section routes and shared exact grounding against one source-referenced Drive file Object.
   Grounding completes pending authorization while readiness and Think claims remain empty.
+  C17A2g10-local now projects matching installation/file/section current authority into C8 and
+  requires current document entitlement before READY. File-scope revocation parks every section
+  route and hides stored Evidence immediately.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20858,3 +20861,33 @@ Lifecycle accounting:
   batching and disabled live/deployed behavior.
 - Deferred: Drive current-authorization head projection, removal/lifecycle handling, current
   receipt/policy selection, incremental recovery, live qualification, load and activation.
+
+## 2026-10-25 — C17A2g10 makes Drive readiness entitlement-aware and revocable
+
+Tests first carried one complete Drive document from guarded grounding into the existing C8
+coordinator. The new projector accepts only an active authority whose digest, installation,
+generation, source-authority version and exact guarded route set match durable document/work
+lineage, then records the existing installation, primary and item heads. It introduces no new
+authorization schema or READY writer.
+
+Self-review found that generic root/file/item scope checks alone do not prove a proposed principal
+can read a fine-grained document. The shared authorization evaluator now also requires current
+arrival visibility for that principal. A root-compartment holder outside the file entitlement is
+parked; the entitled principal reaches READY. Revoking the file's primary scope then invalidates
+every section route, clears readiness and denies the already-stored Evidence.
+
+Validation passed the migrated-PostgreSQL Drive projection-through-revocation test and the complete
+shared authorization regression suite in a disposable PostgreSQL 16/pgvector container removed
+afterward. Final source-wide typing, architecture, contract, release, lint and diff checks close
+the boundary before commit.
+
+Lifecycle accounting:
+
+- Added: one Drive current-authorization projector/receipt and entitlement/READY/revocation proof.
+- Modified: the shared authorization evaluator to include current document entitlement visibility.
+- Superseded, retired or deleted: nothing; no schema, migration, worker role or compatibility path
+  changed.
+- Preserved: the sole C8 READY writer, every non-document source behavior, document visibility,
+  downstream batching and disabled live/deployed behavior.
+- Deferred: current custody/policy selection, explicit removed/document lifecycle, incremental
+  change-feed recovery, live qualification, load, deployment and activation.
