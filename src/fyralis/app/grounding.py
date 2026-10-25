@@ -328,6 +328,7 @@ class ExactGroundingWorker:
             "jira-project-v1": ("jira.project.id", "project"),
             "github-repository-v1": ("github.repository.id", "repository"),
             "slack-channel-v1": ("slack.channel.id", "other"),
+            "google-drive-file-v1": ("google_drive.file.id", "document"),
         }.get(lease.source_grounding_policy_version)
         if expected_claim_contract != (claim.reference_namespace, claim.object_kind):
             raise GroundingContractError("primary claim violates the source grounding policy")
@@ -678,10 +679,18 @@ class ExactGroundingWorker:
             isinstance(item, str) for item in raw_compartments
         ):
             raise GroundingContractError("arrival access assertion is malformed")
+        raw_principal_id = assertion.get("grounding_principal_id", "exact-grounding-worker")
+        if not isinstance(raw_principal_id, str) or not raw_principal_id.strip():
+            raise GroundingContractError("arrival grounding principal is malformed")
+        raw_entitlement_groups = assertion.get("grounding_entitlement_groups", [])
+        if not isinstance(raw_entitlement_groups, list) or not all(
+            isinstance(item, str) for item in raw_entitlement_groups
+        ):
+            raise GroundingContractError("arrival grounding entitlement groups are malformed")
         return PrincipalContext(
             tenant_id=TenantId(lease.tenant_id),
-            principal_id=PrincipalId("exact-grounding-worker"),
-            compartments=frozenset(raw_compartments),
+            principal_id=PrincipalId(raw_principal_id),
+            compartments=frozenset((*raw_compartments, *raw_entitlement_groups)),
             policy_version=1,
         )
 

@@ -5091,7 +5091,9 @@ does not authorize another Codex CLI call.
   occurrence only for an authorized projector and atomically stores normalized section Evidence,
   its receipt and durable primary-claim attributes. It stops at the pending document route: no
   generic route, grounding work, readiness decision, Object or Think claim exists yet. Deployed
-  runtime composition remains absent.
+  runtime composition remains absent. C17A2g9-local now fans added/changed members into guarded
+  per-section routes and shared exact grounding against one source-referenced Drive file Object.
+  Grounding completes pending authorization while readiness and Think claims remain empty.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20820,3 +20822,39 @@ Lifecycle accounting:
 - Deferred: the explicit pending-document-route bridge into shared grounding/current authorization,
   current receipt/policy selection, lifecycle and incremental recovery, live Google qualification,
   load, deployment and activation.
+
+## 2026-10-25 — C17A2g9 enters shared grounding without granting readiness
+
+Tests first required every added Drive section to leave the aggregate pending document route only
+through a deterministic `source_ingestion_v1` generic route, deny-by-default authorization head,
+empty readiness row and shared grounding work item. The bridge registers the exact Drive file
+source reference as a document Object and binds work to the durable claim, Evidence digest,
+installation generation and explicit source-authority version. Replays are idempotent; changed
+authority metadata colliding with an existing work identity fails closed.
+
+The shared grounder now recognizes the closed `google-drive-file-v1` policy. For document arrival
+visibility it uses a principal/group context already present in the derived entitlement rather than
+inventing broader access. All section claims resolve exactly, but no readiness decision is written
+and generic route claims remain empty before and after grounding. Removed-section lifecycle is
+rejected rather than guessed.
+
+Validation passed migrated-PostgreSQL projection/bridge/replay/collision, shared grounding and
+authorization regressions using a disposable PostgreSQL 16/pgvector container removed afterward.
+The complete Google Drive connector slice passed with its five environment/opt-in PostgreSQL skips;
+those paths were covered by the explicit container run. Touched-file Ruff formatting/lint, strict
+typing over all 264 source files, architecture/dependency checks, contract snapshots, release
+inputs and diff checks pass. The known 88-file whole-tree formatter baseline remains non-green and
+unchanged.
+
+Lifecycle accounting:
+
+- Added: one Drive aggregate-to-guarded-route bridge, receipt and PostgreSQL grounding proof.
+- Modified: Drive durable lineage attributes and the shared grounder's closed policy/principal
+  assertion parsing.
+- Superseded: the legacy unguarded document-outbox acknowledgement for this Drive path; it remains
+  preserved for existing compatibility consumers and is not called here.
+- Retired or deleted: nothing; no migration, deployed worker, configuration or feature flag changed.
+- Preserved: all source custody/projection, other sources, the sole C8 READY writer, downstream
+  batching and disabled live/deployed behavior.
+- Deferred: Drive current-authorization head projection, removal/lifecycle handling, current
+  receipt/policy selection, incremental recovery, live qualification, load and activation.

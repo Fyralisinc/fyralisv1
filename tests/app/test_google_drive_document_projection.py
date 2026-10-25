@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import cast
 
 import psycopg
@@ -9,7 +9,12 @@ import pytest
 from psycopg import Connection
 
 from fyralis.app.google_drive_documents import GoogleDriveDocumentProjectionService
-from fyralis.connectors import GoogleDriveDocumentAdaptationV1
+from fyralis.app.google_drive_grounding import GoogleDriveDocumentGroundingBridge
+from fyralis.app.grounding import ExactGroundingWorker
+from fyralis.connectors import (
+    GoogleDriveDocumentAdaptationV1,
+    GoogleDriveInstallationAuthorityV1,
+)
 from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
 from fyralis.foundation import (
     FrozenClock,
@@ -187,3 +192,100 @@ def test_drive_projection_revalidates_durable_claim_attributes_before_writes(
             ("tenant-synthetic",),
         ).fetchone()
     assert revisions == (0,)
+
+
+def test_drive_pending_route_enters_shared_grounding_without_becoming_claimable(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+) -> None:
+    evidence = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    _register_source(evidence)
+    inputs = _inputs()
+    adaptation = cast(GoogleDriveDocumentAdaptationV1, _adapt(inputs))
+    projection = GoogleDriveDocumentProjectionService(evidence).project(
+        adaptation,
+        principal=_principal(),
+        command_id="google-drive-document-doc-child-r1",
+    )
+
+    authority = cast(GoogleDriveInstallationAuthorityV1, inputs[4])
+    bridged = GoogleDriveDocumentGroundingBridge(
+        connection_factory,
+        evidence,
+        clock=FrozenClock(instant),
+    ).bridge(adaptation, projection, authority=authority)
+    replay = GoogleDriveDocumentGroundingBridge(
+        connection_factory,
+        evidence,
+        clock=FrozenClock(instant),
+    ).bridge(adaptation, projection, authority=authority)
+    with pytest.raises(ValueError, match="grounding work identity collided"):
+        GoogleDriveDocumentGroundingBridge(
+            connection_factory,
+            evidence,
+            clock=FrozenClock(instant),
+        ).bridge(
+            adaptation,
+            projection,
+            authority=authority,
+            source_authority_version=2,
+        )
+
+    assert replay == bridged
+    assert len(bridged.route_event_ids) == projection.document.section_count
+    assert len(bridged.grounding_work_ids) == projection.document.section_count
+    assert (
+        evidence.claim_outbox(
+            TENANT,
+            "think-worker",
+            100,
+            instant + timedelta(minutes=1),
+        )
+        == ()
+    )
+
+    grounded = ExactGroundingWorker(
+        connection_factory,
+        evidence,
+        clock=FrozenClock(instant),
+    ).run_batch(
+        worker_id="drive-grounder",
+        limit=100,
+        lease_until=instant + timedelta(minutes=1),
+    )
+
+    assert grounded.claimed == projection.document.section_count
+    assert grounded.completed_pending_authorization == projection.document.section_count
+    with psycopg.connect(postgres_database_url) as connection:
+        work_states = connection.execute(
+            """
+            SELECT current_state, count(*)
+            FROM ingestion.grounding_readiness_work
+            WHERE tenant_id = %s
+            GROUP BY current_state
+            """,
+            ("tenant-synthetic",),
+        ).fetchall()
+        readiness = connection.execute(
+            "SELECT current_decision FROM evidence.route_readiness WHERE tenant_id = %s",
+            ("tenant-synthetic",),
+        ).fetchall()
+        document_status = connection.execute(
+            "SELECT status FROM evidence.document_route_outbox WHERE tenant_id = %s",
+            ("tenant-synthetic",),
+        ).fetchone()
+    assert work_states == [
+        ("GROUNDING_COMPLETE_PENDING_AUTHORIZATION", projection.document.section_count)
+    ]
+    assert readiness == [(None,)] * projection.document.section_count
+    assert document_status == ("published",)
+    assert (
+        evidence.claim_outbox(
+            TENANT,
+            "think-worker",
+            100,
+            instant + timedelta(minutes=1),
+        )
+        == ()
+    )

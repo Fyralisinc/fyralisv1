@@ -7262,3 +7262,14 @@ Future guardrail: stop an older document path at its source-specific pending out
 explicit bridge creates durable grounding work and enters the sole current-authorization READY
 writer. Assert the absence of generic routes and readiness rows at the persistence boundary; never
 use legacy outbox acknowledgement as implicit approval.
+
+## LRN-20261025-INGESTION-142 — Multi-section custody must fan out before shared readiness
+
+A document revision can atomically store many changed sections under one source-specific route,
+while grounding and current authorization are Evidence-specific. Publishing the aggregate through
+an older outbox loses that per-Evidence gate and can accidentally create unguarded work.
+
+Future guardrail: translate each eligible section member into a deterministic guarded route and
+grounding item, retain the aggregate route as the restart boundary, and reject unsupported
+lifecycle members until their semantics are explicit. Keep readiness empty after grounding; only
+the shared authorization coordinator may promote it.

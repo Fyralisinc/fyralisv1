@@ -117,14 +117,24 @@ def adapt_google_drive_document_v1(
     attributes = tuple(
         sorted(
             (
+                ("google_drive_authority_digest", trusted_normalized.authority_digest),
+                (
+                    "google_drive_connector_installation_id",
+                    trusted_normalized.connector_installation_id,
+                ),
                 (
                     "google_drive_document_custody_digest",
                     trusted_normalized.document_custody_digest,
                 ),
                 ("google_drive_file_id", trusted_normalized.file_id),
+                (
+                    "google_drive_installation_generation",
+                    str(trusted_normalized.installation_generation),
+                ),
                 ("google_drive_normalization_digest", trusted_normalized.normalization_digest),
                 ("google_drive_permission_custody_digest", permission_custody_digest),
                 ("google_drive_permissions_digest", trusted_permission.permissions_digest),
+                ("google_drive_selected_root_file_id", trusted_normalized.selected_root_file_id),
                 ("source_primary_claim_kind", claim.claim_kind),
                 ("source_primary_object_kind", claim.object_kind),
                 ("source_primary_reference_namespace", claim.reference_namespace),

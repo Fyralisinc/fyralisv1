@@ -11363,3 +11363,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   authorized shortcut.
 - Evidence: migrated PostgreSQL projection/replay, unauthorized-principal and tampered-claim
   rejection, pending-only route assertions, and the full Drive/document regression slice.
+
+## DEC-20261025-415 — Bridge document members into guarded grounding before authorization
+
+- Status: accepted for local/provider-free C17A2g9; Drive current-authorization projection,
+  lifecycle and live/deployed behavior remain unapproved.
+- Context: the document outbox groups multiple section changes, while shared C7/C8 requires one
+  guarded generic route and grounding work item per Evidence item. The legacy acknowledgement emits
+  unguarded routes and cannot be reused.
+- Decision: register the exact typed Drive file reference as a document Object, translate only
+  added/changed members into deterministic guarded routes, initialize deny-by-default
+  authorization/readiness, and issue shared grounding work bound to installation generation,
+  authority version, claim and Evidence digest. Use an already-entitled principal/group context
+  only for arrival-content grounding. Fail closed on identity collisions and unsupported removal.
+- Consequences: shared exact grounding completes without a Drive-specific resolver and still cannot
+  release Think work. C8 authority facts and removed-section lifecycle require later explicit
+  transitions.
+- Evidence: migrated PostgreSQL bridge/replay/collision tests, exact grounding completion and empty
+  route claims before and after grounding.
