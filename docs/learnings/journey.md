@@ -5085,8 +5085,10 @@ does not authorize another Codex CLI call.
   document and installation lineage. C17A2g6-local now derives a fine-grained document entitlement
   only from exact authority-bound user/group permission-ID mappings; deleted, unbound, domain and
   anyone grants cannot widen access, and an empty mapping is unavailable. Policy persistence and
-  directory synchronization, canonical Evidence, route release and deployed runtime composition
-  remain absent.
+  directory synchronization remain absent. C17A2g7-local now combines exact structure with access
+  rederived inside the adapter into one deterministic `DocumentOccurrence` and Drive file primary
+  Object claim, while retaining the root compartment ceiling. Canonical Evidence persistence,
+  route release and deployed runtime composition remain absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20754,3 +20756,29 @@ Lifecycle accounting:
 - Deferred: trusted policy persistence and directory synchronization, canonical document
   projection, current-receipt/runtime composition, incremental/lifecycle recovery, live Google
   qualification, load, deployment and activation.
+
+## 2026-10-25 — C17A2g7 projects one access-bound Google Docs occurrence
+
+Tests first required exact structural normalization and permission custody to produce one stable
+complete `DocumentOccurrence`. The adapter preserves the root compartment ceiling, structural
+content identity, custody lineage, source timestamps/blocks and a typed Drive file primary Object
+claim. It accepts current authority, policy and custody inputs and rederives entitlement internally;
+an earlier caller-supplied entitlement design was rejected during review because its principal IDs
+could have been fabricated while copying a valid ACL digest.
+
+Validation passed focused Drive projection/custody/normalization and ingestion-claim regressions,
+the full connector suite, strict typing, lint, architecture/dependency checks and the regenerated
+public snapshot. Touched files are formatted; the known whole-tree formatter baseline is unchanged.
+
+Lifecycle accounting:
+
+- Added: one canonical Drive adaptation contract, pure custody-replaying adapter, Drive primary
+  Object claim vocabulary and deterministic/lineage/unavailable-access tests.
+- Modified: the shared primary-claim closed vocabulary, Drive exports/snapshot and repository
+  records.
+- Superseded: the uncommitted caller-entitlement adapter design was removed before commit.
+- Retired or deleted: no existing runtime path, schema, migration or compatibility behavior.
+- Preserved: all custody/normalization/access contracts, other sources, downstream document
+  normalization, grounding, batching, retrieval, Think and disabled live/deployed behavior.
+- Deferred: document persistence/Evidence projection, current receipt/policy storage, lifecycle and
+  incremental recovery, route release, live Google, load, deployment and activation.

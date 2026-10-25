@@ -11329,3 +11329,18 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   plane supplies mappings. Root required compartments remain an independent ceiling.
 - Evidence: deterministic principal/group projection, empty/unmapped and deleted-grant behavior,
   forbidden domain binding, type mismatch, changed authority and stale-observation regressions.
+
+## DEC-20261025-413 — Rederive Drive entitlement inside canonical adaptation
+
+- Status: accepted for local/provider-free C17A2g7; persistence, routing and live/deployed behavior
+  remain unapproved.
+- Context: `DocumentEntitlement` is schema-valid but caller-constructible. Accepting it beside a
+  valid ACL digest would let a caller substitute principal IDs without replaying custody or policy.
+- Decision: require the canonical Drive adapter to accept exact permission/document/root custody,
+  current authority and trusted policy, and invoke the C17A2g6 derivation internally. Combine that
+  result with exact structural normalization, root access ceiling and a Drive file primary claim.
+- Consequences: canonical contract creation cannot bypass permission replay or identity policy, at
+  the cost of replaying verified custody at this component boundary. Persistence and route release
+  remain separate.
+- Evidence: deterministic projection, unavailable access preservation, unrelated custody and stale
+  observation rejection, plus existing ingestion claim regressions.

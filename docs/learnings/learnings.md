@@ -7240,3 +7240,13 @@ Future guardrail: bind exact source IDs through a versioned authority-scoped pol
 policy digest in the effective ACL version, and omit unresolved or deleted grants. If nothing maps,
 emit unavailable access. Add broader domain or public semantics only after an explicit company
 directory/policy authority proves what those scopes mean for that tenant.
+
+## LRN-20261025-INGESTION-140 — A valid entitlement contract is not proof of derivation
+
+An entitlement can pass schema validation while containing caller-selected principal IDs. Merely
+matching an ACL-version string does not prove those IDs came from the custodied permission set and
+trusted identity policy.
+
+Future guardrail: at the first canonical projection boundary, derive access from exact custody and
+trusted policy inside the adapter or require an independently issued capability. Do not accept a
+caller-built authorization result as proof simply because its shape and digest fields are valid.

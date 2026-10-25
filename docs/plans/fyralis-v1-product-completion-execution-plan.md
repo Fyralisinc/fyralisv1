@@ -900,6 +900,13 @@ An empty resolved allow list produces `UNAVAILABLE`, not public access. This rem
 provider-free conversion: policy persistence/directory synchronization, canonical document
 projection, route release and live Google remain later gates.
 
+C17A2g7-local combines exact structural normalization with access derived inside the adapter from
+the current permission custody and trusted policy. It emits one deterministic complete
+`DocumentOccurrence` with the selected-root compartment ceiling, fine-grained or unavailable
+entitlement, structural content digest, custody attributes and a source-grounded Drive file Object
+claim. The adapter cannot accept a caller-fabricated entitlement. This is canonical contract
+projection only: no Evidence write, grounding claim, route release or runtime activation occurs.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1044,6 +1051,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g4-local — locally complete | Process-local Google Drive permission fence | Complete bounded permission lists before and after the exact document read must be semantically equal under current authority; typed permission facts are preserved without domain-admin elevation and are not treated as entitlements |
 | C17A2g5-local — locally complete | Restart-verifiable Google Drive permission custody | Both exact permission page chains use shared object-plus-broker custody and replay only with matching root/document/generation lineage; cursor, byte, semantic-set and before/after equality are reverified without producing entitlement |
 | C17A2g6-local — locally complete | Fail-closed Google Drive permission-policy conversion | Only authority-bound exact permission-ID mappings for users/groups produce a fine-grained allow list; deleted/unbound/domain/anyone grants never widen access, and empty resolution is unavailable rather than public |
+| C17A2g7-local — locally complete | Canonical Google Docs occurrence projection | Exact normalized structure and internally rederived permission policy produce one deterministic complete document occurrence with root compartment ceiling and source-grounded Drive file claim; no caller-built entitlement, Evidence write or route release |
 | C17A2…live | Google Drive source certification | Restartable/incremental change-feed recovery, live revision-consistency behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

@@ -22,7 +22,9 @@ from tests.connectors.test_google_drive_raw_custody import _docs_responses
 from tests.connectors.test_source_http import mock_source
 
 
-def _captured_fence(*, deleted_user: bool = False) -> tuple[object, object, object, object, object]:
+def _captured_fence(
+    *, deleted_user: bool = False, document_raw: bytes | None = None
+) -> tuple[object, object, object, object, object]:
     authority = _authority()
     objects = InMemoryRawObjectStore()
     broker = InMemoryRawBroker()
@@ -67,7 +69,10 @@ def _captured_fence(*, deleted_user: bool = False) -> tuple[object, object, obje
     ]
     with (
         mock_source(responses) as (drive_url, _),
-        mock_source(_docs_responses()) as (docs_url, _),
+        mock_source(_docs_responses() if document_raw is None else [(200, {}, document_raw)]) as (
+            docs_url,
+            _,
+        ),
     ):
         configuration = _config(drive_url).model_copy(update={"docs_base_url": docs_url})
         client = GoogleDriveProviderFreeClientV1(

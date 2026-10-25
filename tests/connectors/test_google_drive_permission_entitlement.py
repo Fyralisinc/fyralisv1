@@ -31,9 +31,11 @@ def _policy(
 
 
 def _custodied_permission_fence(
-    *, deleted_user: bool = False
+    *, deleted_user: bool = False, document_raw: bytes | None = None
 ) -> tuple[object, object, object, object, object, object]:
-    authority, objects, broker, root_receipt, pair = _captured_fence(deleted_user=deleted_user)
+    authority, objects, broker, root_receipt, pair = _captured_fence(
+        deleted_user=deleted_user, document_raw=document_raw
+    )
     fence, document_receipt = pair
     receipt = custody_google_drive_permission_fence_v1(
         fence,

@@ -138,10 +138,15 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "message_belongs_to_channel",
         "file_shared_in_channel",
         "document_is_notion_page",
+        "document_is_google_drive_file",
     ]
     object_kind: Literal["project", "repository", "document", "other"]
     reference_namespace: Literal[
-        "jira.project.id", "github.repository.id", "slack.channel.id", "notion.page.id"
+        "jira.project.id",
+        "github.repository.id",
+        "slack.channel.id",
+        "notion.page.id",
+        "google_drive.file.id",
     ]
     reference_value: NonBlank
 
@@ -161,6 +166,13 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         if self.reference_namespace == "notion.page.id":
             if self.object_kind != "document" or self.relationship != "document_is_notion_page":
                 raise ValueError("Notion primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "google_drive.file.id":
+            if (
+                self.object_kind != "document"
+                or self.relationship != "document_is_google_drive_file"
+            ):
+                raise ValueError("Google Drive primary Object claim fields do not match")
             return self
         if self.object_kind != "repository" or self.relationship not in {
             "repository_is_primary_subject",

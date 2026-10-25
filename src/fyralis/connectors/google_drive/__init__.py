@@ -2,6 +2,10 @@ from fyralis.connectors.google_drive.access import (
     GoogleDriveDocumentAuthorizationError,
     derive_google_drive_document_entitlement_v1,
 )
+from fyralis.connectors.google_drive.adapter import (
+    GoogleDriveDocumentAdaptationV1,
+    adapt_google_drive_document_v1,
+)
 from fyralis.connectors.google_drive.client import (
     GoogleDriveAcquisitionError,
     GoogleDriveProviderFreeClientV1,
@@ -62,6 +66,7 @@ __all__ = [
     "GoogleDriveCustodiedPageV1",
     "GoogleDriveCustodiedPermissionPageV1",
     "GoogleDriveDiscoveredFileV1",
+    "GoogleDriveDocumentAdaptationV1",
     "GoogleDriveDocumentAuthorizationError",
     "GoogleDriveDocumentCustodyReceiptV1",
     "GoogleDriveDocumentNormalizationError",
@@ -82,6 +87,7 @@ __all__ = [
     "GoogleDriveStableRootInventoryV1",
     "GoogleDriveTrustedRootV1",
     "PostgresGoogleDriveRootCustody",
+    "adapt_google_drive_document_v1",
     "custody_google_drive_document_read_v1",
     "custody_google_drive_permission_fence_v1",
     "custody_google_drive_root_capture_v1",
