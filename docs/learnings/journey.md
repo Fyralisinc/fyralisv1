@@ -5077,8 +5077,12 @@ does not authorize another Codex CLI call.
   deterministic intermediate Google Docs structure with ordered tabs, headings, paragraphs, lists,
   tables and source ranges. Raw custody and semantic-content digests remain separate, unsupported
   semantic elements fail closed, and the configured root access remains explicitly only a ceiling.
-  Effective permissions, canonical Evidence, route release and deployed runtime composition remain
-  absent.
+  C17A2g4-local now brackets that exact document read with complete bounded permission pagination,
+  requires semantic equality before/after and retains strictly typed user, group, domain, anyone,
+  inheritance and deletion facts without requesting domain-admin elevation. The fence remains
+  process-local and deliberately exposes no entitlement. Durable permission custody/replay,
+  company authorization-policy conversion, canonical Evidence, route release and deployed runtime
+  composition remain absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20636,3 +20640,42 @@ Lifecycle accounting:
   Evidence, grounding, batching, retrieval, Think and disabled live/deployed behavior.
 - Deferred: effective file permissions, canonical document projection/readiness, lifecycle and
   incremental recovery, live Google qualification, load, deployment and activation.
+
+## 2026-10-25 — C17A2g4 fences a Docs read with complete permission facts
+
+Tests first required complete bounded `permissions.list` pagination immediately before and after the
+existing exact document read. The client now accepts only the explicitly requested permission
+fields, hashes opaque request cursors, rejects duplicate identities, malformed pages, cursor loops
+and page-ceiling exhaustion, and requires the two normalized permission sets to match. Equivalent
+permission ordering or JSON formatting does not create a false change. The configured principal and
+installation authority are checked around the read, and the request never asks for domain-admin
+elevation.
+
+Self-review kept this contract process-local and narrower than effective access. User, group,
+domain and anyone entries, inherited details and deleted markers are source observations only. The
+result exposes no entitlement, does not persist permission pages, and cannot authorize canonical
+Evidence or route release. A later custody boundary must preserve and replay the exact page chains;
+only a separately reviewed company authorization-policy adapter may convert verified facts into an
+effective Fyralis entitlement.
+
+Validation passed the focused permission-fence and preceding Drive custody/normalization
+regressions, the full connector suite, strict typing, repository lint, architecture/dependency
+checks and the regenerated then rechecked public-contract snapshot. Every touched Python file
+passes formatting. The previously recorded whole-tree formatter baseline remains explicitly
+non-green and was not reclassified by this boundary.
+
+Lifecycle accounting:
+
+- Added: strict permission/detail/page/fence contracts, bounded before/after permission reads,
+  public exports/snapshot and provider-free pagination/change/malformed-response tests.
+- Modified: the Google Drive crawl-limit contract, provider-free client, completion plan and
+  repository records.
+- Superseded: nothing. The existing content custody and structural-normalization contracts retain
+  their exact meanings and remain the only durable content representations.
+- Retired or deleted: nothing. No schema, migration, worker, compatibility path or feature flag was
+  introduced.
+- Preserved: root discovery/custody/selection, content custody/normalization, every other connector,
+  canonical Evidence, grounding, batching, retrieval, Think and disabled live/deployed behavior.
+- Deferred: durable permission custody/replay, company authorization-policy conversion, canonical
+  document projection, incremental/lifecycle recovery, live Google qualification, load, deployment
+  and activation.

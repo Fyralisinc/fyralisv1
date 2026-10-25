@@ -7204,3 +7204,16 @@ Future guardrail: retain structural normalization as an entitlement-free interme
 provider's effective file-access capability is proved. Keep semantic structure, exact source bytes
 and aggregate custody identity as distinct digests, and fail closed on unsupported semantic content
 rather than silently producing an incomplete canonical document.
+
+## LRN-20261025-INGESTION-137 — A provider permission list is still not an entitlement
+
+A complete permission listing can race with the content it is intended to protect, so one list does
+not establish a contemporaneous source fact. Even a stable list contains provider principals,
+groups, domains, inheritance and deletion metadata—not Fyralis's company authorization policy.
+Raw ordering and formatting can also vary without changing access.
+
+Future guardrail: bracket the exact content read with bounded complete permission pagination and
+compare strict normalized facts, while retaining exact pages for later durable replay. Never turn a
+selected root, provider group/domain entry or deleted permission into an entitlement implicitly.
+Require an explicit company-policy conversion with verified directory/group authority before route
+release.

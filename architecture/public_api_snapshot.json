@@ -5276,6 +5276,44 @@
       "raw_digest"
     ]
   },
+  "fyralis.connectors.google_drive.types.GoogleDriveCapturedPermissionPageV1": {
+    "additionalProperties": false,
+    "properties": {
+      "raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Digest",
+        "type": "string"
+      },
+      "raw_response": {
+        "format": "binary",
+        "title": "Raw Response",
+        "type": "string"
+      },
+      "request_cursor_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Request Cursor Digest"
+      },
+      "sequence": {
+        "minimum": 0,
+        "title": "Sequence",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "sequence",
+      "raw_response",
+      "raw_digest"
+    ]
+  },
   "fyralis.connectors.google_drive.types.GoogleDriveConsistentDocumentReadV1": {
     "additionalProperties": false,
     "properties": {
@@ -5358,6 +5396,329 @@
       "metadata_after_raw_digest"
     ]
   },
+  "fyralis.connectors.google_drive.types.GoogleDriveConsistentPermissionFenceV1": {
+    "$defs": {
+      "GoogleDriveCapturedPermissionPageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "raw_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Digest",
+            "type": "string"
+          },
+          "raw_response": {
+            "format": "binary",
+            "title": "Raw Response",
+            "type": "string"
+          },
+          "request_cursor_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Request Cursor Digest"
+          },
+          "sequence": {
+            "minimum": 0,
+            "title": "Sequence",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sequence",
+          "raw_response",
+          "raw_digest"
+        ],
+        "title": "GoogleDriveCapturedPermissionPageV1",
+        "type": "object"
+      },
+      "GoogleDriveConsistentDocumentReadV1": {
+        "additionalProperties": false,
+        "description": "One process-local selected-root read fenced by stable Drive metadata.",
+        "properties": {
+          "authority_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Authority Digest",
+            "type": "string"
+          },
+          "document_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Document Digest",
+            "type": "string"
+          },
+          "document_raw": {
+            "format": "binary",
+            "title": "Document Raw",
+            "type": "string"
+          },
+          "file_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "File Id",
+            "type": "string"
+          },
+          "inventory_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Inventory Digest"
+          },
+          "metadata_after_raw": {
+            "format": "binary",
+            "title": "Metadata After Raw",
+            "type": "string"
+          },
+          "metadata_after_raw_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Metadata After Raw Digest",
+            "type": "string"
+          },
+          "metadata_before_raw": {
+            "format": "binary",
+            "title": "Metadata Before Raw",
+            "type": "string"
+          },
+          "metadata_before_raw_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Metadata Before Raw Digest",
+            "type": "string"
+          },
+          "metadata_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Metadata Digest",
+            "type": "string"
+          },
+          "selected_root_file_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Selected Root File Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "authority_digest",
+          "selected_root_file_id",
+          "file_id",
+          "metadata_before_raw",
+          "document_raw",
+          "metadata_after_raw",
+          "metadata_before_raw_digest",
+          "metadata_digest",
+          "document_digest",
+          "metadata_after_raw_digest"
+        ],
+        "title": "GoogleDriveConsistentDocumentReadV1",
+        "type": "object"
+      },
+      "GoogleDrivePermissionDetailV1": {
+        "additionalProperties": false,
+        "properties": {
+          "inherited": {
+            "title": "Inherited",
+            "type": "boolean"
+          },
+          "inherited_from": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Inherited From"
+          },
+          "permission_type": {
+            "enum": [
+              "file",
+              "member"
+            ],
+            "title": "Permission Type",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "organizer",
+              "fileOrganizer",
+              "writer",
+              "commenter",
+              "reader"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "permission_type",
+          "role",
+          "inherited"
+        ],
+        "title": "GoogleDrivePermissionDetailV1",
+        "type": "object"
+      },
+      "GoogleDrivePermissionV1": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "default": false,
+            "title": "Deleted",
+            "type": "boolean"
+          },
+          "details": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoogleDrivePermissionDetailV1"
+            },
+            "title": "Details",
+            "type": "array"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Domain"
+          },
+          "email_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Email Address"
+          },
+          "grantee_type": {
+            "enum": [
+              "user",
+              "group",
+              "domain",
+              "anyone"
+            ],
+            "title": "Grantee Type",
+            "type": "string"
+          },
+          "permission_id": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Permission Id",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "organizer",
+              "fileOrganizer",
+              "writer",
+              "commenter",
+              "reader"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "permission_id",
+          "grantee_type",
+          "role"
+        ],
+        "title": "GoogleDrivePermissionV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "closing_pages": {
+        "items": {
+          "$ref": "#/$defs/GoogleDriveCapturedPermissionPageV1"
+        },
+        "minItems": 1,
+        "title": "Closing Pages",
+        "type": "array"
+      },
+      "document_read": {
+        "$ref": "#/$defs/GoogleDriveConsistentDocumentReadV1"
+      },
+      "file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "File Id",
+        "type": "string"
+      },
+      "inventory_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Inventory Digest",
+        "type": "string"
+      },
+      "opening_pages": {
+        "items": {
+          "$ref": "#/$defs/GoogleDriveCapturedPermissionPageV1"
+        },
+        "minItems": 1,
+        "title": "Opening Pages",
+        "type": "array"
+      },
+      "permissions": {
+        "items": {
+          "$ref": "#/$defs/GoogleDrivePermissionV1"
+        },
+        "title": "Permissions",
+        "type": "array"
+      },
+      "permissions_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Permissions Digest",
+        "type": "string"
+      },
+      "selected_root_file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "Selected Root File Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "authority_digest",
+      "selected_root_file_id",
+      "file_id",
+      "inventory_digest",
+      "document_read",
+      "opening_pages",
+      "closing_pages",
+      "permissions",
+      "permissions_digest"
+    ]
+  },
   "fyralis.connectors.google_drive.types.GoogleDriveCrawlLimitsV1": {
     "additionalProperties": false,
     "properties": {
@@ -5389,11 +5750,25 @@
         "title": "Max Pages",
         "type": "integer"
       },
+      "max_permission_pages": {
+        "default": 1000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Permission Pages",
+        "type": "integer"
+      },
       "page_size": {
         "default": 100,
         "maximum": 1000,
         "minimum": 1,
         "title": "Page Size",
+        "type": "integer"
+      },
+      "permission_page_size": {
+        "default": 100,
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Permission Page Size",
         "type": "integer"
       }
     },
@@ -6067,6 +6442,181 @@
       "selected_roots"
     ]
   },
+  "fyralis.connectors.google_drive.types.GoogleDrivePermissionDetailV1": {
+    "additionalProperties": false,
+    "properties": {
+      "inherited": {
+        "title": "Inherited",
+        "type": "boolean"
+      },
+      "inherited_from": {
+        "anyOf": [
+          {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Inherited From"
+      },
+      "permission_type": {
+        "enum": [
+          "file",
+          "member"
+        ],
+        "title": "Permission Type",
+        "type": "string"
+      },
+      "role": {
+        "enum": [
+          "owner",
+          "organizer",
+          "fileOrganizer",
+          "writer",
+          "commenter",
+          "reader"
+        ],
+        "title": "Role",
+        "type": "string"
+      }
+    },
+    "required": [
+      "permission_type",
+      "role",
+      "inherited"
+    ]
+  },
+  "fyralis.connectors.google_drive.types.GoogleDrivePermissionV1": {
+    "$defs": {
+      "GoogleDrivePermissionDetailV1": {
+        "additionalProperties": false,
+        "properties": {
+          "inherited": {
+            "title": "Inherited",
+            "type": "boolean"
+          },
+          "inherited_from": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Inherited From"
+          },
+          "permission_type": {
+            "enum": [
+              "file",
+              "member"
+            ],
+            "title": "Permission Type",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "organizer",
+              "fileOrganizer",
+              "writer",
+              "commenter",
+              "reader"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "permission_type",
+          "role",
+          "inherited"
+        ],
+        "title": "GoogleDrivePermissionDetailV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "deleted": {
+        "default": false,
+        "title": "Deleted",
+        "type": "boolean"
+      },
+      "details": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GoogleDrivePermissionDetailV1"
+        },
+        "title": "Details",
+        "type": "array"
+      },
+      "domain": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Domain"
+      },
+      "email_address": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Email Address"
+      },
+      "grantee_type": {
+        "enum": [
+          "user",
+          "group",
+          "domain",
+          "anyone"
+        ],
+        "title": "Grantee Type",
+        "type": "string"
+      },
+      "permission_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "title": "Permission Id",
+        "type": "string"
+      },
+      "role": {
+        "enum": [
+          "owner",
+          "organizer",
+          "fileOrganizer",
+          "writer",
+          "commenter",
+          "reader"
+        ],
+        "title": "Role",
+        "type": "string"
+      }
+    },
+    "required": [
+      "permission_id",
+      "grantee_type",
+      "role"
+    ]
+  },
   "fyralis.connectors.google_drive.types.GoogleDriveProviderFreeConfigV1": {
     "$defs": {
       "AccessLabel": {
@@ -6123,11 +6673,25 @@
             "title": "Max Pages",
             "type": "integer"
           },
+          "max_permission_pages": {
+            "default": 1000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Permission Pages",
+            "type": "integer"
+          },
           "page_size": {
             "default": 100,
             "maximum": 1000,
             "minimum": 1,
             "title": "Page Size",
+            "type": "integer"
+          },
+          "permission_page_size": {
+            "default": 100,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Permission Page Size",
             "type": "integer"
           }
         },

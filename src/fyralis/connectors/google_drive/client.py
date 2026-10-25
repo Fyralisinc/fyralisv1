@@ -6,6 +6,8 @@ from collections import deque
 from collections.abc import Callable
 from datetime import datetime
 
+from pydantic import ValidationError
+
 from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
@@ -16,9 +18,12 @@ from fyralis.connectors.http import (
 from .types import (
     GoogleDriveCapturedPageKindV1,
     GoogleDriveCapturedPageV1,
+    GoogleDriveCapturedPermissionPageV1,
     GoogleDriveConsistentDocumentReadV1,
+    GoogleDriveConsistentPermissionFenceV1,
     GoogleDriveDiscoveredFileV1,
     GoogleDriveInstallationAuthorityV1,
+    GoogleDrivePermissionV1,
     GoogleDriveProviderFreeConfigV1,
     GoogleDriveRootCustodyReceiptV1,
     GoogleDriveRootInventoryV1,
@@ -32,6 +37,11 @@ _DOCUMENT_FIELDS = "documentId,title,tabs"
 _GOOGLE_DOCUMENT_MIME_TYPE = "application/vnd.google-apps.document"
 _GOOGLE_FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
 _LIST_FIELDS = f"nextPageToken,files({_FILE_FIELDS})"
+_PERMISSION_FIELDS = (
+    "kind,nextPageToken,"
+    "permissions(id,type,role,emailAddress,domain,deleted,"
+    "permissionDetails(permissionType,inheritedFrom,role,inherited))"
+)
 
 
 class GoogleDriveAcquisitionError(Exception):
@@ -83,36 +93,28 @@ class GoogleDriveProviderFreeClientV1:
     def read_inventory_google_doc(
         self, stable: GoogleDriveStableRootInventoryV1, file_id: str
     ) -> GoogleDriveConsistentDocumentReadV1:
-        expected = self._configuration.authority
-        self._assert_current(expected)
-        if not expected.enabled:
-            raise GoogleDriveAcquisitionError("Google Drive connector is disabled")
-        inventory = stable.inventory
-        if inventory.authority_digest != _authority_digest(expected):
-            raise GoogleDriveAcquisitionError("Google Drive inventory authority does not match")
-        stable_digest = _contract_digest(stable)
-        if self._issued_inventory_digests.get(inventory.root_file_id) != stable_digest:
-            raise GoogleDriveAcquisitionError(
-                "Google Drive inventory was not issued by this client"
-            )
-        root = next(
-            (
-                item
-                for item in expected.selected_roots
-                if item.root_file_id == inventory.root_file_id
-            ),
-            None,
+        expected, root, inventory_digest = self._inventory_document_context(stable, file_id)
+        return self._read_google_doc(expected, root, file_id, inventory_digest=inventory_digest)
+
+    def read_custodied_google_doc_with_permissions(
+        self, receipt: GoogleDriveRootCustodyReceiptV1, objects: object, file_id: str
+    ) -> GoogleDriveConsistentPermissionFenceV1:
+        from .custody import replay_google_drive_root_custody_v1
+
+        current_custody = self._current_custody
+        if current_custody is None or current_custody(receipt.root_file_id) != receipt:
+            raise GoogleDriveAcquisitionError("Google Drive custody receipt is not current")
+        stable = replay_google_drive_root_custody_v1(
+            receipt, self._configuration.authority, objects=objects
         )
-        if root is None:
-            raise GoogleDriveAcquisitionError("Google Drive inventory root is no longer selected")
-        issued = next((item for item in inventory.files if item.file_id == file_id), None)
-        if issued is None:
-            raise GoogleDriveAcquisitionError("Google Drive file was not issued by the inventory")
-        if issued.mime_type != _GOOGLE_DOCUMENT_MIME_TYPE:
-            raise GoogleDriveAcquisitionError("Google Drive inventory file is not a Google Doc")
-        return self._read_google_doc(
-            expected, root, file_id, inventory_digest=_contract_digest(inventory)
+        self._issued_inventory_digests[stable.inventory.root_file_id] = _contract_digest(stable)
+        expected, root, inventory_digest = self._inventory_document_context(stable, file_id)
+        result = self._read_google_doc_with_permissions(
+            expected, root, file_id, inventory_digest=inventory_digest
         )
+        if current_custody(receipt.root_file_id) != receipt:
+            raise GoogleDriveAcquisitionError("Google Drive custody changed during read")
+        return result
 
     def crawl_selected_root_consistently(
         self, root_file_id: str
@@ -193,10 +195,12 @@ class GoogleDriveProviderFreeClientV1:
         file_id: str,
         *,
         inventory_digest: str | None,
+        verify_provider_principal: bool = True,
     ) -> GoogleDriveConsistentDocumentReadV1:
 
         try:
-            self._verify_provider_principal(expected)
+            if verify_provider_principal:
+                self._verify_provider_principal(expected)
             before_response = self._drive.get(
                 f"/drive/v3/files/{file_id}",
                 query={"supportsAllDrives": "true", "fields": _FILE_FIELDS},
@@ -232,6 +236,136 @@ class GoogleDriveProviderFreeClientV1:
             document_digest=hashlib.sha256(document_response.raw).hexdigest(),
             metadata_after_raw_digest=hashlib.sha256(after_response.raw).hexdigest(),
         )
+
+    def _read_google_doc_with_permissions(
+        self,
+        expected: GoogleDriveInstallationAuthorityV1,
+        root: GoogleDriveTrustedRootV1,
+        file_id: str,
+        *,
+        inventory_digest: str,
+    ) -> GoogleDriveConsistentPermissionFenceV1:
+        self._verify_provider_principal(expected)
+        opening_pages, opening_permissions = self._read_permissions(file_id)
+        document = self._read_google_doc(
+            expected,
+            root,
+            file_id,
+            inventory_digest=inventory_digest,
+            verify_provider_principal=False,
+        )
+        closing_pages, closing_permissions = self._read_permissions(file_id)
+        if opening_permissions != closing_permissions:
+            raise GoogleDriveAcquisitionError(
+                "Google Drive permissions changed during content read"
+            )
+        self._assert_current(expected)
+        return GoogleDriveConsistentPermissionFenceV1(
+            authority_digest=_authority_digest(expected),
+            selected_root_file_id=root.root_file_id,
+            file_id=file_id,
+            inventory_digest=inventory_digest,
+            document_read=document,
+            opening_pages=opening_pages,
+            closing_pages=closing_pages,
+            permissions=opening_permissions,
+            permissions_digest=_permission_digest(opening_permissions),
+        )
+
+    def _read_permissions(
+        self, file_id: str
+    ) -> tuple[
+        tuple[GoogleDriveCapturedPermissionPageV1, ...], tuple[GoogleDrivePermissionV1, ...]
+    ]:
+        limits = self._configuration.crawl_limits
+        cursor: str | None = None
+        seen_cursors: set[str] = set()
+        pages: list[GoogleDriveCapturedPermissionPageV1] = []
+        permissions: dict[str, GoogleDrivePermissionV1] = {}
+        for sequence in range(limits.max_permission_pages):
+            query: dict[str, str | int] = {
+                "pageSize": limits.permission_page_size,
+                "supportsAllDrives": "true",
+                "fields": _PERMISSION_FIELDS,
+            }
+            if cursor is not None:
+                query["pageToken"] = cursor
+            try:
+                response = self._drive.get(f"/drive/v3/files/{file_id}/permissions", query=query)
+            except (SourceHttpError, SourceMalformedResponse) as error:
+                raise GoogleDriveAcquisitionError(str(error)) from error
+            pages.append(
+                GoogleDriveCapturedPermissionPageV1(
+                    sequence=sequence,
+                    request_cursor_digest=(
+                        None if cursor is None else hashlib.sha256(cursor.encode()).hexdigest()
+                    ),
+                    raw_response=response.raw,
+                    raw_digest=hashlib.sha256(response.raw).hexdigest(),
+                )
+            )
+            payload = response.payload
+            if (
+                not set(payload) <= {"kind", "permissions", "nextPageToken"}
+                or payload.get("kind") != "drive#permissionList"
+                or type(payload.get("permissions")) is not list
+            ):
+                raise GoogleDriveAcquisitionError(
+                    "Google Drive returned malformed permission pagination"
+                )
+            raw_permissions = payload["permissions"]
+            assert isinstance(raw_permissions, list)
+            for raw_permission in raw_permissions:
+                permission = _permission(raw_permission)
+                if permission.permission_id in permissions:
+                    raise GoogleDriveAcquisitionError("Google Drive repeated a permission identity")
+                permissions[permission.permission_id] = permission
+            next_cursor = payload.get("nextPageToken")
+            if next_cursor is None:
+                return tuple(pages), tuple(
+                    permissions[permission_id] for permission_id in sorted(permissions)
+                )
+            if type(next_cursor) is not str or not next_cursor:
+                raise GoogleDriveAcquisitionError(
+                    "Google Drive returned malformed permission pagination"
+                )
+            if next_cursor in seen_cursors:
+                raise GoogleDriveAcquisitionError("Google Drive repeated a permission cursor")
+            seen_cursors.add(next_cursor)
+            cursor = next_cursor
+        raise GoogleDriveAcquisitionError("Google Drive permission page bound exceeded")
+
+    def _inventory_document_context(
+        self, stable: GoogleDriveStableRootInventoryV1, file_id: str
+    ) -> tuple[GoogleDriveInstallationAuthorityV1, GoogleDriveTrustedRootV1, str]:
+        expected = self._configuration.authority
+        self._assert_current(expected)
+        if not expected.enabled:
+            raise GoogleDriveAcquisitionError("Google Drive connector is disabled")
+        inventory = stable.inventory
+        if inventory.authority_digest != _authority_digest(expected):
+            raise GoogleDriveAcquisitionError("Google Drive inventory authority does not match")
+        stable_digest = _contract_digest(stable)
+        if self._issued_inventory_digests.get(inventory.root_file_id) != stable_digest:
+            raise GoogleDriveAcquisitionError(
+                "Google Drive inventory was not issued by this client"
+            )
+        root = next(
+            (
+                item
+                for item in expected.selected_roots
+                if item.root_file_id == inventory.root_file_id
+            ),
+            None,
+        )
+        if root is None:
+            raise GoogleDriveAcquisitionError("Google Drive inventory root is no longer selected")
+        issued = next((item for item in inventory.files if item.file_id == file_id), None)
+        if issued is None:
+            raise GoogleDriveAcquisitionError("Google Drive file was not issued by the inventory")
+        if issued.mime_type != _GOOGLE_DOCUMENT_MIME_TYPE:
+            raise GoogleDriveAcquisitionError("Google Drive inventory file is not a Google Doc")
+        return expected, root, _contract_digest(inventory)
 
     def crawl_selected_root(self, root_file_id: str) -> GoogleDriveRootInventoryV1:
         expected = self._configuration.authority
@@ -599,3 +733,52 @@ def _document(payload: dict[str, object], root_file_id: str) -> dict[str, object
     if type(payload["title"]) is not str or type(payload["tabs"]) is not list:
         raise GoogleDriveAcquisitionError("Google Docs returned malformed document content")
     return payload
+
+
+def _permission(raw: object) -> GoogleDrivePermissionV1:
+    if type(raw) is not dict:
+        raise GoogleDriveAcquisitionError("Google Drive returned malformed permission")
+    required = {"id", "type", "role"}
+    allowed = required | {"emailAddress", "domain", "deleted", "permissionDetails"}
+    if not required <= set(raw) or not set(raw) <= allowed:
+        raise GoogleDriveAcquisitionError("Google Drive returned malformed permission")
+    raw_details = raw.get("permissionDetails", [])
+    if type(raw_details) is not list:
+        raise GoogleDriveAcquisitionError("Google Drive returned malformed permission")
+    details: list[dict[str, object]] = []
+    for detail in raw_details:
+        if type(detail) is not dict:
+            raise GoogleDriveAcquisitionError("Google Drive returned malformed permission")
+        detail_required = {"permissionType", "role", "inherited"}
+        detail_allowed = detail_required | {"inheritedFrom"}
+        if not detail_required <= set(detail) or not set(detail) <= detail_allowed:
+            raise GoogleDriveAcquisitionError("Google Drive returned malformed permission")
+        details.append(
+            {
+                "permission_type": detail["permissionType"],
+                "inherited_from": detail.get("inheritedFrom"),
+                "role": detail["role"],
+                "inherited": detail["inherited"],
+            }
+        )
+    try:
+        return GoogleDrivePermissionV1.model_validate(
+            {
+                "permission_id": raw["id"],
+                "grantee_type": raw["type"],
+                "role": raw["role"],
+                "email_address": raw.get("emailAddress"),
+                "domain": raw.get("domain"),
+                "deleted": raw.get("deleted", False),
+                "details": tuple(details),
+            },
+            strict=True,
+        )
+    except ValidationError as error:
+        raise GoogleDriveAcquisitionError("Google Drive returned malformed permission") from error
+
+
+def _permission_digest(permissions: tuple[GoogleDrivePermissionV1, ...]) -> str:
+    return hashlib.sha256(
+        _canonical_json([permission.model_dump(mode="json") for permission in permissions])
+    ).hexdigest()

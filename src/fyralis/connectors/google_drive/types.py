@@ -121,6 +121,8 @@ class GoogleDriveCrawlLimitsV1(Contract):
     max_files: Annotated[int, Field(ge=1, le=1_000_000)] = 100_000
     max_depth: Annotated[int, Field(ge=1, le=1_000)] = 100
     page_size: Annotated[int, Field(ge=1, le=1_000)] = 100
+    max_permission_pages: Annotated[int, Field(ge=1, le=100_000)] = 1_000
+    permission_page_size: Annotated[int, Field(ge=1, le=100)] = 100
 
 
 class GoogleDriveProviderFreeConfigV1(Contract):
@@ -332,6 +334,147 @@ class GoogleDriveConsistentDocumentReadV1(Contract):
     @property
     def document(self) -> dict[str, object]:
         return _strict_json_object(self.document_raw)
+
+
+GoogleDrivePermissionRoleV1 = Literal[
+    "owner",
+    "organizer",
+    "fileOrganizer",
+    "writer",
+    "commenter",
+    "reader",
+]
+GoogleDrivePermissionGranteeTypeV1 = Literal["user", "group", "domain", "anyone"]
+GoogleDrivePermissionTypeV1 = Literal["file", "member"]
+
+
+class GoogleDrivePermissionDetailV1(Contract):
+    permission_type: GoogleDrivePermissionTypeV1
+    inherited_from: GoogleDriveId | None = None
+    role: GoogleDrivePermissionRoleV1
+    inherited: bool
+
+    @field_validator("inherited_from")
+    @classmethod
+    def inherited_id_is_opaque_and_path_safe(cls, value: str | None) -> str | None:
+        return None if value is None else _drive_id(value)
+
+    @model_validator(mode="after")
+    def inherited_source_is_coherent(self) -> GoogleDrivePermissionDetailV1:
+        if not self.inherited and self.inherited_from is not None:
+            raise ValueError("direct Google Drive permission cannot name an inherited source")
+        return self
+
+
+class GoogleDrivePermissionV1(Contract):
+    permission_id: Identity
+    grantee_type: GoogleDrivePermissionGranteeTypeV1
+    role: GoogleDrivePermissionRoleV1
+    email_address: str | None = None
+    domain: str | None = None
+    deleted: bool = False
+    details: tuple[GoogleDrivePermissionDetailV1, ...] = ()
+
+    @field_validator("permission_id", "email_address", "domain")
+    @classmethod
+    def normalize_optional_identity(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = unicodedata.normalize("NFC", value)
+        if not normalized.strip():
+            raise ValueError("Google Drive permission identity cannot be blank")
+        return normalized
+
+    @field_validator("details")
+    @classmethod
+    def permission_details_are_unique_and_sorted(
+        cls, values: tuple[GoogleDrivePermissionDetailV1, ...]
+    ) -> tuple[GoogleDrivePermissionDetailV1, ...]:
+        ordered = tuple(
+            sorted(
+                values,
+                key=lambda value: (
+                    value.permission_type,
+                    value.inherited_from or "",
+                    value.role,
+                    value.inherited,
+                ),
+            )
+        )
+        if len(set(ordered)) != len(ordered):
+            raise ValueError("Google Drive permission details must be unique")
+        return ordered
+
+    @model_validator(mode="after")
+    def grantee_shape_is_coherent(self) -> GoogleDrivePermissionV1:
+        if self.grantee_type in {"user", "group"} and self.domain is not None:
+            raise ValueError("Google Drive user/group permission cannot name a domain")
+        if self.grantee_type == "domain" and (
+            self.domain is None or self.email_address is not None
+        ):
+            raise ValueError("Google Drive domain permission is malformed")
+        if self.grantee_type == "anyone" and (
+            self.domain is not None or self.email_address is not None
+        ):
+            raise ValueError("Google Drive anyone permission is malformed")
+        return self
+
+
+class GoogleDriveCapturedPermissionPageV1(Contract):
+    sequence: Annotated[int, Field(ge=0)]
+    request_cursor_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+    raw_response: bytes
+    raw_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @model_validator(mode="after")
+    def raw_bytes_match_digest(self) -> GoogleDriveCapturedPermissionPageV1:
+        if sha256(self.raw_response).hexdigest() != self.raw_digest:
+            raise ValueError("Google Drive permission page digest does not match bytes")
+        return self
+
+
+class GoogleDriveConsistentPermissionFenceV1(Contract):
+    """Process-local complete permission lists surrounding one consistent document read."""
+
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    selected_root_file_id: GoogleDriveId
+    file_id: GoogleDriveId
+    inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    document_read: GoogleDriveConsistentDocumentReadV1
+    opening_pages: Annotated[tuple[GoogleDriveCapturedPermissionPageV1, ...], Field(min_length=1)]
+    closing_pages: Annotated[tuple[GoogleDriveCapturedPermissionPageV1, ...], Field(min_length=1)]
+    permissions: tuple[GoogleDrivePermissionV1, ...]
+    permissions_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @model_validator(mode="after")
+    def document_permissions_and_lineage_match(self) -> GoogleDriveConsistentPermissionFenceV1:
+        if (
+            self.authority_digest != self.document_read.authority_digest
+            or self.selected_root_file_id != self.document_read.selected_root_file_id
+            or self.file_id != self.document_read.file_id
+            or self.inventory_digest != self.document_read.inventory_digest
+        ):
+            raise ValueError("Google Drive permission fence document lineage does not match")
+        for pages in (self.opening_pages, self.closing_pages):
+            if tuple(page.sequence for page in pages) != tuple(range(len(pages))):
+                raise ValueError("Google Drive permission page sequence is malformed")
+        identifiers = tuple(permission.permission_id for permission in self.permissions)
+        if identifiers != tuple(sorted(identifiers)) or len(set(identifiers)) != len(identifiers):
+            raise ValueError("Google Drive permissions must be unique and sorted")
+        if self.permissions_digest != self.recomputed_permissions_digest:
+            raise ValueError("Google Drive permission digest does not match")
+        return self
+
+    @property
+    def recomputed_permissions_digest(self) -> str:
+        return sha256(
+            json.dumps(
+                [permission.model_dump(mode="json") for permission in self.permissions],
+                ensure_ascii=True,
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+        ).hexdigest()
 
 
 class GoogleDriveDocumentCustodyReceiptV1(Contract):

@@ -11273,3 +11273,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   access before it can create a complete `DocumentOccurrence`, canonical Evidence or route.
 - Evidence: multi-tab Unicode/list/table fixture, deterministic replay, raw-JSON volatility,
   substituted custody, generation mismatch, duplicate ranges and unsupported-element regressions.
+
+## DEC-20261025-410 — Observe complete Drive permissions without inventing entitlement
+
+- Status: accepted for local/provider-free C17A2g4; durable permission custody, authorization-policy
+  conversion and live/deployed behavior remain unapproved.
+- Context: selected-root access and a consistent document read do not prove the file's effective
+  readers. A single permission listing can also race with the content read, while provider ordering
+  and raw JSON formatting are not semantic permission changes.
+- Decision: list all explicitly requested file permission fields under strict bounded pagination
+  immediately before and after the exact document read, without domain-administrator elevation.
+  Require normalized semantic equality and current installation/root authority before issuing a
+  process-local fence. Preserve user, group, domain and anyone entries, inheritance details and
+  deleted markers as typed provider facts only; expose no entitlement or route authority.
+- Consequences: the local client can reject permission races and malformed/incomplete pagination
+  without conflating source facts with company access policy. The page chains must still receive
+  durable custody/replay, and group/domain interpretation requires a separately approved company
+  authorization-policy adapter before canonical projection.
+- Evidence: deterministic reordered pagination, exact request assertions, mid-read permission
+  mutation, duplicate identity, unexpected field, repeated cursor and page-ceiling regressions.

@@ -873,6 +873,16 @@ unsupported semantic element fails closed instead of disappearing. The result na
 root access only as an access ceiling: it is deliberately not a `DocumentOccurrence`, entitlement,
 canonical Evidence or route-release input until effective file permission is proved.
 
+C17A2g4-local obtains the complete file permission list immediately before and after the exact
+document read under the same current selected-root custody. Pagination and total pages are bounded,
+opaque cursors are hashed in the process-local page record, and the provider principal and
+installation authority are rechecked without requesting domain-administrator elevation. Only
+semantic equality of the two strictly parsed permission sets issues the process-local fence; raw
+JSON ordering and formatting do not create a false change. User, group, domain and anyone entries,
+inherited details and deleted markers remain typed source facts, not Fyralis entitlements. Durable
+permission custody/replay and an explicit company authorization-policy adapter remain mandatory
+before canonical projection or route release.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1014,6 +1024,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g1-local — locally complete | Bounded governed root acquisition | One shared acquisition lease composes zero-change capture, confirmed page custody, complete-bundle selection and post-selection durable poll deferral; interruption before/after selection retries safely without a synthetic raw marker |
 | C17A2g2-local — locally complete | Complete Google Docs content custody | Exact metadata-before/document/metadata-after bytes receive shared V2 custody under the selected root receipt and replayed inventory identity; tampered bytes and unrelated roots fail closed before semantic use |
 | C17A2g3-local — locally complete | Receipt-bound Google Docs structural normalization | Exact selected-root/content replay produces deterministic tab/heading/paragraph/list/table blocks with source ranges and separate semantic-versus-custody digests; unsupported semantic content fails closed and no effective ACL, Evidence or route is claimed |
+| C17A2g4-local — locally complete | Process-local Google Drive permission fence | Complete bounded permission lists before and after the exact document read must be semantically equal under current authority; typed permission facts are preserved without domain-admin elevation and are not treated as entitlements |
 | C17A2…live | Google Drive source certification | Restartable/incremental change-feed recovery, live revision-consistency behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
