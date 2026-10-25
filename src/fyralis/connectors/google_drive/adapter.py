@@ -37,11 +37,22 @@ class GoogleDriveDocumentAdaptationV1(Contract):
     @model_validator(mode="after")
     def occurrence_and_claim_match(self) -> GoogleDriveDocumentAdaptationV1:
         expected = f"google-drive:file:{self.primary_object_claim.reference_value}"
+        attributes = dict(self.occurrence.attributes)
+        expected_attributes = {
+            "google_drive_normalization_digest": self.normalization_digest,
+            "google_drive_permission_custody_digest": self.permission_custody_digest,
+            "source_primary_claim_kind": self.primary_object_claim.claim_kind,
+            "source_primary_object_kind": self.primary_object_claim.object_kind,
+            "source_primary_reference_namespace": self.primary_object_claim.reference_namespace,
+            "source_primary_reference_value": self.primary_object_claim.reference_value,
+            "source_primary_relationship": self.primary_object_claim.relationship,
+        }
         if (
             self.occurrence.document_key != expected
             or self.primary_object_claim.relationship != "document_is_google_drive_file"
             or self.primary_object_claim.object_kind != "document"
             or self.primary_object_claim.reference_namespace != "google_drive.file.id"
+            or any(attributes.get(key) != value for key, value in expected_attributes.items())
         ):
             raise ValueError("Google Drive document occurrence and primary claim do not match")
         return self

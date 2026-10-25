@@ -11344,3 +11344,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   remain separate.
 - Evidence: deterministic projection, unavailable access preservation, unrelated custody and stale
   observation rejection, plus existing ingestion claim regressions.
+
+## DEC-20261025-414 — Persist Drive documents before grounding without releasing their route
+
+- Status: accepted for local/provider-free C17A2g8; grounding/readiness, runtime composition and
+  live/deployed behavior remain unapproved.
+- Context: the existing document writer atomically stores normalized section Evidence, document
+  lineage, entitlement and an ingest receipt, but its document outbox is older than the guarded
+  C6–C8 source-ingestion path. Acknowledging that outbox would create an unguarded generic route.
+- Decision: admit the exact C17A2g7 adaptation only for a principal satisfying both its root access
+  ceiling and derived entitlement, persist it through the existing normalizer/writer, and stop at
+  the pending document route. Retain the primary Object claim and custody digests as durable
+  revision attributes. Create no Object, grounding work, generic route or readiness decision in
+  this boundary, and revalidate that the durable attributes match the typed claim before writing.
+- Consequences: canonical Drive section Evidence is durable and replay-idempotent without becoming
+  claimable by Think. A later explicit bridge must translate the pending document route into shared
+  grounding and current authorization; the legacy document outbox acknowledgement is not an
+  authorized shortcut.
+- Evidence: migrated PostgreSQL projection/replay, unauthorized-principal and tampered-claim
+  rejection, pending-only route assertions, and the full Drive/document regression slice.

@@ -1,0 +1,189 @@
+from __future__ import annotations
+
+from collections.abc import Callable
+from datetime import datetime
+from typing import cast
+
+import psycopg
+import pytest
+from psycopg import Connection
+
+from fyralis.app.google_drive_documents import GoogleDriveDocumentProjectionService
+from fyralis.connectors import GoogleDriveDocumentAdaptationV1
+from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
+from fyralis.foundation import (
+    FrozenClock,
+    PrincipalContext,
+    PrincipalId,
+    SourceInstanceId,
+    TenantId,
+)
+from tests.connectors.test_google_drive_document_adapter import _adapt, _inputs
+
+TENANT = TenantId("tenant-synthetic")
+SOURCE = SourceInstanceId("google-drive:synthetic")
+
+
+def _register_source(evidence: EvidenceLedger) -> None:
+    evidence.register_source(
+        SourceDescriptor(
+            tenant_id=TENANT,
+            source_instance_id=SOURCE,
+            descriptor_version=1,
+            source_type="google_drive",
+            semantic_role="company knowledge document",
+            authority_notes="provider-free governed Google Drive capture",
+            freshness_notes="complete content and permission-fenced document revision",
+            revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+        )
+    )
+
+
+def _principal(*, allowed: bool = True) -> PrincipalContext:
+    return PrincipalContext(
+        tenant_id=TENANT,
+        principal_id=PrincipalId("principal-alice" if allowed else "principal-mallory"),
+        compartments=frozenset({"drive-folder-root"}),
+        policy_version=1,
+    )
+
+
+def test_drive_projection_stores_sections_and_leaves_route_fail_closed(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+) -> None:
+    evidence = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    _register_source(evidence)
+    adaptation = cast(GoogleDriveDocumentAdaptationV1, _adapt(_inputs()))
+    service = GoogleDriveDocumentProjectionService(evidence)
+
+    first = service.project(
+        adaptation,
+        principal=_principal(),
+        command_id="google-drive-document-doc-child-r1",
+    )
+    replay = service.project(
+        adaptation,
+        principal=_principal(),
+        command_id="google-drive-document-doc-child-r1",
+    )
+
+    assert replay == first
+    assert first.document.section_count > 0
+    assert first.primary_object_claim == adaptation.primary_object_claim
+    assert first.normalization_digest == adaptation.normalization_digest
+    assert first.permission_custody_digest == adaptation.permission_custody_digest
+    with psycopg.connect(postgres_database_url) as connection:
+        document_route = connection.execute(
+            "SELECT status FROM evidence.document_route_outbox WHERE tenant_id = %s",
+            ("tenant-synthetic",),
+        ).fetchall()
+        generic_routes = connection.execute(
+            "SELECT count(*) FROM evidence.route_outbox WHERE tenant_id = %s",
+            ("tenant-synthetic",),
+        ).fetchone()
+        readiness = connection.execute(
+            "SELECT count(*) FROM evidence.route_readiness WHERE tenant_id = %s",
+            ("tenant-synthetic",),
+        ).fetchone()
+        grounding = connection.execute(
+            "SELECT count(*) FROM ingestion.grounding_readiness_work WHERE tenant_id = %s",
+            ("tenant-synthetic",),
+        ).fetchone()
+        objects = connection.execute(
+            "SELECT count(*) FROM objects.objects WHERE tenant_id = %s",
+            ("tenant-synthetic",),
+        ).fetchone()
+        primary_attributes: dict[str, str] = dict(
+            connection.execute(
+                """
+                SELECT attribute_key, attribute_value
+                FROM evidence.document_revision_attributes
+                WHERE tenant_id = %s
+                  AND source_instance_id = %s
+                  AND document_key = %s
+                """,
+                (
+                    "tenant-synthetic",
+                    "google-drive:synthetic",
+                    "google-drive:file:doc-child",
+                ),
+            ).fetchall()
+        )
+
+    assert document_route == [("pending",)]
+    assert generic_routes == (0,)
+    assert readiness == (0,)
+    assert grounding == (0,)
+    assert objects == (0,)
+    assert primary_attributes["source_primary_reference_namespace"] == "google_drive.file.id"
+    assert primary_attributes["source_primary_reference_value"] == "doc-child"
+
+
+def test_drive_projection_rejects_unauthorized_principal_before_any_write(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+) -> None:
+    evidence = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    _register_source(evidence)
+    service = GoogleDriveDocumentProjectionService(evidence)
+
+    with pytest.raises(ValueError, match="lacks current document authorization"):
+        service.project(
+            cast(GoogleDriveDocumentAdaptationV1, _adapt(_inputs())),
+            principal=_principal(allowed=False),
+            command_id="google-drive-document-doc-child-r1",
+        )
+
+    with psycopg.connect(postgres_database_url) as connection:
+        revisions = connection.execute(
+            "SELECT count(*) FROM evidence.document_revisions WHERE tenant_id = %s",
+            ("tenant-synthetic",),
+        ).fetchone()
+        evidence_items = connection.execute(
+            "SELECT count(*) FROM evidence.items WHERE tenant_id = %s",
+            ("tenant-synthetic",),
+        ).fetchone()
+        routes = connection.execute(
+            "SELECT count(*) FROM evidence.document_route_outbox WHERE tenant_id = %s",
+            ("tenant-synthetic",),
+        ).fetchone()
+
+    assert revisions == (0,)
+    assert evidence_items == (0,)
+    assert routes == (0,)
+
+
+def test_drive_projection_revalidates_durable_claim_attributes_before_writes(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+) -> None:
+    evidence = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    _register_source(evidence)
+    adaptation = cast(GoogleDriveDocumentAdaptationV1, _adapt(_inputs()))
+    attributes = dict(adaptation.occurrence.attributes)
+    attributes["source_primary_reference_value"] = "other-file"
+    tampered = adaptation.model_copy(
+        update={
+            "occurrence": adaptation.occurrence.model_copy(
+                update={"attributes": tuple(sorted(attributes.items()))}
+            )
+        }
+    )
+
+    with pytest.raises(ValueError, match="occurrence and primary claim do not match"):
+        GoogleDriveDocumentProjectionService(evidence).project(
+            tampered,
+            principal=_principal(),
+            command_id="google-drive-document-doc-child-r1",
+        )
+
+    with psycopg.connect(postgres_database_url) as connection:
+        revisions = connection.execute(
+            "SELECT count(*) FROM evidence.document_revisions WHERE tenant_id = %s",
+            ("tenant-synthetic",),
+        ).fetchone()
+    assert revisions == (0,)

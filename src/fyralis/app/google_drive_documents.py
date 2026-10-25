@@ -1,0 +1,85 @@
+from __future__ import annotations
+
+from typing import Annotated
+
+from pydantic import Field
+
+from fyralis.connectors import GoogleDriveDocumentAdaptationV1, normalize_document
+from fyralis.evidence import (
+    DocumentEntitlement,
+    DocumentIngestReceipt,
+    EntitlementCapability,
+    EvidenceLedger,
+)
+from fyralis.foundation import AccessLabel, Contract, PrincipalContext
+from fyralis.ingestion import SourceGroundedPrimaryObjectClaimV1
+
+Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
+class GoogleDriveDocumentProjectionReceiptV1(Contract):
+    document: DocumentIngestReceipt
+    primary_object_claim: SourceGroundedPrimaryObjectClaimV1
+    normalization_digest: Sha256Hex
+    permission_custody_digest: Sha256Hex
+
+
+class GoogleDriveDocumentProjectionService:
+    """Persist one authorized Drive revision without releasing or grounding its route."""
+
+    def __init__(self, evidence: EvidenceLedger) -> None:
+        self._evidence = evidence
+
+    def project(
+        self,
+        adaptation: GoogleDriveDocumentAdaptationV1,
+        *,
+        principal: PrincipalContext,
+        command_id: str,
+    ) -> GoogleDriveDocumentProjectionReceiptV1:
+        if type(adaptation) is not GoogleDriveDocumentAdaptationV1:
+            raise TypeError("Google Drive projection requires an exact adaptation contract")
+        if not command_id.strip():
+            raise ValueError("Google Drive projection command ID cannot be blank")
+        value = GoogleDriveDocumentAdaptationV1.model_validate(
+            adaptation.model_dump(mode="python"), strict=True
+        )
+        occurrence = value.occurrence
+        if principal.tenant_id != occurrence.tenant_id:
+            raise ValueError("Google Drive projection principal tenant does not match the document")
+        if not _principal_can_project(occurrence.entitlement, occurrence.access, principal):
+            raise ValueError(
+                "Google Drive projection principal lacks current document authorization"
+            )
+        prior = self._evidence.prior_document_sections(
+            occurrence.tenant_id,
+            occurrence.source_instance_id,
+            occurrence.document_key,
+            occurrence.predecessor_revision_key,
+        )
+        normalized = normalize_document(occurrence, prior_sections=prior)
+        document = self._evidence.append_document_revision(normalized, command_id)
+        return GoogleDriveDocumentProjectionReceiptV1(
+            document=document,
+            primary_object_claim=value.primary_object_claim,
+            normalization_digest=value.normalization_digest,
+            permission_custody_digest=value.permission_custody_digest,
+        )
+
+
+def _principal_can_project(
+    entitlement: DocumentEntitlement,
+    access: AccessLabel,
+    principal: PrincipalContext,
+) -> bool:
+    if not access.required_compartments.issubset(principal.compartments):
+        return False
+    if entitlement.capability is EntitlementCapability.UNAVAILABLE:
+        return False
+    if entitlement.capability is EntitlementCapability.COARSE_ORGANIZATION:
+        return entitlement.tenant_visible
+    return str(
+        principal.principal_id
+    ) in entitlement.allowed_principal_ids or not principal.compartments.isdisjoint(
+        entitlement.allowed_group_ids
+    )

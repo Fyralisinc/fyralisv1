@@ -5087,8 +5087,11 @@ does not authorize another Codex CLI call.
   anyone grants cannot widen access, and an empty mapping is unavailable. Policy persistence and
   directory synchronization remain absent. C17A2g7-local now combines exact structure with access
   rederived inside the adapter into one deterministic `DocumentOccurrence` and Drive file primary
-  Object claim, while retaining the root compartment ceiling. Canonical Evidence persistence,
-  route release and deployed runtime composition remain absent.
+  Object claim, while retaining the root compartment ceiling. C17A2g8-local now admits that exact
+  occurrence only for an authorized projector and atomically stores normalized section Evidence,
+  its receipt and durable primary-claim attributes. It stops at the pending document route: no
+  generic route, grounding work, readiness decision, Object or Think claim exists yet. Deployed
+  runtime composition remains absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20782,3 +20785,38 @@ Lifecycle accounting:
   normalization, grounding, batching, retrieval, Think and disabled live/deployed behavior.
 - Deferred: document persistence/Evidence projection, current receipt/policy storage, lifecycle and
   incremental recovery, route release, live Google, load, deployment and activation.
+
+## 2026-10-25 — C17A2g8 stores Drive sections without releasing a route
+
+Tests first required the exact C17A2g7 adaptation to pass through the existing structural document
+normalizer and transactional Evidence writer. Projection now rejects a wrong tenant, missing root
+compartment or principal outside the derived file entitlement before writes. It also strictly
+revalidates that the durable `source_primary_*` attributes and custody digests match the typed
+adaptation rather than trusting an in-memory copied model.
+
+The resulting section Evidence, document revision, entitlement, attributes and ingest receipt are
+durable and replay-idempotent. The service deliberately stops at one pending
+`document_route_outbox` row. PostgreSQL assertions prove that no generic route, route-readiness row,
+grounding work or Object exists, so the older document outbox acknowledgement cannot silently
+bypass the shared C7 grounding and C8 current-authorization gates.
+
+Validation passed the full Google Drive connector slice, shared document normalization/runtime and
+store regressions, Notion document projection compatibility and the new migrated-PostgreSQL Drive
+projection/security tests using a disposable PostgreSQL 16/pgvector container removed afterward.
+Touched-file Ruff lint/format, strict typing, architecture/dependency checks, contract snapshots and
+diff checks pass. The known repository-wide formatter baseline remains non-green and unchanged.
+
+Lifecycle accounting:
+
+- Added: one Drive document projection receipt/service and migrated PostgreSQL persistence,
+  replay, authorization, claim-integrity and pending-route tests.
+- Modified: the existing Drive adaptation invariant and completion records.
+- Superseded or retired: nothing. No existing runtime path, migration, configuration or feature
+  flag changed.
+- Deleted: only the disposable local validation container and its anonymous test volume after the
+  gate completed.
+- Preserved: the shared document normalizer/writer, every other connector, canonical Evidence
+  semantics, downstream Think batching and disabled live/deployed behavior.
+- Deferred: the explicit pending-document-route bridge into shared grounding/current authorization,
+  current receipt/policy selection, lifecycle and incremental recovery, live Google qualification,
+  load, deployment and activation.

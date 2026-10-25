@@ -907,6 +907,14 @@ entitlement, structural content digest, custody attributes and a source-grounded
 claim. The adapter cannot accept a caller-fabricated entitlement. This is canonical contract
 projection only: no Evidence write, grounding claim, route release or runtime activation occurs.
 
+C17A2g8-local sends that exact occurrence through the existing structural document normalizer and
+transactional document Evidence writer only after a supplied projector principal satisfies both
+the root compartment ceiling and derived file entitlement. The Drive primary claim and custody
+digests remain durable revision attributes. The writer creates only a pending document route; this
+gate deliberately creates no generic route, grounding work, readiness decision or Object. A later
+bridge must enter the shared C7 grounding and C8 current-authorization path before any document
+route may become claimable. No deployed worker or live Google behavior is implied.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1052,6 +1060,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g5-local — locally complete | Restart-verifiable Google Drive permission custody | Both exact permission page chains use shared object-plus-broker custody and replay only with matching root/document/generation lineage; cursor, byte, semantic-set and before/after equality are reverified without producing entitlement |
 | C17A2g6-local — locally complete | Fail-closed Google Drive permission-policy conversion | Only authority-bound exact permission-ID mappings for users/groups produce a fine-grained allow list; deleted/unbound/domain/anyone grants never widen access, and empty resolution is unavailable rather than public |
 | C17A2g7-local — locally complete | Canonical Google Docs occurrence projection | Exact normalized structure and internally rederived permission policy produce one deterministic complete document occurrence with root compartment ceiling and source-grounded Drive file claim; no caller-built entitlement, Evidence write or route release |
+| C17A2g8-local — locally complete | Fail-closed Google Docs Evidence projection | An authorized projector sends the exact occurrence through the shared normalizer and transactional document writer; sections, receipt and primary-claim attributes are durable while only a pending document route exists, with no generic route, grounding, readiness, Object or Think claim |
 | C17A2…live | Google Drive source certification | Restartable/incremental change-feed recovery, live revision-consistency behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

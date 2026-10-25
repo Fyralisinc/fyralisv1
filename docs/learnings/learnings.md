@@ -7250,3 +7250,15 @@ trusted identity policy.
 Future guardrail: at the first canonical projection boundary, derive access from exact custody and
 trusted policy inside the adapter or require an independently issued capability. Do not accept a
 caller-built authorization result as proof simply because its shape and digest fields are valid.
+
+## LRN-20261025-INGESTION-141 — Durable Evidence is not permission to release a route
+
+A transactional document writer can safely retain canonical sections and an ingest receipt while
+its older outbox publication step lacks the grounding and current-authorization fences required by
+the source-neutral ingestion path. Treating durable storage as route readiness would bypass those
+separate decisions.
+
+Future guardrail: stop an older document path at its source-specific pending outbox until an
+explicit bridge creates durable grounding work and enters the sole current-authorization READY
+writer. Assert the absence of generic routes and readiness rows at the persistence boundary; never
+use legacy outbox acknowledgement as implicit approval.
