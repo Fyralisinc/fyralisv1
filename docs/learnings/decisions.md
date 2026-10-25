@@ -11310,3 +11310,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   and converting provider facts through company authorization policy remain separate gates.
 - Evidence: idempotent object/broker delivery and restart replay, substituted permission bytes,
   unrelated document receipt and changed-generation regressions.
+
+## DEC-20261025-412 — Map exact Drive identities without inferring broad access
+
+- Status: accepted for local/provider-free C17A2g6; policy persistence, directory synchronization,
+  canonical projection and live/deployed behavior remain unapproved.
+- Context: verified permission facts still name Google identities, not Fyralis principals or groups.
+  Email guessing, implicit domain membership or treating `anyone` as tenant visibility could expose
+  stored company material to the wrong principals. Conversely, unresolved grants can be omitted
+  safely at the cost of availability.
+- Decision: accept only a versioned authority/generation-bound catalog mapping exact provider
+  permission IDs of type user/group to explicit Fyralis subject IDs. Replay exact permission custody
+  before conversion; ignore deleted and unbound grants, reject a mapped type mismatch, exclude
+  domain/`anyone` mappings from V1, and return `UNAVAILABLE` when no subjects resolve. Commit both
+  permission and policy digests into the source ACL version.
+- Consequences: local conversion is deterministic and cannot widen access through inferred identity.
+  Some legitimately accessible documents remain unavailable until a trusted directory/control
+  plane supplies mappings. Root required compartments remain an independent ceiling.
+- Evidence: deterministic principal/group projection, empty/unmapped and deleted-grant behavior,
+  forbidden domain binding, type mismatch, changed authority and stale-observation regressions.

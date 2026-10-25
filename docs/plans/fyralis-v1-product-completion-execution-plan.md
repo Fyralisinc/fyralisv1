@@ -891,6 +891,15 @@ Substituted bytes, truncated chains, changed authority or unrelated document lin
 This gate makes the permission observation durable; it still does not interpret provider groups or
 domains as company entitlements and does not authorize canonical projection or route release.
 
+C17A2g6-local converts only explicitly trusted provider permission-ID bindings into the existing
+fine-grained document entitlement. The binding catalog is authority/generation/version bound;
+deleted and unbound grants contribute no access, a user/group type mismatch fails closed, and the
+resulting ACL version commits to both the exact permission digest and policy digest. Domain and
+`anyone` grants cannot be bound by this V1 contract, so they never imply tenant-wide visibility.
+An empty resolved allow list produces `UNAVAILABLE`, not public access. This remains a pure
+provider-free conversion: policy persistence/directory synchronization, canonical document
+projection, route release and live Google remain later gates.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1034,6 +1043,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g3-local — locally complete | Receipt-bound Google Docs structural normalization | Exact selected-root/content replay produces deterministic tab/heading/paragraph/list/table blocks with source ranges and separate semantic-versus-custody digests; unsupported semantic content fails closed and no effective ACL, Evidence or route is claimed |
 | C17A2g4-local — locally complete | Process-local Google Drive permission fence | Complete bounded permission lists before and after the exact document read must be semantically equal under current authority; typed permission facts are preserved without domain-admin elevation and are not treated as entitlements |
 | C17A2g5-local — locally complete | Restart-verifiable Google Drive permission custody | Both exact permission page chains use shared object-plus-broker custody and replay only with matching root/document/generation lineage; cursor, byte, semantic-set and before/after equality are reverified without producing entitlement |
+| C17A2g6-local — locally complete | Fail-closed Google Drive permission-policy conversion | Only authority-bound exact permission-ID mappings for users/groups produce a fine-grained allow list; deleted/unbound/domain/anyone grants never widen access, and empty resolution is unavailable rather than public |
 | C17A2…live | Google Drive source certification | Restartable/incremental change-feed recovery, live revision-consistency behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

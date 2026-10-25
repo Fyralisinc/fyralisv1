@@ -346,6 +346,7 @@ GoogleDrivePermissionRoleV1 = Literal[
 ]
 GoogleDrivePermissionGranteeTypeV1 = Literal["user", "group", "domain", "anyone"]
 GoogleDrivePermissionTypeV1 = Literal["file", "member"]
+GoogleDriveBindablePermissionGranteeV1 = Literal["user", "group"]
 
 
 class GoogleDrivePermissionDetailV1(Contract):
@@ -418,6 +419,65 @@ class GoogleDrivePermissionV1(Contract):
         ):
             raise ValueError("Google Drive anyone permission is malformed")
         return self
+
+
+class GoogleDrivePermissionBindingV1(Contract):
+    permission_id: Identity
+    grantee_type: GoogleDriveBindablePermissionGranteeV1
+    fyralis_subject_id: Identity
+
+    @field_validator("permission_id", "fyralis_subject_id")
+    @classmethod
+    def normalize_identity(cls, value: str) -> str:
+        normalized = unicodedata.normalize("NFC", value)
+        if not normalized.strip():
+            raise ValueError("Google Drive permission binding identity cannot be blank")
+        return normalized
+
+
+class GoogleDrivePermissionPolicyV1(Contract):
+    """Trusted provider-identity bindings; never inferred from permission display data."""
+
+    schema_version: Literal["google-drive-permission-policy-v1"] = (
+        "google-drive-permission-policy-v1"
+    )
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    policy_version: NonBlank
+    bindings: tuple[GoogleDrivePermissionBindingV1, ...] = ()
+
+    @field_validator("policy_version")
+    @classmethod
+    def normalize_policy_version(cls, value: str) -> str:
+        normalized = unicodedata.normalize("NFC", value)
+        if not normalized.strip():
+            raise ValueError("Google Drive permission policy version cannot be blank")
+        return normalized
+
+    @field_validator("bindings")
+    @classmethod
+    def bindings_are_unique_and_sorted(
+        cls, values: tuple[GoogleDrivePermissionBindingV1, ...]
+    ) -> tuple[GoogleDrivePermissionBindingV1, ...]:
+        ordered = tuple(sorted(values, key=lambda value: value.permission_id))
+        identifiers = tuple(value.permission_id for value in ordered)
+        if len(identifiers) != len(set(identifiers)):
+            raise ValueError("Google Drive permission bindings must be unique")
+        return ordered
+
+    @property
+    def policy_digest(self) -> str:
+        return sha256(
+            json.dumps(
+                self.model_dump(mode="json"),
+                ensure_ascii=True,
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+        ).hexdigest()
 
 
 class GoogleDriveCapturedPermissionPageV1(Contract):

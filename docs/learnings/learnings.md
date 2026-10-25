@@ -7228,3 +7228,15 @@ Future guardrail: bind both exact page chains to the exact document-custody rece
 document, cursor, byte and semantic-set lineage before reissuing the fence. Make duplicate delivery
 idempotent, but keep current-receipt selection and authorization-policy conversion explicit later
 transitions rather than properties inferred from object-store presence.
+
+## LRN-20261025-INGESTION-139 — Unresolved access must reduce availability, never widen visibility
+
+A complete provider ACL can contain stable user/group permission IDs alongside email, domain and
+public-looking display data. Only the opaque ID plus its verified provider type is suitable for a
+trusted identity binding; guessing from email or interpreting a domain/`anyone` grant as all tenant
+users would turn uncertainty into excess access.
+
+Future guardrail: bind exact source IDs through a versioned authority-scoped policy, include the
+policy digest in the effective ACL version, and omit unresolved or deleted grants. If nothing maps,
+emit unavailable access. Add broader domain or public semantics only after an explicit company
+directory/policy authority proves what those scopes mean for that tenant.

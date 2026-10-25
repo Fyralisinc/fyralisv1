@@ -5082,8 +5082,11 @@ does not authorize another Codex CLI call.
   inheritance and deletion facts without requesting domain-admin elevation. The fence remains
   process-local and deliberately exposes no entitlement. C17A2g5-local now gives both permission
   page chains shared object-plus-broker custody and replays them only through the exact root,
-  document and installation lineage. Company authorization-policy conversion, canonical Evidence,
-  route release and deployed runtime composition remain absent.
+  document and installation lineage. C17A2g6-local now derives a fine-grained document entitlement
+  only from exact authority-bound user/group permission-ID mappings; deleted, unbound, domain and
+  anyone grants cannot widen access, and an empty mapping is unavailable. Policy persistence and
+  directory synchronization, canonical Evidence, route release and deployed runtime composition
+  remain absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20716,3 +20719,38 @@ Lifecycle accounting:
 - Deferred: company authorization-policy conversion, canonical document projection, runtime
   selection/composition, incremental/lifecycle recovery, live Google qualification, load,
   deployment and activation.
+
+## 2026-10-25 — C17A2g6 derives only explicitly mapped Drive access
+
+Tests first required an authority- and generation-bound policy to map exact provider permission IDs
+to Fyralis principal or group IDs. The pure adapter replays the complete permission custody before
+evaluation, rejects a mismatched provider grantee type, ignores deleted and unbound grants, and
+requires a timezone-aware observation no earlier than the captured document revision. Its source
+ACL version commits to both the exact permission-set digest and complete policy digest. An empty
+resolved allow list emits `UNAVAILABLE`; it never becomes organization-visible.
+
+Self-review deliberately excludes domain and `anyone` mappings from the V1 policy contract. Their
+presence remains auditable in custody but cannot manufacture tenant-wide visibility. Root access
+continues to be a separate required-compartment ceiling applied by the existing document runtime.
+This boundary returns only `DocumentEntitlement`: it does not create a canonical occurrence,
+Evidence, readiness route or active policy store.
+
+Validation passed the focused entitlement/permission-custody/fence regressions, the full connector
+suite, strict typing, repository lint, architecture/dependency checks and the regenerated then
+rechecked public-contract snapshot. Every touched Python file passes formatting. The known
+whole-tree formatter baseline remains non-green and unchanged.
+
+Lifecycle accounting:
+
+- Added: strict permission binding/policy contracts, one receipt-replaying entitlement derivation,
+  public exports/snapshot and mapped/unmapped/deleted/type/authority/time tests.
+- Modified: Google Drive public contracts, completion plan and repository records.
+- Superseded: nothing. Permission custody remains the sole source fact and the existing
+  `DocumentEntitlement` remains the sole downstream access contract.
+- Retired or deleted: nothing. No schema, migration, worker, compatibility path or feature flag was
+  introduced.
+- Preserved: root/content/permission custody, structural normalization, every other connector,
+  canonical Evidence, grounding, batching, retrieval, Think and disabled live/deployed behavior.
+- Deferred: trusted policy persistence and directory synchronization, canonical document
+  projection, current-receipt/runtime composition, incremental/lifecycle recovery, live Google
+  qualification, load, deployment and activation.

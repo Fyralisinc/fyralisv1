@@ -6631,6 +6631,36 @@
       "selected_roots"
     ]
   },
+  "fyralis.connectors.google_drive.types.GoogleDrivePermissionBindingV1": {
+    "additionalProperties": false,
+    "properties": {
+      "fyralis_subject_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "title": "Fyralis Subject Id",
+        "type": "string"
+      },
+      "grantee_type": {
+        "enum": [
+          "user",
+          "group"
+        ],
+        "title": "Grantee Type",
+        "type": "string"
+      },
+      "permission_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "title": "Permission Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "permission_id",
+      "grantee_type",
+      "fyralis_subject_id"
+    ]
+  },
   "fyralis.connectors.google_drive.types.GoogleDrivePermissionCustodyReceiptV1": {
     "$defs": {
       "GoogleDriveCustodiedPermissionPageV1": {
@@ -6955,6 +6985,99 @@
       "permission_type",
       "role",
       "inherited"
+    ]
+  },
+  "fyralis.connectors.google_drive.types.GoogleDrivePermissionPolicyV1": {
+    "$defs": {
+      "GoogleDrivePermissionBindingV1": {
+        "additionalProperties": false,
+        "properties": {
+          "fyralis_subject_id": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Fyralis Subject Id",
+            "type": "string"
+          },
+          "grantee_type": {
+            "enum": [
+              "user",
+              "group"
+            ],
+            "title": "Grantee Type",
+            "type": "string"
+          },
+          "permission_id": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Permission Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "permission_id",
+          "grantee_type",
+          "fyralis_subject_id"
+        ],
+        "title": "GoogleDrivePermissionBindingV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "bindings": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GoogleDrivePermissionBindingV1"
+        },
+        "title": "Bindings",
+        "type": "array"
+      },
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "policy_version": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Policy Version",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "google-drive-permission-policy-v1",
+        "default": "google-drive-permission-policy-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "authority_digest",
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "policy_version"
     ]
   },
   "fyralis.connectors.google_drive.types.GoogleDrivePermissionV1": {

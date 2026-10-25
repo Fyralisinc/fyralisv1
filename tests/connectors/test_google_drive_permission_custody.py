@@ -22,7 +22,7 @@ from tests.connectors.test_google_drive_raw_custody import _docs_responses
 from tests.connectors.test_source_http import mock_source
 
 
-def _captured_fence() -> tuple[object, object, object, object, object]:
+def _captured_fence(*, deleted_user: bool = False) -> tuple[object, object, object, object, object]:
     authority = _authority()
     objects = InMemoryRawObjectStore()
     broker = InMemoryRawBroker()
@@ -40,6 +40,7 @@ def _captured_fence() -> tuple[object, object, object, object, object]:
         )
 
     user = _permission("user-1", "user", "reader", inherited=False)
+    user["deleted"] = deleted_user
     group = _permission("group-1", "group", "reader", inherited=True)
     first_permission_page = (
         200,
