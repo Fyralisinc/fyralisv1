@@ -7217,3 +7217,14 @@ compare strict normalized facts, while retaining exact pages for later durable r
 selected root, provider group/domain entry or deleted permission into an entitlement implicitly.
 Require an explicit company-policy conversion with verified directory/group authority before route
 release.
+
+## LRN-20261025-INGESTION-138 — Custody must preserve the permission fence, not just its pages
+
+Individually durable permission pages do not prove which document read they surrounded, whether a
+page chain terminated, or whether the opening and closing permission sets were equal. Storing only
+the normalized set also discards the provider bytes needed to audit parsing and cursor completeness.
+
+Future guardrail: bind both exact page chains to the exact document-custody receipt and replay root,
+document, cursor, byte and semantic-set lineage before reissuing the fence. Make duplicate delivery
+idempotent, but keep current-receipt selection and authorization-policy conversion explicit later
+transitions rather than properties inferred from object-store presence.

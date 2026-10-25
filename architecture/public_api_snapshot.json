@@ -5988,6 +5988,195 @@
       "custody_receipt"
     ]
   },
+  "fyralis.connectors.google_drive.types.GoogleDriveCustodiedPermissionPageV1": {
+    "$defs": {
+      "RawBrokerReceiptV1": {
+        "additionalProperties": false,
+        "properties": {
+          "message_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Message Digest",
+            "type": "string"
+          },
+          "message_key": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Message Key",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "partition": {
+            "minimum": 0,
+            "title": "Partition",
+            "type": "integer"
+          },
+          "stream_name": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Stream Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stream_name",
+          "partition",
+          "offset",
+          "message_key",
+          "message_digest"
+        ],
+        "title": "RawBrokerReceiptV1",
+        "type": "object"
+      },
+      "RawCustodyReceiptV2": {
+        "additionalProperties": false,
+        "properties": {
+          "broker_receipt": {
+            "$ref": "#/$defs/RawBrokerReceiptV1"
+          },
+          "capture_id": {
+            "pattern": "^[a-f0-9]{32}$",
+            "title": "Capture Id",
+            "type": "string"
+          },
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "ingress_kind": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Ingress Kind",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "object_receipt": {
+            "$ref": "#/$defs/RawObjectReceiptV2"
+          },
+          "page_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Page Digest",
+            "type": "string"
+          },
+          "raw_message_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Message Digest",
+            "type": "string"
+          },
+          "resource_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "resource_kind": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Resource Kind",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "raw-custody-receipt-v2",
+            "default": "raw-custody-receipt-v2",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "stream_name": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Stream Name",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "capture_id",
+          "ingress_kind",
+          "resource_kind",
+          "resource_id",
+          "stream_name",
+          "page_digest",
+          "object_receipt",
+          "broker_receipt",
+          "raw_message_digest"
+        ],
+        "title": "RawCustodyReceiptV2",
+        "type": "object"
+      },
+      "RawObjectReceiptV2": {
+        "additionalProperties": false,
+        "properties": {
+          "content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Digest",
+            "type": "string"
+          },
+          "content_length": {
+            "minimum": 0,
+            "title": "Content Length",
+            "type": "integer"
+          },
+          "object_key": {
+            "pattern": "^raw/v2/[a-f0-9]{64}$",
+            "title": "Object Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_key",
+          "content_digest",
+          "content_length"
+        ],
+        "title": "RawObjectReceiptV2",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "custody_receipt": {
+        "$ref": "#/$defs/RawCustodyReceiptV2"
+      },
+      "request_cursor_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Request Cursor Digest"
+      },
+      "sequence": {
+        "minimum": 0,
+        "title": "Sequence",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "sequence",
+      "custody_receipt"
+    ]
+  },
   "fyralis.connectors.google_drive.types.GoogleDriveDiscoveredFileV1": {
     "additionalProperties": false,
     "properties": {
@@ -6440,6 +6629,284 @@
       "installation_generation",
       "provider_principal_id",
       "selected_roots"
+    ]
+  },
+  "fyralis.connectors.google_drive.types.GoogleDrivePermissionCustodyReceiptV1": {
+    "$defs": {
+      "GoogleDriveCustodiedPermissionPageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "custody_receipt": {
+            "$ref": "#/$defs/RawCustodyReceiptV2"
+          },
+          "request_cursor_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Request Cursor Digest"
+          },
+          "sequence": {
+            "minimum": 0,
+            "title": "Sequence",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sequence",
+          "custody_receipt"
+        ],
+        "title": "GoogleDriveCustodiedPermissionPageV1",
+        "type": "object"
+      },
+      "RawBrokerReceiptV1": {
+        "additionalProperties": false,
+        "properties": {
+          "message_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Message Digest",
+            "type": "string"
+          },
+          "message_key": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Message Key",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "partition": {
+            "minimum": 0,
+            "title": "Partition",
+            "type": "integer"
+          },
+          "stream_name": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Stream Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stream_name",
+          "partition",
+          "offset",
+          "message_key",
+          "message_digest"
+        ],
+        "title": "RawBrokerReceiptV1",
+        "type": "object"
+      },
+      "RawCustodyReceiptV2": {
+        "additionalProperties": false,
+        "properties": {
+          "broker_receipt": {
+            "$ref": "#/$defs/RawBrokerReceiptV1"
+          },
+          "capture_id": {
+            "pattern": "^[a-f0-9]{32}$",
+            "title": "Capture Id",
+            "type": "string"
+          },
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "ingress_kind": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Ingress Kind",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "object_receipt": {
+            "$ref": "#/$defs/RawObjectReceiptV2"
+          },
+          "page_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Page Digest",
+            "type": "string"
+          },
+          "raw_message_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Message Digest",
+            "type": "string"
+          },
+          "resource_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "resource_kind": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Resource Kind",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "raw-custody-receipt-v2",
+            "default": "raw-custody-receipt-v2",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "stream_name": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Stream Name",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "capture_id",
+          "ingress_kind",
+          "resource_kind",
+          "resource_id",
+          "stream_name",
+          "page_digest",
+          "object_receipt",
+          "broker_receipt",
+          "raw_message_digest"
+        ],
+        "title": "RawCustodyReceiptV2",
+        "type": "object"
+      },
+      "RawObjectReceiptV2": {
+        "additionalProperties": false,
+        "properties": {
+          "content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Digest",
+            "type": "string"
+          },
+          "content_length": {
+            "minimum": 0,
+            "title": "Content Length",
+            "type": "integer"
+          },
+          "object_key": {
+            "pattern": "^raw/v2/[a-f0-9]{64}$",
+            "title": "Object Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_key",
+          "content_digest",
+          "content_length"
+        ],
+        "title": "RawObjectReceiptV2",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "closing_pages": {
+        "items": {
+          "$ref": "#/$defs/GoogleDriveCustodiedPermissionPageV1"
+        },
+        "minItems": 1,
+        "title": "Closing Pages",
+        "type": "array"
+      },
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "document_receipt_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Document Receipt Digest",
+        "type": "string"
+      },
+      "file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "File Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "opening_pages": {
+        "items": {
+          "$ref": "#/$defs/GoogleDriveCustodiedPermissionPageV1"
+        },
+        "minItems": 1,
+        "title": "Opening Pages",
+        "type": "array"
+      },
+      "permissions_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Permissions Digest",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "google-drive-permission-custody-v1",
+        "default": "google-drive-permission-custody-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "selected_root_file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "Selected Root File Id",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "authority_digest",
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "selected_root_file_id",
+      "file_id",
+      "document_receipt_digest",
+      "permissions_digest",
+      "opening_pages",
+      "closing_pages"
     ]
   },
   "fyralis.connectors.google_drive.types.GoogleDrivePermissionDetailV1": {

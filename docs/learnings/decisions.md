@@ -11292,3 +11292,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   authorization-policy adapter before canonical projection.
 - Evidence: deterministic reordered pagination, exact request assertions, mid-read permission
   mutation, duplicate identity, unexpected field, repeated cursor and page-ceiling regressions.
+
+## DEC-20261025-411 — Bind permission custody to exact document custody
+
+- Status: accepted for local/provider-free C17A2g5; policy conversion, runtime selection and
+  live/deployed behavior remain unapproved.
+- Context: a process-local permission fence is lost on restart, while independently stored
+  permission pages would not prove which exact document read they surrounded. Replaying raw bytes
+  without rebuilding cursor and semantic-set equality would preserve storage but not the fence.
+- Decision: deliver every opening and closing permission page through shared V2 custody and bind one
+  aggregate receipt to the exact document-custody receipt, selected root, file and installation
+  generation. On replay, verify root/document custody first, rebuild each cursor chain and strict
+  permission set, and require the original semantic digest plus before/after equality. Keep the
+  result entitlement-free.
+- Consequences: a fresh process can reproduce the exact permission fence and reject substituted,
+  truncated, cross-document or stale-generation custody. Selecting the current aggregate receipt
+  and converting provider facts through company authorization policy remain separate gates.
+- Evidence: idempotent object/broker delivery and restart replay, substituted permission bytes,
+  unrelated document receipt and changed-generation regressions.

@@ -5080,9 +5080,10 @@ does not authorize another Codex CLI call.
   C17A2g4-local now brackets that exact document read with complete bounded permission pagination,
   requires semantic equality before/after and retains strictly typed user, group, domain, anyone,
   inheritance and deletion facts without requesting domain-admin elevation. The fence remains
-  process-local and deliberately exposes no entitlement. Durable permission custody/replay,
-  company authorization-policy conversion, canonical Evidence, route release and deployed runtime
-  composition remain absent.
+  process-local and deliberately exposes no entitlement. C17A2g5-local now gives both permission
+  page chains shared object-plus-broker custody and replays them only through the exact root,
+  document and installation lineage. Company authorization-policy conversion, canonical Evidence,
+  route release and deployed runtime composition remain absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20679,3 +20680,39 @@ Lifecycle accounting:
 - Deferred: durable permission custody/replay, company authorization-policy conversion, canonical
   document projection, incremental/lifecycle recovery, live Google qualification, load, deployment
   and activation.
+
+## 2026-10-25 — C17A2g5 makes the permission fence restart-verifiable
+
+Tests first required the exact opening and closing permission pages to survive process loss through
+the existing V2 raw object-plus-confirmed-broker custody path. The new receipt is bound to the exact
+document-custody receipt, selected root, file and installation generation. Replay verifies root and
+document custody first, then checks each raw object, capture identity, page sequence, opaque cursor
+chain, strict permission payload, semantic permission digest and before/after equality. Duplicate
+custody is idempotent; substituted permission bytes, unrelated document lineage and changed
+installation authority fail closed.
+
+Self-review preserved the distinction established in C17A2g4: this is durable source observation,
+not authorization-policy evaluation. The receipt carries no entitlement, canonical Evidence or
+route state. No database schema or current-pointer path was needed because the exact document
+receipt is caller-selected authority for this component gate; runtime selection/composition remains
+a later boundary.
+
+Validation passed the focused permission/content custody and normalization regressions, the full
+connector suite, strict typing, repository lint, architecture/dependency checks and the regenerated
+then rechecked public-contract snapshot. Every touched Python file passes formatting. The known
+whole-tree formatter baseline remains non-green and unchanged.
+
+Lifecycle accounting:
+
+- Added: strict custodied permission-page and aggregate receipt contracts, deterministic shared raw
+  custody/replay, public exports/snapshot and idempotence/integrity/lineage/generation tests.
+- Modified: the existing Google Drive custody module, completion plan and repository records.
+- Superseded: the process-local fence is no longer the only permission representation usable after
+  capture; it remains the exact replay result and no parallel permission semantics were introduced.
+- Retired or deleted: nothing. No migration, current pointer, worker, compatibility path or feature
+  flag was introduced.
+- Preserved: all root/document custody and structural normalization, every other connector,
+  canonical Evidence, grounding, batching, retrieval, Think and disabled live/deployed behavior.
+- Deferred: company authorization-policy conversion, canonical document projection, runtime
+  selection/composition, incremental/lifecycle recovery, live Google qualification, load,
+  deployment and activation.

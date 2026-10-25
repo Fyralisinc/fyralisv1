@@ -883,6 +883,14 @@ inherited details and deleted markers remain typed source facts, not Fyralis ent
 permission custody/replay and an explicit company authorization-policy adapter remain mandatory
 before canonical projection or route release.
 
+C17A2g5-local preserves both permission-page chains through the shared raw object-plus-confirmed-
+broker custody path and binds their receipt to the exact document-custody receipt, selected root,
+file and installation generation. Restart replay first revalidates root and document custody, then
+reconstructs each opaque cursor chain, strict permission set and the same before/after equality.
+Substituted bytes, truncated chains, changed authority or unrelated document lineage fail closed.
+This gate makes the permission observation durable; it still does not interpret provider groups or
+domains as company entitlements and does not authorize canonical projection or route release.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1025,6 +1033,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g2-local — locally complete | Complete Google Docs content custody | Exact metadata-before/document/metadata-after bytes receive shared V2 custody under the selected root receipt and replayed inventory identity; tampered bytes and unrelated roots fail closed before semantic use |
 | C17A2g3-local — locally complete | Receipt-bound Google Docs structural normalization | Exact selected-root/content replay produces deterministic tab/heading/paragraph/list/table blocks with source ranges and separate semantic-versus-custody digests; unsupported semantic content fails closed and no effective ACL, Evidence or route is claimed |
 | C17A2g4-local — locally complete | Process-local Google Drive permission fence | Complete bounded permission lists before and after the exact document read must be semantically equal under current authority; typed permission facts are preserved without domain-admin elevation and are not treated as entitlements |
+| C17A2g5-local — locally complete | Restart-verifiable Google Drive permission custody | Both exact permission page chains use shared object-plus-broker custody and replay only with matching root/document/generation lineage; cursor, byte, semantic-set and before/after equality are reverified without producing entitlement |
 | C17A2…live | Google Drive source certification | Restartable/incremental change-feed recovery, live revision-consistency behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

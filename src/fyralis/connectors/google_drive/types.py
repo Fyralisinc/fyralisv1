@@ -477,6 +477,41 @@ class GoogleDriveConsistentPermissionFenceV1(Contract):
         ).hexdigest()
 
 
+class GoogleDriveCustodiedPermissionPageV1(Contract):
+    sequence: Annotated[int, Field(ge=0)]
+    request_cursor_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+    custody_receipt: RawCustodyReceiptV2
+
+
+class GoogleDrivePermissionCustodyReceiptV1(Contract):
+    schema_version: Literal["google-drive-permission-custody-v1"] = (
+        "google-drive-permission-custody-v1"
+    )
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    selected_root_file_id: GoogleDriveId
+    file_id: GoogleDriveId
+    document_receipt_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    permissions_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    opening_pages: Annotated[tuple[GoogleDriveCustodiedPermissionPageV1, ...], Field(min_length=1)]
+    closing_pages: Annotated[tuple[GoogleDriveCustodiedPermissionPageV1, ...], Field(min_length=1)]
+
+    @field_validator("selected_root_file_id", "file_id")
+    @classmethod
+    def drive_ids_are_opaque_and_path_safe(cls, value: str) -> str:
+        return _drive_id(value)
+
+    @model_validator(mode="after")
+    def permission_page_sequences_are_complete(self) -> GoogleDrivePermissionCustodyReceiptV1:
+        for pages in (self.opening_pages, self.closing_pages):
+            if tuple(page.sequence for page in pages) != tuple(range(len(pages))):
+                raise ValueError("Google Drive permission custody page sequence is malformed")
+        return self
+
+
 class GoogleDriveDocumentCustodyReceiptV1(Contract):
     schema_version: Literal["google-drive-document-custody-v1"] = "google-drive-document-custody-v1"
     authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]

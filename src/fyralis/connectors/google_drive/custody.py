@@ -20,14 +20,21 @@ from .client import (
     _authority_digest,
     _contract_digest,
     _discovered_file,
+    _permission,
+    _permission_digest,
 )
 from .types import (
     GoogleDriveCapturedPageV1,
+    GoogleDriveCapturedPermissionPageV1,
     GoogleDriveConsistentDocumentReadV1,
+    GoogleDriveConsistentPermissionFenceV1,
     GoogleDriveCustodiedPageV1,
+    GoogleDriveCustodiedPermissionPageV1,
     GoogleDriveDiscoveredFileV1,
     GoogleDriveDocumentCustodyReceiptV1,
     GoogleDriveInstallationAuthorityV1,
+    GoogleDrivePermissionCustodyReceiptV1,
+    GoogleDrivePermissionV1,
     GoogleDriveRootCustodyReceiptV1,
     GoogleDriveRootInventoryV1,
     GoogleDriveStableRootCaptureV1,
@@ -47,6 +54,247 @@ class _RawPage:
     installation_generation: int
     raw_response: bytes
     raw_digest: str
+
+
+def custody_google_drive_permission_fence_v1(
+    fence: GoogleDriveConsistentPermissionFenceV1,
+    document_receipt: GoogleDriveDocumentCustodyReceiptV1,
+    root_receipt: GoogleDriveRootCustodyReceiptV1,
+    authority: GoogleDriveInstallationAuthorityV1,
+    *,
+    objects: GoogleDriveRawCustody,
+    broker: RawBroker,
+) -> GoogleDrivePermissionCustodyReceiptV1:
+    document = replay_google_drive_document_custody_v1(
+        document_receipt, root_receipt, authority, objects=objects
+    )
+    if fence.document_read != document:
+        raise GoogleDriveAcquisitionError("Google Drive permission custody lineage does not match")
+    opening = _custody_permission_pages(
+        fence.opening_pages,
+        phase="opening",
+        file_id=fence.file_id,
+        authority=authority,
+        objects=objects,
+        broker=broker,
+    )
+    closing = _custody_permission_pages(
+        fence.closing_pages,
+        phase="closing",
+        file_id=fence.file_id,
+        authority=authority,
+        objects=objects,
+        broker=broker,
+    )
+    return GoogleDrivePermissionCustodyReceiptV1(
+        authority_digest=_authority_digest(authority),
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        selected_root_file_id=fence.selected_root_file_id,
+        file_id=fence.file_id,
+        document_receipt_digest=_receipt_digest(document_receipt),
+        permissions_digest=fence.permissions_digest,
+        opening_pages=opening,
+        closing_pages=closing,
+    )
+
+
+def replay_google_drive_permission_custody_v1(
+    receipt: GoogleDrivePermissionCustodyReceiptV1,
+    document_receipt: GoogleDriveDocumentCustodyReceiptV1,
+    root_receipt: GoogleDriveRootCustodyReceiptV1,
+    authority: GoogleDriveInstallationAuthorityV1,
+    *,
+    objects: object,
+) -> GoogleDriveConsistentPermissionFenceV1:
+    if (
+        receipt.authority_digest != _authority_digest(authority)
+        or receipt.tenant_id != authority.tenant_id
+        or receipt.source_instance_id != authority.source_instance_id
+        or receipt.connector_installation_id != authority.connector_installation_id
+        or receipt.installation_generation != authority.installation_generation
+        or receipt.selected_root_file_id != root_receipt.root_file_id
+        or receipt.file_id != document_receipt.file_id
+        or receipt.document_receipt_digest != _receipt_digest(document_receipt)
+    ):
+        raise GoogleDriveAcquisitionError("Google Drive permission custody lineage does not match")
+    document = replay_google_drive_document_custody_v1(
+        document_receipt, root_receipt, authority, objects=objects
+    )
+    opening_pages, opening_permissions = _replay_permission_pages(
+        receipt.opening_pages,
+        phase="opening",
+        file_id=receipt.file_id,
+        authority=authority,
+        objects=objects,
+    )
+    closing_pages, closing_permissions = _replay_permission_pages(
+        receipt.closing_pages,
+        phase="closing",
+        file_id=receipt.file_id,
+        authority=authority,
+        objects=objects,
+    )
+    if opening_permissions != closing_permissions:
+        raise GoogleDriveAcquisitionError("Google Drive custodied permissions do not match")
+    if _permission_digest(opening_permissions) != receipt.permissions_digest:
+        raise GoogleDriveAcquisitionError("Google Drive permission custody digest does not match")
+    if document.inventory_digest is None:
+        raise GoogleDriveAcquisitionError("Google Drive permission custody lineage is incomplete")
+    return GoogleDriveConsistentPermissionFenceV1(
+        authority_digest=receipt.authority_digest,
+        selected_root_file_id=receipt.selected_root_file_id,
+        file_id=receipt.file_id,
+        inventory_digest=document.inventory_digest,
+        document_read=document,
+        opening_pages=opening_pages,
+        closing_pages=closing_pages,
+        permissions=opening_permissions,
+        permissions_digest=receipt.permissions_digest,
+    )
+
+
+def _custody_permission_pages(
+    pages: tuple[GoogleDriveCapturedPermissionPageV1, ...],
+    *,
+    phase: str,
+    file_id: str,
+    authority: GoogleDriveInstallationAuthorityV1,
+    objects: GoogleDriveRawCustody,
+    broker: RawBroker,
+) -> tuple[GoogleDriveCustodiedPermissionPageV1, ...]:
+    result: list[GoogleDriveCustodiedPermissionPageV1] = []
+    for page in pages:
+        command = _permission_command(authority, file_id, phase, page)
+        custody_receipt = capture_raw_page_v2(
+            command,
+            _RawPage(authority.installation_generation, page.raw_response, page.raw_digest),
+            objects=objects,
+            broker=broker,
+        )
+        result.append(
+            GoogleDriveCustodiedPermissionPageV1(
+                sequence=page.sequence,
+                request_cursor_digest=page.request_cursor_digest,
+                custody_receipt=custody_receipt,
+            )
+        )
+    return tuple(result)
+
+
+def _replay_permission_pages(
+    pages: tuple[GoogleDriveCustodiedPermissionPageV1, ...],
+    *,
+    phase: str,
+    file_id: str,
+    authority: GoogleDriveInstallationAuthorityV1,
+    objects: object,
+) -> tuple[tuple[GoogleDriveCapturedPermissionPageV1, ...], tuple[GoogleDrivePermissionV1, ...]]:
+    reader = getattr(objects, "read", None)
+    if not callable(reader):
+        raise GoogleDriveAcquisitionError("Google Drive raw custody reader is unavailable")
+    captured: list[GoogleDriveCapturedPermissionPageV1] = []
+    permissions: dict[str, GoogleDrivePermissionV1] = {}
+    expected_cursor_digest: str | None = None
+    for page in pages:
+        part = page.custody_receipt
+        descriptor = GoogleDriveCapturedPermissionPageV1(
+            sequence=page.sequence,
+            request_cursor_digest=page.request_cursor_digest,
+            raw_response=b"placeholder",
+            raw_digest=hashlib.sha256(b"placeholder").hexdigest(),
+        )
+        expected = _permission_command(
+            authority, file_id, phase, descriptor, raw_digest=part.page_digest
+        )
+        if (
+            page.request_cursor_digest != expected_cursor_digest
+            or part.tenant_id != expected.tenant_id
+            or part.source_instance_id != expected.source_instance_id
+            or part.connector_installation_id != expected.connector_installation_id
+            or part.installation_generation != expected.installation_generation
+            or part.capture_id != expected.capture_id
+            or part.ingress_kind != expected.ingress_kind
+            or part.resource_kind != expected.resource_kind
+            or part.resource_id != expected.resource_id
+            or part.stream_name != expected.stream_name
+            or part.object_receipt.object_key != raw_object_key_v2(expected)
+        ):
+            raise GoogleDriveAcquisitionError("Google Drive permission custody identity is invalid")
+        try:
+            raw = reader(part.object_receipt.object_key)
+        except Exception as error:
+            raise GoogleDriveAcquisitionError("Google Drive raw custody read failed") from error
+        if (
+            type(raw) is not bytes
+            or hashlib.sha256(raw).hexdigest() != part.page_digest
+            or len(raw) != part.object_receipt.content_length
+        ):
+            raise GoogleDriveAcquisitionError(
+                "Google Drive raw custody failed integrity verification"
+            )
+        captured_page = descriptor.model_copy(
+            update={"raw_response": raw, "raw_digest": part.page_digest}
+        )
+        captured.append(captured_page)
+        payload = _strict_json_object(raw)
+        if (
+            not set(payload) <= {"kind", "permissions", "nextPageToken"}
+            or payload.get("kind") != "drive#permissionList"
+            or type(payload.get("permissions")) is not list
+        ):
+            raise GoogleDriveAcquisitionError("Google Drive permission custody page is malformed")
+        raw_permissions = payload["permissions"]
+        assert isinstance(raw_permissions, list)
+        for raw_permission in raw_permissions:
+            permission = _permission(raw_permission)
+            if permission.permission_id in permissions:
+                raise GoogleDriveAcquisitionError(
+                    "Google Drive permission custody repeated an identity"
+                )
+            permissions[permission.permission_id] = permission
+        next_cursor = payload.get("nextPageToken")
+        if next_cursor is None:
+            expected_cursor_digest = None
+            if page.sequence != len(pages) - 1:
+                raise GoogleDriveAcquisitionError(
+                    "Google Drive permission custody has pages after its terminal page"
+                )
+        elif type(next_cursor) is str and next_cursor:
+            expected_cursor_digest = hashlib.sha256(next_cursor.encode()).hexdigest()
+        else:
+            raise GoogleDriveAcquisitionError("Google Drive permission custody cursor is malformed")
+    if expected_cursor_digest is not None:
+        raise GoogleDriveAcquisitionError("Google Drive permission custody is incomplete")
+    return tuple(captured), tuple(permissions[key] for key in sorted(permissions))
+
+
+def _permission_command(
+    authority: GoogleDriveInstallationAuthorityV1,
+    file_id: str,
+    phase: str,
+    page: GoogleDriveCapturedPermissionPageV1,
+    *,
+    raw_digest: str | None = None,
+) -> RawCaptureCommandV2:
+    digest = page.raw_digest if raw_digest is None else raw_digest
+    basis = (
+        f"{_authority_digest(authority)}:{file_id}:{phase}:{page.sequence}:"
+        f"{page.request_cursor_digest or ''}:{digest}"
+    ).encode()
+    return RawCaptureCommandV2(
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        capture_id=hashlib.sha256(basis).hexdigest()[:32],
+        ingress_kind="google_drive_permission_read",
+        resource_kind=f"google_drive_permission_{phase}",
+        resource_id=f"{file_id}:{phase}:{page.sequence}",
+        stream_name=_RAW_STREAM,
+    )
 
 
 def custody_google_drive_document_read_v1(
@@ -201,7 +449,9 @@ def _document_command(
     )
 
 
-def _receipt_digest(receipt: GoogleDriveRootCustodyReceiptV1) -> str:
+def _receipt_digest(
+    receipt: GoogleDriveRootCustodyReceiptV1 | GoogleDriveDocumentCustodyReceiptV1,
+) -> str:
     return hashlib.sha256(
         json.dumps(
             receipt.model_dump(mode="json"),
