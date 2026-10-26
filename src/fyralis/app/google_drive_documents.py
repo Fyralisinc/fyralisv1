@@ -4,7 +4,12 @@ from typing import Annotated
 
 from pydantic import Field
 
-from fyralis.connectors import GoogleDriveDocumentAdaptationV1, normalize_document
+from fyralis.connectors import (
+    GoogleDriveDocumentAdaptationV1,
+    GoogleDriveInstallationAuthorityV1,
+    PostgresGoogleDriveDocumentState,
+    normalize_document,
+)
 from fyralis.evidence import (
     DocumentEntitlement,
     DocumentIngestReceipt,
@@ -27,8 +32,35 @@ class GoogleDriveDocumentProjectionReceiptV1(Contract):
 class GoogleDriveDocumentProjectionService:
     """Persist one authorized Drive revision without releasing or grounding its route."""
 
-    def __init__(self, evidence: EvidenceLedger) -> None:
+    def __init__(
+        self,
+        evidence: EvidenceLedger,
+        *,
+        current_documents: PostgresGoogleDriveDocumentState | None = None,
+    ) -> None:
         self._evidence = evidence
+        self._current_documents = current_documents
+
+    def project_current(
+        self,
+        authority: GoogleDriveInstallationAuthorityV1,
+        file_id: str,
+        *,
+        objects: object,
+        principal: PrincipalContext,
+        command_id: str,
+    ) -> GoogleDriveDocumentProjectionReceiptV1:
+        """Project only the control plane's selected current Drive lineage."""
+        if self._current_documents is None:
+            raise ValueError("Google Drive current document state is not configured")
+        adaptation = self._current_documents.current_adaptation(
+            authority,
+            file_id,
+            objects=objects,
+        )
+        if adaptation is None:
+            raise ValueError("Google Drive document has no trusted current state")
+        return self.project(adaptation, principal=principal, command_id=command_id)
 
     def project(
         self,

@@ -61,7 +61,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 70
+        assert count is not None and count[0] == 72
         pull_overlay_table = connection.execute(
             "SELECT to_regclass('retrieval.code_pull_overlays')"
         ).fetchone()
@@ -319,13 +319,37 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         drive_custody_tables = connection.execute(
             """
             SELECT to_regclass('connector_runtime.google_drive_root_custody'),
-                   to_regclass('connector_runtime.current_google_drive_root_custody')
+                   to_regclass('connector_runtime.current_google_drive_root_custody'),
+                   to_regclass('connector_runtime.google_drive_document_state'),
+                   to_regclass('connector_runtime.current_google_drive_document_state')
             """
         ).fetchone()
         assert drive_custody_tables == (
             "connector_runtime.google_drive_root_custody",
             "connector_runtime.current_google_drive_root_custody",
+            "connector_runtime.google_drive_document_state",
+            "connector_runtime.current_google_drive_document_state",
         )
+        drive_state_rls = connection.execute(
+            """
+            SELECT relation.relname, relation.relrowsecurity, count(policy.polname)
+            FROM pg_class AS relation
+            JOIN pg_namespace AS namespace ON namespace.oid=relation.relnamespace
+            LEFT JOIN pg_policy AS policy
+              ON policy.polrelid=relation.oid AND policy.polname='fyralis_tenant_isolation'
+            WHERE namespace.nspname='connector_runtime'
+              AND relation.relname IN (
+                  'google_drive_document_state',
+                  'current_google_drive_document_state'
+              )
+            GROUP BY relation.relname, relation.relrowsecurity
+            ORDER BY relation.relname
+            """
+        ).fetchall()
+        assert drive_state_rls == [
+            ("current_google_drive_document_state", True, 1),
+            ("google_drive_document_state", True, 1),
+        ]
         settlement = connection.execute(
             """
             SELECT

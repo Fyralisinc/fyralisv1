@@ -3,6 +3,7 @@ from __future__ import annotations
 import ipaddress
 import json
 import unicodedata
+from datetime import datetime
 from hashlib import sha256
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
@@ -593,6 +594,72 @@ class GoogleDriveDocumentCustodyReceiptV1(Contract):
     @classmethod
     def drive_ids_are_opaque_and_path_safe(cls, value: str) -> str:
         return _drive_id(value)
+
+
+class GoogleDriveCurrentDocumentSelectionV1(Contract):
+    """Trusted current content, permission and mapping lineage for one Drive file."""
+
+    schema_version: Literal["google-drive-current-document-selection-v1"] = (
+        "google-drive-current-document-selection-v1"
+    )
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    selected_root_file_id: GoogleDriveId
+    file_id: GoogleDriveId
+    root_receipt: GoogleDriveRootCustodyReceiptV1
+    document_receipt: GoogleDriveDocumentCustodyReceiptV1
+    permission_receipt: GoogleDrivePermissionCustodyReceiptV1
+    permission_policy: GoogleDrivePermissionPolicyV1
+    observed_at: datetime
+
+    @model_validator(mode="after")
+    def exact_lineage_matches(self) -> GoogleDriveCurrentDocumentSelectionV1:
+        authority = (
+            self.authority_digest,
+            self.tenant_id,
+            self.source_instance_id,
+            self.connector_installation_id,
+            self.installation_generation,
+        )
+        for value in (
+            self.root_receipt,
+            self.document_receipt,
+            self.permission_receipt,
+            self.permission_policy,
+        ):
+            if (
+                value.authority_digest,
+                value.tenant_id,
+                value.source_instance_id,
+                value.connector_installation_id,
+                value.installation_generation,
+            ) != authority:
+                raise ValueError("Google Drive current document authority lineage does not match")
+        if (
+            self.root_receipt.root_file_id != self.selected_root_file_id
+            or self.document_receipt.selected_root_file_id != self.selected_root_file_id
+            or self.permission_receipt.selected_root_file_id != self.selected_root_file_id
+            or self.document_receipt.file_id != self.file_id
+            or self.permission_receipt.file_id != self.file_id
+        ):
+            raise ValueError("Google Drive current document file lineage does not match")
+        if self.observed_at.tzinfo is None:
+            raise ValueError("Google Drive current document observation must be timezone-aware")
+        return self
+
+    @property
+    def selection_digest(self) -> str:
+        return sha256(
+            json.dumps(
+                self.model_dump(mode="json"),
+                ensure_ascii=True,
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+        ).hexdigest()
 
 
 def _strict_json_object(raw: bytes) -> dict[str, object]:

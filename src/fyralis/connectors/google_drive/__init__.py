@@ -29,13 +29,17 @@ from fyralis.connectors.google_drive.normalization import (
     GoogleDriveDocumentNormalizationError,
     normalize_google_drive_document_custody_v1,
 )
-from fyralis.connectors.google_drive.state import PostgresGoogleDriveRootCustody
+from fyralis.connectors.google_drive.state import (
+    PostgresGoogleDriveDocumentState,
+    PostgresGoogleDriveRootCustody,
+)
 from fyralis.connectors.google_drive.types import (
     GoogleDriveCapturedPageV1,
     GoogleDriveCapturedPermissionPageV1,
     GoogleDriveConsistentDocumentReadV1,
     GoogleDriveConsistentPermissionFenceV1,
     GoogleDriveCrawlLimitsV1,
+    GoogleDriveCurrentDocumentSelectionV1,
     GoogleDriveCustodiedPageV1,
     GoogleDriveCustodiedPermissionPageV1,
     GoogleDriveDiscoveredFileV1,
@@ -63,6 +67,7 @@ __all__ = [
     "GoogleDriveConsistentDocumentReadV1",
     "GoogleDriveConsistentPermissionFenceV1",
     "GoogleDriveCrawlLimitsV1",
+    "GoogleDriveCurrentDocumentSelectionV1",
     "GoogleDriveCustodiedPageV1",
     "GoogleDriveCustodiedPermissionPageV1",
     "GoogleDriveDiscoveredFileV1",
@@ -86,6 +91,7 @@ __all__ = [
     "GoogleDriveStableRootCaptureV1",
     "GoogleDriveStableRootInventoryV1",
     "GoogleDriveTrustedRootV1",
+    "PostgresGoogleDriveDocumentState",
     "PostgresGoogleDriveRootCustody",
     "adapt_google_drive_document_v1",
     "custody_google_drive_document_read_v1",

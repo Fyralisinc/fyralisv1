@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-10-11
+- Last updated: 2026-10-26
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -5096,7 +5096,11 @@ does not authorize another Codex CLI call.
   Grounding completes pending authorization while readiness and Think claims remain empty.
   C17A2g10-local now projects matching installation/file/section current authority into C8 and
   requires current document entitlement before READY. File-scope revocation parks every section
-  route and hides stored Evidence immediately.
+  route and hides stored Evidence immediately. C17A2g11-local now stores immutable per-file
+  content/permission/policy selections behind a root- and generation-bound compare-and-swap head.
+  Current reads verify the stored digest, replay raw custody and feed an explicit trusted projection
+  entry point; pure caller-supplied adaptations retain replay/test value but no longer constitute a
+  current-state claim.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20891,3 +20895,40 @@ Lifecycle accounting:
   downstream batching and disabled live/deployed behavior.
 - Deferred: current custody/policy selection, explicit removed/document lifecycle, incremental
   change-feed recovery, live qualification, load, deployment and activation.
+
+## 2026-10-26 — C17A2g11 selects exact current Drive content and access lineage
+
+Tests first required one exact document custody receipt, permission custody receipt and trusted
+permission-ID mapping policy to become current only beneath the already-selected root receipt and
+installation generation. The implementation adds immutable PostgreSQL selection history and one
+per-file compare-and-swap head. A current read joins back to the exact root head, verifies the
+selection digest, strictly reconstructs the contracts, replays raw custody and rederives the
+canonical adaptation. The document projector now has an explicit current-state entry point; the
+pure adapter remains available for deterministic replay and component tests but does not itself
+assert currentness.
+
+Self-review preserved the separation between custody, policy and authorization. The selector stores
+provider facts and an exact mapping policy; it does not infer directory membership, deletion or
+lifecycle. Moving the selected root or installation generation makes the old file head unreadable.
+Changing policy writes a new immutable selection instead of mutating prior evidence. No provider
+HTTP, acquisition scheduler, route release, Object behavior, Think execution or deployed process
+was added.
+
+Validation passed the focused selector/projection suite and the preceding Drive root, adapter and
+projection regressions against a disposable PostgreSQL 16/pgvector container. The broader Drive,
+migration, release, architecture, contract, source-wide typing and lint gates are recorded at
+closeout.
+
+Lifecycle accounting:
+
+- Added: one versioned current-document selection contract, immutable history/current-head and RLS
+  migrations, PostgreSQL selector and trusted projection entry point.
+- Modified: Drive public exports, migration/release inventories, contract snapshot, completion plan
+  and implementation records.
+- Superseded: caller assembly as a claim of current Drive lineage. The pure adapter is deliberately
+  preserved for replay/tests; no active deployed composition used it because Drive remains disabled.
+- Retired or deleted: nothing. Historical receipts, migrations and proof paths remain intact.
+- Preserved: raw custody, normalization/digest semantics, Evidence canonicalization, guarded
+  grounding, sole C8 READY writer, every other source and disabled live/deployed/Think behavior.
+- Deferred: explicit removal/trash/move-out/permission lifecycle, incremental change-feed restart
+  recovery, directory synchronization, live qualification, load, deployment and activation.

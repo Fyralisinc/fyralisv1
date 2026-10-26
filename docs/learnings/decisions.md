@@ -11397,3 +11397,29 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   file-scope revocation reuses C8 invalidation to deny stored sections immediately.
 - Evidence: migrated PostgreSQL denied-principal, entitled READY, receipt/authority-lineage and
   primary-scope revocation regressions plus the unchanged shared authorization suite.
+
+## DEC-20261026-417 — Select Drive content and access lineage atomically before projection
+
+- Status: accepted for local/provider-free C17A2g11; incremental provider lifecycle, deployed
+  composition and live behavior remain unapproved.
+- Context: immutable document and permission receipts prove retained bytes, while a valid mapping
+  policy proves one deterministic interpretation. None of them alone proves that the control plane
+  currently selects that content, permission observation and policy together. Allowing downstream
+  callers to assemble those values independently could combine stale content with newer access or
+  continue projecting from a root superseded after capture.
+- Decision: store one immutable, digest-bound per-file selection containing the exact root,
+  document, permission and policy contracts plus the entitlement observation time. Advance one
+  PostgreSQL current head with compare-and-swap only while the installation generation and exact
+  root custody head are current. A current read joins back to that root head, verifies the payload
+  digest, replays all raw custody and rederives the canonical adaptation. Expose an explicit
+  projection entry point that performs this lookup; retain the pure adapter for deterministic
+  replay and tests without treating it as current authority.
+- Consequences: content/access mixtures, stale generations, superseded roots, pointer races and
+  stored-payload substitution fail closed before Evidence projection. Policy changes create new
+  immutable selections rather than rewriting history. This adds forward-only state and RLS
+  migrations and duplicates receipt payloads inside the selection for self-contained auditability;
+  it does not
+  add polling, infer deletion, release routes or activate Think.
+- Evidence: disposable-PostgreSQL tests for first selection, idempotent replay, expected-predecessor
+  failure, missing-current-root rejection, generation fencing, payload tamper rejection and
+  projection through the trusted current-state entry point.

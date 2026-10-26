@@ -42,7 +42,8 @@
       "migrations": [
         "connector_runtime/001_document_sync.sql",
         "connector_runtime/002_ingestion_acquisition.sql",
-        "connector_runtime/003_google_drive_root_custody.sql"
+        "connector_runtime/003_google_drive_root_custody.sql",
+        "connector_runtime/004_google_drive_document_state.sql"
       ]
     },
     {
@@ -117,7 +118,8 @@
     {
       "name": "security",
       "migrations": [
-        "security/001_tenant_rls.sql"
+        "security/001_tenant_rls.sql",
+        "security/002_google_drive_document_state_rls.sql"
       ]
     }
   ]
