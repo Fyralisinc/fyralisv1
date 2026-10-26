@@ -957,6 +957,15 @@ no work because the selected-root inventory proves no existing tracked state for
 Shared Drive changes refresh or restrict the selected root. The plan is deterministic and digest-
 bound but remains process-local: refetch, persistence and lifecycle execution are later gates.
 
+C17A2g14-local executes only the restrictive half of that exact plan. A tracked-file restriction
+revokes its Drive-file primary scope; a selected-root restriction revokes every file identity in
+the bound prior inventory in one database transaction. Shared C8 invalidation immediately parks
+affected work, clears route authorization and denies already-stored Evidence without deleting it
+or claiming why provider access disappeared. Replaying the same authority version is idempotent,
+while stale or conflicting versions roll back the whole root operation. Refresh and membership-
+inspection actions are reported as deferred and perform no provider read, content selection,
+restoration, projection or Think work in this boundary.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1108,6 +1117,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g11-local — locally complete | Trusted current Google Docs content/access selection | Immutable PostgreSQL history plus a generation/root-bound compare-and-swap head selects the exact content custody, permission custody and mapping policy; current projection replays that selection and corrupted, stale or unselected lineage fails closed |
 | C17A2g12-local — locally complete | Durable incremental Google Drive change recovery | A distinct per-root change resource starts from the exact current root receipt's terminal token, custodies each bounded page before durable cursor advancement and resumes post-custody interruption without refetch or republish; change facts remain semantically inert |
 | C17A2g13-local — locally complete | Inventory-bound Drive lifecycle decision core | Exact authority, root inventory and change-page digests produce only refresh, membership-inspection or fail-closed restriction actions; untracked removals create no state mutation and `removed` is never promoted to deletion |
+| C17A2g14-local — locally complete | Atomic Drive restriction execution | Inventory-proven tracked-file/root restrictions atomically revoke current file scopes through the sole C8 authority path, parking routes and hiding stored Evidence without deletion claims; refresh, membership inspection, restoration and provider reads remain inert |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

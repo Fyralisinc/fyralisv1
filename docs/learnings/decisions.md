@@ -11465,3 +11465,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: immutable tests for tracked/untracked change, tracked/untracked removal, empty pages,
   authority/inventory binding, selected Shared Drive actions and explicit absence of deletion
   language from the plan.
+
+## DEC-20261026-420 — Apply Drive removal restrictions atomically before refresh
+
+- Status: accepted for local/provider-free C17A2g14; refresh, restoration, deployed composition and
+  live behavior remain unapproved.
+- Context: a change page may require both uncertain provider reads and immediate restriction. A
+  selected-root restriction can cover multiple prior file scopes, so sequential commits could
+  leave part of an inaccessible root visible after a conflict or interruption.
+- Decision: execute only `restrict_tracked_file` and `restrict_selected_root` from an exact
+  authority- and inventory-bound lifecycle plan. Revoke Drive-file primary scopes through one C8
+  authorization transaction and one caller-supplied monotonic authority version. A selected-root
+  action targets every file identity in the bound prior inventory. Report refresh and membership-
+  inspection sequences as deferred without executing them.
+- Consequences: already-stored Evidence and routes fail closed before uncertain refetch, root
+  restriction is all-or-nothing, and same-version replay is idempotent. No Evidence is deleted and
+  no provider cause is inferred. The trusted caller remains responsible for supplying the exact
+  custodied plan and monotonic source-authority version; later composition must not accept an
+  arbitrary caller-built plan.
+- Evidence: disposable-PostgreSQL proofs for file restriction, stored-Evidence denial, route
+  parking, idempotent replay, root-wide atomic rollback on stale authority, deferred refresh and
+  rejection of out-of-inventory or cross-authority plans.

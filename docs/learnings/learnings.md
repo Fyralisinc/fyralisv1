@@ -7284,3 +7284,14 @@ would later deny the prompt.
 Future guardrail: require current document-entitlement visibility inside the sole READY decision,
 not only at Retrieval or prompt construction. Preserve both checks so access narrowing prevents the
 route from being claimed and independently denies already-stored Evidence.
+
+## LRN-20261026-INGESTION-144 — Root restriction must be one authority transaction
+
+A selected-root removal can invalidate many file-scoped routes at once. Applying those scope heads
+in separate transactions creates a visibility window and can leave a partially accessible root when
+one later member has a stale or conflicting authority version.
+
+Future guardrail: expand the restriction only from the exact prior inventory, validate every target
+before mutation and commit all scope heads plus their route/Evidence invalidations in one database
+transaction. Keep refresh work outside that transaction: uncertain provider reads must never delay
+the immediate fail-closed restriction, and they must not be mistaken for restoration authority.

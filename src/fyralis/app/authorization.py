@@ -117,62 +117,97 @@ class AuthorizationCoordinator:
                 )
 
     def record_scope_access(self, item: ScopeAuthorizationV1) -> None:
-        payload = item.model_dump(mode="json")
-        payload["required_compartments"] = sorted(item.required_compartments)
-        with self._connect() as connection, connection.transaction():
-            changed = self._record_head(
-                connection,
-                transition_table="ingestion.scope_authorization_transitions",
-                head_table="ingestion.scope_authorization_heads",
-                identity=(
-                    "tenant_id",
-                    "source_instance_id",
-                    "scope_kind",
-                    "reference_namespace",
-                    "reference_value",
+        self.record_scope_access_batch((item,))
+
+    def record_scope_access_batch(self, items: tuple[ScopeAuthorizationV1, ...]) -> None:
+        """Atomically project one source-authority revision across multiple scopes."""
+        if not items:
+            return
+        values = tuple(
+            sorted(
+                (
+                    ScopeAuthorizationV1.model_validate(
+                        item.model_dump(mode="python"), strict=True
+                    )
+                    for item in items
                 ),
-                values=payload,
-            )
-            if not changed:
-                return
-            if item.scope_kind == "installation":
-                predicate = "work.tenant_id = %s AND work.source_instance_id = %s"
-                parameters: tuple[object, ...] = (
-                    str(item.tenant_id),
-                    str(item.source_instance_id),
-                )
-            elif item.scope_kind == "primary":
-                predicate = (
-                    "work.tenant_id = %s AND work.source_instance_id = %s "
-                    "AND work.primary_object_claim->>'reference_namespace' = %s "
-                    "AND work.primary_object_claim->>'reference_value' = %s"
-                )
-                parameters = (
-                    str(item.tenant_id),
-                    str(item.source_instance_id),
+                key=lambda item: (
+                    item.scope_kind,
                     item.reference_namespace,
                     item.reference_value,
-                )
-            else:
-                predicate = (
-                    "work.tenant_id = %s AND work.source_instance_id = %s "
-                    "AND evidence.source_item_key = %s"
-                )
-                parameters = (
-                    str(item.tenant_id),
-                    str(item.source_instance_id),
-                    item.reference_value,
-                )
-            self._invalidate(
-                connection,
-                predicate,
-                parameters,
-                reason=(
-                    f"access_scope_changed:{item.scope_kind}:"
-                    f"{item.reference_namespace}:{item.reference_value}:"
-                    f"v{item.authority_version}"
                 ),
             )
+        )
+        first = values[0]
+        if any(
+            item.tenant_id != first.tenant_id
+            or item.source_instance_id != first.source_instance_id
+            or item.authority_version != first.authority_version
+            for item in values
+        ):
+            raise ValueError("batched access scopes must share source authority identity")
+        identities = tuple(
+            (item.scope_kind, item.reference_namespace, item.reference_value) for item in values
+        )
+        if len(set(identities)) != len(identities):
+            raise ValueError("batched access scope identities must be unique")
+        with self._connect() as connection, connection.transaction():
+            for item in values:
+                payload = item.model_dump(mode="json")
+                payload["required_compartments"] = sorted(item.required_compartments)
+                changed = self._record_head(
+                    connection,
+                    transition_table="ingestion.scope_authorization_transitions",
+                    head_table="ingestion.scope_authorization_heads",
+                    identity=(
+                        "tenant_id",
+                        "source_instance_id",
+                        "scope_kind",
+                        "reference_namespace",
+                        "reference_value",
+                    ),
+                    values=payload,
+                )
+                if not changed:
+                    continue
+                if item.scope_kind == "installation":
+                    predicate = "work.tenant_id = %s AND work.source_instance_id = %s"
+                    parameters: tuple[object, ...] = (
+                        str(item.tenant_id),
+                        str(item.source_instance_id),
+                    )
+                elif item.scope_kind == "primary":
+                    predicate = (
+                        "work.tenant_id = %s AND work.source_instance_id = %s "
+                        "AND work.primary_object_claim->>'reference_namespace' = %s "
+                        "AND work.primary_object_claim->>'reference_value' = %s"
+                    )
+                    parameters = (
+                        str(item.tenant_id),
+                        str(item.source_instance_id),
+                        item.reference_namespace,
+                        item.reference_value,
+                    )
+                else:
+                    predicate = (
+                        "work.tenant_id = %s AND work.source_instance_id = %s "
+                        "AND evidence.source_item_key = %s"
+                    )
+                    parameters = (
+                        str(item.tenant_id),
+                        str(item.source_instance_id),
+                        item.reference_value,
+                    )
+                self._invalidate(
+                    connection,
+                    predicate,
+                    parameters,
+                    reason=(
+                        f"access_scope_changed:{item.scope_kind}:"
+                        f"{item.reference_namespace}:{item.reference_value}:"
+                        f"v{item.authority_version}"
+                    ),
+                )
 
     def record_item_lifecycle(self, item: ItemLifecycleAuthorizationV1) -> None:
         payload = item.model_dump(mode="json")

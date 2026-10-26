@@ -5109,7 +5109,10 @@ does not authorize another Codex CLI call.
   C17A2g13-local now binds each page to the exact stable selected-root inventory and emits only a
   deterministic process-local refresh, membership-inspection or restriction plan. A tracked
   removal restricts without claiming deletion; an untracked removal creates no action. No provider
-  refetch, persistence or state-changing consumer exists yet.
+  refetch or plan-persistence path exists yet. C17A2g14-local now executes only inventory-proven
+  tracked-file/root restrictions through one atomic C8 authority revision. A restriction parks
+  affected routes and hides already-stored Evidence without deleting it; refresh, membership
+  inspection, restoration, provider reads and Think remain absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21008,3 +21011,40 @@ Lifecycle accounting:
   authorization, downstream batching, every other source and disabled live/deployed/Think state.
 - Deferred: stable metadata/content/permission refetch, durable plan persistence/execution,
   current-head transitions, route restriction/restoration, live qualification and activation.
+
+## 2026-10-26 — C17A2g14 applies restrictive Drive lifecycle actions atomically
+
+Tests first required an inventory-proven tracked-file restriction to make every affected section
+route unclaimable and deny already-stored Evidence while retaining every canonical row. A selected-
+root restriction expands to all file identities in the exact prior inventory and commits them as
+one source-authority revision. The shared authorization coordinator now exposes a batch scope
+projection primitive so stale/conflicting authority on any member rolls back the complete root
+transition; same-version replay remains idempotent.
+
+Self-review kept refresh and membership inspection semantically inert and visible in the receipt as
+deferred source sequences. The executor revalidates authority, generation, selected-root identity,
+Shared Drive scope, inventory digest and every restricted file before opening the transaction. It
+does not delete Evidence, infer deletion/move/lost-access cause, read the provider, replace current
+content, restore access or invoke Think. Durable plan admission remains the later composition
+boundary: this local service requires its caller to supply the exact trusted plan and monotonic
+source-authority version.
+
+Validation passed the new disposable-PostgreSQL restriction, replay, Evidence-visibility, root-
+atomicity and fail-closed lineage proofs plus the existing Drive and shared Jira/Slack authority
+regressions. Strict source typing, Ruff, architecture, contract-snapshot and release checks are
+recorded at closeout.
+
+Lifecycle accounting:
+
+- Added: one versioned restriction receipt, Drive lifecycle restriction service and PostgreSQL
+  proofs for file/root execution, idempotence and atomic rollback.
+- Modified: shared authorization scope projection to accept one atomic same-source/version batch,
+  plus the Drive completion plan and implementation records. No schema, migration or deployed
+  configuration changed.
+- Superseded, retired or deleted: nothing. The single-scope method remains the compatibility entry
+  point and now delegates to the same batch implementation.
+- Preserved: canonical Evidence and historical authority transitions, raw custody, current content/
+  permission selections, grounding, downstream batching, every other source and disabled live/
+  deployed/Think behavior.
+- Deferred: durable plan admission/composition, stable metadata/content/permission refetch,
+  membership entry/move-out, selection replacement, restoration, live qualification and activation.
