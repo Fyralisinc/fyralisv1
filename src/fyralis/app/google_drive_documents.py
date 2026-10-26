@@ -53,14 +53,13 @@ class GoogleDriveDocumentProjectionService:
         """Project only the control plane's selected current Drive lineage."""
         if self._current_documents is None:
             raise ValueError("Google Drive current document state is not configured")
-        adaptation = self._current_documents.current_adaptation(
-            authority,
-            file_id,
-            objects=objects,
-        )
-        if adaptation is None:
-            raise ValueError("Google Drive document has no trusted current state")
-        return self.project(adaptation, principal=principal, command_id=command_id)
+        with self._current_documents.locked_current_adaptation(
+            authority, file_id, objects=objects
+        ) as current:
+            if current is None:
+                raise ValueError("Google Drive document has no trusted current state")
+            _, adaptation = current
+            return self.project(adaptation, principal=principal, command_id=command_id)
 
     def project(
         self,

@@ -975,6 +975,14 @@ without overwrite, and exact retry returns the same receipt and adds no raw obje
 This boundary does not project the refreshed selection to Evidence, restore a restricted route,
 inspect untracked membership, refresh an entire root, deploy a worker or invoke Think.
 
+C17A2g16-local reconciles that exact current selection into canonical section Evidence and guarded
+pending-grounding work while holding the installation, selected-root and current-document heads
+stable. Only added/changed members enter the shared grounding boundary. Every resulting Evidence
+authorization head remains deny-by-default and every route readiness decision remains empty; no
+Drive scope is restored and no Think work is claimable. Removed-member lifecycle, grounding
+execution, current authorization/restoration, untracked membership, durable orchestration and live
+provider behavior remain separate gates.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1128,6 +1136,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g13-local — locally complete | Inventory-bound Drive lifecycle decision core | Exact authority, root inventory and change-page digests produce only refresh, membership-inspection or fail-closed restriction actions; untracked removals create no state mutation and `removed` is never promoted to deletion |
 | C17A2g14-local — locally complete | Atomic Drive restriction execution | Inventory-proven tracked-file/root restrictions atomically revoke current file scopes through the sole C8 authority path, parking routes and hiding stored Evidence without deletion claims; refresh, membership inspection, restoration and provider reads remain inert |
 | C17A2g15-local — locally complete | Custodied tracked-file refresh selection | One exact tracked-file refresh reuses the complete content/permission fence, confirmed raw custody and current-document compare-and-swap; retry is content-idempotent and concurrent selection changes cannot be overwritten, while Evidence projection and restoration remain absent |
+| C17A2g16-local — locally complete | Locked refreshed-Evidence reconciliation | The exact current document selection is held stable through canonical section projection and guarded added/changed-member grounding admission; authorization stays deny-by-default, readiness stays empty and neither scope restoration nor Think work occurs |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

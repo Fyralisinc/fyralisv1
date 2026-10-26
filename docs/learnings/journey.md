@@ -5115,7 +5115,10 @@ does not authorize another Codex CLI call.
   inspection, restoration, provider reads and Think remain absent. C17A2g15-local now executes one
   tracked-file refresh through the complete content/permission fence, confirmed raw custody and
   current-document compare-and-swap. It advances only immutable current lineage; canonical Evidence
-  reconciliation, access restoration and Think remain absent.
+  reconciliation, access restoration and Think remain absent. C17A2g16-local now holds that exact
+  current selection stable while projecting canonical section Evidence and admitting only
+  added/changed members to guarded pending grounding. Evidence authorization remains false, route
+  readiness remains empty, no scope is restored and no Think work is claimable.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21086,3 +21089,42 @@ Lifecycle accounting:
   every other source and disabled live/deployed/Think behavior.
 - Deferred: durable plan admission/restart, refreshed Evidence reconciliation, guarded grounding,
   authorization restoration, untracked membership, root refresh, live qualification and activation.
+
+## 2026-10-26 — C17A2g16 reconciles refreshed Drive content without restoring access
+
+Tests first required an exact current refresh receipt to produce canonical section Evidence and one
+guarded pending-grounding item per added/changed section while keeping route readiness empty and
+Think claims at zero. Stale refresh selections and principals outside the document entitlement fail
+before any Evidence or route write. Exact replay returns the same receipt and does not duplicate
+canonical state.
+
+Self-review found that the existing trusted projection entry point read the current selection and
+released its transaction before writing Evidence. The corrected state API holds shared locks on the
+installation, selected-root and current-document heads through projection and bridge admission, and
+the general current projection path now uses that same primitive. The first implementation used the
+connection's tuple row factory with a mapping-based validator; the focused test exposed the mismatch
+and the locked cursor now explicitly uses dictionary rows. The reconciliation initializes only
+deny-by-default Evidence authorization, creates no scope head and never runs grounding or the sole
+READY writer.
+
+Validation passed all 79 Google Drive tests against disposable PostgreSQL 16/pgvector, 40 shared
+Evidence/grounding/authorization regressions, 23 architecture/contract-snapshot/release checks,
+strict mypy over 268 source files, Ruff and diff checks.
+
+Lifecycle accounting:
+
+- Added: one versioned refresh-reconciliation receipt/service and provider-free PostgreSQL proofs
+  for projection, replay, pending-only routing, stale selection and unauthorized access.
+- Modified: the PostgreSQL current-document state API and existing current projection entry point
+  to hold exact currentness locks through their canonical effect, plus the Drive plan and records.
+- Superseded: unlocked read-then-project as a trustworthy current-state operation. The pure
+  projection method remains deliberately available for exact replay/component composition and is
+  not itself a current-authority claim.
+- Retired or deleted: nothing. No schema, migration, configuration, compatibility flag or deployed
+  role changed.
+- Preserved: immutable custody and selection history, restriction-first C8 behavior, canonical
+  Evidence semantics, the sole authorization/READY writer, downstream batching, every other source
+  and disabled live/deployed/Think behavior.
+- Deferred: removed-section lifecycle, durable plan admission/restart, grounding execution,
+  permission narrowing and explicit restoration, untracked membership/move-out, root refresh, live
+  qualification, deployment and activation.

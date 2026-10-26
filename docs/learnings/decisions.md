@@ -11507,3 +11507,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable-PostgreSQL and in-memory custody tests for exact refresh selection, replay
   identity/no additional custody, compare-and-swap race rejection, non-refresh rejection and policy
   drift rejection before provider access.
+
+## DEC-20261026-422 — Hold current Drive lineage stable through refreshed-Evidence admission
+
+- Status: accepted for local/provider-free C17A2g16; removed-member lifecycle, authorization
+  restoration, durable orchestration, deployed composition and live behavior remain unapproved.
+- Context: reading the current document selection and later projecting it leaves a race in which a
+  concurrent refresh or authority/root transition can advance the trusted head before Evidence and
+  grounding work are admitted. Projection also must not silently reverse a prior C8 restriction.
+- Decision: lock the matching installation, selected-root and current-document heads while replaying
+  the selected adaptation, writing canonical section Evidence and bridging only added/changed
+  members into guarded grounding work. Initialize every new Evidence authorization head as denied
+  and leave route readiness undecided. Do not project a positive scope or run grounding in this
+  boundary. The general current-document projection entry point uses the same locked read.
+- Consequences: admitted Evidence and work correspond to one exact current selection, and a
+  concurrent selector waits rather than creating mixed lineage. Reconciliation can make refreshed
+  content durable without restoring revoked access or making it Think-claimable. The control-plane
+  locks span the Evidence and grounding writes, so this remains a bounded local composition, not a
+  replacement for durable plan execution or production transaction orchestration.
+- Evidence: disposable-PostgreSQL projection/replay and stale-selection/unauthorized-principal
+  proofs, direct write-lock conflict checks for all three current heads, explicit denied Evidence
+  authorization and empty scope/readiness/Think assertions, the complete 79-test Drive slice and
+  shared Evidence/grounding/authorization regressions.

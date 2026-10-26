@@ -7306,3 +7306,15 @@ Future guardrail: use the predecessor only as an internal concurrency fence and 
 receipt identify the requested action plus resulting immutable lineage. Prove that retry returns the
 same receipt and adds no custody writes. If avoiding the repeated provider read becomes necessary,
 add a durable execution journal rather than weakening the current-selection compare-and-swap.
+
+## LRN-20261026-INGESTION-146 — A current read must remain current through its externalized effect
+
+A trusted current-head lookup followed by a separate canonical write is still racy: another worker
+can advance the head between those operations, leaving the new Evidence labelled as reconciled from
+lineage that was no longer current when it was admitted.
+
+Future guardrail: for a bounded synchronous composition, lock every control-plane head that defines
+currentness until the canonical write and guarded work admission finish. If that lock duration is no
+longer operationally acceptable, replace it with a durable execution record plus a final authority
+fence; do not weaken the check to an unlocked read or treat canonical persistence as access
+restoration.

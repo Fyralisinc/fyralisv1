@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import datetime
 from typing import Any
 
@@ -366,6 +367,58 @@ class PostgresGoogleDriveDocumentState:
             )
         return selection
 
+    @contextmanager
+    def locked_current_adaptation(
+        self,
+        authority: GoogleDriveInstallationAuthorityV1,
+        file_id: str,
+        *,
+        objects: object,
+    ) -> Iterator[
+        tuple[GoogleDriveCurrentDocumentSelectionV1, GoogleDriveDocumentAdaptationV1] | None
+    ]:
+        """Hold current installation/root/document heads stable through one projection callback."""
+        key = (
+            str(authority.tenant_id),
+            str(authority.source_instance_id),
+            authority.connector_installation_id,
+        )
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            cursor.execute(
+                """
+                SELECT s.selection_payload, s.selection_digest,
+                       i.installation_generation, i.source_type, i.authority_digest, i.enabled
+                FROM connector_runtime.current_google_drive_document_state AS h
+                JOIN connector_runtime.google_drive_document_state AS s
+                  USING (tenant_id, source_instance_id, connector_installation_id,
+                         installation_generation, file_id, selection_digest)
+                JOIN connector_runtime.ingestion_installations AS i
+                  USING (tenant_id, source_instance_id, connector_installation_id)
+                JOIN connector_runtime.current_google_drive_root_custody AS r
+                  ON r.tenant_id=s.tenant_id AND r.source_instance_id=s.source_instance_id
+                 AND r.connector_installation_id=s.connector_installation_id
+                 AND r.installation_generation=s.installation_generation
+                 AND r.root_file_id=s.root_file_id
+                 AND r.stable_inventory_digest=s.stable_inventory_digest
+                 AND r.receipt_digest=s.root_receipt_digest
+                WHERE h.tenant_id=%s AND h.source_instance_id=%s
+                  AND h.connector_installation_id=%s AND h.file_id=%s
+                FOR SHARE OF h, i, r
+                """,
+                (*key, file_id),
+            )
+            row = cursor.fetchone()
+            selection = _selection_from_row(authority, row)
+            yield (
+                None
+                if selection is None
+                else (selection, _adapt_selection(selection, authority, objects))
+            )
+
     def current(
         self,
         authority: GoogleDriveInstallationAuthorityV1,
@@ -412,27 +465,7 @@ class PostgresGoogleDriveDocumentState:
                 (*key, file_id),
             )
             row = cursor.fetchone()
-        if row is None or (
-            row["installation_generation"] != authority.installation_generation
-            or row["source_type"] != "google_drive"
-            or row["authority_digest"] != _authority_digest(authority)
-            or row["enabled"] is not True
-        ):
-            return None
-        payload = row["selection_payload"]
-        if type(payload) is not dict or _payload_digest(payload) != row["selection_digest"]:
-            raise GoogleDriveAcquisitionError("Google Drive current document state is corrupted")
-        try:
-            selection = GoogleDriveCurrentDocumentSelectionV1.model_validate_json(
-                json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":")),
-                strict=True,
-            )
-        except ValidationError as error:
-            raise GoogleDriveAcquisitionError(
-                "Google Drive current document state is corrupted"
-            ) from error
-        _validate_selection_authority(authority, selection)
-        return selection
+        return _selection_from_row(authority, row)
 
     def current_adaptation(
         self,
@@ -443,6 +476,33 @@ class PostgresGoogleDriveDocumentState:
     ) -> GoogleDriveDocumentAdaptationV1 | None:
         selection = self._load_current(authority, file_id)
         return None if selection is None else _adapt_selection(selection, authority, objects)
+
+
+def _selection_from_row(
+    authority: GoogleDriveInstallationAuthorityV1,
+    row: dict[str, Any] | None,
+) -> GoogleDriveCurrentDocumentSelectionV1 | None:
+    if row is None or (
+        row["installation_generation"] != authority.installation_generation
+        or row["source_type"] != "google_drive"
+        or row["authority_digest"] != _authority_digest(authority)
+        or row["enabled"] is not True
+    ):
+        return None
+    payload = row["selection_payload"]
+    if type(payload) is not dict or _payload_digest(payload) != row["selection_digest"]:
+        raise GoogleDriveAcquisitionError("Google Drive current document state is corrupted")
+    try:
+        selection = GoogleDriveCurrentDocumentSelectionV1.model_validate_json(
+            json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":")),
+            strict=True,
+        )
+    except ValidationError as error:
+        raise GoogleDriveAcquisitionError(
+            "Google Drive current document state is corrupted"
+        ) from error
+    _validate_selection_authority(authority, selection)
+    return selection
 
 
 def _validate_receipt_authority(
