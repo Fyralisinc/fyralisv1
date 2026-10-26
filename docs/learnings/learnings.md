@@ -7295,3 +7295,14 @@ Future guardrail: expand the restriction only from the exact prior inventory, va
 before mutation and commit all scope heads plus their route/Evidence invalidations in one database
 transaction. Keep refresh work outside that transaction: uncertain provider reads must never delay
 the immediate fail-closed restriction, and they must not be mistaken for restoration authority.
+
+## LRN-20261026-INGESTION-145 — A retry receipt must describe the result, not transient CAS input
+
+Compare-and-swap needs the predecessor observed before an external read, but that predecessor is no
+longer current after a successful commit. Including it in a completion receipt makes an otherwise
+identical retry produce different proof even when all selected bytes and policy are unchanged.
+
+Future guardrail: use the predecessor only as an internal concurrency fence and make the public
+receipt identify the requested action plus resulting immutable lineage. Prove that retry returns the
+same receipt and adds no custody writes. If avoiding the repeated provider read becomes necessary,
+add a durable execution journal rather than weakening the current-selection compare-and-swap.

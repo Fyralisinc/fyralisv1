@@ -5112,7 +5112,10 @@ does not authorize another Codex CLI call.
   refetch or plan-persistence path exists yet. C17A2g14-local now executes only inventory-proven
   tracked-file/root restrictions through one atomic C8 authority revision. A restriction parks
   affected routes and hides already-stored Evidence without deleting it; refresh, membership
-  inspection, restoration, provider reads and Think remain absent.
+  inspection, restoration, provider reads and Think remain absent. C17A2g15-local now executes one
+  tracked-file refresh through the complete content/permission fence, confirmed raw custody and
+  current-document compare-and-swap. It advances only immutable current lineage; canonical Evidence
+  reconciliation, access restoration and Think remain absent.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21048,3 +21051,38 @@ Lifecycle accounting:
   deployed/Think behavior.
 - Deferred: durable plan admission/composition, stable metadata/content/permission refetch,
   membership entry/move-out, selection replacement, restoration, live qualification and activation.
+
+## 2026-10-26 — C17A2g15 refreshes tracked Drive lineage through existing custody
+
+Tests first required one exact `refresh_tracked_file` action to replay the current root inventory,
+validate trusted policy before provider access, bracket the document read with equal complete
+permission observations, custody both lineages and compare-and-swap a new immutable document
+selection. A concurrent selector advancing after the read begins now wins; the refresh fails rather
+than overwriting it. Non-refresh actions and policy-generation drift fail before the client runs.
+The first test setup reused a transport-only Docs response with no supported body content, and the
+existing normalizer correctly rejected it; the proof now uses the immutable nonempty structural
+fixture instead of weakening semantic admission.
+
+Self-review removed the predecessor digest from the returned receipt because it changes after a
+successful retry even when the selected lineage is identical. The revised receipt is a stable
+function of the plan/action and resulting custody/selection. Exact retry rereads the provider fence
+but writes no additional raw object or broker publication and returns the same receipt. Durable
+plan execution can eliminate that reread later; this boundary does not pretend process-local
+orchestration already supplies a restart journal.
+
+Validation passed the new disposable-PostgreSQL refresh, replay, custody-idempotence, race and
+pre-I/O rejection proofs plus the full Drive regression slice. Strict source typing, Ruff,
+architecture, contract-snapshot and release checks are recorded at closeout.
+
+Lifecycle accounting:
+
+- Added: one versioned tracked-refresh receipt, one composition service and three provider-free
+  integration proofs.
+- Modified: Drive completion plan and implementation records only. No existing runtime, contract,
+  schema, migration or deployed configuration changed.
+- Superseded, retired or deleted: nothing; all root/document/permission custody and current-state
+  implementations remain the sole primitives and are reused directly.
+- Preserved: restriction-first C8 behavior, canonical Evidence, grounding, downstream batching,
+  every other source and disabled live/deployed/Think behavior.
+- Deferred: durable plan admission/restart, refreshed Evidence reconciliation, guarded grounding,
+  authorization restoration, untracked membership, root refresh, live qualification and activation.

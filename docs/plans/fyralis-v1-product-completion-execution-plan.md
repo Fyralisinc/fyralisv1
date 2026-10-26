@@ -966,6 +966,15 @@ while stale or conflicting versions roll back the whole root operation. Refresh 
 inspection actions are reported as deferred and perform no provider read, content selection,
 restoration, projection or Think work in this boundary.
 
+C17A2g15-local executes one already-tracked file refresh through the existing complete provider
+fence. It replays the exact current root custody, validates the inventory-bound action and trusted
+permission policy before I/O, brackets the Docs read with complete permission reads, gives the
+document and permission pages confirmed raw custody, and compare-and-swap selects the resulting
+immutable document lineage against the prior current selection. Concurrent selection changes fail
+without overwrite, and exact retry returns the same receipt and adds no raw object or publication.
+This boundary does not project the refreshed selection to Evidence, restore a restricted route,
+inspect untracked membership, refresh an entire root, deploy a worker or invoke Think.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1118,6 +1127,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g12-local — locally complete | Durable incremental Google Drive change recovery | A distinct per-root change resource starts from the exact current root receipt's terminal token, custodies each bounded page before durable cursor advancement and resumes post-custody interruption without refetch or republish; change facts remain semantically inert |
 | C17A2g13-local — locally complete | Inventory-bound Drive lifecycle decision core | Exact authority, root inventory and change-page digests produce only refresh, membership-inspection or fail-closed restriction actions; untracked removals create no state mutation and `removed` is never promoted to deletion |
 | C17A2g14-local — locally complete | Atomic Drive restriction execution | Inventory-proven tracked-file/root restrictions atomically revoke current file scopes through the sole C8 authority path, parking routes and hiding stored Evidence without deletion claims; refresh, membership inspection, restoration and provider reads remain inert |
+| C17A2g15-local — locally complete | Custodied tracked-file refresh selection | One exact tracked-file refresh reuses the complete content/permission fence, confirmed raw custody and current-document compare-and-swap; retry is content-idempotent and concurrent selection changes cannot be overwritten, while Evidence projection and restoration remain absent |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

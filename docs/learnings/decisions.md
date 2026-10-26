@@ -11486,3 +11486,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable-PostgreSQL proofs for file restriction, stored-Evidence denial, route
   parking, idempotent replay, root-wide atomic rollback on stale authority, deferred refresh and
   rejection of out-of-inventory or cross-authority plans.
+
+## DEC-20261026-421 — Refresh tracked Drive files through custody before current selection
+
+- Status: accepted for local/provider-free C17A2g15; Evidence reconciliation, restoration,
+  deployed composition and live behavior remain unapproved.
+- Context: a tracked change must not replace current document state from an unfenced read, mix new
+  content with old permissions, or overwrite a selection advanced concurrently. Existing Drive
+  components already provide complete root replay, content/permission fencing, confirmed raw
+  custody and compare-and-swap document selection.
+- Decision: execute exactly one `refresh_tracked_file` action only after revalidating its current
+  root inventory and trusted permission policy. Read the document between complete equal permission
+  observations, custody both lineages, then select the immutable result against the exact previous
+  selection digest. Keep plan admission, Evidence projection and authorization restoration outside
+  this service.
+- Consequences: current content/access lineage advances only from auditable bytes and cannot clobber
+  a concurrent update. Same-input retry returns the same receipt without another raw write or broker
+  publication, although the provider fence is intentionally reread until durable plan execution is
+  composed. A refresh does not itself make a previously restricted route visible.
+- Evidence: disposable-PostgreSQL and in-memory custody tests for exact refresh selection, replay
+  identity/no additional custody, compare-and-swap race rejection, non-refresh rejection and policy
+  drift rejection before provider access.
