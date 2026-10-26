@@ -5106,6 +5106,10 @@ does not authorize another Codex CLI call.
   durable cursor advancement. A post-custody interruption resumes from retained bytes without
   provider refetch or republish. Reported removal facts remain inert; no lifecycle, refetch,
   projection, route, grounding or Think behavior was added.
+  C17A2g13-local now binds each page to the exact stable selected-root inventory and emits only a
+  deterministic process-local refresh, membership-inspection or restriction plan. A tracked
+  removal restricts without claiming deletion; an untracked removal creates no action. No provider
+  refetch, persistence or state-changing consumer exists yet.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20974,3 +20978,33 @@ Lifecycle accounting:
   Think behavior.
 - Deferred: explicit removal/trash/move-out/permission interpretation, stable refetch and current
   selection update, live provider qualification, load, deployment and activation.
+
+## 2026-10-26 — C17A2g13 defines inventory-bound Drive lifecycle decisions
+
+Tests first fixed the semantic distinction exposed by the provider feed. A changed tracked file is
+eligible for a complete refresh, while a changed untracked file requires metadata membership
+inspection because the My Drive feed is broader than one selected folder. An explicit removal
+restricts only a file already present in the exact stable inventory; an untracked removal creates
+no state work. Exact Shared Drive changes refresh or restrict that selected root. The plan retains
+source order and is bound to authority, installation generation, inventory digest and page digest.
+
+Self-review verified that neither contract names deletion and that changing only the inventory
+changes the decision and its digest lineage. Empty pages produce explicit empty plans. Authority,
+root and Shared Drive mismatches fail closed. This is deliberately the executable policy core only:
+it performs no HTTP, database, Evidence, route, authorization, grounding or Think operation.
+
+Validation passed the six new immutable policy tests, the complete Google Drive regression slice,
+strict source typing, Ruff, architecture, public-contract and release-input checks. The complete
+connector suite is recorded at closeout.
+
+Lifecycle accounting:
+
+- Added: one versioned lifecycle-plan/action contract, pure inventory-bound planner and immutable
+  tracked/untracked/file/root decision tests.
+- Modified: Drive exports/public snapshot, completion plan and implementation records. No runtime
+  worker, schema, migration or deployment configuration changed.
+- Superseded, retired or deleted: nothing; no alternate lifecycle executor exists.
+- Preserved: raw acquisition/custody, current root/document selections, Evidence, grounding, C8
+  authorization, downstream batching, every other source and disabled live/deployed/Think state.
+- Deferred: stable metadata/content/permission refetch, durable plan persistence/execution,
+  current-head transitions, route restriction/restoration, live qualification and activation.

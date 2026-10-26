@@ -25,6 +25,11 @@ from fyralis.connectors.google_drive.governed import (
     google_drive_incremental_change_resource_v1,
     google_drive_selected_root_resources_v1,
 )
+from fyralis.connectors.google_drive.lifecycle import (
+    GoogleDriveChangePlanV1,
+    GoogleDriveLifecycleActionV1,
+    plan_google_drive_change_page_v1,
+)
 from fyralis.connectors.google_drive.normalization import (
     GoogleDocsStructuralNormalizationV1,
     GoogleDriveDocumentNormalizationError,
@@ -68,6 +73,7 @@ __all__ = [
     "GoogleDriveCapturedPageV1",
     "GoogleDriveCapturedPermissionPageV1",
     "GoogleDriveChangePageV1",
+    "GoogleDriveChangePlanV1",
     "GoogleDriveChangeV1",
     "GoogleDriveConsistentDocumentReadV1",
     "GoogleDriveConsistentPermissionFenceV1",
@@ -82,6 +88,7 @@ __all__ = [
     "GoogleDriveDocumentNormalizationError",
     "GoogleDriveGovernedAcquisitionWorker",
     "GoogleDriveInstallationAuthorityV1",
+    "GoogleDriveLifecycleActionV1",
     "GoogleDrivePermissionBindingV1",
     "GoogleDrivePermissionCustodyReceiptV1",
     "GoogleDrivePermissionDetailV1",
@@ -107,6 +114,7 @@ __all__ = [
     "google_drive_incremental_change_resource_v1",
     "google_drive_selected_root_resources_v1",
     "normalize_google_drive_document_custody_v1",
+    "plan_google_drive_change_page_v1",
     "replay_google_drive_document_custody_v1",
     "replay_google_drive_permission_custody_v1",
     "replay_google_drive_root_custody_v1",

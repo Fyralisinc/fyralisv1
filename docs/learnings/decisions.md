@@ -11436,8 +11436,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   root receipt is selected. Bootstrap that resource from the receipt's terminal token, then use its
   durable cursor. Parse one strict bounded provider page at a time, retain every source-reported
   file/drive/removal fact without interpretation, confirm V2 object and broker custody, recheck
-  current authority/root lineage and only then advance the cursor. Resume a custody-recorded attempt from
-  retained bytes rather than refetching or republishing it.
+  current authority/root lineage and only then advance the cursor. Resume a custody-recorded
+  attempt from retained bytes rather than refetching or republishing it.
 - Consequences: incremental progress is durable, bounded and isolated from root-bootstrap state;
   broker/custody failure or authority/root drift cannot advance the cursor. A `removed` flag remains
   a provider fact, not proof of deletion, move-out or revocation. Explicit lifecycle handling,
@@ -11445,3 +11445,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: strict page-shape/source-scope tests and disposable-PostgreSQL proofs for bootstrap from
   the selected root token, custody-before-cursor advancement and post-custody restart without a
   second HTTP request, object write or broker publication.
+
+## DEC-20261026-419 — Interpret Drive changes only against the exact selected-root inventory
+
+- Status: accepted for local/provider-free C17A2g13; refetch, durable execution, deployed
+  composition and live behavior remain unapproved.
+- Context: a My Drive feed can cover more than one selected folder, a changed file carries no
+  selected-root membership proof, and `removed` can mean deletion, move or lost access. Applying a
+  file event directly to selected-root state would either import unrelated files or invent a cause.
+- Decision: bind every lifecycle plan to the exact authority, installation generation, stable root
+  inventory digest and change-page digest. Refresh a changed tracked file; inspect membership for a
+  changed untracked file; restrict an explicitly removed tracked file without naming the cause; and
+  create no action for an untracked removal. For an exact selected Shared Drive change, refresh or
+  restrict the selected root. Preserve source order and never infer a transition from absence.
+- Consequences: the smallest semantic core is deterministic and fail-closed, while provider reads,
+  persistence and state mutation remain absent. An untracked file cannot enter a selected root
+  until metadata ancestry proves it, and a tracked removed file becomes unavailable before any
+  later cause-specific interpretation. Duplicate source facts remain visible in source order.
+- Evidence: immutable tests for tracked/untracked change, tracked/untracked removal, empty pages,
+  authority/inventory binding, selected Shared Drive actions and explicit absence of deletion
+  language from the plan.

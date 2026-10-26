@@ -944,10 +944,18 @@ C17A2g12-local resumes the provider change feed from the terminal token retained
 current root receipt. The bootstrap worker registers a distinct per-root change resource; each
 bounded page preserves strict source-reported file/drive/removal facts, receives shared V2
 object-plus-broker custody and advances the shared durable cursor only after that custody is
-confirmed. A
-post-custody restart replays the retained bytes without another provider call or publication.
+confirmed. A post-custody restart replays the retained bytes without another provider call or
+publication.
 This boundary deliberately does not interpret a `removed` fact as deletion, move-out or access
 revocation and does not refetch, project, release, ground or route any changed file.
+
+C17A2g13-local defines the source-fact lifecycle decision core before any state mutation. It binds
+one change page to the exact authority and stable root inventory. A changed tracked file requires a
+full refresh, an untracked changed file requires membership inspection, and an explicitly removed
+tracked file requires restriction without claiming deletion. Untracked removals create
+no work because the selected-root inventory proves no existing tracked state for that file. Exact
+Shared Drive changes refresh or restrict the selected root. The plan is deterministic and digest-
+bound but remains process-local: refetch, persistence and lifecycle execution are later gates.
 
 ### P7F: Object-resolution hardening after the functional V1 path
 
@@ -1099,6 +1107,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g10-local — locally complete | Current Google Docs route authorization | Exact installation/file/section heads enter the sole C8 evaluator; document entitlement is checked before READY, and file-scope revocation parks every section, clears route authorization and denies stored Evidence |
 | C17A2g11-local — locally complete | Trusted current Google Docs content/access selection | Immutable PostgreSQL history plus a generation/root-bound compare-and-swap head selects the exact content custody, permission custody and mapping policy; current projection replays that selection and corrupted, stale or unselected lineage fails closed |
 | C17A2g12-local — locally complete | Durable incremental Google Drive change recovery | A distinct per-root change resource starts from the exact current root receipt's terminal token, custodies each bounded page before durable cursor advancement and resumes post-custody interruption without refetch or republish; change facts remain semantically inert |
+| C17A2g13-local — locally complete | Inventory-bound Drive lifecycle decision core | Exact authority, root inventory and change-page digests produce only refresh, membership-inspection or fail-closed restriction actions; untracked removals create no state mutation and `removed` is never promoted to deletion |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
