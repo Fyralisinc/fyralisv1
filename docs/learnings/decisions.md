@@ -11423,3 +11423,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable-PostgreSQL tests for first selection, idempotent replay, expected-predecessor
   failure, missing-current-root rejection, generation fencing, payload tamper rejection and
   projection through the trusted current-state entry point.
+
+## DEC-20261026-418 — Checkpoint Drive changes only after raw custody
+
+- Status: accepted for local/provider-free C17A2g12; provider interpretation, deployed composition
+  and live behavior remain unapproved.
+- Context: the stable root receipt already retains the exact terminal Drive change token, while the
+  shared acquisition state already provides leased cursor compare-and-swap and restartable raw
+  custody. Re-running complete root crawls is not a safe substitute for consuming later provider
+  changes, and advancing a token before custody could permanently lose source facts.
+- Decision: register one distinct live change resource per selected root after its first complete
+  root receipt is selected. Bootstrap that resource from the receipt's terminal token, then use its
+  durable cursor. Parse one strict bounded provider page at a time, retain every source-reported
+  file/drive/removal fact without interpretation, confirm V2 object and broker custody, recheck
+  current authority/root lineage and only then advance the cursor. Resume a custody-recorded attempt from
+  retained bytes rather than refetching or republishing it.
+- Consequences: incremental progress is durable, bounded and isolated from root-bootstrap state;
+  broker/custody failure or authority/root drift cannot advance the cursor. A `removed` flag remains
+  a provider fact, not proof of deletion, move-out or revocation. Explicit lifecycle handling,
+  refetch/projection, live qualification and deployment remain later gates.
+- Evidence: strict page-shape/source-scope tests and disposable-PostgreSQL proofs for bootstrap from
+  the selected root token, custody-before-cursor advancement and post-custody restart without a
+  second HTTP request, object write or broker publication.

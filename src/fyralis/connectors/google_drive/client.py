@@ -19,6 +19,8 @@ from .types import (
     GoogleDriveCapturedPageKindV1,
     GoogleDriveCapturedPageV1,
     GoogleDriveCapturedPermissionPageV1,
+    GoogleDriveChangePageV1,
+    GoogleDriveChangeV1,
     GoogleDriveConsistentDocumentReadV1,
     GoogleDriveConsistentPermissionFenceV1,
     GoogleDriveDiscoveredFileV1,
@@ -30,6 +32,7 @@ from .types import (
     GoogleDriveStableRootCaptureV1,
     GoogleDriveStableRootInventoryV1,
     GoogleDriveTrustedRootV1,
+    _strict_json_object,
 )
 
 _FILE_FIELDS = "kind,id,name,mimeType,createdTime,modifiedTime,trashed,parents,driveId"
@@ -124,6 +127,10 @@ class GoogleDriveProviderFreeClientV1:
     def assert_current_authority(self) -> None:
         self._assert_current(self._configuration.authority)
 
+    @property
+    def max_change_pages(self) -> int:
+        return self._configuration.crawl_limits.max_change_pages
+
     def capture_selected_root_consistently(
         self, root_file_id: str
     ) -> GoogleDriveStableRootCaptureV1:
@@ -133,6 +140,113 @@ class GoogleDriveProviderFreeClientV1:
             stable_inventory=stable,
             pages=tuple(pages),
             stable_inventory_digest=_contract_digest(stable),
+        )
+
+    def fetch_change_page(self, root_file_id: str, cursor: str) -> GoogleDriveChangePageV1:
+        expected = self._configuration.authority
+        self._assert_current(expected)
+        if not expected.enabled:
+            raise GoogleDriveAcquisitionError("Google Drive connector is disabled")
+        root = next(
+            (item for item in expected.selected_roots if item.root_file_id == root_file_id),
+            None,
+        )
+        if root is None:
+            raise GoogleDriveAcquisitionError("Google Drive resource is outside selected roots")
+        if not cursor:
+            raise GoogleDriveAcquisitionError("Google Drive change cursor is malformed")
+        query: dict[str, str | int] = {
+            "pageToken": cursor,
+            "pageSize": min(self._configuration.crawl_limits.page_size, 1_000),
+            "spaces": "drive",
+            "supportsAllDrives": "true",
+            "includeItemsFromAllDrives": "true",
+            "includeRemoved": "true",
+            "fields": (
+                "kind,nextPageToken,newStartPageToken,changes(changeType,fileId,removed,driveId)"
+            ),
+        }
+        if root.shared_drive_id is None:
+            query["restrictToMyDrive"] = "true"
+        else:
+            query["driveId"] = root.shared_drive_id
+        try:
+            response = self._drive.get("/drive/v3/changes", query=query)
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise GoogleDriveAcquisitionError(str(error)) from error
+        page = self._change_page(expected, root, cursor, response.payload, response.raw)
+        self._assert_current(expected)
+        return page
+
+    def replay_change_page(
+        self, root_file_id: str, cursor: str, raw_response: bytes
+    ) -> GoogleDriveChangePageV1:
+        expected = self._configuration.authority
+        self._assert_current(expected)
+        root = next(
+            (item for item in expected.selected_roots if item.root_file_id == root_file_id),
+            None,
+        )
+        if root is None:
+            raise GoogleDriveAcquisitionError("Google Drive resource is outside selected roots")
+        page = self._change_page(
+            expected, root, cursor, _strict_json_object(raw_response), raw_response
+        )
+        self._assert_current(expected)
+        return page
+
+    def _change_page(
+        self,
+        expected: GoogleDriveInstallationAuthorityV1,
+        root: GoogleDriveTrustedRootV1,
+        cursor: str,
+        payload: dict[str, object],
+        raw_response: bytes,
+    ) -> GoogleDriveChangePageV1:
+        if (
+            not set(payload) <= {"kind", "changes", "nextPageToken", "newStartPageToken"}
+            or payload.get("kind") != "drive#changeList"
+            or type(payload.get("changes")) is not list
+        ):
+            raise GoogleDriveAcquisitionError("Google Drive returned malformed change list")
+        raw_changes = payload["changes"]
+        assert isinstance(raw_changes, list)
+        changes = tuple(_change(item) for item in raw_changes)
+        if any(
+            change.shared_drive_id != root.shared_drive_id
+            or (change.change_type == "drive" and root.shared_drive_id is None)
+            for change in changes
+        ):
+            raise GoogleDriveAcquisitionError(
+                "Google Drive change escaped its selected drive scope"
+            )
+        next_token = payload.get("nextPageToken")
+        new_token = payload.get("newStartPageToken")
+        if next_token is None:
+            if type(new_token) is not str or not new_token:
+                raise GoogleDriveAcquisitionError(
+                    "Google Drive returned incomplete terminal change list"
+                )
+            next_cursor = new_token
+            complete = True
+        else:
+            if new_token is not None or type(next_token) is not str or not next_token:
+                raise GoogleDriveAcquisitionError(
+                    "Google Drive returned malformed change pagination"
+                )
+            if next_token == cursor:
+                raise GoogleDriveAcquisitionError("Google Drive repeated a change cursor")
+            next_cursor = next_token
+            complete = False
+        return GoogleDriveChangePageV1(
+            installation_generation=expected.installation_generation,
+            root_file_id=root.root_file_id,
+            request_cursor=cursor,
+            next_cursor=next_cursor,
+            complete=complete,
+            changes=changes,
+            raw_response=raw_response,
+            raw_digest=hashlib.sha256(raw_response).hexdigest(),
         )
 
     def _stable_selected_root(
@@ -776,6 +890,29 @@ def _permission(raw: object) -> GoogleDrivePermissionV1:
         )
     except ValidationError as error:
         raise GoogleDriveAcquisitionError("Google Drive returned malformed permission") from error
+
+
+def _change(raw: object) -> GoogleDriveChangeV1:
+    if type(raw) is not dict:
+        raise GoogleDriveAcquisitionError("Google Drive returned malformed change record")
+    required = {"changeType", "removed"}
+    allowed = required | {"fileId", "driveId"}
+    if not required <= set(raw) or not set(raw) <= allowed:
+        raise GoogleDriveAcquisitionError("Google Drive returned malformed change record")
+    try:
+        return GoogleDriveChangeV1.model_validate(
+            {
+                "change_type": raw["changeType"],
+                "file_id": raw.get("fileId"),
+                "removed": raw["removed"],
+                "shared_drive_id": raw.get("driveId"),
+            },
+            strict=True,
+        )
+    except ValidationError as error:
+        raise GoogleDriveAcquisitionError(
+            "Google Drive returned malformed change record"
+        ) from error
 
 
 def _permission_digest(permissions: tuple[GoogleDrivePermissionV1, ...]) -> str:

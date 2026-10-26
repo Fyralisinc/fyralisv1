@@ -5748,6 +5748,170 @@
       "raw_digest"
     ]
   },
+  "fyralis.connectors.google_drive.types.GoogleDriveChangePageV1": {
+    "$defs": {
+      "GoogleDriveChangeV1": {
+        "additionalProperties": false,
+        "description": "One source-reported Drive change; interpretation is deliberately deferred.",
+        "properties": {
+          "change_type": {
+            "enum": [
+              "file",
+              "drive"
+            ],
+            "title": "Change Type",
+            "type": "string"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "File Id"
+          },
+          "removed": {
+            "title": "Removed",
+            "type": "boolean"
+          },
+          "shared_drive_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Shared Drive Id"
+          }
+        },
+        "required": [
+          "change_type",
+          "removed"
+        ],
+        "title": "GoogleDriveChangeV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "changes": {
+        "items": {
+          "$ref": "#/$defs/GoogleDriveChangeV1"
+        },
+        "title": "Changes",
+        "type": "array"
+      },
+      "complete": {
+        "title": "Complete",
+        "type": "boolean"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "next_cursor": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Next Cursor",
+        "type": "string"
+      },
+      "raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Digest",
+        "type": "string"
+      },
+      "raw_response": {
+        "format": "binary",
+        "title": "Raw Response",
+        "type": "string"
+      },
+      "request_cursor": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Request Cursor",
+        "type": "string"
+      },
+      "root_file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "Root File Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "installation_generation",
+      "root_file_id",
+      "request_cursor",
+      "next_cursor",
+      "complete",
+      "changes",
+      "raw_response",
+      "raw_digest"
+    ]
+  },
+  "fyralis.connectors.google_drive.types.GoogleDriveChangeV1": {
+    "additionalProperties": false,
+    "properties": {
+      "change_type": {
+        "enum": [
+          "file",
+          "drive"
+        ],
+        "title": "Change Type",
+        "type": "string"
+      },
+      "file_id": {
+        "anyOf": [
+          {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "File Id"
+      },
+      "removed": {
+        "title": "Removed",
+        "type": "boolean"
+      },
+      "shared_drive_id": {
+        "anyOf": [
+          {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Shared Drive Id"
+      }
+    },
+    "required": [
+      "change_type",
+      "removed"
+    ]
+  },
   "fyralis.connectors.google_drive.types.GoogleDriveConsistentDocumentReadV1": {
     "additionalProperties": false,
     "properties": {

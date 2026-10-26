@@ -5101,6 +5101,11 @@ does not authorize another Codex CLI call.
   Current reads verify the stored digest, replay raw custody and feed an explicit trusted projection
   entry point; pure caller-supplied adaptations retain replay/test value but no longer constitute a
   current-state claim.
+  C17A2g12-local now registers a separate per-root change resource after complete root selection,
+  starts it from that receipt's exact terminal token and custodies each strict bounded page before
+  durable cursor advancement. A post-custody interruption resumes from retained bytes without
+  provider refetch or republish. Reported removal facts remain inert; no lifecycle, refetch,
+  projection, route, grounding or Think behavior was added.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -20932,3 +20937,40 @@ Lifecycle accounting:
   grounding, sole C8 READY writer, every other source and disabled live/deployed/Think behavior.
 - Deferred: explicit removal/trash/move-out/permission lifecycle, incremental change-feed restart
   recovery, directory synchronization, live qualification, load, deployment and activation.
+
+## 2026-10-26 — C17A2g12 makes Drive change progress custody-first and restartable
+
+Tests first required a strict one-page Drive change contract to preserve file/drive identity and
+the provider's removal flag, reject ambiguous pagination and use the exact My Drive or Shared Drive
+scope. The governed bootstrap now registers a separate per-root change resource only after a
+complete root bundle is selected. Its first request starts from that receipt's terminal token;
+later requests start from the shared durable cursor. Each bounded page uses the shared V2 raw
+object-plus-confirmed-broker path, and cursor compare-and-swap occurs only after its custody receipt
+is durable.
+
+Self-review added the configured per-cycle change-page ceiling, selected-drive validation and a
+post-custody restart path. A worker interrupted after receipt persistence reconstructs the exact
+typed page from retained bytes and advances the original attempt with its original scheduling
+intent, without another provider request, object write or broker publication. Current installation
+authority and the exact root head are rechecked before cursor advancement. The page contract does
+not interpret `removed`; it cannot claim deletion, move-out, revocation or a current document.
+
+Validation passed all 59 Google Drive tests against a disposable PostgreSQL 16/pgvector container,
+including the new custody/restart cases, plus focused strict mypy and Ruff. Architecture, public
+contract snapshot, broader source typing and release checks are recorded at closeout.
+
+Lifecycle accounting:
+
+- Added: strict typed Drive change/page contracts, one-page provider-free reader/replayer, distinct
+  per-root incremental resource registration, custody-first cursor composition and restart proofs.
+- Modified: the existing governed Drive worker, public exports/snapshot, completion plan and
+  implementation records. No schema, migration or deployed configuration changed.
+- Superseded: repeated complete-root crawling as the only local post-bootstrap progress mechanism.
+  Root crawl remains the stable bootstrap/current-inventory proof; the separate change resource is
+  the sole local incremental token owner.
+- Retired or deleted: nothing. No compatibility flag or dual-write path was introduced.
+- Preserved: immutable root/document/permission/current-selection history, Evidence semantics,
+  grounding, C8 authorization, downstream batching, every other source and disabled live/deployed/
+  Think behavior.
+- Deferred: explicit removal/trash/move-out/permission interpretation, stable refetch and current
+  selection update, live provider qualification, load, deployment and activation.

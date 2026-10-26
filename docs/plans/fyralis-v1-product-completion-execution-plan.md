@@ -940,6 +940,15 @@ projection service has an explicit current-state entry point. Immutable historic
 pure adapter remain available for replay/tests, but neither independently claims currentness. This
 still adds no provider polling, lifecycle inference, deployed worker or Think activation.
 
+C17A2g12-local resumes the provider change feed from the terminal token retained by the exact
+current root receipt. The bootstrap worker registers a distinct per-root change resource; each
+bounded page preserves strict source-reported file/drive/removal facts, receives shared V2
+object-plus-broker custody and advances the shared durable cursor only after that custody is
+confirmed. A
+post-custody restart replays the retained bytes without another provider call or publication.
+This boundary deliberately does not interpret a `removed` fact as deletion, move-out or access
+revocation and does not refetch, project, release, ground or route any changed file.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1089,7 +1098,8 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g9-local — locally complete | Guarded Google Docs grounding bridge | Added/changed section members become collision-checked guarded routes and shared exact grounding work against one source-referenced Drive file Object; grounding completes pending authorization while readiness and Think claims remain empty |
 | C17A2g10-local — locally complete | Current Google Docs route authorization | Exact installation/file/section heads enter the sole C8 evaluator; document entitlement is checked before READY, and file-scope revocation parks every section, clears route authorization and denies stored Evidence |
 | C17A2g11-local — locally complete | Trusted current Google Docs content/access selection | Immutable PostgreSQL history plus a generation/root-bound compare-and-swap head selects the exact content custody, permission custody and mapping policy; current projection replays that selection and corrupted, stale or unselected lineage fails closed |
-| C17A2…live | Google Drive source certification | Restartable/incremental change-feed recovery, live revision-consistency behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
+| C17A2g12-local — locally complete | Durable incremental Google Drive change recovery | A distinct per-root change resource starts from the exact current root receipt's terminal token, custodies each bounded page before durable cursor advancement and resumes post-custody interruption without refetch or republish; change facts remain semantically inert |
+| C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |

@@ -251,6 +251,47 @@ class GoogleDriveStableRootCaptureV1(Contract):
         return self
 
 
+class GoogleDriveChangeV1(Contract):
+    """One source-reported Drive change; interpretation is deliberately deferred."""
+
+    change_type: Literal["file", "drive"]
+    file_id: GoogleDriveId | None = None
+    removed: bool
+    shared_drive_id: GoogleDriveId | None = None
+
+    @field_validator("file_id", "shared_drive_id")
+    @classmethod
+    def change_ids_are_opaque_and_path_safe(cls, value: str | None) -> str | None:
+        return None if value is None else _drive_id(value)
+
+    @model_validator(mode="after")
+    def identity_matches_change_type(self) -> GoogleDriveChangeV1:
+        if self.change_type == "file" and self.file_id is None:
+            raise ValueError("Google Drive file change requires a file identity")
+        if self.change_type == "drive" and (
+            self.file_id is not None or self.shared_drive_id is None
+        ):
+            raise ValueError("Google Drive drive change requires only a shared-drive identity")
+        return self
+
+
+class GoogleDriveChangePageV1(Contract):
+    installation_generation: PositiveInteger
+    root_file_id: GoogleDriveId
+    request_cursor: NonBlank
+    next_cursor: NonBlank
+    complete: bool
+    changes: tuple[GoogleDriveChangeV1, ...]
+    raw_response: bytes
+    raw_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @model_validator(mode="after")
+    def raw_response_matches_digest(self) -> GoogleDriveChangePageV1:
+        if sha256(self.raw_response).hexdigest() != self.raw_digest:
+            raise ValueError("Google Drive change page digest does not match bytes")
+        return self
+
+
 class GoogleDriveCustodiedPageV1(Contract):
     sequence: Annotated[int, Field(ge=0)]
     kind: GoogleDriveCapturedPageKindV1
