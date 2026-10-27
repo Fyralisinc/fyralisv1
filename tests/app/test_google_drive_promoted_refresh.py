@@ -7,6 +7,9 @@ import psycopg
 from fyralis.app.authorization import AuthorizationCoordinator, ScopeAuthorizationV1
 from fyralis.app.google_drive_custodied_membership import GoogleDriveCustodiedMembershipService
 from fyralis.app.google_drive_lifecycle_journal import GoogleDriveLifecycleJournal
+from fyralis.app.google_drive_lifecycle_successor_state import (
+    PostgresGoogleDriveLifecycleSuccessorState,
+)
 from fyralis.app.google_drive_promoted_refresh import GoogleDrivePromotedRefreshService
 from fyralis.app.google_drive_successor_promotion import (
     GoogleDriveLifecycleSuccessorPromotionService,
@@ -88,14 +91,22 @@ def _promoted_refresh(connection_factory):
         )
         .result
     )
+    successors = PostgresGoogleDriveLifecycleSuccessorState(connection_factory)
+    successors.stage(
+        plan,
+        prior_root_receipt=prior,
+        successor_root_receipt=successor,
+        authority=authority,
+        objects=objects,
+    )
     promotion = GoogleDriveLifecycleSuccessorPromotionService(
         roots=roots,
         journal=journal,
         objects=objects,
+        successors=successors,
     ).promote(
         plan,
         prior_root_receipt=prior,
-        successor_root_receipt=successor,
         authority=authority,
         now=NOW,
     )

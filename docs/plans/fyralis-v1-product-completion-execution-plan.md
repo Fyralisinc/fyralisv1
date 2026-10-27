@@ -1147,6 +1147,13 @@ after a successful claim. A `refresh_selected_root` action now records one typed
 custody-lineage completion without selecting the successor current. Promotion and all post-
 promotion document work remain separate boundaries.
 
+C17A2g32d-local closes the remaining successor-selection escape hatch in terminal promotion. The
+promotion service no longer accepts a successor receipt from its caller. It loads the immutable
+plan stage after proving every action complete, binds membership and selected-root-refresh results
+to that digest, replays custody and selects it only while the exact prior remains current. Exact
+promotion replay stays stable and a concurrent current-root change remains a hard failure. Worker-
+driven terminal invocation and post-promotion document effects remain separate next boundaries.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1319,6 +1326,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g32a-local — locally complete | Restartable single-action Drive worker core | One call leases and completes one supported ordered lifecycle action through existing typed services; selected-root refresh fails before claim, while promotion and post-promotion effects remain uncomposed |
 | C17A2g32b-local — locally complete | Durable plan-wide successor stage | One exact custodied successor root is immutably staged per admitted plan only while its prior root remains current; every later membership/root-refresh action can converge on that same receipt |
 | C17A2g32c-local — locally complete | Provider-free successor capture and stage-backed actions | Restrictions remain fail-closed before capture; exact retry resumes before provider I/O; successor-dependent actions require the stage and root refresh completes without promotion |
+| C17A2g32d-local — locally complete | Stage-backed terminal promotion | Promotion accepts no caller successor, requires complete matching action lineage and selects only the immutable staged receipt while the exact prior is current |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

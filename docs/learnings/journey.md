@@ -5140,8 +5140,9 @@ does not authorize another Codex CLI call.
   supported ordered lifecycle action per invocation through the durable journal. Selected-root
   refresh remains disabled, while C17A2g32b-local now stages one exact shared successor receipt per
   plan under the locked current prior root. C17A2g32c-local captures that successor once and makes
-  it the worker's sole input, including non-promoting root-refresh completion. Promotion,
-  post-promotion effects, deployed composition and live provider qualification remain open.
+  it the worker's sole input, including non-promoting root-refresh completion. C17A2g32d makes that
+  same stage the sole terminal-promotion input. Automatic promotion, post-promotion effects,
+  deployed composition and live provider qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21771,3 +21772,30 @@ Lifecycle accounting:
   promotion services and all unrelated source/runtime paths.
 - Deferred: terminal staged-successor promotion, idempotent post-promotion document work, deployed
   composition, live qualification and activation.
+
+## 2026-10-27 — C17A2g32d makes staged lineage the sole promotion authority
+
+Tests first removed the successor receipt from every promotion call. Promotion now proves plan
+completion, loads the tenant/plan stage, verifies its exact prior digest, replays custody and checks
+all membership or selected-root-refresh completion digests before changing current root state.
+Missing stage, a different completed successor and a competing current root all fail; exact replay
+returns the same promotion.
+
+No schema, acquisition, Evidence, grounding, authorization-release, Think, deployment or live-
+provider surface changed. The existing promoted-refresh and newly-visible-document services remain
+deliberately separate consumers after promotion.
+
+All 115 Google Drive connector/application tests pass against disposable PostgreSQL. Repository-
+wide Ruff, strict mypy over 281 source files, architecture, public-contract snapshot, release-input,
+touched-file formatting and diff checks pass. The whole-repository formatter remains separately
+non-green on the same 97 pre-existing files.
+
+Lifecycle accounting:
+
+- Added: stage lookup and selected-root-refresh result reconciliation in terminal promotion.
+- Modified: all promotion tests/consumers now stage the successor and pass no caller successor.
+- Superseded and retired: `successor_root_receipt` as a promotion input.
+- Preserved: exact prior input, current-root conditional selection, replay receipt and downstream
+  promoted-refresh/new-document service contracts.
+- Deferred: automatic terminal invocation by the worker, idempotent post-promotion document work,
+  deployed composition, live qualification and activation.

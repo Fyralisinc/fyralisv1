@@ -9,6 +9,9 @@ from pydantic import SecretStr
 from fyralis.app.google_drive_lifecycle_journal import (
     GoogleDriveCustodiedMembershipResultV1,
 )
+from fyralis.app.google_drive_lifecycle_successor_state import (
+    PostgresGoogleDriveLifecycleSuccessorState,
+)
 from fyralis.app.google_drive_newly_visible_document import (
     GoogleDriveNewlyVisibleDocumentService,
 )
@@ -104,14 +107,22 @@ def _promoted_entry(connection_factory):
         authority=authority,
     )
     roots = PostgresGoogleDriveRootCustody(connection_factory)
+    successors = PostgresGoogleDriveLifecycleSuccessorState(connection_factory)
+    successors.stage(
+        plan,
+        prior_root_receipt=prior,
+        successor_root_receipt=successor,
+        authority=authority,
+        objects=objects,
+    )
     promotion = GoogleDriveLifecycleSuccessorPromotionService(
         roots=roots,
         journal=journal,
         objects=objects,
+        successors=successors,
     ).promote(
         plan,
         prior_root_receipt=prior,
-        successor_root_receipt=successor,
         authority=authority,
         now=NOW,
     )

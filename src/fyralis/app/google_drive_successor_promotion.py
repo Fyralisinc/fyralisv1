@@ -18,6 +18,9 @@ from fyralis.connectors import (
 from fyralis.foundation import Contract
 
 from .google_drive_lifecycle_journal import GoogleDriveLifecycleJournal
+from .google_drive_lifecycle_successor_state import (
+    PostgresGoogleDriveLifecycleSuccessorState,
+)
 
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
@@ -42,26 +45,24 @@ class GoogleDriveLifecycleSuccessorPromotionService:
         roots: PostgresGoogleDriveRootCustody,
         journal: GoogleDriveLifecycleJournal,
         objects: RawObjectReader,
+        successors: PostgresGoogleDriveLifecycleSuccessorState,
     ) -> None:
         self._roots = roots
         self._journal = journal
         self._objects = objects
+        self._successors = successors
 
     def promote(
         self,
         plan: GoogleDriveChangePlanV1,
         *,
         prior_root_receipt: GoogleDriveRootCustodyReceiptV1,
-        successor_root_receipt: GoogleDriveRootCustodyReceiptV1,
         authority: GoogleDriveInstallationAuthorityV1,
         now: datetime,
     ) -> GoogleDriveLifecycleSuccessorPromotionV1:
         value = GoogleDriveChangePlanV1.model_validate(plan.model_dump(mode="python"), strict=True)
         prior = GoogleDriveRootCustodyReceiptV1.model_validate(
             prior_root_receipt.model_dump(mode="python"), strict=True
-        )
-        successor = GoogleDriveRootCustodyReceiptV1.model_validate(
-            successor_root_receipt.model_dump(mode="python"), strict=True
         )
         trusted = GoogleDriveInstallationAuthorityV1.model_validate(
             authority.model_dump(mode="python"), strict=True
@@ -71,10 +72,14 @@ class GoogleDriveLifecycleSuccessorPromotionService:
             tenant_id=trusted.tenant_id,
             plan_digest=plan_digest,
         )
+        staged = self._successors.load(trusted.tenant_id, plan_digest)
+        prior_digest = _digest(prior.model_dump(mode="json"))
+        if staged is None or staged.prior_root_receipt_digest != prior_digest:
+            raise ValueError("Google Drive lifecycle successor is not staged for exact prior root")
+        successor = staged.successor_root_receipt
         prior_stable = replay_google_drive_root_custody_v1(prior, trusted, objects=self._objects)
         replay_google_drive_root_custody_v1(successor, trusted, objects=self._objects)
-        prior_digest = _digest(prior.model_dump(mode="json"))
-        successor_digest = _digest(successor.model_dump(mode="json"))
+        successor_digest = staged.successor_root_receipt_digest
         if (
             value.root_file_id != prior.root_file_id
             or value.root_file_id != successor.root_file_id
@@ -82,7 +87,7 @@ class GoogleDriveLifecycleSuccessorPromotionService:
             or prior.stable_inventory_digest == successor.stable_inventory_digest
         ):
             raise ValueError("Google Drive lifecycle successor lineage is invalid")
-        observed = _membership_successor_receipt_digests(payloads)
+        observed = _completed_successor_receipt_digests(payloads)
         if observed and observed != {successor_digest}:
             raise ValueError("Google Drive lifecycle successor does not match completed actions")
 
@@ -108,14 +113,17 @@ class GoogleDriveLifecycleSuccessorPromotionService:
         )
 
 
-def _membership_successor_receipt_digests(
+def _completed_successor_receipt_digests(
     payloads: tuple[dict[str, object], ...],
 ) -> set[str]:
     result: set[str] = set()
     for payload in payloads:
         schema = payload.get("schema_version")
         membership: object
-        if schema == "google-drive-custodied-membership-result-v1":
+        if schema in {
+            "google-drive-custodied-membership-result-v1",
+            "google-drive-selected-root-refresh-result-v1",
+        }:
             membership = payload
         elif schema in {
             "google-drive-visibility-loss-completion-result-v1",

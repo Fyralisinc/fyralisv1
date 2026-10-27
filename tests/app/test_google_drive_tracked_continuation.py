@@ -11,6 +11,9 @@ from fyralis.app.google_drive_lifecycle_journal import (
     GoogleDriveLifecycleJournal,
     GoogleDriveTrackedContinuationResultV1,
 )
+from fyralis.app.google_drive_lifecycle_successor_state import (
+    PostgresGoogleDriveLifecycleSuccessorState,
+)
 from fyralis.app.google_drive_successor_promotion import (
     GoogleDriveLifecycleSuccessorPromotionService,
 )
@@ -107,14 +110,22 @@ def test_still_visible_tracked_action_completes_before_successor_promotion(
     assert completed.result.membership.resolution.disposition == (
         "remains_visible_in_selected_root"
     )
+    successors = PostgresGoogleDriveLifecycleSuccessorState(connection_factory)
+    successors.stage(
+        plan,
+        prior_root_receipt=prior,
+        successor_root_receipt=successor,
+        authority=authority,
+        objects=objects,
+    )
     GoogleDriveLifecycleSuccessorPromotionService(
         roots=PostgresGoogleDriveRootCustody(connection_factory),
         journal=journal,
         objects=objects,
+        successors=successors,
     ).promote(
         plan,
         prior_root_receipt=prior,
-        successor_root_receipt=successor,
         authority=authority,
         now=NOW,
     )

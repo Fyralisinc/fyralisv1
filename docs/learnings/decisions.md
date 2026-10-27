@@ -11875,3 +11875,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   later stages rather than accidental root-refresh side effects.
 - Evidence: mock-provider no-recapture proof and disposable-PostgreSQL restriction-before-capture,
   missing-stage-before-refresh-claim, worker restart and root-refresh-without-promotion tests.
+
+## DEC-20261027-441 — Terminal promotion consumes only the durable plan successor
+
+- Status: accepted for local/provider-free C17A2g32d; automatic worker promotion,
+  post-promotion effects, deployed composition and live provider behavior remain unapproved.
+- Context: migrating action execution to the staged successor while leaving promotion's caller-
+  supplied successor argument active would preserve a second authority at the most consequential
+  state transition.
+- Decision: remove the successor argument from promotion. After proving the plan complete, load the
+  exact stage by tenant and plan digest, require its prior-receipt digest to match the supplied exact
+  prior, replay custody, reconcile every completed membership/root-refresh result to that one
+  successor digest, and select it only if the prior remains current.
+- Consequences: callers cannot substitute a successor during promotion. Existing promotion replay,
+  competing-current rejection and downstream promoted-refresh contracts remain unchanged. The
+  action worker does not yet invoke promotion automatically.
+- Evidence: disposable-PostgreSQL incomplete-plan, missing-stage, mismatched-completion,
+  exact-replay and competing-current tests plus promoted-document regressions.
