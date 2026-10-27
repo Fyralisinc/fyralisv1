@@ -11946,3 +11946,19 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   adds no provider call, Evidence, grounding, route or Think effect by itself.
 - Evidence: disposable-PostgreSQL exact preparation/replay, both work kinds, mixed-plan filtering,
   lease-expiry recovery, typed completion/replay, collision and forged-promotion tests.
+
+## DEC-20261027-445 — Observation time is part of the durable post-promotion obligation
+
+- Status: accepted for local/provider-free C17A2g32h; provider-effect worker composition,
+  deployment and live provider behavior remain unapproved.
+- Context: document selection includes `observed_at`. Deriving it from each worker attempt would
+  make an otherwise exact retry produce a different selection identity and collide after provider
+  I/O.
+- Decision: persist one timezone-aware observation time on first work preparation and carry it in
+  every claim. Exact preparation replay does not rewrite it. A row without this value fails claim
+  validation rather than receiving an inferred timestamp.
+- Consequences: the future worker can retry acquisition with stable selection semantics. Migration
+  009 is additive/nullable only for upgrade safety; active producers always populate the field and
+  active consumers fail closed on null.
+- Evidence: both tracked and newly visible expiry/replay tests assert the original preparation time,
+  plus migration/release checks.

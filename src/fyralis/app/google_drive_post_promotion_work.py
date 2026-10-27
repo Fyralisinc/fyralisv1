@@ -60,6 +60,7 @@ class GoogleDrivePostPromotionClaimV1(Contract):
     input: WorkInput
     promotion_digest: Digest
     promotion: GoogleDriveLifecycleSuccessorPromotionV1
+    observed_at: datetime
     attempt_number: Annotated[int, Field(ge=1)]
     worker_id: Annotated[str, Field(min_length=1)]
     lease_expires_at: datetime
@@ -158,6 +159,9 @@ class PostgresGoogleDrivePostPromotionWork:
             for payload in payloads
             if (item := _work_from_payload(payload, promoted)) is not None
         )
+        observed_at = self._clock.now()
+        if observed_at.tzinfo is None:
+            raise ValueError("Google Drive post-promotion clock must be timezone-aware")
         with (
             self._connect() as connection,
             connection.transaction(),
@@ -188,8 +192,8 @@ class PostgresGoogleDrivePostPromotionWork:
                     INSERT INTO connector_runtime.google_drive_post_promotion_work (
                         tenant_id, plan_digest, change_sequence, work_kind, file_id,
                         input_digest, input_payload,
-                        promotion_digest, promotion_payload, work_state
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'PENDING')
+                        promotion_digest, promotion_payload, observed_at, work_state
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'PENDING')
                     ON CONFLICT DO NOTHING
                     """,
                     (
@@ -202,6 +206,7 @@ class PostgresGoogleDrivePostPromotionWork:
                         Jsonb(input_payload),
                         promotion_digest,
                         Jsonb(promotion_payload),
+                        observed_at,
                     ),
                 )
             cursor.execute(
@@ -466,6 +471,7 @@ def _claim_from_row(
             "input": input_value,
             "promotion_digest": row["promotion_digest"],
             "promotion": promotion,
+            "observed_at": row["observed_at"],
             "attempt_number": attempt_number,
             "worker_id": worker_id,
             "lease_expires_at": lease_until,

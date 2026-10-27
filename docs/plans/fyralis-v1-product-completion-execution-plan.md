@@ -1178,6 +1178,12 @@ work. Ordered leases, expiry recovery, exact completion and collision rejection 
 restartable. The deterministic promotion receipt remains replayed rather than duplicated. No worker
 yet invokes provider acquisition from these claims.
 
+C17A2g32h-local makes the obligation's document-selection observation time immutable. The first
+successful preparation writes one timezone-aware `observed_at`; exact replay preserves it and every
+recovered claim carries it. Rows predating the field remain readable at the schema level but fail
+closed at claim instead of inventing a timestamp. This is a worker prerequisite only; provider
+execution remains uncomposed.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1354,6 +1360,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g32e-local — locally complete | Restart-safe terminal promotion composition | Final successor-dependent completion promotes immediately; a completed-before-promotion restart converges from durable state, while restriction-only plans need no successor |
 | C17A2g32f-local — locally complete | Stage-bound post-promotion acquisition | Tracked and newly visible document acquisition accept no caller successor; they load the immutable stage and require exact action/promotion/current-root lineage before provider I/O |
 | C17A2g32g-local — locally complete | Durable post-promotion obligations | Exact promoted journal results derive only tracked-refresh/new-Google-Doc work; ordered leases, expiry recovery and typed completion persist restart state without duplicating promotion authority |
+| C17A2g32h-local — locally complete | Retry-stable observation time | First preparation persists one immutable observation time carried by every recovered claim; missing legacy time fails closed rather than changing selection identity across retries |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

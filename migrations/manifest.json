@@ -47,7 +47,8 @@
         "connector_runtime/005_google_drive_lifecycle_journal.sql",
         "connector_runtime/006_google_drive_lifecycle_results.sql",
         "connector_runtime/007_google_drive_lifecycle_successors.sql",
-        "connector_runtime/008_google_drive_post_promotion_work.sql"
+        "connector_runtime/008_google_drive_post_promotion_work.sql",
+        "connector_runtime/009_google_drive_post_promotion_observed_at.sql"
       ]
     },
     {

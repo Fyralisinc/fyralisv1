@@ -75,6 +75,7 @@ def test_tracked_refresh_work_is_derived_leased_completed_and_replayed(
     assert replay == prepared
     assert prepared.work_count == 1
     assert claim.work_kind == "refresh_tracked_file"
+    assert claim.observed_at == NOW
     assert claim.input.schema_version == "google-drive-tracked-continuation-result-v1"
     assert completion.result == refreshed
     assert (
@@ -162,6 +163,7 @@ def test_new_document_work_is_derived_and_lease_expiry_is_recoverable(
 
     assert prepared.work_count == 1
     assert recovered.work_kind == "acquire_new_document"
+    assert recovered.observed_at == NOW
     assert recovered.attempt_number == 2
     assert completion.result == selected
 

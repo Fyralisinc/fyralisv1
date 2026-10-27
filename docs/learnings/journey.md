@@ -5144,8 +5144,8 @@ does not authorize another Codex CLI call.
   same stage the sole terminal-promotion input. C17A2g32e invokes and crash-recovers terminal
   promotion. C17A2g32f makes that stage the sole successor input to tracked and newly visible
   document acquisition as well. C17A2g32g durably derives, leases and completes only those eligible
-  post-promotion obligations. Provider-effect worker composition, deployed composition and live
-  provider qualification remain open.
+  post-promotion obligations, and C17A2g32h freezes their observation time across retries. Provider-
+  effect worker composition, deployed composition and live provider qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21882,3 +21882,26 @@ Validation: all 124 Google Drive connector/application tests passed against disp
 migration/release/RLS-focused checks, architecture, contract snapshot, release inputs, Ruff and
 strict mypy passed. The repository-wide formatter remains non-green on the same 97 pre-existing
 files; every touched file is formatted.
+
+## 2026-10-27 — C17A2g32h freezes retry observation time before worker composition
+
+The durable post-promotion obligation now records one timezone-aware observation time on first
+preparation and carries it through every claim, including lease-expiry recovery. Preparation replay
+cannot replace it. The additive column remains nullable for upgrade compatibility, but active claim
+validation rejects a missing value rather than inventing a new selection identity.
+
+Lifecycle accounting:
+
+- Added: connector-runtime migration 009 and one required claim field.
+- Modified: migration manifest/hash/count checks, both effect-kind assertions, plan and status
+  records.
+- Superseded: future caller/attempt ownership of `observed_at`; no executable worker existed yet.
+- Preserved: queued work/result identities, leases, promotion authority, acquisition services,
+  historical migrations and every downstream contract.
+- No change: provider calls, Evidence, grounding, authorization, route readiness, Think,
+  deployment or live configuration.
+- Deferred: provider-effect worker composition and all later downstream/live gates.
+
+Validation: seven focused post-promotion tests, migration/release checks, architecture, contract
+snapshot, release inputs, Ruff and strict mypy passed. The whole-repository formatter remains
+non-green on the same 97 pre-existing files.
