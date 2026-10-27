@@ -33,6 +33,7 @@ class GoogleDriveDocumentGroundingBridgeReceiptV1(Contract):
     document_object_id: ObjectId
     route_event_ids: tuple[str, ...]
     grounding_work_ids: tuple[str, ...]
+    retracted_source_item_keys: tuple[str, ...] = ()
 
 
 class GoogleDriveDocumentAuthorizationProjectionReceiptV1(Contract):
@@ -53,6 +54,7 @@ class GoogleDriveDocumentGroundingBridge:
         self._connect = connect
         self._clock = clock or SystemClock()
         self._objects = ObjectRegistry(connect, evidence, clock=self._clock)
+        self._authorization = AuthorizationCoordinator(connect, clock=self._clock)
 
     def bridge(
         self,
@@ -99,6 +101,64 @@ class GoogleDriveDocumentGroundingBridge:
         ):
             raise ValueError("Google Drive grounding authority differs from durable lineage")
 
+        document_route_id = projected.document.route_event_id
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                "SELECT * FROM evidence.document_route_outbox "
+                "WHERE tenant_id=%s AND event_id=%s",
+                (str(occurrence.tenant_id), document_route_id),
+            )
+            document_route = cursor.fetchone()
+            if (
+                document_route is None
+                or document_route["source_instance_id"] != str(occurrence.source_instance_id)
+                or document_route["document_key"] != occurrence.document_key
+                or document_route["revision_key"] != occurrence.revision_key
+                or document_route["status"] not in {"pending", "published"}
+            ):
+                raise ValueError("Google Drive pending document route does not match projection")
+            cursor.execute(
+                """
+                SELECT member.*, old_item.source_item_key AS old_source_item_key
+                FROM evidence.document_route_members AS member
+                LEFT JOIN evidence.items AS old_item
+                  ON old_item.tenant_id=member.tenant_id
+                 AND old_item.evidence_id=member.old_evidence_id
+                WHERE member.tenant_id=%s AND member.event_id=%s ORDER BY member.ordinal
+                """,
+                (str(occurrence.tenant_id), document_route_id),
+            )
+            lifecycle_members = cursor.fetchall()
+        if not lifecycle_members:
+            raise ValueError("Google Drive document route has no grounding members")
+        retracted_source_item_keys = tuple(
+            sorted(
+                str(member["old_source_item_key"])
+                for member in lifecycle_members
+                if member["change_kind"] == "removed"
+                and member["old_evidence_id"] is not None
+                and member["new_evidence_id"] is None
+                and member["old_source_item_key"] is not None
+            )
+        )
+        removed_members = [
+            member for member in lifecycle_members if member["change_kind"] == "removed"
+        ]
+        if len(retracted_source_item_keys) != len(removed_members):
+            raise ValueError("Google Drive removed section lifecycle identity is incomplete")
+        self._authorization.record_item_lifecycle_batch(
+            tuple(
+                ItemLifecycleAuthorizationV1(
+                    tenant_id=occurrence.tenant_id,
+                    source_instance_id=occurrence.source_instance_id,
+                    source_item_key=source_item_key,
+                    authority_version=source_authority_version,
+                    lifecycle_state="retracted",
+                )
+                for source_item_key in retracted_source_item_keys
+            )
+        )
+
         claim = value.primary_object_claim
         registered = self._objects.register(
             RegisterObjectRequest(
@@ -118,7 +178,6 @@ class GoogleDriveDocumentGroundingBridge:
                 claim.reference_value,
             ),
         )
-        document_route_id = projected.document.route_event_id
         now = self._clock.now()
         route_ids: list[str] = []
         work_ids: list[str] = []
@@ -161,6 +220,8 @@ class GoogleDriveDocumentGroundingBridge:
                 else "exact-grounding-worker"
             )
             for member in members:
+                if member["change_kind"] == "removed":
+                    continue
                 if member["change_kind"] not in {"added", "changed"}:
                     raise ValueError("Google Drive lifecycle route is not yet grounding eligible")
                 evidence_id = member["new_evidence_id"]
@@ -313,6 +374,7 @@ class GoogleDriveDocumentGroundingBridge:
             document_object_id=registered.object.object_id,
             route_event_ids=tuple(route_ids),
             grounding_work_ids=tuple(work_ids),
+            retracted_source_item_keys=retracted_source_item_keys,
         )
 
 

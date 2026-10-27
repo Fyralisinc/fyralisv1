@@ -11529,3 +11529,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   proofs, direct write-lock conflict checks for all three current heads, explicit denied Evidence
   authorization and empty scope/readiness/Think assertions, the complete 79-test Drive slice and
   shared Evidence/grounding/authorization regressions.
+
+## DEC-20261027-423 — Represent missing document sections as atomic item retractions
+
+- Status: accepted for local/provider-free C17A2g17; durable plan execution, file-level cause,
+  authorization restoration, deployed composition and live behavior remain unapproved.
+- Context: the canonical document ledger already proves that a section is absent from a complete
+  successor revision, but the Drive bridge rejected the entire route when it encountered that
+  member. Treating absence as provider deletion would overclaim the available fact, while leaving a
+  previously READY section unchanged could keep its route claimable.
+- Decision: derive the exact prior section source-item keys from immutable route members and project
+  them as `retracted` through a shared atomic item-lifecycle batch under the revision's source-
+  authority version. Park prior route/readiness/Evidence authorization for those items, retain all
+  canonical history, and continue admitting only added/changed members to guarded grounding. Add an
+  additive receipt field listing the retracted source-item keys.
+- Consequences: one stale/conflicting member rolls back all section lifecycle heads for the
+  revision, replay is idempotent, and removed content becomes unclaimable without inventing a file
+  deletion cause. Retraction occurs before new grounding admission, so interruption fails closed;
+  a retry can finish remaining eligible members. This is not durable lifecycle-plan orchestration
+  and does not restore access or execute Think.
+- Evidence: provider-free complete-successor regression from READY to parked removal, exact replay,
+  retained sibling readiness, atomic stale-member rollback, 80 Drive tests and 41 shared Evidence/
+  grounding/authorization regressions.

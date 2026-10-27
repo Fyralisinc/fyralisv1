@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-10-26
+- Last updated: 2026-10-27
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -5118,7 +5118,10 @@ does not authorize another Codex CLI call.
   reconciliation, access restoration and Think remain absent. C17A2g16-local now holds that exact
   current selection stable while projecting canonical section Evidence and admitting only
   added/changed members to guarded pending grounding. Evidence authorization remains false, route
-  readiness remains empty, no scope is restored and no Think work is claimable.
+  readiness remains empty, no scope is restored and no Think work is claimable. C17A2g17-local now
+  projects sections absent from a complete successor revision as atomic item-level retractions.
+  Their prior ready work is parked without deleting history or claiming provider file deletion;
+  other eligible revision members remain on the guarded path.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21128,3 +21131,43 @@ Lifecycle accounting:
 - Deferred: removed-section lifecycle, durable plan admission/restart, grounding execution,
   permission narrowing and explicit restoration, untracked membership/move-out, root refresh, live
   qualification, deployment and activation.
+
+## 2026-10-27 — C17A2g17 retracts removed Drive sections atomically
+
+Tests first reproduced the active failure: after a complete successor document omitted one prior
+section, the ledger correctly emitted a `removed` route member but the Drive grounding bridge
+rejected the entire route. The new proof begins with every original section grounded, authorized and
+READY, projects the complete successor revision, then requires the exact removed section to become
+unclaimable while unaffected siblings remain READY. Replay must return the same receipt.
+
+Implementation adds an atomic shared item-lifecycle batch to the existing authorization coordinator;
+the single-item API delegates to it. The Drive bridge validates immutable route members, resolves
+each removed member to its exact existing source-item key, projects those items as `retracted`, and
+then continues only added/changed members through guarded grounding. Retraction precedes new work
+admission, so a crash fails closed and retry can finish. An additive receipt field records the exact
+retracted keys. A stale member after an earlier member was processed rolls back the whole batch.
+
+Self-review preserved the semantic boundary: section absence inside a complete revision is not
+Google Drive file deletion, move-out or access loss. No Evidence or history is deleted, no positive
+scope is written, grounding is not executed for the new revision and Think is not invoked. No
+schema, migration, runtime configuration or deployed role changed.
+
+Validation passed all 80 Google Drive tests against disposable PostgreSQL 16/pgvector, 41 shared
+Evidence/grounding/authorization regressions, 23 architecture/contract-snapshot/release checks,
+strict mypy over 268 source files, Ruff and diff checks.
+
+Lifecycle accounting:
+
+- Added: one atomic shared item-lifecycle batch operation, removed-section retraction/replay proof
+  and an additive list of retracted source-item keys on the Drive bridge receipt.
+- Modified: the Drive grounding bridge to process removed members before eligible grounding members,
+  plus the completion plan and implementation records.
+- Superseded: fail-fast rejection of every document route containing a removed member. Rejection
+  remains for unknown lifecycle kinds or incomplete removed-member identity.
+- Retired or deleted: nothing. Historical Evidence, transitions, receipts and migrations remain.
+- Preserved: canonical document diffing, source-grounded file claims, restriction-first C8 behavior,
+  guarded grounding, the sole READY writer, downstream batching, every other source and disabled
+  live/deployed/Think behavior.
+- Deferred: durable lifecycle-plan admission/restart, new-revision grounding execution and current
+  authorization, permission narrowing/restoration, untracked membership/move-out, root refresh,
+  live qualification, deployment and activation.

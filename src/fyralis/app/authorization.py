@@ -210,27 +210,56 @@ class AuthorizationCoordinator:
                 )
 
     def record_item_lifecycle(self, item: ItemLifecycleAuthorizationV1) -> None:
-        payload = item.model_dump(mode="json")
-        with self._connect() as connection, connection.transaction():
-            changed = self._record_head(
-                connection,
-                transition_table="ingestion.item_lifecycle_transitions",
-                head_table="ingestion.item_lifecycle_heads",
-                identity=("tenant_id", "source_instance_id", "source_item_key"),
-                values=payload,
+        self.record_item_lifecycle_batch((item,))
+
+    def record_item_lifecycle_batch(
+        self, items: tuple[ItemLifecycleAuthorizationV1, ...]
+    ) -> None:
+        """Atomically project one source-authority revision across item lifecycles."""
+        if not items:
+            return
+        values = tuple(
+            sorted(
+                (
+                    ItemLifecycleAuthorizationV1.model_validate(
+                        item.model_dump(mode="python"), strict=True
+                    )
+                    for item in items
+                ),
+                key=lambda item: item.source_item_key,
             )
-            if changed:
-                self._invalidate(
+        )
+        first = values[0]
+        if any(
+            item.tenant_id != first.tenant_id
+            or item.source_instance_id != first.source_instance_id
+            or item.authority_version != first.authority_version
+            for item in values
+        ):
+            raise ValueError("batched item lifecycles must share source authority identity")
+        if len({item.source_item_key for item in values}) != len(values):
+            raise ValueError("batched item lifecycle identities must be unique")
+        with self._connect() as connection, connection.transaction():
+            for item in values:
+                changed = self._record_head(
                     connection,
-                    "work.tenant_id = %s AND work.source_instance_id = %s "
-                    "AND evidence.source_item_key = %s",
-                    (
-                        str(item.tenant_id),
-                        str(item.source_instance_id),
-                        item.source_item_key,
-                    ),
-                    reason=f"item_{item.lifecycle_state}:v{item.authority_version}",
+                    transition_table="ingestion.item_lifecycle_transitions",
+                    head_table="ingestion.item_lifecycle_heads",
+                    identity=("tenant_id", "source_instance_id", "source_item_key"),
+                    values=item.model_dump(mode="json"),
                 )
+                if changed:
+                    self._invalidate(
+                        connection,
+                        "work.tenant_id = %s AND work.source_instance_id = %s "
+                        "AND evidence.source_item_key = %s",
+                        (
+                            str(item.tenant_id),
+                            str(item.source_instance_id),
+                            item.source_item_key,
+                        ),
+                        reason=f"item_{item.lifecycle_state}:v{item.authority_version}",
+                    )
 
     def record_item_snapshot(
         self,

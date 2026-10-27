@@ -7318,3 +7318,15 @@ currentness until the canonical write and guarded work admission finish. If that
 longer operationally acceptable, replace it with a durable execution record plus a final authority
 fence; do not weaken the check to an unlocked read or treat canonical persistence as access
 restoration.
+
+## LRN-20261027-INGESTION-147 — Complete-document absence proves retraction, not provider deletion
+
+A complete successor document revision can prove that one prior section is no longer active while
+still saying nothing about why the provider file changed. Rejecting the whole revision leaves stale
+ready work, but calling the section deleted incorrectly promotes a document-local fact into a
+provider lifecycle claim.
+
+Future guardrail: preserve the immutable old Evidence, project the exact section source item as
+`retracted`, and park its governed route through current authorization. Apply every retraction from
+one revision atomically before admitting new work. Reserve provider deletion, move and access-loss
+claims for explicit source authority facts.

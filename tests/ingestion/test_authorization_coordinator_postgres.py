@@ -282,6 +282,49 @@ def test_same_authority_version_with_different_content_is_rejected(
         )
 
 
+def test_batched_item_lifecycle_rolls_back_every_head_on_stale_member(
+    connection_factory,
+) -> None:
+    coordinator = AuthorizationCoordinator(connection_factory, clock=FrozenClock(NOW))
+    coordinator.record_item_lifecycle(
+        ItemLifecycleAuthorizationV1(
+            tenant_id=TENANT,
+            source_instance_id="jira:synthetic",
+            source_item_key="item-b",
+            authority_version=3,
+            lifecycle_state="active",
+        )
+    )
+
+    with pytest.raises(ValueError, match="authority version is stale"):
+        coordinator.record_item_lifecycle_batch(
+            (
+                ItemLifecycleAuthorizationV1(
+                    tenant_id=TENANT,
+                    source_instance_id="jira:synthetic",
+                    source_item_key="item-a",
+                    authority_version=2,
+                    lifecycle_state="retracted",
+                ),
+                ItemLifecycleAuthorizationV1(
+                    tenant_id=TENANT,
+                    source_instance_id="jira:synthetic",
+                    source_item_key="item-b",
+                    authority_version=2,
+                    lifecycle_state="retracted",
+                ),
+            )
+        )
+
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT source_item_key, authority_version, lifecycle_state "
+            "FROM ingestion.item_lifecycle_heads "
+            "WHERE tenant_id=%s AND source_instance_id=%s ORDER BY source_item_key",
+            (str(TENANT), "jira:synthetic"),
+        ).fetchall() == [("item-b", 3, "active")]
+
+
 def test_concurrent_authority_updates_cannot_replace_a_newer_head(connection_factory) -> None:
     _ready_for_authorization(connection_factory)
     coordinator = AuthorizationCoordinator(connection_factory, clock=FrozenClock(NOW))

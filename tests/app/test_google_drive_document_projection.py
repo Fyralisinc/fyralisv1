@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import cast
@@ -292,6 +293,130 @@ def test_drive_pending_route_enters_shared_grounding_without_becoming_claimable(
             instant + timedelta(minutes=1),
         )
         == ()
+    )
+
+
+def test_removed_document_section_is_retracted_without_claiming_provider_deletion(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+) -> None:
+    evidence = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    _register_source(evidence)
+    inputs = _inputs()
+    first_adaptation = cast(GoogleDriveDocumentAdaptationV1, _adapt(inputs))
+    authority = cast(GoogleDriveInstallationAuthorityV1, inputs[4])
+    projector = GoogleDriveDocumentProjectionService(evidence)
+    bridge = GoogleDriveDocumentGroundingBridge(
+        connection_factory, evidence, clock=FrozenClock(instant)
+    )
+    first_projection = projector.project(
+        first_adaptation,
+        principal=_principal(),
+        command_id="google-drive-document-doc-child-removal-r1",
+    )
+    first_bridge = bridge.bridge(
+        first_adaptation,
+        first_projection,
+        authority=authority,
+        source_authority_version=1,
+    )
+    ExactGroundingWorker(connection_factory, evidence, clock=FrozenClock(instant)).run_batch(
+        worker_id="drive-grounder",
+        limit=100,
+        lease_until=instant + timedelta(minutes=1),
+    )
+    GoogleDriveDocumentAuthorizationProjector(
+        connection_factory, clock=FrozenClock(instant)
+    ).project(
+        first_adaptation,
+        first_bridge,
+        authority=authority,
+        authority_version=1,
+    )
+    coordinator = AuthorizationCoordinator(connection_factory, clock=FrozenClock(instant))
+    ready = tuple(
+        coordinator.evaluate(
+            tenant_id=TENANT,
+            grounding_work_id=work_id,
+            principal=_principal(),
+        )
+        for work_id in first_bridge.grounding_work_ids
+    )
+    assert {item.decision for item in ready} == {"READY_FOR_THINK"}
+
+    first_occurrence = first_adaptation.occurrence
+    second_occurrence = first_occurrence.model_copy(
+        update={
+            "revision_key": f"{first_occurrence.revision_key}-section-removed",
+            "predecessor_revision_key": first_occurrence.revision_key,
+            "revision_order": first_occurrence.revision_order + 1,
+            "source_updated_at": first_occurrence.source_updated_at + timedelta(microseconds=1),
+            "raw_content_digest": hashlib.sha256(b"one-section-removed").hexdigest(),
+            "blocks": first_occurrence.blocks[:-1],
+        }
+    )
+    second_adaptation = first_adaptation.model_copy(
+        update={"occurrence": second_occurrence}
+    )
+    second_projection = projector.project(
+        second_adaptation,
+        principal=_principal(),
+        command_id="google-drive-document-doc-child-removal-r2",
+    )
+
+    second_bridge = bridge.bridge(
+        second_adaptation,
+        second_projection,
+        authority=authority,
+        source_authority_version=2,
+    )
+    replay = bridge.bridge(
+        second_adaptation,
+        second_projection,
+        authority=authority,
+        source_authority_version=2,
+    )
+
+    assert replay == second_bridge
+    assert second_projection.document.removed_sections == 1
+    assert second_bridge.route_event_ids == ()
+    assert second_bridge.grounding_work_ids == ()
+    assert len(second_bridge.retracted_source_item_keys) == 1
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            "SELECT source_item_key, lifecycle_state, authority_version "
+            "FROM ingestion.item_lifecycle_heads "
+            "WHERE tenant_id=%s AND source_instance_id=%s AND lifecycle_state='retracted'",
+            (str(TENANT), str(SOURCE)),
+        ).fetchall() == [(second_bridge.retracted_source_item_keys[0], "retracted", 2)]
+        states = dict(
+            connection.execute(
+                "SELECT item.source_item_key, work.current_state "
+                "FROM ingestion.grounding_readiness_work AS work "
+                "JOIN evidence.items AS item USING (tenant_id,evidence_id) "
+                "WHERE work.tenant_id=%s",
+                (str(TENANT),),
+            ).fetchall()
+        )
+        decisions = dict(
+            connection.execute(
+                "SELECT item.source_item_key, readiness.current_decision "
+                "FROM evidence.route_readiness AS readiness "
+                "JOIN evidence.route_outbox AS route "
+                "ON route.tenant_id=readiness.tenant_id "
+                "AND route.event_id=readiness.route_event_id "
+                "JOIN evidence.items AS item "
+                "ON item.tenant_id=route.tenant_id AND item.evidence_id=route.evidence_id "
+                "WHERE readiness.tenant_id=%s",
+                (str(TENANT),),
+            ).fetchall()
+        )
+    removed_key = second_bridge.retracted_source_item_keys[0]
+    assert states[removed_key] == "ACCESS_PARKED"
+    assert decisions[removed_key] is None
+    assert all(
+        state == "READY_FOR_THINK" for key, state in states.items() if key != removed_key
     )
 
 
