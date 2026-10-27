@@ -12,6 +12,7 @@ from fyralis.connectors import (
     GoogleDriveRootInventoryV1,
     GoogleDriveStableRootInventoryV1,
     plan_google_drive_change_page_v1,
+    resolve_google_drive_membership_v1,
 )
 from fyralis.connectors.google_drive.client import _authority_digest
 from tests.connectors.test_google_drive_provider_free_inventory import _authority
@@ -131,6 +132,113 @@ def test_change_plan_is_bound_to_inventory_and_authority() -> None:
     )
     with pytest.raises(ValueError, match="selected drive"):
         plan_google_drive_change_page_v1(escaped, _stable(), authority)
+
+
+def test_membership_resolution_uses_complete_successor_inventory_without_deletion_claim() -> None:
+    authority = _authority()
+    prior = _stable(include_tracked=False, authority=authority)
+    plan = plan_google_drive_change_page_v1(
+        _page(GoogleDriveChangeV1(change_type="file", file_id="doc-entered", removed=False)),
+        prior,
+        authority,
+    )
+    root = prior.inventory.files[0]
+    entered = GoogleDriveDiscoveredFileV1(
+        file_id="doc-entered",
+        parent_file_id="folder-root",
+        shared_drive_id=None,
+        name="Entered document",
+        mime_type="application/vnd.google-apps.document",
+        created_time="2026-09-01T01:02:03.456Z",
+        modified_time="2026-10-07T04:05:06.123Z",
+        depth=1,
+    )
+    successor = GoogleDriveStableRootInventoryV1(
+        authority_digest=prior.authority_digest,
+        inventory=GoogleDriveRootInventoryV1(
+            authority_digest=prior.authority_digest,
+            root_file_id="folder-root",
+            files=(entered, root),
+            page_count=1,
+            file_count=2,
+            folder_count=1,
+        ),
+        start_page_token="token-12",
+        new_start_page_token="token-13",
+        change_page_count=1,
+    )
+
+    present = resolve_google_drive_membership_v1(
+        plan,
+        action_sequence=0,
+        prior=prior,
+        successor=successor,
+        authority=authority,
+    )
+    absent = resolve_google_drive_membership_v1(
+        plan,
+        action_sequence=0,
+        prior=prior,
+        successor=prior.model_copy(
+            update={"start_page_token": "token-12", "new_start_page_token": "token-13"}
+        ),
+        authority=authority,
+    )
+
+    assert present.disposition == "became_visible_in_selected_root"
+    assert present.discovered_file == entered
+    assert absent.disposition == "not_visible_in_selected_root"
+    assert absent.discovered_file is None
+    assert absent.requires_restriction is False
+    assert "delet" not in absent.model_dump_json().lower()
+    assert present.successor_inventory_digest != absent.successor_inventory_digest
+
+
+def test_membership_resolution_detects_tracked_move_out_and_rejects_wrong_lineage() -> None:
+    authority = _authority()
+    prior = _stable(authority=authority)
+    plan = plan_google_drive_change_page_v1(
+        _page(GoogleDriveChangeV1(change_type="file", file_id="doc-tracked", removed=False)),
+        prior,
+        authority,
+    )
+    successor = _stable(include_tracked=False, authority=authority).model_copy(
+        update={"start_page_token": "token-12", "new_start_page_token": "token-13"}
+    )
+
+    moved = resolve_google_drive_membership_v1(
+        plan,
+        action_sequence=0,
+        prior=prior,
+        successor=successor,
+        authority=authority,
+    )
+
+    assert moved.disposition == "not_visible_in_selected_root"
+    assert moved.requires_restriction is True
+    with pytest.raises(ValueError, match="prior inventory"):
+        resolve_google_drive_membership_v1(
+            plan,
+            action_sequence=0,
+            prior=successor,
+            successor=successor,
+            authority=authority,
+        )
+    with pytest.raises(ValueError, match="successor inventory"):
+        resolve_google_drive_membership_v1(
+            plan,
+            action_sequence=0,
+            prior=prior,
+            successor=successor.model_copy(
+                update={
+                    "authority_digest": "0" * 64,
+                    "inventory": successor.inventory.model_copy(
+                        update={"authority_digest": "0" * 64}
+                    ),
+                }
+            ),
+            authority=authority,
+        )
 
 
 def test_empty_change_page_produces_an_explicit_empty_plan() -> None:

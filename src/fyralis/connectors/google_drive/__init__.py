@@ -30,7 +30,9 @@ from fyralis.connectors.google_drive.governed import (
 from fyralis.connectors.google_drive.lifecycle import (
     GoogleDriveChangePlanV1,
     GoogleDriveLifecycleActionV1,
+    GoogleDriveMembershipResolutionV1,
     plan_google_drive_change_page_v1,
+    resolve_google_drive_membership_v1,
 )
 from fyralis.connectors.google_drive.normalization import (
     GoogleDocsStructuralNormalizationV1,
@@ -93,6 +95,7 @@ __all__ = [
     "GoogleDriveId",
     "GoogleDriveInstallationAuthorityV1",
     "GoogleDriveLifecycleActionV1",
+    "GoogleDriveMembershipResolutionV1",
     "GoogleDrivePermissionBindingV1",
     "GoogleDrivePermissionCustodyReceiptV1",
     "GoogleDrivePermissionDetailV1",
@@ -124,4 +127,5 @@ __all__ = [
     "replay_google_drive_document_custody_v1",
     "replay_google_drive_permission_custody_v1",
     "replay_google_drive_root_custody_v1",
+    "resolve_google_drive_membership_v1",
 ]

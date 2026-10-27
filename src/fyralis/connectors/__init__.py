@@ -48,6 +48,7 @@ from fyralis.connectors.google_drive import (
     GoogleDriveId,
     GoogleDriveInstallationAuthorityV1,
     GoogleDriveLifecycleActionV1,
+    GoogleDriveMembershipResolutionV1,
     GoogleDrivePermissionBindingV1,
     GoogleDrivePermissionCustodyReceiptV1,
     GoogleDrivePermissionDetailV1,
@@ -79,6 +80,7 @@ from fyralis.connectors.google_drive import (
     replay_google_drive_document_custody_v1,
     replay_google_drive_permission_custody_v1,
     replay_google_drive_root_custody_v1,
+    resolve_google_drive_membership_v1,
 )
 from fyralis.connectors.http import (
     EnvironmentSecretReferenceV1,
@@ -249,6 +251,7 @@ __all__ = [
     "GoogleDriveId",
     "GoogleDriveInstallationAuthorityV1",
     "GoogleDriveLifecycleActionV1",
+    "GoogleDriveMembershipResolutionV1",
     "GoogleDrivePermissionBindingV1",
     "GoogleDrivePermissionCustodyReceiptV1",
     "GoogleDrivePermissionDetailV1",
@@ -388,6 +391,7 @@ __all__ = [
     "replay_google_drive_document_custody_v1",
     "replay_google_drive_permission_custody_v1",
     "replay_google_drive_root_custody_v1",
+    "resolve_google_drive_membership_v1",
     "restrictive_notion_authority_delta_v1",
     "restrictive_notion_data_source_authority_delta_v1",
     "slack_acquisition_installation_v1",

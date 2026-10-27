@@ -1001,6 +1001,14 @@ Claim and first completion recheck installation generation and current root inve
 receipt replay remains immutable. The journal neither calls Drive nor interprets a result digest as
 provider truth. No runtime role or worker is granted access in this boundary.
 
+C17A2g19-local resolves file visibility only from a second complete, change-fenced selected-root
+inventory. For an untracked change it can prove that the file became visible; for a tracked refresh
+it can prove that the file remains visible or is no longer visible and therefore requires
+restriction. The result binds the plan, action, prior inventory and complete successor capability.
+It intentionally does not infer whether non-visibility means a move, permission loss, trash or
+deletion, and it does not select the successor as current, execute refresh/restriction, or complete
+the durable action.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1157,6 +1165,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g16-local — locally complete | Locked refreshed-Evidence reconciliation | The exact current document selection is held stable through canonical section projection and guarded added/changed-member grounding admission; authorization stays deny-by-default, readiness stays empty and neither scope restoration nor Think work occurs |
 | C17A2g17-local — locally complete | Atomic removed-section retraction | Members absent from a complete successor revision atomically become item-level retractions, parking their prior ready work without claiming provider deletion; remaining eligible members still use guarded grounding and no access restoration or Think execution occurs |
 | C17A2g18-local — locally complete | Durable Drive lifecycle plan journal | Exact current authority/inventory-bound plans and ordered actions persist with restriction-first single-action leases, immutable completion digests, attempt history and expired-lease restart; provider execution, restoration, grounding and deployed worker access remain absent |
+| C17A2g19-local — locally complete | Successor-inventory Drive membership decision | An exact plan action plus distinct complete stable successor inventory yields only became-visible, remains-visible or not-visible facts; tracked non-visibility requires restriction without claiming move/deletion cause, and no action effect or journal completion occurs |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

@@ -11573,3 +11573,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable-PostgreSQL proofs for exact admission/replay, restriction-first ordering,
   one-live-action serialization, deterministic terminal completion, expired-lease attempt history,
   stale-worker rejection, generation fencing and RLS/database-inventory packaging.
+
+## DEC-20261027-425 — Resolve Drive membership from a complete successor inventory
+
+- Status: accepted for local/provider-free C17A2g19; successor capture orchestration, action effects,
+  journal completion and live behavior remain unapproved.
+- Context: fetching one changed file's metadata and walking parent links would duplicate the already
+  qualified bounded root crawler, require another raw-custody path and still risk overclaiming a
+  provider cause. The product needs the access-safe consequence—whether Fyralis can still see the
+  file in the selected root—before it needs physical move semantics.
+- Decision: compare the exact plan-bound prior inventory only with a distinct complete,
+  change-fenced successor inventory under the same enabled authority/root/Shared Drive. Emit
+  `became_visible_in_selected_root`, `remains_visible_in_selected_root` or
+  `not_visible_in_selected_root`. Require restriction only when a previously tracked file is no
+  longer visible. Preserve the discovered file record when visible and bind every result to the
+  plan and both inventory digests.
+- Consequences: untracked entry and tracked visibility loss are deterministic without a new reader;
+  permission loss safely has the same restrictive consequence as move-out. Non-visibility does not
+  claim move, trash or deletion, an untracked file that remains invisible creates no restriction,
+  and the pure result neither advances current root custody nor completes the durable action.
+- Evidence: immutable provider-free tests for newly visible, still-invisible and tracked-loss
+  outcomes, exact result lineage, no deletion vocabulary, wrong-prior rejection and cross-authority
+  successor rejection.

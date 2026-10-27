@@ -5584,6 +5584,172 @@
       "action"
     ]
   },
+  "fyralis.connectors.google_drive.lifecycle.GoogleDriveMembershipResolutionV1": {
+    "$defs": {
+      "GoogleDriveDiscoveredFileV1": {
+        "additionalProperties": false,
+        "properties": {
+          "created_time": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Created Time",
+            "type": "string"
+          },
+          "depth": {
+            "maximum": 1000,
+            "minimum": 0,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "file_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "File Id",
+            "type": "string"
+          },
+          "mime_type": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "modified_time": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Modified Time",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_file_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent File Id"
+          },
+          "shared_drive_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared Drive Id"
+          }
+        },
+        "required": [
+          "file_id",
+          "parent_file_id",
+          "shared_drive_id",
+          "name",
+          "mime_type",
+          "created_time",
+          "modified_time",
+          "depth"
+        ],
+        "title": "GoogleDriveDiscoveredFileV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "action_sequence": {
+        "minimum": 0,
+        "title": "Action Sequence",
+        "type": "integer"
+      },
+      "discovered_file": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/GoogleDriveDiscoveredFileV1"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "disposition": {
+        "enum": [
+          "became_visible_in_selected_root",
+          "remains_visible_in_selected_root",
+          "not_visible_in_selected_root"
+        ],
+        "title": "Disposition",
+        "type": "string"
+      },
+      "file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "File Id",
+        "type": "string"
+      },
+      "plan_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Plan Digest",
+        "type": "string"
+      },
+      "prior_inventory_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Prior Inventory Digest",
+        "type": "string"
+      },
+      "prior_tracked": {
+        "title": "Prior Tracked",
+        "type": "boolean"
+      },
+      "requires_restriction": {
+        "title": "Requires Restriction",
+        "type": "boolean"
+      },
+      "schema_version": {
+        "const": "google-drive-membership-resolution-v1",
+        "default": "google-drive-membership-resolution-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "successor_inventory_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Successor Inventory Digest",
+        "type": "string"
+      },
+      "successor_stable_inventory_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Successor Stable Inventory Digest",
+        "type": "string"
+      }
+    },
+    "required": [
+      "plan_digest",
+      "action_sequence",
+      "file_id",
+      "prior_inventory_digest",
+      "successor_inventory_digest",
+      "successor_stable_inventory_digest",
+      "disposition",
+      "prior_tracked",
+      "requires_restriction"
+    ]
+  },
   "fyralis.connectors.google_drive.normalization.GoogleDocsStructuralNormalizationV1": {
     "$defs": {
       "AccessLabel": {

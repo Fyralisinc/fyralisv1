@@ -21216,3 +21216,38 @@ Lifecycle accounting:
 - Deferred: an authorized deployed lifecycle-worker role, typed effect-receipt composition,
   untracked membership entry/move-out, permission narrowing/restoration, grounding execution,
   current authorization, root refresh, live qualification and activation.
+
+## 2026-10-27 — C17A2g19 resolves Drive membership from successor inventory
+
+Tests first specify an untracked file becoming visible, remaining invisible without mutation, and a
+previously tracked file becoming invisible and requiring restriction. The pure resolver validates
+the enabled authority, exact plan-bound prior inventory, distinct complete successor inventory,
+selected root and Shared Drive identity, then emits a digest-bound result with the discovered file
+record only when visible.
+
+Self-review rejected physical move/deletion language: a complete crawl proves only what the
+configured provider principal can currently see. The final dispositions are therefore
+`became_visible_in_selected_root`, `remains_visible_in_selected_root` and
+`not_visible_in_selected_root`. Previously tracked non-visibility requires restriction regardless
+of cause; untracked non-visibility produces no state action. The resolver does not itself prove the
+caller supplied custodied bytes, select a new current inventory, execute an effect or complete the
+durable journal. That composition remains the next boundary.
+
+Validation passed all 86 Google Drive connector/application tests against disposable PostgreSQL
+16/pgvector, 41 architecture/contract-snapshot/release checks, the regenerated public contract
+snapshot, strict mypy over 269 source files, repository-wide Ruff and the architecture/diff checks.
+
+Lifecycle accounting:
+
+- Added: one immutable membership-resolution contract, one pure prior/successor resolver and two
+  focused entry/non-visibility/lineage tests.
+- Modified: public connector exports and contract snapshot, plus the product plan and implementation
+  records.
+- Superseded: treating an untracked change as indefinitely unresolved once a complete successor
+  inventory is available. No runtime path is replaced yet.
+- Retired or deleted: no code, schema, migration, configuration, receipt or historical artifact.
+- Preserved: raw custody/current-root selection, lifecycle journal ordering, restriction semantics,
+  canonical Evidence, READY/Think boundaries, other sources and disabled live behavior.
+- Deferred: custody-backed successor capture composition, current-root promotion, typed effect
+  execution/journal completion, permission narrowing/restoration, grounding/current authorization,
+  live qualification, deployment and activation.

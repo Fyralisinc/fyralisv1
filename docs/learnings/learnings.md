@@ -7341,3 +7341,15 @@ Future guardrail: keep the scheduler source-neutral about effects, revalidate cu
 claim and first completion, and require each later executor to derive its result digest from a typed,
 independently validated receipt. Grant table access only with the deployed worker boundary that owns
 that receipt. Preserve expired attempts rather than overwriting them during reclaim.
+
+## LRN-20261027-INGESTION-149 — Complete crawl absence proves visibility loss, not move cause
+
+A complete, stable selected-root crawl establishes what the configured provider principal can see.
+If a previously tracked file is absent, Fyralis must restrict it, but the same observation can result
+from a physical move, permission narrowing, trash or deletion. Naming one cause would overstate the
+source fact and can drive incorrect downstream lifecycle.
+
+Future guardrail: model the immediate fact as selected-root visibility, apply the fail-closed access
+consequence for previously tracked state, and retain provider cause as unknown until an explicit
+authoritative event proves it. Reuse the complete bounded crawl rather than adding a parallel parent-
+walk whose custody and consistency semantics differ.

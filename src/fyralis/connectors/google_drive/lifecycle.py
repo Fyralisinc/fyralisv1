@@ -11,6 +11,7 @@ from fyralis.foundation import Contract
 from .client import _authority_digest
 from .types import (
     GoogleDriveChangePageV1,
+    GoogleDriveDiscoveredFileV1,
     GoogleDriveId,
     GoogleDriveInstallationAuthorityV1,
     GoogleDriveStableRootInventoryV1,
@@ -75,6 +76,40 @@ class GoogleDriveChangePlanV1(Contract):
             for action in self.actions
         ):
             raise ValueError("Google Drive lifecycle action root identity is malformed")
+        return self
+
+
+GoogleDriveMembershipDispositionV1 = Literal[
+    "became_visible_in_selected_root",
+    "remains_visible_in_selected_root",
+    "not_visible_in_selected_root",
+]
+
+
+class GoogleDriveMembershipResolutionV1(Contract):
+    schema_version: Literal["google-drive-membership-resolution-v1"] = (
+        "google-drive-membership-resolution-v1"
+    )
+    plan_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    action_sequence: Annotated[int, Field(ge=0)]
+    file_id: GoogleDriveId
+    prior_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    successor_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    successor_stable_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    disposition: GoogleDriveMembershipDispositionV1
+    prior_tracked: bool
+    discovered_file: GoogleDriveDiscoveredFileV1 | None = None
+    requires_restriction: bool
+
+    @model_validator(mode="after")
+    def disposition_matches_file(self) -> GoogleDriveMembershipResolutionV1:
+        present = self.disposition != "not_visible_in_selected_root"
+        if present != (self.discovered_file is not None):
+            raise ValueError("Google Drive membership result file is malformed")
+        if self.requires_restriction != (
+            self.prior_tracked and self.disposition == "not_visible_in_selected_root"
+        ):
+            raise ValueError("Google Drive membership restriction result is malformed")
         return self
 
 
@@ -162,6 +197,94 @@ def plan_google_drive_change_page_v1(
         source_change_count=len(page.changes),
         untracked_removal_count=untracked_removals,
         actions=tuple(actions),
+    )
+
+
+def resolve_google_drive_membership_v1(
+    plan: GoogleDriveChangePlanV1,
+    *,
+    action_sequence: int,
+    prior: GoogleDriveStableRootInventoryV1,
+    successor: GoogleDriveStableRootInventoryV1,
+    authority: GoogleDriveInstallationAuthorityV1,
+) -> GoogleDriveMembershipResolutionV1:
+    value = GoogleDriveChangePlanV1.model_validate(
+        plan.model_dump(mode="python"), strict=True
+    )
+    old = GoogleDriveStableRootInventoryV1.model_validate(
+        prior.model_dump(mode="python"), strict=True
+    )
+    new = GoogleDriveStableRootInventoryV1.model_validate(
+        successor.model_dump(mode="python"), strict=True
+    )
+    trusted = GoogleDriveInstallationAuthorityV1.model_validate(
+        authority.model_dump(mode="python"), strict=True
+    )
+    authority_digest = _authority_digest(trusted)
+    prior_digest = _digest(old.inventory.model_dump(mode="json"))
+    successor_digest = _digest(new.inventory.model_dump(mode="json"))
+    prior_stable_digest = _digest(old.model_dump(mode="json"))
+    successor_stable_digest = _digest(new.model_dump(mode="json"))
+    if (
+        not trusted.enabled
+        or value.authority_digest != authority_digest
+        or value.installation_generation != trusted.installation_generation
+        or value.root_file_id != old.inventory.root_file_id
+        or value.inventory_digest != prior_digest
+        or old.authority_digest != authority_digest
+        or old.inventory.authority_digest != authority_digest
+    ):
+        raise ValueError("Google Drive membership plan does not match prior inventory")
+    selected = next(
+        (item for item in trusted.selected_roots if item.root_file_id == value.root_file_id), None
+    )
+    if (
+        selected is None
+        or new.authority_digest != authority_digest
+        or new.inventory.authority_digest != authority_digest
+        or new.inventory.root_file_id != value.root_file_id
+        or successor_stable_digest == prior_stable_digest
+        or any(
+            item.shared_drive_id != selected.shared_drive_id for item in new.inventory.files
+        )
+    ):
+        raise ValueError("Google Drive membership successor inventory is not exact")
+    action = next(
+        (item for item in value.actions if item.change_sequence == action_sequence), None
+    )
+    if (
+        action is None
+        or action.file_id is None
+        or action.action not in {"inspect_file_membership", "refresh_tracked_file"}
+    ):
+        raise ValueError("Google Drive lifecycle action does not support membership resolution")
+    prior_file = next(
+        (item for item in old.inventory.files if item.file_id == action.file_id), None
+    )
+    if (action.action == "inspect_file_membership") == (prior_file is not None):
+        raise ValueError("Google Drive membership action does not match prior inventory")
+    discovered = next(
+        (item for item in new.inventory.files if item.file_id == action.file_id), None
+    )
+    if discovered is None:
+        disposition: GoogleDriveMembershipDispositionV1 = "not_visible_in_selected_root"
+    elif action.action == "inspect_file_membership":
+        disposition = "became_visible_in_selected_root"
+    else:
+        disposition = "remains_visible_in_selected_root"
+    return GoogleDriveMembershipResolutionV1(
+        plan_digest=_digest(value.model_dump(mode="json")),
+        action_sequence=action.change_sequence,
+        file_id=action.file_id,
+        prior_inventory_digest=prior_digest,
+        successor_inventory_digest=successor_digest,
+        successor_stable_inventory_digest=successor_stable_digest,
+        disposition=disposition,
+        prior_tracked=prior_file is not None,
+        discovered_file=discovered,
+        requires_restriction=(
+            prior_file is not None and disposition == "not_visible_in_selected_root"
+        ),
     )
 
 
