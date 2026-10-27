@@ -1236,6 +1236,13 @@ The runner has no drain loop and no deployment wiring. Lifecycle restriction and
 restoration now require distinct explicit trusted authority revisions, with restoration strictly
 later; reusing one revision fails before lifecycle mutation instead of colliding after grounding.
 
+C17A2g32q-local closes the provider-free composition proof with one mixed plan. Restriction executes
+first; the test stops after the tracked action, reconstructs every runner/service over the same
+durable PostgreSQL state, completes membership/promotion, and advances the tracked refresh and newly
+visible document in separate bounded calls through grounding and authorization. A second fresh
+reconstruction replays fully idle with both results authorized and no grounding batch. This is
+restart/order evidence against sanitized custody, not live Google behavior or deployment evidence.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1421,6 +1428,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g32n-local — locally complete | Typed post-grounding readiness inspection | Both authorization paths derive tenant scope from validated reconciliation and report complete only for the exact full guarded work set; the check itself mutates nothing |
 | C17A2g32o-local — locally complete | Typed post-grounding authorization worker | Ordered durable completions replay through reconciliation; incomplete exact grounding returns `pending_grounding`, while complete current work delegates to the existing fail-closed authorizer with its frozen source-authority revision. The worker does not run grounding or claim Think |
 | C17A2g32p-local — locally complete | Bounded local lifecycle ordering | One provider-free runner orders one lifecycle action, one effect, reconciliation, one shared grounding batch and authorization without a drain loop. Restriction and later restoration use explicit increasing authority revisions, and replay is idle/idempotent |
+| C17A2g32q-local — locally complete | Mixed-plan restart and replay | One sanitized plan proves restriction-first ordering, process reconstruction before terminal promotion, separate tracked/new-document effects, both guarded authorization paths and final idle/no-grounding replay |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

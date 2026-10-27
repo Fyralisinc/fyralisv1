@@ -5157,8 +5157,10 @@ does not authorize another Codex CLI call.
   set through a typed pending/authorized worker: incomplete items remain unauthorized, while exact
   grounded current items delegate to the existing fail-closed authorizers with their frozen
   authority revision. C17A2g32p orders those existing components in one bounded local runner and
-  corrects restriction/restoration to require distinct increasing authority revisions. A mixed-plan
-  interruption/replay proof, deployed composition and live provider qualification remain open.
+  corrects restriction/restoration to require distinct increasing authority revisions.
+  C17A2g32q then reconstructs that runner mid-plan and completes both tracked and newly visible
+  document paths before a fully idle replay. Provider-free composition is complete; deployed
+  composition and live provider qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -22137,3 +22139,34 @@ Validation: the focused ordering/version tests and all 132 Google Drive connecto
 pass against disposable PostgreSQL. Architecture, contract snapshot, release inputs,
 repository-wide Ruff and strict mypy over 287 source files pass; touched files are formatted. The
 whole-repository formatter remains explicitly non-green on the same 97 pre-existing files.
+
+## 2026-10-27 — C17A2g32q closes the provider-free mixed-plan composition gate
+
+The bounded local runner now has a real mixed-plan proof spanning restriction, tracked refresh and
+new membership. The proof deliberately stops after the tracked lifecycle action, reconstructs all
+runner and service objects over the same PostgreSQL state, completes membership and terminal
+promotion, and executes the two post-promotion document effects in separate calls. Both paths pass
+through canonical reconciliation, the shared exact-grounding worker and the sole C8 authorization
+evaluator. A final fresh reconstruction returns idle lifecycle/effect, preserves both authorized
+receipts and skips grounding.
+
+Lifecycle accounting:
+
+- Added: one provider-free mixed-plan interruption/reconstruction/replay test.
+- Modified: the completion plan and Drive current-status records only.
+- Superseded or retired: no runtime contract or implementation; this boundary validates the C17
+  local composition assembled in the preceding commits.
+- Preserved: all schemas, migrations, historical receipts, provider contracts, bounded worker
+  semantics and disabled deployment/live configuration.
+- No change: application runtime code, provider access, credentials, Think execution, deployment or
+  production claims.
+- Deferred: only external/deployed qualification for this Drive row—approved Google identity,
+  selected roots, OAuth/scopes, effective-access assumptions, live change/revision behavior,
+  shadow/load evidence and operator deployment.
+
+Validation: both local lifecycle tests and all 133 Google Drive connector/application tests pass
+against disposable PostgreSQL. Architecture, contract snapshot, release inputs, repository-wide
+Ruff and strict mypy over 287 source files pass; the touched test is formatted. The whole-repository
+formatter remains explicitly non-green on the same 97 pre-existing files. No new material design
+decision was made, so `decisions.md` did not receive an empty entry; `learnings.md` was unchanged
+because the authority-version lesson was already recorded with C17A2g32p.
