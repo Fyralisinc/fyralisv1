@@ -114,6 +114,7 @@ def _promoted_refresh(connection_factory):
         client=_RefreshClient(fence),
         roots=roots,
         documents=documents,
+        successors=successors,
         objects=objects,
         broker=broker,
     )
@@ -122,7 +123,6 @@ def _promoted_refresh(connection_factory):
         plan,
         continuation=continuation,
         promotion=promotion,
-        successor_root_receipt=successor,
         authority=authority,
         permission_policy=policy,
         observed_at=NOW + timedelta(minutes=2),
@@ -167,7 +167,6 @@ def test_promoted_successor_refresh_becomes_current_while_access_stays_revoked(
         plan,
         continuation=continuation,
         promotion=promotion,
-        successor_root_receipt=successor,
         authority=authority,
         permission_policy=policy,
         observed_at=NOW + timedelta(minutes=2),

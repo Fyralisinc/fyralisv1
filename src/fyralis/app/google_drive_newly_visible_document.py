@@ -29,6 +29,9 @@ from fyralis.connectors import (
 from fyralis.foundation import Contract
 
 from .google_drive_lifecycle_journal import GoogleDriveCustodiedMembershipResultV1
+from .google_drive_lifecycle_successor_state import (
+    PostgresGoogleDriveLifecycleSuccessorState,
+)
 from .google_drive_successor_promotion import GoogleDriveLifecycleSuccessorPromotionV1
 
 _GOOGLE_DOC_MIME_TYPE = "application/vnd.google-apps.document"
@@ -78,12 +81,14 @@ class GoogleDriveNewlyVisibleDocumentService:
         client: GoogleDriveNewlyVisibleDocumentClient,
         roots: PostgresGoogleDriveRootCustody,
         documents: PostgresGoogleDriveDocumentState,
+        successors: PostgresGoogleDriveLifecycleSuccessorState,
         objects: GoogleDriveRawCustody,
         broker: RawBroker,
     ) -> None:
         self._client = client
         self._roots = roots
         self._documents = documents
+        self._successors = successors
         self._objects = objects
         self._broker = broker
 
@@ -93,7 +98,6 @@ class GoogleDriveNewlyVisibleDocumentService:
         *,
         membership: GoogleDriveCustodiedMembershipResultV1,
         promotion: GoogleDriveLifecycleSuccessorPromotionV1,
-        successor_root_receipt: GoogleDriveRootCustodyReceiptV1,
         authority: GoogleDriveInstallationAuthorityV1,
         permission_policy: GoogleDrivePermissionPolicyV1,
         observed_at: datetime,
@@ -106,9 +110,6 @@ class GoogleDriveNewlyVisibleDocumentService:
         promoted = GoogleDriveLifecycleSuccessorPromotionV1.model_validate(
             promotion.model_dump(mode="python"), strict=True
         )
-        root_receipt = GoogleDriveRootCustodyReceiptV1.model_validate(
-            successor_root_receipt.model_dump(mode="python"), strict=True
-        )
         trusted = GoogleDriveInstallationAuthorityV1.model_validate(
             authority.model_dump(mode="python"), strict=True
         )
@@ -116,6 +117,12 @@ class GoogleDriveNewlyVisibleDocumentService:
             permission_policy.model_dump(mode="python"), strict=True
         )
         plan_digest = _digest(value.model_dump(mode="json"))
+        stage = self._successors.load(trusted.tenant_id, plan_digest)
+        if stage is None:
+            raise ValueError("Google Drive lifecycle successor is not staged")
+        root_receipt = GoogleDriveRootCustodyReceiptV1.model_validate(
+            stage.successor_root_receipt.model_dump(mode="python"), strict=True
+        )
         root_digest = _digest(root_receipt.model_dump(mode="json"))
         result = resolved.resolution
         action = next(
@@ -134,9 +141,12 @@ class GoogleDriveNewlyVisibleDocumentService:
             or result.requires_restriction
             or discovered is None
             or discovered.mime_type != _GOOGLE_DOC_MIME_TYPE
+            or stage.plan_digest != plan_digest
             or resolved.successor_root_receipt_digest != root_digest
             or promoted.successor_root_receipt_digest != root_digest
+            or stage.successor_root_receipt_digest != root_digest
             or promoted.prior_root_receipt_digest != resolved.prior_root_receipt_digest
+            or stage.prior_root_receipt_digest != promoted.prior_root_receipt_digest
             or promoted.successor_stable_inventory_digest
             != result.successor_stable_inventory_digest
         ):

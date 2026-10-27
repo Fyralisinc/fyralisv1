@@ -5,6 +5,9 @@ from datetime import timedelta
 import psycopg
 import pytest
 
+from fyralis.app.google_drive_lifecycle_successor_state import (
+    PostgresGoogleDriveLifecycleSuccessorState,
+)
 from fyralis.app.google_drive_new_document_reconciliation import (
     GoogleDriveNewDocumentReconciliationService,
 )
@@ -38,7 +41,7 @@ def _selected_new_document(connection_factory):
         objects,
         broker,
         roots,
-        successor,
+        _,
         plan,
         membership,
         promotion,
@@ -48,13 +51,13 @@ def _selected_new_document(connection_factory):
         client=_FenceClient(_new_document_fence(authority, roots, objects)),
         roots=roots,
         documents=state,
+        successors=PostgresGoogleDriveLifecycleSuccessorState(connection_factory),
         objects=objects,
         broker=broker,
     ).acquire(
         plan,
         membership=membership,
         promotion=promotion,
-        successor_root_receipt=successor,
         authority=authority,
         permission_policy=_policy(
             authority,

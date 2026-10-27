@@ -1162,6 +1162,14 @@ remain complete without successor capture or promotion. An empty-claim path rech
 cover a concurrent final completion between its initial check and claim. Post-promotion document
 effects are still uncomposed.
 
+C17A2g32f-local removes the same caller-selected successor escape hatch from both post-promotion
+document acquisition paths. Tracked refresh and newly visible Google Doc acquisition load the
+immutable stage by tenant and plan digest, require its prior/successor digests to match the durable
+action and promotion lineage, and then recheck that staged root as current before provider I/O.
+Missing or contradictory stage state fails before a document read. This migrates the active
+consumers but does not yet persist, schedule or automatically recover the post-promotion document
+effects.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1336,6 +1344,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g32c-local — locally complete | Provider-free successor capture and stage-backed actions | Restrictions remain fail-closed before capture; exact retry resumes before provider I/O; successor-dependent actions require the stage and root refresh completes without promotion |
 | C17A2g32d-local — locally complete | Stage-backed terminal promotion | Promotion accepts no caller successor, requires complete matching action lineage and selects only the immutable staged receipt while the exact prior is current |
 | C17A2g32e-local — locally complete | Restart-safe terminal promotion composition | Final successor-dependent completion promotes immediately; a completed-before-promotion restart converges from durable state, while restriction-only plans need no successor |
+| C17A2g32f-local — locally complete | Stage-bound post-promotion acquisition | Tracked and newly visible document acquisition accept no caller successor; they load the immutable stage and require exact action/promotion/current-root lineage before provider I/O |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

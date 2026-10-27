@@ -5142,8 +5142,9 @@ does not authorize another Codex CLI call.
   plan under the locked current prior root. C17A2g32c-local captures that successor once and makes
   it the worker's sole input, including non-promoting root-refresh completion. C17A2g32d makes that
   same stage the sole terminal-promotion input. C17A2g32e invokes and crash-recovers terminal
-  promotion. Post-promotion effects, deployed composition and live provider qualification remain
-  open.
+  promotion. C17A2g32f makes that stage the sole successor input to tracked and newly visible
+  document acquisition as well. Durable post-promotion scheduling/results, deployed composition and
+  live provider qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21827,3 +21828,29 @@ Lifecycle accounting:
   restriction-only behavior and all downstream promoted-document services.
 - Deferred: idempotent post-promotion document composition, deployment, live qualification and
   activation.
+
+## 2026-10-27 — C17A2g32f removes caller authority from post-promotion acquisition
+
+Tracked-refresh and newly-visible-document acquisition now load the exact immutable lifecycle
+successor stage instead of accepting a root receipt from their caller. Both paths bind the stage's
+prior/successor digests to the durable action and promotion, verify that staged root is current and
+only then perform a provider document/permission read. A missing stage fails before provider I/O.
+
+Lifecycle accounting:
+
+- Added: one missing-stage-before-provider-read regression.
+- Modified: the two active post-promotion acquisition constructors/call contracts, their tests, the
+  completion plan and Drive status records.
+- Superseded and removed: caller-supplied successor arguments on those two active services.
+- Preserved: receipt schemas, journal/action results, successor stage schema and migration,
+  promotion contract, custody/document-selection behavior, historical migrations and downstream
+  reconciliation/authorization inputs.
+- No change: database schema, provider protocol, configuration, deployment, Evidence, grounding,
+  access restoration, route readiness or Think.
+- Deferred: durable post-promotion scheduling/result recovery, deployed composition, live provider
+  qualification and production operation.
+
+Validation: all 117 Google Drive connector/application tests passed against disposable PostgreSQL;
+architecture, contract-snapshot, release-input, Ruff and strict mypy checks passed. The repository-
+wide format check remains non-green on the same 97 pre-existing files while every touched file is
+formatted.

@@ -146,7 +146,7 @@ def test_newly_visible_doc_enters_content_permission_custody_and_current_selecti
         objects,
         broker,
         roots,
-        successor,
+        _,
         plan,
         membership,
         promotion,
@@ -167,6 +167,7 @@ def test_newly_visible_doc_enters_content_permission_custody_and_current_selecti
         client=client,
         roots=roots,
         documents=documents,
+        successors=PostgresGoogleDriveLifecycleSuccessorState(connection_factory),
         objects=objects,
         broker=broker,
     )
@@ -175,7 +176,6 @@ def test_newly_visible_doc_enters_content_permission_custody_and_current_selecti
         plan,
         membership=membership,
         promotion=promotion,
-        successor_root_receipt=successor,
         authority=authority,
         permission_policy=policy,
         observed_at=NOW + timedelta(minutes=1),
@@ -186,7 +186,6 @@ def test_newly_visible_doc_enters_content_permission_custody_and_current_selecti
         plan,
         membership=membership,
         promotion=promotion,
-        successor_root_receipt=successor,
         authority=authority,
         permission_policy=policy,
         observed_at=NOW + timedelta(minutes=1),
@@ -210,7 +209,7 @@ def test_new_document_rejects_unbound_promotion_before_provider_read(
         objects,
         broker,
         roots,
-        successor,
+        _,
         plan,
         membership,
         promotion,
@@ -220,6 +219,7 @@ def test_new_document_rejects_unbound_promotion_before_provider_read(
         client=client,
         roots=roots,
         documents=PostgresGoogleDriveDocumentState(connection_factory),
+        successors=PostgresGoogleDriveLifecycleSuccessorState(connection_factory),
         objects=objects,
         broker=broker,
     )
@@ -231,7 +231,6 @@ def test_new_document_rejects_unbound_promotion_before_provider_read(
                 membership.model_dump(mode="python"), strict=True
             ),
             promotion=promotion.model_copy(update={"successor_root_receipt_digest": "f" * 64}),
-            successor_root_receipt=successor,
             authority=authority,
             permission_policy=_policy(
                 authority,
@@ -269,6 +268,7 @@ def test_new_document_rejects_when_promoted_successor_is_no_longer_current(
         client=client,
         roots=roots,
         documents=PostgresGoogleDriveDocumentState(connection_factory),
+        successors=PostgresGoogleDriveLifecycleSuccessorState(connection_factory),
         objects=objects,
         broker=broker,
     )
@@ -278,7 +278,51 @@ def test_new_document_rejects_when_promoted_successor_is_no_longer_current(
             plan,
             membership=membership,
             promotion=promotion,
-            successor_root_receipt=successor,
+            authority=authority,
+            permission_policy=_policy(
+                authority,
+                google_drive_authority_digest_v1(authority),
+            ),
+            observed_at=NOW,
+            now=NOW,
+        )
+    assert client.calls == []
+
+
+def test_new_document_rejects_missing_durable_successor_before_provider_read(
+    connection_factory,
+) -> None:
+    (
+        authority,
+        objects,
+        broker,
+        roots,
+        _,
+        plan,
+        membership,
+        promotion,
+    ) = _promoted_entry(connection_factory)
+    with connection_factory() as connection:
+        connection.execute(
+            "DELETE FROM connector_runtime.google_drive_lifecycle_successors "
+            "WHERE tenant_id=%s AND plan_digest=%s",
+            (str(authority.tenant_id), promotion.plan_digest),
+        )
+    client = _NoCallClient()
+    service = GoogleDriveNewlyVisibleDocumentService(
+        client=client,
+        roots=roots,
+        documents=PostgresGoogleDriveDocumentState(connection_factory),
+        successors=PostgresGoogleDriveLifecycleSuccessorState(connection_factory),
+        objects=objects,
+        broker=broker,
+    )
+
+    with pytest.raises(ValueError, match="successor is not staged"):
+        service.acquire(
+            plan,
+            membership=membership,
+            promotion=promotion,
             authority=authority,
             permission_policy=_policy(
                 authority,

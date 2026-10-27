@@ -11909,3 +11909,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   recovery means no new action ran; the current root nevertheless converges to the staged successor.
 - Evidence: disposable-PostgreSQL normal terminal promotion, exact idle replay,
   restriction-before-capture and complete-before-promotion restart tests.
+
+## DEC-20261027-443 — Post-promotion acquisition derives the successor from durable stage
+
+- Status: accepted for local/provider-free C17A2g32f; durable post-promotion scheduling/results,
+  deployed composition and live provider behavior remain unapproved.
+- Context: promotion already made the immutable plan stage the sole root-selection authority, but
+  tracked-refresh and newly-visible-document services still accepted an equivalent receipt from
+  their callers. That duplicate input could contradict durable history or make restart depend on
+  process memory.
+- Decision: remove the successor receipt argument from both active post-promotion acquisition
+  services. Each service loads the stage by trusted tenant and exact plan digest, binds its prior and
+  successor digests to the completed action and promotion, and verifies the staged root is current
+  before provider I/O.
+- Consequences: callers cannot substitute document-acquisition lineage after promotion. Missing or
+  contradictory durable stage fails closed before a document read. Acquisition results are still
+  process-returned values; durable discovery and recovery of those effects remain the next boundary.
+- Evidence: disposable-PostgreSQL tracked/new-document replay and current-root regressions plus an
+  explicit missing-stage-before-provider-read test and complete Drive regression suite.
