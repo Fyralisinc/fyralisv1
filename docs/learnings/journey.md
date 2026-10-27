@@ -21171,3 +21171,48 @@ Lifecycle accounting:
 - Deferred: durable lifecycle-plan admission/restart, new-revision grounding execution and current
   authorization, permission narrowing/restoration, untracked membership/move-out, root refresh,
   live qualification, deployment and activation.
+
+## 2026-10-27 — C17A2g18 durably journals Drive lifecycle plans and restart attempts
+
+Tests first specified exact admission replay, restriction-first ordering, one live action per plan,
+terminal completion, expired-lease restart, stale-worker rejection, pre-write authority rejection
+and installation-generation fencing. The implementation adds an immutable PostgreSQL plan/action
+journal plus append-only attempt history. Admission locks the enabled installation and exact current
+selected-root inventory; claim and first completion recheck the same currentness. An expired attempt
+is marked `LEASE_EXPIRED` before the action is reclaimed, and completion replay accepts only the
+same result digest. The journal never executes the action or treats its opaque result digest as
+provider truth.
+
+Self-review standardized plan/action/installation/root lock order and added the completion-time
+generation fence, preventing a lease obtained before authority rotation from committing afterward.
+The repository architecture check exposed nine older Drive app imports bypassing the public
+connector package plus three new ones; all twelve now use explicit public exports without changing
+behavior. Fresh secured-database validation also exposed that the prior root/document Drive tables
+were absent from the exact database inventory. The release policy now inventories those four prior
+tables and the three journal tables, while granting no new runtime principal access. All tenant
+tables have the fail-closed RLS policy.
+
+Validation passed all 84 Google Drive connector/application tests against disposable PostgreSQL
+16/pgvector, all 64 architecture/contract/release/database-policy checks, all five migration-bundle
+checks, and 109 shared Evidence/grounding/authorization tests. The one shared Kafka integration test
+remained explicitly skipped because `FYRALIS_KAFKA_INTEGRATION=1` was not enabled; no failing test
+was called green. Strict mypy passed over 269 source files, Ruff passed repository-wide and the diff
+check passed.
+
+Lifecycle accounting:
+
+- Added: one forward-only lifecycle-journal migration, one RLS migration, immutable admission/claim/
+  completion contracts, exact PostgreSQL journal service and four restart/ordering/fencing proofs.
+- Modified: the migration manifest/hash lock/count/digest fixture, exact database-object policy and
+  digest, product plan and implementation records. Public Drive connector exports now include the
+  existing authority/stable-inventory digest operations, Drive ID and raw broker protocol.
+- Superseded: process-local-only lifecycle intent and unaudited retry ordering. Individual action
+  effect services remain deliberately separate and are not composed by this journal.
+- Retired or deleted: direct Drive subpackage imports from app composition. No data, migration,
+  custody receipt, Evidence or historical attempt was removed.
+- Preserved: existing lifecycle-plan/action semantics, raw/current custody, canonical Evidence and
+  restriction behavior, the sole READY writer, downstream Think batching, every other source and
+  disabled live/deployed/Think behavior.
+- Deferred: an authorized deployed lifecycle-worker role, typed effect-receipt composition,
+  untracked membership entry/move-out, permission narrowing/restoration, grounding execution,
+  current authorization, root refresh, live qualification and activation.

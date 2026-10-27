@@ -1,0 +1,540 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Callable
+from datetime import datetime
+from typing import Annotated, Any, Literal
+
+from psycopg import Connection
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+from pydantic import Field
+
+from fyralis.connectors import (
+    GoogleDriveAcquisitionError,
+    GoogleDriveChangePlanV1,
+    GoogleDriveInstallationAuthorityV1,
+    GoogleDriveLifecycleActionV1,
+    GoogleDriveStableRootInventoryV1,
+    google_drive_authority_digest_v1,
+    google_drive_stable_inventory_digest_v1,
+)
+from fyralis.foundation import Clock, Contract, SourceInstanceId, SystemClock, TenantId
+
+ConnectionFactory = Callable[[], Connection[Any]]
+Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
+class GoogleDriveLifecycleAdmissionV1(Contract):
+    schema_version: Literal["google-drive-lifecycle-admission-v1"] = (
+        "google-drive-lifecycle-admission-v1"
+    )
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: str
+    installation_generation: Annotated[int, Field(ge=1)]
+    root_file_id: str
+    plan_digest: Digest
+    action_count: Annotated[int, Field(ge=0)]
+    admitted_at: datetime
+
+
+class GoogleDriveLifecycleClaimV1(Contract):
+    schema_version: Literal["google-drive-lifecycle-claim-v1"] = (
+        "google-drive-lifecycle-claim-v1"
+    )
+    tenant_id: TenantId
+    plan_digest: Digest
+    action: GoogleDriveLifecycleActionV1
+    attempt_number: Annotated[int, Field(ge=1)]
+    worker_id: Annotated[str, Field(min_length=1)]
+    lease_expires_at: datetime
+
+
+class GoogleDriveLifecycleCompletionV1(Contract):
+    schema_version: Literal["google-drive-lifecycle-completion-v1"] = (
+        "google-drive-lifecycle-completion-v1"
+    )
+    tenant_id: TenantId
+    plan_digest: Digest
+    change_sequence: Annotated[int, Field(ge=0)]
+    attempt_number: Annotated[int, Field(ge=1)]
+    result_digest: Digest
+    completed_at: datetime
+    plan_complete: bool
+
+
+class GoogleDriveLifecycleJournal:
+    """Durably schedule trusted Drive actions without executing provider behavior."""
+
+    def __init__(self, connect: ConnectionFactory, *, clock: Clock | None = None) -> None:
+        self._connect = connect
+        self._clock = clock or SystemClock()
+
+    def admit(
+        self,
+        plan: GoogleDriveChangePlanV1,
+        *,
+        stable: GoogleDriveStableRootInventoryV1,
+        authority: GoogleDriveInstallationAuthorityV1,
+    ) -> GoogleDriveLifecycleAdmissionV1:
+        value = GoogleDriveChangePlanV1.model_validate(
+            plan.model_dump(mode="python"), strict=True
+        )
+        inventory = GoogleDriveStableRootInventoryV1.model_validate(
+            stable.model_dump(mode="python"), strict=True
+        )
+        trusted = GoogleDriveInstallationAuthorityV1.model_validate(
+            authority.model_dump(mode="python"), strict=True
+        )
+        stable_digest = google_drive_stable_inventory_digest_v1(inventory)
+        _validate_exact_inventory(value, inventory, trusted)
+        payload = value.model_dump(mode="json")
+        plan_digest = _digest(payload)
+        now = self._clock.now()
+        if now.tzinfo is None:
+            raise ValueError("Google Drive lifecycle clock must be timezone-aware")
+        key = (
+            str(trusted.tenant_id),
+            str(trusted.source_instance_id),
+            trusted.connector_installation_id,
+        )
+        state = "COMPLETE" if not value.actions else "ACTIVE"
+        completed_at = now if not value.actions else None
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            cursor.execute(
+                """
+                SELECT i.installation_generation, i.source_type, i.authority_digest, i.enabled,
+                       h.stable_inventory_digest
+                FROM connector_runtime.ingestion_installations AS i
+                JOIN connector_runtime.current_google_drive_root_custody AS h
+                  USING (tenant_id, source_instance_id, connector_installation_id)
+                WHERE i.tenant_id=%s AND i.source_instance_id=%s
+                  AND i.connector_installation_id=%s AND h.root_file_id=%s
+                FOR UPDATE OF i, h
+                """,
+                (*key, value.root_file_id),
+            )
+            current = cursor.fetchone()
+            if current is None or (
+                current["installation_generation"] != trusted.installation_generation
+                or current["source_type"] != "google_drive"
+                or current["authority_digest"] != google_drive_authority_digest_v1(trusted)
+                or current["enabled"] is not True
+                or current["stable_inventory_digest"] != stable_digest
+            ):
+                raise ValueError(
+                    "Google Drive lifecycle authority does not match exact current inventory"
+                )
+            cursor.execute(
+                """
+                INSERT INTO connector_runtime.google_drive_lifecycle_plans (
+                    tenant_id, source_instance_id, connector_installation_id,
+                    installation_generation, root_file_id, stable_inventory_digest,
+                    inventory_digest, change_page_digest, plan_digest, plan_payload,
+                    action_count, plan_state, admitted_at, completed_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT DO NOTHING
+                """,
+                (
+                    *key,
+                    trusted.installation_generation,
+                    value.root_file_id,
+                    stable_digest,
+                    value.inventory_digest,
+                    value.change_page_digest,
+                    plan_digest,
+                    Jsonb(payload),
+                    len(value.actions),
+                    state,
+                    now,
+                    completed_at,
+                ),
+            )
+            for action in value.actions:
+                cursor.execute(
+                    """
+                    INSERT INTO connector_runtime.google_drive_lifecycle_actions (
+                        tenant_id, plan_digest, change_sequence, action_priority,
+                        action_payload, action_state
+                    ) VALUES (%s, %s, %s, %s, %s, 'PENDING')
+                    ON CONFLICT DO NOTHING
+                    """,
+                    (
+                        str(trusted.tenant_id),
+                        plan_digest,
+                        action.change_sequence,
+                        0 if action.action.startswith("restrict_") else 1,
+                        Jsonb(action.model_dump(mode="json")),
+                    ),
+                )
+            cursor.execute(
+                """
+                SELECT source_instance_id, connector_installation_id,
+                       installation_generation, root_file_id, plan_payload,
+                       action_count, admitted_at
+                FROM connector_runtime.google_drive_lifecycle_plans
+                WHERE tenant_id=%s AND plan_digest=%s
+                """,
+                (str(trusted.tenant_id), plan_digest),
+            )
+            stored = cursor.fetchone()
+            if stored is None or stored["plan_payload"] != payload:
+                raise GoogleDriveAcquisitionError("Google Drive lifecycle plan identity collided")
+            cursor.execute(
+                """
+                SELECT change_sequence, action_priority, action_payload
+                FROM connector_runtime.google_drive_lifecycle_actions
+                WHERE tenant_id=%s AND plan_digest=%s
+                ORDER BY change_sequence
+                """,
+                (str(trusted.tenant_id), plan_digest),
+            )
+            stored_actions = cursor.fetchall()
+            expected_actions = [
+                (
+                    action.change_sequence,
+                    0 if action.action.startswith("restrict_") else 1,
+                    action.model_dump(mode="json"),
+                )
+                for action in value.actions
+            ]
+            if [
+                (row["change_sequence"], row["action_priority"], row["action_payload"])
+                for row in stored_actions
+            ] != expected_actions:
+                raise GoogleDriveAcquisitionError("Google Drive lifecycle action identity collided")
+        return GoogleDriveLifecycleAdmissionV1(
+            tenant_id=trusted.tenant_id,
+            source_instance_id=stored["source_instance_id"],
+            connector_installation_id=stored["connector_installation_id"],
+            installation_generation=stored["installation_generation"],
+            root_file_id=stored["root_file_id"],
+            plan_digest=plan_digest,
+            action_count=stored["action_count"],
+            admitted_at=stored["admitted_at"],
+        )
+
+    def claim(
+        self,
+        *,
+        tenant_id: TenantId,
+        plan_digest: str,
+        worker_id: str,
+        lease_until: datetime,
+    ) -> GoogleDriveLifecycleClaimV1 | None:
+        if not worker_id or worker_id != worker_id.strip():
+            raise ValueError("Google Drive lifecycle worker identity is malformed")
+        now = self._clock.now()
+        if now.tzinfo is None or lease_until.tzinfo is None or lease_until <= now:
+            raise ValueError("Google Drive lifecycle lease must end after the current time")
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            cursor.execute(
+                """
+                SELECT plan_state, installation_generation, stable_inventory_digest,
+                       source_instance_id, connector_installation_id, root_file_id
+                FROM connector_runtime.google_drive_lifecycle_plans
+                WHERE tenant_id=%s AND plan_digest=%s
+                FOR UPDATE
+                """,
+                (str(tenant_id), plan_digest),
+            )
+            plan = cursor.fetchone()
+            if plan is None:
+                raise ValueError("Google Drive lifecycle plan is unknown")
+            if plan["plan_state"] == "COMPLETE":
+                return None
+            cursor.execute(
+                """
+                SELECT change_sequence, action_payload, action_state, attempt_number,
+                       lease_owner, lease_expires_at
+                FROM connector_runtime.google_drive_lifecycle_actions
+                WHERE tenant_id=%s AND plan_digest=%s AND action_state <> 'COMPLETE'
+                ORDER BY action_priority, change_sequence
+                LIMIT 1
+                FOR UPDATE
+                """,
+                (str(tenant_id), plan_digest),
+            )
+            action = cursor.fetchone()
+            if action is None:
+                raise RuntimeError("Google Drive lifecycle plan state is inconsistent")
+            if action["action_state"] == "LEASED" and action["lease_expires_at"] > now:
+                return None
+            _assert_plan_current(cursor, str(tenant_id), plan)
+            if action["action_state"] == "LEASED":
+                cursor.execute(
+                    """
+                    UPDATE connector_runtime.google_drive_lifecycle_action_attempts
+                    SET attempt_state='LEASE_EXPIRED', finished_at=%s
+                    WHERE tenant_id=%s AND plan_digest=%s AND change_sequence=%s
+                      AND attempt_number=%s AND attempt_state='LEASED'
+                    """,
+                    (
+                        now,
+                        str(tenant_id),
+                        plan_digest,
+                        action["change_sequence"],
+                        action["attempt_number"],
+                    ),
+                )
+            attempt = action["attempt_number"] + 1
+            cursor.execute(
+                """
+                UPDATE connector_runtime.google_drive_lifecycle_actions
+                SET action_state='LEASED', attempt_number=%s, lease_owner=%s,
+                    lease_expires_at=%s
+                WHERE tenant_id=%s AND plan_digest=%s AND change_sequence=%s
+                """,
+                (
+                    attempt,
+                    worker_id,
+                    lease_until,
+                    str(tenant_id),
+                    plan_digest,
+                    action["change_sequence"],
+                ),
+            )
+            cursor.execute(
+                """
+                INSERT INTO connector_runtime.google_drive_lifecycle_action_attempts (
+                    tenant_id, plan_digest, change_sequence, attempt_number, worker_id,
+                    lease_expires_at, attempt_state, started_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, 'LEASED', %s)
+                """,
+                (
+                    str(tenant_id),
+                    plan_digest,
+                    action["change_sequence"],
+                    attempt,
+                    worker_id,
+                    lease_until,
+                    now,
+                ),
+            )
+        return GoogleDriveLifecycleClaimV1(
+            tenant_id=tenant_id,
+            plan_digest=plan_digest,
+            action=GoogleDriveLifecycleActionV1.model_validate(action["action_payload"]),
+            attempt_number=attempt,
+            worker_id=worker_id,
+            lease_expires_at=lease_until,
+        )
+
+    def complete(
+        self, claim: GoogleDriveLifecycleClaimV1, *, result_digest: str
+    ) -> GoogleDriveLifecycleCompletionV1:
+        value = GoogleDriveLifecycleClaimV1.model_validate(
+            claim.model_dump(mode="python"), strict=True
+        )
+        if len(result_digest) != 64 or any(
+            character not in "0123456789abcdef" for character in result_digest
+        ):
+            raise ValueError("Google Drive lifecycle result digest is malformed")
+        now = self._clock.now()
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            cursor.execute(
+                """
+                SELECT plan_state, installation_generation, stable_inventory_digest,
+                       source_instance_id, connector_installation_id, root_file_id
+                FROM connector_runtime.google_drive_lifecycle_plans
+                WHERE tenant_id=%s AND plan_digest=%s
+                FOR UPDATE
+                """,
+                (str(value.tenant_id), value.plan_digest),
+            )
+            plan = cursor.fetchone()
+            if plan is None:
+                raise ValueError("Google Drive lifecycle plan is unknown")
+            cursor.execute(
+                """
+                SELECT action_state, attempt_number, lease_owner, lease_expires_at,
+                       result_digest, completed_at
+                FROM connector_runtime.google_drive_lifecycle_actions
+                WHERE tenant_id=%s AND plan_digest=%s AND change_sequence=%s
+                FOR UPDATE
+                """,
+                (str(value.tenant_id), value.plan_digest, value.action.change_sequence),
+            )
+            action = cursor.fetchone()
+            if action is None or action["attempt_number"] != value.attempt_number:
+                raise ValueError("Google Drive lifecycle lease is no longer current")
+            if action["action_state"] == "COMPLETE":
+                if action["result_digest"] != result_digest:
+                    raise ValueError("Google Drive lifecycle completion result collided")
+                completed_at = action["completed_at"]
+            else:
+                _assert_plan_current(cursor, str(value.tenant_id), plan)
+                if (
+                    action["action_state"] != "LEASED"
+                    or action["lease_owner"] != value.worker_id
+                    or action["lease_expires_at"] != value.lease_expires_at
+                    or action["lease_expires_at"] <= now
+                ):
+                    raise ValueError("Google Drive lifecycle lease is no longer current")
+                completed_at = now
+                cursor.execute(
+                    """
+                    UPDATE connector_runtime.google_drive_lifecycle_actions
+                    SET action_state='COMPLETE', lease_owner=NULL, lease_expires_at=NULL,
+                        result_digest=%s, completed_at=%s
+                    WHERE tenant_id=%s AND plan_digest=%s AND change_sequence=%s
+                    """,
+                    (
+                        result_digest,
+                        now,
+                        str(value.tenant_id),
+                        value.plan_digest,
+                        value.action.change_sequence,
+                    ),
+                )
+                cursor.execute(
+                    """
+                    UPDATE connector_runtime.google_drive_lifecycle_action_attempts
+                    SET attempt_state='COMPLETE', finished_at=%s, result_digest=%s
+                    WHERE tenant_id=%s AND plan_digest=%s AND change_sequence=%s
+                      AND attempt_number=%s AND attempt_state='LEASED'
+                    """,
+                    (
+                        now,
+                        result_digest,
+                        str(value.tenant_id),
+                        value.plan_digest,
+                        value.action.change_sequence,
+                        value.attempt_number,
+                    ),
+                )
+            cursor.execute(
+                """
+                SELECT NOT EXISTS (
+                    SELECT 1 FROM connector_runtime.google_drive_lifecycle_actions
+                    WHERE tenant_id=%s AND plan_digest=%s AND action_state <> 'COMPLETE'
+                ) AS complete
+                """,
+                (str(value.tenant_id), value.plan_digest),
+            )
+            plan_status = cursor.fetchone()
+            assert plan_status is not None
+            plan_complete = plan_status["complete"]
+            if plan_complete:
+                cursor.execute(
+                    """
+                    UPDATE connector_runtime.google_drive_lifecycle_plans
+                    SET plan_state='COMPLETE', completed_at=COALESCE(completed_at, %s)
+                    WHERE tenant_id=%s AND plan_digest=%s
+                    """,
+                    (completed_at, str(value.tenant_id), value.plan_digest),
+                )
+        return GoogleDriveLifecycleCompletionV1(
+            tenant_id=value.tenant_id,
+            plan_digest=value.plan_digest,
+            change_sequence=value.action.change_sequence,
+            attempt_number=value.attempt_number,
+            result_digest=result_digest,
+            completed_at=completed_at,
+            plan_complete=plan_complete,
+        )
+
+
+def _validate_exact_inventory(
+    plan: GoogleDriveChangePlanV1,
+    stable: GoogleDriveStableRootInventoryV1,
+    authority: GoogleDriveInstallationAuthorityV1,
+) -> None:
+    authority_digest = google_drive_authority_digest_v1(authority)
+    inventory_digest = _digest(stable.inventory.model_dump(mode="json"))
+    if (
+        not authority.enabled
+        or plan.authority_digest != authority_digest
+        or plan.installation_generation != authority.installation_generation
+        or stable.authority_digest != authority_digest
+        or stable.inventory.authority_digest != authority_digest
+        or plan.root_file_id != stable.inventory.root_file_id
+        or plan.inventory_digest != inventory_digest
+    ):
+        raise ValueError("Google Drive lifecycle authority does not match exact current inventory")
+    selected = next(
+        (item for item in authority.selected_roots if item.root_file_id == plan.root_file_id), None
+    )
+    if selected is None or any(
+        item.shared_drive_id != selected.shared_drive_id for item in stable.inventory.files
+    ):
+        raise ValueError("Google Drive lifecycle authority does not match exact current inventory")
+    tracked = {item.file_id for item in stable.inventory.files}
+    for action in plan.actions:
+        if action.action in {"refresh_tracked_file", "restrict_tracked_file"}:
+            if action.file_id not in tracked:
+                raise ValueError(
+                    "Google Drive lifecycle action does not match exact current inventory"
+                )
+        elif action.action == "inspect_file_membership":
+            if action.file_id in tracked:
+                raise ValueError(
+                    "Google Drive lifecycle action does not match exact current inventory"
+                )
+        elif (
+            action.selected_root_file_id != plan.root_file_id
+            or action.shared_drive_id != selected.shared_drive_id
+        ):
+            raise ValueError("Google Drive lifecycle action does not match exact current inventory")
+
+
+def _assert_plan_current(cursor: Any, tenant_id: str, plan: dict[str, Any]) -> None:
+    cursor.execute(
+        """
+        SELECT installation_generation, enabled
+        FROM connector_runtime.ingestion_installations
+        WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
+        FOR UPDATE
+        """,
+        (
+            tenant_id,
+            plan["source_instance_id"],
+            plan["connector_installation_id"],
+        ),
+    )
+    installation = cursor.fetchone()
+    cursor.execute(
+        """
+        SELECT installation_generation, stable_inventory_digest
+        FROM connector_runtime.current_google_drive_root_custody
+        WHERE tenant_id=%s AND source_instance_id=%s
+          AND connector_installation_id=%s AND root_file_id=%s
+        FOR UPDATE
+        """,
+        (
+            tenant_id,
+            plan["source_instance_id"],
+            plan["connector_installation_id"],
+            plan["root_file_id"],
+        ),
+    )
+    root = cursor.fetchone()
+    if (
+        installation is None
+        or installation["enabled"] is not True
+        or installation["installation_generation"] != plan["installation_generation"]
+        or root is None
+        or root["installation_generation"] != plan["installation_generation"]
+        or root["stable_inventory_digest"] != plan["stable_inventory_digest"]
+    ):
+        raise ValueError("Google Drive lifecycle plan is no longer current")
+
+
+def _digest(value: object) -> str:
+    return hashlib.sha256(
+        json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()

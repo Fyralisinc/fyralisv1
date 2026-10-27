@@ -13,8 +13,15 @@
     "workflow_reconciliation"
   ],
   "objects": [
+    {"schema": "connector_runtime", "name": "current_google_drive_document_state", "kind": "table"},
+    {"schema": "connector_runtime", "name": "current_google_drive_root_custody", "kind": "table"},
     {"schema": "connector_runtime", "name": "document_checkpoints", "kind": "table"},
     {"schema": "connector_runtime", "name": "document_sync_attempts", "kind": "table"},
+    {"schema": "connector_runtime", "name": "google_drive_document_state", "kind": "table"},
+    {"schema": "connector_runtime", "name": "google_drive_lifecycle_action_attempts", "kind": "table"},
+    {"schema": "connector_runtime", "name": "google_drive_lifecycle_actions", "kind": "table"},
+    {"schema": "connector_runtime", "name": "google_drive_lifecycle_plans", "kind": "table"},
+    {"schema": "connector_runtime", "name": "google_drive_root_custody", "kind": "table"},
     {"schema": "connector_runtime", "name": "ingestion_installations", "kind": "table"},
     {"schema": "connector_runtime", "name": "ingestion_operator_events", "kind": "table"},
     {"schema": "connector_runtime", "name": "ingestion_operator_events_event_id_seq", "kind": "sequence"},

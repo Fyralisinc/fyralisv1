@@ -991,6 +991,16 @@ made unclaimable while immutable Evidence/history remains retained; added/change
 enter guarded pending grounding. This does not execute grounding, restore any scope, interpret file
 removal, admit lifecycle plans durably or activate Think.
 
+C17A2g18-local makes the already-specified lifecycle plan restartable without composing its effects.
+Admission requires the exact enabled installation generation and exact current selected-root
+inventory, stores the immutable plan and actions, and leases only one action per plan. Restrictive
+actions are ordered before refresh or membership inspection regardless of source sequence; source
+sequence remains deterministic within each class. Every lease attempt is retained, an expired lease
+is marked before the same action is reclaimed, and completion is digest-bound and collision checked.
+Claim and first completion recheck installation generation and current root inventory; completed
+receipt replay remains immutable. The journal neither calls Drive nor interprets a result digest as
+provider truth. No runtime role or worker is granted access in this boundary.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1146,6 +1156,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g15-local — locally complete | Custodied tracked-file refresh selection | One exact tracked-file refresh reuses the complete content/permission fence, confirmed raw custody and current-document compare-and-swap; retry is content-idempotent and concurrent selection changes cannot be overwritten, while Evidence projection and restoration remain absent |
 | C17A2g16-local — locally complete | Locked refreshed-Evidence reconciliation | The exact current document selection is held stable through canonical section projection and guarded added/changed-member grounding admission; authorization stays deny-by-default, readiness stays empty and neither scope restoration nor Think work occurs |
 | C17A2g17-local — locally complete | Atomic removed-section retraction | Members absent from a complete successor revision atomically become item-level retractions, parking their prior ready work without claiming provider deletion; remaining eligible members still use guarded grounding and no access restoration or Think execution occurs |
+| C17A2g18-local — locally complete | Durable Drive lifecycle plan journal | Exact current authority/inventory-bound plans and ordered actions persist with restriction-first single-action leases, immutable completion digests, attempt history and expired-lease restart; provider execution, restoration, grounding and deployed worker access remain absent |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

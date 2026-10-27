@@ -9,6 +9,8 @@ from fyralis.connectors.google_drive.adapter import (
 from fyralis.connectors.google_drive.client import (
     GoogleDriveAcquisitionError,
     GoogleDriveProviderFreeClientV1,
+    google_drive_authority_digest_v1,
+    google_drive_stable_inventory_digest_v1,
 )
 from fyralis.connectors.google_drive.custody import (
     GoogleDriveRawCustody,
@@ -52,6 +54,7 @@ from fyralis.connectors.google_drive.types import (
     GoogleDriveCustodiedPermissionPageV1,
     GoogleDriveDiscoveredFileV1,
     GoogleDriveDocumentCustodyReceiptV1,
+    GoogleDriveId,
     GoogleDriveInstallationAuthorityV1,
     GoogleDrivePermissionBindingV1,
     GoogleDrivePermissionCustodyReceiptV1,
@@ -87,6 +90,7 @@ __all__ = [
     "GoogleDriveDocumentCustodyReceiptV1",
     "GoogleDriveDocumentNormalizationError",
     "GoogleDriveGovernedAcquisitionWorker",
+    "GoogleDriveId",
     "GoogleDriveInstallationAuthorityV1",
     "GoogleDriveLifecycleActionV1",
     "GoogleDrivePermissionBindingV1",
@@ -111,8 +115,10 @@ __all__ = [
     "custody_google_drive_root_capture_v1",
     "derive_google_drive_document_entitlement_v1",
     "google_drive_acquisition_installation_v1",
+    "google_drive_authority_digest_v1",
     "google_drive_incremental_change_resource_v1",
     "google_drive_selected_root_resources_v1",
+    "google_drive_stable_inventory_digest_v1",
     "normalize_google_drive_document_custody_v1",
     "plan_google_drive_change_page_v1",
     "replay_google_drive_document_custody_v1",

@@ -11551,3 +11551,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: provider-free complete-successor regression from READY to parked removal, exact replay,
   retained sibling readiness, atomic stale-member rollback, 80 Drive tests and 41 shared Evidence/
   grounding/authorization regressions.
+
+## DEC-20261027-424 — Persist Drive lifecycle intent separately from action effects
+
+- Status: accepted for local/provider-free C17A2g18; action execution, restoration, deployed worker
+  access and live behavior remain unapproved.
+- Context: the deterministic Drive lifecycle plan and individual restriction/refresh components
+  existed, but a process crash could lose which actions were pending or cause a caller to restart
+  without durable attempt lineage. Mixing persistence with provider execution would prematurely
+  compose unqualified membership, restoration and grounding behavior.
+- Decision: admit only a plan matching the enabled installation generation and exact current root
+  inventory. Persist its immutable payload and actions, serialize action leases per plan, order all
+  restrictions before nonrestrictive work, preserve source sequence within each class, and retain
+  every lease attempt. Mark an expired attempt before reclaim, recheck installation/root currentness
+  at claim and first completion, and accept only an exact completion-result digest replay.
+- Consequences: restart cannot silently forget or reorder the plan, two workers cannot execute the
+  same live lease, stale installation/root work fails closed and completion collisions are visible.
+  The journal does not call a provider, validate what a result digest means, restore access, execute
+  grounding or authorize Think. A later action-specific executor must derive the completion digest
+  from its typed receipt; no deployed principal receives these tables yet.
+- Evidence: disposable-PostgreSQL proofs for exact admission/replay, restriction-first ordering,
+  one-live-action serialization, deterministic terminal completion, expired-lease attempt history,
+  stale-worker rejection, generation fencing and RLS/database-inventory packaging.

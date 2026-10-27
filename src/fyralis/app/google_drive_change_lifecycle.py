@@ -9,12 +9,12 @@ from psycopg import Connection
 from pydantic import Field
 
 from fyralis.app.authorization import AuthorizationCoordinator, ScopeAuthorizationV1
-from fyralis.connectors.google_drive.client import _authority_digest
-from fyralis.connectors.google_drive.lifecycle import GoogleDriveChangePlanV1
-from fyralis.connectors.google_drive.types import (
+from fyralis.connectors import (
+    GoogleDriveChangePlanV1,
     GoogleDriveId,
     GoogleDriveInstallationAuthorityV1,
     GoogleDriveStableRootInventoryV1,
+    google_drive_authority_digest_v1,
 )
 from fyralis.foundation import Clock, Contract
 
@@ -56,7 +56,7 @@ class GoogleDriveLifecycleRestrictionService:
         )
         if authority_version < 1:
             raise ValueError("Google Drive authority version must be positive")
-        authority_digest = _authority_digest(trusted)
+        authority_digest = google_drive_authority_digest_v1(trusted)
         inventory_digest = _digest(inventory.inventory.model_dump(mode="json"))
         if (
             not trusted.enabled

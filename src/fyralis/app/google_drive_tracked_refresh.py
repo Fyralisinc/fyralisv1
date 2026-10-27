@@ -7,16 +7,9 @@ from typing import Annotated, Literal, Protocol
 
 from pydantic import Field, model_validator
 
-from fyralis.connectors.google_drive.client import GoogleDriveAcquisitionError, _authority_digest
-from fyralis.connectors.google_drive.custody import (
-    GoogleDriveRawCustody,
-    custody_google_drive_document_read_v1,
-    custody_google_drive_permission_fence_v1,
-    replay_google_drive_root_custody_v1,
-)
-from fyralis.connectors.google_drive.lifecycle import GoogleDriveChangePlanV1
-from fyralis.connectors.google_drive.state import PostgresGoogleDriveDocumentState
-from fyralis.connectors.google_drive.types import (
+from fyralis.connectors import (
+    GoogleDriveAcquisitionError,
+    GoogleDriveChangePlanV1,
     GoogleDriveConsistentPermissionFenceV1,
     GoogleDriveCurrentDocumentSelectionV1,
     GoogleDriveDocumentCustodyReceiptV1,
@@ -24,9 +17,15 @@ from fyralis.connectors.google_drive.types import (
     GoogleDriveInstallationAuthorityV1,
     GoogleDrivePermissionCustodyReceiptV1,
     GoogleDrivePermissionPolicyV1,
+    GoogleDriveRawCustody,
     GoogleDriveRootCustodyReceiptV1,
+    PostgresGoogleDriveDocumentState,
+    RawBroker,
+    custody_google_drive_document_read_v1,
+    custody_google_drive_permission_fence_v1,
+    google_drive_authority_digest_v1,
+    replay_google_drive_root_custody_v1,
 )
-from fyralis.connectors.runtime import RawBroker
 from fyralis.foundation import Contract
 
 
@@ -102,7 +101,7 @@ class GoogleDriveTrackedRefreshService:
         stable = replay_google_drive_root_custody_v1(
             root_receipt, trusted, objects=self._objects
         )
-        authority_digest = _authority_digest(trusted)
+        authority_digest = google_drive_authority_digest_v1(trusted)
         if (
             value.authority_digest != authority_digest
             or value.installation_generation != trusted.installation_generation

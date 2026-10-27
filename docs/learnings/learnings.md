@@ -7330,3 +7330,14 @@ Future guardrail: preserve the immutable old Evidence, project the exact section
 `retracted`, and park its governed route through current authorization. Apply every retraction from
 one revision atomically before admitting new work. Reserve provider deletion, move and access-loss
 claims for explicit source authority facts.
+
+## LRN-20261027-INGESTION-148 — Durable scheduling proof is not action-effect proof
+
+Persisting an authority-bound action, lease and completion digest solves restart ordering but does
+not prove that the external read or canonical mutation represented by that digest was valid. Treating
+an opaque worker result as provider truth would merely move an untrusted claim into a durable table.
+
+Future guardrail: keep the scheduler source-neutral about effects, revalidate current authority at
+claim and first completion, and require each later executor to derive its result digest from a typed,
+independently validated receipt. Grant table access only with the deployed worker boundary that owns
+that receipt. Preserve expired attempts rather than overwriting them during reclaim.

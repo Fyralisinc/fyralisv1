@@ -740,6 +740,16 @@ def _authority_digest(authority: GoogleDriveInstallationAuthorityV1) -> str:
     return _contract_digest(authority)
 
 
+def google_drive_authority_digest_v1(authority: GoogleDriveInstallationAuthorityV1) -> str:
+    return _authority_digest(authority)
+
+
+def google_drive_stable_inventory_digest_v1(
+    stable: GoogleDriveStableRootInventoryV1,
+) -> str:
+    return _contract_digest(stable)
+
+
 def _contract_digest(
     value: (
         GoogleDriveInstallationAuthorityV1
