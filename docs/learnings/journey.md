@@ -5141,8 +5141,9 @@ does not authorize another Codex CLI call.
   refresh remains disabled, while C17A2g32b-local now stages one exact shared successor receipt per
   plan under the locked current prior root. C17A2g32c-local captures that successor once and makes
   it the worker's sole input, including non-promoting root-refresh completion. C17A2g32d makes that
-  same stage the sole terminal-promotion input. Automatic promotion, post-promotion effects,
-  deployed composition and live provider qualification remain open.
+  same stage the sole terminal-promotion input. C17A2g32e invokes and crash-recovers terminal
+  promotion. Post-promotion effects, deployed composition and live provider qualification remain
+  open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21799,3 +21800,30 @@ Lifecycle accounting:
   promoted-refresh/new-document service contracts.
 - Deferred: automatic terminal invocation by the worker, idempotent post-promotion document work,
   deployed composition, live qualification and activation.
+
+## 2026-10-27 — C17A2g32e closes the completed-before-promotion crash window
+
+The action worker now promotes the staged successor when its completion closes a successor-
+dependent plan. A restart test commits the final selected-root result without promoting, then proves
+the next worker invocation handles completion racing between its initial check and empty claim,
+selects the staged successor at the worker clock and returns idle. Normal completion, idle replay
+and restriction-before-capture continue to pass. Plans made only of restriction actions still
+complete without capture or promotion.
+
+No schema, provider capture, post-promotion document work, Evidence, grounding, route release,
+Think, deployment or live-provider surface changed.
+
+All 116 Google Drive connector/application tests pass against disposable PostgreSQL. Repository-
+wide Ruff, strict mypy over 281 source files, architecture, public-contract snapshot, release-input,
+touched-file formatting and diff checks pass. The whole-repository formatter remains separately
+non-green on the same 97 pre-existing files.
+
+Lifecycle accounting:
+
+- Added: read-only journal completion state and worker terminal/recovery promotion calls.
+- Modified: worker tests now prove automatic selection and completed-before-promotion restart.
+- Superseded and retired: the requirement for a separate caller to invoke terminal promotion.
+- Preserved: separate durable action/promotion transactions, stage-only promotion authority,
+  restriction-only behavior and all downstream promoted-document services.
+- Deferred: idempotent post-promotion document composition, deployment, live qualification and
+  activation.

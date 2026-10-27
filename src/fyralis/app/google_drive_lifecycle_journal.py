@@ -386,6 +386,23 @@ class GoogleDriveLifecycleJournal:
             lease_expires_at=lease_until,
         )
 
+    def is_complete(self, *, tenant_id: TenantId, plan_digest: str) -> bool:
+        with self._connect() as connection:
+            row = connection.execute(
+                """
+                SELECT plan_state
+                FROM connector_runtime.google_drive_lifecycle_plans
+                WHERE tenant_id=%s AND plan_digest=%s
+                """,
+                (str(tenant_id), plan_digest),
+            ).fetchone()
+        if row is None:
+            raise ValueError("Google Drive lifecycle plan is unknown")
+        state = row[0]
+        if type(state) is not str:
+            raise RuntimeError("Google Drive lifecycle plan state is malformed")
+        return state == "COMPLETE"
+
     def complete_restriction(
         self,
         claim: GoogleDriveLifecycleClaimV1,

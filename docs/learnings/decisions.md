@@ -11892,3 +11892,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   action worker does not yet invoke promotion automatically.
 - Evidence: disposable-PostgreSQL incomplete-plan, missing-stage, mismatched-completion,
   exact-replay and competing-current tests plus promoted-document regressions.
+
+## DEC-20261027-442 — The action worker closes and recovers terminal promotion
+
+- Status: accepted for local/provider-free C17A2g32e; post-promotion effects, deployed composition
+  and live provider behavior remain unapproved.
+- Context: a separate promotion call leaves a crash window after the final durable action completes.
+  On restart the journal returns no claim, so promotion must be recognized and resumed explicitly.
+- Decision: after each completion, the worker promotes the staged successor when that completion
+  closes a successor-dependent plan. Before claiming, it also detects an already-complete plan and
+  idempotently retries promotion; if claim returns empty it rechecks completion so a concurrent
+  final completion cannot escape recovery. Restriction-only plans neither require nor promote a
+  successor.
+- Consequences: action completion and root selection remain separate transactions, but the gap is
+  recoverable without another provider read or caller-chosen receipt. Returning `idle` after
+  recovery means no new action ran; the current root nevertheless converges to the staged successor.
+- Evidence: disposable-PostgreSQL normal terminal promotion, exact idle replay,
+  restriction-before-capture and complete-before-promotion restart tests.

@@ -15,18 +15,20 @@ from fyralis.connectors import (
     google_drive_authority_digest_v1,
     replay_google_drive_root_custody_v1,
 )
-from fyralis.foundation import Contract, TenantId
+from fyralis.foundation import Clock, Contract, SystemClock, TenantId
 
 from .google_drive_change_lifecycle import GoogleDriveLifecycleRestrictionService
 from .google_drive_custodied_membership import GoogleDriveCustodiedMembershipService
 from .google_drive_lifecycle_journal import (
     GoogleDriveLifecycleClaimV1,
+    GoogleDriveLifecycleCompletionV1,
     GoogleDriveLifecycleJournal,
     GoogleDriveSelectedRootRefreshResultV1,
 )
 from .google_drive_lifecycle_successor_state import (
     PostgresGoogleDriveLifecycleSuccessorState,
 )
+from .google_drive_successor_promotion import GoogleDriveLifecycleSuccessorPromotionService
 from .google_drive_tracked_continuation import GoogleDriveTrackedContinuationService
 from .google_drive_visibility_loss import GoogleDriveTrackedVisibilityLossService
 
@@ -69,6 +71,8 @@ class GoogleDriveLifecycleActionWorker:
         tracked: GoogleDriveTrackedContinuationService,
         visibility_loss: GoogleDriveTrackedVisibilityLossService,
         successors: PostgresGoogleDriveLifecycleSuccessorState,
+        promotion: GoogleDriveLifecycleSuccessorPromotionService,
+        clock: Clock | None = None,
     ) -> None:
         self._journal = journal
         self._restrictions = restrictions
@@ -76,6 +80,8 @@ class GoogleDriveLifecycleActionWorker:
         self._tracked = tracked
         self._visibility_loss = visibility_loss
         self._successors = successors
+        self._promotion = promotion
+        self._clock = clock or SystemClock()
 
     def run_once(
         self,
@@ -121,6 +127,13 @@ class GoogleDriveLifecycleActionWorker:
             raise ValueError("Google Drive lifecycle worker authority does not match exact prior")
         plan_digest = _digest(value.model_dump(mode="json"))
         prior_digest = _digest(prior.model_dump(mode="json"))
+        requires_successor = any(
+            not action.action.startswith("restrict_") for action in value.actions
+        )
+        if self._journal.is_complete(tenant_id=tenant_id, plan_digest=plan_digest):
+            if requires_successor:
+                self._promote_completed(value, prior=prior, authority=trusted)
+            return GoogleDriveLifecycleActionRunV1(plan_digest=plan_digest, outcome="idle")
         claim = self._journal.claim(
             tenant_id=tenant_id,
             plan_digest=plan_digest,
@@ -129,6 +142,10 @@ class GoogleDriveLifecycleActionWorker:
             require_successor_stage=True,
         )
         if claim is None:
+            if requires_successor and self._journal.is_complete(
+                tenant_id=tenant_id, plan_digest=plan_digest
+            ):
+                self._promote_completed(value, prior=prior, authority=trusted)
             return GoogleDriveLifecycleActionRunV1(
                 plan_digest=plan_digest,
                 outcome="idle",
@@ -142,13 +159,13 @@ class GoogleDriveLifecycleActionWorker:
                 authority=trusted,
                 authority_version=authority_version,
             )
-            self._journal.complete_restriction(claim, receipt)
+            completion = self._journal.complete_restriction(claim, receipt)
         else:
             successor_stage = self._successors.load(tenant_id, plan_digest)
             if successor_stage is None or successor_stage.prior_root_receipt_digest != prior_digest:
                 raise RuntimeError("Google Drive staged successor disappeared after claim")
             successor_root_receipt = successor_stage.successor_root_receipt
-            self._complete_successor_action(
+            completion = self._complete_successor_action(
                 claim=claim,
                 plan=value,
                 prior=prior,
@@ -158,11 +175,35 @@ class GoogleDriveLifecycleActionWorker:
                 authority_version=authority_version,
                 objects=objects,
             )
+        if completion.plan_complete and requires_successor:
+            self._promotion.promote(
+                value,
+                prior_root_receipt=prior,
+                authority=trusted,
+                now=completion.completed_at,
+            )
         return GoogleDriveLifecycleActionRunV1(
             plan_digest=plan_digest,
             outcome="completed",
             action_sequence=action.change_sequence,
             action=action.action,
+        )
+
+    def _promote_completed(
+        self,
+        plan: GoogleDriveChangePlanV1,
+        *,
+        prior: GoogleDriveRootCustodyReceiptV1,
+        authority: GoogleDriveInstallationAuthorityV1,
+    ) -> None:
+        promoted_at = self._clock.now()
+        if promoted_at.tzinfo is None:
+            raise ValueError("Google Drive lifecycle worker clock must be timezone-aware")
+        self._promotion.promote(
+            plan,
+            prior_root_receipt=prior,
+            authority=authority,
+            now=promoted_at,
         )
 
     def _complete_successor_action(
@@ -176,23 +217,23 @@ class GoogleDriveLifecycleActionWorker:
         authority: GoogleDriveInstallationAuthorityV1,
         authority_version: int,
         objects: object,
-    ) -> None:
+    ) -> GoogleDriveLifecycleCompletionV1:
         action = claim.action
         if action.action == "inspect_file_membership":
-            self._membership.resolve_and_complete(
+            return self._membership.resolve_and_complete(
                 claim,
                 plan=plan,
                 prior_root_receipt=prior,
                 successor_root_receipt=successor,
                 authority=authority,
-            )
+            ).completion
         elif action.action == "refresh_selected_root":
             replay_google_drive_root_custody_v1(
                 successor,
                 authority,
                 objects=objects,
             )
-            self._journal.complete_selected_root_refresh(
+            return self._journal.complete_selected_root_refresh(
                 claim,
                 GoogleDriveSelectedRootRefreshResultV1(
                     plan_digest=_digest(plan.model_dump(mode="json")),
@@ -211,7 +252,7 @@ class GoogleDriveLifecycleActionWorker:
                 authority=authority,
             )
             if membership.resolution.disposition == "remains_visible_in_selected_root":
-                self._tracked.restrict_and_complete(
+                return self._tracked.restrict_and_complete(
                     claim,
                     plan=plan,
                     prior_root_receipt=prior,
@@ -219,16 +260,16 @@ class GoogleDriveLifecycleActionWorker:
                     authority=authority,
                     authority_version=authority_version,
                     objects=objects,
-                )
+                ).completion
             else:
-                self._visibility_loss.restrict_and_complete(
+                return self._visibility_loss.restrict_and_complete(
                     claim,
                     plan=plan,
                     prior_root_receipt=prior,
                     successor_root_receipt=successor,
                     authority=authority,
                     authority_version=authority_version,
-                )
+                ).completion
 
 
 def _digest(value: object) -> str:

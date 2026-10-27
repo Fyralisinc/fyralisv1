@@ -1154,6 +1154,14 @@ to that digest, replays custody and selects it only while the exact prior remain
 promotion replay stays stable and a concurrent current-root change remains a hard failure. Worker-
 driven terminal invocation and post-promotion document effects remain separate next boundaries.
 
+C17A2g32e-local composes terminal promotion into the one-action worker without pretending it is
+atomic with action completion. A final successor-dependent completion immediately invokes staged
+promotion. If the process stops after committing that completion, the next invocation observes the
+complete journal and idempotently finishes promotion before returning idle. Restriction-only plans
+remain complete without successor capture or promotion. An empty-claim path rechecks completion to
+cover a concurrent final completion between its initial check and claim. Post-promotion document
+effects are still uncomposed.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1327,6 +1335,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g32b-local — locally complete | Durable plan-wide successor stage | One exact custodied successor root is immutably staged per admitted plan only while its prior root remains current; every later membership/root-refresh action can converge on that same receipt |
 | C17A2g32c-local — locally complete | Provider-free successor capture and stage-backed actions | Restrictions remain fail-closed before capture; exact retry resumes before provider I/O; successor-dependent actions require the stage and root refresh completes without promotion |
 | C17A2g32d-local — locally complete | Stage-backed terminal promotion | Promotion accepts no caller successor, requires complete matching action lineage and selects only the immutable staged receipt while the exact prior is current |
+| C17A2g32e-local — locally complete | Restart-safe terminal promotion composition | Final successor-dependent completion promotes immediately; a completed-before-promotion restart converges from durable state, while restriction-only plans need no successor |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

@@ -7505,3 +7505,12 @@ durable result—not the provider—is the first retry authority.
 Future guardrail: look up the exact plan result before provider I/O, validate its tenant,
 installation, generation, root and prior lineage, and return it on exact retry. Reject ambiguity;
 never maintain a caller-injected parallel result path.
+
+## LRN-20261027-INGESTION-164 — A complete journal can still have pending terminal convergence
+
+Completing the final leased action and selecting the successor root are intentionally separate
+transactions. Treating `no claim` as fully converged loses the crash window between them.
+
+Future guardrail: before returning idle for a complete successor-dependent plan, idempotently replay
+its terminal transition from durable inputs. Keep plans that only restrict access independent of
+provider capture and successor promotion.
