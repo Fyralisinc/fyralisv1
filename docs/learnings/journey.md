@@ -5152,8 +5152,9 @@ does not authorize another Codex CLI call.
   C17A2g32l also freezes the source-authority revision on each obligation and carries it through
   completion so downstream grounding cannot receive a retry-varying caller value. C17A2g32m now
   replays completed results into canonical projection and guarded pending grounding under
-  deterministic command IDs. Grounding execution/authorization, deployed composition and live
-  provider qualification remain open.
+  deterministic command IDs. C17A2g32n adds read-only exact grounding-completeness inspection to
+  both authorization paths without mutating access. Authorization-worker composition, deployed
+  composition and live provider qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -22040,6 +22041,32 @@ Lifecycle accounting:
   provider qualification.
 
 Validation: both focused reconciliation tests and all 129 Google Drive connector/application tests
+pass against disposable PostgreSQL. Architecture, contract snapshot, release inputs, repository-
+wide Ruff and strict mypy over 285 source files pass; touched files are formatted. The whole-
+repository formatter remains explicitly non-green on the same 97 pre-existing files.
+
+## 2026-10-27 — C17A2g32n makes post-grounding eligibility inspectable
+
+The shared current-document authorizer now exposes its exact grounding-completeness predicate, and
+the tracked/new-document wrappers derive tenant scope from their validated reconciliation receipt.
+The predicate is false while any guarded work is missing or pending and true only when the complete
+set is grounded (or already ready). The mutating authorization path reuses the same predicate and
+retains all current-selection and authority checks.
+
+Lifecycle accounting:
+
+- Added: one read-only completeness method on the shared authorization core and each typed wrapper,
+  plus before/after-grounding assertions for both paths.
+- Modified: the existing private grounding guard now delegates to that exact predicate; plan and
+  status records describe the new boundary.
+- Superseded: future exception-message parsing as normal pending control flow; no worker existed.
+- Preserved: shared grounding execution, authorization projection/evaluation, current-state locks,
+  receipt schemas, migrations and historical evidence.
+- No change: database schema, provider calls, grounding state, access heads, route readiness, Think,
+  deployment or live configuration from the inspection itself.
+- Deferred: the typed pending/authorized worker, deployment and live provider qualification.
+
+Validation: six focused authorization tests and all 129 Google Drive connector/application tests
 pass against disposable PostgreSQL. Architecture, contract snapshot, release inputs, repository-
 wide Ruff and strict mypy over 285 source files pass; touched files are formatted. The whole-
 repository formatter remains explicitly non-green on the same 97 pre-existing files.

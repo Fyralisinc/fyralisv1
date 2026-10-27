@@ -12,7 +12,7 @@ from fyralis.connectors import (
     GoogleDriveInstallationAuthorityV1,
     PostgresGoogleDriveDocumentState,
 )
-from fyralis.foundation import Clock, Contract, EvidenceId, PrincipalContext
+from fyralis.foundation import Clock, Contract, EvidenceId, PrincipalContext, TenantId
 
 from .authorization import AuthorizationCoordinator
 from .google_drive_documents import GoogleDriveDocumentProjectionReceiptV1
@@ -117,20 +117,36 @@ class GoogleDriveCurrentDocumentAuthorizationService:
         adaptation: GoogleDriveDocumentAdaptationV1,
         bridge: GoogleDriveDocumentGroundingBridgeReceiptV1,
     ) -> None:
-        work_ids = bridge.grounding_work_ids
+        if not self.grounding_complete(
+            bridge,
+            tenant_id=adaptation.occurrence.tenant_id,
+        ):
+            raise ValueError("Google Drive current document grounding is not complete")
+
+    def grounding_complete(
+        self,
+        bridge: GoogleDriveDocumentGroundingBridgeReceiptV1,
+        *,
+        tenant_id: TenantId,
+    ) -> bool:
+        bridged = GoogleDriveDocumentGroundingBridgeReceiptV1.model_validate(
+            bridge.model_dump(mode="python"), strict=True
+        )
+        work_ids = bridged.grounding_work_ids
+        if not work_ids:
+            return False
         with self._connect() as connection:
             rows = connection.execute(
                 "SELECT grounding_work_id, current_state "
                 "FROM ingestion.grounding_readiness_work "
                 "WHERE tenant_id=%s AND grounding_work_id=ANY(%s::text[])",
-                (str(adaptation.occurrence.tenant_id), list(work_ids)),
+                (str(tenant_id), list(work_ids)),
             ).fetchall()
         states = {str(row[0]): str(row[1]) for row in rows}
-        if set(states) != set(work_ids) or any(
-            state not in {"GROUNDING_COMPLETE_PENDING_AUTHORIZATION", "READY_FOR_THINK"}
+        return set(states) == set(work_ids) and all(
+            state in {"GROUNDING_COMPLETE_PENDING_AUTHORIZATION", "READY_FOR_THINK"}
             for state in states.values()
-        ):
-            raise ValueError("Google Drive current document grounding is not complete")
+        )
 
 
 def _validate_projection(

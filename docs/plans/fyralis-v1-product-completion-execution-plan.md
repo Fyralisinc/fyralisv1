@@ -1215,6 +1215,12 @@ result digest makes both tracked-refresh and newly-visible-document projection i
 result uses its frozen source-authority revision and produces only unauthorized
 `PENDING_GROUNDING` work. Grounding execution, positive authorization and Think remain separate.
 
+C17A2g32n-local exposes a typed read-only grounding-completeness check through both existing
+authorization services. Tenant scope comes from the validated reconciliation receipt. It returns
+true only when every exact guarded work ID is present and is either complete-pending-authorization
+or already ready; the mutating authorizer reuses the same check and retains every current-lineage
+fence. This enables normal pending outcomes without catching authorization exceptions.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1397,6 +1403,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g32k-local — locally complete | Restart-safe promotion-to-preparation composition | A completed successor-dependent plan replays exact promotion and idempotently prepares durable effects; restart after promotion cannot lose the obligations, while incomplete/restriction-only plans prepare none |
 | C17A2g32l-local — locally complete | Retry-stable source authority revision | Preparation freezes the positive authority revision used by downstream grounding/access; claims and completions retain it, while changed or missing state fails closed |
 | C17A2g32m-local — locally complete | Guarded completed-result reconciliation | Completed tracked/new-document results replay in action order under deterministic trusted command IDs into canonical Evidence plus unauthorized pending grounding; no route becomes Think-ready |
+| C17A2g32n-local — locally complete | Typed post-grounding readiness inspection | Both authorization paths derive tenant scope from validated reconciliation and report complete only for the exact full guarded work set; the check itself mutates nothing |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

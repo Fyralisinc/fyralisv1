@@ -94,3 +94,15 @@ class GoogleDriveNewDocumentAuthorizationService:
             ready_route_event_ids=result.ready_route_event_ids,
             ready_evidence_ids=result.ready_evidence_ids,
         )
+
+    def grounding_complete(
+        self,
+        reconciliation: GoogleDriveNewDocumentReconciliationReceiptV1,
+    ) -> bool:
+        reconciled = GoogleDriveNewDocumentReconciliationReceiptV1.model_validate(
+            reconciliation.model_dump(mode="python"), strict=True
+        )
+        return self._current.grounding_complete(
+            reconciled.bridge,
+            tenant_id=reconciled.projection.document.tenant_id,
+        )

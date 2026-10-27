@@ -12042,3 +12042,18 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   `PENDING_GROUNDING` and Think can claim nothing until separate grounding/authorization phases.
 - Evidence: disposable-PostgreSQL tests cover both result kinds, exact replay, frozen-version use,
   pending readiness and empty Think claims; the complete Drive and static gates pass.
+
+## DEC-20261027-451 — Grounding pending is a typed read outcome, not authorization failure control flow
+
+- Status: accepted for local/provider-free C17A2g32n; authorization worker composition, deployment
+  and live provider behavior remain unapproved.
+- Context: asynchronous grounding makes pending the normal state. Calling the mutating authorizer
+  and parsing its exception would conflate normal waiting with stale lineage or security failure.
+- Decision: expose a read-only completeness check from the existing authorization core and both
+  Drive wrappers. Derive tenant identity from the validated reconciliation receipt and require the
+  exact full work-ID set to be complete-pending-authorization or already ready.
+- Consequences: a later worker can return pending without side effects and invoke the unchanged
+  fail-closed authorizer only when eligible. The final authorizer still rechecks current selection,
+  projection, grounding and authority under its existing locks.
+- Evidence: both tracked and new-document tests prove false before grounding, true after exact
+  grounding and unchanged successful/fail-closed authorization; the complete Drive suite passes.

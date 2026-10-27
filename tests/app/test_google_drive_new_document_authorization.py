@@ -55,11 +55,13 @@ def test_current_grounded_new_document_releases_ready_routes(
     authority, objects, _, selected, evidence, reconciliation, service = _pending(
         connection_factory
     )
+    assert not service.grounding_complete(reconciliation)
     ExactGroundingWorker(connection_factory, evidence, clock=FrozenClock(NOW)).run_batch(
         worker_id="drive-grounder",
         limit=100,
         lease_until=NOW + timedelta(minutes=1),
     )
+    assert service.grounding_complete(reconciliation)
 
     authorized = service.authorize(
         selected,
@@ -101,6 +103,8 @@ def test_ungrounded_new_document_cannot_gain_file_scope(
     postgres_database_url: str,
 ) -> None:
     authority, objects, _, selected, _, reconciliation, service = _pending(connection_factory)
+
+    assert not service.grounding_complete(reconciliation)
 
     with pytest.raises(ValueError, match="grounding is not complete"):
         service.authorize(

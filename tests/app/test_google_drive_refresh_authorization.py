@@ -53,11 +53,13 @@ def test_current_grounded_refresh_restores_access_and_releases_ready_routes(
     postgres_database_url: str,
 ) -> None:
     authority, objects, _, refresh, evidence, reconciliation, service = _pending(connection_factory)
+    assert not service.grounding_complete(reconciliation)
     ExactGroundingWorker(connection_factory, evidence, clock=FrozenClock(NOW)).run_batch(
         worker_id="drive-grounder",
         limit=100,
         lease_until=NOW + timedelta(minutes=1),
     )
+    assert service.grounding_complete(reconciliation)
 
     restored = service.restore(
         refresh,
@@ -102,6 +104,8 @@ def test_ungrounded_refresh_cannot_restore_file_scope(
     postgres_database_url: str,
 ) -> None:
     authority, objects, _, refresh, _, reconciliation, service = _pending(connection_factory)
+
+    assert not service.grounding_complete(reconciliation)
 
     with pytest.raises(ValueError, match="grounding is not complete"):
         service.restore(
