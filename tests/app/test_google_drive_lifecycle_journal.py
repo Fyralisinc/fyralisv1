@@ -6,12 +6,17 @@ from datetime import timedelta
 import psycopg
 import pytest
 
+from fyralis.app.authorization import AuthorizationCoordinator, ScopeAuthorizationV1
 from fyralis.app.google_drive_change_lifecycle import GoogleDriveLifecycleRestrictionReceiptV1
 from fyralis.app.google_drive_lifecycle_journal import (
     GoogleDriveCustodiedMembershipResultV1,
     GoogleDriveLifecycleJournal,
 )
-from fyralis.app.google_drive_tracked_refresh import GoogleDriveTrackedRefreshReceiptV1
+from fyralis.app.google_drive_tracked_refresh import (
+    GoogleDriveRefreshRestrictionReceiptV1,
+    GoogleDriveTrackedRefreshReceiptV1,
+    GoogleDriveTrackedRefreshReceiptV2,
+)
 from fyralis.connectors import (
     GoogleDriveChangePageV1,
     GoogleDriveChangeV1,
@@ -146,13 +151,43 @@ def test_lifecycle_plan_admission_is_exact_idempotent_and_restriction_first(
     assert first_refresh is not None
     assert first_refresh.action.change_sequence == 0
     assert first_refresh.action.action == "refresh_tracked_file"
-    refresh_receipt = GoogleDriveTrackedRefreshReceiptV1(
+    refresh_receipt = GoogleDriveTrackedRefreshReceiptV2(
+        plan_digest=admitted.plan_digest,
+        action_sequence=0,
+        file_id="doc-child",
+        restriction=GoogleDriveRefreshRestrictionReceiptV1(
+            plan_digest=admitted.plan_digest,
+            action_sequence=0,
+            file_id="doc-child",
+            authority_version=2,
+        ),
+        document_receipt=setup[4],
+        permission_receipt=setup[5],
+        selection=setup[8],
+    )
+    historical = GoogleDriveTrackedRefreshReceiptV1(
         plan_digest=admitted.plan_digest,
         action_sequence=0,
         file_id="doc-child",
         document_receipt=setup[4],
         permission_receipt=setup[5],
         selection=setup[8],
+    )
+    with pytest.raises(ValueError, match="google-drive-tracked-refresh-receipt-v2"):
+        journal.complete_refresh(first_refresh, historical)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="refresh is not currently restricted"):
+        journal.complete_refresh(first_refresh, refresh_receipt)
+    AuthorizationCoordinator(connection_factory, clock=FrozenClock(NOW)).record_scope_access(
+        ScopeAuthorizationV1(
+            tenant_id=authority.tenant_id,
+            source_instance_id=authority.source_instance_id,
+            scope_kind="primary",
+            reference_namespace="google_drive.file.id",
+            reference_value="doc-child",
+            authority_version=2,
+            access_state="revoked",
+            required_compartments=frozenset(),
+        )
     )
     assert not journal.complete_refresh(first_refresh, refresh_receipt).plan_complete
     inspection = journal.claim(

@@ -3,8 +3,10 @@ from __future__ import annotations
 import hashlib
 from datetime import UTC, datetime, timedelta
 
+import psycopg
 import pytest
 
+from fyralis.app.authorization import AuthorizationCoordinator, ScopeAuthorizationV1
 from fyralis.app.google_drive_tracked_refresh import GoogleDriveTrackedRefreshService
 from fyralis.connectors import (
     GoogleDriveAcquisitionError,
@@ -21,6 +23,7 @@ from fyralis.connectors import (
     replay_google_drive_root_custody_v1,
 )
 from fyralis.connectors.runtime import PostgresAcquisitionState
+from fyralis.foundation import FrozenClock
 from tests.connectors.test_google_drive_document_normalization import FIXTURE
 from tests.connectors.test_google_drive_permission_custody import _captured_fence
 from tests.connectors.test_google_drive_permission_entitlement import _policy
@@ -99,11 +102,7 @@ def _setup(connection_factory):
             request_cursor=stable.new_start_page_token,
             next_cursor="token-next",
             complete=True,
-            changes=(
-                GoogleDriveChangeV1(
-                    change_type="file", file_id="doc-child", removed=False
-                ),
-            ),
+            changes=(GoogleDriveChangeV1(change_type="file", file_id="doc-child", removed=False),),
             raw_response=raw,
             raw_digest=hashlib.sha256(raw).hexdigest(),
         ),
@@ -128,6 +127,7 @@ def _setup(connection_factory):
 
 def test_tracked_refresh_custodies_and_atomically_advances_current_selection(
     connection_factory,
+    postgres_database_url: str,
 ) -> None:
     (
         authority,
@@ -144,11 +144,25 @@ def test_tracked_refresh_custodies_and_atomically_advances_current_selection(
         plan,
     ) = _setup(connection_factory)
     client = _RefreshClient(fence)
+    AuthorizationCoordinator(connection_factory, clock=FrozenClock(NOW)).record_scope_access(
+        ScopeAuthorizationV1(
+            tenant_id=authority.tenant_id,
+            source_instance_id=authority.source_instance_id,
+            scope_kind="primary",
+            reference_namespace="google_drive.file.id",
+            reference_value="doc-child",
+            authority_version=1,
+            access_state="allowed",
+            required_compartments=frozenset(),
+        )
+    )
     service = GoogleDriveTrackedRefreshService(
         client=client,
         documents=state,
         objects=objects,
         broker=broker,
+        connect=connection_factory,
+        clock=FrozenClock(NOW),
     )
 
     receipt = service.refresh(
@@ -157,6 +171,7 @@ def test_tracked_refresh_custodies_and_atomically_advances_current_selection(
         root_receipt=root_receipt,
         authority=authority,
         permission_policy=policy,
+        authority_version=2,
         observed_at=NOW + timedelta(minutes=1),
         now=NOW + timedelta(minutes=1),
     )
@@ -167,6 +182,7 @@ def test_tracked_refresh_custodies_and_atomically_advances_current_selection(
         root_receipt=root_receipt,
         authority=authority,
         permission_policy=policy,
+        authority_version=2,
         observed_at=NOW + timedelta(minutes=1),
         now=NOW + timedelta(minutes=1),
     )
@@ -179,6 +195,14 @@ def test_tracked_refresh_custodies_and_atomically_advances_current_selection(
     assert state.current(authority, "doc-child", objects=objects) == receipt.selection
     assert receipt.document_receipt.file_id == "doc-child"
     assert receipt.permission_receipt.document_receipt_digest
+    assert receipt.restriction.authority_version == 2
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            "SELECT authority_version, access_state FROM ingestion.scope_authorization_heads "
+            "WHERE tenant_id=%s AND source_instance_id=%s AND scope_kind='primary' "
+            "AND reference_namespace='google_drive.file.id' AND reference_value='doc-child'",
+            (str(authority.tenant_id), str(authority.source_instance_id)),
+        ).fetchone() == (2, "revoked")
 
 
 def test_refresh_compare_and_swap_prevents_overwriting_a_concurrent_selection(
@@ -225,6 +249,8 @@ def test_refresh_compare_and_swap_prevents_overwriting_a_concurrent_selection(
         documents=state,
         objects=objects,
         broker=broker,
+        connect=connection_factory,
+        clock=FrozenClock(NOW),
     )
 
     with pytest.raises(GoogleDriveAcquisitionError, match="expected predecessor"):
@@ -234,6 +260,7 @@ def test_refresh_compare_and_swap_prevents_overwriting_a_concurrent_selection(
             root_receipt=root_receipt,
             authority=authority,
             permission_policy=policy,
+            authority_version=1,
             observed_at=NOW + timedelta(minutes=1),
             now=NOW + timedelta(minutes=1),
         )
@@ -266,9 +293,7 @@ def test_refresh_rejects_non_refresh_actions_and_policy_drift_before_provider_re
             request_cursor=stable.new_start_page_token,
             next_cursor="token-next",
             complete=True,
-            changes=(
-                GoogleDriveChangeV1(change_type="file", file_id="doc-child", removed=True),
-            ),
+            changes=(GoogleDriveChangeV1(change_type="file", file_id="doc-child", removed=True),),
             raw_response=raw,
             raw_digest=hashlib.sha256(raw).hexdigest(),
         ),
@@ -281,6 +306,8 @@ def test_refresh_rejects_non_refresh_actions_and_policy_drift_before_provider_re
         documents=state,
         objects=objects,
         broker=broker,
+        connect=connection_factory,
+        clock=FrozenClock(NOW),
     )
 
     with pytest.raises(ValueError, match="not a tracked-file refresh"):
@@ -290,6 +317,7 @@ def test_refresh_rejects_non_refresh_actions_and_policy_drift_before_provider_re
             root_receipt=root_receipt,
             authority=authority,
             permission_policy=policy,
+            authority_version=1,
             observed_at=NOW + timedelta(minutes=1),
             now=NOW + timedelta(minutes=1),
         )
@@ -301,6 +329,58 @@ def test_refresh_rejects_non_refresh_actions_and_policy_drift_before_provider_re
             root_receipt=root_receipt,
             authority=authority,
             permission_policy=changed_policy,
+            authority_version=1,
+            observed_at=NOW + timedelta(minutes=1),
+            now=NOW + timedelta(minutes=1),
+        )
+    assert client.calls == []
+
+
+def test_refresh_rejects_stale_restriction_before_provider_read(connection_factory) -> None:
+    (
+        authority,
+        objects,
+        broker,
+        root_receipt,
+        fence,
+        _,
+        _,
+        policy,
+        state,
+        _,
+        _,
+        plan,
+    ) = _setup(connection_factory)
+    AuthorizationCoordinator(connection_factory, clock=FrozenClock(NOW)).record_scope_access(
+        ScopeAuthorizationV1(
+            tenant_id=authority.tenant_id,
+            source_instance_id=authority.source_instance_id,
+            scope_kind="primary",
+            reference_namespace="google_drive.file.id",
+            reference_value="doc-child",
+            authority_version=2,
+            access_state="allowed",
+            required_compartments=frozenset(),
+        )
+    )
+    client = _RefreshClient(fence)
+    service = GoogleDriveTrackedRefreshService(
+        client=client,
+        documents=state,
+        objects=objects,
+        broker=broker,
+        connect=connection_factory,
+        clock=FrozenClock(NOW),
+    )
+
+    with pytest.raises(ValueError, match="authority version is stale"):
+        service.refresh(
+            plan,
+            action_sequence=0,
+            root_receipt=root_receipt,
+            authority=authority,
+            permission_policy=policy,
+            authority_version=1,
             observed_at=NOW + timedelta(minutes=1),
             now=NOW + timedelta(minutes=1),
         )

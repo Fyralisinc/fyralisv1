@@ -7417,3 +7417,15 @@ and another place to bypass access gates.
 Future guardrail: reuse the locked current-selection adapter, canonical projector and guarded
 grounding bridge, while retaining distinct source receipts for audit. Converge before grounding and
 authorization, not by weakening the acquisition lineage that precedes them.
+
+## LRN-20261027-INGESTION-156 — Unknown permission direction requires restriction before read
+
+A provider change notice says a tracked file changed; it does not establish whether effective
+access narrowed, widened or stayed equal. Waiting for the content/permission read and current-state
+selection before restricting leaves old Evidence readable if the provider fails, the process
+crashes or a compare-and-swap loses a race.
+
+Future guardrail: validate trusted local lineage first, then revoke before external I/O and carry
+that effect in the typed result. Recheck the actual restrictive head transactionally before durable
+lifecycle completion. Restore only from a later independent current-grounding and entitlement
+proof; never compensate for refresh failure by reopening old access.

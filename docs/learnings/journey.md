@@ -5121,7 +5121,13 @@ does not authorize another Codex CLI call.
   readiness remains empty, no scope is restored and no Think work is claimable. C17A2g17-local now
   projects sections absent from a complete successor revision as atomic item-level retractions.
   Their prior ready work is parked without deleting history or claiming provider file deletion;
-  other eligible revision members remain on the guarded path.
+  other eligible revision members remain on the guarded path. C17A2g18–g25 add the durable typed
+  lifecycle journal, custody-backed membership decisions, restriction-first visibility loss,
+  plan-wide successor promotion and guarded new-document selection/reconciliation. C17A2g26-local
+  now fences every tracked refresh with an exact revoked file-scope head before provider I/O, binds
+  that effect into the refresh receipt and transactionally rechecks it before journal completion.
+  This safely covers permission narrowing while leaving explicit restoration, grounding execution,
+  deployed composition and live provider qualification open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21465,3 +21471,41 @@ Lifecycle accounting:
   disabled live/deployed composition.
 - Deferred: permission narrowing/restoration, grounding execution, current authorization,
   deployment, live qualification and activation.
+
+## 2026-10-27 — C17A2g26 fences every tracked Drive refresh before provider I/O
+
+Tests first changed the existing tracked-refresh path so exact local plan, root, authority, policy
+and current-document validation is followed by one monotonic file-scope revocation before any
+provider content or permission read. The typed refresh receipt retains that restriction identity,
+and lifecycle completion locks and verifies the actual revoked head in the same transaction as its
+durable result. A missing fabricated head cannot complete, stale authority fails before provider
+I/O, exact retry is stable and guarded canonical reconciliation remains pending and unclaimable.
+
+Self-review rejected a receipt-only proof because contracts are caller-constructible and added the
+transactional head check. It also kept the conservative availability consequence explicit: every
+tracked refresh is fenced because the provider change fact does not reveal whether permissions
+narrowed, widened or stayed equal. A content-only refresh stays revoked until a later independent
+current-grounding and entitlement transition restores it. Failed reads and selection races never
+reopen old access.
+
+Validation passed all 103 Google Drive connector/application tests and 73 broader authorization,
+Evidence-ledger and document-store regressions against unique disposable PostgreSQL databases.
+Repository-wide Ruff rules, strict mypy over 274 source files, architecture, public-contract
+snapshot, touched-file formatting and diff checks pass. The repository-wide formatter remains
+separately non-green on 97 pre-existing files.
+
+Lifecycle accounting:
+
+- Added: one refresh-restriction receipt field, restriction-before-read effect and locked journal
+  completion proof, plus stale/missing/replay regressions.
+- Modified: the sole tracked-refresh service and its current consumers, lifecycle completion,
+  product plan and implementation records.
+- Superseded: tracked refresh without a prior restrictive fence. No deployed producer existed; V1
+  remains a historical pre-fence contract while active production and journal consumers require V2.
+- Retired or deleted: no migration, raw object, broker record, canonical Evidence, route, historical
+  action result or receipt. No compatibility path or feature flag was introduced.
+- Preserved: custody and current-document CAS semantics, guarded reconciliation, false
+  authorization/null readiness, sole C8 READY/Think boundary, other sources and disabled
+  live/deployed composition.
+- Deferred: explicit restoration from exact current grounding/entitlement, lifecycle worker
+  composition, live provider qualification, deployment and activation.

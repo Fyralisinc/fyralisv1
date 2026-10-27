@@ -39,12 +39,15 @@ def _refresh(connection_factory):
         documents=state,
         objects=objects,
         broker=broker,
+        connect=connection_factory,
+        clock=FrozenClock(NOW),
     ).refresh(
         plan,
         action_sequence=0,
         root_receipt=root_receipt,
         authority=authority,
         permission_policy=policy,
+        authority_version=1,
         observed_at=NOW + timedelta(minutes=1),
         now=NOW + timedelta(minutes=1),
     )
@@ -109,8 +112,9 @@ def test_current_refresh_projects_only_guarded_pending_grounding(
             "GROUP BY authorized"
         ).fetchall() == [(False, first.projection.document.section_count)]
         assert connection.execute(
-            "SELECT count(*) FROM ingestion.scope_authorization_heads"
-        ).fetchone() == (0,)
+            "SELECT reference_value, authority_version, access_state "
+            "FROM ingestion.scope_authorization_heads"
+        ).fetchall() == [("doc-child", 1, "revoked")]
 
 
 def test_reconciliation_rejects_stale_refresh_or_unauthorized_principal_before_evidence(
@@ -176,9 +180,7 @@ def test_locked_current_adaptation_fences_every_current_head(
         ):
             connection.execute(query, parameters).fetchone()
 
-    with state.locked_current_adaptation(
-        authority, refresh.file_id, objects=objects
-    ) as current:
+    with state.locked_current_adaptation(authority, refresh.file_id, objects=objects) as current:
         assert current is not None
         assert_update_lock_is_blocked(
             "SELECT 1 FROM connector_runtime.ingestion_installations "

@@ -27,7 +27,10 @@ from .google_drive_change_lifecycle import (
     GoogleDriveLifecycleRestrictionReceiptV1,
     GoogleDriveVisibilityLossRestrictionReceiptV1,
 )
-from .google_drive_tracked_refresh import GoogleDriveTrackedRefreshReceiptV1
+from .google_drive_tracked_refresh import (
+    GoogleDriveRefreshRestrictionReceiptV1,
+    GoogleDriveTrackedRefreshReceiptV2,
+)
 
 ConnectionFactory = Callable[[], Connection[Any]]
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
@@ -378,12 +381,12 @@ class GoogleDriveLifecycleJournal:
     def complete_refresh(
         self,
         claim: GoogleDriveLifecycleClaimV1,
-        receipt: GoogleDriveTrackedRefreshReceiptV1,
+        receipt: GoogleDriveTrackedRefreshReceiptV2,
     ) -> GoogleDriveLifecycleCompletionV1:
         leased = GoogleDriveLifecycleClaimV1.model_validate(
             claim.model_dump(mode="python"), strict=True
         )
-        value = GoogleDriveTrackedRefreshReceiptV1.model_validate(
+        value = GoogleDriveTrackedRefreshReceiptV2.model_validate(
             receipt.model_dump(mode="python"), strict=True
         )
         if (
@@ -393,7 +396,11 @@ class GoogleDriveLifecycleJournal:
             or value.file_id != leased.action.file_id
         ):
             raise ValueError("Google Drive refresh receipt does not match leased action")
-        return self._complete(leased, value.model_dump(mode="json"))
+        return self._complete(
+            leased,
+            value.model_dump(mode="json"),
+            refresh_restriction=value.restriction,
+        )
 
     def complete_membership(
         self,
@@ -489,7 +496,11 @@ class GoogleDriveLifecycleJournal:
         return tuple(action["result_payload"] for action in actions)
 
     def _complete(
-        self, claim: GoogleDriveLifecycleClaimV1, payload: dict[str, object]
+        self,
+        claim: GoogleDriveLifecycleClaimV1,
+        payload: dict[str, object],
+        *,
+        refresh_restriction: GoogleDriveRefreshRestrictionReceiptV1 | None = None,
     ) -> GoogleDriveLifecycleCompletionV1:
         value = GoogleDriveLifecycleClaimV1.model_validate(
             claim.model_dump(mode="python"), strict=True
@@ -536,6 +547,14 @@ class GoogleDriveLifecycleJournal:
                 completed_at = action["completed_at"]
             else:
                 _assert_plan_current(cursor, str(value.tenant_id), plan)
+                if refresh_restriction is not None:
+                    _assert_refresh_restricted(
+                        cursor,
+                        tenant_id=str(value.tenant_id),
+                        source_instance_id=plan["source_instance_id"],
+                        file_id=refresh_restriction.file_id,
+                        authority_version=refresh_restriction.authority_version,
+                    )
                 if (
                     action["action_state"] != "LEASED"
                     or action["lease_owner"] != value.worker_id
@@ -694,6 +713,33 @@ def _assert_plan_current(cursor: Any, tenant_id: str, plan: dict[str, Any]) -> N
         or root["stable_inventory_digest"] != plan["stable_inventory_digest"]
     ):
         raise ValueError("Google Drive lifecycle plan is no longer current")
+
+
+def _assert_refresh_restricted(
+    cursor: Any,
+    *,
+    tenant_id: str,
+    source_instance_id: str,
+    file_id: str,
+    authority_version: int,
+) -> None:
+    cursor.execute(
+        """
+        SELECT authority_version, access_state
+        FROM ingestion.scope_authorization_heads
+        WHERE tenant_id=%s AND source_instance_id=%s AND scope_kind='primary'
+          AND reference_namespace='google_drive.file.id' AND reference_value=%s
+        FOR UPDATE
+        """,
+        (tenant_id, source_instance_id, file_id),
+    )
+    head = cursor.fetchone()
+    if (
+        head is None
+        or head["authority_version"] != authority_version
+        or head["access_state"] != "revoked"
+    ):
+        raise ValueError("Google Drive tracked refresh is not currently restricted")
 
 
 def _digest(value: object) -> str:

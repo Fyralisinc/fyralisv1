@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
 from datetime import datetime
-from typing import Annotated, Literal, Protocol
+from typing import Annotated, Any, Literal, Protocol
 
+from psycopg import Connection
 from pydantic import Field, model_validator
 
 from fyralis.connectors import (
@@ -26,7 +28,21 @@ from fyralis.connectors import (
     google_drive_authority_digest_v1,
     replay_google_drive_root_custody_v1,
 )
-from fyralis.foundation import Contract
+from fyralis.foundation import Clock, Contract
+
+from .authorization import AuthorizationCoordinator, ScopeAuthorizationV1
+
+ConnectionFactory = Callable[[], Connection[Any]]
+
+
+class GoogleDriveRefreshRestrictionReceiptV1(Contract):
+    schema_version: Literal["google-drive-refresh-restriction-receipt-v1"] = (
+        "google-drive-refresh-restriction-receipt-v1"
+    )
+    plan_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    action_sequence: Annotated[int, Field(ge=0)]
+    file_id: GoogleDriveId
+    authority_version: Annotated[int, Field(ge=1)]
 
 
 class GoogleDriveTrackedRefreshClient(Protocol):
@@ -62,6 +78,34 @@ class GoogleDriveTrackedRefreshReceiptV1(Contract):
         return self
 
 
+class GoogleDriveTrackedRefreshReceiptV2(Contract):
+    schema_version: Literal["google-drive-tracked-refresh-receipt-v2"] = (
+        "google-drive-tracked-refresh-receipt-v2"
+    )
+    plan_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    action_sequence: Annotated[int, Field(ge=0)]
+    file_id: GoogleDriveId
+    restriction: GoogleDriveRefreshRestrictionReceiptV1
+    document_receipt: GoogleDriveDocumentCustodyReceiptV1
+    permission_receipt: GoogleDrivePermissionCustodyReceiptV1
+    selection: GoogleDriveCurrentDocumentSelectionV1
+
+    @model_validator(mode="after")
+    def selected_lineage_matches(self) -> GoogleDriveTrackedRefreshReceiptV2:
+        if (
+            self.file_id != self.document_receipt.file_id
+            or self.file_id != self.permission_receipt.file_id
+            or self.file_id != self.selection.file_id
+            or self.selection.document_receipt != self.document_receipt
+            or self.selection.permission_receipt != self.permission_receipt
+            or self.restriction.plan_digest != self.plan_digest
+            or self.restriction.action_sequence != self.action_sequence
+            or self.restriction.file_id != self.file_id
+        ):
+            raise ValueError("Google Drive restricted refresh receipt lineage does not match")
+        return self
+
+
 class GoogleDriveTrackedRefreshService:
     """Refresh one already-tracked Drive file through existing custody and CAS state."""
 
@@ -72,11 +116,14 @@ class GoogleDriveTrackedRefreshService:
         documents: PostgresGoogleDriveDocumentState,
         objects: GoogleDriveRawCustody,
         broker: RawBroker,
+        connect: ConnectionFactory,
+        clock: Clock | None = None,
     ) -> None:
         self._client = client
         self._documents = documents
         self._objects = objects
         self._broker = broker
+        self._authorization = AuthorizationCoordinator(connect, clock=clock)
 
     def refresh(
         self,
@@ -86,21 +133,18 @@ class GoogleDriveTrackedRefreshService:
         root_receipt: GoogleDriveRootCustodyReceiptV1,
         authority: GoogleDriveInstallationAuthorityV1,
         permission_policy: GoogleDrivePermissionPolicyV1,
+        authority_version: int,
         observed_at: datetime,
         now: datetime,
-    ) -> GoogleDriveTrackedRefreshReceiptV1:
-        value = GoogleDriveChangePlanV1.model_validate(
-            plan.model_dump(mode="python"), strict=True
-        )
+    ) -> GoogleDriveTrackedRefreshReceiptV2:
+        value = GoogleDriveChangePlanV1.model_validate(plan.model_dump(mode="python"), strict=True)
         trusted = GoogleDriveInstallationAuthorityV1.model_validate(
             authority.model_dump(mode="python"), strict=True
         )
         policy = GoogleDrivePermissionPolicyV1.model_validate(
             permission_policy.model_dump(mode="python"), strict=True
         )
-        stable = replay_google_drive_root_custody_v1(
-            root_receipt, trusted, objects=self._objects
-        )
+        stable = replay_google_drive_root_custody_v1(root_receipt, trusted, objects=self._objects)
         authority_digest = google_drive_authority_digest_v1(trusted)
         if (
             value.authority_digest != authority_digest
@@ -129,6 +173,25 @@ class GoogleDriveTrackedRefreshService:
             raise GoogleDriveAcquisitionError(
                 "Google Drive tracked refresh has no current document selection"
             )
+
+        restriction = GoogleDriveRefreshRestrictionReceiptV1(
+            plan_digest=_digest(value.model_dump(mode="json")),
+            action_sequence=action_sequence,
+            file_id=action.file_id,
+            authority_version=authority_version,
+        )
+        self._authorization.record_scope_access(
+            ScopeAuthorizationV1(
+                tenant_id=trusted.tenant_id,
+                source_instance_id=trusted.source_instance_id,
+                scope_kind="primary",
+                reference_namespace="google_drive.file.id",
+                reference_value=action.file_id,
+                authority_version=restriction.authority_version,
+                access_state="revoked",
+                required_compartments=frozenset(),
+            )
+        )
 
         fence = GoogleDriveConsistentPermissionFenceV1.model_validate(
             self._client.read_custodied_google_doc_with_permissions(
@@ -162,10 +225,11 @@ class GoogleDriveTrackedRefreshService:
             objects=self._objects,
             now=now,
         )
-        return GoogleDriveTrackedRefreshReceiptV1(
+        return GoogleDriveTrackedRefreshReceiptV2(
             plan_digest=_digest(value.model_dump(mode="json")),
             action_sequence=action_sequence,
             file_id=action.file_id,
+            restriction=restriction,
             document_receipt=document_receipt,
             permission_receipt=permission_receipt,
             selection=selection,

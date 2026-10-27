@@ -1063,6 +1063,18 @@ remain locked. Evidence authorization stays false, route readiness stays empty a
 allow is written; stale selection fails before Evidence mutation. This does not execute grounding,
 restore access, release READY work or invoke Think.
 
+C17A2g26-local makes every normal tracked-file refresh restriction-first. After validating the
+exact plan, current root, authority, policy and existing document head—but before provider content
+or permission reads—the refresh writes one monotonic revoked file-scope head. The new V2 refresh
+receipt retains that restriction identity while V1 remains historical pre-fence data, and lifecycle
+completion locks and verifies the exact revoked head in the same transaction as lease completion.
+This conservative fence covers permission
+narrowing without trying to infer it from a before/after delta: content-only and widening refreshes
+are also unavailable until a later explicit current-authorization transition restores them. A
+failed provider read or selection race deliberately leaves access revoked. This adds no positive
+authorization, grounding execution, READY release, Think work, provider cause claim or deployed
+composition.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1226,6 +1238,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g23-local — locally complete | Terminal plan-wide successor promotion | Only a fully completed lifecycle plan may compare-and-swap its exact shared successor root into current state; membership results must bind that receipt, retries are deterministic and competing root changes cannot be overwritten |
 | C17A2g24-local — locally complete | Newly visible Google Doc selection | A membership-proven Google Doc under the exact promoted successor enters the existing content/permission custody and current-document CAS path; retries are idempotent and authorization remains deny-by-default |
 | C17A2g25-local — locally complete | Guarded newly visible document projection | The exact current new-document selection projects canonical sections and guarded pending-grounding work under locked current heads; authorization/readiness remain closed and stale lineage writes nothing |
+| C17A2g26-local — locally complete | Restriction-first tracked refresh | Every validated tracked refresh revokes its file scope before provider I/O; its typed receipt binds that fence and journal completion transactionally rechecks the exact revoked head, so stale stored Evidence cannot remain readable while current permissions are unresolved |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

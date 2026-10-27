@@ -11711,3 +11711,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   authorization mechanism; grounding and restoration remain independent later effects.
 - Evidence: disposable-PostgreSQL projection/replay and stale-lineage tests plus full Drive
   connector/application regressions.
+
+## DEC-20261027-432 — Fence every tracked refresh before provider I/O
+
+- Status: accepted for local/provider-free C17A2g26; restoration, deployed execution and live
+  provider behavior remain unapproved.
+- Context: a tracked-file change may be content-only, a permission widening or a permission
+  narrowing. The selected change fact does not distinguish those cases, and reading/selecting the
+  successor before restriction leaves already-stored Evidence readable during a failed or partial
+  narrowing refresh.
+- Decision: after exact local authority/root/action/current-document validation and before provider
+  I/O, write one monotonic revoked file scope for every tracked refresh. Bind that restriction to the
+  new V2 refresh receipt, preserve V1 as historical pre-fence data, and require lifecycle completion
+  to lock and verify the exact revoked head in its completion transaction. Restoration must be a
+  later independent positive-authority effect.
+- Consequences: narrowing cannot retain stale access, and crash/retry remains fail closed. Content-
+  only and widening refreshes also experience temporary unavailability; this is an intentional
+  conservative cost until exact current grounding and entitlement authorize restoration. A stale
+  authority fails before provider read, and a failed provider read or document CAS never rolls the
+  restriction back.
+- Evidence: disposable-PostgreSQL tests for restriction-before-read, exact replay, stale-authority
+  pre-I/O failure, forged completion rejection and pending-grounding reconciliation, plus the full
+  Drive connector/application regression family.
