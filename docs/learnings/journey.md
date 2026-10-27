@@ -21433,3 +21433,35 @@ Lifecycle accounting:
   and disabled live/deployed composition.
 - Deferred: canonical projection and guarded grounding for the selected new document, permission
   narrowing/restoration, current authorization, deployment, live qualification and activation.
+
+## 2026-10-27 — C17A2g25 gives new Drive Docs guarded canonical work
+
+Tests first reconcile the exact current newly visible document under locked installation, root and
+document heads. The existing projector persists deterministic sections and the shared Drive bridge
+creates added-member grounding work, while Evidence authorization remains false, route readiness is
+null and the Think outbox stays unclaimable. Exact retry is stable; a stale selection fails before
+Evidence or route mutation.
+
+Self-review reused the tracked-refresh convergence point instead of introducing a second writer or
+readiness path. The new receipt retains its membership plan/action lineage, but downstream canonical
+and grounding semantics are shared. No grounding execution, file-scope restoration, READY release,
+Object-state mutation or Think execution was added.
+
+Validation passed all 102 Google Drive connector/application tests against a uniquely named
+disposable PostgreSQL 16/pgvector 0.8.6 database. Repository-wide Ruff rules, strict mypy over 274
+source files, architecture, public-contract snapshot, touched-file formatting and diff checks pass.
+The repository-wide formatter baseline remains separately non-green on 101 unrelated files.
+
+Lifecycle accounting:
+
+- Added: one new-document reconciliation receipt/service and two pending-grounding/stale-lineage
+  proofs.
+- Modified: only the product plan and implementation records outside that new path.
+- Superseded: a potential parallel new-document canonical/readiness architecture; none was active.
+- Retired or deleted: no schema, migration, configuration, custody object, Evidence history,
+  lifecycle result or receipt. No compatibility path or flag was introduced.
+- Preserved: locked current selection, shared document projection/grounding semantics, false
+  authorization/null readiness, tracked refresh, sole READY/Think authority, other sources and
+  disabled live/deployed composition.
+- Deferred: permission narrowing/restoration, grounding execution, current authorization,
+  deployment, live qualification and activation.

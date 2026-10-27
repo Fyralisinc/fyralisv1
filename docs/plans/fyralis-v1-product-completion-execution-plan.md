@@ -1056,6 +1056,13 @@ with the same observation time is content-idempotent; changed promotion lineage 
 advance fails before provider I/O. This creates no scope allow, performs no Evidence projection or
 grounding, releases no route and invokes no Think work.
 
+C17A2g25-local reconciles that exact newly visible current-document selection through the same
+locked canonical projection and guarded grounding bridge used by tracked refreshes. It persists
+deterministic sections and added-member grounding work while installation, root and document heads
+remain locked. Evidence authorization stays false, route readiness stays empty and no file-scope
+allow is written; stale selection fails before Evidence mutation. This does not execute grounding,
+restore access, release READY work or invoke Think.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1218,6 +1225,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g22-local — locally complete | Restriction-first tracked visibility loss | A custodied previously tracked file that is absent from the complete successor receives an idempotent monotonic scope revocation before its refresh lease can complete; still-visible and stale-authority cases remain incomplete, and no provider cause or restoration is inferred |
 | C17A2g23-local — locally complete | Terminal plan-wide successor promotion | Only a fully completed lifecycle plan may compare-and-swap its exact shared successor root into current state; membership results must bind that receipt, retries are deterministic and competing root changes cannot be overwritten |
 | C17A2g24-local — locally complete | Newly visible Google Doc selection | A membership-proven Google Doc under the exact promoted successor enters the existing content/permission custody and current-document CAS path; retries are idempotent and authorization remains deny-by-default |
+| C17A2g25-local — locally complete | Guarded newly visible document projection | The exact current new-document selection projects canonical sections and guarded pending-grounding work under locked current heads; authorization/readiness remain closed and stale lineage writes nothing |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

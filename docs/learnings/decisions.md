@@ -11695,3 +11695,19 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   authorization gates pass.
 - Evidence: provider-free read plus disposable-PostgreSQL tests for full new-file selection/replay,
   promotion mismatch and stale-successor pre-I/O rejection, together with full Drive regressions.
+
+## DEC-20261027-431 — Reuse locked guarded reconciliation for newly visible Docs
+
+- Status: accepted for local/provider-free C17A2g25; grounding execution, access restoration,
+  deployed execution and live behavior remain unapproved.
+- Context: the new current-document selection has the same normalized content, permission policy and
+  source authority shape as a tracked refresh. Creating a parallel canonical writer or readiness
+  path would duplicate safety boundaries and risk granting access before grounding.
+- Decision: under locked installation/root/document heads, adapt the exact new selection, use the
+  existing document projector and guarded grounding bridge, and bind the resulting receipt to the
+  membership plan/action. Preserve false Evidence authorization and null route readiness.
+- Consequences: new documents gain deterministic canonical sections and restartable grounding work
+  without becoming claimable. Stale current lineage writes nothing. This adds no new schema or
+  authorization mechanism; grounding and restoration remain independent later effects.
+- Evidence: disposable-PostgreSQL projection/replay and stale-lineage tests plus full Drive
+  connector/application regressions.

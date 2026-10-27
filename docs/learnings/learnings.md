@@ -7407,3 +7407,13 @@ projecting from inventory alone would collapse three distinct authority boundari
 Future guardrail: first make the shared successor current, then perform the complete content and
 permission fence with raw custody and policy-bound selection. Keep the resulting selection deny-by-
 default; canonical projection, grounding and scope restoration must remain later explicit effects.
+
+## LRN-20261027-INGESTION-155 — New and refreshed documents should converge before readiness
+
+Once both paths have an exact current content/permission selection, their canonical and grounding
+semantics are identical. Separate writers or readiness lanes would create needless behavioral drift
+and another place to bypass access gates.
+
+Future guardrail: reuse the locked current-selection adapter, canonical projector and guarded
+grounding bridge, while retaining distinct source receipts for audit. Converge before grounding and
+authorization, not by weakening the acquisition lineage that precedes them.
