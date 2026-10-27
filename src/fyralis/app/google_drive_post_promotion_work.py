@@ -14,6 +14,8 @@ from pydantic import Field, model_validator
 from fyralis.connectors import (
     GoogleDriveChangePlanV1,
     GoogleDriveInstallationAuthorityV1,
+    GoogleDrivePermissionPolicyV1,
+    google_drive_authority_digest_v1,
     replay_google_drive_root_custody_v1,
 )
 from fyralis.foundation import Clock, Contract, SystemClock, TenantId
@@ -61,6 +63,8 @@ class GoogleDrivePostPromotionClaimV1(Contract):
     promotion_digest: Digest
     promotion: GoogleDriveLifecycleSuccessorPromotionV1
     observed_at: datetime
+    permission_policy_digest: Digest
+    permission_policy: GoogleDrivePermissionPolicyV1
     attempt_number: Annotated[int, Field(ge=1)]
     worker_id: Annotated[str, Field(min_length=1)]
     lease_expires_at: datetime
@@ -112,6 +116,7 @@ class PostgresGoogleDrivePostPromotionWork:
         *,
         promotion: GoogleDriveLifecycleSuccessorPromotionV1,
         authority: GoogleDriveInstallationAuthorityV1,
+        permission_policy: GoogleDrivePermissionPolicyV1,
         objects: object,
     ) -> GoogleDrivePostPromotionPreparationV1:
         value = GoogleDriveChangePlanV1.model_validate(plan.model_dump(mode="python"), strict=True)
@@ -121,12 +126,26 @@ class PostgresGoogleDrivePostPromotionWork:
         trusted = GoogleDriveInstallationAuthorityV1.model_validate(
             authority.model_dump(mode="python"), strict=True
         )
+        policy = GoogleDrivePermissionPolicyV1.model_validate(
+            permission_policy.model_dump(mode="python"), strict=True
+        )
         plan_digest = _digest(value.model_dump(mode="json"))
         promotion_payload = promoted.model_dump(mode="json")
         promotion_digest = _digest(promotion_payload)
+        policy_payload = policy.model_dump(mode="json")
+        policy_digest = _digest(policy_payload)
         staged = self._successors.load(trusted.tenant_id, plan_digest)
         if staged is None or not trusted.enabled:
             raise ValueError("Google Drive post-promotion authority is invalid")
+        authority_digest = google_drive_authority_digest_v1(trusted)
+        if (
+            policy.authority_digest != authority_digest
+            or policy.tenant_id != trusted.tenant_id
+            or policy.source_instance_id != trusted.source_instance_id
+            or policy.connector_installation_id != trusted.connector_installation_id
+            or policy.installation_generation != trusted.installation_generation
+        ):
+            raise ValueError("Google Drive post-promotion permission policy is invalid")
         root = staged.successor_root_receipt
         if (
             value.authority_digest != root.authority_digest
@@ -192,8 +211,9 @@ class PostgresGoogleDrivePostPromotionWork:
                     INSERT INTO connector_runtime.google_drive_post_promotion_work (
                         tenant_id, plan_digest, change_sequence, work_kind, file_id,
                         input_digest, input_payload,
-                        promotion_digest, promotion_payload, observed_at, work_state
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'PENDING')
+                        promotion_digest, promotion_payload, observed_at, work_state,
+                        permission_policy_digest, permission_policy_payload
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'PENDING', %s, %s)
                     ON CONFLICT DO NOTHING
                     """,
                     (
@@ -207,11 +227,14 @@ class PostgresGoogleDrivePostPromotionWork:
                         promotion_digest,
                         Jsonb(promotion_payload),
                         observed_at,
+                        policy_digest,
+                        Jsonb(policy_payload),
                     ),
                 )
             cursor.execute(
                 """
-                SELECT change_sequence, work_kind, file_id, input_payload, promotion_payload
+                SELECT change_sequence, work_kind, file_id, input_payload, promotion_payload,
+                       permission_policy_digest, permission_policy_payload
                 FROM connector_runtime.google_drive_post_promotion_work
                 WHERE tenant_id=%s AND plan_digest=%s
                 ORDER BY change_sequence
@@ -226,6 +249,8 @@ class PostgresGoogleDrivePostPromotionWork:
                 file_id,
                 input_value.model_dump(mode="json"),
                 promotion_payload,
+                policy_digest,
+                policy_payload,
             )
             for kind, action_sequence, file_id, input_value in expected
         ]
@@ -236,6 +261,8 @@ class PostgresGoogleDrivePostPromotionWork:
                 row["file_id"],
                 row["input_payload"],
                 row["promotion_payload"],
+                row["permission_policy_digest"],
+                row["permission_policy_payload"],
             )
             for row in stored
         ] != expected_identity:
@@ -455,9 +482,13 @@ def _claim_from_row(
     promotion = GoogleDriveLifecycleSuccessorPromotionV1.model_validate(
         row["promotion_payload"], strict=True
     )
+    policy = GoogleDrivePermissionPolicyV1.model_validate_json(
+        json.dumps(row["permission_policy_payload"]), strict=True
+    )
     if (
         _digest(input_value.model_dump(mode="json")) != row["input_digest"]
         or _digest(promotion.model_dump(mode="json")) != row["promotion_digest"]
+        or _digest(policy.model_dump(mode="json")) != row["permission_policy_digest"]
     ):
         raise ValueError("Google Drive post-promotion persisted lineage is invalid")
     return GoogleDrivePostPromotionClaimV1.model_validate(
@@ -472,6 +503,8 @@ def _claim_from_row(
             "promotion_digest": row["promotion_digest"],
             "promotion": promotion,
             "observed_at": row["observed_at"],
+            "permission_policy_digest": row["permission_policy_digest"],
+            "permission_policy": policy,
             "attempt_number": attempt_number,
             "worker_id": worker_id,
             "lease_expires_at": lease_until,

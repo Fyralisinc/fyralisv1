@@ -7525,3 +7525,13 @@ Future guardrail: derive and persist the smallest unfinished effect from authori
 inputs. Bind it to their digests, make its lease/result restartable and keep the authoritative
 transition replayable from its original store. Do not duplicate a receipt merely because a later
 worker needs to consume it.
+
+## LRN-20261027-INGESTION-166 — Retry identity includes every selection-affecting input
+
+Stable source bytes are insufficient for exact retry when document selection also depends on an
+observation time and permission policy. Re-supplying either from a later worker invocation can turn
+successful recovery into a collision or change access meaning.
+
+Future guardrail: before composing a restartable effect worker, enumerate every input that affects
+its durable output identity. Freeze those inputs with the obligation, validate their authority and
+digest before leasing, and reject missing legacy state instead of inventing a replacement.

@@ -11962,3 +11962,19 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   active consumers fail closed on null.
 - Evidence: both tracked and newly visible expiry/replay tests assert the original preparation time,
   plus migration/release checks.
+
+## DEC-20261027-446 — Permission policy is part of the durable post-promotion obligation
+
+- Status: accepted for local/provider-free C17A2g32i; provider-effect worker composition,
+  deployment and live provider behavior remain unapproved.
+- Context: permission policy changes the current document selection and access projection. Letting a
+  retry receive a fresh caller policy can collide after provider custody or silently change the
+  meaning of an already-derived obligation.
+- Decision: validate and persist one canonical authority-bound permission policy at first
+  preparation. Bind its digest/payload to work identity, verify them before leasing and carry the
+  typed policy in every claim. Reject a different replay policy.
+- Consequences: the future worker needs no caller policy and retries exact selection semantics.
+  Migration 010 is additive/nullable for upgrade safety, while active claims fail closed on missing
+  or malformed policy state.
+- Evidence: both effect-kind claims retain their policy, changed-policy replay collides, and focused
+  migration/release checks pass.

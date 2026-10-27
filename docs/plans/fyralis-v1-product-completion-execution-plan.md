@@ -1184,6 +1184,12 @@ recovered claim carries it. Rows predating the field remain readable at the sche
 closed at claim instead of inventing a timestamp. This is a worker prerequisite only; provider
 execution remains uncomposed.
 
+C17A2g32i-local freezes the trusted permission policy on the same obligation. Preparation validates
+its tenant/source/installation/generation authority, stores its canonical digest and payload once,
+and exact replay rejects a different policy. Every claim verifies and carries those bytes. Nullable
+upgrade columns fail closed for legacy rows; the future worker no longer needs a caller-selected
+policy.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1361,6 +1367,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g32f-local — locally complete | Stage-bound post-promotion acquisition | Tracked and newly visible document acquisition accept no caller successor; they load the immutable stage and require exact action/promotion/current-root lineage before provider I/O |
 | C17A2g32g-local — locally complete | Durable post-promotion obligations | Exact promoted journal results derive only tracked-refresh/new-Google-Doc work; ordered leases, expiry recovery and typed completion persist restart state without duplicating promotion authority |
 | C17A2g32h-local — locally complete | Retry-stable observation time | First preparation persists one immutable observation time carried by every recovered claim; missing legacy time fails closed rather than changing selection identity across retries |
+| C17A2g32i-local — locally complete | Retry-stable permission policy | First preparation freezes one authority-bound permission policy; recovered claims verify and carry it, while a changed or missing policy cannot silently alter selection identity |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

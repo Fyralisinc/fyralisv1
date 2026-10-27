@@ -52,7 +52,7 @@ def test_tracked_refresh_work_is_derived_leased_completed_and_replayed(
         _,
         promotion,
         _,
-        _,
+        policy,
     ) = _promoted_refresh(connection_factory)
     state = PostgresGoogleDrivePostPromotionWork(
         connection_factory,
@@ -61,8 +61,20 @@ def test_tracked_refresh_work_is_derived_leased_completed_and_replayed(
         clock=FrozenClock(NOW),
     )
 
-    prepared = state.prepare(plan, promotion=promotion, authority=authority, objects=objects)
-    replay = state.prepare(plan, promotion=promotion, authority=authority, objects=objects)
+    prepared = state.prepare(
+        plan, promotion=promotion, authority=authority, permission_policy=policy, objects=objects
+    )
+    replay = state.prepare(
+        plan, promotion=promotion, authority=authority, permission_policy=policy, objects=objects
+    )
+    with pytest.raises(ValueError, match="work identity collided"):
+        state.prepare(
+            plan,
+            promotion=promotion,
+            authority=authority,
+            permission_policy=policy.model_copy(update={"policy_version": "changed-policy"}),
+            objects=objects,
+        )
     claim = state.claim(
         tenant_id=authority.tenant_id,
         plan_digest=promotion.plan_digest,
@@ -76,6 +88,7 @@ def test_tracked_refresh_work_is_derived_leased_completed_and_replayed(
     assert prepared.work_count == 1
     assert claim.work_kind == "refresh_tracked_file"
     assert claim.observed_at == NOW
+    assert claim.permission_policy == policy
     assert claim.input.schema_version == "google-drive-tracked-continuation-result-v1"
     assert completion.result == refreshed
     assert (
@@ -107,6 +120,15 @@ def test_new_document_work_is_derived_and_lease_expiry_is_recoverable(
         promotion,
     ) = _promoted_entry(connection_factory)
     documents = PostgresGoogleDriveDocumentState(connection_factory)
+    policy = _policy(
+        authority,
+        google_drive_authority_digest_v1(authority),
+        GoogleDrivePermissionBindingV1(
+            permission_id="user-1",
+            grantee_type="user",
+            fyralis_subject_id="principal-alice",
+        ),
+    )
     selected = GoogleDriveNewlyVisibleDocumentService(
         client=_FenceClient(_new_document_fence(authority, roots, objects)),
         roots=roots,
@@ -119,15 +141,7 @@ def test_new_document_work_is_derived_and_lease_expiry_is_recoverable(
         membership=membership,
         promotion=promotion,
         authority=authority,
-        permission_policy=_policy(
-            authority,
-            google_drive_authority_digest_v1(authority),
-            GoogleDrivePermissionBindingV1(
-                permission_id="user-1",
-                grantee_type="user",
-                fyralis_subject_id="principal-alice",
-            ),
-        ),
+        permission_policy=policy,
         observed_at=NOW + timedelta(minutes=1),
         now=NOW + timedelta(minutes=1),
     )
@@ -138,7 +152,9 @@ def test_new_document_work_is_derived_and_lease_expiry_is_recoverable(
         successors=PostgresGoogleDriveLifecycleSuccessorState(connection_factory),
         clock=first_clock,
     )
-    prepared = state.prepare(plan, promotion=promotion, authority=authority, objects=objects)
+    prepared = state.prepare(
+        plan, promotion=promotion, authority=authority, permission_policy=policy, objects=objects
+    )
     first = state.claim(
         tenant_id=authority.tenant_id,
         plan_digest=promotion.plan_digest,
@@ -164,6 +180,7 @@ def test_new_document_work_is_derived_and_lease_expiry_is_recoverable(
     assert prepared.work_count == 1
     assert recovered.work_kind == "acquire_new_document"
     assert recovered.observed_at == NOW
+    assert recovered.permission_policy == policy
     assert recovered.attempt_number == 2
     assert completion.result == selected
 
@@ -181,7 +198,7 @@ def test_post_promotion_work_rejects_colliding_result(connection_factory) -> Non
         _,
         promotion,
         _,
-        _,
+        policy,
     ) = _promoted_refresh(connection_factory)
     state = PostgresGoogleDrivePostPromotionWork(
         connection_factory,
@@ -189,7 +206,9 @@ def test_post_promotion_work_rejects_colliding_result(connection_factory) -> Non
         successors=PostgresGoogleDriveLifecycleSuccessorState(connection_factory),
         clock=FrozenClock(NOW),
     )
-    state.prepare(plan, promotion=promotion, authority=authority, objects=objects)
+    state.prepare(
+        plan, promotion=promotion, authority=authority, permission_policy=policy, objects=objects
+    )
     claim = state.claim(
         tenant_id=authority.tenant_id,
         plan_digest=promotion.plan_digest,
@@ -207,7 +226,7 @@ def test_post_promotion_work_rejects_colliding_result(connection_factory) -> Non
 
 
 def test_post_promotion_preparation_rejects_unbound_promotion(connection_factory) -> None:
-    authority, objects, _, _, _, _, _, plan, _, promotion, _, _ = _promoted_refresh(
+    authority, objects, _, _, _, _, _, plan, _, promotion, _, policy = _promoted_refresh(
         connection_factory
     )
     state = PostgresGoogleDrivePostPromotionWork(
@@ -222,12 +241,13 @@ def test_post_promotion_preparation_rejects_unbound_promotion(connection_factory
             plan,
             promotion=promotion.model_copy(update={"successor_root_receipt_digest": "f" * 64}),
             authority=authority,
+            permission_policy=policy,
             objects=objects,
         )
 
 
 def test_post_promotion_claim_rejects_tampered_persisted_input(connection_factory) -> None:
-    authority, objects, _, _, _, _, _, plan, _, promotion, _, _ = _promoted_refresh(
+    authority, objects, _, _, _, _, _, plan, _, promotion, _, policy = _promoted_refresh(
         connection_factory
     )
     state = PostgresGoogleDrivePostPromotionWork(
@@ -236,7 +256,9 @@ def test_post_promotion_claim_rejects_tampered_persisted_input(connection_factor
         successors=PostgresGoogleDriveLifecycleSuccessorState(connection_factory),
         clock=FrozenClock(NOW),
     )
-    state.prepare(plan, promotion=promotion, authority=authority, objects=objects)
+    state.prepare(
+        plan, promotion=promotion, authority=authority, permission_policy=policy, objects=objects
+    )
     with connection_factory() as connection:
         connection.execute(
             """
@@ -327,7 +349,13 @@ def test_prepare_omits_restriction_results_from_mixed_plan(connection_factory) -
         clock=FrozenClock(NOW),
     )
 
-    prepared = state.prepare(plan, promotion=promotion, authority=authority, objects=objects)
+    prepared = state.prepare(
+        plan,
+        promotion=promotion,
+        authority=authority,
+        permission_policy=_policy(authority, google_drive_authority_digest_v1(authority)),
+        objects=objects,
+    )
 
     assert prepared.work_count == 2
 

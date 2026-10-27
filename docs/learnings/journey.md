@@ -5144,8 +5144,9 @@ does not authorize another Codex CLI call.
   same stage the sole terminal-promotion input. C17A2g32e invokes and crash-recovers terminal
   promotion. C17A2g32f makes that stage the sole successor input to tracked and newly visible
   document acquisition as well. C17A2g32g durably derives, leases and completes only those eligible
-  post-promotion obligations, and C17A2g32h freezes their observation time across retries. Provider-
-  effect worker composition, deployed composition and live provider qualification remain open.
+  post-promotion obligations, while C17A2g32h–i freeze their observation time and trusted permission
+  policy across retries. Provider-effect worker composition, deployed composition and live provider
+  qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21903,5 +21904,27 @@ Lifecycle accounting:
 - Deferred: provider-effect worker composition and all later downstream/live gates.
 
 Validation: seven focused post-promotion tests, migration/release checks, architecture, contract
+snapshot, release inputs, Ruff and strict mypy passed. The whole-repository formatter remains
+non-green on the same 97 pre-existing files.
+
+## 2026-10-27 — C17A2g32i freezes permission policy before worker composition
+
+First preparation now validates and stores one canonical permission policy with every eligible
+post-promotion obligation. Exact replay preserves it, a changed policy collides, and every claim
+verifies the stored digest before leasing. The additive upgrade columns are nullable, but active
+claim parsing fails closed when policy state is absent or malformed.
+
+Lifecycle accounting:
+
+- Added: connector-runtime migration 010 and typed claim policy/digest fields.
+- Modified: preparation identity, both effect-kind tests, migration counts, plan and status records.
+- Superseded: future caller ownership of the selection policy; no executable effect worker existed.
+- Preserved: work/result schemas, observation time, leases, stage/promotion authority, acquisition
+  services, historical migrations and downstream contracts.
+- No change: provider calls, Evidence, grounding, authorization release, Think, deployment or live
+  configuration.
+- Deferred: the now-input-complete provider-effect worker and later downstream/live gates.
+
+Validation: eight focused post-promotion tests, migration/release checks, architecture, contract
 snapshot, release inputs, Ruff and strict mypy passed. The whole-repository formatter remains
 non-green on the same 97 pre-existing files.
