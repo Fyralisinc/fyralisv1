@@ -7463,3 +7463,13 @@ Future guardrail: terminalize pre-promotion work with custody-backed membership,
 and an exact predecessor head—not successor content. Promote one shared successor, then acquire and
 select content against that current root. Prove the predecessor again during compare-and-swap so a
 concurrent document advance fails rather than being overwritten.
+
+## LRN-20261027-INGESTION-160 — Post-promotion retry needs two predecessor identities
+
+The first successor-bound selection must compare against the pre-promotion document head retained
+by the continuation result. An exact retry instead sees the newly selected successor document as
+current. Treating both attempts as if the old predecessor were still current breaks idempotence.
+
+Future guardrail: use the durable old digest for the first compare-and-swap, but recognize an
+already-current byte/policy/time-identical successor selection and replay against its own digest.
+Any different current selection remains a collision.

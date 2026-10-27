@@ -1106,6 +1106,13 @@ stale immediately after promotion. The old V2 content-refresh contract remains h
 until g30 replaces its downstream test consumers with a successor-bound receipt; it is not an
 active composition path.
 
+C17A2g30-local consumes that durable continuation only after the exact shared successor is current.
+It replays successor custody, verifies the still-visible issued file and promotion lineage, performs
+the complete content/permission fence, and compare-and-swaps the new selection against g29's exact
+predecessor digest. Exact retry recognizes the already-current identical successor selection;
+competing state still fails. The file remains revoked, and this V3 receipt performs no Evidence,
+grounding, authorization, readiness or Think effect.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1273,6 +1280,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g27-local — locally complete | Exact grounded refresh restoration | Only the exact current refreshed selection plus matching complete grounding may project current authority and release every route through C8; ungrounded or superseded refreshes leave the file revoked |
 | C17A2g28-local — locally complete | Exact grounded new-document authorization | The membership-bound new-document selection and reconciliation use the same locked current authorization core; only fully grounded current members gain file scope and READY routes |
 | C17A2g29-local — locally complete | Pre-promotion tracked continuation | A still-visible tracked action completes with exact custody, revocation and prior document-head proof before shared successor promotion; content selection is deliberately deferred until that successor is current |
+| C17A2g30-local — locally complete | Successor-bound tracked refresh V3 | The durable continuation refreshes content and permissions only against the exact promoted current successor and predecessor document head; replay is stable and access remains revoked |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

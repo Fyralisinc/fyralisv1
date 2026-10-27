@@ -5133,7 +5133,9 @@ does not authorize another Codex CLI call.
   second positive-access architecture exists. C17A2g29-local corrects tracked lifecycle ordering:
   a still-visible action now persists membership, revocation and its exact prior document head,
   promotes the shared successor, and leaves successor-bound content refresh as the next durable
-  effect. Deployed composition and live provider qualification remain open.
+  effect. C17A2g30-local now fulfills that effect with a V3 current selection under the promoted
+  root while keeping access revoked. Deployed composition and live provider qualification remain
+  open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21624,3 +21626,28 @@ Lifecycle accounting:
   access.
 - Deferred: successor-bound tracked content refresh V3, V2 consumer cleanup, lifecycle worker
   composition, live qualification and activation.
+
+## 2026-10-27 — C17A2g30 selects tracked content under the promoted successor
+
+Tests first execute the complete g29 ordering, promote the shared successor and then pass its exact
+continuation/promotion lineage into a new V3 refresh service. The service replays successor custody,
+reverifies issued membership, reuses the complete content/permission fence and selects against the
+retained pre-promotion document digest. Exact retry adds no custody publication and returns the same
+receipt; the new selection remains current and the file remains revoked.
+
+Validation passed all 112 Google Drive connector/application tests against unique disposable
+PostgreSQL databases. Repository-wide Ruff rules, strict mypy over 279 source files, architecture,
+public-contract snapshot, touched-file formatting and diff checks pass. The repository-wide
+formatter remains separately non-green on the known 97 pre-existing files.
+
+Lifecycle accounting:
+
+- Added: successor-bound V3 refresh receipt/service and one full ordering/custody/replay proof.
+- Modified: product plan and repository records only outside the new path.
+- Superseded: V2 pre-promotion refresh as the intended producer; it remains historical/local until
+  the next boundary migrates reconciliation/authorization and deletes active consumers.
+- Retired or deleted: no active V2 code yet, schema, migration, Evidence, route or receipt.
+- Preserved: restriction, custody, permission policy, document CAS, other sources and disabled
+  live/deployed composition.
+- Deferred: V3 reconciliation/authorization migration, V2 cleanup, worker composition and live
+  qualification.

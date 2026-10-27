@@ -11788,3 +11788,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   its consumers; it must not be selected by future worker composition.
 - Evidence: disposable-PostgreSQL completion/replay and successor-promotion proof, changed-document-
   head rejection, persistent revocation and durable typed-result inspection.
+
+## DEC-20261027-436 — Bind tracked refresh V3 to the promoted successor
+
+- Status: accepted for local/provider-free C17A2g30; downstream V3 reconciliation, worker
+  composition, deployed execution and live provider behavior remain unapproved.
+- Context: g29 leaves a durable, revoked post-promotion obligation and the old-root selection is no
+  longer current. Content acquisition must prove both the promoted successor and the predecessor
+  document head without reopening access.
+- Decision: require the exact g29 continuation, plan promotion and current successor receipt; replay
+  successor custody and issued membership, perform the existing content/permission fence, then
+  compare-and-swap using the retained predecessor digest. Emit a V3 receipt distinct from historical
+  pre-promotion V2.
+- Consequences: the selected document remains current after promotion, exact retry is stable, and a
+  competing document head cannot be overwritten. Access remains revoked until later V3 grounding
+  and authorization. V2 cleanup remains the immediate next gate.
+- Evidence: disposable-PostgreSQL full ordering, confirmed custody, selection/replay and persistent-
+  revocation proof.
