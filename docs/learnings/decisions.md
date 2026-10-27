@@ -11805,3 +11805,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   and authorization. V2 cleanup remains the immediate next gate.
 - Evidence: disposable-PostgreSQL full ordering, confirmed custody, selection/replay and persistent-
   revocation proof.
+
+## DEC-20261027-437 — Make promoted-successor V3 the only active tracked-refresh contract
+
+- Status: accepted for local/provider-free C17A2g31; worker composition, deployed execution and
+  live provider behavior remain unapproved.
+- Context: g30 proved the correct successor-bound selection, but reconciliation, authorization and
+  the journal still exposed the superseded pre-promotion V2 path. Leaving both executable would
+  permit a future composition root to reintroduce the ordering defect silently.
+- Decision: accept only `GoogleDriveTrackedRefreshReceiptV3` in refresh reconciliation and
+  authorization, remove the V2 producer and journal completion method, and preserve V1/V2 receipt
+  models only as immutable historical contracts for already-retained evidence.
+- Consequences: current code has one tracked-refresh architecture from continuation through
+  authorization. Historical receipts remain parseable but cannot advance current lifecycle state,
+  create canonical Evidence or restore access. A restartable worker must compose V3 and cannot use
+  a compatibility switch or dual path.
+- Evidence: global producer/consumer search, disposable-PostgreSQL lifecycle/reconciliation/
+  grounding/authorization proofs, strict typing and architecture/contract checks.

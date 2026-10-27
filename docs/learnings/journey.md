@@ -5134,8 +5134,10 @@ does not authorize another Codex CLI call.
   a still-visible action now persists membership, revocation and its exact prior document head,
   promotes the shared successor, and leaves successor-bound content refresh as the next durable
   effect. C17A2g30-local now fulfills that effect with a V3 current selection under the promoted
-  root while keeping access revoked. Deployed composition and live provider qualification remain
-  open.
+  root while keeping access revoked. C17A2g31-local makes V3 the sole active reconciliation and
+  authorization input and removes executable pre-promotion V2 production/completion; retained V1/V2
+  receipt classes are historical contracts only. Deployed composition and live provider
+  qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21651,3 +21653,31 @@ Lifecycle accounting:
   live/deployed composition.
 - Deferred: V3 reconciliation/authorization migration, V2 cleanup, worker composition and live
   qualification.
+
+## 2026-10-27 — C17A2g31 removes the executable pre-promotion refresh path
+
+Tests first move guarded refresh reconciliation and grounded authorization onto the exact
+promoted-successor V3 receipt. The previous V2 service and journal completion method are deleted,
+and a global producer/consumer search leaves V1/V2 only as historical receipt models. Existing
+retained data remains interpretable, but no current application path can use it to create Evidence,
+complete a lifecycle action or restore access.
+
+All 108 Google Drive connector/application tests and 94 broader authorization/Evidence/document-
+store regressions pass against disposable PostgreSQL after the migration. Repository-wide Ruff,
+strict mypy over 279 source files, architecture, public-contract snapshot, touched-file formatting
+and diff checks pass. The repository-wide formatter remains separately non-green on the same 97
+pre-existing files.
+
+Lifecycle accounting:
+
+- Added: no runtime contract, schema, migration, configuration or dependency; only V3 consumer
+  regression coverage and repository records.
+- Modified: tracked-refresh reconciliation/authorization accept V3; lifecycle tests complete
+  tracked work through the g29 continuation result.
+- Superseded: the V2 pre-promotion producer/completion surface.
+- Retired or deleted: `GoogleDriveTrackedRefreshService`, its provider client port, its active tests
+  and `GoogleDriveLifecycleJournal.complete_refresh`.
+- Preserved: immutable V1/V2 receipt classes and historical data, V3 custody/selection semantics,
+  current grounding/C8 authorization, other sources and disabled live/deployed composition.
+- Deferred: restartable lifecycle worker composition, live provider qualification, deployment and
+  activation.

@@ -11,12 +11,9 @@ from fyralis.app.google_drive_change_lifecycle import GoogleDriveLifecycleRestri
 from fyralis.app.google_drive_lifecycle_journal import (
     GoogleDriveCustodiedMembershipResultV1,
     GoogleDriveLifecycleJournal,
+    GoogleDriveTrackedContinuationResultV1,
 )
-from fyralis.app.google_drive_tracked_refresh import (
-    GoogleDriveRefreshRestrictionReceiptV1,
-    GoogleDriveTrackedRefreshReceiptV1,
-    GoogleDriveTrackedRefreshReceiptV2,
-)
+from fyralis.app.google_drive_tracked_refresh import GoogleDriveRefreshRestrictionReceiptV1
 from fyralis.connectors import (
     GoogleDriveChangePageV1,
     GoogleDriveChangeV1,
@@ -95,6 +92,21 @@ def _custodied_membership_result(plan, stable, authority):
     )
 
 
+def _custodied_refresh_membership_result(plan, stable, authority):
+    successor = stable.model_copy(update={"new_start_page_token": "token-refresh-successor"})
+    return GoogleDriveCustodiedMembershipResultV1(
+        resolution=resolve_google_drive_membership_v1(
+            plan,
+            action_sequence=0,
+            prior=stable,
+            successor=successor,
+            authority=authority,
+        ),
+        prior_root_receipt_digest="a" * 64,
+        successor_root_receipt_digest="b" * 64,
+    )
+
+
 def test_lifecycle_plan_admission_is_exact_idempotent_and_restriction_first(
     connection_factory,
 ) -> None:
@@ -151,32 +163,18 @@ def test_lifecycle_plan_admission_is_exact_idempotent_and_restriction_first(
     assert first_refresh is not None
     assert first_refresh.action.change_sequence == 0
     assert first_refresh.action.action == "refresh_tracked_file"
-    refresh_receipt = GoogleDriveTrackedRefreshReceiptV2(
-        plan_digest=admitted.plan_digest,
-        action_sequence=0,
-        file_id="doc-child",
+    continuation = GoogleDriveTrackedContinuationResultV1(
+        membership=_custodied_refresh_membership_result(plan, stable, authority),
         restriction=GoogleDriveRefreshRestrictionReceiptV1(
             plan_digest=admitted.plan_digest,
             action_sequence=0,
             file_id="doc-child",
             authority_version=2,
         ),
-        document_receipt=setup[4],
-        permission_receipt=setup[5],
-        selection=setup[8],
+        prior_document_selection_digest=setup[8].selection_digest,
     )
-    historical = GoogleDriveTrackedRefreshReceiptV1(
-        plan_digest=admitted.plan_digest,
-        action_sequence=0,
-        file_id="doc-child",
-        document_receipt=setup[4],
-        permission_receipt=setup[5],
-        selection=setup[8],
-    )
-    with pytest.raises(ValueError, match="google-drive-tracked-refresh-receipt-v2"):
-        journal.complete_refresh(first_refresh, historical)  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="refresh is not currently restricted"):
-        journal.complete_refresh(first_refresh, refresh_receipt)
+        journal.complete_tracked_continuation(first_refresh, continuation)
     AuthorizationCoordinator(connection_factory, clock=FrozenClock(NOW)).record_scope_access(
         ScopeAuthorizationV1(
             tenant_id=authority.tenant_id,
@@ -189,7 +187,7 @@ def test_lifecycle_plan_admission_is_exact_idempotent_and_restriction_first(
             required_compartments=frozenset(),
         )
     )
-    assert not journal.complete_refresh(first_refresh, refresh_receipt).plan_complete
+    assert not journal.complete_tracked_continuation(first_refresh, continuation).plan_complete
     inspection = journal.claim(
         tenant_id=authority.tenant_id,
         plan_digest=admitted.plan_digest,

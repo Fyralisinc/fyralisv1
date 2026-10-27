@@ -8,7 +8,6 @@ import pytest
 from fyralis.app.google_drive_refresh_reconciliation import (
     GoogleDriveRefreshReconciliationService,
 )
-from fyralis.app.google_drive_tracked_refresh import GoogleDriveTrackedRefreshService
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock
 from tests.app.test_google_drive_document_projection import (
@@ -16,41 +15,25 @@ from tests.app.test_google_drive_document_projection import (
     _principal,
     _register_source,
 )
-from tests.app.test_google_drive_tracked_refresh import NOW, _RefreshClient, _setup
+from tests.app.test_google_drive_promoted_refresh import _promoted_refresh
+from tests.app.test_google_drive_tracked_refresh import NOW
 
 
 def _refresh(connection_factory):
     (
         authority,
         objects,
-        broker,
-        root_receipt,
-        fence,
         _,
-        _,
-        policy,
         state,
         _,
+        receipt,
         _,
-        plan,
-    ) = _setup(connection_factory)
-    receipt = GoogleDriveTrackedRefreshService(
-        client=_RefreshClient(fence),
-        documents=state,
-        objects=objects,
-        broker=broker,
-        connect=connection_factory,
-        clock=FrozenClock(NOW),
-    ).refresh(
-        plan,
-        action_sequence=0,
-        root_receipt=root_receipt,
-        authority=authority,
-        permission_policy=policy,
-        authority_version=1,
-        observed_at=NOW + timedelta(minutes=1),
-        now=NOW + timedelta(minutes=1),
-    )
+        _,
+        _,
+        _,
+        _,
+        _,
+    ) = _promoted_refresh(connection_factory)
     return authority, objects, state, receipt
 
 
@@ -114,7 +97,7 @@ def test_current_refresh_projects_only_guarded_pending_grounding(
         assert connection.execute(
             "SELECT reference_value, authority_version, access_state "
             "FROM ingestion.scope_authorization_heads"
-        ).fetchall() == [("doc-child", 1, "revoked")]
+        ).fetchall() == [("doc-child", 2, "revoked")]
 
 
 def test_reconciliation_rejects_stale_refresh_or_unauthorized_principal_before_evidence(
@@ -134,7 +117,7 @@ def test_reconciliation_rejects_stale_refresh_or_unauthorized_principal_before_e
     stale = refresh.model_copy(
         update={
             "selection": refresh.selection.model_copy(
-                update={"observed_at": NOW + timedelta(minutes=2)}
+                update={"observed_at": NOW + timedelta(minutes=3)}
             )
         }
     )

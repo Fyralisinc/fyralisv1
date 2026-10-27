@@ -7473,3 +7473,14 @@ current. Treating both attempts as if the old predecessor were still current bre
 Future guardrail: use the durable old digest for the first compare-and-swap, but recognize an
 already-current byte/policy/time-identical successor selection and replay against its own digest.
 Any different current selection remains a collision.
+
+## LRN-20261027-INGESTION-161 — Correct replacement requires deleting the old executable route
+
+Adding a corrected versioned receipt does not replace an architecture while downstream consumers
+and lifecycle completion still accept the old receipt. Both paths remain available to future
+composition, even if current tests prefer the new one.
+
+Future guardrail: after proving a replacement, search every producer and consumer, migrate all
+current effects, and delete the superseded executable surface in the same cleanup gate. Preserve
+old receipt models only when retained evidence must remain readable; historical readability must
+not imply current executability.

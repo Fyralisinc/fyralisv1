@@ -29,7 +29,6 @@ from .google_drive_change_lifecycle import (
 )
 from .google_drive_tracked_refresh import (
     GoogleDriveRefreshRestrictionReceiptV1,
-    GoogleDriveTrackedRefreshReceiptV2,
 )
 
 ConnectionFactory = Callable[[], Connection[Any]]
@@ -386,30 +385,6 @@ class GoogleDriveLifecycleJournal:
         ):
             raise ValueError("Google Drive restriction receipt does not match leased action")
         return self._complete(leased, value.model_dump(mode="json"))
-
-    def complete_refresh(
-        self,
-        claim: GoogleDriveLifecycleClaimV1,
-        receipt: GoogleDriveTrackedRefreshReceiptV2,
-    ) -> GoogleDriveLifecycleCompletionV1:
-        leased = GoogleDriveLifecycleClaimV1.model_validate(
-            claim.model_dump(mode="python"), strict=True
-        )
-        value = GoogleDriveTrackedRefreshReceiptV2.model_validate(
-            receipt.model_dump(mode="python"), strict=True
-        )
-        if (
-            leased.action.action != "refresh_tracked_file"
-            or value.plan_digest != leased.plan_digest
-            or value.action_sequence != leased.action.change_sequence
-            or value.file_id != leased.action.file_id
-        ):
-            raise ValueError("Google Drive refresh receipt does not match leased action")
-        return self._complete(
-            leased,
-            value.model_dump(mode="json"),
-            refresh_restriction=value.restriction,
-        )
 
     def complete_membership(
         self,

@@ -14,7 +14,7 @@ from fyralis.app.google_drive_grounding import (
     GoogleDriveDocumentGroundingBridge,
     GoogleDriveDocumentGroundingBridgeReceiptV1,
 )
-from fyralis.app.google_drive_tracked_refresh import GoogleDriveTrackedRefreshReceiptV2
+from fyralis.app.google_drive_promoted_refresh import GoogleDriveTrackedRefreshReceiptV3
 from fyralis.connectors import (
     GoogleDriveInstallationAuthorityV1,
     PostgresGoogleDriveDocumentState,
@@ -52,7 +52,7 @@ class GoogleDriveRefreshReconciliationService:
 
     def reconcile(
         self,
-        refresh: GoogleDriveTrackedRefreshReceiptV2,
+        refresh: GoogleDriveTrackedRefreshReceiptV3,
         *,
         authority: GoogleDriveInstallationAuthorityV1,
         objects: object,
@@ -60,7 +60,7 @@ class GoogleDriveRefreshReconciliationService:
         command_id: str,
         source_authority_version: int,
     ) -> GoogleDriveRefreshReconciliationReceiptV1:
-        value = GoogleDriveTrackedRefreshReceiptV2.model_validate(
+        value = GoogleDriveTrackedRefreshReceiptV3.model_validate(
             refresh.model_dump(mode="python"), strict=True
         )
         with self._documents.locked_current_adaptation(

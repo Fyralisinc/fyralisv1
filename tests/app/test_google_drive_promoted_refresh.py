@@ -19,10 +19,7 @@ from tests.app.test_google_drive_tracked_refresh import NOW, _RefreshClient, _se
 from tests.app.test_google_drive_visibility_loss import _refresh_plan
 
 
-def test_promoted_successor_refresh_becomes_current_while_access_stays_revoked(
-    connection_factory,
-    postgres_database_url: str,
-) -> None:
+def _promoted_refresh(connection_factory):
     (
         authority,
         objects,
@@ -120,6 +117,40 @@ def test_promoted_successor_refresh_becomes_current_while_access_stays_revoked(
         observed_at=NOW + timedelta(minutes=2),
         now=NOW + timedelta(minutes=2),
     )
+    return (
+        authority,
+        objects,
+        broker,
+        documents,
+        initial,
+        refreshed,
+        service,
+        plan,
+        continuation,
+        promotion,
+        successor,
+        policy,
+    )
+
+
+def test_promoted_successor_refresh_becomes_current_while_access_stays_revoked(
+    connection_factory,
+    postgres_database_url: str,
+) -> None:
+    (
+        authority,
+        objects,
+        broker,
+        documents,
+        initial,
+        refreshed,
+        service,
+        plan,
+        continuation,
+        promotion,
+        successor,
+        policy,
+    ) = _promoted_refresh(connection_factory)
     counts = objects.write_count, broker.publish_count
     replay = service.refresh(
         plan,

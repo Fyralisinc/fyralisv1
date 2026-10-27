@@ -11,8 +11,8 @@ from fyralis.foundation import Clock, Contract, EvidenceId, PrincipalContext
 
 from .google_drive_current_authorization import GoogleDriveCurrentDocumentAuthorizationService
 from .google_drive_grounding import GoogleDriveDocumentAuthorizationProjectionReceiptV1
+from .google_drive_promoted_refresh import GoogleDriveTrackedRefreshReceiptV3
 from .google_drive_refresh_reconciliation import GoogleDriveRefreshReconciliationReceiptV1
-from .google_drive_tracked_refresh import GoogleDriveTrackedRefreshReceiptV2
 
 ConnectionFactory = Callable[[], Connection[Any]]
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
@@ -58,7 +58,7 @@ class GoogleDriveRefreshAuthorizationService:
 
     def restore(
         self,
-        refresh: GoogleDriveTrackedRefreshReceiptV2,
+        refresh: GoogleDriveTrackedRefreshReceiptV3,
         reconciliation: GoogleDriveRefreshReconciliationReceiptV1,
         *,
         authority: GoogleDriveInstallationAuthorityV1,
@@ -66,7 +66,7 @@ class GoogleDriveRefreshAuthorizationService:
         principal: PrincipalContext,
         authority_version: int,
     ) -> GoogleDriveRefreshAuthorizationReceiptV1:
-        refreshed = GoogleDriveTrackedRefreshReceiptV2.model_validate(
+        refreshed = GoogleDriveTrackedRefreshReceiptV3.model_validate(
             refresh.model_dump(mode="python"), strict=True
         )
         reconciled = GoogleDriveRefreshReconciliationReceiptV1.model_validate(

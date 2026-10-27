@@ -38,7 +38,7 @@ def _pending(connection_factory):
         objects=objects,
         principal=_principal(),
         command_id="drive-refresh-authorization-v1",
-        source_authority_version=2,
+        source_authority_version=3,
     )
     service = GoogleDriveRefreshAuthorizationService(
         connection_factory,
@@ -65,7 +65,7 @@ def test_current_grounded_refresh_restores_access_and_releases_ready_routes(
         authority=authority,
         objects=objects,
         principal=_principal(),
-        authority_version=2,
+        authority_version=3,
     )
     replay = service.restore(
         refresh,
@@ -73,7 +73,7 @@ def test_current_grounded_refresh_restores_access_and_releases_ready_routes(
         authority=authority,
         objects=objects,
         principal=_principal(),
-        authority_version=2,
+        authority_version=3,
     )
 
     assert replay == restored
@@ -86,7 +86,7 @@ def test_current_grounded_refresh_restores_access_and_releases_ready_routes(
             "WHERE tenant_id=%s AND source_instance_id=%s AND scope_kind='primary' "
             "AND reference_namespace='google_drive.file.id' AND reference_value='doc-child'",
             (str(authority.tenant_id), str(authority.source_instance_id)),
-        ).fetchone() == (2, "allowed")
+        ).fetchone() == (3, "allowed")
         assert connection.execute(
             "SELECT current_state, count(*) FROM ingestion.grounding_readiness_work "
             "GROUP BY current_state"
@@ -110,14 +110,14 @@ def test_ungrounded_refresh_cannot_restore_file_scope(
             authority=authority,
             objects=objects,
             principal=_principal(),
-            authority_version=2,
+            authority_version=3,
         )
 
     with psycopg.connect(postgres_database_url) as connection:
         assert connection.execute(
             "SELECT authority_version, access_state FROM ingestion.scope_authorization_heads "
             "WHERE reference_namespace='google_drive.file.id' AND reference_value='doc-child'"
-        ).fetchone() == (1, "revoked")
+        ).fetchone() == (2, "revoked")
 
 
 def test_stale_refresh_selection_cannot_restore_access(
@@ -152,11 +152,11 @@ def test_stale_refresh_selection_cannot_restore_access(
             authority=authority,
             objects=objects,
             principal=_principal(),
-            authority_version=2,
+            authority_version=3,
         )
 
     with psycopg.connect(postgres_database_url) as connection:
         assert connection.execute(
             "SELECT authority_version, access_state FROM ingestion.scope_authorization_heads "
             "WHERE reference_namespace='google_drive.file.id' AND reference_value='doc-child'"
-        ).fetchone() == (1, "revoked")
+        ).fetchone() == (2, "revoked")

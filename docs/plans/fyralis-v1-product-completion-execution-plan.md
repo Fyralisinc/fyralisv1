@@ -1113,6 +1113,14 @@ predecessor digest. Exact retry recognizes the already-current identical success
 competing state still fails. The file remains revoked, and this V3 receipt performs no Evidence,
 grounding, authorization, readiness or Think effect.
 
+C17A2g31-local makes that V3 receipt the sole active tracked-refresh input to canonical
+reconciliation and positive authorization. The guarded projection still creates only
+pending-grounding work while the V3 selection is exact current state; restoration still requires
+complete grounding and the sole C8 evaluator. The executable pre-promotion V2 producer and its
+journal completion method are removed. V1/V2 receipt classes remain only as immutable historical
+contracts for retained evidence; no current worker may produce or consume them. This cleanup adds
+no worker composition, provider access, schema, migration, readiness writer or Think behavior.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1281,6 +1289,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g28-local — locally complete | Exact grounded new-document authorization | The membership-bound new-document selection and reconciliation use the same locked current authorization core; only fully grounded current members gain file scope and READY routes |
 | C17A2g29-local — locally complete | Pre-promotion tracked continuation | A still-visible tracked action completes with exact custody, revocation and prior document-head proof before shared successor promotion; content selection is deliberately deferred until that successor is current |
 | C17A2g30-local — locally complete | Successor-bound tracked refresh V3 | The durable continuation refreshes content and permissions only against the exact promoted current successor and predecessor document head; replay is stable and access remains revoked |
+| C17A2g31-local — locally complete | V3 tracked-refresh consumer migration | Reconciliation and authorization accept only the promoted-successor V3 receipt; the executable V2 producer and journal completion path are removed while historical V1/V2 receipt schemas remain readable |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
