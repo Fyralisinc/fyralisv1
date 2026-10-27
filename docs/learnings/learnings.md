@@ -7353,3 +7353,14 @@ Future guardrail: model the immediate fact as selected-root visibility, apply th
 consequence for previously tracked state, and retain provider cause as unknown until an explicit
 authoritative event proves it. Reuse the complete bounded crawl rather than adding a parallel parent-
 walk whose custody and consistency semantics differ.
+
+## LRN-20261027-INGESTION-150 — A completion hash without its receipt is not restart state
+
+A digest can prove equality only when the corresponding value is available. Persisting an opaque
+action-result hash leaves a restarted coordinator unable to recover the decision, validate its type
+or drive the next transition, and lets unrelated result kinds share the same completion API.
+
+Future guardrail: durably retain the exact bounded typed receipt beside its canonical digest and
+validate it against the leased action before commit. Keep observation receipts separate from effect
+receipts: a visibility-loss observation cannot substitute for proof that the required restriction
+was applied.

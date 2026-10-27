@@ -44,7 +44,8 @@
         "connector_runtime/002_ingestion_acquisition.sql",
         "connector_runtime/003_google_drive_root_custody.sql",
         "connector_runtime/004_google_drive_document_state.sql",
-        "connector_runtime/005_google_drive_lifecycle_journal.sql"
+        "connector_runtime/005_google_drive_lifecycle_journal.sql",
+        "connector_runtime/006_google_drive_lifecycle_results.sql"
       ]
     },
     {

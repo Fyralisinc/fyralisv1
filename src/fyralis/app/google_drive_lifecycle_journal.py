@@ -16,11 +16,15 @@ from fyralis.connectors import (
     GoogleDriveChangePlanV1,
     GoogleDriveInstallationAuthorityV1,
     GoogleDriveLifecycleActionV1,
+    GoogleDriveMembershipResolutionV1,
     GoogleDriveStableRootInventoryV1,
     google_drive_authority_digest_v1,
     google_drive_stable_inventory_digest_v1,
 )
 from fyralis.foundation import Clock, Contract, SourceInstanceId, SystemClock, TenantId
+
+from .google_drive_change_lifecycle import GoogleDriveLifecycleRestrictionReceiptV1
+from .google_drive_tracked_refresh import GoogleDriveTrackedRefreshReceiptV1
 
 ConnectionFactory = Callable[[], Connection[Any]]
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
@@ -60,6 +64,7 @@ class GoogleDriveLifecycleCompletionV1(Contract):
     plan_digest: Digest
     change_sequence: Annotated[int, Field(ge=0)]
     attempt_number: Annotated[int, Field(ge=1)]
+    result_schema_version: Annotated[str, Field(min_length=1)]
     result_digest: Digest
     completed_at: datetime
     plan_complete: bool
@@ -330,16 +335,84 @@ class GoogleDriveLifecycleJournal:
             lease_expires_at=lease_until,
         )
 
-    def complete(
-        self, claim: GoogleDriveLifecycleClaimV1, *, result_digest: str
+    def complete_restriction(
+        self,
+        claim: GoogleDriveLifecycleClaimV1,
+        receipt: GoogleDriveLifecycleRestrictionReceiptV1,
+    ) -> GoogleDriveLifecycleCompletionV1:
+        leased = GoogleDriveLifecycleClaimV1.model_validate(
+            claim.model_dump(mode="python"), strict=True
+        )
+        value = GoogleDriveLifecycleRestrictionReceiptV1.model_validate(
+            receipt.model_dump(mode="python"), strict=True
+        )
+        if (
+            not leased.action.action.startswith("restrict_")
+            or value.plan_digest != leased.plan_digest
+            or leased.action.change_sequence in value.deferred_action_sequences
+            or (
+                leased.action.action == "restrict_tracked_file"
+                and leased.action.file_id not in value.restricted_file_ids
+            )
+            or (
+                leased.action.action == "restrict_selected_root"
+                and not value.restricted_file_ids
+            )
+        ):
+            raise ValueError("Google Drive restriction receipt does not match leased action")
+        return self._complete(leased, value.model_dump(mode="json"))
+
+    def complete_refresh(
+        self,
+        claim: GoogleDriveLifecycleClaimV1,
+        receipt: GoogleDriveTrackedRefreshReceiptV1,
+    ) -> GoogleDriveLifecycleCompletionV1:
+        leased = GoogleDriveLifecycleClaimV1.model_validate(
+            claim.model_dump(mode="python"), strict=True
+        )
+        value = GoogleDriveTrackedRefreshReceiptV1.model_validate(
+            receipt.model_dump(mode="python"), strict=True
+        )
+        if (
+            leased.action.action != "refresh_tracked_file"
+            or value.plan_digest != leased.plan_digest
+            or value.action_sequence != leased.action.change_sequence
+            or value.file_id != leased.action.file_id
+        ):
+            raise ValueError("Google Drive refresh receipt does not match leased action")
+        return self._complete(leased, value.model_dump(mode="json"))
+
+    def complete_membership(
+        self,
+        claim: GoogleDriveLifecycleClaimV1,
+        receipt: GoogleDriveMembershipResolutionV1,
+    ) -> GoogleDriveLifecycleCompletionV1:
+        leased = GoogleDriveLifecycleClaimV1.model_validate(
+            claim.model_dump(mode="python"), strict=True
+        )
+        value = GoogleDriveMembershipResolutionV1.model_validate(
+            receipt.model_dump(mode="python"), strict=True
+        )
+        if (
+            leased.action.action != "inspect_file_membership"
+            or value.plan_digest != leased.plan_digest
+            or value.action_sequence != leased.action.change_sequence
+            or value.file_id != leased.action.file_id
+            or value.prior_tracked
+        ):
+            raise ValueError("Google Drive membership receipt does not match leased action")
+        return self._complete(leased, value.model_dump(mode="json"))
+
+    def _complete(
+        self, claim: GoogleDriveLifecycleClaimV1, payload: dict[str, object]
     ) -> GoogleDriveLifecycleCompletionV1:
         value = GoogleDriveLifecycleClaimV1.model_validate(
             claim.model_dump(mode="python"), strict=True
         )
-        if len(result_digest) != 64 or any(
-            character not in "0123456789abcdef" for character in result_digest
-        ):
-            raise ValueError("Google Drive lifecycle result digest is malformed")
+        result_digest = _digest(payload)
+        result_schema_version = payload.get("schema_version")
+        if type(result_schema_version) is not str or not result_schema_version:
+            raise ValueError("Google Drive lifecycle result schema is malformed")
         now = self._clock.now()
         with (
             self._connect() as connection,
@@ -362,7 +435,7 @@ class GoogleDriveLifecycleJournal:
             cursor.execute(
                 """
                 SELECT action_state, attempt_number, lease_owner, lease_expires_at,
-                       result_digest, completed_at
+                       result_digest, result_payload, completed_at
                 FROM connector_runtime.google_drive_lifecycle_actions
                 WHERE tenant_id=%s AND plan_digest=%s AND change_sequence=%s
                 FOR UPDATE
@@ -373,7 +446,10 @@ class GoogleDriveLifecycleJournal:
             if action is None or action["attempt_number"] != value.attempt_number:
                 raise ValueError("Google Drive lifecycle lease is no longer current")
             if action["action_state"] == "COMPLETE":
-                if action["result_digest"] != result_digest:
+                if (
+                    action["result_digest"] != result_digest
+                    or action["result_payload"] != payload
+                ):
                     raise ValueError("Google Drive lifecycle completion result collided")
                 completed_at = action["completed_at"]
             else:
@@ -390,11 +466,12 @@ class GoogleDriveLifecycleJournal:
                     """
                     UPDATE connector_runtime.google_drive_lifecycle_actions
                     SET action_state='COMPLETE', lease_owner=NULL, lease_expires_at=NULL,
-                        result_digest=%s, completed_at=%s
+                        result_digest=%s, result_payload=%s, completed_at=%s
                     WHERE tenant_id=%s AND plan_digest=%s AND change_sequence=%s
                     """,
                     (
                         result_digest,
+                        Jsonb(payload),
                         now,
                         str(value.tenant_id),
                         value.plan_digest,
@@ -404,13 +481,15 @@ class GoogleDriveLifecycleJournal:
                 cursor.execute(
                     """
                     UPDATE connector_runtime.google_drive_lifecycle_action_attempts
-                    SET attempt_state='COMPLETE', finished_at=%s, result_digest=%s
+                    SET attempt_state='COMPLETE', finished_at=%s, result_digest=%s,
+                        result_payload=%s
                     WHERE tenant_id=%s AND plan_digest=%s AND change_sequence=%s
                       AND attempt_number=%s AND attempt_state='LEASED'
                     """,
                     (
                         now,
                         result_digest,
+                        Jsonb(payload),
                         str(value.tenant_id),
                         value.plan_digest,
                         value.action.change_sequence,
@@ -443,6 +522,7 @@ class GoogleDriveLifecycleJournal:
             plan_digest=value.plan_digest,
             change_sequence=value.action.change_sequence,
             attempt_number=value.attempt_number,
+            result_schema_version=result_schema_version,
             result_digest=result_digest,
             completed_at=completed_at,
             plan_complete=plan_complete,

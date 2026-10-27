@@ -11595,3 +11595,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: immutable provider-free tests for newly visible, still-invisible and tracked-loss
   outcomes, exact result lineage, no deletion vocabulary, wrong-prior rejection and cross-authority
   successor rejection.
+
+## DEC-20261027-426 — Complete Drive actions only with recoverable typed receipts
+
+- Status: accepted for local/provider-free C17A2g20; effect execution, tracked-loss conversion,
+  deployed worker access and live behavior remain unapproved.
+- Context: an opaque 64-byte completion digest detects collisions but cannot tell a restarted
+  coordinator what restriction, refresh or membership result actually occurred. It also permits a
+  caller to label any bytes as success without matching the leased action.
+- Decision: persist the exact canonical typed result payload and its digest on both the durable
+  action and attempt. Expose only action-specific completion methods: restriction receipt for a
+  restriction action, exact tracked-refresh receipt for that refresh, and an untracked membership
+  resolution for that inspection. Validate plan, sequence, file and action kind before any write;
+  exact replay returns the original completion and any payload/digest difference collides.
+- Supersedes: the opaque-result completion portion of DEC-20261027-424. Plan admission, ordering,
+  leasing, expiry and current-authority fences from that decision remain unchanged.
+- Consequences: restart can recover meaningful result evidence and an arbitrary digest can no longer
+  complete a lifecycle lease. Payloads add bounded PostgreSQL storage. A membership result cannot
+  complete a tracked refresh or stand in for a required restriction effect; that conversion needs a
+  later combined typed receipt. Digest-only rows written by the immediately prior local-only schema
+  remain preserved with a null payload because their values cannot be reconstructed; they collide
+  rather than masquerade as typed replay. This boundary still invokes no effect itself.
+- Evidence: disposable-PostgreSQL completion/replay/collision tests across restriction, refresh and
+  membership actions, persisted payload recovery, expired-attempt history and migration/release
+  integrity checks.

@@ -21233,7 +21233,7 @@ of cause; untracked non-visibility produces no state action. The resolver does n
 caller supplied custodied bytes, select a new current inventory, execute an effect or complete the
 durable journal. That composition remains the next boundary.
 
-Validation passed all 86 Google Drive connector/application tests against disposable PostgreSQL
+Validation passed all 87 Google Drive connector/application tests against disposable PostgreSQL
 16/pgvector, 41 architecture/contract-snapshot/release checks, the regenerated public contract
 snapshot, strict mypy over 269 source files, repository-wide Ruff and the architecture/diff checks.
 
@@ -21251,3 +21251,39 @@ Lifecycle accounting:
 - Deferred: custody-backed successor capture composition, current-root promotion, typed effect
   execution/journal completion, permission narrowing/restoration, grounding/current authorization,
   live qualification, deployment and activation.
+
+## 2026-10-27 — C17A2g20 persists typed Drive lifecycle action results
+
+Tests first replaced arbitrary result-digest completion with action-specific restriction, refresh
+and membership receipts. The forward-only result migration retains the exact canonical JSON payload
+on both the action and its attempt; the digest is derived internally. Plan/action/file identity is
+validated before any database write, exact replay returns the same completion, a changed typed
+receipt collides, and restart can read the actual receipt rather than only its hash.
+
+Self-review found that a tracked-file membership observation must not complete a refresh: when the
+file is no longer visible, the restrictive effect still needs its own proof. Membership completion
+therefore accepts only an untracked `inspect_file_membership` lease. A tracked refresh accepts only
+the exact refresh receipt, and a restriction accepts only the plan-matching restriction receipt that
+covers its target. The journal invokes none of those effects itself and no runtime role was added.
+
+Validation passed all 86 Google Drive connector/application tests against disposable PostgreSQL
+16/pgvector, all 69 architecture/contract/release/database-policy/migration-bundle checks, strict
+mypy over 269 source files, repository-wide Ruff and architecture/diff checks. Ten optional
+environment-gated checks in the broader targeted command remained explicitly skipped; no failing
+suite was called green.
+
+Lifecycle accounting:
+
+- Added: one forward-only result-payload migration, three typed completion entry points and durable
+  result-payload recovery assertions, including safe preservation of a legacy digest-only row.
+- Modified: lifecycle action/attempt completion writes, completion receipt metadata, migration
+  manifest/hash/count/digest fixture, product plan and implementation records.
+- Superseded: public arbitrary-digest completion. Historical result digests from the immediately
+  preceding local-only migration remain valid schema history; no deployed consumer existed.
+- Retired or deleted: the untyped completion method. No table, row, receipt, Evidence or prior
+  migration was deleted.
+- Preserved: journal leases/attempts, restriction-first ordering, existing effect services, custody,
+  canonical Evidence, READY/Think boundaries, other sources and disabled live behavior.
+- Deferred: custody-backed successor/action execution composition, tracked-loss restriction proof,
+  root promotion, permission narrowing/restoration, grounding/current authorization, deployment,
+  live qualification and activation.

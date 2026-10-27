@@ -1009,6 +1009,16 @@ It intentionally does not infer whether non-visibility means a move, permission 
 deletion, and it does not select the successor as current, execute refresh/restriction, or complete
 the durable action.
 
+C17A2g20-local replaces opaque lifecycle completion with exact typed result persistence. A leased
+restriction accepts only the matching plan-level restriction receipt, a tracked refresh accepts
+only its matching refresh receipt, and an untracked membership inspection accepts only its exact
+membership result. The canonical payload and digest are stored on both action and attempt, so
+restart can recover and collision-check the actual result rather than a hash without meaning.
+Tracked visibility loss deliberately cannot complete through a membership receipt alone: the later
+restrictive effect must first produce its own typed proof. Digest-only completions written between
+the two local journal migrations remain readable legacy history but cannot be replayed as a typed
+result; no deployed producer existed.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1166,6 +1176,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g17-local — locally complete | Atomic removed-section retraction | Members absent from a complete successor revision atomically become item-level retractions, parking their prior ready work without claiming provider deletion; remaining eligible members still use guarded grounding and no access restoration or Think execution occurs |
 | C17A2g18-local — locally complete | Durable Drive lifecycle plan journal | Exact current authority/inventory-bound plans and ordered actions persist with restriction-first single-action leases, immutable completion digests, attempt history and expired-lease restart; provider execution, restoration, grounding and deployed worker access remain absent |
 | C17A2g19-local — locally complete | Successor-inventory Drive membership decision | An exact plan action plus distinct complete stable successor inventory yields only became-visible, remains-visible or not-visible facts; tracked non-visibility requires restriction without claiming move/deletion cause, and no action effect or journal completion occurs |
+| C17A2g20-local — locally complete | Typed durable Drive lifecycle results | Restriction, tracked-refresh and untracked-membership leases complete only with identity-matching typed receipts whose canonical payload/digest persist on the action and attempt; opaque completion is removed and tracked visibility loss remains incomplete until restriction proof exists |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
