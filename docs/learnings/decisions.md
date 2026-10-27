@@ -11978,3 +11978,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   or malformed policy state.
 - Evidence: both effect-kind claims retain their policy, changed-policy replay collides, and focused
   migration/release checks pass.
+
+## DEC-20261027-447 — The effect worker consumes only the durable post-promotion claim
+
+- Status: accepted for local/provider-free C17A2g32j; downstream reconciliation/authorization,
+  deployed composition and live provider behavior remain unapproved.
+- Context: the post-promotion queue already freezes every input that affects selection identity.
+  Letting the worker accept promotion, observation time or permission policy again would restore
+  caller-selected authority and make restart behavior ambiguous.
+- Decision: one worker invocation validates the exact plan and trusted installation, leases one
+  typed obligation and dispatches solely from its persisted input, promotion, observation time and
+  policy. It completes only with the existing typed tracked-refresh or new-document receipt; no
+  claim means idle.
+- Consequences: provider failure remains recoverable through lease expiry, and completed work does
+  not repeat on restart. The worker performs provider acquisition and current selection, but does
+  not reconcile Evidence, ground Objects, restore authorization, release routes or invoke Think.
+- Evidence: disposable-PostgreSQL tests execute both work kinds and prove completed replay is idle;
+  the complete Google Drive regression and static architecture/type/release checks pass.

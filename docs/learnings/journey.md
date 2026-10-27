@@ -5145,8 +5145,10 @@ does not authorize another Codex CLI call.
   promotion. C17A2g32f makes that stage the sole successor input to tracked and newly visible
   document acquisition as well. C17A2g32g durably derives, leases and completes only those eligible
   post-promotion obligations, while C17A2g32h–i freeze their observation time and trusted permission
-  policy across retries. Provider-effect worker composition, deployed composition and live provider
-  qualification remain open.
+  policy across retries. C17A2g32j now leases one such typed claim, executes the existing tracked or
+  newly visible document acquisition service and persists its exact result; completed replay is
+  idle. Automatic promotion-to-preparation recovery, downstream reconciliation/authorization,
+  deployed composition and live provider qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21928,3 +21930,29 @@ Lifecycle accounting:
 Validation: eight focused post-promotion tests, migration/release checks, architecture, contract
 snapshot, release inputs, Ruff and strict mypy passed. The whole-repository formatter remains
 non-green on the same 97 pre-existing files.
+
+## 2026-10-27 — C17A2g32j executes durable post-promotion effects
+
+One local worker now validates the exact plan against current trusted installation authority,
+leases at most one typed post-promotion obligation and dispatches to the existing tracked-refresh
+or newly-visible-document acquisition service. Promotion, observation time and permission policy
+come only from the persisted claim. The exact typed result completes the lease; a subsequent
+invocation returns idle.
+
+Lifecycle accounting:
+
+- Added: one local worker/run receipt, two narrow service protocols and two provider-free execution
+  tests.
+- Modified: the completion plan and Drive status records only.
+- Superseded or retired: future caller-supplied effect inputs; no prior executable worker existed.
+- Preserved: durable queue/store, stage and promotion authority, acquisition services, current
+  document selection, historical migrations/receipts and every downstream contract.
+- No change: database schema or migrations, provider protocol, configuration, runtime deployment,
+  Evidence reconciliation, Object grounding, authorization restoration, route readiness or Think.
+- Deferred: automatic preparation after promotion, consuming completed results through guarded
+  reconciliation/authorization, deployment and live provider qualification.
+
+Validation: the two focused worker tests and all 126 Google Drive connector/application tests pass
+against disposable PostgreSQL. Architecture, contract snapshot, release inputs, repository-wide
+Ruff and strict mypy over 283 source files pass; touched files are formatted. The whole-repository
+formatter remains explicitly non-green on the same 97 pre-existing files.

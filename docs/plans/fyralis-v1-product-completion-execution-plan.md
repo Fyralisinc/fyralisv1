@@ -1190,6 +1190,13 @@ and exact replay rejects a different policy. Every claim verifies and carries th
 upgrade columns fail closed for legacy rows; the future worker no longer needs a caller-selected
 policy.
 
+C17A2g32j-local executes one durable post-promotion obligation per invocation. The worker validates
+the trusted installation against the exact plan, leases only the persisted typed claim, dispatches
+tracked refresh or newly visible Google Doc acquisition with the claim-frozen promotion,
+observation time and permission policy, and stores the exact typed result. A completed queue replays
+idle. Provider failure deliberately leaves the lease recoverable; no reconciliation, grounding,
+authorization restoration, route release or Think effect is composed.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1368,6 +1375,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g32g-local — locally complete | Durable post-promotion obligations | Exact promoted journal results derive only tracked-refresh/new-Google-Doc work; ordered leases, expiry recovery and typed completion persist restart state without duplicating promotion authority |
 | C17A2g32h-local — locally complete | Retry-stable observation time | First preparation persists one immutable observation time carried by every recovered claim; missing legacy time fails closed rather than changing selection identity across retries |
 | C17A2g32i-local — locally complete | Retry-stable permission policy | First preparation freezes one authority-bound permission policy; recovered claims verify and carry it, while a changed or missing policy cannot silently alter selection identity |
+| C17A2g32j-local — locally complete | Restartable post-promotion effect worker | One invocation leases one typed obligation, dispatches the existing tracked/new-document acquisition with only frozen claim inputs, persists the exact result and replays idle without composing downstream readiness |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
