@@ -13,6 +13,7 @@ from fyralis.connectors import (
     GoogleDriveChangePlanV1,
     GoogleDriveId,
     GoogleDriveInstallationAuthorityV1,
+    GoogleDriveMembershipResolutionV1,
     GoogleDriveStableRootInventoryV1,
     google_drive_authority_digest_v1,
 )
@@ -31,6 +32,17 @@ class GoogleDriveLifecycleRestrictionReceiptV1(Contract):
     deferred_action_sequences: tuple[Annotated[int, Field(ge=0)], ...]
 
 
+class GoogleDriveVisibilityLossRestrictionReceiptV1(Contract):
+    schema_version: Literal["google-drive-visibility-loss-restriction-receipt-v1"] = (
+        "google-drive-visibility-loss-restriction-receipt-v1"
+    )
+    plan_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    action_sequence: Annotated[int, Field(ge=0)]
+    restricted_file_id: GoogleDriveId
+    membership_resolution_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    authority_version: Annotated[int, Field(ge=1)]
+
+
 class GoogleDriveLifecycleRestrictionService:
     """Apply only inventory-proven, fail-closed Drive access restrictions."""
 
@@ -45,9 +57,7 @@ class GoogleDriveLifecycleRestrictionService:
         authority: GoogleDriveInstallationAuthorityV1,
         authority_version: int,
     ) -> GoogleDriveLifecycleRestrictionReceiptV1:
-        value = GoogleDriveChangePlanV1.model_validate(
-            plan.model_dump(mode="python"), strict=True
-        )
+        value = GoogleDriveChangePlanV1.model_validate(plan.model_dump(mode="python"), strict=True)
         inventory = GoogleDriveStableRootInventoryV1.model_validate(
             stable.model_dump(mode="python"), strict=True
         )
@@ -120,6 +130,63 @@ class GoogleDriveLifecycleRestrictionService:
             authority_version=authority_version,
             restricted_file_ids=restricted_file_ids,
             deferred_action_sequences=tuple(deferred),
+        )
+
+    def execute_visibility_loss(
+        self,
+        plan: GoogleDriveChangePlanV1,
+        resolution: GoogleDriveMembershipResolutionV1,
+        *,
+        authority: GoogleDriveInstallationAuthorityV1,
+        authority_version: int,
+    ) -> GoogleDriveVisibilityLossRestrictionReceiptV1:
+        value = GoogleDriveChangePlanV1.model_validate(plan.model_dump(mode="python"), strict=True)
+        result = GoogleDriveMembershipResolutionV1.model_validate(
+            resolution.model_dump(mode="python"), strict=True
+        )
+        trusted = GoogleDriveInstallationAuthorityV1.model_validate(
+            authority.model_dump(mode="python"), strict=True
+        )
+        plan_digest = _digest(value.model_dump(mode="json"))
+        action = next(
+            (item for item in value.actions if item.change_sequence == result.action_sequence),
+            None,
+        )
+        if authority_version < 1:
+            raise ValueError("Google Drive authority version must be positive")
+        if (
+            not trusted.enabled
+            or value.authority_digest != google_drive_authority_digest_v1(trusted)
+            or value.installation_generation != trusted.installation_generation
+            or not any(root.root_file_id == value.root_file_id for root in trusted.selected_roots)
+            or result.plan_digest != plan_digest
+            or result.prior_inventory_digest != value.inventory_digest
+            or action is None
+            or action.action != "refresh_tracked_file"
+            or action.file_id != result.file_id
+            or result.disposition != "not_visible_in_selected_root"
+            or not result.prior_tracked
+            or not result.requires_restriction
+        ):
+            raise ValueError("Google Drive membership result does not require restriction")
+        self._authorization.record_scope_access(
+            ScopeAuthorizationV1(
+                tenant_id=trusted.tenant_id,
+                source_instance_id=trusted.source_instance_id,
+                scope_kind="primary",
+                reference_namespace="google_drive.file.id",
+                reference_value=result.file_id,
+                authority_version=authority_version,
+                access_state="revoked",
+                required_compartments=frozenset(),
+            )
+        )
+        return GoogleDriveVisibilityLossRestrictionReceiptV1(
+            plan_digest=plan_digest,
+            action_sequence=result.action_sequence,
+            restricted_file_id=result.file_id,
+            membership_resolution_digest=_digest(result.model_dump(mode="json")),
+            authority_version=authority_version,
         )
 
 

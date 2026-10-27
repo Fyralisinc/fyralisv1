@@ -11640,3 +11640,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: provider-free raw capture plus disposable-PostgreSQL tests for exact completion/replay,
   durable custody lineage, byte substitution, noncurrent prior rejection and successor collision,
   together with the full Drive connector/application regression family.
+
+## DEC-20261027-428 — Restrict tracked Drive visibility loss before refresh completion
+
+- Status: accepted for local/provider-free C17A2g22; restoration, deployed execution and live
+  provider behavior remain unapproved.
+- Context: a `refresh_tracked_file` change can resolve against complete successor custody as no
+  longer visible. Completing it as a successful content refresh would retain stale access, while
+  relabeling it as a delete or move would claim a cause the provider observation does not prove.
+- Decision: derive the selected-root visibility result from exact prior/successor custody, require
+  its prior inventory/file/action lineage to match the original refresh, write one monotonic revoked
+  file-scope head, then persist one combined membership-plus-restriction result to complete that
+  lease. Still-visible results are rejected from this path.
+- Consequences: already-stored Evidence and routes inherit the existing fail-closed revocation
+  behavior before the journal says the action completed. A crash between restriction and completion
+  is safely retryable because the same authority-version write is idempotent; stale/conflicting
+  versions leave the lease incomplete. The successor root is not promoted, access is never restored,
+  and move/trash/delete cause remains unknown.
+- Evidence: disposable-PostgreSQL tests for restriction-before-completion, exact replay, durable
+  combined receipt, still-visible rejection and stale-authority failure, plus the full Drive family.

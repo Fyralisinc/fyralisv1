@@ -21327,3 +21327,41 @@ Lifecycle accounting:
 - Deferred: successor capture and current-root promotion, newly visible document acquisition,
   tracked-loss restriction composition, permission narrowing/restoration, grounding/current
   authorization, deployment, live qualification and activation.
+
+## 2026-10-27 — C17A2g22 restricts tracked visibility loss before completion
+
+Tests first cover the restrictive branch of an already-leased tracked refresh. Exact prior and
+successor root custody establish that the file was tracked but is no longer visible; the existing
+authorization path then writes a monotonic revoked file scope before the journal accepts a combined
+membership-and-restriction result. Exact retry is stable. A still-visible successor is kept on the
+normal refresh path, and a stale authority version leaves both the new restriction attempt and
+lifecycle completion unapplied.
+
+Self-review preserved failure direction across the only non-atomic seam: if restriction commits and
+journal completion is interrupted, access is conservatively denied and retrying the identical
+authority version is idempotent. The inverse ordering is prohibited. The result says only selected-
+root non-visibility and never move, trash or deletion. No root promotion, content acquisition,
+restoration, new Evidence, grounding, readiness release, Object mutation or Think path was added.
+
+Validation passed all 94 Google Drive connector/application tests against a uniquely named
+disposable PostgreSQL 16/pgvector 0.8.6 database. Repository-wide Ruff rules, strict mypy over 271
+source files, architecture, public-contract snapshot, touched-file formatting and diff checks pass.
+The repository-wide formatter baseline remains separately non-green on 101 unrelated files.
+
+Lifecycle accounting:
+
+- Added: one visibility-loss restriction receipt, one restriction-first composition service, one
+  combined journal result and three focused restriction/visibility/version proofs.
+- Modified: custody-backed membership resolution to support tracked refresh observation without
+  auto-completion, the lifecycle restriction/journal services, test successor fixtures, product plan
+  and implementation records.
+- Superseded: leaving a custodied tracked non-visibility result without an executable journal path.
+  The normal still-visible tracked refresh path remains unchanged.
+- Retired or deleted: no code path, schema, migration, configuration, custody object, Evidence row,
+  receipt or historical attempt. No compatibility path or flag was introduced.
+- Preserved: neutral visibility semantics, raw/current root custody, normal content/permission
+  refresh, current authorization invalidation, canonical history, the sole READY/Think boundary,
+  every other source and disabled live/deployed behavior.
+- Deferred: successor capture/current-root promotion, newly visible document acquisition,
+  permission narrowing/restoration, grounding/current authorization for new content, deployment,
+  live qualification and activation.

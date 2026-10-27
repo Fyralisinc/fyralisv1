@@ -23,7 +23,10 @@ from fyralis.connectors import (
 )
 from fyralis.foundation import Clock, Contract, SourceInstanceId, SystemClock, TenantId
 
-from .google_drive_change_lifecycle import GoogleDriveLifecycleRestrictionReceiptV1
+from .google_drive_change_lifecycle import (
+    GoogleDriveLifecycleRestrictionReceiptV1,
+    GoogleDriveVisibilityLossRestrictionReceiptV1,
+)
 from .google_drive_tracked_refresh import GoogleDriveTrackedRefreshReceiptV1
 
 ConnectionFactory = Callable[[], Connection[Any]]
@@ -75,6 +78,14 @@ class GoogleDriveCustodiedMembershipResultV1(Contract):
     resolution: GoogleDriveMembershipResolutionV1
     prior_root_receipt_digest: Digest
     successor_root_receipt_digest: Digest
+
+
+class GoogleDriveVisibilityLossCompletionResultV1(Contract):
+    schema_version: Literal["google-drive-visibility-loss-completion-result-v1"] = (
+        "google-drive-visibility-loss-completion-result-v1"
+    )
+    membership: GoogleDriveCustodiedMembershipResultV1
+    restriction: GoogleDriveVisibilityLossRestrictionReceiptV1
 
 
 class GoogleDriveLifecycleJournal:
@@ -405,6 +416,37 @@ class GoogleDriveLifecycleJournal:
             or value.prior_root_receipt_digest == value.successor_root_receipt_digest
         ):
             raise ValueError("Google Drive membership receipt does not match leased action")
+        return self._complete(leased, value.model_dump(mode="json"))
+
+    def complete_visibility_loss(
+        self,
+        claim: GoogleDriveLifecycleClaimV1,
+        receipt: GoogleDriveVisibilityLossCompletionResultV1,
+    ) -> GoogleDriveLifecycleCompletionV1:
+        leased = GoogleDriveLifecycleClaimV1.model_validate(
+            claim.model_dump(mode="python"), strict=True
+        )
+        value = GoogleDriveVisibilityLossCompletionResultV1.model_validate(
+            receipt.model_dump(mode="python"), strict=True
+        )
+        resolution = value.membership.resolution
+        restriction = value.restriction
+        if (
+            leased.action.action != "refresh_tracked_file"
+            or resolution.plan_digest != leased.plan_digest
+            or resolution.action_sequence != leased.action.change_sequence
+            or resolution.file_id != leased.action.file_id
+            or not resolution.prior_tracked
+            or not resolution.requires_restriction
+            or restriction.plan_digest != leased.plan_digest
+            or restriction.action_sequence != leased.action.change_sequence
+            or restriction.restricted_file_id != leased.action.file_id
+            or restriction.membership_resolution_digest
+            != _digest(resolution.model_dump(mode="json"))
+            or value.membership.prior_root_receipt_digest
+            == value.membership.successor_root_receipt_digest
+        ):
+            raise ValueError("Google Drive visibility-loss receipt does not match leased action")
         return self._complete(leased, value.model_dump(mode="json"))
 
     def _complete(

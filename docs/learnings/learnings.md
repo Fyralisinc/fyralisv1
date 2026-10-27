@@ -7375,3 +7375,14 @@ Future guardrail: compose semantic resolution with exact aggregate custody recei
 referenced raw object before deriving the decision, and retain both receipt identities with the
 typed result. Recheck current authority at commit because replay itself cannot prevent control-plane
 state from changing concurrently.
+
+## LRN-20261027-INGESTION-152 — Restrictive effect proof must precede lifecycle completion
+
+A complete successor crawl can prove that a tracked item is no longer visible, but persisting that
+observation as a completed refresh before revoking access leaves a window where stale routes remain
+claimable. Conversely, calling the observation a deletion invents provider semantics.
+
+Future guardrail: preserve the neutral visibility fact, apply the idempotent monotonic restriction
+first, and complete the original action only with a combined observation-plus-effect receipt. If the
+effect succeeds and completion is interrupted, retry the same effect; never compensate by restoring
+access or weakening the journal fence.

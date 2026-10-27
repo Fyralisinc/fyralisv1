@@ -1029,6 +1029,16 @@ and root state under lock, closing the replay-to-commit race. This boundary neit
 successor, promotes it as current, reads a newly visible document, applies restriction/restoration,
 writes Evidence, executes grounding, releases readiness nor invokes Think.
 
+C17A2g22-local handles only the restrictive result of a tracked refresh. It reuses the custody-
+backed prior/successor resolution from C17A2g21; when the complete successor no longer shows the
+previously tracked file, it records one monotonic revoked file-scope head before completing the
+original refresh lease. The durable completion retains both custody identities, the no-longer-
+visible fact and the exact restriction receipt. A still-visible file must use the normal tracked
+content/permission refresh, while a stale authority version leaves the lifecycle action leased and
+unchanged. Retry after restriction is idempotent. This does not infer move, trash or deletion,
+promote the successor root, restore access, acquire new content, write Evidence, execute grounding,
+release readiness or invoke Think.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1188,6 +1198,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g19-local — locally complete | Successor-inventory Drive membership decision | An exact plan action plus distinct complete stable successor inventory yields only became-visible, remains-visible or not-visible facts; tracked non-visibility requires restriction without claiming move/deletion cause, and no action effect or journal completion occurs |
 | C17A2g20-local — locally complete | Typed durable Drive lifecycle results | Restriction, tracked-refresh and untracked-membership leases complete only with identity-matching typed receipts whose canonical payload/digest persist on the action and attempt; opaque completion is removed and tracked visibility loss remains incomplete until restriction proof exists |
 | C17A2g21-local — locally complete | Custody-backed Drive membership completion | Exact current prior and distinct successor root receipts replay from confirmed raw custody before an untracked inspection can complete; both receipt digests and the typed visibility result persist, while successor promotion and every downstream effect remain absent |
+| C17A2g22-local — locally complete | Restriction-first tracked visibility loss | A custodied previously tracked file that is absent from the complete successor receives an idempotent monotonic scope revocation before its refresh lease can complete; still-visible and stale-authority cases remain incomplete, and no provider cause or restoration is inferred |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

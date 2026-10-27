@@ -45,9 +45,22 @@ def _inspection_plan(authority, stable):
     )
 
 
-def _successor_receipt(authority, objects, broker, *, name="New document"):
+def _successor_receipt(
+    authority,
+    objects,
+    broker,
+    *,
+    name="New document",
+    include_doc_child=True,
+    include_doc_new=True,
+):
     folder = "application/vnd.google-apps.folder"
     document = "application/vnd.google-apps.document"
+    children = []
+    if include_doc_child:
+        children.append(_file("doc-child", "Child", document, parent="folder-root"))
+    if include_doc_new:
+        children.append(_file("doc-new", name, document, parent="folder-root"))
     responses = [
         (200, {}, _raw({"user": {"permissionId": authority.provider_principal_id}})),
         (200, {}, _raw({"kind": "drive#startPageToken", "startPageToken": "token-11"})),
@@ -55,14 +68,7 @@ def _successor_receipt(authority, objects, broker, *, name="New document"):
         (
             200,
             {},
-            _raw(
-                {
-                    "files": [
-                        _file("doc-child", "Child", document, parent="folder-root"),
-                        _file("doc-new", name, document, parent="folder-root"),
-                    ]
-                }
-            ),
+            _raw({"files": children}),
         ),
         (
             200,

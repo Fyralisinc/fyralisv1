@@ -54,6 +54,28 @@ class GoogleDriveCustodiedMembershipService:
         successor_root_receipt: GoogleDriveRootCustodyReceiptV1,
         authority: GoogleDriveInstallationAuthorityV1,
     ) -> GoogleDriveCustodiedMembershipCompletionV1:
+        result = self.resolve(
+            claim,
+            plan=plan,
+            prior_root_receipt=prior_root_receipt,
+            successor_root_receipt=successor_root_receipt,
+            authority=authority,
+        )
+        completion = self._journal.complete_membership(claim, result)
+        return GoogleDriveCustodiedMembershipCompletionV1(
+            result=result,
+            completion=completion,
+        )
+
+    def resolve(
+        self,
+        claim: GoogleDriveLifecycleClaimV1,
+        *,
+        plan: GoogleDriveChangePlanV1,
+        prior_root_receipt: GoogleDriveRootCustodyReceiptV1,
+        successor_root_receipt: GoogleDriveRootCustodyReceiptV1,
+        authority: GoogleDriveInstallationAuthorityV1,
+    ) -> GoogleDriveCustodiedMembershipResultV1:
         leased = GoogleDriveLifecycleClaimV1.model_validate(
             claim.model_dump(mode="python"), strict=True
         )
@@ -73,7 +95,7 @@ class GoogleDriveCustodiedMembershipService:
         if current != prior_receipt:
             raise ValueError("Google Drive membership prior is not exact current root custody")
         if (
-            leased.action.action != "inspect_file_membership"
+            leased.action.action not in {"inspect_file_membership", "refresh_tracked_file"}
             or leased.action.change_sequence
             not in {action.change_sequence for action in planned.actions}
             or leased.plan_digest != _digest(planned.model_dump(mode="json"))
@@ -84,7 +106,7 @@ class GoogleDriveCustodiedMembershipService:
         successor = replay_google_drive_root_custody_v1(
             successor_receipt, trusted, objects=self._objects
         )
-        result = GoogleDriveCustodiedMembershipResultV1(
+        return GoogleDriveCustodiedMembershipResultV1(
             resolution=resolve_google_drive_membership_v1(
                 planned,
                 action_sequence=leased.action.change_sequence,
@@ -94,11 +116,6 @@ class GoogleDriveCustodiedMembershipService:
             ),
             prior_root_receipt_digest=_digest(prior_receipt.model_dump(mode="json")),
             successor_root_receipt_digest=_digest(successor_receipt.model_dump(mode="json")),
-        )
-        completion = self._journal.complete_membership(leased, result)
-        return GoogleDriveCustodiedMembershipCompletionV1(
-            result=result,
-            completion=completion,
         )
 
 
