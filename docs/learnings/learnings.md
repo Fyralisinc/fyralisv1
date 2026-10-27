@@ -7514,3 +7514,14 @@ transactions. Treating `no claim` as fully converged loses the crash window betw
 Future guardrail: before returning idle for a complete successor-dependent plan, idempotently replay
 its terminal transition from durable inputs. Keep plans that only restrict access independent of
 provider capture and successor promotion.
+
+## LRN-20261027-INGESTION-165 — Persist the unfinished effect, not reconstructible authority
+
+A promotion receipt is deterministic from the complete journal, immutable successor stage and
+current-root selection. Persisting it again would add a second copy of authority while still failing
+to record whether post-promotion document acquisition finished.
+
+Future guardrail: derive and persist the smallest unfinished effect from authoritative completed
+inputs. Bind it to their digests, make its lease/result restartable and keep the authoritative
+transition replayable from its original store. Do not duplicate a receipt merely because a later
+worker needs to consume it.

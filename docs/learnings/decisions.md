@@ -11927,3 +11927,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   process-returned values; durable discovery and recovery of those effects remain the next boundary.
 - Evidence: disposable-PostgreSQL tracked/new-document replay and current-root regressions plus an
   explicit missing-stage-before-provider-read test and complete Drive regression suite.
+
+## DEC-20261027-444 — Persist the post-promotion obligation, not another promotion authority
+
+- Status: accepted for local/provider-free C17A2g32g; provider-effect worker composition,
+  reconciliation/authorization, deployment and live provider behavior remain unapproved.
+- Context: a completed action and current promoted root identify post-promotion document work, but a
+  process-returned receipt does not preserve whether that later effect ran. Persisting promotion
+  again would duplicate deterministic state already recoverable from the journal, stage and current
+  root.
+- Decision: derive one durable work row per eligible completed action after exact promotion. Store
+  the typed action input and promotion digest/payload, lease in action order, recover expired leases
+  and store only an exact typed acquisition result. Generate work only for tracked continuations and
+  newly visible Google Docs; restriction, visibility-loss, non-Doc and root-only results generate
+  none.
+- Consequences: restart can discover unfinished document acquisition without process memory, while
+  the stage/current root remain the only successor authority. The table is tenant-RLS protected and
+  adds no provider call, Evidence, grounding, route or Think effect by itself.
+- Evidence: disposable-PostgreSQL exact preparation/replay, both work kinds, mixed-plan filtering,
+  lease-expiry recovery, typed completion/replay, collision and forged-promotion tests.

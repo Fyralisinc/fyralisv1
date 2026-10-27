@@ -1170,6 +1170,14 @@ Missing or contradictory stage state fails before a document read. This migrates
 consumers but does not yet persist, schedule or automatically recover the post-promotion document
 effects.
 
+C17A2g32g-local persists only the missing post-promotion obligation. After exact promotion, the
+preparer derives tracked-refresh and newly-visible-Google-Doc work from completed journal payloads,
+binds each row to the action input and promotion digest, and verifies the staged successor is still
+current. Restriction, visibility-loss, non-Doc membership and root-only results create no document
+work. Ordered leases, expiry recovery, exact completion and collision rejection make the queue
+restartable. The deterministic promotion receipt remains replayed rather than duplicated. No worker
+yet invokes provider acquisition from these claims.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1345,6 +1353,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g32d-local — locally complete | Stage-backed terminal promotion | Promotion accepts no caller successor, requires complete matching action lineage and selects only the immutable staged receipt while the exact prior is current |
 | C17A2g32e-local — locally complete | Restart-safe terminal promotion composition | Final successor-dependent completion promotes immediately; a completed-before-promotion restart converges from durable state, while restriction-only plans need no successor |
 | C17A2g32f-local — locally complete | Stage-bound post-promotion acquisition | Tracked and newly visible document acquisition accept no caller successor; they load the immutable stage and require exact action/promotion/current-root lineage before provider I/O |
+| C17A2g32g-local — locally complete | Durable post-promotion obligations | Exact promoted journal results derive only tracked-refresh/new-Google-Doc work; ordered leases, expiry recovery and typed completion persist restart state without duplicating promotion authority |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

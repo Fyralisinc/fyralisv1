@@ -5143,8 +5143,9 @@ does not authorize another Codex CLI call.
   it the worker's sole input, including non-promoting root-refresh completion. C17A2g32d makes that
   same stage the sole terminal-promotion input. C17A2g32e invokes and crash-recovers terminal
   promotion. C17A2g32f makes that stage the sole successor input to tracked and newly visible
-  document acquisition as well. Durable post-promotion scheduling/results, deployed composition and
-  live provider qualification remain open.
+  document acquisition as well. C17A2g32g durably derives, leases and completes only those eligible
+  post-promotion obligations. Provider-effect worker composition, deployed composition and live
+  provider qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21854,3 +21855,30 @@ Validation: all 117 Google Drive connector/application tests passed against disp
 architecture, contract-snapshot, release-input, Ruff and strict mypy checks passed. The repository-
 wide format check remains non-green on the same 97 pre-existing files while every touched file is
 formatted.
+
+## 2026-10-27 — C17A2g32g makes post-promotion obligations restartable
+
+One tenant-RLS-protected queue now derives exact document work from the completed lifecycle journal
+after promotion. It schedules only tracked continuations and newly visible Google Docs, preserves
+their typed input and promotion lineage, processes them in action order, recovers expired leases and
+stores exact typed acquisition results. Restriction, visibility-loss, non-Doc membership and root-
+only results do not create work. The promotion receipt remains deterministically replayable and is
+not promoted into a second authority store.
+
+Lifecycle accounting:
+
+- Added: connector-runtime migration 008, security migration 005, three typed queue contracts, one
+  PostgreSQL store and seven focused tests.
+- Modified: migration manifest/hash lock/count assertions, completion plan and repository records.
+- Superseded or retired: nothing; automatic provider-effect execution did not exist.
+- Preserved: journal/action payloads, immutable stage, current-root authority, promotion replay,
+  acquisition services and all historical migrations/receipts.
+- No change: provider protocol/calls, Evidence, grounding, authorization restoration, route
+  readiness, Think, deployed roles or live configuration.
+- Deferred: composing claims through the existing acquisition services, then separate guarded
+  reconciliation/authorization, deployment and live qualification.
+
+Validation: all 124 Google Drive connector/application tests passed against disposable PostgreSQL;
+migration/release/RLS-focused checks, architecture, contract snapshot, release inputs, Ruff and
+strict mypy passed. The repository-wide formatter remains non-green on the same 97 pre-existing
+files; every touched file is formatted.
