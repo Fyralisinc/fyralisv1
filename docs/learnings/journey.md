@@ -5136,8 +5136,10 @@ does not authorize another Codex CLI call.
   effect. C17A2g30-local now fulfills that effect with a V3 current selection under the promoted
   root while keeping access revoked. C17A2g31-local makes V3 the sole active reconciliation and
   authorization input and removes executable pre-promotion V2 production/completion; retained V1/V2
-  receipt classes are historical contracts only. Deployed composition and live provider
-  qualification remain open.
+  receipt classes are historical contracts only. C17A2g32a-local now claims and completes one
+  supported ordered lifecycle action per invocation through the durable journal. Selected-root
+  refresh, promotion, post-promotion effects, deployed composition and live provider qualification
+  remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21681,3 +21683,32 @@ Lifecycle accounting:
   current grounding/C8 authorization, other sources and disabled live/deployed composition.
 - Deferred: restartable lifecycle worker composition, live provider qualification, deployment and
   activation.
+
+## 2026-10-27 — C17A2g32a composes one restartable lifecycle action
+
+Tests first admit a mixed plan, then invoke a fresh worker identity across ordered restriction,
+tracked-continuation and new-membership actions. Each call claims at most one journal lease and
+delegates to the already-proved typed service; the fourth call is idle and the terminal journal
+contains all three immutable results. No worker-local progress is required for restart.
+
+Self-review found the planner also emits `refresh_selected_root`, whose exact successor acquisition
+has not been implemented. The worker therefore rejects any such plan before claiming or applying
+effects rather than guessing that it is a file refresh. Promotion and post-promotion document work
+remain deliberately outside this boundary.
+
+All 110 Google Drive connector/application tests pass against disposable PostgreSQL. Repository-
+wide Ruff, strict mypy over 280 source files, architecture, public-contract snapshot,
+touched-file formatting and diff checks pass. The whole-repository formatter remains separately
+non-green on the same 97 pre-existing files.
+
+Lifecycle accounting:
+
+- Added: one local single-action worker/result contract and one disposable-PostgreSQL
+  drain/restart proof.
+- Modified: plan, decision, journey and TODO records only outside the new module/test.
+- Superseded, retired or deleted: nothing; this composes existing services without replacing their
+  public contracts.
+- Preserved: journal leases/attempts/completions, exact custody, restriction-first access, V3-only
+  refresh consumers, other sources and disabled live/deployed composition.
+- Deferred: selected-root refresh semantics, terminal promotion, post-promotion document work,
+  live provider qualification, deployment and activation.

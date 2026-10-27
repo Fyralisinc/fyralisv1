@@ -1121,6 +1121,14 @@ journal completion method are removed. V1/V2 receipt classes remain only as immu
 contracts for retained evidence; no current worker may produce or consume them. This cleanup adds
 no worker composition, provider access, schema, migration, readiness writer or Think behavior.
 
+C17A2g32a-local adds the smallest restartable lifecycle execution core: one invocation claims and
+completes at most one ordered journal action through the existing restriction, custody-backed
+membership, tracked-continuation or visibility-loss service. The journal remains the sole lease,
+attempt and completion authority, so restart uses durable action state rather than worker memory.
+Selected-root refresh is rejected before any claim because its exact acquisition semantics are not
+yet implemented; successor promotion and all post-promotion document effects remain separate next
+boundaries. This worker is local composition only, not a deployed process.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1290,6 +1298,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g29-local — locally complete | Pre-promotion tracked continuation | A still-visible tracked action completes with exact custody, revocation and prior document-head proof before shared successor promotion; content selection is deliberately deferred until that successor is current |
 | C17A2g30-local — locally complete | Successor-bound tracked refresh V3 | The durable continuation refreshes content and permissions only against the exact promoted current successor and predecessor document head; replay is stable and access remains revoked |
 | C17A2g31-local — locally complete | V3 tracked-refresh consumer migration | Reconciliation and authorization accept only the promoted-successor V3 receipt; the executable V2 producer and journal completion path are removed while historical V1/V2 receipt schemas remain readable |
+| C17A2g32a-local — locally complete | Restartable single-action Drive worker core | One call leases and completes one supported ordered lifecycle action through existing typed services; selected-root refresh fails before claim, while promotion and post-promotion effects remain uncomposed |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

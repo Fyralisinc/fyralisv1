@@ -11822,3 +11822,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   a compatibility switch or dual path.
 - Evidence: global producer/consumer search, disposable-PostgreSQL lifecycle/reconciliation/
   grounding/authorization proofs, strict typing and architecture/contract checks.
+
+## DEC-20261027-438 — Compose lifecycle execution one durable action at a time
+
+- Status: accepted for local/provider-free C17A2g32a; selected-root refresh, terminal promotion,
+  post-promotion processing, deployment and live provider behavior remain unapproved.
+- Context: every supported action already has typed, restart-safe journal completion semantics.
+  Building an in-memory whole-plan coordinator would duplicate lease state and obscure the exact
+  crash boundary.
+- Decision: expose one worker call that claims at most one ordered journal action and delegates its
+  effect to the existing typed service. Return idle when no action is claimable. Reject any plan
+  containing `refresh_selected_root` before claiming because that action lacks proved acquisition
+  semantics.
+- Consequences: restart and concurrency inherit the journal's leases and immutable completions;
+  the worker adds no persistence or compatibility path. Root refresh cannot be silently treated as
+  a tracked-file refresh. Promotion and post-promotion effects remain explicit later stages.
+- Evidence: disposable-PostgreSQL ordered three-action drain/restart proof plus the full Drive
+  family, static typing and architecture checks.
