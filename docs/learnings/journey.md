@@ -5130,8 +5130,10 @@ does not authorize another Codex CLI call.
   its V2 selection remains exact current state and every matching guarded member is grounding-
   complete; the sole C8 evaluator must release the whole set. C17A2g28-local now applies that same
   internal current-authorization core to the distinct membership-bound newly visible path, so no
-  second positive-access architecture exists. Deployed composition and live provider qualification
-  remain open.
+  second positive-access architecture exists. C17A2g29-local corrects tracked lifecycle ordering:
+  a still-visible action now persists membership, revocation and its exact prior document head,
+  promotes the shared successor, and leaves successor-bound content refresh as the next durable
+  effect. Deployed composition and live provider qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21586,3 +21588,39 @@ Lifecycle accounting:
   sole C8 readiness authority, other sources and disabled live/deployed composition.
 - Deferred: restartable lifecycle worker composition, live provider qualification, deployment and
   activation.
+
+## 2026-10-27 — C17A2g29 fixes tracked refresh ordering around root promotion
+
+Tests first expose and codify the required transition: a still-visible tracked action resolves exact
+prior/successor custody, revokes its file scope and completes with the locked prior document-head
+identity. Only then does the terminal plan promote the shared successor. The old-root document
+selection is intentionally no longer returned as current, while the durable typed result retains
+the predecessor needed by the next successor-bound refresh.
+
+Self-review added journal-side document-head verification in the same transaction as action
+completion; a caller-constructed stale predecessor cannot terminalize the action. Promotion now
+recognizes the tracked-continuation membership lineage and rejects a different successor. No content
+read, provider call, positive authorization or worker composition was introduced.
+
+Validation passed all 111 Google Drive connector/application tests and 73 broader authorization,
+Evidence-ledger and document-store regressions against unique disposable PostgreSQL databases.
+Repository-wide Ruff rules, strict mypy over 278 source files, architecture, public-contract
+snapshot, touched-file formatting and diff checks pass. The repository-wide formatter remains
+separately non-green on 97 pre-existing files.
+
+Lifecycle accounting:
+
+- Added: one tracked-continuation result/completion contract and service, journal document-head
+  fence, promotion lineage recognition and two ordering/race proofs.
+- Modified: lifecycle journal and successor promotion only in the active effect path, plus plan and
+  repository records.
+- Superseded: content selection under the prior root as the intended tracked-action terminal effect.
+  V2 code/receipts remain historical/local until g30 migrates their reconciliation/authorization
+  consumers; the complete cleanup gate is a successor-bound V3 proof plus global consumer search.
+- Retired or deleted: no schema, migration, raw object, Evidence, route or historical receipt. No
+  deployed producer used the superseded sequence.
+- Preserved: custody-backed membership, restriction-first access, terminal shared-successor
+  promotion, current-root/document fail-closed joins, other sources and disabled deployment/live
+  access.
+- Deferred: successor-bound tracked content refresh V3, V2 consumer cleanup, lifecycle worker
+  composition, live qualification and activation.

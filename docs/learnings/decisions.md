@@ -11770,3 +11770,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   it. Existing g27 receipt semantics remain unchanged.
 - Evidence: disposable-PostgreSQL new-document authorization/replay, ungrounded and stale-selection
   tests, retained g27 regressions and the full Drive/shared authorization families.
+
+## DEC-20261027-435 — Complete tracked membership before successor-bound content refresh
+
+- Status: accepted for local/provider-free C17A2g29; successor-bound content refresh, worker
+  composition, deployed execution and live provider behavior remain unapproved.
+- Context: the earlier tracked refresh selected content under the prior current root and completed
+  its action before plan-wide promotion. Root promotion then made that document selection correctly
+  fail the current-root join, so a composed worker would finish with no current refreshed document.
+- Decision: for a still-visible tracked action, first persist exact custody-backed membership, file
+  revocation and the transactionally rechecked prior document-head digest as the terminal action
+  result. Promote the shared successor only after all actions complete. Read and select refreshed
+  content later against that now-current successor using the retained predecessor digest.
+- Consequences: restart can discover the post-promotion obligation from the typed journal result;
+  old access remains revoked and the old-root selection deliberately disappears from current reads.
+  V2 pre-promotion content refresh is retained only as historical/local evidence until g30 migrates
+  its consumers; it must not be selected by future worker composition.
+- Evidence: disposable-PostgreSQL completion/replay and successor-promotion proof, changed-document-
+  head rejection, persistent revocation and durable typed-result inspection.

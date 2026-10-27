@@ -7452,3 +7452,14 @@ positive authorization semantics are identical.
 Future guardrail: retain distinct acquisition wrappers and audit identities, then share the smallest
 post-convergence authorization core. Do not duplicate current-state locks or readiness writers, and
 do not weaken upstream lineage merely to make paths look uniform earlier.
+
+## LRN-20261027-INGESTION-159 — Root promotion invalidates old-root document selections by design
+
+A document selection is current only while its exact root custody receipt is current. Selecting
+changed content under the prior root and then promoting the successor does not preserve that
+selection; the state join correctly rejects it, even if the file remains visible in both roots.
+
+Future guardrail: terminalize pre-promotion work with custody-backed membership, restrictive effect
+and an exact predecessor head—not successor content. Promote one shared successor, then acquire and
+select content against that current root. Prove the predecessor again during compare-and-swap so a
+concurrent document advance fails rather than being overwritten.

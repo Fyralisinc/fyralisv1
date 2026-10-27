@@ -91,6 +91,15 @@ class GoogleDriveVisibilityLossCompletionResultV1(Contract):
     restriction: GoogleDriveVisibilityLossRestrictionReceiptV1
 
 
+class GoogleDriveTrackedContinuationResultV1(Contract):
+    schema_version: Literal["google-drive-tracked-continuation-result-v1"] = (
+        "google-drive-tracked-continuation-result-v1"
+    )
+    membership: GoogleDriveCustodiedMembershipResultV1
+    restriction: GoogleDriveRefreshRestrictionReceiptV1
+    prior_document_selection_digest: Digest
+
+
 class GoogleDriveLifecycleJournal:
     """Durably schedule trusted Drive actions without executing provider behavior."""
 
@@ -456,6 +465,41 @@ class GoogleDriveLifecycleJournal:
             raise ValueError("Google Drive visibility-loss receipt does not match leased action")
         return self._complete(leased, value.model_dump(mode="json"))
 
+    def complete_tracked_continuation(
+        self,
+        claim: GoogleDriveLifecycleClaimV1,
+        receipt: GoogleDriveTrackedContinuationResultV1,
+    ) -> GoogleDriveLifecycleCompletionV1:
+        leased = GoogleDriveLifecycleClaimV1.model_validate(
+            claim.model_dump(mode="python"), strict=True
+        )
+        value = GoogleDriveTrackedContinuationResultV1.model_validate(
+            receipt.model_dump(mode="python"), strict=True
+        )
+        resolution = value.membership.resolution
+        restriction = value.restriction
+        if (
+            leased.action.action != "refresh_tracked_file"
+            or resolution.plan_digest != leased.plan_digest
+            or resolution.action_sequence != leased.action.change_sequence
+            or resolution.file_id != leased.action.file_id
+            or not resolution.prior_tracked
+            or resolution.disposition != "remains_visible_in_selected_root"
+            or resolution.requires_restriction
+            or restriction.plan_digest != leased.plan_digest
+            or restriction.action_sequence != leased.action.change_sequence
+            or restriction.file_id != leased.action.file_id
+            or value.membership.prior_root_receipt_digest
+            == value.membership.successor_root_receipt_digest
+        ):
+            raise ValueError("Google Drive tracked continuation does not match leased action")
+        return self._complete(
+            leased,
+            value.model_dump(mode="json"),
+            refresh_restriction=restriction,
+            expected_document_selection=value.prior_document_selection_digest,
+        )
+
     def completed_result_payloads(
         self,
         *,
@@ -501,6 +545,7 @@ class GoogleDriveLifecycleJournal:
         payload: dict[str, object],
         *,
         refresh_restriction: GoogleDriveRefreshRestrictionReceiptV1 | None = None,
+        expected_document_selection: Digest | None = None,
     ) -> GoogleDriveLifecycleCompletionV1:
         value = GoogleDriveLifecycleClaimV1.model_validate(
             claim.model_dump(mode="python"), strict=True
@@ -554,6 +599,14 @@ class GoogleDriveLifecycleJournal:
                         source_instance_id=plan["source_instance_id"],
                         file_id=refresh_restriction.file_id,
                         authority_version=refresh_restriction.authority_version,
+                    )
+                if expected_document_selection is not None:
+                    _assert_document_selection(
+                        cursor,
+                        tenant_id=str(value.tenant_id),
+                        plan=plan,
+                        file_id=value.action.file_id,
+                        selection_digest=expected_document_selection,
                     )
                 if (
                     action["action_state"] != "LEASED"
@@ -740,6 +793,39 @@ def _assert_refresh_restricted(
         or head["access_state"] != "revoked"
     ):
         raise ValueError("Google Drive tracked refresh is not currently restricted")
+
+
+def _assert_document_selection(
+    cursor: Any,
+    *,
+    tenant_id: str,
+    plan: dict[str, Any],
+    file_id: str | None,
+    selection_digest: str,
+) -> None:
+    cursor.execute(
+        """
+        SELECT installation_generation, selection_digest
+        FROM connector_runtime.current_google_drive_document_state
+        WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
+          AND file_id=%s
+        FOR UPDATE
+        """,
+        (
+            tenant_id,
+            plan["source_instance_id"],
+            plan["connector_installation_id"],
+            file_id,
+        ),
+    )
+    head = cursor.fetchone()
+    if (
+        file_id is None
+        or head is None
+        or head["installation_generation"] != plan["installation_generation"]
+        or head["selection_digest"] != selection_digest
+    ):
+        raise ValueError("Google Drive tracked continuation document selection is not current")
 
 
 def _digest(value: object) -> str:

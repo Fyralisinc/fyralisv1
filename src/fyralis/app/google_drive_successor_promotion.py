@@ -117,7 +117,10 @@ def _membership_successor_receipt_digests(
         membership: object
         if schema == "google-drive-custodied-membership-result-v1":
             membership = payload
-        elif schema == "google-drive-visibility-loss-completion-result-v1":
+        elif schema in {
+            "google-drive-visibility-loss-completion-result-v1",
+            "google-drive-tracked-continuation-result-v1",
+        }:
             membership = payload.get("membership")
         else:
             continue

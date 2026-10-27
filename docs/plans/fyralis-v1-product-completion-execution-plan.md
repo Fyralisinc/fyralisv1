@@ -1095,6 +1095,17 @@ parallel permission or readiness architecture exists. Ungrounded and superseded 
 no file scope. This completes the provider-free positive authorization paths, but does not compose a
 worker, call Google, execute Think or qualify production operation.
 
+C17A2g29-local corrects the tracked-refresh/root-promotion ordering before worker composition. A
+still-visible tracked action now completes durably with custody-backed prior/successor membership,
+an already-applied file-scope revocation and the exact prior document-head digest—without reading or
+selecting successor content. Journal completion locks and rechecks both the restrictive access head
+and prior document head. The terminal plan may then promote its shared successor; the old-root
+document selection intentionally ceases to be current, leaving a durable post-promotion refresh
+obligation. This avoids the prior invalid sequence where content selected under the old root became
+stale immediately after promotion. The old V2 content-refresh contract remains historical/local
+until g30 replaces its downstream test consumers with a successor-bound receipt; it is not an
+active composition path.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1261,6 +1272,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g26-local — locally complete | Restriction-first tracked refresh | Every validated tracked refresh revokes its file scope before provider I/O; its typed receipt binds that fence and journal completion transactionally rechecks the exact revoked head, so stale stored Evidence cannot remain readable while current permissions are unresolved |
 | C17A2g27-local — locally complete | Exact grounded refresh restoration | Only the exact current refreshed selection plus matching complete grounding may project current authority and release every route through C8; ungrounded or superseded refreshes leave the file revoked |
 | C17A2g28-local — locally complete | Exact grounded new-document authorization | The membership-bound new-document selection and reconciliation use the same locked current authorization core; only fully grounded current members gain file scope and READY routes |
+| C17A2g29-local — locally complete | Pre-promotion tracked continuation | A still-visible tracked action completes with exact custody, revocation and prior document-head proof before shared successor promotion; content selection is deliberately deferred until that successor is current |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
