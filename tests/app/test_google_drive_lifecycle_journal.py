@@ -7,7 +7,10 @@ import psycopg
 import pytest
 
 from fyralis.app.google_drive_change_lifecycle import GoogleDriveLifecycleRestrictionReceiptV1
-from fyralis.app.google_drive_lifecycle_journal import GoogleDriveLifecycleJournal
+from fyralis.app.google_drive_lifecycle_journal import (
+    GoogleDriveCustodiedMembershipResultV1,
+    GoogleDriveLifecycleJournal,
+)
 from fyralis.app.google_drive_tracked_refresh import GoogleDriveTrackedRefreshReceiptV1
 from fyralis.connectors import (
     GoogleDriveChangePageV1,
@@ -32,13 +35,9 @@ def _mixed_plan(authority, stable):
             next_cursor="token-lifecycle",
             complete=True,
             changes=(
-                GoogleDriveChangeV1(
-                    change_type="file", file_id="doc-child", removed=False
-                ),
+                GoogleDriveChangeV1(change_type="file", file_id="doc-child", removed=False),
                 GoogleDriveChangeV1(change_type="file", file_id="doc-new", removed=False),
-                GoogleDriveChangeV1(
-                    change_type="file", file_id="doc-child", removed=True
-                ),
+                GoogleDriveChangeV1(change_type="file", file_id="doc-child", removed=True),
             ),
             raw_response=raw,
             raw_digest=hashlib.sha256(raw).hexdigest(),
@@ -80,6 +79,14 @@ def _membership_result(plan, stable, authority):
         prior=stable,
         successor=successor,
         authority=authority,
+    )
+
+
+def _custodied_membership_result(plan, stable, authority):
+    return GoogleDriveCustodiedMembershipResultV1(
+        resolution=_membership_result(plan, stable, authority),
+        prior_root_receipt_digest="a" * 64,
+        successor_root_receipt_digest="b" * 64,
     )
 
 
@@ -158,7 +165,7 @@ def test_lifecycle_plan_admission_is_exact_idempotent_and_restriction_first(
     assert inspection.action.change_sequence == 1
     assert inspection.action.action == "inspect_file_membership"
     assert journal.complete_membership(
-        inspection, _membership_result(plan, stable, authority)
+        inspection, _custodied_membership_result(plan, stable, authority)
     ).plan_complete
     assert (
         journal.claim(
@@ -301,9 +308,9 @@ def test_result_migration_preserves_legacy_digest_only_completion(
 ) -> None:
     authority, *setup = _setup(connection_factory)
     stable = setup[-2]
-    admitted = GoogleDriveLifecycleJournal(
-        connection_factory, clock=FrozenClock(NOW)
-    ).admit(_mixed_plan(authority, stable), stable=stable, authority=authority)
+    admitted = GoogleDriveLifecycleJournal(connection_factory, clock=FrozenClock(NOW)).admit(
+        _mixed_plan(authority, stable), stable=stable, authority=authority
+    )
 
     with psycopg.connect(postgres_database_url) as connection:
         connection.execute(

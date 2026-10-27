@@ -45,9 +45,7 @@ class GoogleDriveLifecycleAdmissionV1(Contract):
 
 
 class GoogleDriveLifecycleClaimV1(Contract):
-    schema_version: Literal["google-drive-lifecycle-claim-v1"] = (
-        "google-drive-lifecycle-claim-v1"
-    )
+    schema_version: Literal["google-drive-lifecycle-claim-v1"] = "google-drive-lifecycle-claim-v1"
     tenant_id: TenantId
     plan_digest: Digest
     action: GoogleDriveLifecycleActionV1
@@ -70,6 +68,15 @@ class GoogleDriveLifecycleCompletionV1(Contract):
     plan_complete: bool
 
 
+class GoogleDriveCustodiedMembershipResultV1(Contract):
+    schema_version: Literal["google-drive-custodied-membership-result-v1"] = (
+        "google-drive-custodied-membership-result-v1"
+    )
+    resolution: GoogleDriveMembershipResolutionV1
+    prior_root_receipt_digest: Digest
+    successor_root_receipt_digest: Digest
+
+
 class GoogleDriveLifecycleJournal:
     """Durably schedule trusted Drive actions without executing provider behavior."""
 
@@ -84,9 +91,7 @@ class GoogleDriveLifecycleJournal:
         stable: GoogleDriveStableRootInventoryV1,
         authority: GoogleDriveInstallationAuthorityV1,
     ) -> GoogleDriveLifecycleAdmissionV1:
-        value = GoogleDriveChangePlanV1.model_validate(
-            plan.model_dump(mode="python"), strict=True
-        )
+        value = GoogleDriveChangePlanV1.model_validate(plan.model_dump(mode="python"), strict=True)
         inventory = GoogleDriveStableRootInventoryV1.model_validate(
             stable.model_dump(mode="python"), strict=True
         )
@@ -354,10 +359,7 @@ class GoogleDriveLifecycleJournal:
                 leased.action.action == "restrict_tracked_file"
                 and leased.action.file_id not in value.restricted_file_ids
             )
-            or (
-                leased.action.action == "restrict_selected_root"
-                and not value.restricted_file_ids
-            )
+            or (leased.action.action == "restrict_selected_root" and not value.restricted_file_ids)
         ):
             raise ValueError("Google Drive restriction receipt does not match leased action")
         return self._complete(leased, value.model_dump(mode="json"))
@@ -385,20 +387,22 @@ class GoogleDriveLifecycleJournal:
     def complete_membership(
         self,
         claim: GoogleDriveLifecycleClaimV1,
-        receipt: GoogleDriveMembershipResolutionV1,
+        receipt: GoogleDriveCustodiedMembershipResultV1,
     ) -> GoogleDriveLifecycleCompletionV1:
         leased = GoogleDriveLifecycleClaimV1.model_validate(
             claim.model_dump(mode="python"), strict=True
         )
-        value = GoogleDriveMembershipResolutionV1.model_validate(
+        value = GoogleDriveCustodiedMembershipResultV1.model_validate(
             receipt.model_dump(mode="python"), strict=True
         )
+        resolution = value.resolution
         if (
             leased.action.action != "inspect_file_membership"
-            or value.plan_digest != leased.plan_digest
-            or value.action_sequence != leased.action.change_sequence
-            or value.file_id != leased.action.file_id
-            or value.prior_tracked
+            or resolution.plan_digest != leased.plan_digest
+            or resolution.action_sequence != leased.action.change_sequence
+            or resolution.file_id != leased.action.file_id
+            or resolution.prior_tracked
+            or value.prior_root_receipt_digest == value.successor_root_receipt_digest
         ):
             raise ValueError("Google Drive membership receipt does not match leased action")
         return self._complete(leased, value.model_dump(mode="json"))
@@ -446,10 +450,7 @@ class GoogleDriveLifecycleJournal:
             if action is None or action["attempt_number"] != value.attempt_number:
                 raise ValueError("Google Drive lifecycle lease is no longer current")
             if action["action_state"] == "COMPLETE":
-                if (
-                    action["result_digest"] != result_digest
-                    or action["result_payload"] != payload
-                ):
+                if action["result_digest"] != result_digest or action["result_payload"] != payload:
                     raise ValueError("Google Drive lifecycle completion result collided")
                 completed_at = action["completed_at"]
             else:

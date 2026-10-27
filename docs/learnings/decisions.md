@@ -11619,3 +11619,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable-PostgreSQL completion/replay/collision tests across restriction, refresh and
   membership actions, persisted payload recovery, expired-attempt history and migration/release
   integrity checks.
+
+## DEC-20261027-427 — Complete untracked Drive membership only from replayed custody
+
+- Status: accepted for local/provider-free C17A2g21; successor capture, current-root promotion,
+  downstream effects, deployment and live behavior remain unapproved.
+- Context: C17A2g19 defined a pure visibility decision and C17A2g20 persisted its typed value, but
+  the journal could not distinguish a caller-built stable inventory from one reconstructed from
+  confirmed raw custody. A completion could therefore retain meaningful fields without proving the
+  bytes that issued them were replayable.
+- Decision: require an exact current prior root receipt and a distinct successor root receipt, replay
+  every page from raw custody under the same enabled authority, derive membership only from those
+  stable inventories, and persist the decision with canonical digests of both aggregate receipts.
+  Recheck current installation/root state inside journal completion after replay.
+- Consequences: substituted bytes, a noncurrent prior, authority drift and a changed successor fail
+  without completing the lease; exact retry recovers the same result. The successor is intentionally
+  not promoted, and the result grants no permission to read content, restore access, write Evidence,
+  ground an Object, release a route or invoke Think. The old pure-result journal entry point is
+  superseded; no deployed producer or persisted row depended on it.
+- Evidence: provider-free raw capture plus disposable-PostgreSQL tests for exact completion/replay,
+  durable custody lineage, byte substitution, noncurrent prior rejection and successor collision,
+  together with the full Drive connector/application regression family.

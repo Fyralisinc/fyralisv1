@@ -21287,3 +21287,43 @@ Lifecycle accounting:
 - Deferred: custody-backed successor/action execution composition, tracked-loss restriction proof,
   root promotion, permission narrowing/restoration, grounding/current authorization, deployment,
   live qualification and activation.
+
+## 2026-10-27 — C17A2g21 requires custody before Drive membership completion
+
+Tests first prove that an already-leased untracked membership inspection completes only after the
+exact current prior root receipt and a distinct successor receipt both replay from confirmed raw
+objects under the same enabled authority. The persisted typed result now carries canonical digests
+of both aggregate receipts as well as the bounded visibility decision. Exact retry is stable;
+noncurrent prior custody, substituted successor bytes and a different successor fail without
+silently changing the completion.
+
+Self-review kept successor capture and promotion outside this boundary. The service performs no
+provider I/O, accepts no uncustodied stable inventory and does not read the newly visible file. Its
+pre-replay current-receipt check is paired with the journal's locked installation/current-root
+recheck at completion, so an intervening authority change fails closed. No restriction, restoration,
+Evidence, grounding, readiness, Object or Think path was added.
+
+Validation passed all 91 Google Drive connector/application tests against a uniquely named
+disposable PostgreSQL 16/pgvector 0.8.6 database. The combined architecture, contract, migration
+and database-policy selection passed 136 tests with thirteen optional environment-gated skips;
+repository-wide Ruff rule checking, strict mypy over 270 source files, architecture, public-contract
+snapshot and diff checks also passed. The earlier no-database run skipped all database tests and is
+not counted as green evidence. Repository-wide Ruff formatting remains non-green on 101 unrelated
+pre-existing files; all four touched Python files pass the formatter.
+
+Lifecycle accounting:
+
+- Added: one custody-backed membership composition service, one composite result/receipt contract
+  and four provider-free replay/currentness/race/collision proofs.
+- Modified: the membership journal completion contract, its focused regression, product plan and
+  implementation records.
+- Superseded: direct completion from a pure membership-resolution value. No deployed producer or
+  persisted result used that local-only entry point.
+- Retired or deleted: no schema, migration, configuration, custody object, receipt, Evidence row or
+  historical attempt. No temporary compatibility path remains.
+- Preserved: the pure resolver for deterministic calculation, raw/current root custody, typed
+  journal history, restriction-first ordering, canonical Evidence and sole READY/Think boundaries,
+  all other sources, and disabled live/deployed behavior.
+- Deferred: successor capture and current-root promotion, newly visible document acquisition,
+  tracked-loss restriction composition, permission narrowing/restoration, grounding/current
+  authorization, deployment, live qualification and activation.

@@ -7364,3 +7364,14 @@ Future guardrail: durably retain the exact bounded typed receipt beside its cano
 validate it against the leased action before commit. Keep observation receipts separate from effect
 receipts: a visibility-loss observation cannot substitute for proof that the required restriction
 was applied.
+
+## LRN-20261027-INGESTION-151 — A typed decision does not prove its source bytes were custodied
+
+A pure resolver can emit a perfectly valid visibility result from caller-constructed inventories.
+Persisting that result makes it recoverable, but it still does not establish that a restarted system
+can reproduce the underlying provider observation or detect substituted source bytes.
+
+Future guardrail: compose semantic resolution with exact aggregate custody receipts, replay every
+referenced raw object before deriving the decision, and retain both receipt identities with the
+typed result. Recheck current authority at commit because replay itself cannot prevent control-plane
+state from changing concurrently.
