@@ -7441,3 +7441,14 @@ Future guardrail: bind restoration to the exact current selection and matching c
 require complete grounding for the whole guarded set, and release only through the sole shared
 authorization evaluator. Return success only for an all-READY set; stale or partial inputs remain
 fail closed.
+
+## LRN-20261027-INGESTION-158 — Converge source paths only after their authority differs
+
+A refreshed file and a newly visible file require different upstream proofs: one is a restricted
+tracked lifecycle action, while the other is a membership and promoted-successor acquisition. Once
+both hold the same exact current document selection and matching canonical/grounding receipts, their
+positive authorization semantics are identical.
+
+Future guardrail: retain distinct acquisition wrappers and audit identities, then share the smallest
+post-convergence authorization core. Do not duplicate current-state locks or readiness writers, and
+do not weaken upstream lineage merely to make paths look uniform earlier.

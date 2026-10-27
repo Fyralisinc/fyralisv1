@@ -5128,8 +5128,10 @@ does not authorize another Codex CLI call.
   that effect into the refresh receipt and transactionally rechecks it before journal completion.
   This safely covers permission narrowing. C17A2g27-local now restores a refreshed file only while
   its V2 selection remains exact current state and every matching guarded member is grounding-
-  complete; the sole C8 evaluator must release the whole set. Newly visible-document authorization,
-  deployed composition and live provider qualification remain open.
+  complete; the sole C8 evaluator must release the whole set. C17A2g28-local now applies that same
+  internal current-authorization core to the distinct membership-bound newly visible path, so no
+  second positive-access architecture exists. Deployed composition and live provider qualification
+  remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21549,3 +21551,38 @@ Lifecycle accounting:
   composition.
 - Deferred: newly visible-document authorization, complete lifecycle worker composition, live
   provider qualification, deployment and activation.
+
+## 2026-10-27 — C17A2g28 authorizes grounded new Docs through the shared current core
+
+Tests first take a membership/promotion-bound new Google Doc through exact selection, guarded
+canonical reconciliation and the shared grounding worker. The new path-specific authorization
+wrapper verifies its plan/action reconciliation identity and delegates only the selected current
+document, projection and bridge to one extracted current authorization service. Exact replay is
+stable; an ungrounded new document creates no file scope, and a superseded selection cannot gain
+access.
+
+Self-review extracted only the semantics now shared by two concrete paths: current selection lock,
+projection-lineage validation, complete-grounding requirement, Drive authority projection and sole
+C8 evaluation. Refresh and membership acquisition contracts remain separate. No generalized source
+framework, persistence, worker, provider behavior or readiness writer was added.
+
+Validation passed all 109 Google Drive connector/application tests and 73 broader authorization,
+Evidence-ledger and document-store regressions against unique disposable PostgreSQL databases.
+Repository-wide Ruff rules, strict mypy over 277 source files, architecture, public-contract
+snapshot, touched-file formatting and diff checks pass. The repository-wide formatter remains
+separately non-green on 97 pre-existing files.
+
+Lifecycle accounting:
+
+- Added: one shared current-document authorization result/service, one new-document wrapper/receipt
+  and three new-document authorization, ungrounded and stale-selection proofs.
+- Modified: the g27 refresh service delegates its unchanged public receipt semantics to the shared
+  core; plan and implementation records describe both entry paths.
+- Superseded: refresh-only ownership of the current authorization mechanics. The path-specific g27
+  API and receipt remain active; only its duplicated internals moved.
+- Retired or deleted: no schema, migration, raw object, Evidence history, route or historical
+  receipt. No compatibility path or feature flag was introduced.
+- Preserved: distinct refresh and membership acquisition lineage, current locks, shared grounding,
+  sole C8 readiness authority, other sources and disabled live/deployed composition.
+- Deferred: restartable lifecycle worker composition, live provider qualification, deployment and
+  activation.

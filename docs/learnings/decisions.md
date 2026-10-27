@@ -11752,3 +11752,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   and never reopens access after a failed refresh.
 - Evidence: disposable-PostgreSQL tests for complete restoration/replay, ungrounded rejection and
   superseded-selection rejection, plus the full Drive and shared authorization regressions.
+
+## DEC-20261027-434 — Share one current authorization core across Drive entry paths
+
+- Status: accepted for local/provider-free C17A2g28; lifecycle-worker composition, deployed
+  execution and live provider behavior remain unapproved.
+- Context: newly visible and refreshed documents have different acquisition receipts but converge
+  on the same exact current selection, canonical projection, guarded grounding and current
+  authorization requirements. Copying g27 for the new-document path would create two subtly
+  different positive-access implementations.
+- Decision: extract the current-selection/projection/grounding/C8 sequence into one narrow internal
+  service. Keep refresh and newly visible wrappers responsible only for validating their distinct
+  upstream receipt/reconciliation identities and emitting their path-specific receipts.
+- Consequences: both paths reject ungrounded and superseded selections before positive authority,
+  and both release only an all-READY set through C8. The extraction adds no generic source
+  framework, persistence or feature switch; it exists because two active Drive entry paths now use
+  it. Existing g27 receipt semantics remain unchanged.
+- Evidence: disposable-PostgreSQL new-document authorization/replay, ungrounded and stale-selection
+  tests, retained g27 regressions and the full Drive/shared authorization families.

@@ -1086,6 +1086,15 @@ counterpart to g26, not an automatic rollback: failed refreshes never restore ol
 visible-document authorization, lifecycle-worker composition, provider access and Think execution
 remain separate.
 
+C17A2g28-local applies that same current-document authorization core to a newly visible Google Doc.
+The membership/promotion-bound selection and matching new-document reconciliation must still be the
+exact current lineage, every guarded member must be grounding-complete, and the shared C8 evaluator
+must release the full route set. Refresh and new-document wrappers retain their distinct upstream
+receipts while sharing one current-selection/projection/grounding/authorization implementation; no
+parallel permission or readiness architecture exists. Ungrounded and superseded new documents gain
+no file scope. This completes the provider-free positive authorization paths, but does not compose a
+worker, call Google, execute Think or qualify production operation.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1251,6 +1260,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g25-local — locally complete | Guarded newly visible document projection | The exact current new-document selection projects canonical sections and guarded pending-grounding work under locked current heads; authorization/readiness remain closed and stale lineage writes nothing |
 | C17A2g26-local — locally complete | Restriction-first tracked refresh | Every validated tracked refresh revokes its file scope before provider I/O; its typed receipt binds that fence and journal completion transactionally rechecks the exact revoked head, so stale stored Evidence cannot remain readable while current permissions are unresolved |
 | C17A2g27-local — locally complete | Exact grounded refresh restoration | Only the exact current refreshed selection plus matching complete grounding may project current authority and release every route through C8; ungrounded or superseded refreshes leave the file revoked |
+| C17A2g28-local — locally complete | Exact grounded new-document authorization | The membership-bound new-document selection and reconciliation use the same locked current authorization core; only fully grounded current members gain file scope and READY routes |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
