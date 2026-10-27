@@ -11995,3 +11995,18 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   not reconcile Evidence, ground Objects, restore authorization, release routes or invoke Think.
 - Evidence: disposable-PostgreSQL tests execute both work kinds and prove completed replay is idle;
   the complete Google Drive regression and static architecture/type/release checks pass.
+
+## DEC-20261027-448 — Completed lifecycle replay owns post-promotion preparation
+
+- Status: accepted for local/provider-free C17A2g32k; effect/downstream worker deployment and live
+  provider behavior remain unapproved.
+- Context: promotion and obligation preparation are separate transactions. A process that stops
+  after selecting the staged successor but before preparation leaves no work for the effect worker.
+- Decision: wrap the existing one-action worker with a coordinator that checks the durable journal.
+  When and only when a successor-dependent plan is complete, replay deterministic stage-backed
+  promotion and idempotently prepare work from the completed typed results and trusted policy.
+- Consequences: restart closes the gap without repeating a provider document read or storing a
+  second promotion authority. Incomplete and restriction-only plans produce no post-promotion
+  work. Reconciliation, grounding, authorization restoration, routes and Think remain separate.
+- Evidence: a disposable-PostgreSQL test stops after action completion/promotion with no work row,
+  then proves coordinator replay creates exactly one policy-bound tracked-refresh obligation.

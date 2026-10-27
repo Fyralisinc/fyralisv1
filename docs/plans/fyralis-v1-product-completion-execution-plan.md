@@ -1197,6 +1197,12 @@ observation time and permission policy, and stores the exact typed result. A com
 idle. Provider failure deliberately leaves the lease recoverable; no reconciliation, grounding,
 authorization restoration, route release or Think effect is composed.
 
+C17A2g32k-local closes the remaining promotion-to-preparation crash window. One coordinator runs at
+most one existing lifecycle action, and only when the journal is fully complete for a successor-
+dependent plan does it replay exact stage-backed promotion and prepare the durable obligations with
+the trusted policy. Restart after promotion but before preparation therefore converges without a
+provider document read. Restriction-only and incomplete plans create no post-promotion work.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1376,6 +1382,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g32h-local — locally complete | Retry-stable observation time | First preparation persists one immutable observation time carried by every recovered claim; missing legacy time fails closed rather than changing selection identity across retries |
 | C17A2g32i-local — locally complete | Retry-stable permission policy | First preparation freezes one authority-bound permission policy; recovered claims verify and carry it, while a changed or missing policy cannot silently alter selection identity |
 | C17A2g32j-local — locally complete | Restartable post-promotion effect worker | One invocation leases one typed obligation, dispatches the existing tracked/new-document acquisition with only frozen claim inputs, persists the exact result and replays idle without composing downstream readiness |
+| C17A2g32k-local — locally complete | Restart-safe promotion-to-preparation composition | A completed successor-dependent plan replays exact promotion and idempotently prepares durable effects; restart after promotion cannot lose the obligations, while incomplete/restriction-only plans prepare none |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

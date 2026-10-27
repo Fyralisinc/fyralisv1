@@ -5147,8 +5147,10 @@ does not authorize another Codex CLI call.
   post-promotion obligations, while C17A2g32h–i freeze their observation time and trusted permission
   policy across retries. C17A2g32j now leases one such typed claim, executes the existing tracked or
   newly visible document acquisition service and persists its exact result; completed replay is
-  idle. Automatic promotion-to-preparation recovery, downstream reconciliation/authorization,
-  deployed composition and live provider qualification remain open.
+  idle. C17A2g32k now wraps lifecycle execution with complete-journal detection, deterministic
+  promotion replay and idempotent obligation preparation, closing the promotion-only crash window.
+  Downstream reconciliation/authorization, deployed composition and live provider qualification
+  remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21955,4 +21957,31 @@ Lifecycle accounting:
 Validation: the two focused worker tests and all 126 Google Drive connector/application tests pass
 against disposable PostgreSQL. Architecture, contract snapshot, release inputs, repository-wide
 Ruff and strict mypy over 283 source files pass; touched files are formatted. The whole-repository
+formatter remains explicitly non-green on the same 97 pre-existing files.
+
+## 2026-10-27 — C17A2g32k recovers obligation preparation after promotion
+
+A narrow coordinator now runs the existing one-action lifecycle worker and inspects the durable
+journal afterward. Only a complete successor-dependent plan replays its exact stage-backed
+promotion and idempotently prepares post-promotion work. The focused crash test first completes and
+promotes a tracked-refresh plan with no work row, then proves a later coordinator invocation
+returns lifecycle idle and creates the one policy-bound obligation.
+
+Lifecycle accounting:
+
+- Added: one local lifecycle/post-promotion coordinator, one typed run receipt and one crash-
+  recovery test.
+- Modified: the completion plan and Drive status records only.
+- Superseded or retired: reliance on uninterrupted caller sequencing between promotion and work
+  preparation; no older executable coordinator existed.
+- Preserved: the action worker, deterministic promotion, durable work store/effect worker,
+  acquisition and downstream service contracts, schemas, migrations and historical receipts.
+- No change: provider protocol or document reads, configuration, runtime deployment, canonical
+  Evidence, Object grounding, authorization restoration, route readiness or Think.
+- Deferred: composing completed acquisition results through guarded downstream services,
+  deployment and live provider qualification.
+
+Validation: the focused recovery test and all 127 Google Drive connector/application tests pass
+against disposable PostgreSQL. Architecture, contract snapshot, release inputs, repository-wide
+Ruff and strict mypy over 284 source files pass; touched files are formatted. The whole-repository
 formatter remains explicitly non-green on the same 97 pre-existing files.
