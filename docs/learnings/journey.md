@@ -5153,8 +5153,11 @@ does not authorize another Codex CLI call.
   completion so downstream grounding cannot receive a retry-varying caller value. C17A2g32m now
   replays completed results into canonical projection and guarded pending grounding under
   deterministic command IDs. C17A2g32n adds read-only exact grounding-completeness inspection to
-  both authorization paths without mutating access. Authorization-worker composition, deployed
-  composition and live provider qualification remain open.
+  both authorization paths without mutating access. C17A2g32o now replays that durable completed
+  set through a typed pending/authorized worker: incomplete items remain unauthorized, while exact
+  grounded current items delegate to the existing fail-closed authorizers with their frozen
+  authority revision. Local lifecycle ordering, deployed composition and live provider
+  qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -22070,3 +22073,32 @@ Validation: six focused authorization tests and all 129 Google Drive connector/a
 pass against disposable PostgreSQL. Architecture, contract snapshot, release inputs, repository-
 wide Ruff and strict mypy over 285 source files pass; touched files are formatted. The whole-
 repository formatter remains explicitly non-green on the same 97 pre-existing files.
+
+## 2026-10-27 — C17A2g32o authorizes only exact grounded completed results
+
+One typed local worker now replays the bounded durable completion set through deterministic
+reconciliation, verifies that the ordered reconciliation identity still equals storage, and
+observes exact grounding readiness. Incomplete items return `pending_grounding` without positive
+access mutation. Complete tracked-refresh and newly-visible-document items delegate to their
+existing fail-closed authorizers with the source-authority revision frozen before acquisition.
+
+Lifecycle accounting:
+
+- Added: one post-promotion authorization worker, typed run/item receipts and two provider-free
+  tests covering both durable result kinds.
+- Modified: the completion plan and Drive status records only.
+- Superseded or retired: exception-driven pending handling in a future composition; no previous
+  composed authorization worker existed.
+- Preserved: the shared exact-grounding worker, C8 current-authority evaluator, durable work and
+  reconciliation identities, current-selection locks, migrations, historical receipts and all
+  provider contracts.
+- No change: database schema, provider calls, grounding execution, direct Think claiming,
+  configuration, deployment or live activation.
+- Deferred: bounded local lifecycle ordering across the existing workers, deployed composition and
+  live provider qualification.
+
+Validation: both focused worker tests and all 131 Google Drive connector/application tests pass
+against disposable PostgreSQL. Architecture, contract snapshot, release inputs, repository-wide
+Ruff and strict mypy over 286 source files pass; touched files are formatted. Explicit mypy over
+the new test plus its imported untyped test helpers remains non-green with the known test-typing
+baseline, and the whole-repository formatter remains non-green on the same 97 pre-existing files.

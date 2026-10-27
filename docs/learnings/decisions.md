@@ -12057,3 +12057,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   projection, grounding and authority under its existing locks.
 - Evidence: both tracked and new-document tests prove false before grounding, true after exact
   grounding and unchanged successful/fail-closed authorization; the complete Drive suite passes.
+
+## DEC-20261027-452 — Post-promotion authorization observes grounding but never executes it
+
+- Status: accepted for local/provider-free C17A2g32o; deployed composition and live provider
+  behavior remain unapproved.
+- Context: durable completions can be reconciled before the asynchronous shared grounding worker
+  finishes. Normal pending work must not fail a coordinator loop or bypass the exact grounding and
+  current-authority checks already owned by the existing services.
+- Decision: replay deterministic reconciliation on each invocation, require its ordered work
+  identities to match the durable completed set, and return a typed `pending_grounding` result for
+  incomplete items without invoking positive authorization. For complete items only, delegate to
+  the existing tracked-refresh or new-document authorizer using the source-authority revision
+  frozen in the completion.
+- Consequences: independently complete documents can become authorized while other actions remain
+  pending, and exact replay is idempotent. The worker performs no provider I/O, no grounding and no
+  direct Think claim; stale selection, authority and access failures still fail closed in the
+  existing authorizer.
+- Evidence: provider-free tracked/new-document tests prove pending has no positive access effect,
+  post-grounding authorization, exact replay and preservation of authority versions 3 and 7; all
+  131 Drive tests and repository static gates pass.

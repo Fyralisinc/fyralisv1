@@ -1221,6 +1221,14 @@ true only when every exact guarded work ID is present and is either complete-pen
 or already ready; the mutating authorizer reuses the same check and retains every current-lineage
 fence. This enables normal pending outcomes without catching authorization exceptions.
 
+C17A2g32o-local composes the bounded completed-result set through that readiness boundary. Each
+invocation first replays deterministic reconciliation, verifies that its ordered identities still
+match the durable completions, returns a typed `pending_grounding` item without positive-access
+mutation for incomplete work, and invokes the existing path-specific authorizer only for a complete
+exact set. The source-authority revision comes only from the frozen completion. This worker neither
+runs grounding nor claims Think work; the shared exact-grounding worker and C8 evaluator remain the
+sole owners of those effects.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1404,6 +1412,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g32l-local — locally complete | Retry-stable source authority revision | Preparation freezes the positive authority revision used by downstream grounding/access; claims and completions retain it, while changed or missing state fails closed |
 | C17A2g32m-local — locally complete | Guarded completed-result reconciliation | Completed tracked/new-document results replay in action order under deterministic trusted command IDs into canonical Evidence plus unauthorized pending grounding; no route becomes Think-ready |
 | C17A2g32n-local — locally complete | Typed post-grounding readiness inspection | Both authorization paths derive tenant scope from validated reconciliation and report complete only for the exact full guarded work set; the check itself mutates nothing |
+| C17A2g32o-local — locally complete | Typed post-grounding authorization worker | Ordered durable completions replay through reconciliation; incomplete exact grounding returns `pending_grounding`, while complete current work delegates to the existing fail-closed authorizer with its frozen source-authority revision. The worker does not run grounding or claim Think |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
