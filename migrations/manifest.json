@@ -45,7 +45,8 @@
         "connector_runtime/003_google_drive_root_custody.sql",
         "connector_runtime/004_google_drive_document_state.sql",
         "connector_runtime/005_google_drive_lifecycle_journal.sql",
-        "connector_runtime/006_google_drive_lifecycle_results.sql"
+        "connector_runtime/006_google_drive_lifecycle_results.sql",
+        "connector_runtime/007_google_drive_lifecycle_successors.sql"
       ]
     },
     {
@@ -122,7 +123,8 @@
       "migrations": [
         "security/001_tenant_rls.sql",
         "security/002_google_drive_document_state_rls.sql",
-        "security/003_google_drive_lifecycle_journal_rls.sql"
+        "security/003_google_drive_lifecycle_journal_rls.sql",
+        "security/004_google_drive_lifecycle_successor_rls.sql"
       ]
     }
   ]

@@ -61,7 +61,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 75
+        assert count is not None and count[0] == 77
         pull_overlay_table = connection.execute(
             "SELECT to_regclass('retrieval.code_pull_overlays')"
         ).fetchone()

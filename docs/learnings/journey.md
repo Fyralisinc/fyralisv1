@@ -5138,8 +5138,9 @@ does not authorize another Codex CLI call.
   authorization input and removes executable pre-promotion V2 production/completion; retained V1/V2
   receipt classes are historical contracts only. C17A2g32a-local now claims and completes one
   supported ordered lifecycle action per invocation through the durable journal. Selected-root
-  refresh, promotion, post-promotion effects, deployed composition and live provider qualification
-  remain open.
+  refresh remains disabled, while C17A2g32b-local now stages one exact shared successor receipt per
+  plan under the locked current prior root. Provider capture, worker consumption, promotion,
+  post-promotion effects, deployed composition and live provider qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21712,3 +21713,33 @@ Lifecycle accounting:
   refresh consumers, other sources and disabled live/deployed composition.
 - Deferred: selected-root refresh semantics, terminal promotion, post-promotion document work,
   live provider qualification, deployment and activation.
+
+## 2026-10-27 — C17A2g32b persists one successor identity per Drive plan
+
+Tests first stage a distinct custody-replayable successor against an admitted plan and exact current
+prior root. Retry returns the original typed receipt; a different successor collides, and a changed
+current root prevents a second plan from staging stale lineage. The receipt contains custody
+identity only—provider bytes remain in the existing raw store.
+
+The new tenant-RLS table is an intentional schema addition: action result rows cannot represent a
+prerequisite shared by plans with no explicit root-refresh event. No current-root selection,
+provider capture, action completion, Evidence, grounding, authorization, readiness or Think effect
+was added.
+
+All 112 Google Drive connector/application tests pass against disposable PostgreSQL. Migration
+replay and 51 migration/release contract tests pass with the versioned 77-migration hash lock.
+Repository-wide Ruff, strict mypy over 281 source files, architecture, public-contract snapshot,
+release-input, touched-file formatting and diff checks pass. The whole-repository formatter remains
+separately non-green on the same 97 pre-existing files.
+
+Lifecycle accounting:
+
+- Added: migration 007 successor-stage table, security migration 004, one typed store/receipt and
+  two disposable-PostgreSQL proofs.
+- Modified: migration manifest and plan/repository records.
+- Superseded: process-only caller ownership of successor identity is specified for later retirement
+  when the worker consumes this store; no active caller changed in this boundary.
+- Retired or deleted: nothing; historical migrations, receipts and current injected worker input
+  remain preserved until the consumer migration gate.
+- Deferred: provider-free capture into the stage, worker consumption/root-refresh completion,
+  successor promotion, post-promotion effects, live qualification and deployment.

@@ -7484,3 +7484,14 @@ Future guardrail: after proving a replacement, search every producer and consume
 current effects, and delete the superseded executable surface in the same cleanup gate. Preserve
 old receipt models only when retained evidence must remain readable; historical readability must
 not imply current executability.
+
+## LRN-20261027-INGESTION-162 — Successor inventory is a plan prerequisite, not a root-event effect
+
+File membership cannot be resolved from a change record alone; it needs one complete successor
+inventory whether or not the provider also reported that the selected root changed. Tying successor
+acquisition only to an explicit root-refresh action therefore makes ordinary file plans depend on
+caller-injected process memory or repeated crawls.
+
+Future guardrail: custody and durably stage one successor per admitted plan while the exact prior is
+still current. Let every membership/root action consume that identity, promote it only after all
+actions complete, and reject a different successor rather than replacing plan history.

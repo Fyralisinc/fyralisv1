@@ -11839,3 +11839,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   a tracked-file refresh. Promotion and post-promotion effects remain explicit later stages.
 - Evidence: disposable-PostgreSQL ordered three-action drain/restart proof plus the full Drive
   family, static typing and architecture checks.
+
+## DEC-20261027-439 — Stage one successor root per lifecycle plan
+
+- Status: accepted for local/provider-free C17A2g32b; provider capture, worker consumption,
+  promotion, deployment and live provider behavior remain unapproved.
+- Context: membership inspection and tracked continuation require a complete successor inventory
+  even when the change feed contains no explicit selected-root event. Making root acquisition only
+  an implementation of `refresh_selected_root` would leave those plans dependent on caller memory
+  or duplicate crawls.
+- Decision: persist one immutable typed successor-root custody receipt keyed by tenant and exact
+  plan digest. Stage it only while the admitted prior root is still current under transaction lock;
+  replay both custody receipts before writing and reject any different successor on retry.
+- Consequences: all actions in one plan can consume one restart-safe successor identity. Provider
+  bytes remain in existing raw custody, the current root is not promoted early, and no second crawl
+  may silently replace the staged result. This adds one tenant-RLS table and no runtime activation.
+- Evidence: migration replay plus disposable-PostgreSQL exact replay, collision and changed-current-
+  root rejection tests.

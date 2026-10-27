@@ -1129,6 +1129,14 @@ Selected-root refresh is rejected before any claim because its exact acquisition
 yet implemented; successor promotion and all post-promotion document effects remain separate next
 boundaries. This worker is local composition only, not a deployed process.
 
+C17A2g32b-local adds the missing durable plan-level successor prerequisite. Every plan may stage
+exactly one distinct, fully replayable root-custody receipt while its admitted prior root remains
+current under the same transaction lock. Exact retry returns the stored typed receipt; a different
+successor, changed current root, generation mismatch or custody-integrity failure cannot overwrite
+it. This is deliberately plan-level because file membership actions require the same successor even
+when the provider emitted no explicit root-refresh event. The action worker and provider capture
+remain unchanged until the next boundary consumes this state.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1299,6 +1307,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g30-local — locally complete | Successor-bound tracked refresh V3 | The durable continuation refreshes content and permissions only against the exact promoted current successor and predecessor document head; replay is stable and access remains revoked |
 | C17A2g31-local — locally complete | V3 tracked-refresh consumer migration | Reconciliation and authorization accept only the promoted-successor V3 receipt; the executable V2 producer and journal completion path are removed while historical V1/V2 receipt schemas remain readable |
 | C17A2g32a-local — locally complete | Restartable single-action Drive worker core | One call leases and completes one supported ordered lifecycle action through existing typed services; selected-root refresh fails before claim, while promotion and post-promotion effects remain uncomposed |
+| C17A2g32b-local — locally complete | Durable plan-wide successor stage | One exact custodied successor root is immutably staged per admitted plan only while its prior root remains current; every later membership/root-refresh action can converge on that same receipt |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
