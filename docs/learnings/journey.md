@@ -5126,8 +5126,10 @@ does not authorize another Codex CLI call.
   plan-wide successor promotion and guarded new-document selection/reconciliation. C17A2g26-local
   now fences every tracked refresh with an exact revoked file-scope head before provider I/O, binds
   that effect into the refresh receipt and transactionally rechecks it before journal completion.
-  This safely covers permission narrowing while leaving explicit restoration, grounding execution,
-  deployed composition and live provider qualification open.
+  This safely covers permission narrowing. C17A2g27-local now restores a refreshed file only while
+  its V2 selection remains exact current state and every matching guarded member is grounding-
+  complete; the sole C8 evaluator must release the whole set. Newly visible-document authorization,
+  deployed composition and live provider qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21509,3 +21511,41 @@ Lifecycle accounting:
   live/deployed composition.
 - Deferred: explicit restoration from exact current grounding/entitlement, lifecycle worker
   composition, live provider qualification, deployment and activation.
+
+## 2026-10-27 — C17A2g27 restores only exact current grounded refreshes
+
+Tests first take a g26-fenced tracked refresh through guarded reconciliation and the existing exact
+grounding worker. A new narrow composition service then holds the installation/root/document heads
+stable, verifies that the V2 refresh and reconciliation describe that exact current selection,
+requires the complete guarded work set to be grounding-complete, projects current authority through
+the existing Drive projector and asks the sole C8 evaluator to release every route. Its stable
+receipt contains only exact selection, projection, route and Evidence identities; exact replay is
+equal.
+
+Self-review kept the low-level projector intact for its existing component and new-document uses,
+but made this the only composed tracked-refresh restoration path. An ungrounded refresh is rejected
+before the revoked file head changes, a superseded selection is rejected before authorization
+mutation, and cross-tenant principals fail before projection. No automatic rollback follows a
+provider or selection failure.
+
+Validation passed all 106 Google Drive connector/application tests and 73 broader authorization,
+Evidence-ledger and document-store regressions against unique disposable PostgreSQL databases.
+Repository-wide Ruff rules, strict mypy over 275 source files, architecture, public-contract
+snapshot, touched-file formatting and diff checks pass. The repository-wide formatter remains
+separately non-green on 97 pre-existing files.
+
+Lifecycle accounting:
+
+- Added: one tracked-refresh authorization service/receipt and three exact restoration,
+  ungrounded and stale-selection proofs.
+- Modified: the product plan and implementation records; no existing persistence contract or
+  provider client changed.
+- Superseded: direct caller composition of refresh adaptation, authority projection and readiness
+  evaluation. No deployed composition used that sequence.
+- Retired or deleted: no schema, migration, raw object, Evidence history, route, result or receipt.
+  No compatibility path or feature flag was introduced.
+- Preserved: the V1/V2 refresh receipts, current-document locking, low-level projector, shared
+  grounding worker, sole C8 authorization evaluator, other sources and disabled live/deployed
+  composition.
+- Deferred: newly visible-document authorization, complete lifecycle worker composition, live
+  provider qualification, deployment and activation.

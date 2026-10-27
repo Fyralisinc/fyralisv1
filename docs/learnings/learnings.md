@@ -7429,3 +7429,15 @@ Future guardrail: validate trusted local lineage first, then revoke before exter
 that effect in the typed result. Recheck the actual restrictive head transactionally before durable
 lifecycle completion. Restore only from a later independent current-grounding and entitlement
 proof; never compensate for refresh failure by reopening old access.
+
+## LRN-20261027-INGESTION-157 — Current bytes are not sufficient restoration authority
+
+A successful compare-and-swap proves which content, permissions and mapping policy are current. It
+does not prove that canonical members have grounded their required Object or that their routes pass
+the current principal and access evaluator. Restoring at selection time would bypass the same gates
+used by every other source.
+
+Future guardrail: bind restoration to the exact current selection and matching canonical receipt,
+require complete grounding for the whole guarded set, and release only through the sole shared
+authorization evaluator. Return success only for an all-READY set; stale or partial inputs remain
+fail closed.

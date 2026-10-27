@@ -11733,3 +11733,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable-PostgreSQL tests for restriction-before-read, exact replay, stale-authority
   pre-I/O failure, forged completion rejection and pending-grounding reconciliation, plus the full
   Drive connector/application regression family.
+
+## DEC-20261027-433 — Restore refresh access only after exact current grounding
+
+- Status: accepted for local/provider-free C17A2g27; newly visible-document authorization, deployed
+  execution and live provider behavior remain unapproved.
+- Context: g26 intentionally revokes before provider I/O. Reopening merely because new bytes were
+  selected would expose content before its source-grounded Object and every section route have
+  completed the shared grounding boundary; accepting caller-built or stale reconciliation would
+  also let obsolete permissions authorize current data.
+- Decision: bind the V2 refresh to its matching reconciliation, hold the exact current document
+  selection stable, require every guarded work item to be grounding-complete, then reuse the current
+  Drive authorization projector and sole C8 evaluator. Emit a stable success receipt only when all
+  exact routes become `READY_FOR_THINK` for the supplied same-tenant principal.
+- Consequences: ungrounded, identity-parked, stale-selection, mismatched-authority and entitlement-
+  denied work cannot claim restoration. Authority projection can be safely retried; later
+  restriction still invalidates the shared heads normally. This creates no second readiness writer
+  and never reopens access after a failed refresh.
+- Evidence: disposable-PostgreSQL tests for complete restoration/replay, ungrounded rejection and
+  superseded-selection rejection, plus the full Drive and shared authorization regressions.

@@ -1075,6 +1075,17 @@ failed provider read or selection race deliberately leaves access revoked. This 
 authorization, grounding execution, READY release, Think work, provider cause claim or deployed
 composition.
 
+C17A2g27-local restores one fenced tracked refresh only from the exact current selected document,
+its matching reconciliation receipt and a complete grounding result for every guarded member. It
+holds installation/root/document lineage stable, rejects cross-tenant principals and stale
+selections before authorization mutation, projects the current installation/file/item heads through
+the existing C8 authority path, and asks that sole evaluator to release every route. The stable
+receipt is emitted only when all members are `READY_FOR_THINK`; unavailable entitlements, missing
+Objects or changed authority remain parked and produce no success receipt. This is the positive
+counterpart to g26, not an automatic rollback: failed refreshes never restore old access. Newly
+visible-document authorization, lifecycle-worker composition, provider access and Think execution
+remain separate.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1239,6 +1250,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g24-local — locally complete | Newly visible Google Doc selection | A membership-proven Google Doc under the exact promoted successor enters the existing content/permission custody and current-document CAS path; retries are idempotent and authorization remains deny-by-default |
 | C17A2g25-local — locally complete | Guarded newly visible document projection | The exact current new-document selection projects canonical sections and guarded pending-grounding work under locked current heads; authorization/readiness remain closed and stale lineage writes nothing |
 | C17A2g26-local — locally complete | Restriction-first tracked refresh | Every validated tracked refresh revokes its file scope before provider I/O; its typed receipt binds that fence and journal completion transactionally rechecks the exact revoked head, so stale stored Evidence cannot remain readable while current permissions are unresolved |
+| C17A2g27-local — locally complete | Exact grounded refresh restoration | Only the exact current refreshed selection plus matching complete grounding may project current authority and release every route through C8; ungrounded or superseded refreshes leave the file revoked |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
