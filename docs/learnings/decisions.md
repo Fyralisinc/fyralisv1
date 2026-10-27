@@ -11677,3 +11677,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   does not restore authorization or imply that newly visible content has been read.
 - Evidence: disposable-PostgreSQL tests for incomplete-plan rejection, exact bound promotion/replay,
   successor mismatch and competing-current compare-and-swap behavior, plus full Drive regressions.
+
+## DEC-20261027-430 — Select newly visible content only under the promoted successor
+
+- Status: accepted for local/provider-free C17A2g24; canonical projection, authorization restoration,
+  deployed execution and live provider behavior remain unapproved.
+- Context: a membership result proves that metadata is visible in a complete successor inventory;
+  it does not prove current document bytes, stable permissions or trusted entitlement mapping. The
+  document-state store also correctly rejects lineage under any root receipt that is not current.
+- Decision: require the exact membership result, terminal promotion and current successor receipt;
+  reverify the issued file and Google Docs type, use the existing metadata/content/permission fence,
+  custody every response, and select the policy-bound document lineage by expected predecessor.
+  Do not write an allowed scope as part of selection.
+- Consequences: retry with identical observation time and bytes is stable, while promotion mismatch
+  and a later root advance reject before provider I/O. Current content is available for later guarded
+  projection, but it remains unauthorized and unclaimable until independent grounding and current-
+  authorization gates pass.
+- Evidence: provider-free read plus disposable-PostgreSQL tests for full new-file selection/replay,
+  promotion mismatch and stale-successor pre-I/O rejection, together with full Drive regressions.

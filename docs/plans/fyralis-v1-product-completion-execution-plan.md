@@ -1048,6 +1048,14 @@ competing root advance prevents overwrite. This establishes one plan-wide succes
 letting individual file actions select incompatible inventories. It does not acquire descendant
 content, restore access, project Evidence, execute grounding, release readiness or invoke Think.
 
+C17A2g24-local takes one completed `became_visible_in_selected_root` result only after its exact
+plan-wide successor is current. It verifies the discovered file is a Google Doc issued by that
+inventory, brackets the content read with complete permission reads, gives every response confirmed
+raw custody, and compare-and-swap selects the resulting document/permission/policy lineage. Retry
+with the same observation time is content-idempotent; changed promotion lineage or a later root
+advance fails before provider I/O. This creates no scope allow, performs no Evidence projection or
+grounding, releases no route and invokes no Think work.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1209,6 +1217,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g21-local — locally complete | Custody-backed Drive membership completion | Exact current prior and distinct successor root receipts replay from confirmed raw custody before an untracked inspection can complete; both receipt digests and the typed visibility result persist, while successor promotion and every downstream effect remain absent |
 | C17A2g22-local — locally complete | Restriction-first tracked visibility loss | A custodied previously tracked file that is absent from the complete successor receives an idempotent monotonic scope revocation before its refresh lease can complete; still-visible and stale-authority cases remain incomplete, and no provider cause or restoration is inferred |
 | C17A2g23-local — locally complete | Terminal plan-wide successor promotion | Only a fully completed lifecycle plan may compare-and-swap its exact shared successor root into current state; membership results must bind that receipt, retries are deterministic and competing root changes cannot be overwritten |
+| C17A2g24-local — locally complete | Newly visible Google Doc selection | A membership-proven Google Doc under the exact promoted successor enters the existing content/permission custody and current-document CAS path; retries are idempotent and authorization remains deny-by-default |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

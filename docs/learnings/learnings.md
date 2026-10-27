@@ -7397,3 +7397,13 @@ Future guardrail: persist action effects against the unchanged prior head, bind 
 observation to one successor identity, and advance the shared root only after the plan is terminal.
 Use compare-and-swap against the exact prior and make already-selected exact replay deterministic;
 do not add another durable journal when the current pointer already supplies recovery state.
+
+## LRN-20261027-INGESTION-154 — New membership is not current content or authorization
+
+A complete inventory can prove that a file is now visible and identify its metadata, but it cannot
+prove the document body, stable permission set or company identity mapping. Granting access or
+projecting from inventory alone would collapse three distinct authority boundaries.
+
+Future guardrail: first make the shared successor current, then perform the complete content and
+permission fence with raw custody and policy-bound selection. Keep the resulting selection deny-by-
+default; canonical projection, grounding and scope restoration must remain later explicit effects.

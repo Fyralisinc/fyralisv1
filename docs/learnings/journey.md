@@ -21400,3 +21400,36 @@ Lifecycle accounting:
 - Deferred: newly visible descendant content/permission acquisition and selection, permission
   narrowing/restoration, grounding/current authorization, deployment, live qualification and
   activation.
+
+## 2026-10-27 — C17A2g24 selects newly visible Google Docs without granting access
+
+Tests first carry a membership-proven new Google Doc through the existing complete provider fence,
+raw document/permission custody and PostgreSQL current-document compare-and-swap after its exact
+plan-wide successor becomes current. The receipt binds plan, action, membership, promotion, content,
+permissions and selected policy lineage. Exact retry adds no raw objects or publications and returns
+the same result.
+
+Self-review retained all authorization separation: current content selection writes no allowed scope
+and creates no route. A substituted promotion or later root advance fails before provider I/O; the
+document state performs its own locked current-root check after the external read. No Evidence,
+grounding, readiness, Object or Think path was added.
+
+Validation passed all 100 Google Drive connector/application tests against a uniquely named
+disposable PostgreSQL 16/pgvector 0.8.6 database. Repository-wide Ruff rules, strict mypy over 273
+source files, architecture, public-contract snapshot, touched-file formatting and diff checks pass.
+The repository-wide formatter baseline remains separately non-green on 101 unrelated files.
+
+Lifecycle accounting:
+
+- Added: one newly visible document selection receipt/service and three exact selection/replay/
+  pre-I/O rejection proofs.
+- Modified: only the product plan and implementation records outside that new path.
+- Superseded: no active runtime path. Inventory-only membership remains an observation, not content
+  or authorization proof.
+- Retired or deleted: no schema, migration, configuration, custody object, Evidence, lifecycle
+  result or historical receipt. No compatibility path or feature flag was introduced.
+- Preserved: existing tracked refresh, content/permission custody, policy conversion, current-root
+  and current-document CAS, deny-by-default authorization, sole READY/Think boundary, other sources
+  and disabled live/deployed composition.
+- Deferred: canonical projection and guarded grounding for the selected new document, permission
+  narrowing/restoration, current authorization, deployment, live qualification and activation.
