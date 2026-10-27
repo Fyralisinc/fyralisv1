@@ -37,6 +37,7 @@ Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 WorkKind = Literal["refresh_tracked_file", "acquire_new_document"]
 WorkInput = GoogleDriveTrackedContinuationResultV1 | GoogleDriveCustodiedMembershipResultV1
 WorkResult = GoogleDriveTrackedRefreshReceiptV3 | GoogleDriveNewlyVisibleDocumentReceiptV1
+Positive = Annotated[int, Field(ge=1)]
 _GOOGLE_DOC_MIME_TYPE = "application/vnd.google-apps.document"
 
 
@@ -65,6 +66,7 @@ class GoogleDrivePostPromotionClaimV1(Contract):
     observed_at: datetime
     permission_policy_digest: Digest
     permission_policy: GoogleDrivePermissionPolicyV1
+    source_authority_version: Positive
     attempt_number: Annotated[int, Field(ge=1)]
     worker_id: Annotated[str, Field(min_length=1)]
     lease_expires_at: datetime
@@ -91,6 +93,7 @@ class GoogleDrivePostPromotionCompletionV1(Contract):
     attempt_number: Annotated[int, Field(ge=1)]
     result_digest: Digest
     result: WorkResult
+    source_authority_version: Positive
     completed_at: datetime
 
 
@@ -117,6 +120,7 @@ class PostgresGoogleDrivePostPromotionWork:
         promotion: GoogleDriveLifecycleSuccessorPromotionV1,
         authority: GoogleDriveInstallationAuthorityV1,
         permission_policy: GoogleDrivePermissionPolicyV1,
+        source_authority_version: int,
         objects: object,
     ) -> GoogleDrivePostPromotionPreparationV1:
         value = GoogleDriveChangePlanV1.model_validate(plan.model_dump(mode="python"), strict=True)
@@ -134,6 +138,8 @@ class PostgresGoogleDrivePostPromotionWork:
         promotion_digest = _digest(promotion_payload)
         policy_payload = policy.model_dump(mode="json")
         policy_digest = _digest(policy_payload)
+        if type(source_authority_version) is not int or source_authority_version < 1:
+            raise ValueError("Google Drive post-promotion source authority version is invalid")
         staged = self._successors.load(trusted.tenant_id, plan_digest)
         if staged is None or not trusted.enabled:
             raise ValueError("Google Drive post-promotion authority is invalid")
@@ -212,8 +218,9 @@ class PostgresGoogleDrivePostPromotionWork:
                         tenant_id, plan_digest, change_sequence, work_kind, file_id,
                         input_digest, input_payload,
                         promotion_digest, promotion_payload, observed_at, work_state,
-                        permission_policy_digest, permission_policy_payload
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'PENDING', %s, %s)
+                        permission_policy_digest, permission_policy_payload,
+                        source_authority_version
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'PENDING', %s, %s, %s)
                     ON CONFLICT DO NOTHING
                     """,
                     (
@@ -229,12 +236,14 @@ class PostgresGoogleDrivePostPromotionWork:
                         observed_at,
                         policy_digest,
                         Jsonb(policy_payload),
+                        source_authority_version,
                     ),
                 )
             cursor.execute(
                 """
                 SELECT change_sequence, work_kind, file_id, input_payload, promotion_payload,
-                       permission_policy_digest, permission_policy_payload
+                       permission_policy_digest, permission_policy_payload,
+                       source_authority_version
                 FROM connector_runtime.google_drive_post_promotion_work
                 WHERE tenant_id=%s AND plan_digest=%s
                 ORDER BY change_sequence
@@ -251,6 +260,7 @@ class PostgresGoogleDrivePostPromotionWork:
                 promotion_payload,
                 policy_digest,
                 policy_payload,
+                source_authority_version,
             )
             for kind, action_sequence, file_id, input_value in expected
         ]
@@ -263,6 +273,7 @@ class PostgresGoogleDrivePostPromotionWork:
                 row["promotion_payload"],
                 row["permission_policy_digest"],
                 row["permission_policy_payload"],
+                row["source_authority_version"],
             )
             for row in stored
         ] != expected_identity:
@@ -402,6 +413,7 @@ class PostgresGoogleDrivePostPromotionWork:
             attempt_number=leased.attempt_number,
             result_digest=result_digest,
             result=value,
+            source_authority_version=leased.source_authority_version,
             completed_at=completed_at,
         )
 
@@ -505,6 +517,7 @@ def _claim_from_row(
             "observed_at": row["observed_at"],
             "permission_policy_digest": row["permission_policy_digest"],
             "permission_policy": policy,
+            "source_authority_version": row["source_authority_version"],
             "attempt_number": attempt_number,
             "worker_id": worker_id,
             "lease_expires_at": lease_until,
@@ -560,6 +573,7 @@ def _completion_from_row(
             "attempt_number": row["attempt_number"],
             "result_digest": row["result_digest"],
             "result": result,
+            "source_authority_version": row["source_authority_version"],
             "completed_at": row["completed_at"],
         },
         strict=True,

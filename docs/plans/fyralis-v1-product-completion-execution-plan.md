@@ -1203,6 +1203,12 @@ dependent plan does it replay exact stage-backed promotion and prepare the durab
 the trusted policy. Restart after promotion but before preparation therefore converges without a
 provider document read. Restriction-only and incomplete plans create no post-promotion work.
 
+C17A2g32l-local freezes the positive source-authority revision required by guarded grounding and
+later access restoration. Preparation stores that version as part of every obligation's immutable
+identity; changed replay collides, recovered claims carry it and completed acquisition results
+retain it for the downstream worker. Nullable upgrade state fails active claim/completion rather
+than inventing a version. This prerequisite writes no canonical Evidence and releases no route.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1383,6 +1389,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g32i-local — locally complete | Retry-stable permission policy | First preparation freezes one authority-bound permission policy; recovered claims verify and carry it, while a changed or missing policy cannot silently alter selection identity |
 | C17A2g32j-local — locally complete | Restartable post-promotion effect worker | One invocation leases one typed obligation, dispatches the existing tracked/new-document acquisition with only frozen claim inputs, persists the exact result and replays idle without composing downstream readiness |
 | C17A2g32k-local — locally complete | Restart-safe promotion-to-preparation composition | A completed successor-dependent plan replays exact promotion and idempotently prepares durable effects; restart after promotion cannot lose the obligations, while incomplete/restriction-only plans prepare none |
+| C17A2g32l-local — locally complete | Retry-stable source authority revision | Preparation freezes the positive authority revision used by downstream grounding/access; claims and completions retain it, while changed or missing state fails closed |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

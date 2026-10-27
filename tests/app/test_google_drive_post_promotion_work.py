@@ -62,10 +62,20 @@ def test_tracked_refresh_work_is_derived_leased_completed_and_replayed(
     )
 
     prepared = state.prepare(
-        plan, promotion=promotion, authority=authority, permission_policy=policy, objects=objects
+        plan,
+        promotion=promotion,
+        authority=authority,
+        permission_policy=policy,
+        source_authority_version=3,
+        objects=objects,
     )
     replay = state.prepare(
-        plan, promotion=promotion, authority=authority, permission_policy=policy, objects=objects
+        plan,
+        promotion=promotion,
+        authority=authority,
+        permission_policy=policy,
+        source_authority_version=3,
+        objects=objects,
     )
     with pytest.raises(ValueError, match="work identity collided"):
         state.prepare(
@@ -73,6 +83,16 @@ def test_tracked_refresh_work_is_derived_leased_completed_and_replayed(
             promotion=promotion,
             authority=authority,
             permission_policy=policy.model_copy(update={"policy_version": "changed-policy"}),
+            source_authority_version=3,
+            objects=objects,
+        )
+    with pytest.raises(ValueError, match="work identity collided"):
+        state.prepare(
+            plan,
+            promotion=promotion,
+            authority=authority,
+            permission_policy=policy,
+            source_authority_version=4,
             objects=objects,
         )
     claim = state.claim(
@@ -89,8 +109,10 @@ def test_tracked_refresh_work_is_derived_leased_completed_and_replayed(
     assert claim.work_kind == "refresh_tracked_file"
     assert claim.observed_at == NOW
     assert claim.permission_policy == policy
+    assert claim.source_authority_version == 3
     assert claim.input.schema_version == "google-drive-tracked-continuation-result-v1"
     assert completion.result == refreshed
+    assert completion.source_authority_version == 3
     assert (
         state.claim(
             tenant_id=authority.tenant_id,
@@ -153,7 +175,12 @@ def test_new_document_work_is_derived_and_lease_expiry_is_recoverable(
         clock=first_clock,
     )
     prepared = state.prepare(
-        plan, promotion=promotion, authority=authority, permission_policy=policy, objects=objects
+        plan,
+        promotion=promotion,
+        authority=authority,
+        permission_policy=policy,
+        source_authority_version=2,
+        objects=objects,
     )
     first = state.claim(
         tenant_id=authority.tenant_id,
@@ -181,8 +208,10 @@ def test_new_document_work_is_derived_and_lease_expiry_is_recoverable(
     assert recovered.work_kind == "acquire_new_document"
     assert recovered.observed_at == NOW
     assert recovered.permission_policy == policy
+    assert recovered.source_authority_version == 2
     assert recovered.attempt_number == 2
     assert completion.result == selected
+    assert completion.source_authority_version == 2
 
 
 def test_post_promotion_work_rejects_colliding_result(connection_factory) -> None:
@@ -207,7 +236,12 @@ def test_post_promotion_work_rejects_colliding_result(connection_factory) -> Non
         clock=FrozenClock(NOW),
     )
     state.prepare(
-        plan, promotion=promotion, authority=authority, permission_policy=policy, objects=objects
+        plan,
+        promotion=promotion,
+        authority=authority,
+        permission_policy=policy,
+        source_authority_version=3,
+        objects=objects,
     )
     claim = state.claim(
         tenant_id=authority.tenant_id,
@@ -242,6 +276,7 @@ def test_post_promotion_preparation_rejects_unbound_promotion(connection_factory
             promotion=promotion.model_copy(update={"successor_root_receipt_digest": "f" * 64}),
             authority=authority,
             permission_policy=policy,
+            source_authority_version=3,
             objects=objects,
         )
 
@@ -257,7 +292,12 @@ def test_post_promotion_claim_rejects_tampered_persisted_input(connection_factor
         clock=FrozenClock(NOW),
     )
     state.prepare(
-        plan, promotion=promotion, authority=authority, permission_policy=policy, objects=objects
+        plan,
+        promotion=promotion,
+        authority=authority,
+        permission_policy=policy,
+        source_authority_version=3,
+        objects=objects,
     )
     with connection_factory() as connection:
         connection.execute(
@@ -354,6 +394,7 @@ def test_prepare_omits_restriction_results_from_mixed_plan(connection_factory) -
         promotion=promotion,
         authority=authority,
         permission_policy=_policy(authority, google_drive_authority_digest_v1(authority)),
+        source_authority_version=2,
         objects=objects,
     )
 

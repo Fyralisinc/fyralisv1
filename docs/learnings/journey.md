@@ -5149,8 +5149,9 @@ does not authorize another Codex CLI call.
   newly visible document acquisition service and persists its exact result; completed replay is
   idle. C17A2g32k now wraps lifecycle execution with complete-journal detection, deterministic
   promotion replay and idempotent obligation preparation, closing the promotion-only crash window.
-  Downstream reconciliation/authorization, deployed composition and live provider qualification
-  remain open.
+  C17A2g32l also freezes the source-authority revision on each obligation and carries it through
+  completion so downstream grounding cannot receive a retry-varying caller value. Downstream
+  reconciliation/authorization, deployed composition and live provider qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -21985,3 +21986,31 @@ Validation: the focused recovery test and all 127 Google Drive connector/applica
 against disposable PostgreSQL. Architecture, contract snapshot, release inputs, repository-wide
 Ruff and strict mypy over 284 source files pass; touched files are formatted. The whole-repository
 formatter remains explicitly non-green on the same 97 pre-existing files.
+
+## 2026-10-27 — C17A2g32l freezes downstream source authority revision
+
+Post-promotion preparation now accepts one positive trusted source-authority revision and stores it
+with every eligible obligation. The value participates in exact replay identity, survives lease
+recovery and is emitted with the durable typed completion. Replaying preparation with a different
+version fails instead of changing later grounding/access semantics.
+
+Lifecycle accounting:
+
+- Added: connector-runtime migration 011 and one required claim/completion authority-version
+  field.
+- Modified: obligation preparation identity, lifecycle coordinator wiring, both effect-kind tests,
+  migration manifest/hash/count checks, completion plan and status records.
+- Superseded: future reconciliation-time caller ownership of `source_authority_version`; no such
+  composed worker existed.
+- Preserved: provider result identities, observation/policy freeze, leases, stage/promotion,
+  acquisition services, historical migrations and every downstream service contract.
+- No change: provider calls, canonical Evidence, grounding execution, authorization restoration,
+  route readiness, Think, deployment or live configuration.
+- Deferred: completed-result reconciliation, post-grounding authorization, deployment and live
+  provider qualification.
+
+Validation: focused work/worker/coordinator and migration/release tests plus all 127 Google Drive
+connector/application tests pass against disposable PostgreSQL. Architecture, contract snapshot,
+release inputs, repository-wide Ruff and strict mypy over 284 source files pass; touched files are
+formatted. The whole-repository formatter remains explicitly non-green on the same 97 pre-existing
+files.

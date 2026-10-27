@@ -49,7 +49,8 @@
         "connector_runtime/007_google_drive_lifecycle_successors.sql",
         "connector_runtime/008_google_drive_post_promotion_work.sql",
         "connector_runtime/009_google_drive_post_promotion_observed_at.sql",
-        "connector_runtime/010_google_drive_post_promotion_policy.sql"
+        "connector_runtime/010_google_drive_post_promotion_policy.sql",
+        "connector_runtime/011_google_drive_post_promotion_authority_version.sql"
       ]
     },
     {

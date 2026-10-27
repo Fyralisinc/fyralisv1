@@ -97,6 +97,7 @@ class GoogleDriveLifecyclePostPromotionCoordinator:
             promotion=promotion,
             authority=authority,
             permission_policy=permission_policy,
+            source_authority_version=authority_version,
             objects=objects,
         )
         return GoogleDriveLifecyclePostPromotionRunV1(

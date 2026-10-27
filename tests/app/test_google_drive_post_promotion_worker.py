@@ -52,7 +52,12 @@ def test_worker_executes_tracked_refresh_from_frozen_claim_and_replays_idle(
         clock=FrozenClock(NOW + timedelta(minutes=2)),
     )
     state.prepare(
-        plan, promotion=promotion, authority=authority, permission_policy=policy, objects=objects
+        plan,
+        promotion=promotion,
+        authority=authority,
+        permission_policy=policy,
+        source_authority_version=3,
+        objects=objects,
     )
     worker = GoogleDrivePostPromotionWorker(
         work=state,
@@ -112,7 +117,12 @@ def test_worker_executes_new_document_from_frozen_claim(connection_factory) -> N
         clock=FrozenClock(NOW),
     )
     state.prepare(
-        plan, promotion=promotion, authority=authority, permission_policy=policy, objects=objects
+        plan,
+        promotion=promotion,
+        authority=authority,
+        permission_policy=policy,
+        source_authority_version=2,
+        objects=objects,
     )
     documents = PostgresGoogleDriveDocumentState(connection_factory)
     worker = GoogleDrivePostPromotionWorker(

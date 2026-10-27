@@ -12010,3 +12010,19 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   work. Reconciliation, grounding, authorization restoration, routes and Think remain separate.
 - Evidence: a disposable-PostgreSQL test stops after action completion/promotion with no work row,
   then proves coordinator replay creates exactly one policy-bound tracked-refresh obligation.
+
+## DEC-20261027-449 — Source authority revision is frozen before downstream reconciliation
+
+- Status: accepted for local/provider-free C17A2g32l; reconciliation/authorization composition,
+  deployment and live provider behavior remain unapproved.
+- Context: the grounding bridge and later access evaluator require one positive source-authority
+  revision. A newly visible document receipt does not contain that revision, and supplying it only
+  when reconciliation retries could change durable access meaning.
+- Decision: accept the trusted revision at post-promotion preparation, store it as part of work
+  identity and carry it through claims and typed completions. A changed replay collides. Additive
+  nullable upgrade state is never inferred by active consumers.
+- Consequences: the future reconciliation worker needs no caller-selected revision and can bind its
+  guarded work to the same value on every retry. Existing provider selection, Evidence, readiness,
+  authorization and Think behavior remain unchanged.
+- Evidence: both effect kinds preserve the version across preparation, recovery and completion; a
+  changed replay rejects, and migration, release, complete Drive and static checks pass.
