@@ -5150,8 +5150,10 @@ does not authorize another Codex CLI call.
   idle. C17A2g32k now wraps lifecycle execution with complete-journal detection, deterministic
   promotion replay and idempotent obligation preparation, closing the promotion-only crash window.
   C17A2g32l also freezes the source-authority revision on each obligation and carries it through
-  completion so downstream grounding cannot receive a retry-varying caller value. Downstream
-  reconciliation/authorization, deployed composition and live provider qualification remain open.
+  completion so downstream grounding cannot receive a retry-varying caller value. C17A2g32m now
+  replays completed results into canonical projection and guarded pending grounding under
+  deterministic command IDs. Grounding execution/authorization, deployed composition and live
+  provider qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -22014,3 +22016,30 @@ connector/application tests pass against disposable PostgreSQL. Architecture, co
 release inputs, repository-wide Ruff and strict mypy over 284 source files pass; touched files are
 formatted. The whole-repository formatter remains explicitly non-green on the same 97 pre-existing
 files.
+
+## 2026-10-27 — C17A2g32m composes guarded completed-result reconciliation
+
+A local downstream worker now enumerates each plan's durable completed acquisition results in
+action order. It derives a stable command ID from trusted installation/result identity and invokes
+the existing V3 tracked-refresh or newly-visible-document reconciliation service with the frozen
+source-authority revision. Exact replay returns the same receipts. Both paths stop at canonical
+Evidence plus guarded unauthorized pending-grounding work.
+
+Lifecycle accounting:
+
+- Added: one completed-result reconciliation worker, typed run/item receipts and two provider-free
+  tests covering both durable result kinds.
+- Modified: the completion plan and Drive status records only.
+- Superseded or retired: future caller-provided reconciliation command IDs and authority revisions;
+  no prior composed downstream worker existed.
+- Preserved: canonical projection/grounding services, durable acquisition rows/results, current-
+  selection locks, access evaluator, schemas, migrations and historical receipts.
+- No change: provider calls, grounding execution, positive authorization, route release, Think,
+  deployment or live configuration.
+- Deferred: shared grounding-worker composition, post-grounding authorization, deployment and live
+  provider qualification.
+
+Validation: both focused reconciliation tests and all 129 Google Drive connector/application tests
+pass against disposable PostgreSQL. Architecture, contract snapshot, release inputs, repository-
+wide Ruff and strict mypy over 285 source files pass; touched files are formatted. The whole-
+repository formatter remains explicitly non-green on the same 97 pre-existing files.

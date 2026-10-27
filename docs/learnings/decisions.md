@@ -12026,3 +12026,19 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   authorization and Think behavior remain unchanged.
 - Evidence: both effect kinds preserve the version across preparation, recovery and completion; a
   changed replay rejects, and migration, release, complete Drive and static checks pass.
+
+## DEC-20261027-450 — Reconcile the durable completed set before asynchronous grounding
+
+- Status: accepted for local/provider-free C17A2g32m; grounding/authorization worker composition,
+  deployment and live provider behavior remain unapproved.
+- Context: acquisition results are durable and bounded per plan, while exact grounding completes
+  asynchronously. Combining reconciliation with positive authorization would either fail normal
+  pending work or require an unsafe exception-driven readiness bypass.
+- Decision: replay completed results in action order through the existing tracked/new-document
+  reconciliation services. Derive each command ID from trusted installation identity, action
+  sequence and exact result digest, and take source-authority revision only from durable completion.
+- Consequences: crash replay is idempotent without a second cursor/table. Canonical Evidence and
+  guarded grounding work may be written, but authorization remains false, readiness remains
+  `PENDING_GROUNDING` and Think can claim nothing until separate grounding/authorization phases.
+- Evidence: disposable-PostgreSQL tests cover both result kinds, exact replay, frozen-version use,
+  pending readiness and empty Think claims; the complete Drive and static gates pass.

@@ -1209,6 +1209,12 @@ identity; changed replay collides, recovered claims carry it and completed acqui
 retain it for the downstream worker. Nullable upgrade state fails active claim/completion rather
 than inventing a version. This prerequisite writes no canonical Evidence and releases no route.
 
+C17A2g32m-local replays the bounded completed acquisition set into the existing canonical
+reconciliation services. A command ID derived from installation identity, action sequence and exact
+result digest makes both tracked-refresh and newly-visible-document projection idempotent. Each
+result uses its frozen source-authority revision and produces only unauthorized
+`PENDING_GROUNDING` work. Grounding execution, positive authorization and Think remain separate.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1390,6 +1396,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g32j-local — locally complete | Restartable post-promotion effect worker | One invocation leases one typed obligation, dispatches the existing tracked/new-document acquisition with only frozen claim inputs, persists the exact result and replays idle without composing downstream readiness |
 | C17A2g32k-local — locally complete | Restart-safe promotion-to-preparation composition | A completed successor-dependent plan replays exact promotion and idempotently prepares durable effects; restart after promotion cannot lose the obligations, while incomplete/restriction-only plans prepare none |
 | C17A2g32l-local — locally complete | Retry-stable source authority revision | Preparation freezes the positive authority revision used by downstream grounding/access; claims and completions retain it, while changed or missing state fails closed |
+| C17A2g32m-local — locally complete | Guarded completed-result reconciliation | Completed tracked/new-document results replay in action order under deterministic trusted command IDs into canonical Evidence plus unauthorized pending grounding; no route becomes Think-ready |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
