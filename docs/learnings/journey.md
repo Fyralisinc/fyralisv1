@@ -5139,7 +5139,8 @@ does not authorize another Codex CLI call.
   receipt classes are historical contracts only. C17A2g32a-local now claims and completes one
   supported ordered lifecycle action per invocation through the durable journal. Selected-root
   refresh remains disabled, while C17A2g32b-local now stages one exact shared successor receipt per
-  plan under the locked current prior root. Provider capture, worker consumption, promotion,
+  plan under the locked current prior root. C17A2g32c-local captures that successor once and makes
+  it the worker's sole input, including non-promoting root-refresh completion. Promotion,
   post-promotion effects, deployed composition and live provider qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
@@ -21743,3 +21744,30 @@ Lifecycle accounting:
   remain preserved until the consumer migration gate.
 - Deferred: provider-free capture into the stage, worker consumption/root-refresh completion,
   successor promotion, post-promotion effects, live qualification and deployment.
+
+## 2026-10-27 — C17A2g32c joins Drive capture to stage-backed action execution
+
+Tests first replaced the action worker's successor argument with the durable stage. A mock provider
+then proves one bounded capture is raw-custodied and staged, while exact retry returns the stored
+receipt without another HTTP request. Restrictions complete before capture; a missing stage fails
+before any successor-dependent journal claim. Ordered restart uses the stored successor, and
+selected-root refresh writes a typed prior/successor result while the prior root remains current.
+
+No schema changed in this boundary. No promotion, post-promotion document processing, Evidence,
+grounding, route release, Think, deployment activation or live provider access was added.
+
+All 114 Google Drive connector/application tests pass against disposable PostgreSQL. Repository-
+wide Ruff, strict mypy over 281 source files, architecture, public-contract snapshot, release-input,
+touched-file formatting and diff checks pass. The whole-repository formatter remains separately
+non-green on the same 97 pre-existing files.
+
+Lifecycle accounting:
+
+- Added: provider-free successor capture composition and typed selected-root-refresh result.
+- Modified: the lifecycle worker consumes the durable stage and its focused restart tests.
+- Superseded and retired: caller-injected `successor_root_receipt` worker input and the pre-claim
+  rejection of all selected-root refresh actions.
+- Preserved: raw custody, the immutable stage, prior-root current selection, historical receipts,
+  promotion services and all unrelated source/runtime paths.
+- Deferred: terminal staged-successor promotion, idempotent post-promotion document work, deployed
+  composition, live qualification and activation.

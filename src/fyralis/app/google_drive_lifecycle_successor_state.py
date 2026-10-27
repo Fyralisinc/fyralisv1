@@ -14,7 +14,11 @@ from pydantic import Field, model_validator
 from fyralis.connectors import (
     GoogleDriveChangePlanV1,
     GoogleDriveInstallationAuthorityV1,
+    GoogleDriveProviderFreeClientV1,
+    GoogleDriveRawCustody,
     GoogleDriveRootCustodyReceiptV1,
+    RawBroker,
+    custody_google_drive_root_capture_v1,
     google_drive_authority_digest_v1,
     replay_google_drive_root_custody_v1,
 )
@@ -184,6 +188,82 @@ class PostgresGoogleDriveLifecycleSuccessorState:
         if row is None:
             return None
         return _stage_from_json(row[0])
+
+
+class GoogleDriveLifecycleSuccessorCaptureService:
+    """Capture, custody and stage the one successor inventory shared by a plan."""
+
+    def __init__(
+        self,
+        *,
+        client: GoogleDriveProviderFreeClientV1,
+        successors: PostgresGoogleDriveLifecycleSuccessorState,
+        objects: GoogleDriveRawCustody,
+        broker: RawBroker,
+    ) -> None:
+        self._client = client
+        self._successors = successors
+        self._objects = objects
+        self._broker = broker
+
+    def capture_and_stage(
+        self,
+        plan: GoogleDriveChangePlanV1,
+        *,
+        prior_root_receipt: GoogleDriveRootCustodyReceiptV1,
+        authority: GoogleDriveInstallationAuthorityV1,
+    ) -> GoogleDriveLifecycleSuccessorStageV1:
+        value = GoogleDriveChangePlanV1.model_validate(plan.model_dump(mode="python"), strict=True)
+        prior = GoogleDriveRootCustodyReceiptV1.model_validate(
+            prior_root_receipt.model_dump(mode="python"), strict=True
+        )
+        trusted = GoogleDriveInstallationAuthorityV1.model_validate(
+            authority.model_dump(mode="python"), strict=True
+        )
+        authority_digest = google_drive_authority_digest_v1(trusted)
+        if (
+            not trusted.enabled
+            or value.authority_digest != authority_digest
+            or value.installation_generation != trusted.installation_generation
+            or prior.authority_digest != authority_digest
+            or prior.tenant_id != trusted.tenant_id
+            or prior.source_instance_id != trusted.source_instance_id
+            or prior.connector_installation_id != trusted.connector_installation_id
+            or prior.installation_generation != trusted.installation_generation
+            or prior.root_file_id != value.root_file_id
+        ):
+            raise ValueError("Google Drive successor capture authority does not match prior root")
+        plan_digest = _digest(value.model_dump(mode="json"))
+        prior_digest = _digest(prior.model_dump(mode="json"))
+        existing = self._successors.load(trusted.tenant_id, plan_digest)
+        if existing is not None:
+            successor = existing.successor_root_receipt
+            if (
+                existing.prior_root_receipt_digest != prior_digest
+                or successor.authority_digest != authority_digest
+                or successor.tenant_id != trusted.tenant_id
+                or successor.source_instance_id != trusted.source_instance_id
+                or successor.connector_installation_id != trusted.connector_installation_id
+                or successor.installation_generation != trusted.installation_generation
+                or successor.root_file_id != value.root_file_id
+            ):
+                raise ValueError("Google Drive staged successor authority does not match")
+            self._client.assert_current_authority()
+            return existing
+        capture = self._client.capture_selected_root_consistently(value.root_file_id)
+        successor = custody_google_drive_root_capture_v1(
+            capture,
+            trusted,
+            objects=self._objects,
+            broker=self._broker,
+        )
+        return self._successors.stage(
+            value,
+            prior_root_receipt=prior,
+            successor_root_receipt=successor,
+            authority=trusted,
+            objects=self._objects,
+        )
 
 
 def _digest(value: object) -> str:

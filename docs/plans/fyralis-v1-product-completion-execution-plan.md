@@ -1137,6 +1137,16 @@ it. This is deliberately plan-level because file membership actions require the 
 when the provider emitted no explicit root-refresh event. The action worker and provider capture
 remain unchanged until the next boundary consumes this state.
 
+C17A2g32c-local composes that prerequisite through the provider-free path. The capture service
+checks for an exact existing stage before provider I/O, otherwise performs one bounded root capture,
+raw custody and immutable stage. The lifecycle action worker no longer accepts a successor from its
+caller: it validates the exact prior and feeds the stored stage to membership and tracked-file work.
+Fail-closed restriction actions remain claimable before capture; the journal atomically refuses to
+lease successor-dependent actions while the stage is absent, and the worker loads it immediately
+after a successful claim. A `refresh_selected_root` action now records one typed prior/successor
+custody-lineage completion without selecting the successor current. Promotion and all post-
+promotion document work remain separate boundaries.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1308,6 +1318,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g31-local — locally complete | V3 tracked-refresh consumer migration | Reconciliation and authorization accept only the promoted-successor V3 receipt; the executable V2 producer and journal completion path are removed while historical V1/V2 receipt schemas remain readable |
 | C17A2g32a-local — locally complete | Restartable single-action Drive worker core | One call leases and completes one supported ordered lifecycle action through existing typed services; selected-root refresh fails before claim, while promotion and post-promotion effects remain uncomposed |
 | C17A2g32b-local — locally complete | Durable plan-wide successor stage | One exact custodied successor root is immutably staged per admitted plan only while its prior root remains current; every later membership/root-refresh action can converge on that same receipt |
+| C17A2g32c-local — locally complete | Provider-free successor capture and stage-backed actions | Restrictions remain fail-closed before capture; exact retry resumes before provider I/O; successor-dependent actions require the stage and root refresh completes without promotion |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

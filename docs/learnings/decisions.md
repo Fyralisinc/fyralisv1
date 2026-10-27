@@ -11856,3 +11856,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   may silently replace the staged result. This adds one tenant-RLS table and no runtime activation.
 - Evidence: migration replay plus disposable-PostgreSQL exact replay, collision and changed-current-
   root rejection tests.
+
+## DEC-20261027-440 — Lifecycle actions consume only the durable plan successor
+
+- Status: accepted for local/provider-free C17A2g32c; promotion, post-promotion effects, deployed
+  composition and live provider behavior remain unapproved.
+- Context: leaving the action worker's caller-injected successor argument active after adding the
+  durable stage would create two competing successor authorities and make crash recovery dependent
+  on process memory. A retry that recaptures after a completed stage can also observe a later
+  provider state and collide with the already-durable plan history.
+- Decision: capture, custody and stage at most once per plan; exact retry loads the staged receipt
+  before provider I/O. The action worker accepts no successor argument, refuses to claim without an
+  exact staged prior for membership/refresh work, and uses the stored successor for every such
+  action. Restriction actions remain claimable without provider capture. An explicit selected-root
+  refresh completes with a typed custody-lineage result but does not promote state.
+- Consequences: one successor identity now spans capture and ordered action restart. Caller-injected
+  successor authority is retired from the worker. Promotion and document processing remain visible
+  later stages rather than accidental root-refresh side effects.
+- Evidence: mock-provider no-recapture proof and disposable-PostgreSQL restriction-before-capture,
+  missing-stage-before-refresh-claim, worker restart and root-refresh-without-promotion tests.

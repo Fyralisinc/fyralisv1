@@ -7495,3 +7495,13 @@ caller-injected process memory or repeated crawls.
 Future guardrail: custody and durably stage one successor per admitted plan while the exact prior is
 still current. Let every membership/root action consume that identity, promote it only after all
 actions complete, and reject a different successor rather than replacing plan history.
+
+## LRN-20261027-INGESTION-163 — Resume durable acquisition before repeating provider I/O
+
+Once a provider snapshot has been custodied and bound to a plan, retrying acquisition first can
+observe a newer valid snapshot and turn successful crash recovery into a lineage collision. The
+durable result—not the provider—is the first retry authority.
+
+Future guardrail: look up the exact plan result before provider I/O, validate its tenant,
+installation, generation, root and prior lineage, and return it on exact retry. Reject ambiguity;
+never maintain a caller-injected parallel result path.

@@ -82,6 +82,17 @@ class GoogleDriveCustodiedMembershipResultV1(Contract):
     successor_root_receipt_digest: Digest
 
 
+class GoogleDriveSelectedRootRefreshResultV1(Contract):
+    schema_version: Literal["google-drive-selected-root-refresh-result-v1"] = (
+        "google-drive-selected-root-refresh-result-v1"
+    )
+    plan_digest: Digest
+    action_sequence: Annotated[int, Field(ge=0)]
+    root_file_id: str
+    prior_root_receipt_digest: Digest
+    successor_root_receipt_digest: Digest
+
+
 class GoogleDriveVisibilityLossCompletionResultV1(Contract):
     schema_version: Literal["google-drive-visibility-loss-completion-result-v1"] = (
         "google-drive-visibility-loss-completion-result-v1"
@@ -259,6 +270,7 @@ class GoogleDriveLifecycleJournal:
         plan_digest: str,
         worker_id: str,
         lease_until: datetime,
+        require_successor_stage: bool = False,
     ) -> GoogleDriveLifecycleClaimV1 | None:
         if not worker_id or worker_id != worker_id.strip():
             raise ValueError("Google Drive lifecycle worker identity is malformed")
@@ -303,6 +315,18 @@ class GoogleDriveLifecycleJournal:
             if action["action_state"] == "LEASED" and action["lease_expires_at"] > now:
                 return None
             _assert_plan_current(cursor, str(tenant_id), plan)
+            parsed_action = GoogleDriveLifecycleActionV1.model_validate(action["action_payload"])
+            if require_successor_stage and not parsed_action.action.startswith("restrict_"):
+                cursor.execute(
+                    """
+                    SELECT 1
+                    FROM connector_runtime.google_drive_lifecycle_successors
+                    WHERE tenant_id=%s AND plan_digest=%s
+                    """,
+                    (str(tenant_id), plan_digest),
+                )
+                if cursor.fetchone() is None:
+                    raise ValueError("Google Drive lifecycle successor is not staged")
             if action["action_state"] == "LEASED":
                 cursor.execute(
                     """
@@ -356,7 +380,7 @@ class GoogleDriveLifecycleJournal:
         return GoogleDriveLifecycleClaimV1(
             tenant_id=tenant_id,
             plan_digest=plan_digest,
-            action=GoogleDriveLifecycleActionV1.model_validate(action["action_payload"]),
+            action=parsed_action,
             attempt_number=attempt,
             worker_id=worker_id,
             lease_expires_at=lease_until,
@@ -407,6 +431,27 @@ class GoogleDriveLifecycleJournal:
             or value.prior_root_receipt_digest == value.successor_root_receipt_digest
         ):
             raise ValueError("Google Drive membership receipt does not match leased action")
+        return self._complete(leased, value.model_dump(mode="json"))
+
+    def complete_selected_root_refresh(
+        self,
+        claim: GoogleDriveLifecycleClaimV1,
+        receipt: GoogleDriveSelectedRootRefreshResultV1,
+    ) -> GoogleDriveLifecycleCompletionV1:
+        leased = GoogleDriveLifecycleClaimV1.model_validate(
+            claim.model_dump(mode="python"), strict=True
+        )
+        value = GoogleDriveSelectedRootRefreshResultV1.model_validate(
+            receipt.model_dump(mode="python"), strict=True
+        )
+        if (
+            leased.action.action != "refresh_selected_root"
+            or value.plan_digest != leased.plan_digest
+            or value.action_sequence != leased.action.change_sequence
+            or value.root_file_id != leased.action.selected_root_file_id
+            or value.prior_root_receipt_digest == value.successor_root_receipt_digest
+        ):
+            raise ValueError("Google Drive selected-root refresh does not match leased action")
         return self._complete(leased, value.model_dump(mode="json"))
 
     def complete_visibility_loss(
