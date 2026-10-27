@@ -1039,6 +1039,15 @@ unchanged. Retry after restriction is idempotent. This does not infer move, tras
 promote the successor root, restore access, acquire new content, write Evidence, execute grounding,
 release readiness or invoke Think.
 
+C17A2g23-local advances the selected-root inventory only after every lifecycle action in the plan is
+durably complete. It replays the exact plan-bound prior receipt and candidate successor, requires
+every custody-backed membership result to name that same successor receipt, and then uses the
+existing expected-predecessor root compare-and-swap. Exact retry reconstructs the same deterministic
+promotion receipt from the durable current pointer; a pending action, substituted successor or
+competing root advance prevents overwrite. This establishes one plan-wide successor instead of
+letting individual file actions select incompatible inventories. It does not acquire descendant
+content, restore access, project Evidence, execute grounding, release readiness or invoke Think.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1199,6 +1208,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g20-local — locally complete | Typed durable Drive lifecycle results | Restriction, tracked-refresh and untracked-membership leases complete only with identity-matching typed receipts whose canonical payload/digest persist on the action and attempt; opaque completion is removed and tracked visibility loss remains incomplete until restriction proof exists |
 | C17A2g21-local — locally complete | Custody-backed Drive membership completion | Exact current prior and distinct successor root receipts replay from confirmed raw custody before an untracked inspection can complete; both receipt digests and the typed visibility result persist, while successor promotion and every downstream effect remain absent |
 | C17A2g22-local — locally complete | Restriction-first tracked visibility loss | A custodied previously tracked file that is absent from the complete successor receives an idempotent monotonic scope revocation before its refresh lease can complete; still-visible and stale-authority cases remain incomplete, and no provider cause or restoration is inferred |
+| C17A2g23-local — locally complete | Terminal plan-wide successor promotion | Only a fully completed lifecycle plan may compare-and-swap its exact shared successor root into current state; membership results must bind that receipt, retries are deterministic and competing root changes cannot be overwritten |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

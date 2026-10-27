@@ -11659,3 +11659,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   and move/trash/delete cause remains unknown.
 - Evidence: disposable-PostgreSQL tests for restriction-before-completion, exact replay, durable
   combined receipt, still-visible rejection and stale-authority failure, plus the full Drive family.
+
+## DEC-20261027-429 — Promote one shared successor only after the whole plan completes
+
+- Status: accepted for local/provider-free C17A2g23; descendant acquisition, restoration, deployed
+  execution and live provider behavior remain unapproved.
+- Context: document state correctly accepts only the current root receipt. Promoting a successor as
+  soon as one file action completes would stale every remaining lease in a multi-action plan, while
+  allowing each action to choose a successor could combine observations from incompatible crawls.
+- Decision: expose the journal's immutable completed result payloads, require the plan state and all
+  actions to be complete, replay exact prior and successor root custody, require every membership-
+  bearing result to name the same successor receipt, then compare-and-swap the root pointer from the
+  exact prior stable digest. Treat an already-current exact successor as deterministic replay.
+- Consequences: descendant acquisition can subsequently use one current inventory; pending actions,
+  changed successor bytes and concurrent root advancement fail without overwrite. Root selection is
+  the durable state, so no second promotion journal or compatibility path is needed. This transition
+  does not restore authorization or imply that newly visible content has been read.
+- Evidence: disposable-PostgreSQL tests for incomplete-plan rejection, exact bound promotion/replay,
+  successor mismatch and competing-current compare-and-swap behavior, plus full Drive regressions.

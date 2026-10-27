@@ -7386,3 +7386,14 @@ Future guardrail: preserve the neutral visibility fact, apply the idempotent mon
 first, and complete the original action only with a combined observation-plus-effect receipt. If the
 effect succeeds and completion is interrupted, retry the same effect; never compensate by restoring
 access or weakening the journal fence.
+
+## LRN-20261027-INGESTION-153 — A multi-action plan needs one terminal successor inventory
+
+Selecting a successor root per completed file action creates two failures: the first selection
+invalidates remaining plan leases, and concurrent actions can bind downstream state to different
+complete crawls. Both are possible even when every individual custody receipt is valid.
+
+Future guardrail: persist action effects against the unchanged prior head, bind every membership
+observation to one successor identity, and advance the shared root only after the plan is terminal.
+Use compare-and-swap against the exact prior and make already-selected exact replay deterministic;
+do not add another durable journal when the current pointer already supplies recovery state.

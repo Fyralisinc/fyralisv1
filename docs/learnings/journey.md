@@ -21365,3 +21365,38 @@ Lifecycle accounting:
 - Deferred: successor capture/current-root promotion, newly visible document acquisition,
   permission narrowing/restoration, grounding/current authorization for new content, deployment,
   live qualification and activation.
+
+## 2026-10-27 — C17A2g23 promotes one terminal Drive successor per plan
+
+Tests first prove that root state cannot advance while any lifecycle action remains pending. After
+all actions complete, the finalizer replays exact prior and successor custody, verifies that every
+membership-bearing result names the same successor receipt, and compare-and-swaps the current root
+from the plan-bound prior stable digest. Exact replay returns the same promotion contract; a changed
+successor or a competing current-root selection fails without overwrite.
+
+Self-review rejected per-action root promotion because it would invalidate remaining leases and
+allow incompatible complete crawls inside one plan. The finished design uses the existing durable
+current-root pointer as recovery state rather than adding another table. It performs no provider
+read, descendant content/permission custody, authorization restoration, Evidence projection,
+grounding, readiness release, Object mutation or Think execution.
+
+Validation passed all 97 Google Drive connector/application tests against a uniquely named
+disposable PostgreSQL 16/pgvector 0.8.6 database. Repository-wide Ruff rules, strict mypy over 272
+source files, architecture, public-contract snapshot, touched-file formatting and diff checks pass.
+The repository-wide formatter baseline remains separately non-green on 101 unrelated files.
+
+Lifecycle accounting:
+
+- Added: one deterministic successor-promotion receipt/service, one complete-result journal reader
+  and three incomplete/mismatch/compare-and-swap proofs.
+- Modified: the lifecycle journal read surface, product plan and implementation records.
+- Superseded: any future per-action successor promotion. No such runtime path or persisted state
+  existed.
+- Retired or deleted: no schema, migration, configuration, custody object, Evidence, action result
+  or historical receipt. No temporary compatibility path was introduced.
+- Preserved: all action effects against the prior root, restriction-first behavior, raw/current
+  custody, canonical history, the sole READY/Think boundary, other sources and disabled live/runtime
+  composition.
+- Deferred: newly visible descendant content/permission acquisition and selection, permission
+  narrowing/restoration, grounding/current authorization, deployment, live qualification and
+  activation.

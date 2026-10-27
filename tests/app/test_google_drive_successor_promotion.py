@@ -1,0 +1,158 @@
+from __future__ import annotations
+
+import pytest
+
+from fyralis.app.google_drive_successor_promotion import (
+    GoogleDriveLifecycleSuccessorPromotionService,
+)
+from fyralis.connectors import PostgresGoogleDriveRootCustody
+from tests.app.test_google_drive_custodied_membership import (
+    _leased_service,
+    _successor_receipt,
+)
+from tests.app.test_google_drive_tracked_refresh import NOW
+
+
+def test_complete_plan_promotes_exact_bound_successor_and_replays(
+    connection_factory,
+) -> None:
+    (
+        authority,
+        objects,
+        _,
+        prior,
+        successor,
+        plan,
+        journal,
+        claim,
+        membership,
+    ) = _leased_service(connection_factory)
+    roots = PostgresGoogleDriveRootCustody(connection_factory)
+    service = GoogleDriveLifecycleSuccessorPromotionService(
+        roots=roots,
+        journal=journal,
+        objects=objects,
+    )
+
+    with pytest.raises(ValueError, match="plan is not complete"):
+        service.promote(
+            plan,
+            prior_root_receipt=prior,
+            successor_root_receipt=successor,
+            authority=authority,
+            now=NOW,
+        )
+    assert roots.current(authority, "folder-root") == prior
+
+    membership.resolve_and_complete(
+        claim,
+        plan=plan,
+        prior_root_receipt=prior,
+        successor_root_receipt=successor,
+        authority=authority,
+    )
+    promoted = service.promote(
+        plan,
+        prior_root_receipt=prior,
+        successor_root_receipt=successor,
+        authority=authority,
+        now=NOW,
+    )
+    replay = service.promote(
+        plan,
+        prior_root_receipt=prior,
+        successor_root_receipt=successor,
+        authority=authority,
+        now=NOW,
+    )
+
+    assert replay == promoted
+    assert promoted.plan_digest == claim.plan_digest
+    assert promoted.prior_stable_inventory_digest == prior.stable_inventory_digest
+    assert promoted.successor_stable_inventory_digest == successor.stable_inventory_digest
+    assert roots.current(authority, "folder-root") == successor
+
+
+def test_completed_membership_plan_rejects_a_different_successor(
+    connection_factory,
+) -> None:
+    (
+        authority,
+        objects,
+        broker,
+        prior,
+        successor,
+        plan,
+        journal,
+        claim,
+        membership,
+    ) = _leased_service(connection_factory)
+    membership.resolve_and_complete(
+        claim,
+        plan=plan,
+        prior_root_receipt=prior,
+        successor_root_receipt=successor,
+        authority=authority,
+    )
+    different = _successor_receipt(authority, objects, broker, name="Different successor document")
+    service = GoogleDriveLifecycleSuccessorPromotionService(
+        roots=PostgresGoogleDriveRootCustody(connection_factory),
+        journal=journal,
+        objects=objects,
+    )
+
+    with pytest.raises(ValueError, match="does not match completed actions"):
+        service.promote(
+            plan,
+            prior_root_receipt=prior,
+            successor_root_receipt=different,
+            authority=authority,
+            now=NOW,
+        )
+
+
+def test_promotion_rejects_noncurrent_prior_without_changing_root(
+    connection_factory,
+) -> None:
+    (
+        authority,
+        objects,
+        broker,
+        prior,
+        successor,
+        plan,
+        journal,
+        claim,
+        membership,
+    ) = _leased_service(connection_factory)
+    membership.resolve_and_complete(
+        claim,
+        plan=plan,
+        prior_root_receipt=prior,
+        successor_root_receipt=successor,
+        authority=authority,
+    )
+    roots = PostgresGoogleDriveRootCustody(connection_factory)
+    service = GoogleDriveLifecycleSuccessorPromotionService(
+        roots=roots,
+        journal=journal,
+        objects=objects,
+    )
+    competing = _successor_receipt(authority, objects, broker, name="Concurrent successor document")
+    roots.select_current(
+        authority,
+        competing,
+        expected_previous_digest=prior.stable_inventory_digest,
+        objects=objects,
+        now=NOW,
+    )
+
+    with pytest.raises(ValueError, match="prior is not current"):
+        service.promote(
+            plan,
+            prior_root_receipt=prior,
+            successor_root_receipt=successor,
+            authority=authority,
+            now=NOW,
+        )
+    assert roots.current(authority, "folder-root") == competing

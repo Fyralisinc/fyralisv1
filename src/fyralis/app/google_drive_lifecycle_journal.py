@@ -449,6 +449,45 @@ class GoogleDriveLifecycleJournal:
             raise ValueError("Google Drive visibility-loss receipt does not match leased action")
         return self._complete(leased, value.model_dump(mode="json"))
 
+    def completed_result_payloads(
+        self,
+        *,
+        tenant_id: TenantId,
+        plan_digest: str,
+    ) -> tuple[dict[str, object], ...]:
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                SELECT plan_state, action_count
+                FROM connector_runtime.google_drive_lifecycle_plans
+                WHERE tenant_id=%s AND plan_digest=%s
+                """,
+                (str(tenant_id), plan_digest),
+            )
+            plan = cursor.fetchone()
+            if plan is None:
+                raise ValueError("Google Drive lifecycle plan is unknown")
+            cursor.execute(
+                """
+                SELECT action_state, result_payload
+                FROM connector_runtime.google_drive_lifecycle_actions
+                WHERE tenant_id=%s AND plan_digest=%s
+                ORDER BY change_sequence
+                """,
+                (str(tenant_id), plan_digest),
+            )
+            actions = cursor.fetchall()
+        if (
+            plan["plan_state"] != "COMPLETE"
+            or len(actions) != plan["action_count"]
+            or any(
+                action["action_state"] != "COMPLETE" or type(action["result_payload"]) is not dict
+                for action in actions
+            )
+        ):
+            raise ValueError("Google Drive lifecycle plan is not complete")
+        return tuple(action["result_payload"] for action in actions)
+
     def _complete(
         self, claim: GoogleDriveLifecycleClaimV1, payload: dict[str, object]
     ) -> GoogleDriveLifecycleCompletionV1:
