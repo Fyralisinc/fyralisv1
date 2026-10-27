@@ -59,18 +59,29 @@ class GoogleDriveLifecyclePostPromotionCoordinator:
         prior_root_receipt: GoogleDriveRootCustodyReceiptV1,
         authority: GoogleDriveInstallationAuthorityV1,
         permission_policy: GoogleDrivePermissionPolicyV1,
-        authority_version: int,
+        lifecycle_authority_version: int,
+        post_promotion_authority_version: int,
         objects: object,
         worker_id: str,
         lease_until: datetime,
     ) -> GoogleDriveLifecyclePostPromotionRunV1:
+        if (
+            type(lifecycle_authority_version) is not int
+            or type(post_promotion_authority_version) is not int
+            or lifecycle_authority_version < 1
+            or post_promotion_authority_version <= lifecycle_authority_version
+        ):
+            raise ValueError(
+                "Google Drive post-promotion authority version must follow "
+                "lifecycle authority version"
+            )
         lifecycle = self._actions.run_once(
             tenant_id=tenant_id,
             plan=plan,
             stable=stable,
             prior_root_receipt=prior_root_receipt,
             authority=authority,
-            authority_version=authority_version,
+            authority_version=lifecycle_authority_version,
             objects=objects,
             worker_id=worker_id,
             lease_until=lease_until,
@@ -97,7 +108,7 @@ class GoogleDriveLifecyclePostPromotionCoordinator:
             promotion=promotion,
             authority=authority,
             permission_policy=permission_policy,
-            source_authority_version=authority_version,
+            source_authority_version=post_promotion_authority_version,
             objects=objects,
         )
         return GoogleDriveLifecyclePostPromotionRunV1(

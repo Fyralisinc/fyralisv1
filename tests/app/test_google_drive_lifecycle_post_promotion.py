@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+import pytest
+
 from fyralis.app.google_drive_lifecycle_journal import GoogleDriveLifecycleJournal
 from fyralis.app.google_drive_lifecycle_post_promotion import (
     GoogleDriveLifecyclePostPromotionCoordinator,
@@ -102,6 +104,20 @@ def test_coordinator_recovers_promotion_before_preparation_crash(connection_fact
         work=work,
         clock=FrozenClock(NOW),
     )
+    with pytest.raises(ValueError, match="must follow lifecycle authority version"):
+        coordinator.run_once(
+            tenant_id=authority.tenant_id,
+            plan=plan,
+            stable=stable,
+            prior_root_receipt=prior,
+            authority=authority,
+            permission_policy=policy,
+            lifecycle_authority_version=2,
+            post_promotion_authority_version=2,
+            objects=objects,
+            worker_id="invalid-restoration-version",
+            lease_until=NOW + timedelta(minutes=2),
+        )
     recovered = coordinator.run_once(
         tenant_id=authority.tenant_id,
         plan=plan,
@@ -109,7 +125,8 @@ def test_coordinator_recovers_promotion_before_preparation_crash(connection_fact
         prior_root_receipt=prior,
         authority=authority,
         permission_policy=policy,
-        authority_version=2,
+        lifecycle_authority_version=2,
+        post_promotion_authority_version=3,
         objects=objects,
         worker_id="recover-post-promotion-preparation",
         lease_until=NOW + timedelta(minutes=2),

@@ -1229,6 +1229,13 @@ exact set. The source-authority revision comes only from the frozen completion. 
 runs grounding nor claims Think work; the shared exact-grounding worker and C8 evaluator remain the
 sole owners of those effects.
 
+C17A2g32p-local proves the concrete order with one bounded local runner: advance at most one
+lifecycle action, execute at most one prepared provider effect, reconcile completed results, run one
+existing shared grounding batch only when this plan has pending work, and re-evaluate authorization.
+The runner has no drain loop and no deployment wiring. Lifecycle restriction and post-promotion
+restoration now require distinct explicit trusted authority revisions, with restoration strictly
+later; reusing one revision fails before lifecycle mutation instead of colliding after grounding.
+
 ### P7F: Object-resolution hardening after the functional V1 path
 
 Once the backbone and selected source rows can complete end to end with exact source-reference
@@ -1413,6 +1420,7 @@ fetchers or manifests alone do not meet this gate.
 | C17A2g32m-local — locally complete | Guarded completed-result reconciliation | Completed tracked/new-document results replay in action order under deterministic trusted command IDs into canonical Evidence plus unauthorized pending grounding; no route becomes Think-ready |
 | C17A2g32n-local — locally complete | Typed post-grounding readiness inspection | Both authorization paths derive tenant scope from validated reconciliation and report complete only for the exact full guarded work set; the check itself mutates nothing |
 | C17A2g32o-local — locally complete | Typed post-grounding authorization worker | Ordered durable completions replay through reconciliation; incomplete exact grounding returns `pending_grounding`, while complete current work delegates to the existing fail-closed authorizer with its frozen source-authority revision. The worker does not run grounding or claim Think |
+| C17A2g32p-local — locally complete | Bounded local lifecycle ordering | One provider-free runner orders one lifecycle action, one effect, reconciliation, one shared grounding batch and authorization without a drain loop. Restriction and later restoration use explicit increasing authority revisions, and replay is idle/idempotent |
 | C17A2…live | Google Drive source certification | Live change-feed/revision behavior, effective-access limits, lifecycle, canonical projection, load and an approved live shadow remain required |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |

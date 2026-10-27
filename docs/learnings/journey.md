@@ -5156,8 +5156,9 @@ does not authorize another Codex CLI call.
   both authorization paths without mutating access. C17A2g32o now replays that durable completed
   set through a typed pending/authorized worker: incomplete items remain unauthorized, while exact
   grounded current items delegate to the existing fail-closed authorizers with their frozen
-  authority revision. Local lifecycle ordering, deployed composition and live provider
-  qualification remain open.
+  authority revision. C17A2g32p orders those existing components in one bounded local runner and
+  corrects restriction/restoration to require distinct increasing authority revisions. A mixed-plan
+  interruption/replay proof, deployed composition and live provider qualification remain open.
 
 ## 2026-08-17 — Exact State lineage passed; batch-10 longitudinal live quality did not
 
@@ -22102,3 +22103,37 @@ against disposable PostgreSQL. Architecture, contract snapshot, release inputs, 
 Ruff and strict mypy over 286 source files pass; touched files are formatted. Explicit mypy over
 the new test plus its imported untyped test helpers remains non-green with the known test-typing
 baseline, and the whole-repository formatter remains non-green on the same 97 pre-existing files.
+
+## 2026-10-27 — C17A2g32p proves bounded local lifecycle ordering
+
+One provider-free local runner now advances at most one lifecycle action and one post-promotion
+effect, reconciles the durable completed set, invokes one existing shared grounding batch only when
+that plan has pending work, and rechecks authorization. Exact replay returns idle lifecycle/effect,
+observes the already-authorized result and skips grounding. There is no unbounded drain loop or
+deployed composition.
+
+The first real ordering test exposed that the earlier lifecycle coordinator reused one authority
+revision for the revocation and later restoration. C8 correctly rejected the conflicting access
+states. The contract now requires a separately named later post-promotion revision and rejects an
+equal/reversed value before lifecycle mutation; the proof moves the tracked file from revision-2
+revoked to revision-3 allowed.
+
+Lifecycle accounting:
+
+- Added: one bounded local runner, typed run/grounding receipts and one real tracked-refresh
+  source-to-authorization ordering/replay test.
+- Modified: the lifecycle/post-promotion coordinator now accepts explicit lifecycle and later
+  post-promotion authority revisions; its sole existing caller test proves the new guard.
+- Superseded: the unusable same-revision restriction/restoration call contract. No compatibility
+  path remains because no runtime composition consumed it.
+- Preserved: every lifecycle/effect/reconciliation/grounding/authorization implementation,
+  migrations, historical receipts, provider contracts and C8 conflict semantics.
+- No change: database schema, provider protocol, canonical contracts outside this local run receipt,
+  Think execution, configuration, deployment or live activation.
+- Deferred: bounded mixed-plan interruption/replay, deployed scheduling and live provider
+  qualification.
+
+Validation: the focused ordering/version tests and all 132 Google Drive connector/application tests
+pass against disposable PostgreSQL. Architecture, contract snapshot, release inputs,
+repository-wide Ruff and strict mypy over 287 source files pass; touched files are formatted. The
+whole-repository formatter remains explicitly non-green on the same 97 pre-existing files.

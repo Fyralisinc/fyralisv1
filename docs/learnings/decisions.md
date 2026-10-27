@@ -12077,3 +12077,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: provider-free tracked/new-document tests prove pending has no positive access effect,
   post-grounding authorization, exact replay and preservation of authority versions 3 and 7; all
   131 Drive tests and repository static gates pass.
+
+## DEC-20261027-453 — Lifecycle restriction and restoration use distinct authority revisions
+
+- Status: accepted for local/provider-free C17A2g32p; deployed scheduling and live provider
+  behavior remain unapproved.
+- Context: the first full local ordering proof showed that the lifecycle coordinator passed one
+  revision to both file-scope revocation and later restoration. C8 correctly rejects different
+  access states at one revision, so the composed path could ground successfully and then fail with
+  an authority-version conflict.
+- Decision: require separately named lifecycle and post-promotion authority revisions at the
+  coordinator boundary, and require the restoration revision to be strictly later before executing
+  any lifecycle action. Freeze only the later revision into post-promotion work. A bounded local
+  runner may order one action, one effect, reconciliation, one shared grounding batch and
+  authorization per invocation; it is not a deployed drain loop.
+- Consequences: callers must obtain both trusted revisions rather than relying on arithmetic
+  inference. The existing C8 monotonic head rules remain unchanged, replay is idempotent, and the
+  shared grounding worker and C8 evaluator remain the only grounding/readiness authorities.
+- Evidence: the same-version regression fails before mutation; the real tracked-refresh path moves
+  from revision-2 revoked to revision-3 allowed and replays with idle lifecycle/effect and no second
+  grounding batch. All 132 Drive tests and repository static gates pass.
