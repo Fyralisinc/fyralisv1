@@ -52,6 +52,11 @@ dated journey entries are append-only and preserve what happened, including mist
   existing compare-and-swap state persists it without a second table or migration. Exact readers
   discriminate Docs from mixed payloads, and disposable PostgreSQL proves replay, generation
   fencing, tamper detection and stale-predecessor rejection. Positive authorization remains absent.
+- C17A3k extends the existing post-grounding authorizer across the same exact Docs/mixed union used
+  by projection and grounding. Mixed routes release only while their full versioned selection is
+  the locked current head, all guarded grounding is complete and the frozen authority version
+  matches. Stale selection and pre-grounding attempts remain closed; lifecycle composition remains
+  absent.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22467,3 +22472,29 @@ Lifecycle accounting:
 Validation: the six Docs/mixed state tests pass against disposable PostgreSQL; Ruff, strict mypy,
 architecture and contract snapshots pass at closeout. No provider or model access occurred; the
 unrelated deployment-fixture baseline remains under C17A3d.
+
+## 2026-10-28 — C17A3k authorizes only grounded current mixed content
+
+The sole Drive post-grounding authorization service and authorization projector now accept the
+same exact Docs/mixed adaptation union already used by canonical projection and grounding. The
+service locks the type-appropriate current selection, replays its raw custody and permissions,
+rejects stale selection identity, requires every guarded grounding item complete and validates the
+frozen source-authority version before releasing any route through the shared coordinator.
+
+Lifecycle accounting:
+
+- Added: one disposable-PostgreSQL end-to-end mixed authorization proof covering stale selection,
+  pre-grounding denial and complete positive release.
+- Modified: the existing current authorization service and shared projector accept exact
+  mixed-file contracts; Docs behavior and result contracts are unchanged.
+- Superseded, retired or deleted: nothing; no parallel authorizer, access table or route exists.
+- Preserved: schemas, migrations, historical receipts, one current head, shared grounding/access
+  evaluators, Docs lifecycle, Think and disabled deployment state.
+- No change: provider access, credentials, OCR, lifecycle acquisition/composition, model calls or
+  production claims.
+- Deferred: mixed-content lifecycle composition, representative load and live Google qualification.
+
+Validation: focused mixed selection-to-authorization and full mixed projection tests pass against
+disposable PostgreSQL; complete Drive regression, Ruff, strict mypy, architecture and contract
+checks pass at closeout. No provider or model access occurred; the unrelated deployment-fixture
+baseline remains under C17A3d.

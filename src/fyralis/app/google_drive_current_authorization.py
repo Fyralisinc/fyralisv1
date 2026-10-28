@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from typing import Any, Literal
 
 from psycopg import Connection
@@ -8,8 +9,10 @@ from pydantic import model_validator
 
 from fyralis.connectors import (
     GoogleDriveCurrentDocumentSelectionV1,
+    GoogleDriveCurrentFileSelectionV1,
     GoogleDriveDocumentAdaptationV1,
     GoogleDriveInstallationAuthorityV1,
+    GoogleDriveMixedContentAdaptationV1,
     PostgresGoogleDriveDocumentState,
 )
 from fyralis.foundation import Clock, Contract, EvidenceId, PrincipalContext, TenantId
@@ -23,6 +26,8 @@ from .google_drive_grounding import (
 )
 
 ConnectionFactory = Callable[[], Connection[Any]]
+Selection = GoogleDriveCurrentDocumentSelectionV1 | GoogleDriveCurrentFileSelectionV1
+Adaptation = GoogleDriveDocumentAdaptationV1 | GoogleDriveMixedContentAdaptationV1
 
 
 class GoogleDriveCurrentDocumentAuthorizationResultV1(Contract):
@@ -61,7 +66,7 @@ class GoogleDriveCurrentDocumentAuthorizationService:
 
     def authorize(
         self,
-        selection: GoogleDriveCurrentDocumentSelectionV1,
+        selection: Selection,
         projection: GoogleDriveDocumentProjectionReceiptV1,
         bridge: GoogleDriveDocumentGroundingBridgeReceiptV1,
         *,
@@ -70,18 +75,14 @@ class GoogleDriveCurrentDocumentAuthorizationService:
         principal: PrincipalContext,
         authority_version: int,
     ) -> GoogleDriveCurrentDocumentAuthorizationResultV1:
-        selected = GoogleDriveCurrentDocumentSelectionV1.model_validate(
-            selection.model_dump(mode="python"), strict=True
-        )
+        selected = _trusted_selection(selection)
         projected = GoogleDriveDocumentProjectionReceiptV1.model_validate(
             projection.model_dump(mode="python"), strict=True
         )
         bridged = GoogleDriveDocumentGroundingBridgeReceiptV1.model_validate(
             bridge.model_dump(mode="python"), strict=True
         )
-        with self._documents.locked_current_adaptation(
-            authority, selected.file_id, objects=objects
-        ) as current:
+        with self._locked_current(selected, authority=authority, objects=objects) as current:
             if current is None or current[0] != selected:
                 raise ValueError("Google Drive input is not the current document selection")
             _, adaptation = current
@@ -114,7 +115,7 @@ class GoogleDriveCurrentDocumentAuthorizationService:
 
     def _require_complete_grounding(
         self,
-        adaptation: GoogleDriveDocumentAdaptationV1,
+        adaptation: Adaptation,
         bridge: GoogleDriveDocumentGroundingBridgeReceiptV1,
     ) -> None:
         if not self.grounding_complete(
@@ -148,9 +149,28 @@ class GoogleDriveCurrentDocumentAuthorizationService:
             for state in states.values()
         )
 
+    @contextmanager
+    def _locked_current(
+        self,
+        selection: Selection,
+        *,
+        authority: GoogleDriveInstallationAuthorityV1,
+        objects: object,
+    ) -> Iterator[tuple[Selection, Adaptation] | None]:
+        if type(selection) is GoogleDriveCurrentDocumentSelectionV1:
+            with self._documents.locked_current_adaptation(
+                authority, selection.file_id, objects=objects
+            ) as current:
+                yield current
+            return
+        with self._documents.locked_current_file_adaptation(
+            authority, selection.file_id, objects=objects
+        ) as current_file:
+            yield current_file
+
 
 def _validate_projection(
-    adaptation: GoogleDriveDocumentAdaptationV1,
+    adaptation: Adaptation,
     projection: GoogleDriveDocumentProjectionReceiptV1,
     bridge: GoogleDriveDocumentGroundingBridgeReceiptV1,
 ) -> None:
@@ -168,3 +188,15 @@ def _validate_projection(
         or len(bridge.grounding_work_ids) != len(bridge.route_event_ids)
     ):
         raise ValueError("Google Drive projection differs from current document")
+
+
+def _trusted_selection(selection: Selection) -> Selection:
+    if type(selection) is GoogleDriveCurrentDocumentSelectionV1:
+        return GoogleDriveCurrentDocumentSelectionV1.model_validate(
+            selection.model_dump(mode="python"), strict=True
+        )
+    if type(selection) is GoogleDriveCurrentFileSelectionV1:
+        return GoogleDriveCurrentFileSelectionV1.model_validate(
+            selection.model_dump(mode="python"), strict=True
+        )
+    raise TypeError("Google Drive authorization requires an exact current selection")

@@ -1,15 +1,23 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import cast
 
 import psycopg
+import pytest
 from psycopg import Connection
 
+from fyralis.app.google_drive_current_authorization import (
+    GoogleDriveCurrentDocumentAuthorizationService,
+)
 from fyralis.app.google_drive_documents import GoogleDriveDocumentProjectionService
 from fyralis.app.google_drive_grounding import GoogleDriveDocumentGroundingBridge
-from fyralis.connectors import adapt_google_drive_mixed_content_v1
+from fyralis.app.grounding import ExactGroundingWorker
+from fyralis.connectors import (
+    PostgresGoogleDriveDocumentState,
+    adapt_google_drive_mixed_content_v1,
+)
 from fyralis.evidence import (
     DocumentIngestReceipt,
     EvidenceLedger,
@@ -19,6 +27,7 @@ from fyralis.evidence import (
 )
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId
 from tests.connectors.test_google_drive_mixed_content_adapter import _inputs
+from tests.connectors.test_google_drive_mixed_state_postgres import _registered_inputs
 
 
 def test_mixed_drive_projection_accepts_shared_occurrence_provider_free() -> None:
@@ -202,3 +211,98 @@ def test_mixed_drive_projection_enters_shared_grounding_fail_closed(
         ).fetchone()
     assert states == [("PENDING_GROUNDING",)] * len(bridged.grounding_work_ids)
     assert ready == (0,)
+
+
+def test_only_grounded_current_mixed_selection_releases_routes(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    now = datetime(2030, 1, 1, tzinfo=UTC)
+    _, permission, file, root, authority, policy, objects = _registered_inputs(
+        connection_factory
+    )
+    state = PostgresGoogleDriveDocumentState(connection_factory)
+    selected = state.select_current_file(
+        authority,
+        file,
+        permission,
+        root,
+        policy,
+        observed_at=now,
+        expected_previous_digest=None,
+        objects=objects,
+        now=now,
+    )
+    adaptation = state.current_file_adaptation(authority, file.file_id, objects=objects)
+    assert adaptation is not None
+    evidence = EvidenceLedger(connection_factory, clock=FrozenClock(now))
+    evidence.register_source(
+        SourceDescriptor(
+            tenant_id=adaptation.occurrence.tenant_id,
+            source_instance_id=adaptation.occurrence.source_instance_id,
+            descriptor_version=1,
+            source_type="google_drive",
+            semantic_role="company knowledge document",
+            authority_notes="provider-free governed Google Drive capture",
+            freshness_notes="complete mixed content and permission-fenced revision",
+            revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+        )
+    )
+    principal = PrincipalContext(
+        tenant_id=adaptation.occurrence.tenant_id,
+        principal_id=PrincipalId("principal-alice"),
+        compartments=frozenset({"drive-folder-root"}),
+        policy_version=1,
+    )
+    projection = GoogleDriveDocumentProjectionService(evidence).project(
+        adaptation,
+        principal=principal,
+        command_id="google-drive-sheet-child-current-r1",
+    )
+    bridge = GoogleDriveDocumentGroundingBridge(
+        connection_factory, evidence, clock=FrozenClock(now)
+    ).bridge(adaptation, projection, authority=authority, source_authority_version=1)
+    service = GoogleDriveCurrentDocumentAuthorizationService(
+        connection_factory,
+        current_documents=state,
+        clock=FrozenClock(now),
+    )
+
+    with pytest.raises(ValueError, match="not the current document selection"):
+        service.authorize(
+            selected.model_copy(update={"observed_at": now + timedelta(seconds=1)}),
+            projection,
+            bridge,
+            authority=authority,
+            objects=objects,
+            principal=principal,
+            authority_version=1,
+        )
+
+    with pytest.raises(ValueError, match="grounding is not complete"):
+        service.authorize(
+            selected,
+            projection,
+            bridge,
+            authority=authority,
+            objects=objects,
+            principal=principal,
+            authority_version=1,
+        )
+
+    ExactGroundingWorker(connection_factory, evidence, clock=FrozenClock(now)).run_batch(
+        worker_id="mixed-drive-grounder",
+        limit=100,
+        lease_until=now + timedelta(minutes=1),
+    )
+    authorized = service.authorize(
+        selected,
+        projection,
+        bridge,
+        authority=authority,
+        objects=objects,
+        principal=principal,
+        authority_version=1,
+    )
+
+    assert authorized.ready_route_event_ids == tuple(sorted(bridge.route_event_ids))
+    assert len(authorized.ready_evidence_ids) == projection.document.section_count

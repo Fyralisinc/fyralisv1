@@ -396,15 +396,24 @@ class GoogleDriveDocumentAuthorizationProjector:
 
     def project(
         self,
-        adaptation: GoogleDriveDocumentAdaptationV1,
+        adaptation: GoogleDriveDocumentAdaptationV1 | GoogleDriveMixedContentAdaptationV1,
         bridge: GoogleDriveDocumentGroundingBridgeReceiptV1,
         *,
         authority: GoogleDriveInstallationAuthorityV1,
         authority_version: int,
     ) -> GoogleDriveDocumentAuthorizationProjectionReceiptV1:
-        value = GoogleDriveDocumentAdaptationV1.model_validate(
-            adaptation.model_dump(mode="python"), strict=True
-        )
+        if type(adaptation) is GoogleDriveDocumentAdaptationV1:
+            value: GoogleDriveDocumentAdaptationV1 | GoogleDriveMixedContentAdaptationV1 = (
+                GoogleDriveDocumentAdaptationV1.model_validate(
+                    adaptation.model_dump(mode="python"), strict=True
+                )
+            )
+        elif type(adaptation) is GoogleDriveMixedContentAdaptationV1:
+            value = GoogleDriveMixedContentAdaptationV1.model_validate(
+                adaptation.model_dump(mode="python"), strict=True
+            )
+        else:
+            raise TypeError("Google Drive authorization requires an exact adaptation contract")
         bridged = GoogleDriveDocumentGroundingBridgeReceiptV1.model_validate(
             bridge.model_dump(mode="python"), strict=True
         )
