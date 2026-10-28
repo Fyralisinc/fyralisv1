@@ -46,6 +46,12 @@ from fyralis.connectors.google_drive.lifecycle import (
     plan_google_drive_change_page_v1,
     resolve_google_drive_membership_v1,
 )
+from fyralis.connectors.google_drive.mixed_content import (
+    GoogleDriveMixedContentLimitsV1,
+    GoogleDriveMixedContentNormalizationV1,
+    GoogleDriveMixedNormalizationStatusV1,
+    normalize_google_drive_mixed_file_custody_v1,
+)
 from fyralis.connectors.google_drive.normalization import (
     GoogleDocsStructuralNormalizationV1,
     GoogleDriveDocumentNormalizationError,
@@ -132,6 +138,9 @@ __all__ = [
     "GoogleDriveInventoryCoverageV1",
     "GoogleDriveLifecycleActionV1",
     "GoogleDriveMembershipResolutionV1",
+    "GoogleDriveMixedContentLimitsV1",
+    "GoogleDriveMixedContentNormalizationV1",
+    "GoogleDriveMixedNormalizationStatusV1",
     "GoogleDrivePdfLimitsV1",
     "GoogleDrivePdfParseStatusV1",
     "GoogleDrivePdfParseV1",
@@ -169,6 +178,7 @@ __all__ = [
     "google_drive_selected_root_resources_v1",
     "google_drive_stable_inventory_digest_v1",
     "normalize_google_drive_document_custody_v1",
+    "normalize_google_drive_mixed_file_custody_v1",
     "normalize_google_drive_sheet_response_v1",
     "parse_google_drive_pdf_v1",
     "plan_google_drive_change_page_v1",

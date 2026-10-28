@@ -6103,6 +6103,430 @@
       "requires_restriction"
     ]
   },
+  "fyralis.connectors.google_drive.mixed_content.GoogleDriveMixedContentLimitsV1": {
+    "$defs": {
+      "GoogleDrivePdfLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_bytes": {
+            "default": 100000000,
+            "maximum": 2000000000,
+            "minimum": 1,
+            "title": "Max Bytes",
+            "type": "integer"
+          },
+          "max_page_characters": {
+            "default": 1000000,
+            "maximum": 10000000,
+            "minimum": 1,
+            "title": "Max Page Characters",
+            "type": "integer"
+          },
+          "max_pages": {
+            "default": 5000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_total_characters": {
+            "default": 20000000,
+            "maximum": 100000000,
+            "minimum": 1,
+            "title": "Max Total Characters",
+            "type": "integer"
+          }
+        },
+        "title": "GoogleDrivePdfLimitsV1",
+        "type": "object"
+      },
+      "GoogleDriveSheetLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_cell_characters": {
+            "default": 100000,
+            "maximum": 1000000,
+            "minimum": 1,
+            "title": "Max Cell Characters",
+            "type": "integer"
+          },
+          "max_cells_scanned": {
+            "default": 2000000,
+            "maximum": 20000000,
+            "minimum": 1,
+            "title": "Max Cells Scanned",
+            "type": "integer"
+          },
+          "max_data_ranges": {
+            "default": 10000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Data Ranges",
+            "type": "integer"
+          },
+          "max_nonempty_cells": {
+            "default": 1000000,
+            "maximum": 10000000,
+            "minimum": 1,
+            "title": "Max Nonempty Cells",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "default": 32000000,
+            "maximum": 1000000000,
+            "minimum": 1,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_rows_per_range": {
+            "default": 100000,
+            "maximum": 1000000,
+            "minimum": 1,
+            "title": "Max Rows Per Range",
+            "type": "integer"
+          },
+          "max_sheets": {
+            "default": 1000,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Max Sheets",
+            "type": "integer"
+          }
+        },
+        "title": "GoogleDriveSheetLimitsV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "max_text_characters": {
+        "default": 20000000,
+        "maximum": 100000000,
+        "minimum": 1,
+        "title": "Max Text Characters",
+        "type": "integer"
+      },
+      "pdf": {
+        "$ref": "#/$defs/GoogleDrivePdfLimitsV1"
+      },
+      "sheet": {
+        "$ref": "#/$defs/GoogleDriveSheetLimitsV1"
+      }
+    },
+    "required": []
+  },
+  "fyralis.connectors.google_drive.mixed_content.GoogleDriveMixedContentNormalizationV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "DocumentBlock": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "heading_level": {
+            "anyOf": [
+              {
+                "maximum": 6,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Heading Level"
+          },
+          "kind": {
+            "$ref": "#/$defs/DocumentBlockKind"
+          },
+          "native_block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Native Block Id"
+          },
+          "parent_native_block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Native Block Id"
+          },
+          "source_locator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Locator"
+          },
+          "text": {
+            "default": "",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "DocumentBlock",
+        "type": "object"
+      },
+      "DocumentBlockKind": {
+        "enum": [
+          "heading",
+          "paragraph",
+          "list_item",
+          "table",
+          "code",
+          "quote",
+          "callout",
+          "separator"
+        ],
+        "title": "DocumentBlockKind",
+        "type": "string"
+      },
+      "GoogleDriveMixedNormalizationStatusV1": {
+        "enum": [
+          "normalized",
+          "ocr_required",
+          "encrypted",
+          "malformed",
+          "limit_exceeded",
+          "empty"
+        ],
+        "title": "GoogleDriveMixedNormalizationStatusV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "blocks": {
+        "items": {
+          "$ref": "#/$defs/DocumentBlock"
+        },
+        "title": "Blocks",
+        "type": "array"
+      },
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Content Digest",
+        "type": "string"
+      },
+      "content_family": {
+        "enum": [
+          "google_sheet",
+          "pdf",
+          "text"
+        ],
+        "title": "Content Family",
+        "type": "string"
+      },
+      "file_custody_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "File Custody Digest",
+        "type": "string"
+      },
+      "file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "File Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "interpreter": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Interpreter",
+        "type": "string"
+      },
+      "interpreter_version": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Interpreter Version",
+        "type": "string"
+      },
+      "inventory_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Inventory Digest",
+        "type": "string"
+      },
+      "metadata_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Metadata Digest",
+        "type": "string"
+      },
+      "normalization_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Normalization Digest",
+        "type": "string"
+      },
+      "root_access_ceiling": {
+        "$ref": "#/$defs/AccessLabel"
+      },
+      "root_receipt_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Root Receipt Digest",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "google-drive-mixed-content-normalization-v1",
+        "default": "google-drive-mixed-content-normalization-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "selected_root_file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "Selected Root File Id",
+        "type": "string"
+      },
+      "source_created_at": {
+        "format": "date-time",
+        "title": "Source Created At",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "source_locator": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Source Locator",
+        "type": "string"
+      },
+      "source_updated_at": {
+        "format": "date-time",
+        "title": "Source Updated At",
+        "type": "string"
+      },
+      "stable_inventory_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Stable Inventory Digest",
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/$defs/GoogleDriveMixedNormalizationStatusV1"
+      },
+      "structural_content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Structural Content Digest",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Title",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "authority_digest",
+      "selected_root_file_id",
+      "file_id",
+      "stable_inventory_digest",
+      "inventory_digest",
+      "root_receipt_digest",
+      "file_custody_digest",
+      "metadata_digest",
+      "content_digest",
+      "content_family",
+      "status",
+      "title",
+      "source_locator",
+      "source_created_at",
+      "source_updated_at",
+      "root_access_ceiling",
+      "interpreter",
+      "interpreter_version",
+      "blocks",
+      "structural_content_digest",
+      "normalization_digest"
+    ]
+  },
   "fyralis.connectors.google_drive.normalization.GoogleDocsStructuralNormalizationV1": {
     "$defs": {
       "AccessLabel": {

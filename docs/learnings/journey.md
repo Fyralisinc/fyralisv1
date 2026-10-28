@@ -31,6 +31,10 @@ dated journey entries are append-only and preserve what happened, including mist
   snapshots. Changed permissions fail closed; stable pages are raw-custodied and digest-bound to
   the exact file-content receipt. This establishes source access evidence but does not yet map it
   into entitlements, canonical Evidence, lifecycle workers or Think routes.
+- C17A3f replays exact file custody into one mixed-content structural result. Sheets retain their
+  workbook/sheet/A1/formula blocks, UTF-8 text gains stable title/body blocks, and text-bearing PDFs
+  gain page blocks. Image-only, encrypted, malformed, empty and over-limit content remains a typed
+  block-free parked outcome. No result yet claims entitlement, Evidence, readiness or Think.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22316,3 +22320,29 @@ Lifecycle accounting:
 Validation: focused permission/custody tests, the complete Drive and shared HTTP regression suite,
 repository Ruff, strict mypy, architecture and contract checks pass at closeout. The unrelated
 deployment-fixture baseline remains non-green as recorded under C17A3d.
+
+## 2026-10-28 — C17A3f composes exact custody with mixed-content interpretation
+
+One deterministic normalizer now starts by replaying exact root and file custody, re-derives the
+inventory manifest and selected-root access ceiling, then dispatches to the existing bounded Sheet
+or PDF core or a strict bounded UTF-8 text path. Successful results use the shared `DocumentBlock`
+shape and stable source locators. PDF OCR/encryption/malformed/limit outcomes and malformed, empty
+or over-limit text remain typed block-free results, making them measurable without fabricating
+canonical content.
+
+Lifecycle accounting:
+
+- Added: mixed-content normalization/status/limit contracts, exact custody composition and focused
+  Sheet, parsed-PDF, image-only-PDF and text tests.
+- Modified: public connector exports and contract snapshot.
+- Superseded or retired: nothing; the Docs structural normalizer remains unchanged and active.
+- Preserved: exact raw/permission custody, parser cores, migrations, historical receipts, canonical
+  Docs, lifecycle/access/Think behavior and disabled deployment state.
+- No change: entitlement derivation, Evidence persistence, Object grounding, route release, OCR,
+  provider credentials, deployed workers or production claims.
+- Deferred: mixed-content entitlement/occurrence adaptation, canonical projection, lifecycle
+  execution, representative load and live Google qualification.
+
+Validation: focused mixed-content tests, the complete Drive/shared-HTTP regressions, Ruff, strict
+mypy, architecture and contract snapshots pass at closeout. No provider or model access occurred;
+the unrelated deployment-fixture baseline remains as recorded under C17A3d.
