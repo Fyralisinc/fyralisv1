@@ -5382,6 +5382,359 @@
       "permission_custody_digest"
     ]
   },
+  "fyralis.connectors.google_drive.content.GoogleDriveFileManifestV1": {
+    "$defs": {
+      "GoogleDriveContentDispositionV1": {
+        "enum": [
+          "structured_api",
+          "blob_download",
+          "control_only",
+          "unsupported"
+        ],
+        "title": "GoogleDriveContentDispositionV1",
+        "type": "string"
+      },
+      "GoogleDriveContentFamilyV1": {
+        "enum": [
+          "google_doc",
+          "google_sheet",
+          "pdf",
+          "text",
+          "folder",
+          "shortcut",
+          "unsupported"
+        ],
+        "title": "GoogleDriveContentFamilyV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "content_family": {
+        "$ref": "#/$defs/GoogleDriveContentFamilyV1"
+      },
+      "created_time": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Created Time",
+        "type": "string"
+      },
+      "depth": {
+        "maximum": 1000,
+        "minimum": 0,
+        "title": "Depth",
+        "type": "integer"
+      },
+      "disposition": {
+        "$ref": "#/$defs/GoogleDriveContentDispositionV1"
+      },
+      "file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "File Id",
+        "type": "string"
+      },
+      "mime_type": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Mime Type",
+        "type": "string"
+      },
+      "modified_time": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Modified Time",
+        "type": "string"
+      },
+      "name": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Name",
+        "type": "string"
+      },
+      "parent_file_id": {
+        "anyOf": [
+          {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Parent File Id"
+      },
+      "schema_version": {
+        "const": "google-drive-file-manifest-v1",
+        "default": "google-drive-file-manifest-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "selected_root_file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "Selected Root File Id",
+        "type": "string"
+      },
+      "shared_drive_id": {
+        "anyOf": [
+          {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Shared Drive Id"
+      },
+      "unsupported_reason": {
+        "anyOf": [
+          {
+            "const": "unsupported_mime_type",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Unsupported Reason"
+      }
+    },
+    "required": [
+      "selected_root_file_id",
+      "file_id",
+      "parent_file_id",
+      "shared_drive_id",
+      "name",
+      "mime_type",
+      "created_time",
+      "modified_time",
+      "depth",
+      "content_family",
+      "disposition"
+    ]
+  },
+  "fyralis.connectors.google_drive.content.GoogleDriveInventoryCoverageV1": {
+    "$defs": {
+      "GoogleDriveContentDispositionV1": {
+        "enum": [
+          "structured_api",
+          "blob_download",
+          "control_only",
+          "unsupported"
+        ],
+        "title": "GoogleDriveContentDispositionV1",
+        "type": "string"
+      },
+      "GoogleDriveContentFamilyV1": {
+        "enum": [
+          "google_doc",
+          "google_sheet",
+          "pdf",
+          "text",
+          "folder",
+          "shortcut",
+          "unsupported"
+        ],
+        "title": "GoogleDriveContentFamilyV1",
+        "type": "string"
+      },
+      "GoogleDriveFileManifestV1": {
+        "additionalProperties": false,
+        "description": "One inventory file classified without acquiring or interpreting its content.",
+        "properties": {
+          "content_family": {
+            "$ref": "#/$defs/GoogleDriveContentFamilyV1"
+          },
+          "created_time": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Created Time",
+            "type": "string"
+          },
+          "depth": {
+            "maximum": 1000,
+            "minimum": 0,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "disposition": {
+            "$ref": "#/$defs/GoogleDriveContentDispositionV1"
+          },
+          "file_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "File Id",
+            "type": "string"
+          },
+          "mime_type": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "modified_time": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Modified Time",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_file_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent File Id"
+          },
+          "schema_version": {
+            "const": "google-drive-file-manifest-v1",
+            "default": "google-drive-file-manifest-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "selected_root_file_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Selected Root File Id",
+            "type": "string"
+          },
+          "shared_drive_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared Drive Id"
+          },
+          "unsupported_reason": {
+            "anyOf": [
+              {
+                "const": "unsupported_mime_type",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unsupported Reason"
+          }
+        },
+        "required": [
+          "selected_root_file_id",
+          "file_id",
+          "parent_file_id",
+          "shared_drive_id",
+          "name",
+          "mime_type",
+          "created_time",
+          "modified_time",
+          "depth",
+          "content_family",
+          "disposition"
+        ],
+        "title": "GoogleDriveFileManifestV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "counts": {
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Counts",
+        "type": "array"
+      },
+      "files": {
+        "items": {
+          "$ref": "#/$defs/GoogleDriveFileManifestV1"
+        },
+        "title": "Files",
+        "type": "array"
+      },
+      "schema_version": {
+        "const": "google-drive-inventory-coverage-v1",
+        "default": "google-drive-inventory-coverage-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "selected_root_file_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "Selected Root File Id",
+        "type": "string"
+      },
+      "unsupported_mime_types": {
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Unsupported Mime Types",
+        "type": "array"
+      }
+    },
+    "required": [
+      "authority_digest",
+      "selected_root_file_id",
+      "files",
+      "counts",
+      "unsupported_mime_types"
+    ]
+  },
   "fyralis.connectors.google_drive.lifecycle.GoogleDriveChangePlanV1": {
     "$defs": {
       "GoogleDriveLifecycleActionV1": {

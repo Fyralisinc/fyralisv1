@@ -12097,3 +12097,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: the same-version regression fails before mutation; the real tracked-refresh path moves
   from revision-2 revoked to revision-3 allowed and replays with idle lifecycle/effect and no second
   grounding batch. All 132 Drive tests and repository static gates pass.
+
+## DEC-20261028-454 — Drive content coverage precedes MIME-specific acquisition
+
+- Status: accepted for local/provider-free C17A3a; Sheets/PDF semantics and live Google behavior
+  remain unqualified.
+- Context: the proven Drive crawl inventories arbitrary MIME types, while the executable content
+  path admits only Google Docs. Without a separate complete classification, a successful root run
+  can be mistaken for complete semantic coverage even when Sheets, PDFs or unknown files were not
+  interpreted.
+- Decision: deterministically classify every member of the exact root inventory before content
+  acquisition. Keep folders and shortcuts control-only, select structured APIs for Docs/Sheets,
+  select blob download for PDFs/text and retain every unknown MIME as an explicit unsupported
+  manifest plus aggregate count. Classification makes no content, entitlement or Evidence claim.
+- Consequences: later content handlers share one source-grounded dispatch boundary, while existing
+  Docs bytes and lifecycle remain unchanged. Unknown formats are measurable rather than silently
+  skipped; adding a supported family requires a versioned handler and qualification, not a generic
+  permissive fallback.
+- Evidence: ten deterministic contract tests cover every admitted family, replay and unsupported
+  reporting; complete Drive and static gates remain the closeout authority.

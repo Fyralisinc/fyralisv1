@@ -5,7 +5,13 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-10-27
+- Last updated: 2026-10-28
+- C17A3a starts the approved mixed-content Drive completion without changing the proven Docs or
+  lifecycle path. Every exact root-inventory member now receives one deterministic content-family
+  manifest: Google Doc, Google Sheet, PDF, text, folder, shortcut or explicit unsupported. One
+  complete coverage receipt reports family counts and unsupported MIME counts, preventing a
+  successful crawl from silently implying semantic coverage. Sheets/PDF acquisition, parsing,
+  canonical projection and live Google behavior remain unimplemented at this boundary.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22170,3 +22176,32 @@ Ruff and strict mypy over 287 source files pass; the touched test is formatted. 
 formatter remains explicitly non-green on the same 97 pre-existing files. No new material design
 decision was made, so `decisions.md` did not receive an empty entry; `learnings.md` was unchanged
 because the authority-version lesson was already recorded with C17A2g32p.
+
+## 2026-10-28 — C17A3a makes Drive content coverage explicit
+
+The first mixed-content boundary classifies every file from one exact selected-root inventory into
+Google Doc, Google Sheet, PDF, text, folder, shortcut or unsupported. The resulting immutable
+manifest retains provider identity, parent/root lineage, MIME type and source times. A complete
+coverage receipt derives exact family and unsupported-MIME counts, so unknown formats remain
+visible instead of disappearing behind a successful inventory result.
+
+Lifecycle accounting:
+
+- Added: the pure file-manifest/content-family contracts, complete inventory coverage receipt and
+  ten provider-free contract tests.
+- Modified: public connector exports and the public contract snapshot.
+- Superseded or retired: nothing; the existing Docs-only content reader remains the sole content
+  acquisition path until later C17A3 boundaries replace its MIME-specific dispatch deliberately.
+- Preserved: all Drive root/document/permission custody, lifecycle, canonical Docs, grounding,
+  authorization, migrations and historical receipts.
+- No change: database schema, provider I/O, configuration, credentials, deployed workers, Evidence
+  semantics, Object grounding, Think or production activation.
+- Deferred within the approved sequence: structured Sheets acquisition, blob/PDF custody and
+  parsing, mixed-format lifecycle composition, load qualification and the final live Drive gate.
+
+Validation: all ten focused tests and the existing Drive connector/application suite pass (67
+executed, 76 PostgreSQL-dependent tests skipped because this run did not provide the disposable
+database). Repository-wide Ruff and strict mypy over 288 source files pass. Architecture/release
+tests initially stopped on the intentionally changed public contract snapshot; after regeneration,
+the corrected gate is recorded with the commit. The mistakenly requested nonexistent
+`tests/release` path was a command error, not a product regression.
