@@ -66,6 +66,24 @@ __all__ = [
     "wasm_binding",
 ]
 
+from fyralis.tools.artifact_qualification import (
+    ArtifactQualificationService,
+    QualificationControl,
+    QualificationRef,
+    QualifiedChecks,
+    QualifiedInvoke,
+    QualifiedVerification,
+    QualifyArtifact,
+    qualification_bindings,
+)
+from fyralis.tools.artifacts import (
+    ArtifactIndex,
+    ArtifactManifest,
+    ArtifactOutput,
+    ArtifactPreview,
+    ArtifactRef,
+    ArtifactStore,
+)
 from fyralis.tools.building import (
     CheckerCandidate,
     CheckerFixture,
@@ -76,3 +94,38 @@ from fyralis.tools.building import (
     evaluate,
     qualify_checker,
 )
+from fyralis.tools.tabular import (
+    ColumnRule,
+    ComparisonRule,
+    RowCheck,
+    TabularFixture,
+    TabularFunction,
+    TabularResult,
+    evaluate_tabular,
+    qualify_tabular,
+)
+
+__all__ += [
+    "ArtifactIndex",
+    "ArtifactManifest",
+    "ArtifactOutput",
+    "ArtifactPreview",
+    "ArtifactQualificationService",
+    "ArtifactRef",
+    "ArtifactStore",
+    "ColumnRule",
+    "ComparisonRule",
+    "QualificationControl",
+    "QualificationRef",
+    "QualifiedChecks",
+    "QualifiedInvoke",
+    "QualifiedVerification",
+    "QualifyArtifact",
+    "RowCheck",
+    "TabularFixture",
+    "TabularFunction",
+    "TabularResult",
+    "evaluate_tabular",
+    "qualification_bindings",
+    "qualify_tabular",
+]

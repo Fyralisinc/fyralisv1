@@ -1,0 +1,4243 @@
+[
+  {
+    "branch": "codex/alpen-core-recovery-audit-20261004",
+    "oid": "e82b3d0f75c8aaa8fb43061f4d2298d11280ddcb",
+    "commits": [
+      {
+        "oid": "e82b3d0f75c8aaa8fb43061f4d2298d11280ddcb",
+        "subject": "Record qualified Alpen storage repair and same database resumption"
+      },
+      {
+        "oid": "084dcd2897d16c3bd6732e07a0217dff0d19ae90",
+        "subject": "Respect native checkpoint boundaries in Alpen retention lineage"
+      },
+      {
+        "oid": "410ee209bf9b087631807f981490e49e7bc6a8a8",
+        "subject": "Fix Alpen snapshot storage and reuse continuation database"
+      },
+      {
+        "oid": "8df8b2eb80a02235b7e8dc56ff587473a5fe178d",
+        "subject": "Verify Alpen 504-513 completion and continue fresh 514-523"
+      },
+      {
+        "oid": "8e56f4192fed457ee799ff8553f91971e4450219",
+        "subject": "Verify Alpen 494-503 completion and continue fresh 504-513"
+      },
+      {
+        "oid": "84ddff7df7cba439acdec17d43bc63822a7ff21b",
+        "subject": "Verify Alpen484-493 completion and continue fresh494-503"
+      },
+      {
+        "oid": "2bcdb0f8400d0be78bc4952f6c9dfd7923215df8",
+        "subject": "Verify Alpen474-483 completion and continue fresh484-493"
+      },
+      {
+        "oid": "2a6704fd7f1e2f23f50ea27997ac215292750e0f",
+        "subject": "Preserve batch474 terminal typo and resume native staged recovery"
+      },
+      {
+        "oid": "8a8365a046154c98822527f114dd8f8563f74f93",
+        "subject": "Record verified V235 preparation retention and guarded resumption"
+      },
+      {
+        "oid": "eea614bcc13f35c36734ab0276c1b567c929691e",
+        "subject": "Record exact paged discovery qualification and preserved fixture failures"
+      },
+      {
+        "oid": "839fd94d7fee9d8fca43ce533a852dea5509fb2c",
+        "subject": "Page exact State discovery beyond captured corpus capacity"
+      },
+      {
+        "oid": "2f56b2b2ddf5402c1c4a82024f66e8f392d9f089",
+        "subject": "Record V233 completion and verified V234 continuation handoff"
+      },
+      {
+        "oid": "53a10c9665df44a6de4e77eeeae0e64b9accc70b",
+        "subject": "Record V232 completion and exact V233 continuation handoff"
+      },
+      {
+        "oid": "850b879fb35a98ee2e333c21b09ce7642e98cb80",
+        "subject": "Record V231 completion and exact V232 continuation handoff"
+      },
+      {
+        "oid": "b999d5b49fdc253517f133411362542d386789ba",
+        "subject": "Record qualified Search correction and exact V231 recovery"
+      },
+      {
+        "oid": "eb7cc17403c0264149beb2bd70cff1c3924c78b6",
+        "subject": "Format typed Search input feedback"
+      },
+      {
+        "oid": "f90ba589f2d44f6e8ae422f14177e01025817339",
+        "subject": "Type native Search correction feedback explicitly"
+      },
+      {
+        "oid": "d1db207833247792035af9a55bad4eed0b122fa5",
+        "subject": "Permit charged correction of public native Search input mistakes"
+      },
+      {
+        "oid": "c9d9323e311c178c1d9560c7f392a8f7bca5c90a",
+        "subject": "Record V229 completion and preserved Search correction stop"
+      },
+      {
+        "oid": "3c8e5baeefe480aea0f4e51691f2574a6350bfd3",
+        "subject": "docs: record Alpen prefix431 and V229 handoff"
+      },
+      {
+        "oid": "1a6e5a9752712c1dd5f13c07d23c36a918a657c6",
+        "subject": "docs: record qualified Alpen V228 resumption"
+      },
+      {
+        "oid": "63758fcc7e67f75e811be44b6aef78776ad96527",
+        "subject": "fix: permit explicit correction of known native input mistakes"
+      },
+      {
+        "oid": "d9665bc13ee1cbd934413fce3c477d3ede273560",
+        "subject": "docs: record human pause of V227 and monitor"
+      },
+      {
+        "oid": "d5f096a612223a4b6d6da7b47d73cbb72e284095",
+        "subject": "docs: preserve batch419 stop and record V227 recovery"
+      },
+      {
+        "oid": "2b0b79e927d64637300245bae28b8facb31d0a23",
+        "subject": "docs: preserve batch415 identity stop and unchanged continuation226"
+      },
+      {
+        "oid": "098c0688b86521b0fd132efa29cf7dc49c948284",
+        "subject": "docs: record Alpen 224 completion and 225 continuation"
+      },
+      {
+        "oid": "96e77dea0513f339bcd5cdf45d58d955e0a49c95",
+        "subject": "docs: record qualified Alpen224 recovery handoff"
+      },
+      {
+        "oid": "22556c4093bd71f0820d8000a3e8b5078f6a109c",
+        "subject": "fix(app): resolve issued State support identity headers"
+      },
+      {
+        "oid": "4d06e81e51a6cf59b0172d18285b2a0bae0c763b",
+        "subject": "docs: record Alpen223 continuation and protected retention"
+      },
+      {
+        "oid": "e895a6cd341744d1e084e67551481afbe4849eaa",
+        "subject": "docs: verify Alpen222 through batch395 and Inquiry effects"
+      },
+      {
+        "oid": "5b87bb0147df4db9e1095e30aec317c4bc384621",
+        "subject": "docs: record Alpen222 continuation and protected retention"
+      },
+      {
+        "oid": "af3a5dd78d076bce4ab23daa5d0430a3d327cdc1",
+        "subject": "docs: verify Alpen completion through batch385"
+      },
+      {
+        "oid": "4b3f00c390452bda78c37582992e28cc5f446cc5",
+        "subject": "Record guarded Alpen221 continuation from completed375"
+      },
+      {
+        "oid": "740e128b75030312d3077238c80b714b0d6abc8a",
+        "subject": "Record completed Alpen375 and exact in-conversation correction counts"
+      },
+      {
+        "oid": "7786fb018e6338fe2bf67ede6d405daaeee1673c",
+        "subject": "Record live366 recovery and continued367 without Search repeats"
+      },
+      {
+        "oid": "7b85abc8f65d5f8b1139c79da38707b142a1db6b",
+        "subject": "Record qualified Alpen220 resumption from preserved366 state"
+      },
+      {
+        "oid": "594a5123a736f7e9b785def5aac81be3371b3598",
+        "subject": "Qualify the captured366 issued State owner read correction"
+      },
+      {
+        "oid": "be562c4bbce3f069a476c8a4085df95226f87be4",
+        "subject": "Resolve explicitly read State owners from their issued prepared catalog"
+      },
+      {
+        "oid": "80681e847ecedfaafc949de1c50b5356286fb064",
+        "subject": "Record guarded Alpen219 launch with qualified core fixes"
+      },
+      {
+        "oid": "18ab41920ee45d8a224176a782accfccc53d9de5",
+        "subject": "Record ten-case core qualification and completed Alpen365"
+      },
+      {
+        "oid": "a59feb8f8f223d261ad5074e10f61bd84f75ddad",
+        "subject": "Keep restored reference diagnostics from issuing display aliases"
+      },
+      {
+        "oid": "ea2723c4645addaef25c462aed62941813539e40",
+        "subject": "fix: preserve canonical reference diagnostics through draft reads"
+      },
+      {
+        "oid": "766f598ba8aafd98226a9d698f5d13a38094c3d6",
+        "subject": "fix: simplify native repair contracts and preserve explicit choices"
+      },
+      {
+        "oid": "78546ba2c3e5de35be7da4f8867c287dd1067bf4",
+        "subject": "Record V218 continuation and read-only repair design findings"
+      },
+      {
+        "oid": "b097b84fe04e94d6aba73b43354f261b899549ed",
+        "subject": "docs: record completed Alpen345 and live217 continuation"
+      },
+      {
+        "oid": "b77cddd4a683fe650d004d1471548483dbaf628a",
+        "subject": "docs: record335 completion and host-refresh continuation216"
+      },
+      {
+        "oid": "9f91844c7f2cf9ce0811a9196cfd99e030f3bd19",
+        "subject": "fix: revalidate unchanged atomic drafts after context reads"
+      },
+      {
+        "oid": "44335ee81be0480b8d1a0cd05d7aa430d95c9672",
+        "subject": "Use configured Alpen repair calls and preserve staged recovery"
+      },
+      {
+        "oid": "98522aa660f5c0081b4bf4e7091ce6a71b1f6af1",
+        "subject": "Fix admission fault boundaries and prepared Inquiry restart context"
+      },
+      {
+        "oid": "ef975ed1d4e31b9aca23a4d9184af0bf2b639cb3",
+        "subject": "Stage saved local repairs before model exit and reuse test coverage"
+      },
+      {
+        "oid": "ce6e71d2b8bb4a79518db573426b1d9d0c6efb99",
+        "subject": "Simplify native batch inputs and charged read grouping"
+      },
+      {
+        "oid": "b0a8ee432a653c880729d622c2643354bfcaebbc",
+        "subject": "fix: stage atomic drafts and retain eligible issued inquiries"
+      },
+      {
+        "oid": "72bd46de05039480f46234e8eda630fb6775430a",
+        "subject": "docs: investigate recurring Alpen execution failures"
+      },
+      {
+        "oid": "3b1ddb2209a697a7663f6dc51c1793cf763a3f09",
+        "subject": "docs: record Alpen 310 validation stop and user pause"
+      },
+      {
+        "oid": "40c3a154543a4dd512c0103ab6169427e4d2b739",
+        "subject": "docs: record Alpen 308 scoped mechanical recovery and continuation"
+      },
+      {
+        "oid": "b592c5dc72985f8342342b35e3ba11be448ada3e",
+        "subject": "docs: record Alpen 307 mechanical completion and 308 continuation"
+      },
+      {
+        "oid": "da5ef63b86e035da369b798138dbcc3ee3e7d923",
+        "subject": "Record authorized Alpen209 resumption with host Search batching"
+      },
+      {
+        "oid": "b7087c326d4c677ba457ef4975f2ba9ea474dddf",
+        "subject": "Pack native Search requests within existing host budgets"
+      },
+      {
+        "oid": "cd07773d5a73ef7c13b84c068ff8bc292c014e13",
+        "subject": "docs: record V208 launch and explicit user pause"
+      },
+      {
+        "oid": "1283d897dd658e12603fe5b6daa4503ff57da692",
+        "subject": "docs: record mechanical prefix297 and Search input stop298"
+      },
+      {
+        "oid": "60fca5ba151041bfca08af2dfa6a27fbb60ae3ec",
+        "subject": "docs: clarify unchanged runtime inventory count"
+      },
+      {
+        "oid": "7c51a7059a724cb72029dc25d94f69c31c513771",
+        "subject": "docs: record V207 live local recovery and continued window"
+      },
+      {
+        "oid": "29c6a0cd956565bdb420a9984028e2981c14042e",
+        "subject": "docs: record V206 mechanical stop and qualified local resume"
+      },
+      {
+        "oid": "1e3a311be9bc3e4d91fa50b721430f6e6e76c6fd",
+        "subject": "docs: record mechanical Search stop and guarded V206 resumption"
+      },
+      {
+        "oid": "b58958c37f276748e6a9e8fbcf02e949aeb4725a",
+        "subject": "docs: record mechanical-only Alpen continuation policy and resumption"
+      },
+      {
+        "oid": "542db3f30b000fdf2457169d9d1cf984ae06b37a",
+        "subject": "Record authorized Alpen continuation through batch295"
+      },
+      {
+        "oid": "a98c396144ad168e81a97c4ad0fecafc15eb86b0",
+        "subject": "Qualify a consolidated offline Alpen recovery audit"
+      },
+      {
+        "oid": "8ed18bf893e135e1817e55fa8df5c6209b5d3007",
+        "subject": "docs: record accepted batch290 and user pause"
+      },
+      {
+        "oid": "6c4f5052e75fcbf708c1925e465878fabcfa2abd",
+        "subject": "Normalize recovery plan document ending"
+      },
+      {
+        "oid": "72e78b5be8c80a5b2cf4d09dc25170837b0a0a24",
+        "subject": "Document accepted batch289 and qualified State role recovery"
+      },
+      {
+        "oid": "e2acdf6a73e544c08ecbaa78055f6ff9b2902b29",
+        "subject": "docs: record bounded batch288 response recovery and accepted285-287 audit"
+      },
+      {
+        "oid": "b82e01fb8ae18c0d95b01a0ac35320fb175a49d7",
+        "subject": "Record accepted batch284 scoped Goal recovery"
+      },
+      {
+        "oid": "93ec2d2cf017725f55d1b7145f4b70db5f785eed",
+        "subject": "Define revealed Goal participants in scoped local review"
+      },
+      {
+        "oid": "37fe052324740a3cf238906c584864a6b49b4c08",
+        "subject": "Document batch284 bounded response and scoped Goal recovery"
+      },
+      {
+        "oid": "634f4bed6145c9d4e9944d276f0c248e42df49e8",
+        "subject": "Record accepted batch282 localized capacity recovery"
+      },
+      {
+        "oid": "2bcb41e205d141be75d4326014d813b86d69200d",
+        "subject": "Expose Inquiry capacity and permit scoped opening omission"
+      },
+      {
+        "oid": "7668655ba7f6e71e50c5e3ce9126a147c35f9b29",
+        "subject": "docs: accept source-owned batch281 Goal recovery"
+      },
+      {
+        "oid": "979e60771d1de72186d6869f98676f4514516b86",
+        "subject": "fix(providers): define Goal Objects in local reviews"
+      },
+      {
+        "oid": "1e4f261c7e7a2ec296c2cead44c92744febccc9c",
+        "subject": "Record wrong-kind Goal reference stop and qualified local recovery"
+      },
+      {
+        "oid": "f780f0148c07b4c12a41054cc0c6013717cda35c",
+        "subject": "Record qualified issued-history repair and isolated handoff"
+      },
+      {
+        "oid": "7e392ae4d543eb6b1ee387c535b9f68cc2dba418",
+        "subject": "Deduplicate trusted document history reads before tool validation"
+      },
+      {
+        "oid": "0fa688516cc230e6aebd12c3b938e3bfb7300ee9",
+        "subject": "Record exact continuation 281 through 285 preparation and retention"
+      },
+      {
+        "oid": "873b59bc617a941c91b2a572af05f7c0e4f8f9a4",
+        "subject": "Record exact batch 280 replay and finite source qualification"
+      },
+      {
+        "oid": "e789b8881ee28e63ffc4385c7f442a0e99a45074",
+        "subject": "Fix Inquiry reuse capacity and saved proposal restart accounting"
+      },
+      {
+        "oid": "25e76b727847fa37e4f9e89460216383c5615cfd",
+        "subject": "Record bounded execution-contract live gate and semantic limits"
+      },
+      {
+        "oid": "c46b6141cf996815b28169480cf3c30447153001",
+        "subject": "Harden native batch execution contracts and restart context"
+      },
+      {
+        "oid": "7b0619c34eed8daa75a26d5630b70bd3544661cb",
+        "subject": "docs: qualify Alpen 270-272 and selector stop at 273"
+      },
+      {
+        "oid": "c2204f9239e7f23ae0dbccc4fa423129c6572569",
+        "subject": "docs: qualify batch270 source-reference rejection and batch269 review"
+      },
+      {
+        "oid": "9c8d04b0c4e60ad2bdb97223882a540c24eb60bd",
+        "subject": "docs: close batch268 two-owner State recovery qualification"
+      },
+      {
+        "oid": "9b5c792c359866c2620dae6855420201e195cfed",
+        "subject": "Record live batch264 recovery and finite window qualification"
+      },
+      {
+        "oid": "6b175216ace73cddb4a8402ac03b221f5059fde6",
+        "subject": "Preserve required State review context and literal dot-token spacing"
+      },
+      {
+        "oid": "ba8155264139d2f0e2548380680dd869561eb9be",
+        "subject": "Record batch259 required State recovery and source proof limits"
+      },
+      {
+        "oid": "f6b5d1e0141da52e55f150c6523f928f7a533fb2",
+        "subject": "Record batch256 prose recovery and finite currentness limits"
+      },
+      {
+        "oid": "0d9a0d05f67d1b5f46e81b2c44ad617931af98c1",
+        "subject": "docs: close Alpen batch254 localized opening recovery"
+      },
+      {
+        "oid": "f7a310432bea68791b366220f95f33256c1935bd",
+        "subject": "docs: record batch252 local review and finite qualification limits"
+      },
+      {
+        "oid": "ef1bab2a692f731d36551d959c6ab313891af327",
+        "subject": "Record live batch247 Goal recovery qualification"
+      },
+      {
+        "oid": "e6179dd0f79dbe532eef461b6dab4b24a0201fb3",
+        "subject": "Supply issued Goal authority in localized recovery"
+      },
+      {
+        "oid": "7a60a63bb06bc16fd4f3a7b290e7f291535513e0",
+        "subject": "docs: record live batch240 State review recovery and proof limits"
+      },
+      {
+        "oid": "d5455692a9f78e13219888770491095b4341f5d1",
+        "subject": "fix: preserve native reference types through replacement deltas"
+      },
+      {
+        "oid": "5731d2a604443d87eb8f3dfc1f845361dd0bf967",
+        "subject": "Record exact batch239 live owner-recovery acceptance"
+      },
+      {
+        "oid": "0030f3ea4acd7c7e99bac01c4e5168f1d1ee055d",
+        "subject": "Fix localized recovery scope for read-only new State owners"
+      },
+      {
+        "oid": "ffaec4923e4acbad655c5bb56c2d18fb5d1bab7e",
+        "subject": "docs: record batch 229 live recovery acceptance"
+      },
+      {
+        "oid": "726804e643862190557cd1de4342521672a83be2",
+        "subject": "Bind interrupted native prompt metadata across isolated recovery handoff"
+      },
+      {
+        "oid": "b792b4d5d1375be4f61aed12aa62980199c46662",
+        "subject": "Compose frozen continuation configuration before database cloning"
+      },
+      {
+        "oid": "b504c32d18848cbd80dc7726f5b5eb789c9e80c9",
+        "subject": "Preserve native tool controls and complete inquiry displays"
+      },
+      {
+        "oid": "50e394b90f1654578132f62dcd02ecac99dfcd34",
+        "subject": "Return unavailable source reads as coverage and preserve partial histories"
+      },
+      {
+        "oid": "a825d940c0b303907a58c439de362f3770757fbf",
+        "subject": "Record authorized Alpen continuation from verified semantic checkpoint"
+      },
+      {
+        "oid": "f75f3a7a66c410373d792e3bd06e56560bb9d70a",
+        "subject": "Record focused autonomous correction-to-successor live proof"
+      },
+      {
+        "oid": "86766308e2adf099e88b7925d655fccedf771b5d",
+        "subject": "Fix bounded multi-source history allocation and material read planning"
+      },
+      {
+        "oid": "62764625847752767a293d2f64071f04f3b4c88e",
+        "subject": "Fix source-history handoff from old support to current decisions"
+      },
+      {
+        "oid": "6ce30c757e7f855c51a1cdd5fb46b472355ddb29",
+        "subject": "Record bounded correction-use proof and incomplete successor outcome gate"
+      },
+      {
+        "oid": "b7e2b133ca9ed43c9c08f77104910a50ad96b84b",
+        "subject": "Clarify shared retrieval pages and isolate material currentness reads"
+      },
+      {
+        "oid": "5c2d47e4e6cce4d3c52f6675fc5024a1c043986c",
+        "subject": "Prioritize decision relevance through context selection"
+      },
+      {
+        "oid": "7895face68f3a4b65000ec9dd9e0af7ce423f292",
+        "subject": "fix: bound completed provider messages before CLI exit"
+      },
+      {
+        "oid": "cc03f4565463f63b93f36747b37baba4351cfd42",
+        "subject": "Record live capacity stop and semantic proof boundary"
+      },
+      {
+        "oid": "147c505e658c5a37774f0dd88849539c77ca30bc",
+        "subject": "Discover the current bundled Codex executable before PATH fallback"
+      },
+      {
+        "oid": "af006577a37bb8f796816cf72029f64e4669f448",
+        "subject": "Fix numbered source currentness retrieval and outcome guidance"
+      },
+      {
+        "oid": "7b839c8825c7a87c1f1ad1e2435872faea80cddf",
+        "subject": "Record core recovery proof and bounded live semantic findings"
+      },
+      {
+        "oid": "384a726af431a9a44348b91ff79f0baa73254aa0",
+        "subject": "Fix State recovery across schema, durable review and publication boundaries"
+      },
+      {
+        "oid": "e0b56427efc5318c5426048cedcaa455360bfce7",
+        "subject": "Clarify citable Investigation seed references"
+      },
+      {
+        "oid": "68e7f721cbc6384fc28044dea90b3e72d6a4450d",
+        "subject": "Clarify Goal lookup result fields in native queries"
+      },
+      {
+        "oid": "a1f9f00a52c5c5c575c0319b615008854272fe1a",
+        "subject": "Record batch 248 localized recovery evidence"
+      },
+      {
+        "oid": "ef4a18c8cad1a889d529270319d02254d9184ca7",
+        "subject": "Localize contradictory unaffected State review"
+      },
+      {
+        "oid": "5731777d56fda33fd70989bacb4800782c3e4276",
+        "subject": "Localize missing required State review on durable proposal"
+      },
+      {
+        "oid": "b2fd48a443f31036cb32c6ec1eead88235db5e75",
+        "subject": "Keep saved authority host-side in prose-only joint reviews"
+      },
+      {
+        "oid": "cf866ea1a1dbc9283ec54397bb69829dd96942db",
+        "subject": "Record Alpen batch 212 live recovery"
+      },
+      {
+        "oid": "853ef6231a8337ce89e0d35fd5ce7558f5dd6c61",
+        "subject": "Refresh inquiry candidates before durable local review"
+      },
+      {
+        "oid": "5ea759234787c7369ec03c87796f4df3528ea91e",
+        "subject": "Fix Search State scope consistency and complete backend verification"
+      },
+      {
+        "oid": "9fa17e66d12165d92d5daeb2c0a3156e9bfa1a0c",
+        "subject": "Harden Alpen inquiry preparation and audited recovery boundaries"
+      },
+      {
+        "oid": "a5b38bbf453d03e813553f1d9569fe1b10464b03",
+        "subject": "Clarify current Goal handles for history lookup"
+      },
+      {
+        "oid": "73b33cb1f2ab64af9ce67e59c269d8e434b39ff5",
+        "subject": "Record batch 200 replay and inquiry deadline proof"
+      },
+      {
+        "oid": "ee223e5edf06cb04d8c7c396048b49be4cc52299",
+        "subject": "Anchor investigation opening expiry to admission snapshot"
+      },
+      {
+        "oid": "410275b2f16be7bba73253d4bc52e7d2a72919b4",
+        "subject": "Record live batch 199 lookup and review recovery"
+      },
+      {
+        "oid": "ea553c6e7096a569cc723fbecfaa009c630c8af8",
+        "subject": "Authorize provisional Investigation lookup in shared batch"
+      },
+      {
+        "oid": "9bb7d5801ce5b6827932eb4bc012f3fc79f0a136",
+        "subject": "Record batch 186 live recovery and frontier boundary"
+      },
+      {
+        "oid": "75f2c66756d725eb7bae6b858c15d5acc2218f9a",
+        "subject": "Carry exact Goal support IDs through hydration"
+      },
+      {
+        "oid": "176d6bcb97dbdccc8ebff76c8794533f41005c1f",
+        "subject": "Record batch 181 localized recovery and proof boundary"
+      },
+      {
+        "oid": "25f12e96f1cd98c50d088c3e07df16b1c5f6786c",
+        "subject": "Promote read Goal support into State citation context"
+      },
+      {
+        "oid": "3979e7fc0691e4eca6d892c0f892666befdba656",
+        "subject": "Record Alpen batch 170 live recovery result"
+      },
+      {
+        "oid": "eb3648636c52975e337ca91728df10e1f5b98c41",
+        "subject": "Advertise bounded investigation lookup to native model"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/alpen-crash-recovery",
+    "oid": "eb01720ef906b57a2e4c75200b0af8d703971f8d",
+    "commits": [
+      {
+        "oid": "eb01720ef906b57a2e4c75200b0af8d703971f8d",
+        "subject": "Preserve call budgets and native recovery after interrupted Alpen workers"
+      },
+      {
+        "oid": "699e9a346c4441ae85b6b8c7fbeba7602b229798",
+        "subject": "Move native assimilation bookkeeping into deterministic host"
+      },
+      {
+        "oid": "dbb94b0c286044312f8da94f67a8485ff3defe75",
+        "subject": "Record authorized Alpen resumption at batch 925"
+      },
+      {
+        "oid": "94c7030339987c4d045b20e778a4edc0ba84300d",
+        "subject": "Defer Alpen provider retries within native call allowance"
+      },
+      {
+        "oid": "e82b3d0f75c8aaa8fb43061f4d2298d11280ddcb",
+        "subject": "Record qualified Alpen storage repair and same database resumption"
+      },
+      {
+        "oid": "084dcd2897d16c3bd6732e07a0217dff0d19ae90",
+        "subject": "Respect native checkpoint boundaries in Alpen retention lineage"
+      },
+      {
+        "oid": "410ee209bf9b087631807f981490e49e7bc6a8a8",
+        "subject": "Fix Alpen snapshot storage and reuse continuation database"
+      },
+      {
+        "oid": "8df8b2eb80a02235b7e8dc56ff587473a5fe178d",
+        "subject": "Verify Alpen 504-513 completion and continue fresh 514-523"
+      },
+      {
+        "oid": "8e56f4192fed457ee799ff8553f91971e4450219",
+        "subject": "Verify Alpen 494-503 completion and continue fresh 504-513"
+      },
+      {
+        "oid": "84ddff7df7cba439acdec17d43bc63822a7ff21b",
+        "subject": "Verify Alpen484-493 completion and continue fresh494-503"
+      },
+      {
+        "oid": "2bcdb0f8400d0be78bc4952f6c9dfd7923215df8",
+        "subject": "Verify Alpen474-483 completion and continue fresh484-493"
+      },
+      {
+        "oid": "2a6704fd7f1e2f23f50ea27997ac215292750e0f",
+        "subject": "Preserve batch474 terminal typo and resume native staged recovery"
+      },
+      {
+        "oid": "8a8365a046154c98822527f114dd8f8563f74f93",
+        "subject": "Record verified V235 preparation retention and guarded resumption"
+      },
+      {
+        "oid": "eea614bcc13f35c36734ab0276c1b567c929691e",
+        "subject": "Record exact paged discovery qualification and preserved fixture failures"
+      },
+      {
+        "oid": "839fd94d7fee9d8fca43ce533a852dea5509fb2c",
+        "subject": "Page exact State discovery beyond captured corpus capacity"
+      },
+      {
+        "oid": "2f56b2b2ddf5402c1c4a82024f66e8f392d9f089",
+        "subject": "Record V233 completion and verified V234 continuation handoff"
+      },
+      {
+        "oid": "53a10c9665df44a6de4e77eeeae0e64b9accc70b",
+        "subject": "Record V232 completion and exact V233 continuation handoff"
+      },
+      {
+        "oid": "850b879fb35a98ee2e333c21b09ce7642e98cb80",
+        "subject": "Record V231 completion and exact V232 continuation handoff"
+      },
+      {
+        "oid": "b999d5b49fdc253517f133411362542d386789ba",
+        "subject": "Record qualified Search correction and exact V231 recovery"
+      },
+      {
+        "oid": "eb7cc17403c0264149beb2bd70cff1c3924c78b6",
+        "subject": "Format typed Search input feedback"
+      },
+      {
+        "oid": "f90ba589f2d44f6e8ae422f14177e01025817339",
+        "subject": "Type native Search correction feedback explicitly"
+      },
+      {
+        "oid": "d1db207833247792035af9a55bad4eed0b122fa5",
+        "subject": "Permit charged correction of public native Search input mistakes"
+      },
+      {
+        "oid": "c9d9323e311c178c1d9560c7f392a8f7bca5c90a",
+        "subject": "Record V229 completion and preserved Search correction stop"
+      },
+      {
+        "oid": "3c8e5baeefe480aea0f4e51691f2574a6350bfd3",
+        "subject": "docs: record Alpen prefix431 and V229 handoff"
+      },
+      {
+        "oid": "1a6e5a9752712c1dd5f13c07d23c36a918a657c6",
+        "subject": "docs: record qualified Alpen V228 resumption"
+      },
+      {
+        "oid": "63758fcc7e67f75e811be44b6aef78776ad96527",
+        "subject": "fix: permit explicit correction of known native input mistakes"
+      },
+      {
+        "oid": "d9665bc13ee1cbd934413fce3c477d3ede273560",
+        "subject": "docs: record human pause of V227 and monitor"
+      },
+      {
+        "oid": "d5f096a612223a4b6d6da7b47d73cbb72e284095",
+        "subject": "docs: preserve batch419 stop and record V227 recovery"
+      },
+      {
+        "oid": "2b0b79e927d64637300245bae28b8facb31d0a23",
+        "subject": "docs: preserve batch415 identity stop and unchanged continuation226"
+      },
+      {
+        "oid": "098c0688b86521b0fd132efa29cf7dc49c948284",
+        "subject": "docs: record Alpen 224 completion and 225 continuation"
+      },
+      {
+        "oid": "96e77dea0513f339bcd5cdf45d58d955e0a49c95",
+        "subject": "docs: record qualified Alpen224 recovery handoff"
+      },
+      {
+        "oid": "22556c4093bd71f0820d8000a3e8b5078f6a109c",
+        "subject": "fix(app): resolve issued State support identity headers"
+      },
+      {
+        "oid": "4d06e81e51a6cf59b0172d18285b2a0bae0c763b",
+        "subject": "docs: record Alpen223 continuation and protected retention"
+      },
+      {
+        "oid": "e895a6cd341744d1e084e67551481afbe4849eaa",
+        "subject": "docs: verify Alpen222 through batch395 and Inquiry effects"
+      },
+      {
+        "oid": "5b87bb0147df4db9e1095e30aec317c4bc384621",
+        "subject": "docs: record Alpen222 continuation and protected retention"
+      },
+      {
+        "oid": "af3a5dd78d076bce4ab23daa5d0430a3d327cdc1",
+        "subject": "docs: verify Alpen completion through batch385"
+      },
+      {
+        "oid": "4b3f00c390452bda78c37582992e28cc5f446cc5",
+        "subject": "Record guarded Alpen221 continuation from completed375"
+      },
+      {
+        "oid": "740e128b75030312d3077238c80b714b0d6abc8a",
+        "subject": "Record completed Alpen375 and exact in-conversation correction counts"
+      },
+      {
+        "oid": "7786fb018e6338fe2bf67ede6d405daaeee1673c",
+        "subject": "Record live366 recovery and continued367 without Search repeats"
+      },
+      {
+        "oid": "7b85abc8f65d5f8b1139c79da38707b142a1db6b",
+        "subject": "Record qualified Alpen220 resumption from preserved366 state"
+      },
+      {
+        "oid": "594a5123a736f7e9b785def5aac81be3371b3598",
+        "subject": "Qualify the captured366 issued State owner read correction"
+      },
+      {
+        "oid": "be562c4bbce3f069a476c8a4085df95226f87be4",
+        "subject": "Resolve explicitly read State owners from their issued prepared catalog"
+      },
+      {
+        "oid": "80681e847ecedfaafc949de1c50b5356286fb064",
+        "subject": "Record guarded Alpen219 launch with qualified core fixes"
+      },
+      {
+        "oid": "18ab41920ee45d8a224176a782accfccc53d9de5",
+        "subject": "Record ten-case core qualification and completed Alpen365"
+      },
+      {
+        "oid": "a59feb8f8f223d261ad5074e10f61bd84f75ddad",
+        "subject": "Keep restored reference diagnostics from issuing display aliases"
+      },
+      {
+        "oid": "ea2723c4645addaef25c462aed62941813539e40",
+        "subject": "fix: preserve canonical reference diagnostics through draft reads"
+      },
+      {
+        "oid": "766f598ba8aafd98226a9d698f5d13a38094c3d6",
+        "subject": "fix: simplify native repair contracts and preserve explicit choices"
+      },
+      {
+        "oid": "78546ba2c3e5de35be7da4f8867c287dd1067bf4",
+        "subject": "Record V218 continuation and read-only repair design findings"
+      },
+      {
+        "oid": "b097b84fe04e94d6aba73b43354f261b899549ed",
+        "subject": "docs: record completed Alpen345 and live217 continuation"
+      },
+      {
+        "oid": "b77cddd4a683fe650d004d1471548483dbaf628a",
+        "subject": "docs: record335 completion and host-refresh continuation216"
+      },
+      {
+        "oid": "9f91844c7f2cf9ce0811a9196cfd99e030f3bd19",
+        "subject": "fix: revalidate unchanged atomic drafts after context reads"
+      },
+      {
+        "oid": "44335ee81be0480b8d1a0cd05d7aa430d95c9672",
+        "subject": "Use configured Alpen repair calls and preserve staged recovery"
+      },
+      {
+        "oid": "98522aa660f5c0081b4bf4e7091ce6a71b1f6af1",
+        "subject": "Fix admission fault boundaries and prepared Inquiry restart context"
+      },
+      {
+        "oid": "ef975ed1d4e31b9aca23a4d9184af0bf2b639cb3",
+        "subject": "Stage saved local repairs before model exit and reuse test coverage"
+      },
+      {
+        "oid": "ce6e71d2b8bb4a79518db573426b1d9d0c6efb99",
+        "subject": "Simplify native batch inputs and charged read grouping"
+      },
+      {
+        "oid": "b0a8ee432a653c880729d622c2643354bfcaebbc",
+        "subject": "fix: stage atomic drafts and retain eligible issued inquiries"
+      },
+      {
+        "oid": "72bd46de05039480f46234e8eda630fb6775430a",
+        "subject": "docs: investigate recurring Alpen execution failures"
+      },
+      {
+        "oid": "3b1ddb2209a697a7663f6dc51c1793cf763a3f09",
+        "subject": "docs: record Alpen 310 validation stop and user pause"
+      },
+      {
+        "oid": "40c3a154543a4dd512c0103ab6169427e4d2b739",
+        "subject": "docs: record Alpen 308 scoped mechanical recovery and continuation"
+      },
+      {
+        "oid": "b592c5dc72985f8342342b35e3ba11be448ada3e",
+        "subject": "docs: record Alpen 307 mechanical completion and 308 continuation"
+      },
+      {
+        "oid": "da5ef63b86e035da369b798138dbcc3ee3e7d923",
+        "subject": "Record authorized Alpen209 resumption with host Search batching"
+      },
+      {
+        "oid": "b7087c326d4c677ba457ef4975f2ba9ea474dddf",
+        "subject": "Pack native Search requests within existing host budgets"
+      },
+      {
+        "oid": "cd07773d5a73ef7c13b84c068ff8bc292c014e13",
+        "subject": "docs: record V208 launch and explicit user pause"
+      },
+      {
+        "oid": "1283d897dd658e12603fe5b6daa4503ff57da692",
+        "subject": "docs: record mechanical prefix297 and Search input stop298"
+      },
+      {
+        "oid": "60fca5ba151041bfca08af2dfa6a27fbb60ae3ec",
+        "subject": "docs: clarify unchanged runtime inventory count"
+      },
+      {
+        "oid": "7c51a7059a724cb72029dc25d94f69c31c513771",
+        "subject": "docs: record V207 live local recovery and continued window"
+      },
+      {
+        "oid": "29c6a0cd956565bdb420a9984028e2981c14042e",
+        "subject": "docs: record V206 mechanical stop and qualified local resume"
+      },
+      {
+        "oid": "1e3a311be9bc3e4d91fa50b721430f6e6e76c6fd",
+        "subject": "docs: record mechanical Search stop and guarded V206 resumption"
+      },
+      {
+        "oid": "b58958c37f276748e6a9e8fbcf02e949aeb4725a",
+        "subject": "docs: record mechanical-only Alpen continuation policy and resumption"
+      },
+      {
+        "oid": "542db3f30b000fdf2457169d9d1cf984ae06b37a",
+        "subject": "Record authorized Alpen continuation through batch295"
+      },
+      {
+        "oid": "a98c396144ad168e81a97c4ad0fecafc15eb86b0",
+        "subject": "Qualify a consolidated offline Alpen recovery audit"
+      },
+      {
+        "oid": "8ed18bf893e135e1817e55fa8df5c6209b5d3007",
+        "subject": "docs: record accepted batch290 and user pause"
+      },
+      {
+        "oid": "6c4f5052e75fcbf708c1925e465878fabcfa2abd",
+        "subject": "Normalize recovery plan document ending"
+      },
+      {
+        "oid": "72e78b5be8c80a5b2cf4d09dc25170837b0a0a24",
+        "subject": "Document accepted batch289 and qualified State role recovery"
+      },
+      {
+        "oid": "e2acdf6a73e544c08ecbaa78055f6ff9b2902b29",
+        "subject": "docs: record bounded batch288 response recovery and accepted285-287 audit"
+      },
+      {
+        "oid": "b82e01fb8ae18c0d95b01a0ac35320fb175a49d7",
+        "subject": "Record accepted batch284 scoped Goal recovery"
+      },
+      {
+        "oid": "93ec2d2cf017725f55d1b7145f4b70db5f785eed",
+        "subject": "Define revealed Goal participants in scoped local review"
+      },
+      {
+        "oid": "37fe052324740a3cf238906c584864a6b49b4c08",
+        "subject": "Document batch284 bounded response and scoped Goal recovery"
+      },
+      {
+        "oid": "634f4bed6145c9d4e9944d276f0c248e42df49e8",
+        "subject": "Record accepted batch282 localized capacity recovery"
+      },
+      {
+        "oid": "2bcb41e205d141be75d4326014d813b86d69200d",
+        "subject": "Expose Inquiry capacity and permit scoped opening omission"
+      },
+      {
+        "oid": "7668655ba7f6e71e50c5e3ce9126a147c35f9b29",
+        "subject": "docs: accept source-owned batch281 Goal recovery"
+      },
+      {
+        "oid": "979e60771d1de72186d6869f98676f4514516b86",
+        "subject": "fix(providers): define Goal Objects in local reviews"
+      },
+      {
+        "oid": "1e4f261c7e7a2ec296c2cead44c92744febccc9c",
+        "subject": "Record wrong-kind Goal reference stop and qualified local recovery"
+      },
+      {
+        "oid": "f780f0148c07b4c12a41054cc0c6013717cda35c",
+        "subject": "Record qualified issued-history repair and isolated handoff"
+      },
+      {
+        "oid": "7e392ae4d543eb6b1ee387c535b9f68cc2dba418",
+        "subject": "Deduplicate trusted document history reads before tool validation"
+      },
+      {
+        "oid": "0fa688516cc230e6aebd12c3b938e3bfb7300ee9",
+        "subject": "Record exact continuation 281 through 285 preparation and retention"
+      },
+      {
+        "oid": "873b59bc617a941c91b2a572af05f7c0e4f8f9a4",
+        "subject": "Record exact batch 280 replay and finite source qualification"
+      },
+      {
+        "oid": "e789b8881ee28e63ffc4385c7f442a0e99a45074",
+        "subject": "Fix Inquiry reuse capacity and saved proposal restart accounting"
+      },
+      {
+        "oid": "25e76b727847fa37e4f9e89460216383c5615cfd",
+        "subject": "Record bounded execution-contract live gate and semantic limits"
+      },
+      {
+        "oid": "c46b6141cf996815b28169480cf3c30447153001",
+        "subject": "Harden native batch execution contracts and restart context"
+      },
+      {
+        "oid": "7b0619c34eed8daa75a26d5630b70bd3544661cb",
+        "subject": "docs: qualify Alpen 270-272 and selector stop at 273"
+      },
+      {
+        "oid": "c2204f9239e7f23ae0dbccc4fa423129c6572569",
+        "subject": "docs: qualify batch270 source-reference rejection and batch269 review"
+      },
+      {
+        "oid": "9c8d04b0c4e60ad2bdb97223882a540c24eb60bd",
+        "subject": "docs: close batch268 two-owner State recovery qualification"
+      },
+      {
+        "oid": "9b5c792c359866c2620dae6855420201e195cfed",
+        "subject": "Record live batch264 recovery and finite window qualification"
+      },
+      {
+        "oid": "6b175216ace73cddb4a8402ac03b221f5059fde6",
+        "subject": "Preserve required State review context and literal dot-token spacing"
+      },
+      {
+        "oid": "ba8155264139d2f0e2548380680dd869561eb9be",
+        "subject": "Record batch259 required State recovery and source proof limits"
+      },
+      {
+        "oid": "f6b5d1e0141da52e55f150c6523f928f7a533fb2",
+        "subject": "Record batch256 prose recovery and finite currentness limits"
+      },
+      {
+        "oid": "0d9a0d05f67d1b5f46e81b2c44ad617931af98c1",
+        "subject": "docs: close Alpen batch254 localized opening recovery"
+      },
+      {
+        "oid": "f7a310432bea68791b366220f95f33256c1935bd",
+        "subject": "docs: record batch252 local review and finite qualification limits"
+      },
+      {
+        "oid": "ef1bab2a692f731d36551d959c6ab313891af327",
+        "subject": "Record live batch247 Goal recovery qualification"
+      },
+      {
+        "oid": "e6179dd0f79dbe532eef461b6dab4b24a0201fb3",
+        "subject": "Supply issued Goal authority in localized recovery"
+      },
+      {
+        "oid": "7a60a63bb06bc16fd4f3a7b290e7f291535513e0",
+        "subject": "docs: record live batch240 State review recovery and proof limits"
+      },
+      {
+        "oid": "d5455692a9f78e13219888770491095b4341f5d1",
+        "subject": "fix: preserve native reference types through replacement deltas"
+      },
+      {
+        "oid": "5731d2a604443d87eb8f3dfc1f845361dd0bf967",
+        "subject": "Record exact batch239 live owner-recovery acceptance"
+      },
+      {
+        "oid": "0030f3ea4acd7c7e99bac01c4e5168f1d1ee055d",
+        "subject": "Fix localized recovery scope for read-only new State owners"
+      },
+      {
+        "oid": "ffaec4923e4acbad655c5bb56c2d18fb5d1bab7e",
+        "subject": "docs: record batch 229 live recovery acceptance"
+      },
+      {
+        "oid": "726804e643862190557cd1de4342521672a83be2",
+        "subject": "Bind interrupted native prompt metadata across isolated recovery handoff"
+      },
+      {
+        "oid": "b792b4d5d1375be4f61aed12aa62980199c46662",
+        "subject": "Compose frozen continuation configuration before database cloning"
+      },
+      {
+        "oid": "b504c32d18848cbd80dc7726f5b5eb789c9e80c9",
+        "subject": "Preserve native tool controls and complete inquiry displays"
+      },
+      {
+        "oid": "50e394b90f1654578132f62dcd02ecac99dfcd34",
+        "subject": "Return unavailable source reads as coverage and preserve partial histories"
+      },
+      {
+        "oid": "a825d940c0b303907a58c439de362f3770757fbf",
+        "subject": "Record authorized Alpen continuation from verified semantic checkpoint"
+      },
+      {
+        "oid": "f75f3a7a66c410373d792e3bd06e56560bb9d70a",
+        "subject": "Record focused autonomous correction-to-successor live proof"
+      },
+      {
+        "oid": "86766308e2adf099e88b7925d655fccedf771b5d",
+        "subject": "Fix bounded multi-source history allocation and material read planning"
+      },
+      {
+        "oid": "62764625847752767a293d2f64071f04f3b4c88e",
+        "subject": "Fix source-history handoff from old support to current decisions"
+      },
+      {
+        "oid": "6ce30c757e7f855c51a1cdd5fb46b472355ddb29",
+        "subject": "Record bounded correction-use proof and incomplete successor outcome gate"
+      },
+      {
+        "oid": "b7e2b133ca9ed43c9c08f77104910a50ad96b84b",
+        "subject": "Clarify shared retrieval pages and isolate material currentness reads"
+      },
+      {
+        "oid": "5c2d47e4e6cce4d3c52f6675fc5024a1c043986c",
+        "subject": "Prioritize decision relevance through context selection"
+      },
+      {
+        "oid": "7895face68f3a4b65000ec9dd9e0af7ce423f292",
+        "subject": "fix: bound completed provider messages before CLI exit"
+      },
+      {
+        "oid": "cc03f4565463f63b93f36747b37baba4351cfd42",
+        "subject": "Record live capacity stop and semantic proof boundary"
+      },
+      {
+        "oid": "147c505e658c5a37774f0dd88849539c77ca30bc",
+        "subject": "Discover the current bundled Codex executable before PATH fallback"
+      },
+      {
+        "oid": "af006577a37bb8f796816cf72029f64e4669f448",
+        "subject": "Fix numbered source currentness retrieval and outcome guidance"
+      },
+      {
+        "oid": "7b839c8825c7a87c1f1ad1e2435872faea80cddf",
+        "subject": "Record core recovery proof and bounded live semantic findings"
+      },
+      {
+        "oid": "384a726af431a9a44348b91ff79f0baa73254aa0",
+        "subject": "Fix State recovery across schema, durable review and publication boundaries"
+      },
+      {
+        "oid": "e0b56427efc5318c5426048cedcaa455360bfce7",
+        "subject": "Clarify citable Investigation seed references"
+      },
+      {
+        "oid": "68e7f721cbc6384fc28044dea90b3e72d6a4450d",
+        "subject": "Clarify Goal lookup result fields in native queries"
+      },
+      {
+        "oid": "a1f9f00a52c5c5c575c0319b615008854272fe1a",
+        "subject": "Record batch 248 localized recovery evidence"
+      },
+      {
+        "oid": "ef4a18c8cad1a889d529270319d02254d9184ca7",
+        "subject": "Localize contradictory unaffected State review"
+      },
+      {
+        "oid": "5731777d56fda33fd70989bacb4800782c3e4276",
+        "subject": "Localize missing required State review on durable proposal"
+      },
+      {
+        "oid": "b2fd48a443f31036cb32c6ec1eead88235db5e75",
+        "subject": "Keep saved authority host-side in prose-only joint reviews"
+      },
+      {
+        "oid": "cf866ea1a1dbc9283ec54397bb69829dd96942db",
+        "subject": "Record Alpen batch 212 live recovery"
+      },
+      {
+        "oid": "853ef6231a8337ce89e0d35fd5ce7558f5dd6c61",
+        "subject": "Refresh inquiry candidates before durable local review"
+      },
+      {
+        "oid": "5ea759234787c7369ec03c87796f4df3528ea91e",
+        "subject": "Fix Search State scope consistency and complete backend verification"
+      },
+      {
+        "oid": "9fa17e66d12165d92d5daeb2c0a3156e9bfa1a0c",
+        "subject": "Harden Alpen inquiry preparation and audited recovery boundaries"
+      },
+      {
+        "oid": "a5b38bbf453d03e813553f1d9569fe1b10464b03",
+        "subject": "Clarify current Goal handles for history lookup"
+      },
+      {
+        "oid": "73b33cb1f2ab64af9ce67e59c269d8e434b39ff5",
+        "subject": "Record batch 200 replay and inquiry deadline proof"
+      },
+      {
+        "oid": "ee223e5edf06cb04d8c7c396048b49be4cc52299",
+        "subject": "Anchor investigation opening expiry to admission snapshot"
+      },
+      {
+        "oid": "410275b2f16be7bba73253d4bc52e7d2a72919b4",
+        "subject": "Record live batch 199 lookup and review recovery"
+      },
+      {
+        "oid": "ea553c6e7096a569cc723fbecfaa009c630c8af8",
+        "subject": "Authorize provisional Investigation lookup in shared batch"
+      },
+      {
+        "oid": "9bb7d5801ce5b6827932eb4bc012f3fc79f0a136",
+        "subject": "Record batch 186 live recovery and frontier boundary"
+      },
+      {
+        "oid": "75f2c66756d725eb7bae6b858c15d5acc2218f9a",
+        "subject": "Carry exact Goal support IDs through hydration"
+      },
+      {
+        "oid": "176d6bcb97dbdccc8ebff76c8794533f41005c1f",
+        "subject": "Record batch 181 localized recovery and proof boundary"
+      },
+      {
+        "oid": "25f12e96f1cd98c50d088c3e07df16b1c5f6786c",
+        "subject": "Promote read Goal support into State citation context"
+      },
+      {
+        "oid": "3979e7fc0691e4eca6d892c0f892666befdba656",
+        "subject": "Record Alpen batch 170 live recovery result"
+      },
+      {
+        "oid": "eb3648636c52975e337ca91728df10e1f5b98c41",
+        "subject": "Advertise bounded investigation lookup to native model"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/alpen-engineer-routing-20261024",
+    "oid": "07e6dba75e15f78be7e2c1790af72090922d6435",
+    "commits": [
+      {
+        "oid": "07e6dba75e15f78be7e2c1790af72090922d6435",
+        "subject": "docs(requests): expose engineering recipient routing gap"
+      },
+      {
+        "oid": "8abced5a2ba5ef420116382629c3e1aea539e3f2",
+        "subject": "docs(requests): qualify live-model Alpen gap learning"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/alpen-failure-hardening-20261002",
+    "oid": "e0b56427efc5318c5426048cedcaa455360bfce7",
+    "commits": [
+      {
+        "oid": "e0b56427efc5318c5426048cedcaa455360bfce7",
+        "subject": "Clarify citable Investigation seed references"
+      },
+      {
+        "oid": "68e7f721cbc6384fc28044dea90b3e72d6a4450d",
+        "subject": "Clarify Goal lookup result fields in native queries"
+      },
+      {
+        "oid": "a1f9f00a52c5c5c575c0319b615008854272fe1a",
+        "subject": "Record batch 248 localized recovery evidence"
+      },
+      {
+        "oid": "ef4a18c8cad1a889d529270319d02254d9184ca7",
+        "subject": "Localize contradictory unaffected State review"
+      },
+      {
+        "oid": "5731777d56fda33fd70989bacb4800782c3e4276",
+        "subject": "Localize missing required State review on durable proposal"
+      },
+      {
+        "oid": "b2fd48a443f31036cb32c6ec1eead88235db5e75",
+        "subject": "Keep saved authority host-side in prose-only joint reviews"
+      },
+      {
+        "oid": "cf866ea1a1dbc9283ec54397bb69829dd96942db",
+        "subject": "Record Alpen batch 212 live recovery"
+      },
+      {
+        "oid": "853ef6231a8337ce89e0d35fd5ce7558f5dd6c61",
+        "subject": "Refresh inquiry candidates before durable local review"
+      },
+      {
+        "oid": "5ea759234787c7369ec03c87796f4df3528ea91e",
+        "subject": "Fix Search State scope consistency and complete backend verification"
+      },
+      {
+        "oid": "9fa17e66d12165d92d5daeb2c0a3156e9bfa1a0c",
+        "subject": "Harden Alpen inquiry preparation and audited recovery boundaries"
+      },
+      {
+        "oid": "a5b38bbf453d03e813553f1d9569fe1b10464b03",
+        "subject": "Clarify current Goal handles for history lookup"
+      },
+      {
+        "oid": "73b33cb1f2ab64af9ce67e59c269d8e434b39ff5",
+        "subject": "Record batch 200 replay and inquiry deadline proof"
+      },
+      {
+        "oid": "ee223e5edf06cb04d8c7c396048b49be4cc52299",
+        "subject": "Anchor investigation opening expiry to admission snapshot"
+      },
+      {
+        "oid": "410275b2f16be7bba73253d4bc52e7d2a72919b4",
+        "subject": "Record live batch 199 lookup and review recovery"
+      },
+      {
+        "oid": "ea553c6e7096a569cc723fbecfaa009c630c8af8",
+        "subject": "Authorize provisional Investigation lookup in shared batch"
+      },
+      {
+        "oid": "9bb7d5801ce5b6827932eb4bc012f3fc79f0a136",
+        "subject": "Record batch 186 live recovery and frontier boundary"
+      },
+      {
+        "oid": "75f2c66756d725eb7bae6b858c15d5acc2218f9a",
+        "subject": "Carry exact Goal support IDs through hydration"
+      },
+      {
+        "oid": "176d6bcb97dbdccc8ebff76c8794533f41005c1f",
+        "subject": "Record batch 181 localized recovery and proof boundary"
+      },
+      {
+        "oid": "25f12e96f1cd98c50d088c3e07df16b1c5f6786c",
+        "subject": "Promote read Goal support into State citation context"
+      },
+      {
+        "oid": "3979e7fc0691e4eca6d892c0f892666befdba656",
+        "subject": "Record Alpen batch 170 live recovery result"
+      },
+      {
+        "oid": "eb3648636c52975e337ca91728df10e1f5b98c41",
+        "subject": "Advertise bounded investigation lookup to native model"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/alpen-harness-live-loop-20261024",
+    "oid": "3bdd37ceb5c26fdd11249e066818440daf4e87d3",
+    "commits": [
+      {
+        "oid": "3bdd37ceb5c26fdd11249e066818440daf4e87d3",
+        "subject": "Qualify identity v8 integration in the held Alpen run"
+      },
+      {
+        "oid": "5935357a229069ddf5c05136f397e50a258c641d",
+        "subject": "Integrate qualified identity core with consolidated Alpen batches"
+      },
+      {
+        "oid": "bcaae16b23e074a21bbffc7fa33dd3b732e15e71",
+        "subject": "Qualify consolidated Alpen loop with real model and simulated answer"
+      },
+      {
+        "oid": "45a53ae0647580f356b138b724a21f72f30cb9ff",
+        "subject": "Consolidate current inquiry reads with the Alpen harness"
+      },
+      {
+        "oid": "87851bf2d961da9b468d08b1bf609234406c09a2",
+        "subject": "Qualify integrated Alpen model loop and preserve scoped proof limits"
+      },
+      {
+        "oid": "82da6068ad306b63c08fc364fccc9f1cd2b96814",
+        "subject": "Explain completion step fields and prove bounded native correction"
+      },
+      {
+        "oid": "0a3a7e6c7bd7961d15df499a2c7d08f7ac7dd838",
+        "subject": "Import frozen modular company harness and original qualification receipts"
+      },
+      {
+        "oid": "b6c49dc5a4a6605f07f01a56ae835b9e583953f0",
+        "subject": "Preserve preexisting source layer required by qualified harness snapshot"
+      },
+      {
+        "oid": "efb07304eb993476352e65ab308a8794cf8b2d65",
+        "subject": "Plan combined harness and real-model Alpen answer loop"
+      },
+      {
+        "oid": "29f03944884ea28f21c71937c3d22c7ac7a29cda",
+        "subject": "Qualify direct Alpen engineer routing with a real model"
+      },
+      {
+        "oid": "64bca34390de7387f77e736fd23091c120b553c9",
+        "subject": "Fix capability question routing through grounded canonical identities"
+      },
+      {
+        "oid": "07e6dba75e15f78be7e2c1790af72090922d6435",
+        "subject": "docs(requests): expose engineering recipient routing gap"
+      },
+      {
+        "oid": "8abced5a2ba5ef420116382629c3e1aea539e3f2",
+        "subject": "docs(requests): qualify live-model Alpen gap learning"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/alpen-identity-core-20261025",
+    "oid": "2f6618d3c2897cc51d5595d8c4ac5c2f3814fd54",
+    "commits": [
+      {
+        "oid": "2f6618d3c2897cc51d5595d8c4ac5c2f3814fd54",
+        "subject": "Record qualified identity integration handoff and copy retirement"
+      },
+      {
+        "oid": "c0c3179fcc4cbd8ee990201d059fc0b1b704566e",
+        "subject": "Preserve native identity and knowledge through correction"
+      },
+      {
+        "oid": "7fb7008ed8845c9c2f425484800f3f58884dec57",
+        "subject": "Preserve consolidated Alpen working layer for isolated identity repair"
+      },
+      {
+        "oid": "bcaae16b23e074a21bbffc7fa33dd3b732e15e71",
+        "subject": "Qualify consolidated Alpen loop with real model and simulated answer"
+      },
+      {
+        "oid": "45a53ae0647580f356b138b724a21f72f30cb9ff",
+        "subject": "Consolidate current inquiry reads with the Alpen harness"
+      },
+      {
+        "oid": "87851bf2d961da9b468d08b1bf609234406c09a2",
+        "subject": "Qualify integrated Alpen model loop and preserve scoped proof limits"
+      },
+      {
+        "oid": "82da6068ad306b63c08fc364fccc9f1cd2b96814",
+        "subject": "Explain completion step fields and prove bounded native correction"
+      },
+      {
+        "oid": "0a3a7e6c7bd7961d15df499a2c7d08f7ac7dd838",
+        "subject": "Import frozen modular company harness and original qualification receipts"
+      },
+      {
+        "oid": "b6c49dc5a4a6605f07f01a56ae835b9e583953f0",
+        "subject": "Preserve preexisting source layer required by qualified harness snapshot"
+      },
+      {
+        "oid": "efb07304eb993476352e65ab308a8794cf8b2d65",
+        "subject": "Plan combined harness and real-model Alpen answer loop"
+      },
+      {
+        "oid": "29f03944884ea28f21c71937c3d22c7ac7a29cda",
+        "subject": "Qualify direct Alpen engineer routing with a real model"
+      },
+      {
+        "oid": "64bca34390de7387f77e736fd23091c120b553c9",
+        "subject": "Fix capability question routing through grounded canonical identities"
+      },
+      {
+        "oid": "07e6dba75e15f78be7e2c1790af72090922d6435",
+        "subject": "docs(requests): expose engineering recipient routing gap"
+      },
+      {
+        "oid": "8abced5a2ba5ef420116382629c3e1aea539e3f2",
+        "subject": "docs(requests): qualify live-model Alpen gap learning"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/alpen-request-browser-20261024",
+    "oid": "29b7138eacae5fb4b89ff412d25c2e300b502514",
+    "commits": [
+      {
+        "oid": "29b7138eacae5fb4b89ff412d25c2e300b502514",
+        "subject": "fix(requests): preserve review recovery and canonical readiness"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/alpen-request-browser-proof-20261024",
+    "oid": "3f8ba3262bfdd27b0afbdfa76e9d69fc5582f6df",
+    "commits": [
+      {
+        "oid": "3f8ba3262bfdd27b0afbdfa76e9d69fc5582f6df",
+        "subject": "docs(requests): qualify controlled Alpen browser lifecycle"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/alpen-request-live-20261024",
+    "oid": "8abced5a2ba5ef420116382629c3e1aea539e3f2",
+    "commits": [
+      {
+        "oid": "8abced5a2ba5ef420116382629c3e1aea539e3f2",
+        "subject": "docs(requests): qualify live-model Alpen gap learning"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/capability-composition-completion-repair",
+    "oid": "a66d244b38fb3d03039e2e1776f3407239d16297",
+    "commits": [
+      {
+        "oid": "a66d244b38fb3d03039e2e1776f3407239d16297",
+        "subject": "Clarify capability composition and native Learning deadline orientation"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/coverage-paired-stories",
+    "oid": "a9c2a323525766011fef00a23e3864ca4dc96208",
+    "commits": [
+      {
+        "oid": "a9c2a323525766011fef00a23e3864ca4dc96208",
+        "subject": "Report paired Assimilation results and preserve checklist failures"
+      },
+      {
+        "oid": "cf2b45b2f928609a421a76784372e3cd587bd2d8",
+        "subject": "Prepare paired sequential coverage comparison with bounded execution"
+      },
+      {
+        "oid": "667aa7567528bc1ff19547444b68690d2b5c42f2",
+        "subject": "Screen source meaning coverage and preserve failed qualification"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/database-optimization",
+    "oid": "c6724971cb0a6c8c69f2a622bbd09eb51a1925f8",
+    "commits": [
+      {
+        "oid": "c6724971cb0a6c8c69f2a622bbd09eb51a1925f8",
+        "subject": "docs: define single-customer production optimization and read cost gates"
+      },
+      {
+        "oid": "359edc6076ad16ae0b4d2ba6347b90fe041c798f",
+        "subject": "docs: audit every database byte and define lean storage architecture"
+      },
+      {
+        "oid": "ad7d8316dca2e38bc98fe05d1fd79a9264a1a392",
+        "subject": "Optimize isolated journal storage with exact immutable sharing and measured compression"
+      },
+      {
+        "oid": "eb01720ef906b57a2e4c75200b0af8d703971f8d",
+        "subject": "Preserve call budgets and native recovery after interrupted Alpen workers"
+      },
+      {
+        "oid": "699e9a346c4441ae85b6b8c7fbeba7602b229798",
+        "subject": "Move native assimilation bookkeeping into deterministic host"
+      },
+      {
+        "oid": "dbb94b0c286044312f8da94f67a8485ff3defe75",
+        "subject": "Record authorized Alpen resumption at batch 925"
+      },
+      {
+        "oid": "94c7030339987c4d045b20e778a4edc0ba84300d",
+        "subject": "Defer Alpen provider retries within native call allowance"
+      },
+      {
+        "oid": "e82b3d0f75c8aaa8fb43061f4d2298d11280ddcb",
+        "subject": "Record qualified Alpen storage repair and same database resumption"
+      },
+      {
+        "oid": "084dcd2897d16c3bd6732e07a0217dff0d19ae90",
+        "subject": "Respect native checkpoint boundaries in Alpen retention lineage"
+      },
+      {
+        "oid": "410ee209bf9b087631807f981490e49e7bc6a8a8",
+        "subject": "Fix Alpen snapshot storage and reuse continuation database"
+      },
+      {
+        "oid": "8df8b2eb80a02235b7e8dc56ff587473a5fe178d",
+        "subject": "Verify Alpen 504-513 completion and continue fresh 514-523"
+      },
+      {
+        "oid": "8e56f4192fed457ee799ff8553f91971e4450219",
+        "subject": "Verify Alpen 494-503 completion and continue fresh 504-513"
+      },
+      {
+        "oid": "84ddff7df7cba439acdec17d43bc63822a7ff21b",
+        "subject": "Verify Alpen484-493 completion and continue fresh494-503"
+      },
+      {
+        "oid": "2bcdb0f8400d0be78bc4952f6c9dfd7923215df8",
+        "subject": "Verify Alpen474-483 completion and continue fresh484-493"
+      },
+      {
+        "oid": "2a6704fd7f1e2f23f50ea27997ac215292750e0f",
+        "subject": "Preserve batch474 terminal typo and resume native staged recovery"
+      },
+      {
+        "oid": "8a8365a046154c98822527f114dd8f8563f74f93",
+        "subject": "Record verified V235 preparation retention and guarded resumption"
+      },
+      {
+        "oid": "eea614bcc13f35c36734ab0276c1b567c929691e",
+        "subject": "Record exact paged discovery qualification and preserved fixture failures"
+      },
+      {
+        "oid": "839fd94d7fee9d8fca43ce533a852dea5509fb2c",
+        "subject": "Page exact State discovery beyond captured corpus capacity"
+      },
+      {
+        "oid": "2f56b2b2ddf5402c1c4a82024f66e8f392d9f089",
+        "subject": "Record V233 completion and verified V234 continuation handoff"
+      },
+      {
+        "oid": "53a10c9665df44a6de4e77eeeae0e64b9accc70b",
+        "subject": "Record V232 completion and exact V233 continuation handoff"
+      },
+      {
+        "oid": "850b879fb35a98ee2e333c21b09ce7642e98cb80",
+        "subject": "Record V231 completion and exact V232 continuation handoff"
+      },
+      {
+        "oid": "b999d5b49fdc253517f133411362542d386789ba",
+        "subject": "Record qualified Search correction and exact V231 recovery"
+      },
+      {
+        "oid": "eb7cc17403c0264149beb2bd70cff1c3924c78b6",
+        "subject": "Format typed Search input feedback"
+      },
+      {
+        "oid": "f90ba589f2d44f6e8ae422f14177e01025817339",
+        "subject": "Type native Search correction feedback explicitly"
+      },
+      {
+        "oid": "d1db207833247792035af9a55bad4eed0b122fa5",
+        "subject": "Permit charged correction of public native Search input mistakes"
+      },
+      {
+        "oid": "c9d9323e311c178c1d9560c7f392a8f7bca5c90a",
+        "subject": "Record V229 completion and preserved Search correction stop"
+      },
+      {
+        "oid": "3c8e5baeefe480aea0f4e51691f2574a6350bfd3",
+        "subject": "docs: record Alpen prefix431 and V229 handoff"
+      },
+      {
+        "oid": "1a6e5a9752712c1dd5f13c07d23c36a918a657c6",
+        "subject": "docs: record qualified Alpen V228 resumption"
+      },
+      {
+        "oid": "63758fcc7e67f75e811be44b6aef78776ad96527",
+        "subject": "fix: permit explicit correction of known native input mistakes"
+      },
+      {
+        "oid": "d9665bc13ee1cbd934413fce3c477d3ede273560",
+        "subject": "docs: record human pause of V227 and monitor"
+      },
+      {
+        "oid": "d5f096a612223a4b6d6da7b47d73cbb72e284095",
+        "subject": "docs: preserve batch419 stop and record V227 recovery"
+      },
+      {
+        "oid": "2b0b79e927d64637300245bae28b8facb31d0a23",
+        "subject": "docs: preserve batch415 identity stop and unchanged continuation226"
+      },
+      {
+        "oid": "098c0688b86521b0fd132efa29cf7dc49c948284",
+        "subject": "docs: record Alpen 224 completion and 225 continuation"
+      },
+      {
+        "oid": "96e77dea0513f339bcd5cdf45d58d955e0a49c95",
+        "subject": "docs: record qualified Alpen224 recovery handoff"
+      },
+      {
+        "oid": "22556c4093bd71f0820d8000a3e8b5078f6a109c",
+        "subject": "fix(app): resolve issued State support identity headers"
+      },
+      {
+        "oid": "4d06e81e51a6cf59b0172d18285b2a0bae0c763b",
+        "subject": "docs: record Alpen223 continuation and protected retention"
+      },
+      {
+        "oid": "e895a6cd341744d1e084e67551481afbe4849eaa",
+        "subject": "docs: verify Alpen222 through batch395 and Inquiry effects"
+      },
+      {
+        "oid": "5b87bb0147df4db9e1095e30aec317c4bc384621",
+        "subject": "docs: record Alpen222 continuation and protected retention"
+      },
+      {
+        "oid": "af3a5dd78d076bce4ab23daa5d0430a3d327cdc1",
+        "subject": "docs: verify Alpen completion through batch385"
+      },
+      {
+        "oid": "4b3f00c390452bda78c37582992e28cc5f446cc5",
+        "subject": "Record guarded Alpen221 continuation from completed375"
+      },
+      {
+        "oid": "740e128b75030312d3077238c80b714b0d6abc8a",
+        "subject": "Record completed Alpen375 and exact in-conversation correction counts"
+      },
+      {
+        "oid": "7786fb018e6338fe2bf67ede6d405daaeee1673c",
+        "subject": "Record live366 recovery and continued367 without Search repeats"
+      },
+      {
+        "oid": "7b85abc8f65d5f8b1139c79da38707b142a1db6b",
+        "subject": "Record qualified Alpen220 resumption from preserved366 state"
+      },
+      {
+        "oid": "594a5123a736f7e9b785def5aac81be3371b3598",
+        "subject": "Qualify the captured366 issued State owner read correction"
+      },
+      {
+        "oid": "be562c4bbce3f069a476c8a4085df95226f87be4",
+        "subject": "Resolve explicitly read State owners from their issued prepared catalog"
+      },
+      {
+        "oid": "80681e847ecedfaafc949de1c50b5356286fb064",
+        "subject": "Record guarded Alpen219 launch with qualified core fixes"
+      },
+      {
+        "oid": "18ab41920ee45d8a224176a782accfccc53d9de5",
+        "subject": "Record ten-case core qualification and completed Alpen365"
+      },
+      {
+        "oid": "a59feb8f8f223d261ad5074e10f61bd84f75ddad",
+        "subject": "Keep restored reference diagnostics from issuing display aliases"
+      },
+      {
+        "oid": "ea2723c4645addaef25c462aed62941813539e40",
+        "subject": "fix: preserve canonical reference diagnostics through draft reads"
+      },
+      {
+        "oid": "766f598ba8aafd98226a9d698f5d13a38094c3d6",
+        "subject": "fix: simplify native repair contracts and preserve explicit choices"
+      },
+      {
+        "oid": "78546ba2c3e5de35be7da4f8867c287dd1067bf4",
+        "subject": "Record V218 continuation and read-only repair design findings"
+      },
+      {
+        "oid": "b097b84fe04e94d6aba73b43354f261b899549ed",
+        "subject": "docs: record completed Alpen345 and live217 continuation"
+      },
+      {
+        "oid": "b77cddd4a683fe650d004d1471548483dbaf628a",
+        "subject": "docs: record335 completion and host-refresh continuation216"
+      },
+      {
+        "oid": "9f91844c7f2cf9ce0811a9196cfd99e030f3bd19",
+        "subject": "fix: revalidate unchanged atomic drafts after context reads"
+      },
+      {
+        "oid": "44335ee81be0480b8d1a0cd05d7aa430d95c9672",
+        "subject": "Use configured Alpen repair calls and preserve staged recovery"
+      },
+      {
+        "oid": "98522aa660f5c0081b4bf4e7091ce6a71b1f6af1",
+        "subject": "Fix admission fault boundaries and prepared Inquiry restart context"
+      },
+      {
+        "oid": "ef975ed1d4e31b9aca23a4d9184af0bf2b639cb3",
+        "subject": "Stage saved local repairs before model exit and reuse test coverage"
+      },
+      {
+        "oid": "ce6e71d2b8bb4a79518db573426b1d9d0c6efb99",
+        "subject": "Simplify native batch inputs and charged read grouping"
+      },
+      {
+        "oid": "b0a8ee432a653c880729d622c2643354bfcaebbc",
+        "subject": "fix: stage atomic drafts and retain eligible issued inquiries"
+      },
+      {
+        "oid": "72bd46de05039480f46234e8eda630fb6775430a",
+        "subject": "docs: investigate recurring Alpen execution failures"
+      },
+      {
+        "oid": "3b1ddb2209a697a7663f6dc51c1793cf763a3f09",
+        "subject": "docs: record Alpen 310 validation stop and user pause"
+      },
+      {
+        "oid": "40c3a154543a4dd512c0103ab6169427e4d2b739",
+        "subject": "docs: record Alpen 308 scoped mechanical recovery and continuation"
+      },
+      {
+        "oid": "b592c5dc72985f8342342b35e3ba11be448ada3e",
+        "subject": "docs: record Alpen 307 mechanical completion and 308 continuation"
+      },
+      {
+        "oid": "da5ef63b86e035da369b798138dbcc3ee3e7d923",
+        "subject": "Record authorized Alpen209 resumption with host Search batching"
+      },
+      {
+        "oid": "b7087c326d4c677ba457ef4975f2ba9ea474dddf",
+        "subject": "Pack native Search requests within existing host budgets"
+      },
+      {
+        "oid": "cd07773d5a73ef7c13b84c068ff8bc292c014e13",
+        "subject": "docs: record V208 launch and explicit user pause"
+      },
+      {
+        "oid": "1283d897dd658e12603fe5b6daa4503ff57da692",
+        "subject": "docs: record mechanical prefix297 and Search input stop298"
+      },
+      {
+        "oid": "60fca5ba151041bfca08af2dfa6a27fbb60ae3ec",
+        "subject": "docs: clarify unchanged runtime inventory count"
+      },
+      {
+        "oid": "7c51a7059a724cb72029dc25d94f69c31c513771",
+        "subject": "docs: record V207 live local recovery and continued window"
+      },
+      {
+        "oid": "29c6a0cd956565bdb420a9984028e2981c14042e",
+        "subject": "docs: record V206 mechanical stop and qualified local resume"
+      },
+      {
+        "oid": "1e3a311be9bc3e4d91fa50b721430f6e6e76c6fd",
+        "subject": "docs: record mechanical Search stop and guarded V206 resumption"
+      },
+      {
+        "oid": "b58958c37f276748e6a9e8fbcf02e949aeb4725a",
+        "subject": "docs: record mechanical-only Alpen continuation policy and resumption"
+      },
+      {
+        "oid": "542db3f30b000fdf2457169d9d1cf984ae06b37a",
+        "subject": "Record authorized Alpen continuation through batch295"
+      },
+      {
+        "oid": "a98c396144ad168e81a97c4ad0fecafc15eb86b0",
+        "subject": "Qualify a consolidated offline Alpen recovery audit"
+      },
+      {
+        "oid": "8ed18bf893e135e1817e55fa8df5c6209b5d3007",
+        "subject": "docs: record accepted batch290 and user pause"
+      },
+      {
+        "oid": "6c4f5052e75fcbf708c1925e465878fabcfa2abd",
+        "subject": "Normalize recovery plan document ending"
+      },
+      {
+        "oid": "72e78b5be8c80a5b2cf4d09dc25170837b0a0a24",
+        "subject": "Document accepted batch289 and qualified State role recovery"
+      },
+      {
+        "oid": "e2acdf6a73e544c08ecbaa78055f6ff9b2902b29",
+        "subject": "docs: record bounded batch288 response recovery and accepted285-287 audit"
+      },
+      {
+        "oid": "b82e01fb8ae18c0d95b01a0ac35320fb175a49d7",
+        "subject": "Record accepted batch284 scoped Goal recovery"
+      },
+      {
+        "oid": "93ec2d2cf017725f55d1b7145f4b70db5f785eed",
+        "subject": "Define revealed Goal participants in scoped local review"
+      },
+      {
+        "oid": "37fe052324740a3cf238906c584864a6b49b4c08",
+        "subject": "Document batch284 bounded response and scoped Goal recovery"
+      },
+      {
+        "oid": "634f4bed6145c9d4e9944d276f0c248e42df49e8",
+        "subject": "Record accepted batch282 localized capacity recovery"
+      },
+      {
+        "oid": "2bcb41e205d141be75d4326014d813b86d69200d",
+        "subject": "Expose Inquiry capacity and permit scoped opening omission"
+      },
+      {
+        "oid": "7668655ba7f6e71e50c5e3ce9126a147c35f9b29",
+        "subject": "docs: accept source-owned batch281 Goal recovery"
+      },
+      {
+        "oid": "979e60771d1de72186d6869f98676f4514516b86",
+        "subject": "fix(providers): define Goal Objects in local reviews"
+      },
+      {
+        "oid": "1e4f261c7e7a2ec296c2cead44c92744febccc9c",
+        "subject": "Record wrong-kind Goal reference stop and qualified local recovery"
+      },
+      {
+        "oid": "f780f0148c07b4c12a41054cc0c6013717cda35c",
+        "subject": "Record qualified issued-history repair and isolated handoff"
+      },
+      {
+        "oid": "7e392ae4d543eb6b1ee387c535b9f68cc2dba418",
+        "subject": "Deduplicate trusted document history reads before tool validation"
+      },
+      {
+        "oid": "0fa688516cc230e6aebd12c3b938e3bfb7300ee9",
+        "subject": "Record exact continuation 281 through 285 preparation and retention"
+      },
+      {
+        "oid": "873b59bc617a941c91b2a572af05f7c0e4f8f9a4",
+        "subject": "Record exact batch 280 replay and finite source qualification"
+      },
+      {
+        "oid": "e789b8881ee28e63ffc4385c7f442a0e99a45074",
+        "subject": "Fix Inquiry reuse capacity and saved proposal restart accounting"
+      },
+      {
+        "oid": "25e76b727847fa37e4f9e89460216383c5615cfd",
+        "subject": "Record bounded execution-contract live gate and semantic limits"
+      },
+      {
+        "oid": "c46b6141cf996815b28169480cf3c30447153001",
+        "subject": "Harden native batch execution contracts and restart context"
+      },
+      {
+        "oid": "7b0619c34eed8daa75a26d5630b70bd3544661cb",
+        "subject": "docs: qualify Alpen 270-272 and selector stop at 273"
+      },
+      {
+        "oid": "c2204f9239e7f23ae0dbccc4fa423129c6572569",
+        "subject": "docs: qualify batch270 source-reference rejection and batch269 review"
+      },
+      {
+        "oid": "9c8d04b0c4e60ad2bdb97223882a540c24eb60bd",
+        "subject": "docs: close batch268 two-owner State recovery qualification"
+      },
+      {
+        "oid": "9b5c792c359866c2620dae6855420201e195cfed",
+        "subject": "Record live batch264 recovery and finite window qualification"
+      },
+      {
+        "oid": "6b175216ace73cddb4a8402ac03b221f5059fde6",
+        "subject": "Preserve required State review context and literal dot-token spacing"
+      },
+      {
+        "oid": "ba8155264139d2f0e2548380680dd869561eb9be",
+        "subject": "Record batch259 required State recovery and source proof limits"
+      },
+      {
+        "oid": "f6b5d1e0141da52e55f150c6523f928f7a533fb2",
+        "subject": "Record batch256 prose recovery and finite currentness limits"
+      },
+      {
+        "oid": "0d9a0d05f67d1b5f46e81b2c44ad617931af98c1",
+        "subject": "docs: close Alpen batch254 localized opening recovery"
+      },
+      {
+        "oid": "f7a310432bea68791b366220f95f33256c1935bd",
+        "subject": "docs: record batch252 local review and finite qualification limits"
+      },
+      {
+        "oid": "ef1bab2a692f731d36551d959c6ab313891af327",
+        "subject": "Record live batch247 Goal recovery qualification"
+      },
+      {
+        "oid": "e6179dd0f79dbe532eef461b6dab4b24a0201fb3",
+        "subject": "Supply issued Goal authority in localized recovery"
+      },
+      {
+        "oid": "7a60a63bb06bc16fd4f3a7b290e7f291535513e0",
+        "subject": "docs: record live batch240 State review recovery and proof limits"
+      },
+      {
+        "oid": "d5455692a9f78e13219888770491095b4341f5d1",
+        "subject": "fix: preserve native reference types through replacement deltas"
+      },
+      {
+        "oid": "5731d2a604443d87eb8f3dfc1f845361dd0bf967",
+        "subject": "Record exact batch239 live owner-recovery acceptance"
+      },
+      {
+        "oid": "0030f3ea4acd7c7e99bac01c4e5168f1d1ee055d",
+        "subject": "Fix localized recovery scope for read-only new State owners"
+      },
+      {
+        "oid": "ffaec4923e4acbad655c5bb56c2d18fb5d1bab7e",
+        "subject": "docs: record batch 229 live recovery acceptance"
+      },
+      {
+        "oid": "726804e643862190557cd1de4342521672a83be2",
+        "subject": "Bind interrupted native prompt metadata across isolated recovery handoff"
+      },
+      {
+        "oid": "b792b4d5d1375be4f61aed12aa62980199c46662",
+        "subject": "Compose frozen continuation configuration before database cloning"
+      },
+      {
+        "oid": "b504c32d18848cbd80dc7726f5b5eb789c9e80c9",
+        "subject": "Preserve native tool controls and complete inquiry displays"
+      },
+      {
+        "oid": "50e394b90f1654578132f62dcd02ecac99dfcd34",
+        "subject": "Return unavailable source reads as coverage and preserve partial histories"
+      },
+      {
+        "oid": "a825d940c0b303907a58c439de362f3770757fbf",
+        "subject": "Record authorized Alpen continuation from verified semantic checkpoint"
+      },
+      {
+        "oid": "f75f3a7a66c410373d792e3bd06e56560bb9d70a",
+        "subject": "Record focused autonomous correction-to-successor live proof"
+      },
+      {
+        "oid": "86766308e2adf099e88b7925d655fccedf771b5d",
+        "subject": "Fix bounded multi-source history allocation and material read planning"
+      },
+      {
+        "oid": "62764625847752767a293d2f64071f04f3b4c88e",
+        "subject": "Fix source-history handoff from old support to current decisions"
+      },
+      {
+        "oid": "6ce30c757e7f855c51a1cdd5fb46b472355ddb29",
+        "subject": "Record bounded correction-use proof and incomplete successor outcome gate"
+      },
+      {
+        "oid": "b7e2b133ca9ed43c9c08f77104910a50ad96b84b",
+        "subject": "Clarify shared retrieval pages and isolate material currentness reads"
+      },
+      {
+        "oid": "5c2d47e4e6cce4d3c52f6675fc5024a1c043986c",
+        "subject": "Prioritize decision relevance through context selection"
+      },
+      {
+        "oid": "7895face68f3a4b65000ec9dd9e0af7ce423f292",
+        "subject": "fix: bound completed provider messages before CLI exit"
+      },
+      {
+        "oid": "cc03f4565463f63b93f36747b37baba4351cfd42",
+        "subject": "Record live capacity stop and semantic proof boundary"
+      },
+      {
+        "oid": "147c505e658c5a37774f0dd88849539c77ca30bc",
+        "subject": "Discover the current bundled Codex executable before PATH fallback"
+      },
+      {
+        "oid": "af006577a37bb8f796816cf72029f64e4669f448",
+        "subject": "Fix numbered source currentness retrieval and outcome guidance"
+      },
+      {
+        "oid": "7b839c8825c7a87c1f1ad1e2435872faea80cddf",
+        "subject": "Record core recovery proof and bounded live semantic findings"
+      },
+      {
+        "oid": "384a726af431a9a44348b91ff79f0baa73254aa0",
+        "subject": "Fix State recovery across schema, durable review and publication boundaries"
+      },
+      {
+        "oid": "e0b56427efc5318c5426048cedcaa455360bfce7",
+        "subject": "Clarify citable Investigation seed references"
+      },
+      {
+        "oid": "68e7f721cbc6384fc28044dea90b3e72d6a4450d",
+        "subject": "Clarify Goal lookup result fields in native queries"
+      },
+      {
+        "oid": "a1f9f00a52c5c5c575c0319b615008854272fe1a",
+        "subject": "Record batch 248 localized recovery evidence"
+      },
+      {
+        "oid": "ef4a18c8cad1a889d529270319d02254d9184ca7",
+        "subject": "Localize contradictory unaffected State review"
+      },
+      {
+        "oid": "5731777d56fda33fd70989bacb4800782c3e4276",
+        "subject": "Localize missing required State review on durable proposal"
+      },
+      {
+        "oid": "b2fd48a443f31036cb32c6ec1eead88235db5e75",
+        "subject": "Keep saved authority host-side in prose-only joint reviews"
+      },
+      {
+        "oid": "cf866ea1a1dbc9283ec54397bb69829dd96942db",
+        "subject": "Record Alpen batch 212 live recovery"
+      },
+      {
+        "oid": "853ef6231a8337ce89e0d35fd5ce7558f5dd6c61",
+        "subject": "Refresh inquiry candidates before durable local review"
+      },
+      {
+        "oid": "5ea759234787c7369ec03c87796f4df3528ea91e",
+        "subject": "Fix Search State scope consistency and complete backend verification"
+      },
+      {
+        "oid": "9fa17e66d12165d92d5daeb2c0a3156e9bfa1a0c",
+        "subject": "Harden Alpen inquiry preparation and audited recovery boundaries"
+      },
+      {
+        "oid": "a5b38bbf453d03e813553f1d9569fe1b10464b03",
+        "subject": "Clarify current Goal handles for history lookup"
+      },
+      {
+        "oid": "73b33cb1f2ab64af9ce67e59c269d8e434b39ff5",
+        "subject": "Record batch 200 replay and inquiry deadline proof"
+      },
+      {
+        "oid": "ee223e5edf06cb04d8c7c396048b49be4cc52299",
+        "subject": "Anchor investigation opening expiry to admission snapshot"
+      },
+      {
+        "oid": "410275b2f16be7bba73253d4bc52e7d2a72919b4",
+        "subject": "Record live batch 199 lookup and review recovery"
+      },
+      {
+        "oid": "ea553c6e7096a569cc723fbecfaa009c630c8af8",
+        "subject": "Authorize provisional Investigation lookup in shared batch"
+      },
+      {
+        "oid": "9bb7d5801ce5b6827932eb4bc012f3fc79f0a136",
+        "subject": "Record batch 186 live recovery and frontier boundary"
+      },
+      {
+        "oid": "75f2c66756d725eb7bae6b858c15d5acc2218f9a",
+        "subject": "Carry exact Goal support IDs through hydration"
+      },
+      {
+        "oid": "176d6bcb97dbdccc8ebff76c8794533f41005c1f",
+        "subject": "Record batch 181 localized recovery and proof boundary"
+      },
+      {
+        "oid": "25f12e96f1cd98c50d088c3e07df16b1c5f6786c",
+        "subject": "Promote read Goal support into State citation context"
+      },
+      {
+        "oid": "3979e7fc0691e4eca6d892c0f892666befdba656",
+        "subject": "Record Alpen batch 170 live recovery result"
+      },
+      {
+        "oid": "eb3648636c52975e337ca91728df10e1f5b98c41",
+        "subject": "Advertise bounded investigation lookup to native model"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/deterministic-input-bookkeeping",
+    "oid": "699e9a346c4441ae85b6b8c7fbeba7602b229798",
+    "commits": [
+      {
+        "oid": "699e9a346c4441ae85b6b8c7fbeba7602b229798",
+        "subject": "Move native assimilation bookkeeping into deterministic host"
+      },
+      {
+        "oid": "dbb94b0c286044312f8da94f67a8485ff3defe75",
+        "subject": "Record authorized Alpen resumption at batch 925"
+      },
+      {
+        "oid": "94c7030339987c4d045b20e778a4edc0ba84300d",
+        "subject": "Defer Alpen provider retries within native call allowance"
+      },
+      {
+        "oid": "e82b3d0f75c8aaa8fb43061f4d2298d11280ddcb",
+        "subject": "Record qualified Alpen storage repair and same database resumption"
+      },
+      {
+        "oid": "084dcd2897d16c3bd6732e07a0217dff0d19ae90",
+        "subject": "Respect native checkpoint boundaries in Alpen retention lineage"
+      },
+      {
+        "oid": "410ee209bf9b087631807f981490e49e7bc6a8a8",
+        "subject": "Fix Alpen snapshot storage and reuse continuation database"
+      },
+      {
+        "oid": "8df8b2eb80a02235b7e8dc56ff587473a5fe178d",
+        "subject": "Verify Alpen 504-513 completion and continue fresh 514-523"
+      },
+      {
+        "oid": "8e56f4192fed457ee799ff8553f91971e4450219",
+        "subject": "Verify Alpen 494-503 completion and continue fresh 504-513"
+      },
+      {
+        "oid": "84ddff7df7cba439acdec17d43bc63822a7ff21b",
+        "subject": "Verify Alpen484-493 completion and continue fresh494-503"
+      },
+      {
+        "oid": "2bcdb0f8400d0be78bc4952f6c9dfd7923215df8",
+        "subject": "Verify Alpen474-483 completion and continue fresh484-493"
+      },
+      {
+        "oid": "2a6704fd7f1e2f23f50ea27997ac215292750e0f",
+        "subject": "Preserve batch474 terminal typo and resume native staged recovery"
+      },
+      {
+        "oid": "8a8365a046154c98822527f114dd8f8563f74f93",
+        "subject": "Record verified V235 preparation retention and guarded resumption"
+      },
+      {
+        "oid": "eea614bcc13f35c36734ab0276c1b567c929691e",
+        "subject": "Record exact paged discovery qualification and preserved fixture failures"
+      },
+      {
+        "oid": "839fd94d7fee9d8fca43ce533a852dea5509fb2c",
+        "subject": "Page exact State discovery beyond captured corpus capacity"
+      },
+      {
+        "oid": "2f56b2b2ddf5402c1c4a82024f66e8f392d9f089",
+        "subject": "Record V233 completion and verified V234 continuation handoff"
+      },
+      {
+        "oid": "53a10c9665df44a6de4e77eeeae0e64b9accc70b",
+        "subject": "Record V232 completion and exact V233 continuation handoff"
+      },
+      {
+        "oid": "850b879fb35a98ee2e333c21b09ce7642e98cb80",
+        "subject": "Record V231 completion and exact V232 continuation handoff"
+      },
+      {
+        "oid": "b999d5b49fdc253517f133411362542d386789ba",
+        "subject": "Record qualified Search correction and exact V231 recovery"
+      },
+      {
+        "oid": "eb7cc17403c0264149beb2bd70cff1c3924c78b6",
+        "subject": "Format typed Search input feedback"
+      },
+      {
+        "oid": "f90ba589f2d44f6e8ae422f14177e01025817339",
+        "subject": "Type native Search correction feedback explicitly"
+      },
+      {
+        "oid": "d1db207833247792035af9a55bad4eed0b122fa5",
+        "subject": "Permit charged correction of public native Search input mistakes"
+      },
+      {
+        "oid": "c9d9323e311c178c1d9560c7f392a8f7bca5c90a",
+        "subject": "Record V229 completion and preserved Search correction stop"
+      },
+      {
+        "oid": "3c8e5baeefe480aea0f4e51691f2574a6350bfd3",
+        "subject": "docs: record Alpen prefix431 and V229 handoff"
+      },
+      {
+        "oid": "1a6e5a9752712c1dd5f13c07d23c36a918a657c6",
+        "subject": "docs: record qualified Alpen V228 resumption"
+      },
+      {
+        "oid": "63758fcc7e67f75e811be44b6aef78776ad96527",
+        "subject": "fix: permit explicit correction of known native input mistakes"
+      },
+      {
+        "oid": "d9665bc13ee1cbd934413fce3c477d3ede273560",
+        "subject": "docs: record human pause of V227 and monitor"
+      },
+      {
+        "oid": "d5f096a612223a4b6d6da7b47d73cbb72e284095",
+        "subject": "docs: preserve batch419 stop and record V227 recovery"
+      },
+      {
+        "oid": "2b0b79e927d64637300245bae28b8facb31d0a23",
+        "subject": "docs: preserve batch415 identity stop and unchanged continuation226"
+      },
+      {
+        "oid": "098c0688b86521b0fd132efa29cf7dc49c948284",
+        "subject": "docs: record Alpen 224 completion and 225 continuation"
+      },
+      {
+        "oid": "96e77dea0513f339bcd5cdf45d58d955e0a49c95",
+        "subject": "docs: record qualified Alpen224 recovery handoff"
+      },
+      {
+        "oid": "22556c4093bd71f0820d8000a3e8b5078f6a109c",
+        "subject": "fix(app): resolve issued State support identity headers"
+      },
+      {
+        "oid": "4d06e81e51a6cf59b0172d18285b2a0bae0c763b",
+        "subject": "docs: record Alpen223 continuation and protected retention"
+      },
+      {
+        "oid": "e895a6cd341744d1e084e67551481afbe4849eaa",
+        "subject": "docs: verify Alpen222 through batch395 and Inquiry effects"
+      },
+      {
+        "oid": "5b87bb0147df4db9e1095e30aec317c4bc384621",
+        "subject": "docs: record Alpen222 continuation and protected retention"
+      },
+      {
+        "oid": "af3a5dd78d076bce4ab23daa5d0430a3d327cdc1",
+        "subject": "docs: verify Alpen completion through batch385"
+      },
+      {
+        "oid": "4b3f00c390452bda78c37582992e28cc5f446cc5",
+        "subject": "Record guarded Alpen221 continuation from completed375"
+      },
+      {
+        "oid": "740e128b75030312d3077238c80b714b0d6abc8a",
+        "subject": "Record completed Alpen375 and exact in-conversation correction counts"
+      },
+      {
+        "oid": "7786fb018e6338fe2bf67ede6d405daaeee1673c",
+        "subject": "Record live366 recovery and continued367 without Search repeats"
+      },
+      {
+        "oid": "7b85abc8f65d5f8b1139c79da38707b142a1db6b",
+        "subject": "Record qualified Alpen220 resumption from preserved366 state"
+      },
+      {
+        "oid": "594a5123a736f7e9b785def5aac81be3371b3598",
+        "subject": "Qualify the captured366 issued State owner read correction"
+      },
+      {
+        "oid": "be562c4bbce3f069a476c8a4085df95226f87be4",
+        "subject": "Resolve explicitly read State owners from their issued prepared catalog"
+      },
+      {
+        "oid": "80681e847ecedfaafc949de1c50b5356286fb064",
+        "subject": "Record guarded Alpen219 launch with qualified core fixes"
+      },
+      {
+        "oid": "18ab41920ee45d8a224176a782accfccc53d9de5",
+        "subject": "Record ten-case core qualification and completed Alpen365"
+      },
+      {
+        "oid": "a59feb8f8f223d261ad5074e10f61bd84f75ddad",
+        "subject": "Keep restored reference diagnostics from issuing display aliases"
+      },
+      {
+        "oid": "ea2723c4645addaef25c462aed62941813539e40",
+        "subject": "fix: preserve canonical reference diagnostics through draft reads"
+      },
+      {
+        "oid": "766f598ba8aafd98226a9d698f5d13a38094c3d6",
+        "subject": "fix: simplify native repair contracts and preserve explicit choices"
+      },
+      {
+        "oid": "78546ba2c3e5de35be7da4f8867c287dd1067bf4",
+        "subject": "Record V218 continuation and read-only repair design findings"
+      },
+      {
+        "oid": "b097b84fe04e94d6aba73b43354f261b899549ed",
+        "subject": "docs: record completed Alpen345 and live217 continuation"
+      },
+      {
+        "oid": "b77cddd4a683fe650d004d1471548483dbaf628a",
+        "subject": "docs: record335 completion and host-refresh continuation216"
+      },
+      {
+        "oid": "9f91844c7f2cf9ce0811a9196cfd99e030f3bd19",
+        "subject": "fix: revalidate unchanged atomic drafts after context reads"
+      },
+      {
+        "oid": "44335ee81be0480b8d1a0cd05d7aa430d95c9672",
+        "subject": "Use configured Alpen repair calls and preserve staged recovery"
+      },
+      {
+        "oid": "98522aa660f5c0081b4bf4e7091ce6a71b1f6af1",
+        "subject": "Fix admission fault boundaries and prepared Inquiry restart context"
+      },
+      {
+        "oid": "ef975ed1d4e31b9aca23a4d9184af0bf2b639cb3",
+        "subject": "Stage saved local repairs before model exit and reuse test coverage"
+      },
+      {
+        "oid": "ce6e71d2b8bb4a79518db573426b1d9d0c6efb99",
+        "subject": "Simplify native batch inputs and charged read grouping"
+      },
+      {
+        "oid": "b0a8ee432a653c880729d622c2643354bfcaebbc",
+        "subject": "fix: stage atomic drafts and retain eligible issued inquiries"
+      },
+      {
+        "oid": "72bd46de05039480f46234e8eda630fb6775430a",
+        "subject": "docs: investigate recurring Alpen execution failures"
+      },
+      {
+        "oid": "3b1ddb2209a697a7663f6dc51c1793cf763a3f09",
+        "subject": "docs: record Alpen 310 validation stop and user pause"
+      },
+      {
+        "oid": "40c3a154543a4dd512c0103ab6169427e4d2b739",
+        "subject": "docs: record Alpen 308 scoped mechanical recovery and continuation"
+      },
+      {
+        "oid": "b592c5dc72985f8342342b35e3ba11be448ada3e",
+        "subject": "docs: record Alpen 307 mechanical completion and 308 continuation"
+      },
+      {
+        "oid": "da5ef63b86e035da369b798138dbcc3ee3e7d923",
+        "subject": "Record authorized Alpen209 resumption with host Search batching"
+      },
+      {
+        "oid": "b7087c326d4c677ba457ef4975f2ba9ea474dddf",
+        "subject": "Pack native Search requests within existing host budgets"
+      },
+      {
+        "oid": "cd07773d5a73ef7c13b84c068ff8bc292c014e13",
+        "subject": "docs: record V208 launch and explicit user pause"
+      },
+      {
+        "oid": "1283d897dd658e12603fe5b6daa4503ff57da692",
+        "subject": "docs: record mechanical prefix297 and Search input stop298"
+      },
+      {
+        "oid": "60fca5ba151041bfca08af2dfa6a27fbb60ae3ec",
+        "subject": "docs: clarify unchanged runtime inventory count"
+      },
+      {
+        "oid": "7c51a7059a724cb72029dc25d94f69c31c513771",
+        "subject": "docs: record V207 live local recovery and continued window"
+      },
+      {
+        "oid": "29c6a0cd956565bdb420a9984028e2981c14042e",
+        "subject": "docs: record V206 mechanical stop and qualified local resume"
+      },
+      {
+        "oid": "1e3a311be9bc3e4d91fa50b721430f6e6e76c6fd",
+        "subject": "docs: record mechanical Search stop and guarded V206 resumption"
+      },
+      {
+        "oid": "b58958c37f276748e6a9e8fbcf02e949aeb4725a",
+        "subject": "docs: record mechanical-only Alpen continuation policy and resumption"
+      },
+      {
+        "oid": "542db3f30b000fdf2457169d9d1cf984ae06b37a",
+        "subject": "Record authorized Alpen continuation through batch295"
+      },
+      {
+        "oid": "a98c396144ad168e81a97c4ad0fecafc15eb86b0",
+        "subject": "Qualify a consolidated offline Alpen recovery audit"
+      },
+      {
+        "oid": "8ed18bf893e135e1817e55fa8df5c6209b5d3007",
+        "subject": "docs: record accepted batch290 and user pause"
+      },
+      {
+        "oid": "6c4f5052e75fcbf708c1925e465878fabcfa2abd",
+        "subject": "Normalize recovery plan document ending"
+      },
+      {
+        "oid": "72e78b5be8c80a5b2cf4d09dc25170837b0a0a24",
+        "subject": "Document accepted batch289 and qualified State role recovery"
+      },
+      {
+        "oid": "e2acdf6a73e544c08ecbaa78055f6ff9b2902b29",
+        "subject": "docs: record bounded batch288 response recovery and accepted285-287 audit"
+      },
+      {
+        "oid": "b82e01fb8ae18c0d95b01a0ac35320fb175a49d7",
+        "subject": "Record accepted batch284 scoped Goal recovery"
+      },
+      {
+        "oid": "93ec2d2cf017725f55d1b7145f4b70db5f785eed",
+        "subject": "Define revealed Goal participants in scoped local review"
+      },
+      {
+        "oid": "37fe052324740a3cf238906c584864a6b49b4c08",
+        "subject": "Document batch284 bounded response and scoped Goal recovery"
+      },
+      {
+        "oid": "634f4bed6145c9d4e9944d276f0c248e42df49e8",
+        "subject": "Record accepted batch282 localized capacity recovery"
+      },
+      {
+        "oid": "2bcb41e205d141be75d4326014d813b86d69200d",
+        "subject": "Expose Inquiry capacity and permit scoped opening omission"
+      },
+      {
+        "oid": "7668655ba7f6e71e50c5e3ce9126a147c35f9b29",
+        "subject": "docs: accept source-owned batch281 Goal recovery"
+      },
+      {
+        "oid": "979e60771d1de72186d6869f98676f4514516b86",
+        "subject": "fix(providers): define Goal Objects in local reviews"
+      },
+      {
+        "oid": "1e4f261c7e7a2ec296c2cead44c92744febccc9c",
+        "subject": "Record wrong-kind Goal reference stop and qualified local recovery"
+      },
+      {
+        "oid": "f780f0148c07b4c12a41054cc0c6013717cda35c",
+        "subject": "Record qualified issued-history repair and isolated handoff"
+      },
+      {
+        "oid": "7e392ae4d543eb6b1ee387c535b9f68cc2dba418",
+        "subject": "Deduplicate trusted document history reads before tool validation"
+      },
+      {
+        "oid": "0fa688516cc230e6aebd12c3b938e3bfb7300ee9",
+        "subject": "Record exact continuation 281 through 285 preparation and retention"
+      },
+      {
+        "oid": "873b59bc617a941c91b2a572af05f7c0e4f8f9a4",
+        "subject": "Record exact batch 280 replay and finite source qualification"
+      },
+      {
+        "oid": "e789b8881ee28e63ffc4385c7f442a0e99a45074",
+        "subject": "Fix Inquiry reuse capacity and saved proposal restart accounting"
+      },
+      {
+        "oid": "25e76b727847fa37e4f9e89460216383c5615cfd",
+        "subject": "Record bounded execution-contract live gate and semantic limits"
+      },
+      {
+        "oid": "c46b6141cf996815b28169480cf3c30447153001",
+        "subject": "Harden native batch execution contracts and restart context"
+      },
+      {
+        "oid": "7b0619c34eed8daa75a26d5630b70bd3544661cb",
+        "subject": "docs: qualify Alpen 270-272 and selector stop at 273"
+      },
+      {
+        "oid": "c2204f9239e7f23ae0dbccc4fa423129c6572569",
+        "subject": "docs: qualify batch270 source-reference rejection and batch269 review"
+      },
+      {
+        "oid": "9c8d04b0c4e60ad2bdb97223882a540c24eb60bd",
+        "subject": "docs: close batch268 two-owner State recovery qualification"
+      },
+      {
+        "oid": "9b5c792c359866c2620dae6855420201e195cfed",
+        "subject": "Record live batch264 recovery and finite window qualification"
+      },
+      {
+        "oid": "6b175216ace73cddb4a8402ac03b221f5059fde6",
+        "subject": "Preserve required State review context and literal dot-token spacing"
+      },
+      {
+        "oid": "ba8155264139d2f0e2548380680dd869561eb9be",
+        "subject": "Record batch259 required State recovery and source proof limits"
+      },
+      {
+        "oid": "f6b5d1e0141da52e55f150c6523f928f7a533fb2",
+        "subject": "Record batch256 prose recovery and finite currentness limits"
+      },
+      {
+        "oid": "0d9a0d05f67d1b5f46e81b2c44ad617931af98c1",
+        "subject": "docs: close Alpen batch254 localized opening recovery"
+      },
+      {
+        "oid": "f7a310432bea68791b366220f95f33256c1935bd",
+        "subject": "docs: record batch252 local review and finite qualification limits"
+      },
+      {
+        "oid": "ef1bab2a692f731d36551d959c6ab313891af327",
+        "subject": "Record live batch247 Goal recovery qualification"
+      },
+      {
+        "oid": "e6179dd0f79dbe532eef461b6dab4b24a0201fb3",
+        "subject": "Supply issued Goal authority in localized recovery"
+      },
+      {
+        "oid": "7a60a63bb06bc16fd4f3a7b290e7f291535513e0",
+        "subject": "docs: record live batch240 State review recovery and proof limits"
+      },
+      {
+        "oid": "d5455692a9f78e13219888770491095b4341f5d1",
+        "subject": "fix: preserve native reference types through replacement deltas"
+      },
+      {
+        "oid": "5731d2a604443d87eb8f3dfc1f845361dd0bf967",
+        "subject": "Record exact batch239 live owner-recovery acceptance"
+      },
+      {
+        "oid": "0030f3ea4acd7c7e99bac01c4e5168f1d1ee055d",
+        "subject": "Fix localized recovery scope for read-only new State owners"
+      },
+      {
+        "oid": "ffaec4923e4acbad655c5bb56c2d18fb5d1bab7e",
+        "subject": "docs: record batch 229 live recovery acceptance"
+      },
+      {
+        "oid": "726804e643862190557cd1de4342521672a83be2",
+        "subject": "Bind interrupted native prompt metadata across isolated recovery handoff"
+      },
+      {
+        "oid": "b792b4d5d1375be4f61aed12aa62980199c46662",
+        "subject": "Compose frozen continuation configuration before database cloning"
+      },
+      {
+        "oid": "b504c32d18848cbd80dc7726f5b5eb789c9e80c9",
+        "subject": "Preserve native tool controls and complete inquiry displays"
+      },
+      {
+        "oid": "50e394b90f1654578132f62dcd02ecac99dfcd34",
+        "subject": "Return unavailable source reads as coverage and preserve partial histories"
+      },
+      {
+        "oid": "a825d940c0b303907a58c439de362f3770757fbf",
+        "subject": "Record authorized Alpen continuation from verified semantic checkpoint"
+      },
+      {
+        "oid": "f75f3a7a66c410373d792e3bd06e56560bb9d70a",
+        "subject": "Record focused autonomous correction-to-successor live proof"
+      },
+      {
+        "oid": "86766308e2adf099e88b7925d655fccedf771b5d",
+        "subject": "Fix bounded multi-source history allocation and material read planning"
+      },
+      {
+        "oid": "62764625847752767a293d2f64071f04f3b4c88e",
+        "subject": "Fix source-history handoff from old support to current decisions"
+      },
+      {
+        "oid": "6ce30c757e7f855c51a1cdd5fb46b472355ddb29",
+        "subject": "Record bounded correction-use proof and incomplete successor outcome gate"
+      },
+      {
+        "oid": "b7e2b133ca9ed43c9c08f77104910a50ad96b84b",
+        "subject": "Clarify shared retrieval pages and isolate material currentness reads"
+      },
+      {
+        "oid": "5c2d47e4e6cce4d3c52f6675fc5024a1c043986c",
+        "subject": "Prioritize decision relevance through context selection"
+      },
+      {
+        "oid": "7895face68f3a4b65000ec9dd9e0af7ce423f292",
+        "subject": "fix: bound completed provider messages before CLI exit"
+      },
+      {
+        "oid": "cc03f4565463f63b93f36747b37baba4351cfd42",
+        "subject": "Record live capacity stop and semantic proof boundary"
+      },
+      {
+        "oid": "147c505e658c5a37774f0dd88849539c77ca30bc",
+        "subject": "Discover the current bundled Codex executable before PATH fallback"
+      },
+      {
+        "oid": "af006577a37bb8f796816cf72029f64e4669f448",
+        "subject": "Fix numbered source currentness retrieval and outcome guidance"
+      },
+      {
+        "oid": "7b839c8825c7a87c1f1ad1e2435872faea80cddf",
+        "subject": "Record core recovery proof and bounded live semantic findings"
+      },
+      {
+        "oid": "384a726af431a9a44348b91ff79f0baa73254aa0",
+        "subject": "Fix State recovery across schema, durable review and publication boundaries"
+      },
+      {
+        "oid": "e0b56427efc5318c5426048cedcaa455360bfce7",
+        "subject": "Clarify citable Investigation seed references"
+      },
+      {
+        "oid": "68e7f721cbc6384fc28044dea90b3e72d6a4450d",
+        "subject": "Clarify Goal lookup result fields in native queries"
+      },
+      {
+        "oid": "a1f9f00a52c5c5c575c0319b615008854272fe1a",
+        "subject": "Record batch 248 localized recovery evidence"
+      },
+      {
+        "oid": "ef4a18c8cad1a889d529270319d02254d9184ca7",
+        "subject": "Localize contradictory unaffected State review"
+      },
+      {
+        "oid": "5731777d56fda33fd70989bacb4800782c3e4276",
+        "subject": "Localize missing required State review on durable proposal"
+      },
+      {
+        "oid": "b2fd48a443f31036cb32c6ec1eead88235db5e75",
+        "subject": "Keep saved authority host-side in prose-only joint reviews"
+      },
+      {
+        "oid": "cf866ea1a1dbc9283ec54397bb69829dd96942db",
+        "subject": "Record Alpen batch 212 live recovery"
+      },
+      {
+        "oid": "853ef6231a8337ce89e0d35fd5ce7558f5dd6c61",
+        "subject": "Refresh inquiry candidates before durable local review"
+      },
+      {
+        "oid": "5ea759234787c7369ec03c87796f4df3528ea91e",
+        "subject": "Fix Search State scope consistency and complete backend verification"
+      },
+      {
+        "oid": "9fa17e66d12165d92d5daeb2c0a3156e9bfa1a0c",
+        "subject": "Harden Alpen inquiry preparation and audited recovery boundaries"
+      },
+      {
+        "oid": "a5b38bbf453d03e813553f1d9569fe1b10464b03",
+        "subject": "Clarify current Goal handles for history lookup"
+      },
+      {
+        "oid": "73b33cb1f2ab64af9ce67e59c269d8e434b39ff5",
+        "subject": "Record batch 200 replay and inquiry deadline proof"
+      },
+      {
+        "oid": "ee223e5edf06cb04d8c7c396048b49be4cc52299",
+        "subject": "Anchor investigation opening expiry to admission snapshot"
+      },
+      {
+        "oid": "410275b2f16be7bba73253d4bc52e7d2a72919b4",
+        "subject": "Record live batch 199 lookup and review recovery"
+      },
+      {
+        "oid": "ea553c6e7096a569cc723fbecfaa009c630c8af8",
+        "subject": "Authorize provisional Investigation lookup in shared batch"
+      },
+      {
+        "oid": "9bb7d5801ce5b6827932eb4bc012f3fc79f0a136",
+        "subject": "Record batch 186 live recovery and frontier boundary"
+      },
+      {
+        "oid": "75f2c66756d725eb7bae6b858c15d5acc2218f9a",
+        "subject": "Carry exact Goal support IDs through hydration"
+      },
+      {
+        "oid": "176d6bcb97dbdccc8ebff76c8794533f41005c1f",
+        "subject": "Record batch 181 localized recovery and proof boundary"
+      },
+      {
+        "oid": "25f12e96f1cd98c50d088c3e07df16b1c5f6786c",
+        "subject": "Promote read Goal support into State citation context"
+      },
+      {
+        "oid": "3979e7fc0691e4eca6d892c0f892666befdba656",
+        "subject": "Record Alpen batch 170 live recovery result"
+      },
+      {
+        "oid": "eb3648636c52975e337ca91728df10e1f5b98c41",
+        "subject": "Advertise bounded investigation lookup to native model"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/evidence-backed-question-routing-20261024",
+    "oid": "29f03944884ea28f21c71937c3d22c7ac7a29cda",
+    "commits": [
+      {
+        "oid": "29f03944884ea28f21c71937c3d22c7ac7a29cda",
+        "subject": "Qualify direct Alpen engineer routing with a real model"
+      },
+      {
+        "oid": "64bca34390de7387f77e736fd23091c120b553c9",
+        "subject": "Fix capability question routing through grounded canonical identities"
+      },
+      {
+        "oid": "07e6dba75e15f78be7e2c1790af72090922d6435",
+        "subject": "docs(requests): expose engineering recipient routing gap"
+      },
+      {
+        "oid": "8abced5a2ba5ef420116382629c3e1aea539e3f2",
+        "subject": "docs(requests): qualify live-model Alpen gap learning"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/fix-codex-prompt-cache",
+    "oid": "570c09e5f61e165b3f45621c4d1fff0cd57a9712",
+    "commits": [
+      {
+        "oid": "570c09e5f61e165b3f45621c4d1fff0cd57a9712",
+        "subject": "Record bounded live Codex cache comparison without promotion"
+      },
+      {
+        "oid": "1a7fd0f388d3b245e9527b8d4fdd8d12f198cc3c",
+        "subject": "Stabilize Codex execution prefix while isolating call files"
+      },
+      {
+        "oid": "fabfee17ba094575162b2a26088ff2d3364094d1",
+        "subject": "Preserve current source snapshot for isolated prompt-cache repair"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/harness-input-modular-20261024",
+    "oid": "0a3a7e6c7bd7961d15df499a2c7d08f7ac7dd838",
+    "commits": [
+      {
+        "oid": "0a3a7e6c7bd7961d15df499a2c7d08f7ac7dd838",
+        "subject": "Import frozen modular company harness and original qualification receipts"
+      },
+      {
+        "oid": "b6c49dc5a4a6605f07f01a56ae835b9e583953f0",
+        "subject": "Preserve preexisting source layer required by qualified harness snapshot"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/harness-input-preexisting-20261024",
+    "oid": "b6c49dc5a4a6605f07f01a56ae835b9e583953f0",
+    "commits": [
+      {
+        "oid": "b6c49dc5a4a6605f07f01a56ae835b9e583953f0",
+        "subject": "Preserve preexisting source layer required by qualified harness snapshot"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/identity-conservative-live",
+    "oid": "31b984bb566c48baffe29bee74fa5985474d6086",
+    "commits": [
+      {
+        "oid": "31b984bb566c48baffe29bee74fa5985474d6086",
+        "subject": "Preserve identity and company-demo work before main consolidation"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/identity-demo-wip-20260908",
+    "oid": "31b984bb566c48baffe29bee74fa5985474d6086",
+    "commits": [
+      {
+        "oid": "31b984bb566c48baffe29bee74fa5985474d6086",
+        "subject": "Preserve identity and company-demo work before main consolidation"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/learning-acquisition-effects",
+    "oid": "d03bb9f4e2f6cced204cb10dbc5fe23285eb7c7e",
+    "commits": [
+      {
+        "oid": "d03bb9f4e2f6cced204cb10dbc5fe23285eb7c7e",
+        "subject": "Close full Learning replay audits and report saved-account native pair"
+      },
+      {
+        "oid": "1f2bfbde167f25cf481d35f040ce36d3a2bb99d6",
+        "subject": "Document attributable acquisition and compact-effect screen results"
+      },
+      {
+        "oid": "c0d4b0c4a868ebf0b50811b9fac84196b0c2cc2d",
+        "subject": "Normalize equivalent Learning source scopes with native recovery proof"
+      },
+      {
+        "oid": "678b61b873cb0c35f1c58f6dff66bc8b811d4fbe",
+        "subject": "Snapshot current baseline for isolated Learning experiments"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/learning-alpen-run",
+    "oid": "25f64f4fef6c2046d4bd2f322ba5bc3ede3643de",
+    "commits": [
+      {
+        "oid": "25f64f4fef6c2046d4bd2f322ba5bc3ede3643de",
+        "subject": "Record isolated native compaction comparison and preserved Alpen checkpoint"
+      },
+      {
+        "oid": "d32257ba8b128cf5c90c99fa0dad59acb16b7568",
+        "subject": "Record bounded Alpen Learning continuation through sequence 576"
+      },
+      {
+        "oid": "fd01b34a3d6871c8b4c7f024d88405bcd2efdbba",
+        "subject": "Pin executed Learning v46 runtime for Alpen continuation"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/learning-assimilation-reuse",
+    "oid": "93118cf33b65c9b24e23fa81ce61db33ed53c30c",
+    "commits": [
+      {
+        "oid": "93118cf33b65c9b24e23fa81ce61db33ed53c30c",
+        "subject": "Record native Learning reuse pair and qualified company findings"
+      },
+      {
+        "oid": "e6c7e7bfaeafb63bacd49c342d27d9c845a53bde",
+        "subject": "Record matched Learning reuse readiness without provider dispatch"
+      },
+      {
+        "oid": "7abe6df0265cabb1784ead6c2e527274e6705f06",
+        "subject": "Reuse assimilated observations in Learning preparation"
+      },
+      {
+        "oid": "25f64f4fef6c2046d4bd2f322ba5bc3ede3643de",
+        "subject": "Record isolated native compaction comparison and preserved Alpen checkpoint"
+      },
+      {
+        "oid": "d32257ba8b128cf5c90c99fa0dad59acb16b7568",
+        "subject": "Record bounded Alpen Learning continuation through sequence 576"
+      },
+      {
+        "oid": "fd01b34a3d6871c8b4c7f024d88405bcd2efdbba",
+        "subject": "Pin executed Learning v46 runtime for Alpen continuation"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/learning-company-maintenance",
+    "oid": "6a05275473837c555bda6d543ad1e4a8188da256",
+    "commits": [
+      {
+        "oid": "6a05275473837c555bda6d543ad1e4a8188da256",
+        "subject": "Advance working Alpen Learning baseline to checkpoint 1408"
+      },
+      {
+        "oid": "989e2be22318b819614afd58e8561bad26ca183f",
+        "subject": "Test unaided Learning interpretation without reviewer feedback"
+      },
+      {
+        "oid": "0e54a34c76ba9fe6bba9dd36558f09d43971fb1d",
+        "subject": "Record repaired Alpen continuation and source correction"
+      },
+      {
+        "oid": "e63f8d3c98de53a22adec2e57cc615f34d8d8b9f",
+        "subject": "Fix Learning responsibility boundaries"
+      },
+      {
+        "oid": "ad6f493df473d2aeafaefa594ebcbdb901b78afb",
+        "subject": "Record combined Alpen recovery, source review and token accounting"
+      },
+      {
+        "oid": "c6519dcd6a3e91d2c2b5e3601148fc234eddd8ba",
+        "subject": "Reserve bounded reviewer correction and qualify native recovery"
+      },
+      {
+        "oid": "2e4770935bb4a684ce419fe70960ff9c753a826e",
+        "subject": "Integrate bounded Learning, Object and Goal maintenance"
+      },
+      {
+        "oid": "47c78d88e6ea7850775a3fc8380ef47332f4d6c4",
+        "subject": "Record completed ordinary Alpen Learning wave and exposure limit"
+      },
+      {
+        "oid": "099032c332df59f852d1b8d524110d5125c32f9d",
+        "subject": "Allow six questions in continuous baseline Learning passes"
+      },
+      {
+        "oid": "451fd9e66c1b106189bf945af9026764cca11903",
+        "subject": "Record ordinary autonomous Alpen Learning through checkpoint 960"
+      },
+      {
+        "oid": "bb50ba2dc957195171ababa0329ff77543840b44",
+        "subject": "Record bounded live Alpen State-briefing comparison"
+      },
+      {
+        "oid": "2a0a7d93623cec68f9e5dfb8e7f57f112fef9ee3",
+        "subject": "Prepare focused State briefings before Learning research"
+      },
+      {
+        "oid": "d69bee940d57e00212698624df80dbccd443e7c6",
+        "subject": "Make Learning use State before original Evidence"
+      },
+      {
+        "oid": "93118cf33b65c9b24e23fa81ce61db33ed53c30c",
+        "subject": "Record native Learning reuse pair and qualified company findings"
+      },
+      {
+        "oid": "e6c7e7bfaeafb63bacd49c342d27d9c845a53bde",
+        "subject": "Record matched Learning reuse readiness without provider dispatch"
+      },
+      {
+        "oid": "7abe6df0265cabb1784ead6c2e527274e6705f06",
+        "subject": "Reuse assimilated observations in Learning preparation"
+      },
+      {
+        "oid": "25f64f4fef6c2046d4bd2f322ba5bc3ede3643de",
+        "subject": "Record isolated native compaction comparison and preserved Alpen checkpoint"
+      },
+      {
+        "oid": "d32257ba8b128cf5c90c99fa0dad59acb16b7568",
+        "subject": "Record bounded Alpen Learning continuation through sequence 576"
+      },
+      {
+        "oid": "fd01b34a3d6871c8b4c7f024d88405bcd2efdbba",
+        "subject": "Pin executed Learning v46 runtime for Alpen continuation"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/learning-experiments",
+    "oid": "bf9d8ef7661df35564e371e265f20a668d6bf651",
+    "commits": [
+      {
+        "oid": "bf9d8ef7661df35564e371e265f20a668d6bf651",
+        "subject": "Experiment with compact reloadable Learning context"
+      },
+      {
+        "oid": "57a1598578bb641faf9d162c44ad24ecec938c36",
+        "subject": "Implement independent Learning research and retained support"
+      },
+      {
+        "oid": "3440551d6cca4597bb0397827c80bacb9ef2127d",
+        "subject": "Record parallel Learning experiment outcomes and proof boundaries"
+      },
+      {
+        "oid": "c0d4b0c4a868ebf0b50811b9fac84196b0c2cc2d",
+        "subject": "Normalize equivalent Learning source scopes with native recovery proof"
+      },
+      {
+        "oid": "678b61b873cb0c35f1c58f6dff66bc8b811d4fbe",
+        "subject": "Snapshot current baseline for isolated Learning experiments"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/learning-incremental-synthesis",
+    "oid": "ff31cb00326df2946500a08e777fe80209596574",
+    "commits": [
+      {
+        "oid": "ff31cb00326df2946500a08e777fe80209596574",
+        "subject": "Add bounded Learning consolidation reviews and explicit application"
+      },
+      {
+        "oid": "c2904897d308e56019d48083ba4186b726e28d5d",
+        "subject": "Reject unreadable identity merges before commit"
+      },
+      {
+        "oid": "998dd2f550ab2fdb998ab9c6f9d31e0cf83d10ad",
+        "subject": "Preserve native State and Goal continuity across identity merges"
+      },
+      {
+        "oid": "6867adc6923e633d79d39aac104531c4048c8be3",
+        "subject": "Direct company Learning to review fragmented Goal and Object identities"
+      },
+      {
+        "oid": "6118468a8699f777268d56b6fce389add7f8811a",
+        "subject": "Record live Alpen learned-context continuity qualification"
+      },
+      {
+        "oid": "df3e3f10f4cf9ae873079094bd2e4760c39522c7",
+        "subject": "Preserve learned context through progressive company synthesis"
+      },
+      {
+        "oid": "b9d3387ea3dcced376b0f36939e729e30695f3f7",
+        "subject": "docs: record Alpen09 continuity and semantic review"
+      },
+      {
+        "oid": "d0989de6bacf25ef57418e0e126be072000cb4cc",
+        "subject": "Record live Alpen company ownership and bounded repair"
+      },
+      {
+        "oid": "b57733d80b7b3ff649e4bddd7600da8d4b62e808",
+        "subject": "Allow issued company ownership independent of source owners"
+      },
+      {
+        "oid": "c415c3384be793fe69d811fa139b3de2f35ec6e6",
+        "subject": "Record Alpen continuation failure and native correction scope"
+      },
+      {
+        "oid": "768dfd902a5dc8577cccb47ebb0c584d6cba9a16",
+        "subject": "Record repaired Alpen live synthesis and exact replay"
+      },
+      {
+        "oid": "58cdaf753f4017c55b14786a21ea7a7bc869d89e",
+        "subject": "Preserve historical support and allow explicit source correction before staging"
+      },
+      {
+        "oid": "e9b5666fe931ed5be8492795633a1277772844a7",
+        "subject": "Record bounded value-directed Alpen run and historical-support failure"
+      },
+      {
+        "oid": "2aa5ece53ba0e99576bfd6283caec99d6542be78",
+        "subject": "Include existing company Goals in exploration value lenses"
+      },
+      {
+        "oid": "e87815ade2bc5d790fa311a213306addcec941be",
+        "subject": "Direct company exploration toward high future decision value"
+      },
+      {
+        "oid": "a242257f49de340ece04c995658299955361c1bd",
+        "subject": "Carry company exploration into unread State and record the second Alpen pass"
+      },
+      {
+        "oid": "5796c7977b85d3e37e539a68907eac2cbfaf6c74",
+        "subject": "Implement progressive company State exploration and qualify on Alpen"
+      },
+      {
+        "oid": "e4b72f15906cb201676563eed5bf10c9c9410e49",
+        "subject": "Implement single-response company synthesis on State and Goal updates"
+      },
+      {
+        "oid": "cf3bf611ae74ae34fbb4020d8fe413b421f2b17c",
+        "subject": "Implement full-company Learning synthesis and update triggers"
+      },
+      {
+        "oid": "3f9c525217b423dcf4cc7fb68675e0e13708c333",
+        "subject": "Prepare detailed Learning experiment report and expert evidence handoff"
+      },
+      {
+        "oid": "8bad417ec89fabf392d9df9de47421891f3a077e",
+        "subject": "Preserve failed Learning core qualification and fix gate accounting"
+      },
+      {
+        "oid": "5de54803d6d2f926cfed8f989dce6bebdc1bf10f",
+        "subject": "Deliver native publication guidance once with historical pins"
+      },
+      {
+        "oid": "9df36d71fcb615e12d51e2b5a465ed3bee0a384e",
+        "subject": "Preserve failed live gate and retain accounts before malformed effects"
+      },
+      {
+        "oid": "040fdc389301c7442b979de410c00ce1b5d18b4e",
+        "subject": "Prepare authorized paired Learning qualification"
+      },
+      {
+        "oid": "6f7db379b0b38f2df68821afbb6eaf4867554822",
+        "subject": "Add supported direct actions to native Learning"
+      },
+      {
+        "oid": "451fd9e66c1b106189bf945af9026764cca11903",
+        "subject": "Record ordinary autonomous Alpen Learning through checkpoint 960"
+      },
+      {
+        "oid": "bb50ba2dc957195171ababa0329ff77543840b44",
+        "subject": "Record bounded live Alpen State-briefing comparison"
+      },
+      {
+        "oid": "2a0a7d93623cec68f9e5dfb8e7f57f112fef9ee3",
+        "subject": "Prepare focused State briefings before Learning research"
+      },
+      {
+        "oid": "d69bee940d57e00212698624df80dbccd443e7c6",
+        "subject": "Make Learning use State before original Evidence"
+      },
+      {
+        "oid": "93118cf33b65c9b24e23fa81ce61db33ed53c30c",
+        "subject": "Record native Learning reuse pair and qualified company findings"
+      },
+      {
+        "oid": "e6c7e7bfaeafb63bacd49c342d27d9c845a53bde",
+        "subject": "Record matched Learning reuse readiness without provider dispatch"
+      },
+      {
+        "oid": "7abe6df0265cabb1784ead6c2e527274e6705f06",
+        "subject": "Reuse assimilated observations in Learning preparation"
+      },
+      {
+        "oid": "25f64f4fef6c2046d4bd2f322ba5bc3ede3643de",
+        "subject": "Record isolated native compaction comparison and preserved Alpen checkpoint"
+      },
+      {
+        "oid": "d32257ba8b128cf5c90c99fa0dad59acb16b7568",
+        "subject": "Record bounded Alpen Learning continuation through sequence 576"
+      },
+      {
+        "oid": "fd01b34a3d6871c8b4c7f024d88405bcd2efdbba",
+        "subject": "Pin executed Learning v46 runtime for Alpen continuation"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/learning-latency-core",
+    "oid": "73f36491ddf871934946bd3fb8abd51a8eec22fb",
+    "commits": [
+      {
+        "oid": "73f36491ddf871934946bd3fb8abd51a8eec22fb",
+        "subject": "Record focused Alpen recovered-evidence live qualification"
+      },
+      {
+        "oid": "8c806cc077bcdb905e6d01c4614eb712ee737277",
+        "subject": "Declare bounded Alpen recovered-evidence qualification"
+      },
+      {
+        "oid": "c4f493715948df097b7a89b49532d2cc327ee181",
+        "subject": "Fix targeted Learning rereads and audit Alpen yield"
+      },
+      {
+        "oid": "69896c1a14d7d60702de563405f030129907f62f",
+        "subject": "Record optimized Alpen Learning continuation and semantic limits"
+      },
+      {
+        "oid": "8e91360c8ea3d1db28ac305b675dc5a103577a6a",
+        "subject": "Preserve read-only company related meanings through native Learning"
+      },
+      {
+        "oid": "415ac956b48e0396c4fed1df33aee17b18d15f3c",
+        "subject": "Normalize latency profile receipt whitespace"
+      },
+      {
+        "oid": "552c1802b09b3b77cf8b88f04853e2a4560057f5",
+        "subject": "Reduce Learning preparation latency with batched native reads"
+      },
+      {
+        "oid": "ff31cb00326df2946500a08e777fe80209596574",
+        "subject": "Add bounded Learning consolidation reviews and explicit application"
+      },
+      {
+        "oid": "c2904897d308e56019d48083ba4186b726e28d5d",
+        "subject": "Reject unreadable identity merges before commit"
+      },
+      {
+        "oid": "998dd2f550ab2fdb998ab9c6f9d31e0cf83d10ad",
+        "subject": "Preserve native State and Goal continuity across identity merges"
+      },
+      {
+        "oid": "6867adc6923e633d79d39aac104531c4048c8be3",
+        "subject": "Direct company Learning to review fragmented Goal and Object identities"
+      },
+      {
+        "oid": "6118468a8699f777268d56b6fce389add7f8811a",
+        "subject": "Record live Alpen learned-context continuity qualification"
+      },
+      {
+        "oid": "df3e3f10f4cf9ae873079094bd2e4760c39522c7",
+        "subject": "Preserve learned context through progressive company synthesis"
+      },
+      {
+        "oid": "b9d3387ea3dcced376b0f36939e729e30695f3f7",
+        "subject": "docs: record Alpen09 continuity and semantic review"
+      },
+      {
+        "oid": "d0989de6bacf25ef57418e0e126be072000cb4cc",
+        "subject": "Record live Alpen company ownership and bounded repair"
+      },
+      {
+        "oid": "b57733d80b7b3ff649e4bddd7600da8d4b62e808",
+        "subject": "Allow issued company ownership independent of source owners"
+      },
+      {
+        "oid": "c415c3384be793fe69d811fa139b3de2f35ec6e6",
+        "subject": "Record Alpen continuation failure and native correction scope"
+      },
+      {
+        "oid": "768dfd902a5dc8577cccb47ebb0c584d6cba9a16",
+        "subject": "Record repaired Alpen live synthesis and exact replay"
+      },
+      {
+        "oid": "58cdaf753f4017c55b14786a21ea7a7bc869d89e",
+        "subject": "Preserve historical support and allow explicit source correction before staging"
+      },
+      {
+        "oid": "e9b5666fe931ed5be8492795633a1277772844a7",
+        "subject": "Record bounded value-directed Alpen run and historical-support failure"
+      },
+      {
+        "oid": "2aa5ece53ba0e99576bfd6283caec99d6542be78",
+        "subject": "Include existing company Goals in exploration value lenses"
+      },
+      {
+        "oid": "e87815ade2bc5d790fa311a213306addcec941be",
+        "subject": "Direct company exploration toward high future decision value"
+      },
+      {
+        "oid": "a242257f49de340ece04c995658299955361c1bd",
+        "subject": "Carry company exploration into unread State and record the second Alpen pass"
+      },
+      {
+        "oid": "5796c7977b85d3e37e539a68907eac2cbfaf6c74",
+        "subject": "Implement progressive company State exploration and qualify on Alpen"
+      },
+      {
+        "oid": "e4b72f15906cb201676563eed5bf10c9c9410e49",
+        "subject": "Implement single-response company synthesis on State and Goal updates"
+      },
+      {
+        "oid": "cf3bf611ae74ae34fbb4020d8fe413b421f2b17c",
+        "subject": "Implement full-company Learning synthesis and update triggers"
+      },
+      {
+        "oid": "3f9c525217b423dcf4cc7fb68675e0e13708c333",
+        "subject": "Prepare detailed Learning experiment report and expert evidence handoff"
+      },
+      {
+        "oid": "8bad417ec89fabf392d9df9de47421891f3a077e",
+        "subject": "Preserve failed Learning core qualification and fix gate accounting"
+      },
+      {
+        "oid": "5de54803d6d2f926cfed8f989dce6bebdc1bf10f",
+        "subject": "Deliver native publication guidance once with historical pins"
+      },
+      {
+        "oid": "9df36d71fcb615e12d51e2b5a465ed3bee0a384e",
+        "subject": "Preserve failed live gate and retain accounts before malformed effects"
+      },
+      {
+        "oid": "040fdc389301c7442b979de410c00ce1b5d18b4e",
+        "subject": "Prepare authorized paired Learning qualification"
+      },
+      {
+        "oid": "6f7db379b0b38f2df68821afbb6eaf4867554822",
+        "subject": "Add supported direct actions to native Learning"
+      },
+      {
+        "oid": "451fd9e66c1b106189bf945af9026764cca11903",
+        "subject": "Record ordinary autonomous Alpen Learning through checkpoint 960"
+      },
+      {
+        "oid": "bb50ba2dc957195171ababa0329ff77543840b44",
+        "subject": "Record bounded live Alpen State-briefing comparison"
+      },
+      {
+        "oid": "2a0a7d93623cec68f9e5dfb8e7f57f112fef9ee3",
+        "subject": "Prepare focused State briefings before Learning research"
+      },
+      {
+        "oid": "d69bee940d57e00212698624df80dbccd443e7c6",
+        "subject": "Make Learning use State before original Evidence"
+      },
+      {
+        "oid": "93118cf33b65c9b24e23fa81ce61db33ed53c30c",
+        "subject": "Record native Learning reuse pair and qualified company findings"
+      },
+      {
+        "oid": "e6c7e7bfaeafb63bacd49c342d27d9c845a53bde",
+        "subject": "Record matched Learning reuse readiness without provider dispatch"
+      },
+      {
+        "oid": "7abe6df0265cabb1784ead6c2e527274e6705f06",
+        "subject": "Reuse assimilated observations in Learning preparation"
+      },
+      {
+        "oid": "25f64f4fef6c2046d4bd2f322ba5bc3ede3643de",
+        "subject": "Record isolated native compaction comparison and preserved Alpen checkpoint"
+      },
+      {
+        "oid": "d32257ba8b128cf5c90c99fa0dad59acb16b7568",
+        "subject": "Record bounded Alpen Learning continuation through sequence 576"
+      },
+      {
+        "oid": "fd01b34a3d6871c8b4c7f024d88405bcd2efdbba",
+        "subject": "Pin executed Learning v46 runtime for Alpen continuation"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/learning-six-continuous",
+    "oid": "47c78d88e6ea7850775a3fc8380ef47332f4d6c4",
+    "commits": [
+      {
+        "oid": "47c78d88e6ea7850775a3fc8380ef47332f4d6c4",
+        "subject": "Record completed ordinary Alpen Learning wave and exposure limit"
+      },
+      {
+        "oid": "099032c332df59f852d1b8d524110d5125c32f9d",
+        "subject": "Allow six questions in continuous baseline Learning passes"
+      },
+      {
+        "oid": "451fd9e66c1b106189bf945af9026764cca11903",
+        "subject": "Record ordinary autonomous Alpen Learning through checkpoint 960"
+      },
+      {
+        "oid": "bb50ba2dc957195171ababa0329ff77543840b44",
+        "subject": "Record bounded live Alpen State-briefing comparison"
+      },
+      {
+        "oid": "2a0a7d93623cec68f9e5dfb8e7f57f112fef9ee3",
+        "subject": "Prepare focused State briefings before Learning research"
+      },
+      {
+        "oid": "d69bee940d57e00212698624df80dbccd443e7c6",
+        "subject": "Make Learning use State before original Evidence"
+      },
+      {
+        "oid": "93118cf33b65c9b24e23fa81ce61db33ed53c30c",
+        "subject": "Record native Learning reuse pair and qualified company findings"
+      },
+      {
+        "oid": "e6c7e7bfaeafb63bacd49c342d27d9c845a53bde",
+        "subject": "Record matched Learning reuse readiness without provider dispatch"
+      },
+      {
+        "oid": "7abe6df0265cabb1784ead6c2e527274e6705f06",
+        "subject": "Reuse assimilated observations in Learning preparation"
+      },
+      {
+        "oid": "25f64f4fef6c2046d4bd2f322ba5bc3ede3643de",
+        "subject": "Record isolated native compaction comparison and preserved Alpen checkpoint"
+      },
+      {
+        "oid": "d32257ba8b128cf5c90c99fa0dad59acb16b7568",
+        "subject": "Record bounded Alpen Learning continuation through sequence 576"
+      },
+      {
+        "oid": "fd01b34a3d6871c8b4c7f024d88405bcd2efdbba",
+        "subject": "Pin executed Learning v46 runtime for Alpen continuation"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/learning-state-first",
+    "oid": "451fd9e66c1b106189bf945af9026764cca11903",
+    "commits": [
+      {
+        "oid": "451fd9e66c1b106189bf945af9026764cca11903",
+        "subject": "Record ordinary autonomous Alpen Learning through checkpoint 960"
+      },
+      {
+        "oid": "bb50ba2dc957195171ababa0329ff77543840b44",
+        "subject": "Record bounded live Alpen State-briefing comparison"
+      },
+      {
+        "oid": "2a0a7d93623cec68f9e5dfb8e7f57f112fef9ee3",
+        "subject": "Prepare focused State briefings before Learning research"
+      },
+      {
+        "oid": "d69bee940d57e00212698624df80dbccd443e7c6",
+        "subject": "Make Learning use State before original Evidence"
+      },
+      {
+        "oid": "93118cf33b65c9b24e23fa81ce61db33ed53c30c",
+        "subject": "Record native Learning reuse pair and qualified company findings"
+      },
+      {
+        "oid": "e6c7e7bfaeafb63bacd49c342d27d9c845a53bde",
+        "subject": "Record matched Learning reuse readiness without provider dispatch"
+      },
+      {
+        "oid": "7abe6df0265cabb1784ead6c2e527274e6705f06",
+        "subject": "Reuse assimilated observations in Learning preparation"
+      },
+      {
+        "oid": "25f64f4fef6c2046d4bd2f322ba5bc3ede3643de",
+        "subject": "Record isolated native compaction comparison and preserved Alpen checkpoint"
+      },
+      {
+        "oid": "d32257ba8b128cf5c90c99fa0dad59acb16b7568",
+        "subject": "Record bounded Alpen Learning continuation through sequence 576"
+      },
+      {
+        "oid": "fd01b34a3d6871c8b4c7f024d88405bcd2efdbba",
+        "subject": "Pin executed Learning v46 runtime for Alpen continuation"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/operating-program-library",
+    "oid": "6cf4fe67a1b1d5236ff31ca7cde903b9311b1fbd",
+    "commits": [
+      {
+        "oid": "6cf4fe67a1b1d5236ff31ca7cde903b9311b1fbd",
+        "subject": "Normalize generated reviewer appendix file endings"
+      },
+      {
+        "oid": "4060cd89948d81f7c4a296f5b9a3e6f8741a39af",
+        "subject": "Document investigative program review with complete run and novelty evidence"
+      },
+      {
+        "oid": "7c82c7c1f1e5c23cd2c13d8ced2dc8ccfd9a0b20",
+        "subject": "Qualify second program maintenance and close bounded library studies"
+      },
+      {
+        "oid": "4292fcb7890c60524e2352b908876b37d46ec29f",
+        "subject": "Preserve matched value result and reduce current coverage read latency"
+      },
+      {
+        "oid": "c9798512d02d8dfc03d54d0e9c1d1711929e2ddd",
+        "subject": "Qualify bounded program operations and preserve model-capacity failures"
+      },
+      {
+        "oid": "28ebe104ec493c9afa2c04c3f24b4c3a5b26d889",
+        "subject": "Prepare bounded repeated-decision comparison without live dispatch"
+      },
+      {
+        "oid": "89ec2325ed8150ce3c006104d836753bbc2f742a",
+        "subject": "Qualify one native relevant program maintenance cycle"
+      },
+      {
+        "oid": "5927c138dd707ae01453758c663715ddb2b691b3",
+        "subject": "Prove native case correction and prepare relevant maintenance gate"
+      },
+      {
+        "oid": "544c4aea6dd8e8e34b9f5805e8c30270d580ff81",
+        "subject": "Record live program-library results and preserve unpassed gates"
+      },
+      {
+        "oid": "369a7fe82ab16fd766e017e35ed5152040b486ad",
+        "subject": "Preserve interrupted live review and freeze explicit comparison scope"
+      },
+      {
+        "oid": "74ca09224ea6db7a20a21ba8a3dfea8a32bc1f24",
+        "subject": "Prepare bounded live program-library screen with genuine source isolation"
+      },
+      {
+        "oid": "acfe4c981409219c84b3270be1a31724cdb7b7b4",
+        "subject": "Integrate canonical programs into company Learning and bounded worker review"
+      },
+      {
+        "oid": "42fd1226dd2008f1660be294d852410b04b8481e",
+        "subject": "Keep program review status private and authorize unchanged current targets"
+      },
+      {
+        "oid": "467e4f64dd6924587346e473291ad7634180d7fd",
+        "subject": "Add private canonical Markdown program library with recoverable publication"
+      },
+      {
+        "oid": "5197a8b5bb19b4f1b1fc6b5df3308fdf0a12b895",
+        "subject": "Qualify bounded Alpen program revision and decision reuse"
+      },
+      {
+        "oid": "fea99233a8be851b98ed3a4054a044e0bc5c14a0",
+        "subject": "Base each company correction on the latest acknowledged response"
+      },
+      {
+        "oid": "9aa2a17dc8896e183f1c8dca28f0369df2c8ac5e",
+        "subject": "Batch repeated State history hydration within each authorized read"
+      },
+      {
+        "oid": "ee22e8469c01ac094738fdd735aa74882b31724f",
+        "subject": "Freeze pending case intake and isolate held-out source batch"
+      },
+      {
+        "oid": "0a11b0358138d703374333d8fd8594ae323fb0ba",
+        "subject": "Bind screen source inputs and transport ceiling before dispatch"
+      },
+      {
+        "oid": "985b4b2f9b29c507988ef61de34de2493c54b7f2",
+        "subject": "Add frozen research scope and prepare bounded program screen"
+      },
+      {
+        "oid": "345f8c120f10a77bcaf36cf10b84ff9787385ef8",
+        "subject": "Add explicit operating-program discovery core"
+      },
+      {
+        "oid": "ff31cb00326df2946500a08e777fe80209596574",
+        "subject": "Add bounded Learning consolidation reviews and explicit application"
+      },
+      {
+        "oid": "c2904897d308e56019d48083ba4186b726e28d5d",
+        "subject": "Reject unreadable identity merges before commit"
+      },
+      {
+        "oid": "998dd2f550ab2fdb998ab9c6f9d31e0cf83d10ad",
+        "subject": "Preserve native State and Goal continuity across identity merges"
+      },
+      {
+        "oid": "6867adc6923e633d79d39aac104531c4048c8be3",
+        "subject": "Direct company Learning to review fragmented Goal and Object identities"
+      },
+      {
+        "oid": "6118468a8699f777268d56b6fce389add7f8811a",
+        "subject": "Record live Alpen learned-context continuity qualification"
+      },
+      {
+        "oid": "df3e3f10f4cf9ae873079094bd2e4760c39522c7",
+        "subject": "Preserve learned context through progressive company synthesis"
+      },
+      {
+        "oid": "b9d3387ea3dcced376b0f36939e729e30695f3f7",
+        "subject": "docs: record Alpen09 continuity and semantic review"
+      },
+      {
+        "oid": "d0989de6bacf25ef57418e0e126be072000cb4cc",
+        "subject": "Record live Alpen company ownership and bounded repair"
+      },
+      {
+        "oid": "b57733d80b7b3ff649e4bddd7600da8d4b62e808",
+        "subject": "Allow issued company ownership independent of source owners"
+      },
+      {
+        "oid": "c415c3384be793fe69d811fa139b3de2f35ec6e6",
+        "subject": "Record Alpen continuation failure and native correction scope"
+      },
+      {
+        "oid": "768dfd902a5dc8577cccb47ebb0c584d6cba9a16",
+        "subject": "Record repaired Alpen live synthesis and exact replay"
+      },
+      {
+        "oid": "58cdaf753f4017c55b14786a21ea7a7bc869d89e",
+        "subject": "Preserve historical support and allow explicit source correction before staging"
+      },
+      {
+        "oid": "e9b5666fe931ed5be8492795633a1277772844a7",
+        "subject": "Record bounded value-directed Alpen run and historical-support failure"
+      },
+      {
+        "oid": "2aa5ece53ba0e99576bfd6283caec99d6542be78",
+        "subject": "Include existing company Goals in exploration value lenses"
+      },
+      {
+        "oid": "e87815ade2bc5d790fa311a213306addcec941be",
+        "subject": "Direct company exploration toward high future decision value"
+      },
+      {
+        "oid": "a242257f49de340ece04c995658299955361c1bd",
+        "subject": "Carry company exploration into unread State and record the second Alpen pass"
+      },
+      {
+        "oid": "5796c7977b85d3e37e539a68907eac2cbfaf6c74",
+        "subject": "Implement progressive company State exploration and qualify on Alpen"
+      },
+      {
+        "oid": "e4b72f15906cb201676563eed5bf10c9c9410e49",
+        "subject": "Implement single-response company synthesis on State and Goal updates"
+      },
+      {
+        "oid": "cf3bf611ae74ae34fbb4020d8fe413b421f2b17c",
+        "subject": "Implement full-company Learning synthesis and update triggers"
+      },
+      {
+        "oid": "3f9c525217b423dcf4cc7fb68675e0e13708c333",
+        "subject": "Prepare detailed Learning experiment report and expert evidence handoff"
+      },
+      {
+        "oid": "8bad417ec89fabf392d9df9de47421891f3a077e",
+        "subject": "Preserve failed Learning core qualification and fix gate accounting"
+      },
+      {
+        "oid": "5de54803d6d2f926cfed8f989dce6bebdc1bf10f",
+        "subject": "Deliver native publication guidance once with historical pins"
+      },
+      {
+        "oid": "9df36d71fcb615e12d51e2b5a465ed3bee0a384e",
+        "subject": "Preserve failed live gate and retain accounts before malformed effects"
+      },
+      {
+        "oid": "040fdc389301c7442b979de410c00ce1b5d18b4e",
+        "subject": "Prepare authorized paired Learning qualification"
+      },
+      {
+        "oid": "6f7db379b0b38f2df68821afbb6eaf4867554822",
+        "subject": "Add supported direct actions to native Learning"
+      },
+      {
+        "oid": "451fd9e66c1b106189bf945af9026764cca11903",
+        "subject": "Record ordinary autonomous Alpen Learning through checkpoint 960"
+      },
+      {
+        "oid": "bb50ba2dc957195171ababa0329ff77543840b44",
+        "subject": "Record bounded live Alpen State-briefing comparison"
+      },
+      {
+        "oid": "2a0a7d93623cec68f9e5dfb8e7f57f112fef9ee3",
+        "subject": "Prepare focused State briefings before Learning research"
+      },
+      {
+        "oid": "d69bee940d57e00212698624df80dbccd443e7c6",
+        "subject": "Make Learning use State before original Evidence"
+      },
+      {
+        "oid": "93118cf33b65c9b24e23fa81ce61db33ed53c30c",
+        "subject": "Record native Learning reuse pair and qualified company findings"
+      },
+      {
+        "oid": "e6c7e7bfaeafb63bacd49c342d27d9c845a53bde",
+        "subject": "Record matched Learning reuse readiness without provider dispatch"
+      },
+      {
+        "oid": "7abe6df0265cabb1784ead6c2e527274e6705f06",
+        "subject": "Reuse assimilated observations in Learning preparation"
+      },
+      {
+        "oid": "25f64f4fef6c2046d4bd2f322ba5bc3ede3643de",
+        "subject": "Record isolated native compaction comparison and preserved Alpen checkpoint"
+      },
+      {
+        "oid": "d32257ba8b128cf5c90c99fa0dad59acb16b7568",
+        "subject": "Record bounded Alpen Learning continuation through sequence 576"
+      },
+      {
+        "oid": "fd01b34a3d6871c8b4c7f024d88405bcd2efdbba",
+        "subject": "Pin executed Learning v46 runtime for Alpen continuation"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/provider-deferred-retry",
+    "oid": "dbb94b0c286044312f8da94f67a8485ff3defe75",
+    "commits": [
+      {
+        "oid": "dbb94b0c286044312f8da94f67a8485ff3defe75",
+        "subject": "Record authorized Alpen resumption at batch 925"
+      },
+      {
+        "oid": "94c7030339987c4d045b20e778a4edc0ba84300d",
+        "subject": "Defer Alpen provider retries within native call allowance"
+      },
+      {
+        "oid": "e82b3d0f75c8aaa8fb43061f4d2298d11280ddcb",
+        "subject": "Record qualified Alpen storage repair and same database resumption"
+      },
+      {
+        "oid": "084dcd2897d16c3bd6732e07a0217dff0d19ae90",
+        "subject": "Respect native checkpoint boundaries in Alpen retention lineage"
+      },
+      {
+        "oid": "410ee209bf9b087631807f981490e49e7bc6a8a8",
+        "subject": "Fix Alpen snapshot storage and reuse continuation database"
+      },
+      {
+        "oid": "8df8b2eb80a02235b7e8dc56ff587473a5fe178d",
+        "subject": "Verify Alpen 504-513 completion and continue fresh 514-523"
+      },
+      {
+        "oid": "8e56f4192fed457ee799ff8553f91971e4450219",
+        "subject": "Verify Alpen 494-503 completion and continue fresh 504-513"
+      },
+      {
+        "oid": "84ddff7df7cba439acdec17d43bc63822a7ff21b",
+        "subject": "Verify Alpen484-493 completion and continue fresh494-503"
+      },
+      {
+        "oid": "2bcdb0f8400d0be78bc4952f6c9dfd7923215df8",
+        "subject": "Verify Alpen474-483 completion and continue fresh484-493"
+      },
+      {
+        "oid": "2a6704fd7f1e2f23f50ea27997ac215292750e0f",
+        "subject": "Preserve batch474 terminal typo and resume native staged recovery"
+      },
+      {
+        "oid": "8a8365a046154c98822527f114dd8f8563f74f93",
+        "subject": "Record verified V235 preparation retention and guarded resumption"
+      },
+      {
+        "oid": "eea614bcc13f35c36734ab0276c1b567c929691e",
+        "subject": "Record exact paged discovery qualification and preserved fixture failures"
+      },
+      {
+        "oid": "839fd94d7fee9d8fca43ce533a852dea5509fb2c",
+        "subject": "Page exact State discovery beyond captured corpus capacity"
+      },
+      {
+        "oid": "2f56b2b2ddf5402c1c4a82024f66e8f392d9f089",
+        "subject": "Record V233 completion and verified V234 continuation handoff"
+      },
+      {
+        "oid": "53a10c9665df44a6de4e77eeeae0e64b9accc70b",
+        "subject": "Record V232 completion and exact V233 continuation handoff"
+      },
+      {
+        "oid": "850b879fb35a98ee2e333c21b09ce7642e98cb80",
+        "subject": "Record V231 completion and exact V232 continuation handoff"
+      },
+      {
+        "oid": "b999d5b49fdc253517f133411362542d386789ba",
+        "subject": "Record qualified Search correction and exact V231 recovery"
+      },
+      {
+        "oid": "eb7cc17403c0264149beb2bd70cff1c3924c78b6",
+        "subject": "Format typed Search input feedback"
+      },
+      {
+        "oid": "f90ba589f2d44f6e8ae422f14177e01025817339",
+        "subject": "Type native Search correction feedback explicitly"
+      },
+      {
+        "oid": "d1db207833247792035af9a55bad4eed0b122fa5",
+        "subject": "Permit charged correction of public native Search input mistakes"
+      },
+      {
+        "oid": "c9d9323e311c178c1d9560c7f392a8f7bca5c90a",
+        "subject": "Record V229 completion and preserved Search correction stop"
+      },
+      {
+        "oid": "3c8e5baeefe480aea0f4e51691f2574a6350bfd3",
+        "subject": "docs: record Alpen prefix431 and V229 handoff"
+      },
+      {
+        "oid": "1a6e5a9752712c1dd5f13c07d23c36a918a657c6",
+        "subject": "docs: record qualified Alpen V228 resumption"
+      },
+      {
+        "oid": "63758fcc7e67f75e811be44b6aef78776ad96527",
+        "subject": "fix: permit explicit correction of known native input mistakes"
+      },
+      {
+        "oid": "d9665bc13ee1cbd934413fce3c477d3ede273560",
+        "subject": "docs: record human pause of V227 and monitor"
+      },
+      {
+        "oid": "d5f096a612223a4b6d6da7b47d73cbb72e284095",
+        "subject": "docs: preserve batch419 stop and record V227 recovery"
+      },
+      {
+        "oid": "2b0b79e927d64637300245bae28b8facb31d0a23",
+        "subject": "docs: preserve batch415 identity stop and unchanged continuation226"
+      },
+      {
+        "oid": "098c0688b86521b0fd132efa29cf7dc49c948284",
+        "subject": "docs: record Alpen 224 completion and 225 continuation"
+      },
+      {
+        "oid": "96e77dea0513f339bcd5cdf45d58d955e0a49c95",
+        "subject": "docs: record qualified Alpen224 recovery handoff"
+      },
+      {
+        "oid": "22556c4093bd71f0820d8000a3e8b5078f6a109c",
+        "subject": "fix(app): resolve issued State support identity headers"
+      },
+      {
+        "oid": "4d06e81e51a6cf59b0172d18285b2a0bae0c763b",
+        "subject": "docs: record Alpen223 continuation and protected retention"
+      },
+      {
+        "oid": "e895a6cd341744d1e084e67551481afbe4849eaa",
+        "subject": "docs: verify Alpen222 through batch395 and Inquiry effects"
+      },
+      {
+        "oid": "5b87bb0147df4db9e1095e30aec317c4bc384621",
+        "subject": "docs: record Alpen222 continuation and protected retention"
+      },
+      {
+        "oid": "af3a5dd78d076bce4ab23daa5d0430a3d327cdc1",
+        "subject": "docs: verify Alpen completion through batch385"
+      },
+      {
+        "oid": "4b3f00c390452bda78c37582992e28cc5f446cc5",
+        "subject": "Record guarded Alpen221 continuation from completed375"
+      },
+      {
+        "oid": "740e128b75030312d3077238c80b714b0d6abc8a",
+        "subject": "Record completed Alpen375 and exact in-conversation correction counts"
+      },
+      {
+        "oid": "7786fb018e6338fe2bf67ede6d405daaeee1673c",
+        "subject": "Record live366 recovery and continued367 without Search repeats"
+      },
+      {
+        "oid": "7b85abc8f65d5f8b1139c79da38707b142a1db6b",
+        "subject": "Record qualified Alpen220 resumption from preserved366 state"
+      },
+      {
+        "oid": "594a5123a736f7e9b785def5aac81be3371b3598",
+        "subject": "Qualify the captured366 issued State owner read correction"
+      },
+      {
+        "oid": "be562c4bbce3f069a476c8a4085df95226f87be4",
+        "subject": "Resolve explicitly read State owners from their issued prepared catalog"
+      },
+      {
+        "oid": "80681e847ecedfaafc949de1c50b5356286fb064",
+        "subject": "Record guarded Alpen219 launch with qualified core fixes"
+      },
+      {
+        "oid": "18ab41920ee45d8a224176a782accfccc53d9de5",
+        "subject": "Record ten-case core qualification and completed Alpen365"
+      },
+      {
+        "oid": "a59feb8f8f223d261ad5074e10f61bd84f75ddad",
+        "subject": "Keep restored reference diagnostics from issuing display aliases"
+      },
+      {
+        "oid": "ea2723c4645addaef25c462aed62941813539e40",
+        "subject": "fix: preserve canonical reference diagnostics through draft reads"
+      },
+      {
+        "oid": "766f598ba8aafd98226a9d698f5d13a38094c3d6",
+        "subject": "fix: simplify native repair contracts and preserve explicit choices"
+      },
+      {
+        "oid": "78546ba2c3e5de35be7da4f8867c287dd1067bf4",
+        "subject": "Record V218 continuation and read-only repair design findings"
+      },
+      {
+        "oid": "b097b84fe04e94d6aba73b43354f261b899549ed",
+        "subject": "docs: record completed Alpen345 and live217 continuation"
+      },
+      {
+        "oid": "b77cddd4a683fe650d004d1471548483dbaf628a",
+        "subject": "docs: record335 completion and host-refresh continuation216"
+      },
+      {
+        "oid": "9f91844c7f2cf9ce0811a9196cfd99e030f3bd19",
+        "subject": "fix: revalidate unchanged atomic drafts after context reads"
+      },
+      {
+        "oid": "44335ee81be0480b8d1a0cd05d7aa430d95c9672",
+        "subject": "Use configured Alpen repair calls and preserve staged recovery"
+      },
+      {
+        "oid": "98522aa660f5c0081b4bf4e7091ce6a71b1f6af1",
+        "subject": "Fix admission fault boundaries and prepared Inquiry restart context"
+      },
+      {
+        "oid": "ef975ed1d4e31b9aca23a4d9184af0bf2b639cb3",
+        "subject": "Stage saved local repairs before model exit and reuse test coverage"
+      },
+      {
+        "oid": "ce6e71d2b8bb4a79518db573426b1d9d0c6efb99",
+        "subject": "Simplify native batch inputs and charged read grouping"
+      },
+      {
+        "oid": "b0a8ee432a653c880729d622c2643354bfcaebbc",
+        "subject": "fix: stage atomic drafts and retain eligible issued inquiries"
+      },
+      {
+        "oid": "72bd46de05039480f46234e8eda630fb6775430a",
+        "subject": "docs: investigate recurring Alpen execution failures"
+      },
+      {
+        "oid": "3b1ddb2209a697a7663f6dc51c1793cf763a3f09",
+        "subject": "docs: record Alpen 310 validation stop and user pause"
+      },
+      {
+        "oid": "40c3a154543a4dd512c0103ab6169427e4d2b739",
+        "subject": "docs: record Alpen 308 scoped mechanical recovery and continuation"
+      },
+      {
+        "oid": "b592c5dc72985f8342342b35e3ba11be448ada3e",
+        "subject": "docs: record Alpen 307 mechanical completion and 308 continuation"
+      },
+      {
+        "oid": "da5ef63b86e035da369b798138dbcc3ee3e7d923",
+        "subject": "Record authorized Alpen209 resumption with host Search batching"
+      },
+      {
+        "oid": "b7087c326d4c677ba457ef4975f2ba9ea474dddf",
+        "subject": "Pack native Search requests within existing host budgets"
+      },
+      {
+        "oid": "cd07773d5a73ef7c13b84c068ff8bc292c014e13",
+        "subject": "docs: record V208 launch and explicit user pause"
+      },
+      {
+        "oid": "1283d897dd658e12603fe5b6daa4503ff57da692",
+        "subject": "docs: record mechanical prefix297 and Search input stop298"
+      },
+      {
+        "oid": "60fca5ba151041bfca08af2dfa6a27fbb60ae3ec",
+        "subject": "docs: clarify unchanged runtime inventory count"
+      },
+      {
+        "oid": "7c51a7059a724cb72029dc25d94f69c31c513771",
+        "subject": "docs: record V207 live local recovery and continued window"
+      },
+      {
+        "oid": "29c6a0cd956565bdb420a9984028e2981c14042e",
+        "subject": "docs: record V206 mechanical stop and qualified local resume"
+      },
+      {
+        "oid": "1e3a311be9bc3e4d91fa50b721430f6e6e76c6fd",
+        "subject": "docs: record mechanical Search stop and guarded V206 resumption"
+      },
+      {
+        "oid": "b58958c37f276748e6a9e8fbcf02e949aeb4725a",
+        "subject": "docs: record mechanical-only Alpen continuation policy and resumption"
+      },
+      {
+        "oid": "542db3f30b000fdf2457169d9d1cf984ae06b37a",
+        "subject": "Record authorized Alpen continuation through batch295"
+      },
+      {
+        "oid": "a98c396144ad168e81a97c4ad0fecafc15eb86b0",
+        "subject": "Qualify a consolidated offline Alpen recovery audit"
+      },
+      {
+        "oid": "8ed18bf893e135e1817e55fa8df5c6209b5d3007",
+        "subject": "docs: record accepted batch290 and user pause"
+      },
+      {
+        "oid": "6c4f5052e75fcbf708c1925e465878fabcfa2abd",
+        "subject": "Normalize recovery plan document ending"
+      },
+      {
+        "oid": "72e78b5be8c80a5b2cf4d09dc25170837b0a0a24",
+        "subject": "Document accepted batch289 and qualified State role recovery"
+      },
+      {
+        "oid": "e2acdf6a73e544c08ecbaa78055f6ff9b2902b29",
+        "subject": "docs: record bounded batch288 response recovery and accepted285-287 audit"
+      },
+      {
+        "oid": "b82e01fb8ae18c0d95b01a0ac35320fb175a49d7",
+        "subject": "Record accepted batch284 scoped Goal recovery"
+      },
+      {
+        "oid": "93ec2d2cf017725f55d1b7145f4b70db5f785eed",
+        "subject": "Define revealed Goal participants in scoped local review"
+      },
+      {
+        "oid": "37fe052324740a3cf238906c584864a6b49b4c08",
+        "subject": "Document batch284 bounded response and scoped Goal recovery"
+      },
+      {
+        "oid": "634f4bed6145c9d4e9944d276f0c248e42df49e8",
+        "subject": "Record accepted batch282 localized capacity recovery"
+      },
+      {
+        "oid": "2bcb41e205d141be75d4326014d813b86d69200d",
+        "subject": "Expose Inquiry capacity and permit scoped opening omission"
+      },
+      {
+        "oid": "7668655ba7f6e71e50c5e3ce9126a147c35f9b29",
+        "subject": "docs: accept source-owned batch281 Goal recovery"
+      },
+      {
+        "oid": "979e60771d1de72186d6869f98676f4514516b86",
+        "subject": "fix(providers): define Goal Objects in local reviews"
+      },
+      {
+        "oid": "1e4f261c7e7a2ec296c2cead44c92744febccc9c",
+        "subject": "Record wrong-kind Goal reference stop and qualified local recovery"
+      },
+      {
+        "oid": "f780f0148c07b4c12a41054cc0c6013717cda35c",
+        "subject": "Record qualified issued-history repair and isolated handoff"
+      },
+      {
+        "oid": "7e392ae4d543eb6b1ee387c535b9f68cc2dba418",
+        "subject": "Deduplicate trusted document history reads before tool validation"
+      },
+      {
+        "oid": "0fa688516cc230e6aebd12c3b938e3bfb7300ee9",
+        "subject": "Record exact continuation 281 through 285 preparation and retention"
+      },
+      {
+        "oid": "873b59bc617a941c91b2a572af05f7c0e4f8f9a4",
+        "subject": "Record exact batch 280 replay and finite source qualification"
+      },
+      {
+        "oid": "e789b8881ee28e63ffc4385c7f442a0e99a45074",
+        "subject": "Fix Inquiry reuse capacity and saved proposal restart accounting"
+      },
+      {
+        "oid": "25e76b727847fa37e4f9e89460216383c5615cfd",
+        "subject": "Record bounded execution-contract live gate and semantic limits"
+      },
+      {
+        "oid": "c46b6141cf996815b28169480cf3c30447153001",
+        "subject": "Harden native batch execution contracts and restart context"
+      },
+      {
+        "oid": "7b0619c34eed8daa75a26d5630b70bd3544661cb",
+        "subject": "docs: qualify Alpen 270-272 and selector stop at 273"
+      },
+      {
+        "oid": "c2204f9239e7f23ae0dbccc4fa423129c6572569",
+        "subject": "docs: qualify batch270 source-reference rejection and batch269 review"
+      },
+      {
+        "oid": "9c8d04b0c4e60ad2bdb97223882a540c24eb60bd",
+        "subject": "docs: close batch268 two-owner State recovery qualification"
+      },
+      {
+        "oid": "9b5c792c359866c2620dae6855420201e195cfed",
+        "subject": "Record live batch264 recovery and finite window qualification"
+      },
+      {
+        "oid": "6b175216ace73cddb4a8402ac03b221f5059fde6",
+        "subject": "Preserve required State review context and literal dot-token spacing"
+      },
+      {
+        "oid": "ba8155264139d2f0e2548380680dd869561eb9be",
+        "subject": "Record batch259 required State recovery and source proof limits"
+      },
+      {
+        "oid": "f6b5d1e0141da52e55f150c6523f928f7a533fb2",
+        "subject": "Record batch256 prose recovery and finite currentness limits"
+      },
+      {
+        "oid": "0d9a0d05f67d1b5f46e81b2c44ad617931af98c1",
+        "subject": "docs: close Alpen batch254 localized opening recovery"
+      },
+      {
+        "oid": "f7a310432bea68791b366220f95f33256c1935bd",
+        "subject": "docs: record batch252 local review and finite qualification limits"
+      },
+      {
+        "oid": "ef1bab2a692f731d36551d959c6ab313891af327",
+        "subject": "Record live batch247 Goal recovery qualification"
+      },
+      {
+        "oid": "e6179dd0f79dbe532eef461b6dab4b24a0201fb3",
+        "subject": "Supply issued Goal authority in localized recovery"
+      },
+      {
+        "oid": "7a60a63bb06bc16fd4f3a7b290e7f291535513e0",
+        "subject": "docs: record live batch240 State review recovery and proof limits"
+      },
+      {
+        "oid": "d5455692a9f78e13219888770491095b4341f5d1",
+        "subject": "fix: preserve native reference types through replacement deltas"
+      },
+      {
+        "oid": "5731d2a604443d87eb8f3dfc1f845361dd0bf967",
+        "subject": "Record exact batch239 live owner-recovery acceptance"
+      },
+      {
+        "oid": "0030f3ea4acd7c7e99bac01c4e5168f1d1ee055d",
+        "subject": "Fix localized recovery scope for read-only new State owners"
+      },
+      {
+        "oid": "ffaec4923e4acbad655c5bb56c2d18fb5d1bab7e",
+        "subject": "docs: record batch 229 live recovery acceptance"
+      },
+      {
+        "oid": "726804e643862190557cd1de4342521672a83be2",
+        "subject": "Bind interrupted native prompt metadata across isolated recovery handoff"
+      },
+      {
+        "oid": "b792b4d5d1375be4f61aed12aa62980199c46662",
+        "subject": "Compose frozen continuation configuration before database cloning"
+      },
+      {
+        "oid": "b504c32d18848cbd80dc7726f5b5eb789c9e80c9",
+        "subject": "Preserve native tool controls and complete inquiry displays"
+      },
+      {
+        "oid": "50e394b90f1654578132f62dcd02ecac99dfcd34",
+        "subject": "Return unavailable source reads as coverage and preserve partial histories"
+      },
+      {
+        "oid": "a825d940c0b303907a58c439de362f3770757fbf",
+        "subject": "Record authorized Alpen continuation from verified semantic checkpoint"
+      },
+      {
+        "oid": "f75f3a7a66c410373d792e3bd06e56560bb9d70a",
+        "subject": "Record focused autonomous correction-to-successor live proof"
+      },
+      {
+        "oid": "86766308e2adf099e88b7925d655fccedf771b5d",
+        "subject": "Fix bounded multi-source history allocation and material read planning"
+      },
+      {
+        "oid": "62764625847752767a293d2f64071f04f3b4c88e",
+        "subject": "Fix source-history handoff from old support to current decisions"
+      },
+      {
+        "oid": "6ce30c757e7f855c51a1cdd5fb46b472355ddb29",
+        "subject": "Record bounded correction-use proof and incomplete successor outcome gate"
+      },
+      {
+        "oid": "b7e2b133ca9ed43c9c08f77104910a50ad96b84b",
+        "subject": "Clarify shared retrieval pages and isolate material currentness reads"
+      },
+      {
+        "oid": "5c2d47e4e6cce4d3c52f6675fc5024a1c043986c",
+        "subject": "Prioritize decision relevance through context selection"
+      },
+      {
+        "oid": "7895face68f3a4b65000ec9dd9e0af7ce423f292",
+        "subject": "fix: bound completed provider messages before CLI exit"
+      },
+      {
+        "oid": "cc03f4565463f63b93f36747b37baba4351cfd42",
+        "subject": "Record live capacity stop and semantic proof boundary"
+      },
+      {
+        "oid": "147c505e658c5a37774f0dd88849539c77ca30bc",
+        "subject": "Discover the current bundled Codex executable before PATH fallback"
+      },
+      {
+        "oid": "af006577a37bb8f796816cf72029f64e4669f448",
+        "subject": "Fix numbered source currentness retrieval and outcome guidance"
+      },
+      {
+        "oid": "7b839c8825c7a87c1f1ad1e2435872faea80cddf",
+        "subject": "Record core recovery proof and bounded live semantic findings"
+      },
+      {
+        "oid": "384a726af431a9a44348b91ff79f0baa73254aa0",
+        "subject": "Fix State recovery across schema, durable review and publication boundaries"
+      },
+      {
+        "oid": "e0b56427efc5318c5426048cedcaa455360bfce7",
+        "subject": "Clarify citable Investigation seed references"
+      },
+      {
+        "oid": "68e7f721cbc6384fc28044dea90b3e72d6a4450d",
+        "subject": "Clarify Goal lookup result fields in native queries"
+      },
+      {
+        "oid": "a1f9f00a52c5c5c575c0319b615008854272fe1a",
+        "subject": "Record batch 248 localized recovery evidence"
+      },
+      {
+        "oid": "ef4a18c8cad1a889d529270319d02254d9184ca7",
+        "subject": "Localize contradictory unaffected State review"
+      },
+      {
+        "oid": "5731777d56fda33fd70989bacb4800782c3e4276",
+        "subject": "Localize missing required State review on durable proposal"
+      },
+      {
+        "oid": "b2fd48a443f31036cb32c6ec1eead88235db5e75",
+        "subject": "Keep saved authority host-side in prose-only joint reviews"
+      },
+      {
+        "oid": "cf866ea1a1dbc9283ec54397bb69829dd96942db",
+        "subject": "Record Alpen batch 212 live recovery"
+      },
+      {
+        "oid": "853ef6231a8337ce89e0d35fd5ce7558f5dd6c61",
+        "subject": "Refresh inquiry candidates before durable local review"
+      },
+      {
+        "oid": "5ea759234787c7369ec03c87796f4df3528ea91e",
+        "subject": "Fix Search State scope consistency and complete backend verification"
+      },
+      {
+        "oid": "9fa17e66d12165d92d5daeb2c0a3156e9bfa1a0c",
+        "subject": "Harden Alpen inquiry preparation and audited recovery boundaries"
+      },
+      {
+        "oid": "a5b38bbf453d03e813553f1d9569fe1b10464b03",
+        "subject": "Clarify current Goal handles for history lookup"
+      },
+      {
+        "oid": "73b33cb1f2ab64af9ce67e59c269d8e434b39ff5",
+        "subject": "Record batch 200 replay and inquiry deadline proof"
+      },
+      {
+        "oid": "ee223e5edf06cb04d8c7c396048b49be4cc52299",
+        "subject": "Anchor investigation opening expiry to admission snapshot"
+      },
+      {
+        "oid": "410275b2f16be7bba73253d4bc52e7d2a72919b4",
+        "subject": "Record live batch 199 lookup and review recovery"
+      },
+      {
+        "oid": "ea553c6e7096a569cc723fbecfaa009c630c8af8",
+        "subject": "Authorize provisional Investigation lookup in shared batch"
+      },
+      {
+        "oid": "9bb7d5801ce5b6827932eb4bc012f3fc79f0a136",
+        "subject": "Record batch 186 live recovery and frontier boundary"
+      },
+      {
+        "oid": "75f2c66756d725eb7bae6b858c15d5acc2218f9a",
+        "subject": "Carry exact Goal support IDs through hydration"
+      },
+      {
+        "oid": "176d6bcb97dbdccc8ebff76c8794533f41005c1f",
+        "subject": "Record batch 181 localized recovery and proof boundary"
+      },
+      {
+        "oid": "25f12e96f1cd98c50d088c3e07df16b1c5f6786c",
+        "subject": "Promote read Goal support into State citation context"
+      },
+      {
+        "oid": "3979e7fc0691e4eca6d892c0f892666befdba656",
+        "subject": "Record Alpen batch 170 live recovery result"
+      },
+      {
+        "oid": "eb3648636c52975e337ca91728df10e1f5b98c41",
+        "subject": "Advertise bounded investigation lookup to native model"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/real-source-integration",
+    "oid": "543efa174997f82346f7b880bf76eeece7ed0d40",
+    "commits": [
+      {
+        "oid": "543efa174997f82346f7b880bf76eeece7ed0d40",
+        "subject": "Provision and qualify company PostgreSQL on Neon"
+      },
+      {
+        "oid": "94ef83b77d4b7b3fb8ab814b298dc466325e3f29",
+        "subject": "Integrate real Slack Jira and Notion snapshots with current runtime"
+      },
+      {
+        "oid": "be45c6d9ff22c19ced71f950130c715b023bc906",
+        "subject": "Run Learning independently after five completed assimilation batches"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/search-exhaustion-continuation-20261001",
+    "oid": "a5b38bbf453d03e813553f1d9569fe1b10464b03",
+    "commits": [
+      {
+        "oid": "a5b38bbf453d03e813553f1d9569fe1b10464b03",
+        "subject": "Clarify current Goal handles for history lookup"
+      },
+      {
+        "oid": "73b33cb1f2ab64af9ce67e59c269d8e434b39ff5",
+        "subject": "Record batch 200 replay and inquiry deadline proof"
+      },
+      {
+        "oid": "ee223e5edf06cb04d8c7c396048b49be4cc52299",
+        "subject": "Anchor investigation opening expiry to admission snapshot"
+      },
+      {
+        "oid": "410275b2f16be7bba73253d4bc52e7d2a72919b4",
+        "subject": "Record live batch 199 lookup and review recovery"
+      },
+      {
+        "oid": "ea553c6e7096a569cc723fbecfaa009c630c8af8",
+        "subject": "Authorize provisional Investigation lookup in shared batch"
+      },
+      {
+        "oid": "9bb7d5801ce5b6827932eb4bc012f3fc79f0a136",
+        "subject": "Record batch 186 live recovery and frontier boundary"
+      },
+      {
+        "oid": "75f2c66756d725eb7bae6b858c15d5acc2218f9a",
+        "subject": "Carry exact Goal support IDs through hydration"
+      },
+      {
+        "oid": "176d6bcb97dbdccc8ebff76c8794533f41005c1f",
+        "subject": "Record batch 181 localized recovery and proof boundary"
+      },
+      {
+        "oid": "25f12e96f1cd98c50d088c3e07df16b1c5f6786c",
+        "subject": "Promote read Goal support into State citation context"
+      },
+      {
+        "oid": "3979e7fc0691e4eca6d892c0f892666befdba656",
+        "subject": "Record Alpen batch 170 live recovery result"
+      },
+      {
+        "oid": "eb3648636c52975e337ca91728df10e1f5b98c41",
+        "subject": "Advertise bounded investigation lookup to native model"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/single-customer-runtime",
+    "oid": "c060a99c3397aaed8d08b621500112d1670af0e5",
+    "commits": [
+      {
+        "oid": "c060a99c3397aaed8d08b621500112d1670af0e5",
+        "subject": "Implement dedicated customer database and validate isolated storage replacement"
+      },
+      {
+        "oid": "b10f4809494b0370f15ab182985f42816adb80dc",
+        "subject": "Integrate current native interactions and compact immutable snapshot references"
+      },
+      {
+        "oid": "63a0a4d432e3865440c983e51b8c6dc27064003c",
+        "subject": "Record integration boundaries after verified read core"
+      },
+      {
+        "oid": "395e5387718f53276b3ac6bc118c3132b4fa9f3f",
+        "subject": "Batch authorized Goal graph reads and avoid material bootstrap for product metadata"
+      },
+      {
+        "oid": "94d54f72f4c7c4fdb40607f8722a4ff4e18f08b8",
+        "subject": "Capture current features for isolated single customer optimization"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/system-verification-20261001",
+    "oid": "86cd471077f6f810d76d2ffc8e68d5c1597625ea",
+    "commits": [
+      {
+        "oid": "86cd471077f6f810d76d2ffc8e68d5c1597625ea",
+        "subject": "Bind verification proof to latest main and checkpoint"
+      },
+      {
+        "oid": "cb75ed8dddb1632e47125fba14a48232dca567da",
+        "subject": "Build system verification harness and evidence"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  },
+  {
+    "branch": "codex/test-mcp-native-search",
+    "oid": "32cb34e774f49ec1e47a4206650cae464f58868f",
+    "commits": [
+      {
+        "oid": "32cb34e774f49ec1e47a4206650cae464f58868f",
+        "subject": "Add Codex MCP-native in-session search"
+      }
+    ],
+    "disposition": "preserved as separate local candidate; not imported, not declared superseded"
+  }
+]

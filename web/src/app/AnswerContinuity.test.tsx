@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {render, screen, within, waitFor } from "@testing-library/react";
+import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createPreviewApi } from "../preview/api";
@@ -74,7 +74,9 @@ describe("answer to goal continuity", () => {
       </QueryClientProvider>,
     );
     await user.click(
-      (await screen.findAllByRole("button", { name: /Ask about your company/ }))[0],
+      (
+        await screen.findAllByRole("button", { name: /Ask about your company/ })
+      )[0],
     );
     await user.type(
       screen.getByRole("textbox", { name: "Ask Fyralis" }),
@@ -109,12 +111,12 @@ describe("answer to goal continuity", () => {
     await user.click(screen.getByRole("button", { name: /Return to answer/ }));
     expect(result).toBeVisible();
     await waitFor(() => expect(open).toHaveFocus());
-    const anotherQuestion = within(result).getByRole("button", {
-      name: /Ask another question/,
+    const followUp = within(result).getByRole("textbox", {
+      name: "Ask Fyralis",
     });
-    await user.click(anotherQuestion);
-    await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
-    await waitFor(() => expect(anotherQuestion).toHaveFocus());
+    await user.click(followUp);
+    expect(followUp).toHaveFocus();
+    expect(screen.queryByRole("dialog", { name: "Ask Fyralis" })).toBeNull();
     expect(screen.getByRole("region", { name: "Ask result" })).toBe(result);
     await user.click(open);
     expect(

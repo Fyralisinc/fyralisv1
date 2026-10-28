@@ -1,0 +1,536 @@
+{
+  "source": "/tmp/fyralis-workflow-teaching-20261026-01",
+  "meaning": "Bounded component/native and G0 actual-authoring evidence; final browser and separate production-coordinator tier are not included yet. No credentials or database copies.",
+  "files": [
+    {
+      "path": "g0-authorization.json",
+      "sha256": "c60d0af7dfd1b4efc6f50b527d0ca35e817eb1de5904dae0c0c5631350ed3059",
+      "bytes": 688
+    },
+    {
+      "path": "g0-gate.json",
+      "sha256": "9dc87c1f9e213bacef88a9cc866b5d5752f6c604438deb76c60e540e8b3807da",
+      "bytes": 644
+    },
+    {
+      "path": "g0-model-calls/allowance.json",
+      "sha256": "8ad06237844c4fd2f38716bb7ddd52b03b07af36cb26be1365f19cb9561a06be",
+      "bytes": 71
+    },
+    {
+      "path": "g0-model-calls/call-0001-request.json",
+      "sha256": "c337b943c0f94d99a1c43670e309185e53f5d1ac41532db60ff31c2259e4e3f1",
+      "bytes": 35776
+    },
+    {
+      "path": "g0-model-calls/call-0001-response.json",
+      "sha256": "dfdedd2a216cedbffb67523a4f8550dedd053ed51bf6001a89cf144ad4c0d27a",
+      "bytes": 19976
+    },
+    {
+      "path": "g0-model-calls/call-0002-request.json",
+      "sha256": "f712cccc6a7bdd95e80d67078de59527d42470c24319793426d76a22df29e862",
+      "bytes": 53214
+    },
+    {
+      "path": "g0-model-calls/call-0002-response.json",
+      "sha256": "b9888168271e71a2324c7783aba12c9dbfa62ac8161e2df962909881650ecaac",
+      "bytes": 21076
+    },
+    {
+      "path": "g0-model-calls/call-0003-request.json",
+      "sha256": "84b4bd03dd580e7966836ec60c9bac59a6034acf48ac86ca0ec3ad8b7b924859",
+      "bytes": 54868
+    },
+    {
+      "path": "g0-model-calls/call-0003-response.json",
+      "sha256": "244ccebc438e9a525e4c15475986a05469ab32255f2b35a585d6bd5085a5a1bd",
+      "bytes": 781
+    },
+    {
+      "path": "g0-model-calls/call-0004-request.json",
+      "sha256": "d87dca002306353a8a2291efb6ce5c1a7f2629e1188c0a9b86e356e5f05d8082",
+      "bytes": 55271
+    },
+    {
+      "path": "g0-model-calls/call-0004-response.json",
+      "sha256": "747f568ce5bbb8adcb27dd49a1f227a07ec7aa3f4d199cf7920ba0492167c04a",
+      "bytes": 21597
+    },
+    {
+      "path": "g0-model-calls/call-0005-request.json",
+      "sha256": "81b31c82e47153365b2f2579cf7d70410a7fdc629d3c28e15ab334d7d6055458",
+      "bytes": 35133
+    },
+    {
+      "path": "g0-model-calls/call-0005-response.json",
+      "sha256": "6afa56afdfb44b96defad0490d63d176069528c3af49ab0582ae175cd2a0abc7",
+      "bytes": 13092
+    },
+    {
+      "path": "g0-model-calls/closed.json",
+      "sha256": "b752a4bd9d6538681b6b8ed5b212b3c141717a257e6e887b0386822aa3eb5b12",
+      "bytes": 241
+    },
+    {
+      "path": "g0-model-calls/events.jsonl",
+      "sha256": "5b40ab1ad7ac35f83e79f9cdd1522a043a7b9fec640a5cbf8b486c7d85eded18",
+      "bytes": 45043
+    },
+    {
+      "path": "g0-model-calls/usage.json",
+      "sha256": "faf9f5e31d94bd398b660812cb46203985d08e11ff83de8b2b18a44eb02ea920",
+      "bytes": 309
+    },
+    {
+      "path": "g0a/native-proof-before-tool-description.json",
+      "sha256": "4268d9bc8204008695a8293ccef8f2df73c0d89ca0b7d2b0a657b7cbc46d7713",
+      "bytes": 36270
+    },
+    {
+      "path": "g0a/native-proof.json",
+      "sha256": "4ae2e2d1fa811554c5f1e3adddcd4c67af9730f9bdc7e2301d6081f6a28444de",
+      "bytes": 36274
+    },
+    {
+      "path": "g0b/feedback-corrected.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "g0b/feedback-final.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "g0b/feedback-initial.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "g0b/feedback-repository.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "g0b/initial-source-manifest.json",
+      "sha256": "6131001bf7638d62b05a04eb1cd51675c75bd5129253a9dcd18c54e21a7e5d2a",
+      "bytes": 474
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/commands/0f53c44eed9cb2a77ceb5e8d12d1ebf6319fd112ba134d653b32ff5615535ff9.json",
+      "sha256": "0089fa0b3ef51f9d353cb15859647d55c00c0f89d129099586e2627c068333db",
+      "bytes": 245
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/commands/565badd6435e91f733ec05e2642ab01c121c779989d5361a0da15f8306195ccd.json",
+      "sha256": "029037016443a9b02f9945ea7d201e05395f17bb822675f9d8f4573bec568832",
+      "bytes": 247
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/commands/785bb9c97e1ba831a947b83df60409ce887ddd7eb55d132a14737ce179bcbd3b.json",
+      "sha256": "293c0e11087c4e37ff5d1a070f9a0529626349d61ef869972f5b552a90fbaa0c",
+      "bytes": 244
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/commands/7c5a827a27fb4eced495c8adf384260e0ff2801029a50ebbb85ef7615ee99c84.json",
+      "sha256": "ffde57cb1bae0149d580f99dd874832df31b86169acaf8a9def78bba3a6ef822",
+      "bytes": 314
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/commands/abc8f13207fab214a4475d712c0700dbf03566e3185a6d5b1fa9695e38d9acbf.json",
+      "sha256": "76998b64f155a0195facf55c72eac1353632405f67f31867320f835851c8ad67",
+      "bytes": 251
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/commands/d3744f429edca29ae6dbcd03331ebb2f630c53f8cf94d70a3c96ef806d5cc305.json",
+      "sha256": "36dcceedc43838a4a7c548318a19e6fc9c9081fcec3e846b22829de2c56ba17d",
+      "bytes": 281
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/commands/d7670fcb8eafae9d5a5256bbc58960aec4e86355bb770328ec1a15f08d4929cf.json",
+      "sha256": "6c951416ea016486515a9f90c3dc3603d96463e55c41399dd776b232dce93259",
+      "bytes": 254
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/commands/e3e744eb7c6c51309a3b83c9089eac858fd6f0e2f7e9f8606d775b783e8ddb62.json",
+      "sha256": "8d46e1954c1579e8a5b5fcb432652ae292628093717840582939c1091536217b",
+      "bytes": 261
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/commands/faf49d543eb3da6b246e4d6ab15dd309d09dc84f0709979a70ec3d7c4f198af8.json",
+      "sha256": "8e8f9a632a924c891acf24b2a7252d9c76764dbe9a8072bcef1b432c322efe26",
+      "bytes": 286
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/commands/fbb7dfa22e1eca5fec0bf1a9e9c29745b64313e95b97ce5f4ba52b0c6e243125.json",
+      "sha256": "8caf4dfddac6429b76dc0607f6abdd04e392bcce8a49ac6384cb76ea810e875e",
+      "bytes": 245
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/commands/ff5676904a070a6eddefdeb83262fcf6b354d5467f2254c3ad59d40272fb2a52.json",
+      "sha256": "963e5e628de22058c8a0d5f3df08d618951ee7ef083a84112d73b7f324149cbb",
+      "bytes": 249
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/heads/13d515ac274667839123f9ce5fdc3a2f23dd7c6bdad93f2bf0ae781509ced2c2.json",
+      "sha256": "963e5e628de22058c8a0d5f3df08d618951ee7ef083a84112d73b7f324149cbb",
+      "bytes": 249
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/heads/3fc4be42b18d35ed41977db753da0781efe646f67bde5c576f5952bc82031183.json",
+      "sha256": "293c0e11087c4e37ff5d1a070f9a0529626349d61ef869972f5b552a90fbaa0c",
+      "bytes": 244
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/heads/63771fc733227e22cc7e2b7d8d6b77b705b440786b842cfffd1a466009c5f990.json",
+      "sha256": "76998b64f155a0195facf55c72eac1353632405f67f31867320f835851c8ad67",
+      "bytes": 251
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/heads/65100a2936e0a1faa779f2a5f433209441651982f7b8a67b54c80cf3815fcc84.json",
+      "sha256": "0089fa0b3ef51f9d353cb15859647d55c00c0f89d129099586e2627c068333db",
+      "bytes": 245
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/heads/758ea92c6cde5fbe0e0aa9e65c21bfa29d9a4b0a3083d87dcb9765990d45d133.json",
+      "sha256": "029037016443a9b02f9945ea7d201e05395f17bb822675f9d8f4573bec568832",
+      "bytes": 247
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/heads/9275ca268091e054e3c13bd4c8fbfb051f8796a63b4e0107cdb414a96dd87196.json",
+      "sha256": "36dcceedc43838a4a7c548318a19e6fc9c9081fcec3e846b22829de2c56ba17d",
+      "bytes": 281
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/heads/b214c220d99de4499679ac611df5dcd85ec9db7e1eb751bec30f6912e9264c1a.json",
+      "sha256": "6c951416ea016486515a9f90c3dc3603d96463e55c41399dd776b232dce93259",
+      "bytes": 254
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/heads/c769f53f4fcc80e2bfa5e8191ef8478fb6fec9ef38eee2e0b6ab4431c196d816.json",
+      "sha256": "ffde57cb1bae0149d580f99dd874832df31b86169acaf8a9def78bba3a6ef822",
+      "bytes": 314
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/heads/d894319a86c996d1d2167d58998047442659c4d5e44c429bfdad71bfdf08005f.json",
+      "sha256": "8d46e1954c1579e8a5b5fcb432652ae292628093717840582939c1091536217b",
+      "bytes": 261
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/heads/eae68eb1f3c44d3fabc777580fae9796d43f2d2d30b494a66ac9585ec3ff4a8d.json",
+      "sha256": "8caf4dfddac6429b76dc0607f6abdd04e392bcce8a49ac6384cb76ea810e875e",
+      "bytes": 245
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/heads/ed6a31f26fcc62180952f1f0ec27fdd62b2ae71c864e7ec456e2fe9708cfd31f.json",
+      "sha256": "8e8f9a632a924c891acf24b2a7252d9c76764dbe9a8072bcef1b432c322efe26",
+      "bytes": 286
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/manifests/13d515ac274667839123f9ce5fdc3a2f23dd7c6bdad93f2bf0ae781509ced2c2/1.json",
+      "sha256": "bf6f61ddd42f0f8af9aa19f9afe07d9c76404468255066a8969a1576572c74ef",
+      "bytes": 644
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/manifests/3fc4be42b18d35ed41977db753da0781efe646f67bde5c576f5952bc82031183/1.json",
+      "sha256": "09ab1f49c441104ced52c624bde2aaaa98cde517100e3ee4702f71212ca540fa",
+      "bytes": 639
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/manifests/63771fc733227e22cc7e2b7d8d6b77b705b440786b842cfffd1a466009c5f990/1.json",
+      "sha256": "5ebaa2e35981f12a154ee6061140fb416e7d0da68572e3ccc3c15ea6d52c1726",
+      "bytes": 646
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/manifests/65100a2936e0a1faa779f2a5f433209441651982f7b8a67b54c80cf3815fcc84/1.json",
+      "sha256": "e8ec98deb2227ef027c02d48afb91e925918435f6a15c0ea635cb775089924b5",
+      "bytes": 640
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/manifests/758ea92c6cde5fbe0e0aa9e65c21bfa29d9a4b0a3083d87dcb9765990d45d133/1.json",
+      "sha256": "e6599424f4433d21dee15b62f8b4010636d12cdce671c1b1794c1562bad7a1ab",
+      "bytes": 642
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/manifests/9275ca268091e054e3c13bd4c8fbfb051f8796a63b4e0107cdb414a96dd87196/1.json",
+      "sha256": "55a34675d85a57023110b6d3420caf21ea2c68f30a72e07e71f487bf6f235fc9",
+      "bytes": 676
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/manifests/b214c220d99de4499679ac611df5dcd85ec9db7e1eb751bec30f6912e9264c1a/1.json",
+      "sha256": "fe612a9ebe3725f38214637fcb108d2242bb9bd4698c18feeb4af53a7cd59a44",
+      "bytes": 1332
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/manifests/c769f53f4fcc80e2bfa5e8191ef8478fb6fec9ef38eee2e0b6ab4431c196d816/1.json",
+      "sha256": "fe61bf34ae79c7af2acaf05f5940dde6676b395e27ee47dd62551e438a012820",
+      "bytes": 709
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/manifests/d894319a86c996d1d2167d58998047442659c4d5e44c429bfdad71bfdf08005f/1.json",
+      "sha256": "3a9c7f4d6fb16bfebe4130fe8030e809ac89c32519f88f759963383dd4192823",
+      "bytes": 656
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/manifests/eae68eb1f3c44d3fabc777580fae9796d43f2d2d30b494a66ac9585ec3ff4a8d/1.json",
+      "sha256": "5f3f1f0ced79346d22fa251d5271af5c5648429f50aa2164a7f8f151d292da92",
+      "bytes": 640
+    },
+    {
+      "path": "g0b/native-fixture-166d033285c4/workspace/.fyralis-managed/manifests/ed6a31f26fcc62180952f1f0ec27fdd62b2ae71c864e7ec456e2fe9708cfd31f/1.json",
+      "sha256": "c20cb723b50b33a6ce695c2ebd1310bae129c1ae7181a75ef45f55e440c57a42",
+      "bytes": 681
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/commands/0f53c44eed9cb2a77ceb5e8d12d1ebf6319fd112ba134d653b32ff5615535ff9.json",
+      "sha256": "0089fa0b3ef51f9d353cb15859647d55c00c0f89d129099586e2627c068333db",
+      "bytes": 245
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/commands/565badd6435e91f733ec05e2642ab01c121c779989d5361a0da15f8306195ccd.json",
+      "sha256": "029037016443a9b02f9945ea7d201e05395f17bb822675f9d8f4573bec568832",
+      "bytes": 247
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/commands/785bb9c97e1ba831a947b83df60409ce887ddd7eb55d132a14737ce179bcbd3b.json",
+      "sha256": "293c0e11087c4e37ff5d1a070f9a0529626349d61ef869972f5b552a90fbaa0c",
+      "bytes": 244
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/commands/7c5a827a27fb4eced495c8adf384260e0ff2801029a50ebbb85ef7615ee99c84.json",
+      "sha256": "af7bf9692f446845894ad30776ffb6aa772d9176b2df48759a358c59250c6c06",
+      "bytes": 314
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/commands/abc8f13207fab214a4475d712c0700dbf03566e3185a6d5b1fa9695e38d9acbf.json",
+      "sha256": "76998b64f155a0195facf55c72eac1353632405f67f31867320f835851c8ad67",
+      "bytes": 251
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/commands/fbb7dfa22e1eca5fec0bf1a9e9c29745b64313e95b97ce5f4ba52b0c6e243125.json",
+      "sha256": "8caf4dfddac6429b76dc0607f6abdd04e392bcce8a49ac6384cb76ea810e875e",
+      "bytes": 245
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/commands/ff5676904a070a6eddefdeb83262fcf6b354d5467f2254c3ad59d40272fb2a52.json",
+      "sha256": "963e5e628de22058c8a0d5f3df08d618951ee7ef083a84112d73b7f324149cbb",
+      "bytes": 249
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/heads/13d515ac274667839123f9ce5fdc3a2f23dd7c6bdad93f2bf0ae781509ced2c2.json",
+      "sha256": "963e5e628de22058c8a0d5f3df08d618951ee7ef083a84112d73b7f324149cbb",
+      "bytes": 249
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/heads/3fc4be42b18d35ed41977db753da0781efe646f67bde5c576f5952bc82031183.json",
+      "sha256": "293c0e11087c4e37ff5d1a070f9a0529626349d61ef869972f5b552a90fbaa0c",
+      "bytes": 244
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/heads/63771fc733227e22cc7e2b7d8d6b77b705b440786b842cfffd1a466009c5f990.json",
+      "sha256": "76998b64f155a0195facf55c72eac1353632405f67f31867320f835851c8ad67",
+      "bytes": 251
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/heads/65100a2936e0a1faa779f2a5f433209441651982f7b8a67b54c80cf3815fcc84.json",
+      "sha256": "0089fa0b3ef51f9d353cb15859647d55c00c0f89d129099586e2627c068333db",
+      "bytes": 245
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/heads/758ea92c6cde5fbe0e0aa9e65c21bfa29d9a4b0a3083d87dcb9765990d45d133.json",
+      "sha256": "029037016443a9b02f9945ea7d201e05395f17bb822675f9d8f4573bec568832",
+      "bytes": 247
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/heads/c769f53f4fcc80e2bfa5e8191ef8478fb6fec9ef38eee2e0b6ab4431c196d816.json",
+      "sha256": "af7bf9692f446845894ad30776ffb6aa772d9176b2df48759a358c59250c6c06",
+      "bytes": 314
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/heads/eae68eb1f3c44d3fabc777580fae9796d43f2d2d30b494a66ac9585ec3ff4a8d.json",
+      "sha256": "8caf4dfddac6429b76dc0607f6abdd04e392bcce8a49ac6384cb76ea810e875e",
+      "bytes": 245
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/manifests/13d515ac274667839123f9ce5fdc3a2f23dd7c6bdad93f2bf0ae781509ced2c2/1.json",
+      "sha256": "bf6f61ddd42f0f8af9aa19f9afe07d9c76404468255066a8969a1576572c74ef",
+      "bytes": 644
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/manifests/3fc4be42b18d35ed41977db753da0781efe646f67bde5c576f5952bc82031183/1.json",
+      "sha256": "09ab1f49c441104ced52c624bde2aaaa98cde517100e3ee4702f71212ca540fa",
+      "bytes": 639
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/manifests/63771fc733227e22cc7e2b7d8d6b77b705b440786b842cfffd1a466009c5f990/1.json",
+      "sha256": "5ebaa2e35981f12a154ee6061140fb416e7d0da68572e3ccc3c15ea6d52c1726",
+      "bytes": 646
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/manifests/65100a2936e0a1faa779f2a5f433209441651982f7b8a67b54c80cf3815fcc84/1.json",
+      "sha256": "e8ec98deb2227ef027c02d48afb91e925918435f6a15c0ea635cb775089924b5",
+      "bytes": 640
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/manifests/758ea92c6cde5fbe0e0aa9e65c21bfa29d9a4b0a3083d87dcb9765990d45d133/1.json",
+      "sha256": "e6599424f4433d21dee15b62f8b4010636d12cdce671c1b1794c1562bad7a1ab",
+      "bytes": 642
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/manifests/c769f53f4fcc80e2bfa5e8191ef8478fb6fec9ef38eee2e0b6ab4431c196d816/1.json",
+      "sha256": "79ce99eb50bdf80455ad51a4c46da7be93dcf096399deed4f90891415827867b",
+      "bytes": 709
+    },
+    {
+      "path": "g0b/native-fixture-bbfbbf7172c6/workspace/.fyralis-managed/manifests/eae68eb1f3c44d3fabc777580fae9796d43f2d2d30b494a66ac9585ec3ff4a8d/1.json",
+      "sha256": "5f3f1f0ced79346d22fa251d5271af5c5648429f50aa2164a7f8f151d292da92",
+      "bytes": 640
+    },
+    {
+      "path": "g0b/native-fixture-fyralis_teaching_semantic_166d033285c4.json",
+      "sha256": "f4f7bc33644d5f2bd65ac98583e6f3f6d44159cbf6a6433d5f270f72fcb0587d",
+      "bytes": 343
+    },
+    {
+      "path": "g0b/native-fixture.json",
+      "sha256": "a9b20673ff935afce56be274e4eeb3c92cafec33fb701b89860a1106ed24a488",
+      "bytes": 343
+    },
+    {
+      "path": "g0b/native-retirement-fyralis_teaching_semantic_166d033285c4.json",
+      "sha256": "be65bb74c89de066aa7425fe6d0a46dbe4aa87480ae7256c6f04f8c99672bd02",
+      "bytes": 249
+    },
+    {
+      "path": "g0b/native-retirement.json",
+      "sha256": "a4e3a8412d6c83fd187b4937fab4082a8615dc662ff109db08865c945287c32f",
+      "bytes": 175
+    },
+    {
+      "path": "g0b/proposal-corrected.json",
+      "sha256": "b8391234f0b4b4bc0f6c2c5d63aaed765ca9173456ce3e31a6413cde0c918bef",
+      "bytes": 25687
+    },
+    {
+      "path": "g0b/proposal-final.json",
+      "sha256": "b2a9edc0e5d6696c571027c8ddf433fd49879181d2526489bf79e77f53f7e336",
+      "bytes": 26766
+    },
+    {
+      "path": "g0b/proposal-initial.json",
+      "sha256": "1c8517f4d562bb46577fbe4342116b056a8cc05e4c33cc81feec77cb9a258752",
+      "bytes": 24837
+    },
+    {
+      "path": "g0b/proposal-repaired.json",
+      "sha256": "e624efc63310cb1141ac9775235ac3e23eef2e0c3e864081514ad5bba4d63848",
+      "bytes": 728
+    },
+    {
+      "path": "g0b/proposal-repository.json",
+      "sha256": "5f96a756420860e9975eb5ae006d5feabd8a21f8091b4209f270c382d4d6b8ca",
+      "bytes": 16157
+    },
+    {
+      "path": "g0b/repair-source-manifest.json",
+      "sha256": "d0f81272391437be3926fe5793f0b35f89f891c80ca7560b741ab0770625ed88",
+      "bytes": 360
+    },
+    {
+      "path": "g0b/repository-discovery.json",
+      "sha256": "8e33b8eedf17d7180d9010b640a14fa2c17678f6fe9ecbaa240a06f84e3305ce",
+      "bytes": 11882
+    },
+    {
+      "path": "g0b/repository-independent-review.json",
+      "sha256": "7ca10fd88ddf11ac6c46871805df0ff6aeab43e37b041b68d551b4f66d44b7da",
+      "bytes": 1200
+    },
+    {
+      "path": "g0b/repository-native-proof.json",
+      "sha256": "c21ff285c0a596ff291b14260a8bbfdb64bf2b145c38d15494c1be60cfb94418",
+      "bytes": 50606
+    },
+    {
+      "path": "g0b/repository-packet.json",
+      "sha256": "9023e2b821a486a586e2ec00a2a2f1fe4785d5cba8e54c415c1e3ecbdfa65c90",
+      "bytes": 910
+    },
+    {
+      "path": "g0b/request-answer.json",
+      "sha256": "e3c5792511e6d2ef899395fb13f3b7df18c02502d09714b703ef0d96f9e4ebc2",
+      "bytes": 39984
+    },
+    {
+      "path": "g0b/request-correction.json",
+      "sha256": "183f0bbd92da60d3e9b67958fd3531370ca8b9f3b72428feebe888d8aec0098f",
+      "bytes": 37898
+    },
+    {
+      "path": "g0b/request-initial.json",
+      "sha256": "89e03d7deafc360f859206b3af5677d9f3669a84c9467dcb32d39298c8a303a0",
+      "bytes": 13022
+    },
+    {
+      "path": "g0b/request-repair.json",
+      "sha256": "74697ea26e20cb72d1a566595de1169747eb44ce4c9f24e0258a958e1deaecd0",
+      "bytes": 39578
+    },
+    {
+      "path": "g0b/request-repository.json",
+      "sha256": "b8df51977525cac27a78354da1f59ec48736c440f39b5c0a05ae4bab5091998b",
+      "bytes": 12572
+    },
+    {
+      "path": "g0b/semantic-core-result.json",
+      "sha256": "5e9ac0612c5c8a1cbd2ede94b83db12bc7c6504628810d7d196e62cbb1fc583d",
+      "bytes": 1298
+    },
+    {
+      "path": "g0b/semantic-feedback-corrected.json",
+      "sha256": "f31faba68b7a5f237a70f28fb3f57773e344b1f961bd5626f38c713fff678227",
+      "bytes": 713
+    },
+    {
+      "path": "g0b/supplier-independent-review.json",
+      "sha256": "22fc7ec94d9923734a97fa2d18734cc6426f5fdb0d053890a3c99e35f684d7cc",
+      "bytes": 1684
+    },
+    {
+      "path": "g0b/supplier-native-proof.json",
+      "sha256": "5c0947c5bb871ca1fb06bac2f80b4927e3eceb8a1163071dc7bac7a9b11a0132",
+      "bytes": 77933
+    },
+    {
+      "path": "native-reuse-tests.log",
+      "sha256": "99db33d5c94c6f7da021687c7391181685cc33299c5435b1c861e2db3be3ec87",
+      "bytes": 80
+    },
+    {
+      "path": "native-service-tests.log",
+      "sha256": "cf426ab35f3b06fccef8290fde5325d90af130a79da1d1752031518df77c4236",
+      "bytes": 80
+    },
+    {
+      "path": "native-version-tests.log",
+      "sha256": "423b1d0e014eb1eab96f4420f7b344c2615be505dd574b756ac884826ca74f2d",
+      "bytes": 80
+    },
+    {
+      "path": "p4-native-proof.json",
+      "sha256": "9edf30e1f1dba8302a4506ad19c7449c0b576f9dc4c407e44b1dd7786d4d1256",
+      "bytes": 2254
+    },
+    {
+      "path": "p8-lifecycle-audit.json",
+      "sha256": "e9794c7dbac85fcf34bfa913db8395303db0521f6e8bcfd9afe318ebb9a926ce",
+      "bytes": 29948
+    },
+    {
+      "path": "source-preservation-preclose.json",
+      "sha256": "e405f447b05544c64b9c3284fadd6ce958c47a72b9ce24a0a51d1a784b3903e4",
+      "bytes": 1638
+    }
+  ]
+}

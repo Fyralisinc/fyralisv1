@@ -1,0 +1,32 @@
+{
+  "requirement": "Reviewed draft trials use the existing native admission/runner; handoffs preserve full source and confirmed human owner without recursive result authorization.",
+  "affected_paths": [
+    "src/fyralis/app/preparation.py",
+    "src/fyralis/execution/service.py",
+    "src/fyralis/connectors/operations/document_handoff.py",
+    "src/fyralis/connectors/operations/local_formats.py",
+    "tests/execution/test_workflow_authoring_native.py",
+    "tests/tools/test_document_handoff.py"
+  ],
+  "proof": {
+    "command": "uv run --no-sync pytest -q tests/execution/test_workflow_authoring_native.py tests/tools/test_document_handoff.py",
+    "result": "6 passed",
+    "typing": "mypy --follow-imports=silent app/preparation.py execution/service.py connectors/operations/document_handoff.py: success",
+    "lint": "Scoped Ruff: passed"
+  },
+  "semantic_proofs": {
+    "supplier": "/tmp/fyralis-workflow-teaching-20261026-01/g0b/supplier-independent-review.json",
+    "unfamiliar_repository": "/tmp/fyralis-workflow-teaching-20261026-01/g0b/repository-independent-review.json"
+  },
+  "source_sha256": {
+    "src/fyralis/app/preparation.py": "e1569be4024211c58db42abe3c82f0ab1f2f30d9e29d5c36c4b2843af74205fd",
+    "src/fyralis/execution/service.py": "87bf5f6f1e5326a05cb0bb1e0882baadf4a3ec260f201b160e4d89529b1335a8",
+    "src/fyralis/connectors/operations/document_handoff.py": "9e80e6cbacb1058ec2d5ad69c120b1671b36265799e772406e6a2057f9a8e9c2",
+    "src/fyralis/connectors/operations/local_formats.py": "9abdd62bcc41254f60efb0a397aab973cdc9fc91f02ae2c3b05fee51d3414176",
+    "tests/execution/test_workflow_authoring_native.py": "622eadd2b0b6e66e28690228d8a6a98ba4e3c0244207ae5cdedf97fe24300626",
+    "tests/tools/test_document_handoff.py": "eaad17b506e5a7dbf5561725cbccbee0c869762c03e9b7c0611b8eb43a502297"
+  },
+  "preserved": "Original dirty source, existing authority/pauses/ledgers and old bindings; legacy verifier/test adapters remain. G0 before-schema assertion retired only after frozen native proof and G0 gate.",
+  "remaining": "Production authoring coordinator/promotion/UI composition and actual app qualification are owned by integrator and peer agents; no production or human-adoption claim.",
+  "free_space_bytes": 18913959936
+}

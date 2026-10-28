@@ -4,7 +4,8 @@ export type DraftRecovery = {
   title: string;
   content: string;
   goalId?: string;
-  resume?: "goal-edit" | "goal-create";
+  resume?: "goal-edit" | "goal-create" | "ask" | "goal-conversation";
+  versionId?: string;
 };
 export type PrivateDraftEntry = {
   value: unknown;

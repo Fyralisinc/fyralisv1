@@ -14,6 +14,7 @@ from fyralis.semantic_loop import (
     LearningOwnerCandidate,
     SearchResultBundle,
 )
+from fyralis.semantic_loop.capability_inquiries import CapabilityQuestionRecipient
 
 
 class MaterialIndexEntry(BaseModel):
@@ -38,6 +39,9 @@ class MaterialEntry(MaterialIndexEntry):
 
 
 class MaterialContext(BaseModel):
+    question_recipients: tuple[CapabilityQuestionRecipient, ...] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     capability_answer: SourceReadPage | None = Field(default=None, exclude_if=lambda v: v is None)
     model_config = ConfigDict(extra="forbid", frozen=True)
     capability_need: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -85,6 +89,9 @@ class MaterialRead(BaseModel):
 
 
 class MaterialHistoryRead(MaterialRead):
+    question_recipients: tuple[CapabilityQuestionRecipient, ...] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     object_id: str
     after_sequence: int
     next_after_sequence: int | None
@@ -142,6 +149,7 @@ def material_context(
         if before.get(key) != entry
     )
     return MaterialContext(
+        question_recipients=request.question_recipients,
         capability_answer=next(
             (
                 p

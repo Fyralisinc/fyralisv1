@@ -1,5 +1,77 @@
 # Engineering learnings
 
+## 2026-10-28 — Pin the executable selected by the application
+
+Fyralis's provider prefers the Mac app's bundled CLI before the shell PATH. In this publication
+check those resolve to `0.165.0-alpha.1.2` and `0.147.0` respectively. Cloud compatibility must
+inspect the selected binary and its flags, structured output and native tools; a successful shell
+`codex --version` alone does not establish compatibility. No Linux/model proof is implied here.
+
+## 2026-10-26 — Mounted recovery and foreground visibility need separate assertions
+
+Work navigation tests preserved mounted state and saved replies but did not assert that Work
+was hidden while Ask occupied the foreground. The actual teaching demo exposed two competing
+flex surfaces and a clipped conversation. Reuse the existing hidden-surface pattern so state
+survives return, and assert both DOM preservation and mutually exclusive visibility. Positive
+actual-app saved return and file preview complete without new execution or native table changes.
+
+## 2026-10-26 — Teaching requires enforceable meaning, not another workflow engine
+
+A valid tool schema did not establish report semantics: the actual proposer described a
+filtered exceptions file while the installed reconciler preserves all audit rows. Discovered
+metadata now states that behavior; the corrected actual model method passes independently
+labelled accepted/delivered, future/past/equal-clock and unknown-date cases. Native checks reject
+untrusted/weakened predicates. Rule explanations, tool arguments and trusted check coverage must
+agree before review; output existence does not prove the business rule.
+
+Known semantic selection and native input preparation are separate stages. Persist the issued
+selection before authorization/preparation can fail, retain the selected binding through a
+missing-slot question, and accept only that declared slot's explicit correction. The native gate
+now completes reference and string correction, lost-issuance recovery and restored scope at the
+original one-contact ceiling, without drafting another method. Discovery omits inaccessible
+methods; explicit access still fails and internal reader faults still propagate.
+
+Teaching policy must actually intersect native admission tools/resources/effects and deadline.
+Filtering a descriptor by one overlapping resource while leaving all resources visible permits
+an out-of-policy proposal. The native narrower-policy test rejects that case with zero Work,
+then completes the explicit allowed correction. Historical canonical bindings keep their
+existing authority; a proposal or imported example does not grant access.
+
+## 2026-10-26 — Persisted reply hashes and operational recovery are separate boundaries
+
+This repeats [LRN-20260824-193](#lrn-20260824-193--receipt-hashing-and-json-writing-must-share-one-canonical-serializer):
+parameterized Ask replies signed `model_dump_json()` bytes before PostgreSQL JSONB reordered
+nested dictionaries. Initial empty-value replies worked, masking failed saved reads. New receipt
+v3 uses sorted compact JSON of the native JSON representation. A real PostgreSQL roundtrip now
+passes; changed nested values fail, exact restoration succeeds, and v1/v2 signatures remain strict.
+Historical receipts are never normalized or resigned. If an old reply cannot be authenticated,
+the API may separately reauthorize its current Work/workflow reference and show only that native
+projection; old prose, citations, reports and action text stay hidden. Missing current access and
+internal read faults do not become a replacement session or a new inference call.
+
+Async custody must also survive the final await: a first-plan request after Ask needs a session
+check after its response, not only before dispatch. The logout/late-plan regression now discards
+the response, while bookmarks and pending recovery make zero authoring commands. During parallel
+qualification, declaring source frozen is an operational boundary: the recorded late edit stopped
+a two-contact semantic cohort instead of silently transferring its proof. Closed ledgers and the
+explicit remaining aggregate budget are preserved in separate versioned cohorts.
+
+## 2026-10-24 — Exercise the installed consumer and preserve exact custody
+
+A typed backend value can still break its real browser consumer: the improvement endpoint
+returned an envelope while its client expected the nested object. The regression gate now
+passes the native envelope through the actual request adapter and renderer. A long document
+preview similarly must bound whole JSON entries, never slice serialized JSON. Incomplete
+source processing asks for a narrower source before rendering a handoff.
+
+Optional client Evidence annotations are insufficient authority: captured local files must
+resolve exact source occurrence server-side, including recursive originals. Denial followed
+by restoration now preserves the exact bytes, head and journal. Historical custody must not
+pretend a result is currently valid, and currentness must not erase readable old evidence.
+A native verifier needs committed authorized reads without writer-side expiry settlement
+when it is called inside observation publication. These are executable affected-boundary
+gates, not claims of broad latency or live-model reliability.
+
 ## 2026-10-24 — A supported assessment is not the canonical readiness decision
 
 The STR-4392 browser fixture revised capability grounding but dropped a previously reviewed
@@ -10727,6 +10799,29 @@ pool borrows before joining read workers at shutdown; waiting for full portfolio
 otherwise retain a stopped listener. Keep low-load copy timings separate from original bulk-read
 contention and finite model quality from production readiness.
 
+## 2026-10-23 — Respect attention through native correction and resource boundaries
+
+A passed component journey can still fail on the real workload. Static/session availability did
+not establish interactive availability: bulk readers filled the default executor and connection
+queue, stranding even authentication for one Goal. Prove successful Goal/source/Ask/static work
+while a real worker is held, then test connected continuation and abandoned queued work. Admission
+is an interactive-capacity guarantee, not proof that all portfolio reads became cheap.
+
+Likewise, a generic403 may be a stale CSRF value after a shared cookie changes across tabs. Only
+the session boundary's explicit pre-execution rejection is eligible for one identical-command
+retry; actor replacement must stop it. Do not fix it by weakening the guard or treating every403
+as recoverable. Token renewal is not a reason to discard a same-person private draft. Test both
+writing preservation and different-person clearing after the actual query notification renders.
+
+A saved contribution can invalidate an old assessment. Keep the user's message and native save
+receipt visible while suppressing unavailable prose and actions. Test the entire later recovery,
+including failed/running assessment states, rather than only rendering the initial confirmation.
+
+Preserved text is not preserved attention. The real66s reply closed a composer while the next
+thought was being written. Gate arrival with a held response and test continued typing/focus,
+other-Goal browsing, explicit answer return and owned recovery. Replay/source authority and model
+quality remain native boundaries; UI arrival ownership needs its own successful interaction proof.
+
 ## 2026-10-23 — Work correction, current evidence and generated-tool proof
 
 - A model can return schema-shaped but semantically incoherent decisions, such as invoke with
@@ -10743,6 +10838,30 @@ contention and finite model quality from production readiness.
 - Preserve failed live output and physical-call receipts before a corrected run. The controlled
   success, real company operation, canonical semantic learning and adopted business value remain
   distinct gates. See [evidence and limits](../reports/company-harness-runtime-20261023.md).
+
+
+## 2026-10-23 — Clarity must preserve decisions and causes
+
+- Completeness instructions can turn a short update into an unsolicited audit, especially when
+  a server-appended Goal directive silently expands the task. Inspect the actual rendered request.
+- Source IDs and diagnostics in conversation history can displace the conclusion the next answer
+  needs. Exercise real multi-turn submissions with long cited replies, not just a context helper.
+- Correct semantic nominations can still be lost to named-company priority downstream. The Alpen
+  identity exists as both organization and system; a type exception missed the real failure.
+  Preserve topical order among the same subject and keep the cold named-State regression gate.
+- Simplification can fuse separate causes or omit conflicting conditions. Read original sources
+  and test the next practical question. Preserve failed outputs and distinguish a successful
+  correction from guaranteed first-answer or production reliability.
+
+## 2026-10-23 — Expanded scale and simultaneous preview sessions
+
+An object limit does not bound human reading when one owner contains1,100 entries. Gate the
+expanded surface with realistic cardinality, explicit relevance and complete entry/object
+continuation, including access changes. A pending reply must preserve its prior source inventory
+as well as its prose. Local browser origins have separate ports but cookies do not: qualify two
+preview sessions in one cookie jar, successful mutations in both, and isolated logout. Native
+status tracing plus real continuous interaction caught this boundary where small fixtures did
+not. Preserve failed receipts and distinguish UI mechanics from new model quality.
 
 
 ## 2026-10-23 — Learn procedures through native identity and prove the stated contract
@@ -10791,6 +10910,20 @@ receipts, reject settled identity reuse and prove explicit fresh-wait correction
 model journals before retiring owned databases; a final finite pass does not erase earlier
 semantic failures or establish broad reliability. [Executable gates and original receipts](../reports/company-harness-planning-20261023.md).
 
+## 2026-10-24 — Test scope, State expansion and packet size together
+
+A topical embedding shortlist cannot establish a company-wide recent ranking. A source captured
+recently can be a reference manual, and many entries or fragments from one original are not many
+independent developments. Prove recent authorized cross-source recall and retain the distinction
+between source metadata, reported operation and completed/verified progress.
+
+Enabling Search is insufficient if Product excludes State refresh, if assistant context anchors the
+query, or if expanded State overflows the next model packet. Check actual delivered new version IDs,
+whole-packet/schema admission, the improved answer and its original sources on one final artifact.
+Batch authorization can remove per-owner reads without weakening full-support checks. Preserve the
+failed candidate; a passing native suite and three better live answers do not establish exhaustive
+coverage, stable importance judgments or fast generation.
+
 ## 2026-10-24 — Prove saved identity and classify failures at their real boundary
 
 A finished chat answer can contain unfinished work. Clearing the generation pointer must not
@@ -10805,3 +10938,14 @@ Observe the actual asset, preserve exact bundles and label snapshot-time source 
 separately from loaded native code. A retained wait remains historical after Stop and must not
 claim ongoing maintenance. Controlled company participants prove mechanics, not real adoption,
 semantic quality, elapsed maintenance or production reliability.
+
+## 2026-10-24 — Verify inherited model transports at the actual composition boundary
+
+The HTTP answer path constructs shared intake from scientific_learning_loop._model. A phase router
+that overrides scientific review alone can leave inherited intake methods on a default transport,
+even when runtime identity/semantic providers are metered correctly. Bind and assert the inherited
+runner/tool-runner/MCP sinks at construction, then preserve immutable native proposals separately
+from wrapper transport accounting. A zero-model wiring check does not retroactively qualify an
+unwrapped live intake. Do not backfill usage or repeat paid work merely to conceal the omission.
+Likewise, a prospective simulated report can improve State and reassessment while the correct
+capability review retains historical definitions; a forced version bump is not evidence of learning.

@@ -53,7 +53,7 @@ describe("a compact Home preserves meaning through a decision", () => {
     );
     expect(card.getByText("Decision recorded")).toBeVisible();
     expect(card.queryByText(s.focuses.atlas.gap.brief!.position)).toBeNull();
-    expect(card.getByText(/Assessment before your decision/)).toBeVisible();
+    expect(card.getByText(/earlier checks remain available/)).toBeVisible();
     expect(
       screen.getByText("Decision recorded · overview needs updating"),
     ).toBeInTheDocument();

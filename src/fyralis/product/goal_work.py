@@ -2,20 +2,22 @@
 
 import asyncio
 from collections.abc import Awaitable, Callable, Mapping
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import ValidationError
+from pydantic import Field, JsonValue, ValidationError
 
 from fyralis.answering import GoalNextConflict
 from fyralis.app import CapabilityExecutionService, GoalNextService
-from fyralis.execution import WorkRequest
+from fyralis.execution import PreparationFeedback
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
 
 
 class GoalWorkLaunch(Contract):
-    proposal_digest: str
-    request: WorkRequest
+    format_version: Literal[1] = 1
+    command_id: str = Field(min_length=1, max_length=200)
+    proposal_digest: str = Field(min_length=1, max_length=200)
+    values: dict[str, JsonValue] = Field(default_factory=dict, max_length=64)
 
 
 class ProductGoalWorkHttpApp:
@@ -56,15 +58,19 @@ class ProductGoalWorkHttpApp:
             command = GoalWorkLaunch.model_validate_json(body)
             parts = str(scope["path"]).strip("/").split("/")
             frame = await asyncio.to_thread(
-                self.goal_next.launch_work,
+                self.goal_next.launch_prepared_work,
                 principal,
                 parts[1],
                 parts[3],
-                command.request,
+                command_id=command.command_id,
                 proposal_digest=command.proposal_digest,
+                values=command.values,
                 execution=self.execution,
             )
-            await reply(send, 202, {"work": frame.model_dump(mode="json")})
+            if isinstance(frame, PreparationFeedback):
+                await reply(send, 200, {"preparation": frame.model_dump(mode="json")})
+            else:
+                await reply(send, 202, {"work": frame.model_dump(mode="json")})
         except PermissionError:
             await reply(send, 403, {"error": "goal_work_denied"})
         except GoalNextConflict:

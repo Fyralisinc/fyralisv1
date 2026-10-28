@@ -1,0 +1,68 @@
+{
+  "at": "2026-10-24T19:15:55.986438+00:00",
+  "head": "09154c36be6d7188629f214f9439816a7fdbdbcd",
+  "branch": "codex/company-harness-20261023",
+  "preexisting_dirty_snapshot": "/tmp/fyralis-modular-baseline-20261024/baseline.json",
+  "preexisting_databases": [
+    {
+      "name": "fyralis_alpen_eng_route_f0069e964404",
+      "oid": 564153000
+    },
+    {
+      "name": "fyralis_alpen_remaining_20261016_01",
+      "oid": 524493855
+    },
+    {
+      "name": "fyralis_alpen_single_a59dab32",
+      "oid": 521355370
+    },
+    {
+      "name": "fyralis_cap_autonomy_0062a2e8868f",
+      "oid": 562604865
+    },
+    {
+      "name": "fyralis_consolidated_demo_20261019_01",
+      "oid": 526991603
+    },
+    {
+      "name": "fyralis_goal_brief_live_20261013_02",
+      "oid": 517453042
+    },
+    {
+      "name": "fyralis_goal_reconcile_20261019_01",
+      "oid": 527639680
+    },
+    {
+      "name": "postgres",
+      "oid": 5
+    },
+    {
+      "name": "template0",
+      "oid": 4
+    },
+    {
+      "name": "template1",
+      "oid": 1
+    }
+  ],
+  "active_clients": [
+    {
+      "database": "fyralis_goal_brief_live_20261013_02",
+      "clients": 4
+    },
+    {
+      "database": "postgres",
+      "clients": 1
+    }
+  ],
+  "free_bytes": 33923866624,
+  "external_calls_authorized_for_qualification": false,
+  "implementation_authorized": true,
+  "qualification_limits": {
+    "model_decisions": 96,
+    "tool_calls": 80,
+    "repairs": 8,
+    "physical_calls": 0
+  },
+  "new_owned_databases": []
+}

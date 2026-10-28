@@ -270,11 +270,18 @@ def test_state_issued_person_survives_saved_gap_reads(
         (f"/goals/{goal.goal_id}/focus", "GET", None),
         ("/company/personal-goals", "GET", None),
         ("/ask", "POST", {"question": "What needs me?"}),
+        ("/ask", "POST", {"question": "Show saved assessment", "goal_id": goal.goal_id}),
     ):
         status, value = invoke(app, path=path, method=method, body=body)
         assert status == 200, value
         if path == "/company/personal-goals":
             assert value["core"]["items"][0]["goal"]["goal_id"] == goal.goal_id
+        if body and body.get("question") == "Show saved assessment":
+            assert value["summary_segment"]["text"] == "Release scope awaits Priya's confirmation."
+            assert [c["evidence_id"] for c in value["summary_segment"]["citations"]] == [str(state_source.evidence_id)]
+            assert value["segments"] == [s.model_dump(mode="json") for s in gap.current_gap.answer.segments]
+            assert gap.current_gap.answer.rendered_text in value["answer"]
+            assert "Saved assessment: current" in value["coverage_statement"]
     assert model.calls == calls
     # Revoke only State's original support, outside the initially exposed Object list.
     with connection_factory() as connection:
@@ -288,6 +295,11 @@ def test_state_issued_person_survives_saved_gap_reads(
             (str(tenant), str(state_source.evidence_id)),
         )
     assert runtime.goal_gaps.get(viewer, goal.goal_id).current_gap.freshness != "current"
+    _, denied = invoke(app, path="/ask", method="POST", body={
+        "question": "Show saved assessment", "goal_id": goal.goal_id,
+    })
+    assert "summary_segment" not in denied
+    assert "Release scope awaits Priya's confirmation." not in json.dumps(denied)
     with connection_factory() as connection:
         connection.execute(
             "UPDATE evidence.items SET access_compartments=%s "

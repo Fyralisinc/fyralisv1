@@ -37,6 +37,7 @@ export interface GoalIntervention {
 }
 
 export type ProductOperation =
+  | "work"
   | "capability_requests"
   | "company_write"
   | "ask"
@@ -626,7 +627,9 @@ export interface AskResponse {
   };
   work?: WorkFrame;
   answer_as_of?: string;
+  saved_reply_unavailable?: boolean;
   message_receipt?: {
+    workflow?: import("./api/workflows").WorkflowProjection;
     work?: WorkFrame;
     work_proposal?: {
       outcome: string;
@@ -756,9 +759,16 @@ export interface WorkFrame {
   outcome?: {
     condition: "ready" | "needs_work" | "unknown" | "ended";
     reasons: string[];
-    repair_findings: string[];
+    format_version?: 2;
+    repair_findings?: string[];
+    repair_subjects?: string[];
     observations: {
-      finding_id: string;
+      finding_id?: string;
+      subject_id?: string;
+      check_key?: string;
+      status?: "satisfied" | "unsatisfied" | "unknown";
+      reason_code?: string;
+      sources?: { evidence_id: string; revision_key: string }[];
       observed_at: string;
       complete: boolean;
       repository?: string | null;

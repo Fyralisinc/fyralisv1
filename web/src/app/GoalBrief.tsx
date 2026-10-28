@@ -1,3 +1,4 @@
+import { GoalWorkLaunch } from "./GoalWorkLaunch";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type {
   CompanyProjection,
@@ -460,13 +461,13 @@ export function GoalBrief({
             <details className="brief-prior-position">
               <summary>Assessment before your decision</summary>
               <p className="brief-answer" data-ask-passage>
-                {summary}
+                {summary.replace(/([.!?])\s+(?=[A-Z])/g, "$1\n\n")}
               </p>
             </details>
           </>
         ) : (
           <p className="brief-answer" data-ask-passage>
-            {summary}
+            {summary.replace(/([.!?])\s+(?=[A-Z])/g, "$1\n\n")}
           </p>
         )}
         <GoalConversation
@@ -631,11 +632,6 @@ export function GoalBrief({
                 ? "All saved checks are met"
                 : "No request for you is recorded"}
             </strong>
-            <p>
-              {checksMet
-                ? "There is no personal next step in this assessment."
-                : "The current position is above. You can review the team’s work below when you need more detail."}
-            </p>
           </section>
         )}
       {!closed &&
@@ -711,7 +707,7 @@ export function GoalBrief({
                         : nextTitle}
                     </strong>
                     <button
-                      className="brief-primary"
+                      className="brief-secondary"
                       aria-expanded={draftOpen}
                       onClick={() => {
                         setDraftOpen(!draftOpen);
@@ -767,7 +763,7 @@ export function GoalBrief({
                 goal.standing === "declared" && (
                   <div className="brief-refresh">
                     <button
-                      className="brief-primary"
+                      className="brief-secondary"
                       disabled={findNext.pending || refresh?.pending}
                       onClick={findNext.run}
                     >
@@ -785,7 +781,6 @@ export function GoalBrief({
                 draftOpen &&
                 next && (
                   <div className="brief-draft">
-                    <strong>{nextTitle}</strong>
                     <p>{nextWhy}</p>
                     {nextCurrent && (
                       <details>
@@ -830,6 +825,12 @@ export function GoalBrief({
                     )}
                   </div>
                 )}
+              {nextCurrent && nextRun && canAsk && (
+                <GoalWorkLaunch
+                  key={`${personId ?? "actor"}:${nextRun.run_id}`}
+                  next={nextRun}
+                />
+              )}
               {!waiting.length &&
                 draftOpen &&
                 next &&
@@ -876,6 +877,7 @@ export function GoalBrief({
                       </>
                     ) : null}
                     <button
+                      className="brief-primary"
                       data-track-trigger
                       disabled={acceptNext.pending}
                       onClick={() => setConfirmNext(true)}
@@ -1114,54 +1116,62 @@ export function GoalBrief({
         </section>
       )}
 
-      {focus && focus.execution_coverage.length > 0 && (
-        <details className="brief-recorded-work">
-          <summary>Work coverage for completion checks</summary>
-          {focus.execution_coverage.map((item) => (
-            <article key={item.gap_condition_id}>
-              <strong>{item.label}</strong>
-              <small>{item.coverage.replaceAll("_", " ")}</small>
-              {item.blocker_summary && <p>{item.blocker_summary}</p>}
-            </article>
-          ))}
-          <p className="brief-scope-note">
-            Coverage reflects explicitly connected work in the saved records.
-          </p>
-        </details>
-      )}
-      {focus && focus.workstreams.length > 0 && (
-        <details className="brief-recorded-work">
-          <summary>Recorded work · {focus.workstreams.length}</summary>
-          <p className="brief-scope-note">
-            Work recorded against this goal. Ownership and follow-up commitments
-            are not established by this view.
-          </p>
-          {focus.workstreams.map((work) => (
-            <article key={work.workstream_id}>
-              <strong>{work.title}</strong>
-              <small>
-                {work.status === "unknown"
-                  ? "Status not assessed"
-                  : work.status.replaceAll("_", " ")}
-              </small>
-              <p>{work.summary}</p>
-              {work.evolution_available && work.evolution.length > 0 && (
-                <details>
-                  <summary>View evolution</summary>
-                  {work.evolution.map((event) => (
-                    <div key={event.event_id}>
-                      <p>
-                        {event.summary} · {briefDate(event.occurred_at)}
-                      </p>
-                      {sources(event.evidence_ids, "Work source")}
-                    </div>
-                  ))}
-                </details>
-              )}
-            </article>
-          ))}
-        </details>
-      )}
+      {focus &&
+        (focus.execution_coverage.length > 0 ||
+          focus.workstreams.length > 0) && (
+          <details className="brief-recorded-work">
+            <summary>Work toward this goal</summary>
+            {focus && focus.execution_coverage.length > 0 && (
+              <section>
+                <h4>Completion coverage</h4>
+                {focus.execution_coverage.map((item) => (
+                  <article key={item.gap_condition_id}>
+                    <strong>{item.label}</strong>
+                    <small>{item.coverage.replaceAll("_", " ")}</small>
+                    {item.blocker_summary && <p>{item.blocker_summary}</p>}
+                  </article>
+                ))}
+                <p className="brief-scope-note">
+                  Coverage reflects explicitly connected work in the saved
+                  records.
+                </p>
+              </section>
+            )}
+            {focus && focus.workstreams.length > 0 && (
+              <section>
+                <h4>Recorded work · {focus.workstreams.length}</h4>
+                <p className="brief-scope-note">
+                  Work recorded against this goal. Ownership and follow-up
+                  commitments are not established by this view.
+                </p>
+                {focus.workstreams.map((work) => (
+                  <article key={work.workstream_id}>
+                    <strong>{work.title}</strong>
+                    <small>
+                      {work.status === "unknown"
+                        ? "Status not assessed"
+                        : work.status.replaceAll("_", " ")}
+                    </small>
+                    <p>{work.summary}</p>
+                    {work.evolution_available && work.evolution.length > 0 && (
+                      <details>
+                        <summary>View evolution</summary>
+                        {work.evolution.map((event) => (
+                          <div key={event.event_id}>
+                            <p>
+                              {event.summary} · {briefDate(event.occurred_at)}
+                            </p>
+                            {sources(event.evidence_ids, "Work source")}
+                          </div>
+                        ))}
+                      </details>
+                    )}
+                  </article>
+                ))}
+              </section>
+            )}
+          </details>
+        )}
 
       {goal.superseded_by_goal_id && onOpenGoal && (
         <button

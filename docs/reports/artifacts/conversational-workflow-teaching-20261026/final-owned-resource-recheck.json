@@ -1,0 +1,68 @@
+{
+  "created_at": "2026-10-26T23:18:41.596861+00:00",
+  "exact_completed_owned_names": [
+    "fyralis_teaching_app_840ca8d023e4",
+    "fyralis_teaching_app_cfd04aa3e85a",
+    "fyralis_teaching_production_463ff69fcbc3",
+    "fyralis_teaching_production_ab77cc787d74",
+    "fyralis_teaching_production_b7959f763506",
+    "fyralis_teaching_semantic_166d033285c4",
+    "fyralis_teaching_semantic_bbfbbf7172c6",
+    "fyralis_teaching_app_7463982e6dcc"
+  ],
+  "still_present": [],
+  "all_teaching_named_databases_remaining": [],
+  "owned_host_process_check": [
+    {
+      "pid": 91725,
+      "ps": "",
+      "directory": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-04",
+      "token_removed": true
+    },
+    {
+      "pid": 16445,
+      "ps": "",
+      "directory": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-03",
+      "token_removed": true
+    },
+    {
+      "pid": 58217,
+      "ps": "",
+      "directory": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-02",
+      "token_removed": true
+    },
+    {
+      "pid": 90393,
+      "ps": "",
+      "directory": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-05",
+      "token_removed": true
+    },
+    {
+      "pid": 65858,
+      "ps": "",
+      "directory": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-07",
+      "token_removed": true
+    },
+    {
+      "pid": 83445,
+      "ps": "",
+      "directory": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-06",
+      "token_removed": true
+    },
+    {
+      "pid": 14713,
+      "ps": "",
+      "directory": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-01",
+      "token_removed": true
+    }
+  ],
+  "original_demo_database_read_only_check": [
+    [
+      "fyralis_modular_app_bc5ecb094d73",
+      571171769
+    ]
+  ],
+  "retained_owned_copies": [],
+  "free_space_bytes": 17538285568,
+  "scope": "Catalog/process reads only. No mutation; native retirement previously performed after exact OID/zero-client checks."
+}

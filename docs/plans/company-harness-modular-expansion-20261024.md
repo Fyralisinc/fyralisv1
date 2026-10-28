@@ -2,7 +2,21 @@
 
 ## Status and scope
 
-**Planning only. Do not implement this plan until the human explicitly resumes implementation.**
+2026-10-24 implementation authorization: the human now says "Go ahead and implement the full
+plan on our current branch. Parallelize independent tasks, preserve existing work, and verify
+all three workflows through the actual app without connecting APIs." This explicitly resumes
+C0-C12 below; the planning hold retained next is historical. Physical external calls remain
+disabled for qualification. Existing company accounts, ledgers and human pauses are preserved.
+
+Implementation result: C0-C12 local software is implemented on the authorized current branch.
+All three requested workflows complete through the actual app; independent saved-byte reviews,
+source/grant correction, finite maintenance and fresh persisted readback have executed proof.
+The [closeout](../reports/company-harness-modular-20261024.md) is authoritative for final names,
+paths, cleanup and exact proof limits. A4 namesake and A8 exact XLSX→DOCX correction retain
+native positive proof rather than separate browser repetitions; real semantic/production
+qualification remains open. The contract descriptions below retain their planning provenance.
+
+**Historical planning hold, superseded by the explicit implementation authorization above.**
 The 2026-10-24 request is to specify the modular expansion, reuse and cleanup, and verification
 through the actual app without connecting APIs. This hold applies to the expansion below and
 supersedes earlier broad implementation instructions for this new work. It does not stop,

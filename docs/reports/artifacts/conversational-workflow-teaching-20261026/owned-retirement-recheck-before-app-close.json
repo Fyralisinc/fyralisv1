@@ -1,0 +1,14 @@
+{
+  "meaning": "Read-only catalog recheck of exact names with completed owned retirement receipts; final browser owner is not included until its consumer ends.",
+  "known_retired_owned_names": [
+    "fyralis_teaching_app_840ca8d023e4",
+    "fyralis_teaching_app_cfd04aa3e85a",
+    "fyralis_teaching_production_463ff69fcbc3",
+    "fyralis_teaching_production_ab77cc787d74",
+    "fyralis_teaching_production_b7959f763506",
+    "fyralis_teaching_semantic_166d033285c4",
+    "fyralis_teaching_semantic_bbfbbf7172c6"
+  ],
+  "still_present": [],
+  "free_space_bytes": 14590119936
+}

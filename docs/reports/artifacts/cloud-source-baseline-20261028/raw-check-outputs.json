@@ -1,0 +1,27 @@
+[
+  {
+    "archive": "pytest.log.gz",
+    "original_bytes": 500,
+    "format": "gzip; decompressed bytes equal saved command output"
+  },
+  {
+    "archive": "pytest-pure-complete.xml.gz",
+    "original_bytes": 42624,
+    "format": "gzip; decompressed bytes equal saved command output"
+  },
+  {
+    "archive": "frontend-tests.log.gz",
+    "original_bytes": 582,
+    "format": "gzip; decompressed bytes equal saved command output"
+  },
+  {
+    "archive": "pytest-pure-complete.log.gz",
+    "original_bytes": 2254,
+    "format": "gzip; decompressed bytes equal saved command output"
+  },
+  {
+    "archive": "pytest.xml.gz",
+    "original_bytes": 12699,
+    "format": "gzip; decompressed bytes equal saved command output"
+  }
+]

@@ -1,0 +1,359 @@
+"""Reviewed local installation policy; company procedures remain native bindings."""
+
+from __future__ import annotations
+
+import hashlib
+import logging
+import threading
+import time
+from collections.abc import Callable
+from datetime import datetime
+from pathlib import Path
+from typing import Annotated, Any, Literal
+
+from pydantic import Field, model_validator
+
+from fyralis.app import CompanyWorkInstallation, GoalHostPolicy, RuntimeApplication
+from fyralis.app.goal_declarations import GoalDeclarationGrant
+from fyralis.app.workflow_authoring import WorkflowAuthoringPolicy
+from fyralis.app.workflow_qualification import WorkflowQualificationSource, workflow_qualification_reader
+from fyralis.connectors import repository_bindings
+from fyralis.execution import (
+    CapabilityBindingRef,
+    CompanyReferenceCandidate,
+    GroundedReference,
+    NativeSlotResolver,
+    PreparationAuthority,
+    PreparationRecipe,
+    WorkModel,
+)
+from fyralis.foundation import (
+    AccessLabel,
+    Clock,
+    Contract,
+    EvidenceId,
+    ObjectId,
+    PrincipalContext,
+    SystemClock,
+)
+from fyralis.objects import BindEvidenceRequest, Mention, ObjectKind
+from fyralis.semantic_loop import CapabilityReference
+from fyralis.tools import ToolBinding, ToolRef
+
+Key = Annotated[str, Field(min_length=1, max_length=200)]
+
+
+class LocalWorkspace(Contract):
+    resource_id: Key
+    root: Annotated[str, Field(min_length=1, max_length=4096)]
+    required_compartments: frozenset[str] = frozenset()
+    repository_root: Annotated[str, Field(min_length=1, max_length=4096)] | None = None
+
+
+class NativeReferenceMapping(Contract):
+    key: Key
+    native_kind: Key
+    native_id: Key
+    canonical_id: ObjectId
+    evidence_id: EvidenceId
+    payload_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    mention: Mention
+
+
+class LocalWorkConfig(Contract):
+    format_version: Literal[1] = 1
+    policy_id: Key
+    policy_version: int = Field(ge=1)
+    workspaces: tuple[LocalWorkspace, ...] = Field(min_length=1, max_length=32)
+    tools: tuple[ToolRef, ...] = Field(min_length=1, max_length=100)
+    bindings: tuple[CapabilityBindingRef, ...] = Field(default=(), max_length=64)
+    workflow_authoring: WorkflowAuthoringPolicy | None = Field(default=None, exclude_if=lambda value: value is None)
+    workflow_qualifications: tuple[WorkflowQualificationSource, ...] = Field(default=(), max_length=24, exclude_if=lambda value: not value)
+    references: tuple[NativeReferenceMapping, ...] = Field(min_length=1, max_length=256)
+    max_model_calls: int = Field(ge=1, le=1000)
+    max_tool_calls: int = Field(ge=1, le=10000)
+    deadline: datetime
+    checkout_root: Annotated[str, Field(min_length=1, max_length=4096)] | None = None
+    gap_binding: CapabilityBindingRef | None = None
+
+    @model_validator(mode="after")
+    def reviewed(self) -> LocalWorkConfig:
+        if not self.bindings and self.workflow_authoring is None:
+            raise ValueError("Install a reviewed binding or an explicit workflow authoring policy")
+        resources = {w.resource_id for w in self.workspaces}
+        if self.workflow_authoring is not None and (not self.workflow_authoring.resource_ids <= resources or not set(self.workflow_authoring.tools) <= set(self.tools) or self.workflow_authoring.expires_at > self.deadline):
+            raise ValueError("Workflow authoring must stay inside the normal work resource/tool/deadline ceiling")
+        if len(resources) != len(self.workspaces) or len(set(self.tools)) != len(self.tools):
+            raise ValueError("Use unique installed resources and exact tool versions")
+        if self.deadline.tzinfo is None:
+            raise ValueError("Work policy needs an absolute aware deadline")
+        if self.gap_binding is not None and self.gap_binding not in self.bindings:
+            raise ValueError("The gathering binding must be in the reviewed binding scope")
+        if any(w.repository_root for w in self.workspaces) and self.checkout_root is None:
+            raise ValueError("Repositories require a separate owned checkout root")
+        if any(
+            r.native_kind == "workspace" and r.native_id not in resources for r in self.references
+        ):
+            raise ValueError("Workspace references must name installed resources")
+        return self
+
+
+def read_work_config(path: Path) -> tuple[LocalWorkConfig, str]:
+    with path.open("rb") as stream:
+        raw = stream.read(256 * 1024 + 1)
+    if len(raw) > 256 * 1024:
+        raise ValueError("Reviewed work configuration exceeds its bound")
+    return LocalWorkConfig.model_validate_json(raw), hashlib.sha256(raw).hexdigest()
+
+
+class ReviewedCompanyWork:
+    """Construct normal services without grants, seed writes or model contact."""
+
+    def __init__(
+        self,
+        connect: Callable[[], Any],
+        config: LocalWorkConfig,
+        policy: GoalHostPolicy,
+        model: WorkModel,
+        *,
+        clock: Clock | None = None,
+        workflow_authoring_model: Any = None,
+    ) -> None:
+        if policy.actor_object_id is None:
+            raise ValueError("Company work requires an attributed existing operator")
+        self.config, self.policy = config, policy
+        self.runtime: RuntimeApplication | None = None
+        self.clock = clock or SystemClock()
+        if config.deadline <= self.clock.now():
+            raise ValueError("Reviewed work deadline has already ended")
+        workspaces = {}
+        repositories = {}
+        for workspace in config.workspaces:
+            path = self._root(workspace.root)
+            label = AccessLabel(
+                tenant_id=policy.principal.tenant_id,
+                required_compartments=workspace.required_compartments,
+            )
+            if not label.required_compartments <= policy.principal.compartments:
+                raise PermissionError("The host principal cannot read the configured workspace")
+            workspaces[workspace.resource_id] = (path, label)
+            if workspace.repository_root is not None:
+                repositories[workspace.resource_id] = self._root(workspace.repository_root)
+        modules: tuple[Callable[[str, Any], tuple[ToolBinding, ...]], ...] = ()
+        if repositories:
+            assert config.checkout_root is not None
+            checkout = Path(config.checkout_root)
+            if not checkout.is_absolute() or checkout.is_symlink():
+                raise ValueError("Use an absolute separate owned checkout directory")
+            if not checkout.parent.is_dir():
+                raise ValueError("The owned checkout parent must already exist")
+            modules = (lambda cid, store: repository_bindings(cid, store, repositories, checkout),)
+        allowed_bindings = frozenset(
+            (b.capability_id, b.capability_version, b.binding_version) for b in config.bindings
+        )
+        self.installation = CompanyWorkInstallation(
+            connect,
+            tenant_id=policy.principal.tenant_id,
+            model=model,
+            workspaces=workspaces,
+            authority=lambda p, command: (
+                PreparationAuthority(
+                    config.policy_id,
+                    config.policy_version,
+                    config.tools,
+                    frozenset(workspaces),
+                    config.max_model_calls,
+                    config.max_tool_calls,
+                    config.deadline,
+                )
+                if p == policy.principal
+                else None
+            ),
+            references=NativeSlotResolver(
+                candidates=self.candidates, current=self.reference_current
+            ),
+            reference_authorized=self.reference_authorized,
+            authorize_binding=lambda p, b: (
+                p == policy.principal
+                and (b.capability.capability_id, b.capability.version, b.version)
+                in allowed_bindings
+            ),
+            can_manage=lambda p, tenant: False,
+            modules=modules,
+            clock=self.clock,
+            workflow_authoring_policy=config.workflow_authoring,
+            workflow_authoring_model=workflow_authoring_model,
+            workflow_qualify=lambda p, frame: workflow_qualification_reader(self.installation, config.workflow_qualifications)(p, frame),
+            context=lambda p: {
+                "actor_object_id": str(policy.actor_object_id),
+                "provider_object_id": str(policy.capability_provider_object_id)
+                if policy.capability_provider_object_id
+                else None,
+                "workflow_authoring_available": config.workflow_authoring is not None,
+                "workspace_ids": [
+                    r for r in workspaces if self.installation._can_read_workspace(p, r)
+                ],
+            },
+        )
+
+    @staticmethod
+    def _root(raw: str) -> Path:
+        path = Path(raw)
+        if not path.is_absolute() or path.is_symlink() or not path.is_dir():
+            raise ValueError("Reviewed resource roots must be existing absolute directories")
+        return path.resolve(strict=True)
+
+    def candidates(self, principal: PrincipalContext) -> tuple[CompanyReferenceCandidate, ...]:
+        if principal != self.policy.principal or self.runtime is None:
+            return ()
+        result = []
+        for mapping in self.config.references:
+            source = self.runtime.evidence.get(principal.tenant_id, mapping.evidence_id, principal)
+            obj = self.runtime.objects.get(principal.tenant_id, mapping.canonical_id, principal)
+            if (
+                source is None
+                or obj is None
+                or source.stable_payload_digest != mapping.payload_digest
+            ):
+                continue
+            binding = self.runtime.objects.current_binding(
+                BindEvidenceRequest(
+                    tenant_id=principal.tenant_id,
+                    principal=principal,
+                    evidence_id=mapping.evidence_id,
+                    mention=mapping.mention,
+                    resolver_version="reviewed-local-work-reader-v1",
+                )
+            )
+            if binding is None or obj.object_id not in binding.object_ids:
+                continue
+            ref = GroundedReference(
+                key=mapping.key,
+                native_kind=mapping.native_kind,
+                native_id=mapping.native_id,
+                canonical_id=str(obj.object_id),
+                connection_id=self.installation.connection_id,
+                source_reference=str(source.evidence_id),
+                revision=source.candidate.revision_key,
+                source_version=f"{source.stable_payload_digest}:{obj.object_version}:{binding.binding_id}",
+                access=AccessLabel(
+                    tenant_id=principal.tenant_id, required_compartments=principal.compartments
+                ),
+            )
+            # Aliases come from authorized native identity. No configuration default or
+            # name guess can establish an unspoken company preference.
+            result.append(
+                CompanyReferenceCandidate(
+                    reference=ref,
+                    aliases=tuple(dict.fromkeys((obj.canonical_name, *obj.aliases)))[:24],
+                    is_default=False,
+                )
+            )
+        return tuple(result)
+
+    def reference_authorized(
+        self, principal: PrincipalContext, reference: GroundedReference
+    ) -> bool:
+        return reference in tuple(c.reference for c in self.candidates(principal))
+
+    def reference_current(self, principal: PrincipalContext, reference: GroundedReference) -> bool:
+        if not self.reference_authorized(principal, reference):
+            return False
+        assert self.runtime is not None
+        source = self.runtime.evidence.get(
+            principal.tenant_id, EvidenceId(reference.source_reference), principal
+        )
+        if source is None:
+            return False
+        head = self.runtime.evidence.head(
+            principal.tenant_id,
+            source.candidate.source_instance_id,
+            source.candidate.source_item_key,
+        )
+        return (
+            head is not None
+            and head.evidence_id == source.evidence_id
+            and self.installation._source_current(principal, source)
+        )
+
+    def bind(self, runtime: RuntimeApplication) -> None:
+        if runtime.work_installation is not self.installation:
+            raise ValueError("Use the normal company_work_installation composition slot")
+        self.runtime = runtime
+        assert self.policy.actor_object_id is not None
+        actor = runtime.objects.get(
+            self.policy.principal.tenant_id, self.policy.actor_object_id, self.policy.principal
+        )
+        if actor is None or actor.kind != ObjectKind.PERSON:
+            raise PermissionError("The configured actor must remain an authorized native Person")
+        selected = self.config.gap_binding
+        if selected is not None:
+            binding = self.installation.execution.read(
+                self.policy.principal,
+                CapabilityReference(
+                    capability_id=selected.capability_id, version=selected.capability_version
+                ),
+                selected.binding_version,
+            )
+            if binding.preparation is None:
+                raise ValueError("The gathering binding requires an existing preparation template")
+            self.installation.preparation.gap_recipe = PreparationRecipe(
+                binding.preparation,
+                selection=selected,
+            )
+
+    def demonstration_authorizer(
+        self, principal: PrincipalContext, provider: ObjectId
+    ) -> GoalDeclarationGrant | None:
+        if (
+            principal != self.policy.principal
+            or str(provider) != (self.config.workflow_authoring.provider_object_id if self.config.workflow_authoring else str(self.policy.capability_provider_object_id))
+        ):
+            return None
+        assert self.policy.actor_object_id is not None
+        return GoalDeclarationGrant(
+            actor_object_id=self.policy.actor_object_id,
+            required_compartments=principal.compartments,
+        )
+
+
+class FiniteWorkLoop:
+    """Explicit host lifetime; current reservations settle before shutdown completes."""
+
+    def __init__(
+        self,
+        installation: CompanyWorkInstallation,
+        principal: PrincipalContext,
+        *,
+        seconds: int,
+        join_timeout: float,
+    ) -> None:
+        if not 1 <= seconds <= 3600:
+            raise ValueError("Choose a finite worker duration from 1 to 3600 seconds")
+        self.worker = installation.worker(
+            principal=lambda t, p: (
+                principal if (t, p) == (principal.tenant_id, principal.principal_id) else None
+            )
+        )
+        self.seconds, self.join_timeout = seconds, join_timeout
+        self.stopping = threading.Event()
+        self.thread = threading.Thread(target=self._run, name="company-preview-work", daemon=True)
+
+    def _run(self) -> None:
+        end = time.monotonic() + self.seconds
+        while not self.stopping.is_set() and time.monotonic() < end:
+            try:
+                self.worker.run_once(limit=1)
+            except Exception:
+                logging.exception("Company work poll failed; saved work remains available")
+            self.stopping.wait(1)
+
+    def start(self) -> None:
+        self.thread.start()
+
+    def close(self) -> None:
+        self.stopping.set()
+        if self.thread.ident is not None:
+            self.thread.join(timeout=self.join_timeout)
+            if self.thread.is_alive():
+                raise TimeoutError("Preserve saved work: bounded model contact has not settled")

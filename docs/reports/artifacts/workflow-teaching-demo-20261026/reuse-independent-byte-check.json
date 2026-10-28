@@ -1,0 +1,88 @@
+{
+  "artifact": {
+    "resource_id": "company-files",
+    "artifact_id": "reused-supplier-audit.csv",
+    "logical_revision": 1,
+    "sha256": "7647cd8a18844529751891b4f15709009329b74f16e7e7f1c08fa0d683c3f9e5",
+    "media_type": "text/csv",
+    "byte_count": 264,
+    "evidence_id": "ev_4d8f91cb00387eb4c3cf338c97fb59ce",
+    "payload_digest": "e3b69b5d2ca76a4bc8eb771bb7b719a53db592b2e4e40292324ac7010c1ec323"
+  },
+  "all_seven_fixed_rows_match": true,
+  "rows": [
+    {
+      "order_id": "QA",
+      "line_id": "1",
+      "ordered": "12",
+      "received": "5",
+      "outstanding": "7",
+      "unit": "kg",
+      "status": "overdue",
+      "exception": "True"
+    },
+    {
+      "order_id": "QB",
+      "line_id": "1",
+      "ordered": "9",
+      "received": "4",
+      "outstanding": "5",
+      "unit": "kg",
+      "status": "pending",
+      "exception": "False"
+    },
+    {
+      "order_id": "QC",
+      "line_id": "1",
+      "ordered": "6",
+      "received": "2",
+      "outstanding": "4",
+      "unit": "kg",
+      "status": "unknown",
+      "exception": "False"
+    },
+    {
+      "order_id": "QD",
+      "line_id": "1",
+      "ordered": "5",
+      "received": "5",
+      "outstanding": "0",
+      "unit": "kg",
+      "status": "complete",
+      "exception": "False"
+    },
+    {
+      "order_id": "QE",
+      "line_id": "1",
+      "ordered": "8",
+      "received": "3",
+      "outstanding": "5",
+      "unit": "kg",
+      "status": "pending",
+      "exception": "False"
+    },
+    {
+      "order_id": "QF",
+      "line_id": "1",
+      "ordered": "7",
+      "received": "3",
+      "outstanding": "4",
+      "unit": "kg",
+      "status": "pending",
+      "exception": "False"
+    },
+    {
+      "order_id": "QG",
+      "line_id": "1",
+      "ordered": "4",
+      "received": "0",
+      "outstanding": "4",
+      "unit": "kg",
+      "status": "overdue",
+      "exception": "True"
+    }
+  ],
+  "work_id": "product-ask:a7a1b038-d1db-46b6-bb51-7a272af84e10",
+  "proof_tier": "Actual app execution plus independent native output-byte check; authored decisions, no APIs/models",
+  "fixture_limit": "Controlled Ask fixture only recognizes lowercase output:; capitalized Output: in the authored demo request used its default reused-supplier-audit.csv. No claim of arbitrary live-model filename interpretation."
+}

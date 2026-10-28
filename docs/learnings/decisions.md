@@ -1,5 +1,91 @@
 # Decision record
 
+## DEC-20261028-CLOUD-SOURCE — Publish one explicit working-source baseline
+
+Use `09154c36` plus the captured current working source for cloud development, preserving the
+original checkout and all independent branch candidates. A cloud move does not implicitly select
+new identity/storage contracts, resume operational runs or prove unmerged behavior superseded.
+Publish only `codex/cloud-consolidated-20261028`; record exact branch revisions, source hashes,
+selected assertions, actual check results and inherited gate gaps. Large raw artifacts remain
+local with compact receipts carried alongside code. See the
+[source-selection plan](../plans/cloud-source-baseline-20261028.md).
+
+## DEC-20261026-WORKFLOW-TEACHING — Reviewed proposals over native meaning and execution
+
+Implemented the authorized five-part plan on the existing dirty branch, after pure/native and
+bounded actual-model G0. Keep drafts in one operational CAS journal; use the existing native
+capability/Learning store for reusable meaning and the existing Work engine for every trial and
+subsequent case. Human instructions, generated proposals, demonstrated action and standing company
+policy remain distinct. Exact future-use consent and independent labelled qualification precede
+activation. Learning meaning, executable binding and activation have separate recoverable receipts.
+
+Semantic selection persists before native case preparation; missing inputs retain that exact
+method and original allowance. Teaching policy constrains actual admission, not just the prompt.
+An authorized second employee gets an exact operator-local binding under their own grants and full
+source disclosure. No copied teacher WorkRequest, grant, implicit schedule or second company catalog.
+Private discovery omissions do not block unrelated permitted work; direct denial is preserved.
+
+The default teaching entry is “Describe the work.” Advanced capture/import remains an attributed
+source adapter with its upload/retry/currentness/session assertions. The new qualification host
+does not have a private `learn` mutation; historical fixture helpers remain explicitly controlled
+evidence. Existing WorkTemplate/Request/Goal/Alpen compatibility has separate cleanup gates.
+See [implementation, proof levels and lifecycle](../reports/conversational-workflow-teaching-20261026.md).
+
+## DEC-20261026-QUESTION-RECEIPT-V3 — Canonical new signatures, strict historical signatures
+
+The actual teaching/reuse browser exposed JSONB reordering of nested Work values. New Question
+receipts use version 3 and a canonical JSON digest. Readers preserve the original v1/v2 digest
+algorithm, missing-version default, full principal/snapshot/source checks and strict modern
+coverage. No historical row or signature is rewritten. Existing unknown-version rejection moves
+to version 4; prior assertions are retained in their identified replacements.
+
+When a completed historical reply cannot be authenticated, its independently current-authorized
+Work/workflow can still be read through the native operational reader. Return no old reply prose,
+citations or other effect projections. A denied or internally faulty operational read remains a
+failure. This is a supported historical read boundary, not a temporary dual-write path or a reason
+to rerun the model. Native JSONB mutation/restoration, API denial/restoration and actual app reload
+are separate verification levels; see the report for their exact receipts.
+
+## DEC-20261026-WORKFLOW-TEACHING-PLAN — Five-part authoring over one native method/executor
+
+Planning decision; implementation remains explicitly held. Describe reusable work through
+Outcome, Context, Method, Checks and Limits, with a concise derived employee review and separate
+case plan/execution. Keep canonical method meaning in capabilities and exact wiring in bindings.
+A new draft is a proposal, not reported company competence; its reviewed trial must use the same
+admission/runner with an explicit draft step identity rather than a fabricated capability.
+
+Gate persistence on a small executable compiler and separately authorized semantic-value proof.
+Then use one operational authoring journal for multi-turn review and recovery, not a second
+workflow/knowledge catalog. Native current authority and trusted verification semantics govern
+trial and activation; descriptive text, an employee's free-form approval or generated checks
+cannot broaden permissions. Preserve meaningful distinctions between one-case instructions,
+scoped reusable practice, binding activation, observed output and measured benefit.
+
+The standalone recording form is superseded as the default UX only after conversational capture,
+correction, actor isolation, restart and app replacement gates pass. Keep historical source APIs,
+failed evidence and old saved-work readers. See the
+[planned contracts and cleanup owners](../plans/conversational-workflow-teaching-20261026.md).
+
+## DEC-20261024-MODULAR — Extend one native company work engine
+
+The authorized local release reuses native Evidence/Objects/State/Learning, immutable capability
+versions, authority/grants, the work runner and action journal. Parameterized execution bindings
+carry typed preparation and receipt-bound handoffs; explicit ordinary factories install local
+modules. No generated code, procedure or demonstration can grant access. Normal preview hosts
+install work only from reviewed resource/ability configuration and an explicit finite worker
+request. Construction creates no grants, seed facts, paid calls or unattended schedule.
+
+Artifact custody requires exact server-owned native source authorization even when a caller
+strips optional Evidence annotations. Current output checks remain separate from historical
+receipt custody. Observation/verifier reads use authorized committed read_saved when ordinary
+expiry settlement would reenter the held writer lock. Neutral finite conditions supersede
+Alpen-specific fields for new installations; old saved codecs/readers remain explicit.
+
+Teaching revises the same capability using scoped attributed actions and correction evidence.
+Improvement requires source-valid adoption and frozen matched measurements before arithmetic;
+two controlled cases cannot establish business benefit. See the
+[implementation and qualification](../reports/company-harness-modular-20261024.md).
+
 ## DEC-20261024-REQUEST-READINESS — Canonical currentness and explicit review continuation
 
 Use the existing canonical capability current view when linking prospective Request assessments
@@ -13086,6 +13172,28 @@ transactions are not evicted. No new policy grant, scheduler, classifier stage o
 
 See [scope, lifecycle and executed evidence](../reports/unified-ask-conversation-20261022.md).
 
+## 2026-10-23 — Preserve founder effort at existing boundaries
+
+Reuse private app-lifetime drafts for global Ask, preserving existing writing when attaching
+context and when an older reply completes. Preserve contribution status across an unavailable
+assessment without rendering its unavailable answer/actions. Source selection is quoted context
+with a native source reference, never a new authored company assertion. Do not load closed route/
+authority views or unrelated personal Home in advance; keep catalogue reads consumed by pins and
+relationships. No new persistence, truth store, model stage, dependency or domain schema.
+
+The local preview admits one portfolio/context reader at a time and skips disconnected queued
+reads. Interactive reads and writes retain their native dispatch and checks; pool size stays8.
+Correct only the explicit pre-execution csrf_required response, once, with the identical request.
+Refuse replay under a changed actor and retain other rejections. Scope private writing to the
+actor across token renewal; logout/unmount and actor changes still clear it. See the founder-
+journey report for native successful correction and finite qualification boundaries.
+
+The real fresh reply preserved a newer draft but closed its composer and stole focus. Completion
+must preserve current work as well as bytes: changed draft/context, navigation or a closed composer
+gets the existing answer-return affordance and an explicit Read reply action. Owned recovery is
+also quiet. Normal waiting completion still reveals its answer. This reuses existing answer
+exploration state; no second notification or conversation engine is introduced.
+
 ## 2026-10-23 — One work executor, canonical capabilities and bounded generated computation
 
 Use one tool dispatcher/action journal and one durable work service for explicit requests, unified
@@ -13102,6 +13210,27 @@ Wasmtime49 with integer signatures, fresh state, no guest memories/tables and fi
 independently qualified exact artifacts can register; general Python/shell remains unavailable.
 This explicitly extends the earlier declarative-only core; it does not weaken the failed Python
 sandbox gate or add a second execution architecture. See the [runtime record](../reports/company-harness-runtime-20261023.md).
+
+
+## DEC-20261023-ASK-CLARITY — Current-message scope and preserved evidence
+
+Use the existing Product answer operation for clear conversation. A selected Goal supplies context,
+not an unconditional new assessment task. Reuse only an already-supported saved brief; keep full
+records and citation custody available. Follow-up context contains readable prose and explicit
+omissions, not rendered citation/coverage serialization. Topical nominations precede other records
+about the same explicit subject; subject prioritization and native authorization remain. Do not add
+a second summarizer, schema, judge service or new persistence layer for this evidenced requirement.
+Semantic failures remain first-class evidence; short answers alone do not satisfy comprehension.
+
+## 2026-10-23 — Relevant entry pages and continuous founder reading
+
+Shared company ownership is discovery scope, never evidence that an entry affects a Goal. Reuse
+current assessment impact proof and bound actual rendered entries with the same frozen authorized
+cursor; retain broader context in Company Updates and full history in Focus. Keep one existing
+Ask composer/citation/receipt path with inline follow-up and private ephemeral turns, rather than
+another conversation engine or new generated summaries. Direct local preview sessions use a
+port-specific cookie because browser cookies are shared across ports; protected auth and CSRF
+remain unchanged. No old-cookie fallback or new runtime flag. See the digestibility report.
 
 
 ## 2026-10-23 — Host preparation, currentness and historical source custody
@@ -13150,6 +13279,21 @@ have native correction-to-success gates under original limits. The final control
 passes without operator correction; broader reliability and actual APIs remain separate. See
 [proof and lifecycle](../reports/company-harness-planning-20261023.md).
 
+## 2026-10-24 — Company overview recall differs from topical nomination
+
+A relative-time company overview bypasses topical equivalent-answer reuse and embedding nomination;
+use current authorized State ordered by source metadata, covering distinct originals before their
+additional facets. This is a retrieval hint, not proof of event time, importance or completion.
+Named topical questions retain existing ranked packing and complete multifacet answers.
+
+Restore Product's ordinary native State expansion after Search, without embedding discovery; retain
+explicit-original workflows and all source/access gates. An explicit broader-research follow-up
+uses earlier user questions, not assistant prose, and Search precedes its new answer. Do not force
+Search for a negated imperative. Budget the complete rendered packet/schema, retaining whole
+qualified answers and topic coverage with explicit omissions. No separate classifier, judge,
+store or larger provider allowance. This repairs the recurrence of DEC-20260927-002; see
+[executed boundaries and limits](../reports/ask-companywide-repair-20261024.md).
+
 ## 2026-10-24 — Saved work identity and explicit native recovery
 
 Persist only the opaque completed Ask receipt ID in the URL; keep generation-pending identity
@@ -13165,3 +13309,31 @@ is a separate review under existing authorization. Requests readiness/commitment
 needs_review, including composed support. Historical receipt readability remains independent.
 No migrations, new accounts, second engine, global authorization cache or scheduler are added.
 See [evidence and limits](../reports/company-harness-app-qualification-20261024.md).
+
+## 2026-10-24 — Responsibility recipients reuse governed State identities
+
+A question recipient is a canonical Person grounded in an issued observation, independent of
+that observation's owner. Derive transient question_recipients from existing State object_id /
+grounded_object_ids and the authorized frozen Objects registry; retain linked exact State IDs.
+Nomination does not establish responsibility: the model must quote an actual assignment or role
+and preserve its date/scope. Historical assignments can support asking for current role,
+compatibility and capacity confirmation; they cannot establish current capacity.
+
+Preparation, Search and full history share the reader; native and standalone final admission and
+saved recovery recheck identity access. Existing source closure and named-person disclosure still
+apply. Human report custody includes the selected Person so native identity intake need not
+recover that identity from a display name. Owner selection and all canonical writers are preserved.
+An absent optional recipient field means a historical context with original Person-owned-State
+semantics; an explicitly empty list grants no recipients. No identity directory, role fact, schema,
+flag, permission, new correction budget or extra execution authority is introduced.
+
+
+
+## 2026-10-24 — Preserve strict Work decisions and explain their conditional fields
+
+Do not silently strip a forbidden completion step_key or reinterpret a rejected model response.
+Expose the existing null rule in WorkDecision's schema, Work guidance and safe validation feedback.
+Corrections remain new contacts under original immutable WorkRequest and ledger limits. The live
+four-contact failure stays cancelled; its post-fix qualification is a new bounded job/ledger.
+The combined integration preserves C0/unclaimed dependencies as an explicit parent source layer,
+then the frozen harness, so no shared dirty originals are overwritten or misattributed.

@@ -379,7 +379,7 @@ class SemanticLoop:
         if self._object_state_store is None:
             return None
         if request.mode == RunMode.QUESTION:
-            from fyralis.semantic_loop.question_intent import source_references
+            from fyralis.semantic_loop.question_intent import recent_company_question, source_references
 
             if (request.config.product_question
                     and source_references(request.context.trigger.question or "")
@@ -395,8 +395,9 @@ class SemanticLoop:
             # targeted follow-up Search can request the existing larger State allowance.
             goal_state_limits = (
                 {"max_objects": 12, "max_entries": 32, "max_characters": 24_000}
-                if request.config.product_question and comparison_question(
-                    request.context.trigger.question or ""
+                if request.config.product_question and (
+                    comparison_question(request.context.trigger.question or "")
+                    or recent_company_question(request.context.trigger.question or "")
                 )
                 else
                 {"max_objects": 6, "max_entries": 12, "max_characters": 8_000}
@@ -3487,9 +3488,12 @@ class SemanticLoop:
             }
         )
         try:
+            from fyralis.semantic_loop.question_intent import requires_originals
+
             if self._object_state_store is not None and (
                 request.mode == RunMode.QUESTION or self._object_state_store.semantic_search_enabled
-            ) and not request.config.product_question:
+            ) and (not request.config.product_question
+                   or not requires_originals(request.context.trigger.question or "")):
                 for question in questions:
                     discovered = self._object_state_store.search(
                         request.tenant_id,
@@ -3497,7 +3501,14 @@ class SemanticLoop:
                         request.context.snapshot,
                         question,
                         seed_object_ids=_question_state_seed_ids(request, state.exposure),
+                        **({"embedding_discovery": False} if request.config.product_question else {}),  # type: ignore[arg-type]
                         **(
+                            {  # type: ignore[arg-type]
+                                "max_objects": 20,
+                                "max_entries": 64,
+                                "max_characters": 40_000,
+                            }
+                            if request.config.product_question else
                             {  # type: ignore[arg-type]
                                 "max_objects": MAX_QUESTION_STATE_OBJECTS,
                                 "max_entries": MAX_QUESTION_STATE_ENTRIES,
@@ -4686,6 +4697,12 @@ def _allowed_tools(
     if remaining_search_rounds and RunCapability.SEARCH in request.capabilities:
         tools.append(SemanticToolName.SEARCH_MEMORY)
     if request.mode == RunMode.QUESTION:
+        from fyralis.semantic_loop.question_intent import broader_state_requested
+
+        if (request.config.product_question and not state.searches
+                and SemanticToolName.SEARCH_MEMORY in tools
+                and broader_state_requested(request.context.trigger.question or "")):
+            return (SemanticToolName.SEARCH_MEMORY,)
         if (
             not state.searches
             and SemanticToolName.SEARCH_MEMORY in tools

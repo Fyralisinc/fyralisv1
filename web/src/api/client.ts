@@ -23,6 +23,7 @@ let csrfToken: string | undefined;
 let sessionActor: string | null = null;
 let sessionKnown = false;
 let sessionEpoch = 0;
+export const currentSessionVersion = () => sessionEpoch;
 
 function bindSession(session: ProductSession, newLogin = false) {
   const actor = session.actor_object_id ?? null;
@@ -150,7 +151,7 @@ async function finishAsk(
     if (answer.status === "failed")
       throw new ApiError(422, "answer_unavailable");
     if (answer.status === "cancelled") throw new ApiError(409, "ask_cancelled");
-    if (saveWork && (answer.work || answer.message_receipt?.work))
+    if (saveWork && (answer.work || answer.message_receipt?.work || answer.message_receipt?.workflow))
       saveAskRequest(answer.conversation_id);
     return answer;
   } catch (error) {

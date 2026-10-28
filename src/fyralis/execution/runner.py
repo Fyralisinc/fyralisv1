@@ -9,6 +9,7 @@ from typing import Protocol
 from pydantic import ValidationError
 
 from fyralis.execution.contracts import WorkContext, WorkDecision, WorkFrame, WorkWait
+from fyralis.execution.handoffs import materialize_handoffs
 from fyralis.foundation import Clock, PrincipalContext, SystemClock, can_read
 from fyralis.tools import ToolDispatcher, ToolRejected, canonical_json
 
@@ -112,9 +113,7 @@ class WorkRunner:
         self._check(principal, frame)
         if frame.phase != "model_reserved":
             raise ValueError("Persist a model reservation before deciding")
-        catalog = tuple(
-            t for t in self.dispatcher.discover(principal) if t.tool in frame.request.tools
-        )
+        catalog = self.dispatcher.discover(principal, refs=frozenset(frame.request.tools))
         if frame.request.resource_ids is not None:
             catalog = tuple(
                 t.model_copy(
@@ -149,7 +148,9 @@ class WorkRunner:
                         "Invalid work decision. Return exactly one kind: plan carries plan; "
                         "invoke carries invocation "
                         "and null wait; wait carries wait and null invocation; complete carries "
-                        "null invocation and null wait. evidence_commands must be empty unless "
+                        "null invocation and null wait. step_key must be null for plan and "
+                        "complete; only invoke and wait may name a saved plan step. "
+                        "evidence_commands must be empty unless "
                         "kind is complete. Follow the issued schema and preserve "
                         "the original request.",
                     ),
@@ -189,9 +190,16 @@ class WorkRunner:
                     "Do not submit another plan before executing a step unless current inputs "
                     "or the request require revision.",
                 )
-            elif decision.plan.version != expected_version or set(
-                decision.plan.completion_keys
-            ) != {check.key for check in frame.request.checks}:
+            elif (
+                decision.plan.version != expected_version
+                or set(decision.plan.completion_keys)
+                != {check.key for check in frame.request.checks}
+                or (
+                    frame.request.step_bindings
+                    and not {s.key for s in decision.plan.steps}
+                    <= {s.key for s in frame.request.step_bindings}
+                )
+            ):
                 changes["messages"] = (
                     *frame.messages,
                     "Plan must use the next version and exactly the original completion keys; "
@@ -233,6 +241,36 @@ class WorkRunner:
                     else None,
                 }
             )
+            references = tuple(
+                ref.model_copy(
+                    update={
+                        "source_command_id": operation_id(
+                            frame.request.command_id, ref.source_command_id
+                        )
+                    }
+                )
+                for ref in decision.input_references
+            )
+            if frame.request.step_bindings or frame.request.argument_constraints or references:
+                try:
+                    invocation = materialize_handoffs(
+                        self.dispatcher, principal, frame, invocation, decision.step_key, references
+                    )
+                except (ToolRejected, PermissionError, ValueError) as error:
+                    feedback = (
+                        str(error)
+                        if not isinstance(error, ToolRejected)
+                        else error.feedback.message
+                    )
+                    return frame.model_copy(
+                        update={
+                            "phase": "idle",
+                            "messages": (
+                                *frame.messages,
+                                "Correct the typed step input: " + feedback,
+                            ),
+                        }
+                    )
             if invocation.tool not in {t.tool for t in catalog}:
                 changes["messages"] = (*frame.messages, "Discover a permitted work tool.")
             elif any(r.command_id == invocation.command_id for r in frame.results):
@@ -253,6 +291,17 @@ class WorkRunner:
                     invocations=(*frame.invocations, invocation),
                     active_step_key=decision.step_key,
                 )
+                if frame.request.step_bindings and decision.step_key is not None:
+                    changes.update(
+                        invocation_steps={
+                            **frame.invocation_steps,
+                            invocation.command_id: decision.step_key,
+                        },
+                        invocation_sources={
+                            **frame.invocation_sources,
+                            invocation.command_id: references,
+                        },
+                    )
         elif decision.kind == "wait":
             assert decision.wait is not None
             if not self.clock.now() < decision.wait.expires_at <= frame.request.deadline:
@@ -321,12 +370,28 @@ class WorkRunner:
             r.command_id == frame.pending.command_id and r.status == "uncertain"
             for r in frame.results
         )
+
+        def checked_guard() -> None:
+            guard()
+            if frame.request.step_bindings or frame.request.argument_constraints:
+                assert frame.pending is not None
+                checked = materialize_handoffs(
+                    self.dispatcher,
+                    principal,
+                    frame,
+                    frame.pending,
+                    frame.invocation_steps.get(frame.pending.command_id),
+                    frame.invocation_sources.get(frame.pending.command_id, ()),
+                )
+                if checked != frame.pending:
+                    raise ToolRejected("handoff_changed", "Refresh the affected typed arguments.")
+
         result = self.dispatcher.invoke(
             principal,
             frame.pending,
             reconcile=uncertain,
             input_labels=frame.labels,
-            pre_dispatch=guard,
+            pre_dispatch=checked_guard,
             resource_ids=frame.request.resource_ids,
         )
         results = (*[r for r in frame.results if r.command_id != result.command_id], result)

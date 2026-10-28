@@ -37,6 +37,11 @@ class ProductBrowserSessionApp:
         ):
             raise ValueError("Direct local access requires an HTTP loopback origin")
         self._direct_local_access = direct_local_access
+        # Cookies share a hostname across ports; simultaneous local previews do not.
+        self._cookie_name = (
+            f"fyralis_session_{urlsplit(self._origin).port or 80}"
+            if direct_local_access else "fyralis_session"
+        )
         self._secure_cookie = secure_cookie
         self._token_factory = token_factory or (lambda: secrets.token_urlsafe(32))
         self._sessions: dict[str, str] = {}
@@ -139,7 +144,7 @@ class ProductBrowserSessionApp:
             send,
             201,
             {"authenticated": True, "csrf_token": csrf, **self._metadata},
-            extra_headers=[(b"set-cookie", f"fyralis_session={token}{flags}".encode())],
+            extra_headers=[(b"set-cookie", f"{self._cookie_name}={token}{flags}".encode())],
         )
 
     async def _status(
@@ -173,7 +178,7 @@ class ProductBrowserSessionApp:
             send,
             200,
             {"authenticated": False},
-            extra_headers=[(b"set-cookie", f"fyralis_session={flags}".encode())],
+            extra_headers=[(b"set-cookie", f"{self._cookie_name}={flags}".encode())],
         )
 
     def _session(self, headers: Mapping[str, str]) -> tuple[str, str] | None:
@@ -182,7 +187,7 @@ class ProductBrowserSessionApp:
             for item in headers.get("cookie", "").split(";")
             if "=" in item
         )
-        token = cookies.get("fyralis_session", "")
+        token = cookies.get(self._cookie_name, "")
         csrf = self._sessions.get(token)
         return (token, csrf) if csrf is not None else None
 

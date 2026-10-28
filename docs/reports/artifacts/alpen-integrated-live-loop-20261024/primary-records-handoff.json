@@ -1,0 +1,25 @@
+{
+  "copied_new_plan_report_artifact_files": 15,
+  "records_merged_preserving_other_content": {
+    "current.md": {
+      "before": "ec06741ca00141a57c7ea315f619e2c89fd0f7e1271d55799533acfad2763bd9",
+      "after": "b08e9886fde24436eef56ccc341b4770a537053d75e505645983a4e5fda3f5d5"
+    },
+    "journey.md": {
+      "before": "727038d4df68480f5daf7c5e1c3c09e4f6fc15efa0c4eb809ee8c1fca976f59e",
+      "after": "ca5a3ae53ed0d04284037c0e98c56871b7c284d8098f34e945ecac3490b7cdb0"
+    },
+    "learnings.md": {
+      "before": "96fcd0dc082a507910eccb6dd5a94cee41c7f0670bab690b150b4fe95efb9066",
+      "after": "9bf31821de3c4bf9f92a5cf7fb644002d1524f73fb12b0bb4f5bb188df143cfa"
+    },
+    "decisions.md": {
+      "before": "f81ca149f705a135323364c3c12e1001370b1372796f81591809314b17015408",
+      "after": "0ca025387c692cd46c94cf7448b6326ae88880da9333845c87fb57ca59451a84"
+    }
+  },
+  "todo_unchanged": "No agreed new deferral or applicable TODO completion",
+  "primary_index_entries_unchanged": true,
+  "runtime_handoff": "primary-source-handoff.json",
+  "original_hosts_data_not_restarted": true
+}

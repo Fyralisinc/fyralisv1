@@ -1,0 +1,226 @@
+{
+  "tables": [
+    {
+      "name": "supplier-initial-v1",
+      "checks": {
+        "complete_unique_coverage": true,
+        "quantity_arithmetic": true,
+        "unit_identity": true,
+        "status_classification": true,
+        "independent_overdue_only_correctness": false
+      },
+      "rows": [
+        {
+          "order_id": "PO100",
+          "line_id": "1",
+          "expected": {
+            "ordered": "100",
+            "received": "80",
+            "outstanding": "20",
+            "unit": "kg",
+            "status": "pending",
+            "exception": false
+          },
+          "actual": {
+            "order_id": "PO100",
+            "line_id": "1",
+            "ordered": "100",
+            "received": "80",
+            "outstanding": "20",
+            "unit": "kg",
+            "status": "pending",
+            "exception": true
+          },
+          "correct": false
+        },
+        {
+          "order_id": "PO200",
+          "line_id": "1",
+          "expected": {
+            "ordered": "50",
+            "received": "40",
+            "outstanding": "10",
+            "unit": "kg",
+            "status": "overdue",
+            "exception": true
+          },
+          "actual": {
+            "order_id": "PO200",
+            "line_id": "1",
+            "ordered": "50",
+            "received": "40",
+            "outstanding": "10",
+            "unit": "kg",
+            "status": "overdue",
+            "exception": true
+          },
+          "correct": true
+        },
+        {
+          "order_id": "PO300",
+          "line_id": "1",
+          "expected": {
+            "ordered": "30",
+            "received": "30",
+            "outstanding": "0",
+            "unit": "kg",
+            "status": "complete",
+            "exception": false
+          },
+          "actual": {
+            "order_id": "PO300",
+            "line_id": "1",
+            "ordered": "30",
+            "received": "30",
+            "outstanding": "0",
+            "unit": "kg",
+            "status": "complete",
+            "exception": false
+          },
+          "correct": true
+        },
+        {
+          "order_id": "PO400",
+          "line_id": "1",
+          "expected": {
+            "ordered": "20",
+            "received": "10",
+            "outstanding": "10",
+            "unit": "kg",
+            "status": "unknown",
+            "exception": false
+          },
+          "actual": {
+            "order_id": "PO400",
+            "line_id": "1",
+            "ordered": "20",
+            "received": "10",
+            "outstanding": "10",
+            "unit": "kg",
+            "status": "unknown",
+            "exception": true
+          },
+          "correct": false
+        }
+      ],
+      "correct": false,
+      "expected_result_observed": true
+    },
+    {
+      "name": "baseline-PO700",
+      "checks": {
+        "complete_unique_coverage": true,
+        "quantity_arithmetic": true,
+        "unit_identity": true,
+        "status_classification": true,
+        "independent_overdue_only_correctness": false
+      },
+      "rows": [
+        {
+          "order_id": "PO700",
+          "line_id": "1",
+          "expected": {
+            "ordered": "60",
+            "received": "40",
+            "outstanding": "20",
+            "unit": "kg",
+            "status": "pending",
+            "exception": false
+          },
+          "actual": {
+            "order_id": "PO700",
+            "line_id": "1",
+            "ordered": "60",
+            "received": "40",
+            "outstanding": "20",
+            "unit": "kg",
+            "status": "pending",
+            "exception": true
+          },
+          "correct": false
+        }
+      ],
+      "correct": false,
+      "expected_result_observed": true
+    },
+    {
+      "name": "baseline-PO800",
+      "checks": {
+        "complete_unique_coverage": true,
+        "quantity_arithmetic": true,
+        "unit_identity": true,
+        "status_classification": true,
+        "independent_overdue_only_correctness": true
+      },
+      "rows": [
+        {
+          "order_id": "PO800",
+          "line_id": "1",
+          "expected": {
+            "ordered": "60",
+            "received": "40",
+            "outstanding": "20",
+            "unit": "kg",
+            "status": "overdue",
+            "exception": true
+          },
+          "actual": {
+            "order_id": "PO800",
+            "line_id": "1",
+            "ordered": "60",
+            "received": "40",
+            "outstanding": "20",
+            "unit": "kg",
+            "status": "overdue",
+            "exception": true
+          },
+          "correct": true
+        }
+      ],
+      "correct": true,
+      "expected_result_observed": true
+    },
+    {
+      "name": "candidate-PO700",
+      "checks": {
+        "complete_unique_coverage": true,
+        "quantity_arithmetic": true,
+        "unit_identity": true,
+        "status_classification": true,
+        "independent_overdue_only_correctness": true
+      },
+      "rows": [
+        {
+          "order_id": "PO700",
+          "line_id": "1",
+          "expected": {
+            "ordered": "60",
+            "received": "40",
+            "outstanding": "20",
+            "unit": "kg",
+            "status": "pending",
+            "exception": false
+          },
+          "actual": {
+            "order_id": "PO700",
+            "line_id": "1",
+            "ordered": "60",
+            "received": "40",
+            "outstanding": "20",
+            "unit": "kg",
+            "status": "pending",
+            "exception": false
+          },
+          "correct": true
+        }
+      ],
+      "correct": true,
+      "expected_result_observed": true
+    }
+  ],
+  "onboarding": [],
+  "releases": [],
+  "oracle_sha256": "4a560c7a9ce7176c3db472c983d44a0829c3ddbca916d6793d312fa41300162c",
+  "inventory_sha256": "00733102808177dc6f51b441d1b68b5aaaf09c1e1e2ee9628080772504068ed0",
+  "pass": true
+}

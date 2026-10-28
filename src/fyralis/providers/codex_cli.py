@@ -3207,6 +3207,7 @@ treat an existing Object as new.
             entries = tuple(available[key] for key in receipt["entry_version_ids"])
             read_entry_version_ids.update(entry.entry_version_id for entry in entries)
             material = MaterialHistoryRead(
+                question_recipients=prepared[seed_id].current().question_recipients,
                 seed_id=seed_id,
                 entries=entries,
                 object_id=receipt["object_id"],

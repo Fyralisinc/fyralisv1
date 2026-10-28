@@ -182,3 +182,57 @@
     }
   }
 }
+
+.ask-ready {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #dce4d7;
+  border-radius: 10px;
+  background: #f1f5ed;
+}
+.ask-ready p {
+  margin: 0;
+  color: #4d6247;
+  font-size: 0.85rem;
+}
+.ask-ready button,
+.source-conversation-actions button,
+.feed-search button {
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #ccd8c5;
+  border-radius: 8px;
+  background: #fff;
+  color: #36543f;
+  font: inherit;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Keep evidence available without making it compete with the answer. */
+.answer-sources-disclosure summary,
+.answer-detail > summary {
+  cursor: pointer;
+  color: var(--muted, #526176);
+  font-size: 0.85rem;
+}
+.answer-source-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+.answer-detail {
+  margin-top: 0.85rem;
+}
+.answer-detail[open] > summary {
+  margin-bottom: 0.75rem;
+}
+.answer-segment li + li {
+  margin-top: 0.4rem;
+}

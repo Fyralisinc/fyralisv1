@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from fyralis.evidence import Evidence, EvidenceLedger
 from fyralis.execution import ReviewObservation, WorkFrame, WorkInput, WorkService
+from fyralis.execution.outcomes import MaintainedOutcome, OutcomeAssessment
 from fyralis.foundation import AccessLabel, EvidenceId, PrincipalContext, SourceInstanceId
 
 
@@ -68,7 +69,7 @@ class ReviewEvidenceObserver:
     ) -> WorkFrame:
         frame = self.work.store.read(principal, work_id)
         mandate = frame.request.maintenance
-        if mandate is None or frame.status in {
+        if not isinstance(mandate, MaintainedOutcome) or frame.status in {
             "completed",
             "cancelled",
             "failed",
@@ -82,7 +83,11 @@ class ReviewEvidenceObserver:
             s.finding_id not in mandate.finding_ids for s in sources
         ):
             raise ValueError("Observe each installed finding at most once within its mandate")
-        previous = {o.finding_id: o for o in frame.outcome.observations} if frame.outcome else {}
+        previous = (
+            {o.finding_id: o for o in frame.outcome.observations}
+            if isinstance(frame.outcome, OutcomeAssessment)
+            else {}
+        )
         stored = {i.key: i for i in frame.inputs}
         observations, inputs = [], []
         for source in sources:

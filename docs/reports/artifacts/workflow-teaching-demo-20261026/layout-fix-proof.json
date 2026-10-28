@@ -1,0 +1,32 @@
+{
+  "created_at": "2026-10-26T23:38:20.399509+00:00",
+  "requirement": "A Work-launched Ask result is the foreground surface; Work remains mounted for safe return and saved-reply recovery.",
+  "affected_paths": [
+    "App WorkHub composition using showingAnswer and existing workspace-hidden/home-surface classes",
+    "Work navigation, late reply, saved answer and teaching recovery"
+  ],
+  "added": "Regression visibility assertions in existing Work navigation test; no new abstraction.",
+  "changed": "Wrap WorkHub in existing hidden surface; preserve its key and callbacks.",
+  "retired": "Simultaneously visible competing Work and Ask panes.",
+  "preserved": "All prior assertions, native Work IDs, stores, authority, tool effects, budgets and other dirty files.",
+  "no_change": [
+    "Backend/runtime policy",
+    "API/contracts",
+    "Schema/migrations",
+    "Tools/connectors",
+    "Accounts and company APIs"
+  ],
+  "test_result": "8 relevant WorkNavigation/AskWorkRecovery tests passed; production TypeScript/Vite build passed (existing chunk warning).",
+  "actual_app": "Same completed receipt reopened on normal host; only Ask visible. Work -> Files CSV preview -> Return to answer works. Eight complete native table hashes remain identical.",
+  "source_before": {
+    "web/src/app/App.tsx": "c042afac5e6926fe0d1618808e4abf67c7a230c2f9cffa60a072772b94d6bfdb",
+    "web/src/app/WorkNavigation.test.tsx": "87799ff73bb26967381322481519d18e069734a4636c37eca9f45a9249ca1d23"
+  },
+  "source_after": {
+    "web/src/app/App.tsx": "741995c13e119aad856424b5d12e31b95641c4194b8f19abba67e4b6a6d1d55f",
+    "web/src/app/WorkNavigation.test.tsx": "87eaeb34dac8f57bfb05f36646e6f3ab40ef615e22763a6242201ee685fe5e81"
+  },
+  "served_js": "index-D14iIRlp.js",
+  "served_js_sha256": "9b5320b09e6c669de7f76d463324365f6bdec2b39628937fac796e0bf26f4a5c",
+  "proof_limits": "Controlled authored responses, real native tools; no real-model or production claim. Requested Output: filename is a fixture parser limit recorded separately; actual output named reused-supplier-audit.csv."
+}

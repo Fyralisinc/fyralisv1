@@ -25,7 +25,10 @@ async function renderApp() {
 }
 
 describe("Fyralis product shell", () => {
-  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
   beforeEach(() => {
     window.history.replaceState({}, "", "/?fixture");
     useUI.setState({
@@ -50,15 +53,15 @@ describe("Fyralis product shell", () => {
     const companyGoal = within(cards).getByRole("article", {
       name: "$10M ARR by December 2027",
     });
-    expect(within(companyGoal).getByText("Goal", { exact: true })).toBeVisible();
+    expect(within(companyGoal).getByRole("heading")).toBeVisible();
     const atlas = within(cards).getByRole("article", {
       name: "Atlas is live for enterprise customers",
     });
-    expect(within(atlas).getByText(/Earlier assessment/)).toBeVisible();
     expect(within(atlas).getByText(/Your decision/)).toBeVisible();
     const growth = within(cards).getByRole("article", {
       name: "Enterprise Growth is repeatable",
     });
+    await user.click(screen.getByText("Display", { exact: true }));
     await user.click(screen.getByRole("button", { name: "Zoom in Goals" }));
     await user.click(
       within(growth).getByRole("button", { name: /Connected finding/ }),
@@ -76,13 +79,15 @@ describe("Fyralis product shell", () => {
       name: "Original source",
     });
     expect(
-      within(source).getByText(
+      within(source).getAllByText(
         /Enterprise pipeline is near the planned 3.1x coverage/i,
-      ),
+      )[0],
     ).toBeVisible();
-    await waitFor(() => expect(
-      within(source).getByRole("button", { name: "Close source" }),
-    ).toHaveFocus());
+    await waitFor(() =>
+      expect(
+        within(source).getByRole("button", { name: "Close source" }),
+      ).toHaveFocus(),
+    );
     await user.keyboard("{Escape}");
     expect(
       screen.queryByRole("dialog", { name: "Original source" }),
@@ -90,11 +95,13 @@ describe("Fyralis product shell", () => {
     expect(
       screen.getByRole("dialog", { name: "Connected finding" }),
     ).toBeVisible();
-    await waitFor(() => expect(
-      screen.getByRole("button", {
-        name: /growth pipeline review/,
-      }),
-    ).toHaveFocus());
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", {
+          name: /growth pipeline review/,
+        }),
+      ).toHaveFocus(),
+    );
   });
 
   it("connects a recorded goal update to its Goal through the feed without claiming progress", async () => {
@@ -102,10 +109,14 @@ describe("Fyralis product shell", () => {
     await renderApp();
     await user.click(screen.getByRole("button", { name: "Company updates" }));
     await user.click(screen.getByRole("button", { name: "Goal updates" }));
-    const feed = await screen.findByRole("feed", { name: "Company updates feed" });
+    const feed = await screen.findByRole("feed", {
+      name: "Company updates feed",
+    });
     const card = within(feed).getAllByRole("article")[0];
     await user.click(within(card).getByRole("button", { name: "Open goal →" }));
-    expect(await screen.findByRole("region", { name: "Where things stand" })).toBeVisible();
+    expect(
+      await screen.findByRole("region", { name: "Where things stand" }),
+    ).toBeVisible();
   });
 
   it("zooms the cards and returns from a Goal brief to the same overview", async () => {
@@ -113,6 +124,7 @@ describe("Fyralis product shell", () => {
     const user = userEvent.setup();
     await renderApp();
     const cards = await screen.findByRole("region", { name: "Goal cards" });
+    await user.click(screen.getByText("Display", { exact: true }));
     await user.click(screen.getByRole("button", { name: "Zoom in Goals" }));
     expect(cards).toHaveClass("zoom-detail");
     expect(
@@ -147,7 +159,9 @@ describe("Fyralis product shell", () => {
       screen.getByText(/Your decision · Choose Atlas certification route/),
     ).toBeVisible();
     expect(screen.getByText("Company record order")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Zoom in Goals" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Zoom in Goals" }),
+    ).not.toBeVisible();
     expect(
       screen.getByRole("button", {
         name: "Open decision requests, 1 recorded",
@@ -182,7 +196,11 @@ describe("Fyralis product shell", () => {
     expect(
       await screen.findByRole("region", { name: "Where things stand" }),
     ).toHaveTextContent("Legal approval and rollback verification remain.");
-    expect(within(screen.getByRole("region", { name: "Where things stand" })).getByText("Earlier assessment")).toBeVisible();
+    expect(
+      within(
+        screen.getByRole("region", { name: "Where things stand" }),
+      ).getByText("Earlier assessment"),
+    ).toBeVisible();
     expect(screen.getByText("Your part")).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Review decision →" }),
@@ -199,18 +217,28 @@ describe("Fyralis product shell", () => {
     expect(
       screen.queryByRole("button", { name: "Review next step" }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Refresh next" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Refresh next" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Open question" }),
     ).not.toBeInTheDocument();
-    await user.click(screen.getByText(/Recorded work ·/));
+    await user.click(screen.getByText("Work toward this goal", { exact: true }));
     await user.click(screen.getByText("View evolution"));
     const evolution = screen.getByText("View evolution").closest("details")!;
-    expect(within(evolution).getByText(/Rollback verification work started/i)).toBeVisible();
-    expect(within(evolution).getByText(/Rollback verification reached production testing/i)).toBeVisible();
+    expect(
+      within(evolution).getByText(/Rollback verification work started/i),
+    ).toBeVisible();
+    expect(
+      within(evolution).getByText(
+        /Rollback verification reached production testing/i,
+      ),
+    ).toBeVisible();
     await user.click(screen.getByText("Goal record and other context"));
-    await user.click(screen.getByText("Company developments and capabilities"));
-    expect(await screen.findByText("The team can execute enterprise launches.")).toBeVisible();
+    await user.click(screen.getByText("Evidence connected to this goal"));
+    expect(
+      await screen.findByText("The team can execute enterprise launches."),
+    ).toBeVisible();
     expect(screen.getByText(/declared · Added explicitly/i)).toBeVisible();
   });
 
@@ -266,11 +294,13 @@ describe("Fyralis product shell", () => {
         name: "Close decision workspace",
       }),
     );
-    await user.click(
-      screen.getByRole("button", { name: "Ask Fyralis" }),
+    await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
+    expect(
+      screen.getByRole("textbox", { name: "Ask Fyralis" }),
+    ).toHaveAttribute(
+      "placeholder",
+      "Ask about Atlas is live for enterprise customers…",
     );
-    expect(screen.getByRole("textbox", { name: "Ask Fyralis" }))
-      .toHaveAttribute("placeholder", "Ask about Atlas is live for enterprise customers…");
   });
 
   it("filters company cards and restores search and keyboard focus after reading a goal", async () => {
@@ -282,9 +312,13 @@ describe("Fyralis product shell", () => {
       name: "Open SOC2 readiness is established",
     });
     // JSDOM has no layout; represent the visible opener used by the browser guard.
-    vi.spyOn(card, "getClientRects").mockReturnValue([{}] as unknown as DOMRectList);
+    vi.spyOn(card, "getClientRects").mockReturnValue([
+      {},
+    ] as unknown as DOMRectList);
     await user.click(card);
-    await waitFor(() => expect(screen.getByRole("main", { name: "Goal detail" })).toHaveFocus());
+    await waitFor(() =>
+      expect(screen.getByRole("main", { name: "Goal detail" })).toHaveFocus(),
+    );
     await user.click(
       screen.getByRole("button", { name: "Back to company goals" }),
     );
@@ -377,7 +411,12 @@ describe("Fyralis product shell", () => {
     const preview = createPreviewApi();
     preview.delay(0);
     vi.stubGlobal("fetch", vi.fn(preview.fetch));
-    vi.stubGlobal("EventSource", class extends EventTarget { close() {} });
+    vi.stubGlobal(
+      "EventSource",
+      class extends EventTarget {
+        close() {}
+      },
+    );
     await renderApp();
     await user.click(
       await screen.findByRole("button", {
@@ -389,13 +428,13 @@ describe("Fyralis product shell", () => {
       await screen.findByRole("button", { name: "Routes for this goal" }),
     );
     await user.click(
-      await screen.findByRole("button", { name: "Accept route" }),
+      await screen.findByRole("button", { name: "Review proposed route" }),
     );
     expect(screen.getByText("Accept this route?")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Confirm accept" }));
     expect(await screen.findByText("accepted")).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Accept route" }),
+      screen.queryByRole("button", { name: "Review proposed route" }),
     ).not.toBeInTheDocument();
   });
 
@@ -405,7 +444,12 @@ describe("Fyralis product shell", () => {
     const preview = createPreviewApi();
     preview.delay(0);
     vi.stubGlobal("fetch", vi.fn(preview.fetch));
-    vi.stubGlobal("EventSource", class extends EventTarget { close() {} });
+    vi.stubGlobal(
+      "EventSource",
+      class extends EventTarget {
+        close() {}
+      },
+    );
     await renderApp();
     await user.click(
       await screen.findByRole("button", {
@@ -420,8 +464,12 @@ describe("Fyralis product shell", () => {
     expect(screen.getByText("Accept this delegated authority?")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Confirm accept" }));
     expect(await screen.findByText("accepted")).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Revoke" })).not.toBeInTheDocument();
-    expect(preview.requests.filter((request) => request.path.endsWith("/revoke"))).toHaveLength(0);
+    expect(
+      screen.queryByRole("button", { name: "Revoke" }),
+    ).not.toBeInTheDocument();
+    expect(
+      preview.requests.filter((request) => request.path.endsWith("/revoke")),
+    ).toHaveLength(0);
   });
 
   it("acknowledges a material change and updates its unread count", async () => {
@@ -445,9 +493,11 @@ describe("Fyralis product shell", () => {
     const user = userEvent.setup();
     await renderApp();
     await user.click(
-      (await screen.findAllByRole("button", {
-        name: /Ask about your company/i,
-      }))[0],
+      (
+        await screen.findAllByRole("button", {
+          name: /Ask about your company/i,
+        })
+      )[0],
     );
     await user.type(
       screen.getByRole("textbox", { name: "Ask Fyralis" }),
@@ -456,26 +506,33 @@ describe("Fyralis product shell", () => {
     await user.keyboard("{Enter}");
     const answer = await screen.findByRole("region", { name: "Ask result" });
     const paragraph = answer.querySelector(".answer-segment")! as HTMLElement;
-    expect(within(paragraph).getByText(
-      /Legal review still does not establish launch or exception approval/i,
-    )).toBeVisible();
-    expect(screen.getByText("Why is Atlas blocked?")).toBeVisible();
-    await user.click(within(answer).getByRole("button", { name: "Atlas launch review ↗" }));
-    expect(await screen.findByRole("dialog", { name: "Original source" }))
-      .toHaveTextContent("Legal approval for the launch exception has not been recorded.");
-    await user.click(screen.getByRole("button", { name: "Close source" }));
     expect(
-      screen.getByRole("button", { name: /Ask another question/i }),
+      within(paragraph).getByText(
+        /Legal review still does not establish launch or exception approval/i,
+      ),
     ).toBeVisible();
+    expect(screen.getByText("Why is Atlas blocked?")).toBeVisible();
+    await user.click(
+      within(answer).getByRole("button", { name: "Atlas launch review ↗" }),
+    );
+    expect(
+      await screen.findByRole("dialog", { name: "Original source" }),
+    ).toHaveTextContent(
+      "Legal approval for the launch exception has not been recorded.",
+    );
+    await user.click(screen.getByRole("button", { name: "Close source" }));
+    expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toBeVisible();
   });
 
   it("does not use an unrelated mock source to answer a new question", async () => {
     const user = userEvent.setup();
     await renderApp();
     await user.click(
-      (await screen.findAllByRole("button", {
-        name: /Ask about your company/i,
-      }))[0],
+      (
+        await screen.findAllByRole("button", {
+          name: /Ask about your company/i,
+        })
+      )[0],
     );
     await user.type(
       screen.getByRole("textbox", { name: "Ask Fyralis" }),
@@ -494,12 +551,15 @@ describe("Fyralis product shell", () => {
     const user = userEvent.setup();
     await renderApp();
     await user.click(
-      (await screen.findAllByRole("button", {
-        name: /Ask about your company/i,
-      }))[0],
+      (
+        await screen.findAllByRole("button", {
+          name: /Ask about your company/i,
+        })
+      )[0],
     );
-    await user.click(
-      screen.getByRole("button", { name: "Show what needs attention" }),
+    await user.type(
+      screen.getByRole("textbox", { name: "Ask Fyralis" }),
+      "What needs attention?{Enter}",
     );
     expect(
       await screen.findByRole("region", { name: "Ask result" }),
@@ -516,9 +576,11 @@ describe("Fyralis product shell", () => {
     const user = userEvent.setup();
     await renderApp();
     await user.click(
-      (await screen.findAllByRole("button", {
-        name: /Ask about your company/i,
-      }))[0],
+      (
+        await screen.findAllByRole("button", {
+          name: /Ask about your company/i,
+        })
+      )[0],
     );
     const input = screen.getByRole("textbox", { name: "Ask Fyralis" });
     await user.clear(input);
@@ -544,21 +606,28 @@ describe("Fyralis product shell", () => {
     await user.click(
       await screen.findByRole("button", { name: "Ask Fyralis" }),
     );
-    await user.click(screen.getByRole("button", { name: "Pin this goal" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Ask Fyralis" }),
+      "Pin this Goal{Enter}",
+    );
 
     const result = await screen.findByRole("region", { name: "Ask result" });
-    expect(within(result).getByRole("region", { name: "Proposed change" })).toBeVisible();
     expect(
-      within(result).getByText("Pin this goal?"),
+      within(result).getByRole("region", { name: "Proposed change" }),
     ).toBeVisible();
+    expect(within(result).getByText("Pin this goal?")).toBeVisible();
     expect(
       screen.queryByRole("button", { name: "Unpin goal" }),
     ).not.toBeInTheDocument();
 
     await user.click(within(result).getByRole("button", { name: "Confirm" }));
-    await user.click(within(result).getByRole("button", { name: "Back from Ask result" }));
+    await user.click(
+      within(result).getByRole("button", { name: "Back from Ask result" }),
+    );
     await user.click(screen.getByText("Goal options"));
-    expect(await screen.findByRole("button", { name: "Unpin goal" })).toBeVisible();
+    expect(
+      await screen.findByRole("button", { name: "Unpin goal" }),
+    ).toBeVisible();
   });
 
   it("does not offer a Next refresh shortcut for an earlier assessment", async () => {
@@ -570,7 +639,9 @@ describe("Fyralis product shell", () => {
       }),
     );
     await user.click(screen.getByText("Sources, history and more detail"));
-    expect(screen.queryByRole("button", { name: "Refresh next" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Refresh next" }),
+    ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
     expect(
       screen.queryByRole("button", { name: "Propose refresh Next" }),

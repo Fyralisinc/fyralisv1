@@ -507,7 +507,14 @@ class CapabilityInquiryService:
                     text=request.response_text,
                     snapshot=frozen,
                     evidence_ids=tuple(EvidenceId(r[0]) for r in sources),
-                    object_ids=tuple(o.object_id for o in context.owner_candidates),
+                    object_ids=tuple(
+                        sorted(
+                            {
+                                *(o.object_id for o in context.owner_candidates),
+                                question.recipient_object_id,
+                            }
+                        )
+                    ),
                     attributes=(
                         ("request_digest", _digest(request.model_dump(mode="json"))),
                         ("authenticated_principal_id", str(principal.principal_id)),

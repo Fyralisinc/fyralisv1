@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import type { DraftRecovery as Recovery } from "./goalReplies";
 import { useDraftRecovery } from "./GoalDrafts";
 import { useDialogFocus } from "./useDialogFocus";
 import "../design/draft-recovery.css";
@@ -7,10 +8,12 @@ export function DraftRecovery({
   onClose,
   onOpenGoal,
   onResumeGoal,
+  onResumeConversation,
 }: {
   onClose: () => void;
   onOpenGoal: (id: string) => void;
   onResumeGoal?: (id?: string) => void;
+  onResumeConversation?: (draft: Recovery) => void;
 }) {
   const drafts = useDraftRecovery();
   const ref = useRef<HTMLElement>(null);
@@ -48,11 +51,18 @@ export function DraftRecovery({
           return (
             <article key={key}>
               <h3>{draft.title}</h3>
-              <textarea
-                aria-label={`Saved writing: ${draft.title}`}
-                value={draft.content}
-                readOnly
-              />
+              <details className="draft-exact-text">
+                <summary>
+                  {draft.content.length > 140
+                    ? draft.content.slice(0, 140) + "…"
+                    : draft.content}
+                </summary>
+                <textarea
+                  aria-label={`Saved writing: ${draft.title}`}
+                  value={draft.content}
+                  readOnly
+                />
+              </details>
               <div className="draft-recovery-actions">
                 <button
                   onClick={async () => {
@@ -69,16 +79,32 @@ export function DraftRecovery({
                 >
                   Copy draft
                 </button>
-                {draft.resume && onResumeGoal && (
-                  <button
-                    onClick={() => {
-                      onClose();
-                      onResumeGoal(draft.goalId);
-                    }}
-                  >
-                    Resume goal draft
-                  </button>
-                )}
+                {(draft.resume === "ask" ||
+                  draft.resume === "goal-conversation") &&
+                  onResumeConversation && (
+                    <button
+                      className="primary"
+                      onClick={() => {
+                        drafts.openConversation(draft);
+                        onClose();
+                        onResumeConversation(draft);
+                      }}
+                    >
+                      Resume conversation
+                    </button>
+                  )}
+                {(draft.resume === "goal-edit" ||
+                  draft.resume === "goal-create") &&
+                  onResumeGoal && (
+                    <button
+                      onClick={() => {
+                        onClose();
+                        onResumeGoal(draft.goalId);
+                      }}
+                    >
+                      Resume goal draft
+                    </button>
+                  )}
                 {draft.goalId && (
                   <button
                     onClick={() => {

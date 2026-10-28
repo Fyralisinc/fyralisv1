@@ -1,0 +1,57 @@
+{
+  "requirement": "Styled native company Work surface with existing controls and preserved saved work",
+  "work": {
+    "status": "completed",
+    "version": 29,
+    "unchanged_on_restart": true
+  },
+  "initial_demo": {
+    "authored_ask_calls": 1,
+    "authored_work_calls": 6,
+    "physical_model_calls": 0,
+    "external_attempts": 0
+  },
+  "final_host": {
+    "authored_ask_calls": 0,
+    "authored_work_calls": 0,
+    "prior_authored_work_calls": 6,
+    "physical_model_calls": 0,
+    "external_attempts": 0,
+    "source_matches_loaded_candidate": true,
+    "errors": []
+  },
+  "served_client": {
+    "script": "index-B-rgsEDB.js",
+    "style": "index-JRhUo7P3.css"
+  },
+  "browser_checks": [
+    "company-scoped Ask",
+    "small saved plan",
+    "completed local supplier work",
+    "source preview",
+    "teaching start/stop/form without saving",
+    "1280, 671 and 390px layout",
+    "no horizontal overflow at 390px",
+    "fresh process readback, exact native Work",
+    "zero browser console errors"
+  ],
+  "checks": {
+    "targeted_work_tests": 31,
+    "frontend_build": "passed"
+  },
+  "retained_use": {
+    "database": "fyralis_modular_app_bc5ecb094d73",
+    "reason": "active human UX demo; shared with original finite owner",
+    "owner_receipts": "/Users/rachinkalakheti/fyralis-company-harness-demo-20261026-01",
+    "active_host": "http://127.0.0.1:5202",
+    "final_host_lifetime_seconds": 17400
+  },
+  "files": {
+    "web/src/app/WorkHub.tsx": "feb1958671b2371e5ad05e2eff332d202c76689db712cb062cea1cf11d7fde71",
+    "web/src/app/WorkReceipt.tsx": "392be3a4f25d8cd480f2c69cefcf4f249d527e59fc77f5207fee5c5eb1797156",
+    "web/src/app/App.tsx": "c042afac5e6926fe0d1618808e4abf67c7a230c2f9cffa60a072772b94d6bfdb",
+    "web/src/design/work.css": "0fa36b1a2114212fd3bedb779b387fba2655ae55e14e7bc446d56a8d263301a2",
+    "web/dist/assets/index-B-rgsEDB.js": "6d370d4f222fb223bde9beb04faa1e9a9fadfc33f30927eed950ffba639c10c9",
+    "web/dist/assets/index-JRhUo7P3.css": "41ca142d7de973a059f2107eac01dfb6bfe73fe62e122fd29f43c5b5322ee0e8"
+  }
+}

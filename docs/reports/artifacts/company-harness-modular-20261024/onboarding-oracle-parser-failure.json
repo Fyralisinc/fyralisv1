@@ -1,0 +1,27 @@
+{
+  "tables": [],
+  "onboarding": [
+    {
+      "checks": {
+        "docx_original_text": false,
+        "pdf_original_text": true,
+        "markdown_original_text": true,
+        "docx_explicit_owner": true,
+        "pdf_explicit_owner": true,
+        "markdown_explicit_owner": true
+      },
+      "correct": false,
+      "source_text": "Alpen onboarding handoff Use the existing security onboarding checklist. Owner: unknown",
+      "output_text": {
+        "docx": "Alpen onboarding handoff Source guidance Alpen onboarding handoffUse the existing security onboarding checklist.Owner: unknown Confirmed owner: Preparer.",
+        "pdf": "Alpen onboarding handoff Source guidance Alpen onboarding handoff Use the existing security onboarding checklist. Owner: unknown Confirmed owner: Preparer.",
+        "markdown": "# Alpen onboarding handoff ## Source guidance Alpen onboarding handoff Use the existing security onboarding checklist. Owner: unknown Confirmed owner: Preparer."
+      },
+      "limit": "Exact original text/owner retained; writing quality and visual layout are separate."
+    }
+  ],
+  "releases": [],
+  "oracle_sha256": "e04e1247fb5bcc9ac002a467ca189f7d928ca10a81fdc083824d825e208517c8",
+  "inventory_sha256": "f6ce669679e1a1967920f74c9bf2499ddc6533c5a61540e6faebbdf99f02a960",
+  "pass": false
+}

@@ -3,7 +3,7 @@ import json
 import re
 import unicodedata
 from collections.abc import Callable
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Protocol, cast
 
@@ -1293,8 +1293,15 @@ class PostgresObjectLocalStateStore:
             raise ValueError("question State entry limit is outside the supported bound")
         if not 256 <= max_characters <= MAX_QUESTION_STATE_CHARACTERS:
             raise ValueError("question State character limit is outside the supported bound")
+        from fyralis.semantic_loop.question_intent import (
+            recent_company_question,
+            state_retrieval_question,
+        )
+
+        question = state_retrieval_question(question)
+        recent_company = recent_company_question(question)
         if (self._embedding_transport is not None and not candidate_entry_version_ids
-                and embedding_discovery):
+                and embedding_discovery and not recent_company):
             from fyralis.semantic_loop.state_discovery import discover_state
 
             return discover_state(
@@ -1360,6 +1367,17 @@ class PostgresObjectLocalStateStore:
                            aliases.aliases AS object_aliases,
                            entry.entry_id AS candidate_entry_id,
                            entry.entry_version_id AS candidate_entry_version_id,
+                           CASE WHEN %s THEN (
+                               SELECT max(coalesce(e.source_updated_at, e.source_created_at))
+                               FROM evidence.items e
+                               WHERE e.tenant_id = entry.tenant_id
+                                 AND e.evidence_id = ANY(entry.basis_evidence_ids)
+                                 AND NOT EXISTS (
+                                     SELECT 1 FROM jsonb_array_elements(e.attributes) AS flag
+                                     WHERE flag->>0 = 'quality.ambiguous_event_time'
+                                       AND lower(flag->>1) IN ('1', 'true', 'yes')
+                                 )
+                           ) END AS source_time,
                            latest.object_id = ANY(%s::text[]) AS seeded,
                            latest.object_id IN (SELECT object_id FROM named_objects) AS named,
                            ts_rank_cd(
@@ -1407,7 +1425,7 @@ class PostgresObjectLocalStateStore:
                       AND entry.dimension IS NOT NULL
                       AND entry.statement IS NOT NULL
                       AND (
-                          entry.entry_version_id=ANY(%s)
+                          %s OR entry.entry_version_id=ANY(%s)
                           OR latest.object_id = ANY(%s::text[])
                           OR latest.object_id IN (SELECT object_id FROM named_objects)
                           OR entry.grounded_object_ids && ARRAY(SELECT object_id FROM named_objects)
@@ -1430,8 +1448,9 @@ class PostgresObjectLocalStateStore:
                 )
                 SELECT *
                 FROM candidates
-                ORDER BY named DESC, seeded DESC,
+                ORDER BY source_time DESC NULLS LAST,
                          array_position(%s::text[],candidate_entry_version_id) ASC NULLS LAST,
+                         named DESC, seeded DESC,
                          lexical_rank DESC, dimension_rank DESC,
                          created_at DESC, access_scope_digest,
                          object_id, candidate_entry_id
@@ -1452,6 +1471,7 @@ class PostgresObjectLocalStateStore:
                     snapshot.frozen_at,
                     snapshot.object_cutoff_version,
                     snapshot.object_cutoff_version,
+                    recent_company,
                     [str(item) for item in seed_object_ids],
                     tsquery,
                     tsquery,
@@ -1462,6 +1482,7 @@ class PostgresObjectLocalStateStore:
                     sorted(principal.compartments),
                     str(principal.principal_id),
                     sorted(principal.compartments),
+                    recent_company,
                     list(candidate_entry_version_ids),
                     [str(item) for item in seed_object_ids],
                     tsquery,
@@ -1486,13 +1507,18 @@ class PostgresObjectLocalStateStore:
             # never publish their names, dimensions or presence through coverage metadata.
             eligible: list[tuple[tuple[ObjectId, str, str], list[ObjectLocalStateEntryRecord]]] = []
             visible_object_ids: set[ObjectId] = set()
+            # Authorize the recalled set once, including complete support closure. Loading
+            # it separately for every owner made broad reads an unnecessary N+1 query loop.
+            visible_by_id = {
+                entry.entry_version_id: entry
+                for entry in _visible_entry_records_at_snapshot(
+                    cursor, tenant_id, principal, snapshot,
+                    tuple(dict.fromkeys(row["candidate_entry_version_id"] for row in rows)),
+                )
+            }
             for head, entry_version_ids in ranked_by_head.items():
                 if head[0] in visible_object_ids:
                     continue
-                visible = _visible_entry_records_at_snapshot(
-                    cursor, tenant_id, principal, snapshot, tuple(entry_version_ids)
-                )
-                visible_by_id = {item.entry_version_id: item for item in visible}
                 dimensions: set[str] = set()
                 entries: list[ObjectLocalStateEntryRecord] = []
                 for version in entry_version_ids:
@@ -1563,9 +1589,44 @@ class PostgresObjectLocalStateStore:
                     )
                 )
 
+            # Topical nominations precede other entries about the same explicit subject;
+            # matching a company name alone must not displace the requested topic.
             # A subject prioritizes its linked neighborhood, never removes other topical
             # candidates. Comparisons and implicit company dependencies need that recall.
-            rows.sort(key=subject_priority, reverse=True)
+            if recent_company:
+                # Source time describes the learned observation. Assimilation/processing
+                # time and similarity to the word "recent" cannot establish recency.
+                rows.sort(key=lambda row: (
+                    authorized_entries[str(row["candidate_entry_version_id"])][1].effective_at
+                    or datetime.min.replace(tzinfo=UTC)
+                ) if str(row["candidate_entry_version_id"]) in authorized_entries
+                    else datetime.min.replace(tzinfo=UTC), reverse=True)
+                # One large recently captured document is not many independent company
+                # developments. Cover distinct originals before adding their other facets.
+                cursor.execute(
+                    "SELECT evidence_id,source_locator FROM evidence.items "
+                    "WHERE tenant_id=%s AND evidence_id=ANY(%s)",
+                    (str(tenant_id), list({str(evidence_id)
+                        for _, entry in authorized_entries.values()
+                        for evidence_id in entry.full_support_evidence_ids})),
+                )
+                originals = {row["evidence_id"]: row["source_locator"] for row in cursor.fetchall()}
+                seen: dict[str, int] = {}
+                breadth_order: dict[str, int] = {}
+                for row in rows:
+                    version = str(row["candidate_entry_version_id"])
+                    pair = authorized_entries.get(version)
+                    if pair is None:
+                        continue
+                    sources = {originals.get(str(e), str(e))
+                               for e in pair[1].full_support_evidence_ids}
+                    breadth_order[version] = max((seen.get(s, 0) for s in sources), default=0)
+                    for source in sources:
+                        seen[source] = seen.get(source, 0) + 1
+                rows.sort(key=lambda row: breadth_order.get(
+                    str(row["candidate_entry_version_id"]), len(rows)))
+            else:
+                rows.sort(key=subject_priority, reverse=True)
             # Pack individual entries in their ranked order. A second relevant dimension
             # must not lose to unrelated owners merely to distribute the context evenly.
             for row in rows:

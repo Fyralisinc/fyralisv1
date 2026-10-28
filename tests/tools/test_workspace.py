@@ -88,3 +88,13 @@ def test_artifact_correction_readback_replay_scope_and_repository(tmp_path, acti
     (tmp_path / "review.md").write_text("changed\n")
     diff = call("repository.diff", "diff")
     assert diff.status == "completed" and "changed" in json.loads(diff.data_json)["content"]
+    original = tmp_path.parent / (tmp_path.name + "-original")
+    tmp_path.rename(original)
+    tmp_path.symlink_to(original, target_is_directory=True)
+    try:
+        denied = call("repository.inspect", "root-replaced")
+        assert denied.status == "rejected" and denied.feedback.code == "operation_failed"
+    finally:
+        tmp_path.unlink()
+        original.rename(tmp_path)
+    assert call("repository.inspect", "root-replaced").status == "completed"

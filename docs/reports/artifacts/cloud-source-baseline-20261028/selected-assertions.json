@@ -1,0 +1,418 @@
+{
+  "tests/answering/test_product_state_first.py": [
+    "test_full_packet_search_budget_corrects_before_consuming_search_allowance",
+    "test_initial_source_budget_leaves_room_for_both_native_search_rounds",
+    "test_nominated_state_originals_release_without_broad_bootstrap"
+  ],
+  "tests/answering/test_release_digest.py": [
+    "test_native_release_jsonb_nested_work_values_read_and_strict_legacy_signatures"
+  ],
+  "tests/app/test_inquiry_update_handoff.py": [
+    "test_identity_activated_inquiry_is_delivered_before_update_and_replay",
+    "test_missed_inquiry_selection_publishes_state_goal_progress_and_replays",
+    "test_selected_inquiry_survives_publication_rollback_and_saved_candidate_recovery",
+    "test_selection_reauthorization_blocks_revoked_replay_or_recovery",
+    "test_selection_shares_activation_budget_and_default_lookup_is_reuse_only",
+    "test_unavailable_selection_rejects_without_publication"
+  ],
+  "tests/app/test_shared_identity_batch.py": [
+    "test_actual_search_is_shared_with_identity_and_state_and_not_repeated",
+    "test_cached_batch_context_rejects_document_revocation",
+    "test_changed_source_order_is_not_a_new_batch",
+    "test_creation_performs_missing_novelty_lookup_without_model_roundtrip",
+    "test_frozen_bootstrap_is_reused_but_identity_refreshes_it",
+    "test_invalid_identity_and_concurrent_writes_cannot_enter_shared_state",
+    "test_later_batch_source_can_ground_earlier_short_name_without_search",
+    "test_real_prior_state_is_selected_and_only_changed_question_is_revised",
+    "test_restart_after_accepted_checkpoint_does_not_duplicate_effects",
+    "test_search_receipt_survives_provider_failure_before_identity_acceptance",
+    "test_shared_batch_canonicalizes_tied_routes_and_replays",
+    "test_shared_full_name_lookup_refreshes_for_earlier_source",
+    "test_shared_lookup_pages_past_128_and_replay_preserves_issued_candidates",
+    "test_two_sources_reuse_new_identity_write_state_and_replay",
+    "test_unpublished_state_checkpoint_survives_batch_restart"
+  ],
+  "tests/capabilities/test_inquiry_loop.py": [
+    "test_gap_question_human_intake_capability_revision_and_reassessment"
+  ],
+  "tests/execution/test_ask_work_values.py": [
+    "test_build_tool_values_share_native_builder_and_cannot_override_host_authority",
+    "test_ordinary_ask_values_correct_into_bounded_native_maintenance_and_replay"
+  ],
+  "tests/execution/test_company_work_installation.py": [
+    "test_normal_install_upload_journal_replay_read_authority_and_restart"
+  ],
+  "tests/execution/test_condition_observer.py": [
+    "test_native_sources_correction_history_withdrawal_and_mid_check_race"
+  ],
+  "tests/execution/test_conditions.py": [
+    "test_cursor_conflict_duplicate_lower_unrelated_and_fake_refresh",
+    "test_digest_and_source_compartment_closure_cannot_be_fabricated",
+    "test_expiry_missing_stale_incomplete_and_known_failure_precedence",
+    "test_two_checks_for_one_subject_correct_then_ready_and_changed_success_invalidates"
+  ],
+  "tests/execution/test_conditions_installation.py": [
+    "test_expired_installed_human_wait_never_becomes_freshness_permission",
+    "test_installed_neutral_report_change_outage_correction_restart_stop_and_expiry"
+  ],
+  "tests/execution/test_configured_request_gap.py": [
+    "test_reviewed_gathering_binding_corrects_native_terms_and_completes_without_commitment"
+  ],
+  "tests/execution/test_demonstrations.py": [
+    "test_native_demonstration_custody_replay_attribution_and_correction"
+  ],
+  "tests/execution/test_format_handoffs.py": [
+    "test_native_table_to_document_wrong_source_missing_parent_and_corrected_handoff"
+  ],
+  "tests/execution/test_handoffs.py": [
+    "test_native_plan_handoff_rejection_explicit_correction_materialization_and_completion"
+  ],
+  "tests/execution/test_modular_building.py": [
+    "test_normal_work_building_wrong_candidate_correction_qualification_original_scope_and_replay"
+  ],
+  "tests/execution/test_modular_company_preparation.py": [
+    "test_native_binding_handoffs_wrong_test_revision_human_correction_and_same_work",
+    "test_native_seed_three_bindings_and_two_unrelated_ordinary_workflows"
+  ],
+  "tests/execution/test_modular_company_sessions.py": [
+    "test_native_observer_identity_reopens_read_only_without_tool_grants"
+  ],
+  "tests/execution/test_modular_maintained_work.py": [
+    "test_native_worker_keeps_supplier_report_current_with_original_mandate"
+  ],
+  "tests/execution/test_modular_measurements.py": [
+    "test_supplier_manifest_native_reopen_preserves_original_clock_and_sequence",
+    "test_supplier_measurement_reads_whole_xlsx_and_independent_overdue_only_policy"
+  ],
+  "tests/execution/test_modular_origins.py": [
+    "test_goal_next_product_launch_wrong_digest_corrected_defaults_native_completion_replay",
+    "test_request_native_assess_commit_launch_corrected_defaults_report_accept_and_replay"
+  ],
+  "tests/execution/test_modular_release_conditions.py": [
+    "test_native_neutral_release_r3_r4_same_mandate"
+  ],
+  "tests/execution/test_modular_teaching.py": [
+    "test_app_capture_native_state_learning_same_capability_and_held_out_transfer"
+  ],
+  "tests/execution/test_onboarding_preview.py": [
+    "test_long_onboarding_waits_then_narrowed_source_completes_under_original_limits"
+  ],
+  "tests/execution/test_parameterized_preparation.py": [
+    "test_ambiguity_literal_type_and_stale_reference_correct_before_native_issue",
+    "test_neutral_maintenance_end_correction_subject_scope_and_exact_replay",
+    "test_race_lost_submission_full_command_replay_custody_and_forgery",
+    "test_reviewed_literal_argument_is_immutable_at_admission",
+    "test_same_template_two_cases_plans_corrects_arguments_and_completes"
+  ],
+  "tests/execution/test_preparation_contracts.py": [
+    "test_draft_step_codec_is_distinct_and_legacy_bytes_stay_exact",
+    "test_handoff_schema_checks_real_artifact_shape_not_only_object_type",
+    "test_legacy_binding_codec_keeps_exact_stored_bytes_and_requires_new_marker",
+    "test_qualified_steps_do_not_collide_and_literal_policy_is_closed_data"
+  ],
+  "tests/execution/test_saved_work_read.py": [
+    "test_saved_reader_is_database_readonly_and_ordinary_read_still_expires",
+    "test_saved_reader_rechecks_native_input_authority_and_recovers_same_frame"
+  ],
+  "tests/execution/test_sourced_improvement.py": [
+    "test_native_matched_later_cases_adoption_correction_regression_and_withdrawal"
+  ],
+  "tests/execution/test_work_provider.py": [
+    "test_completion_step_key_feedback_corrects_through_native_transport_and_runner",
+    "test_work_transport_closes_schema_and_exposes_only_typed_decision"
+  ],
+  "tests/execution/test_workflow_authoring.py": [
+    "test_canonical_descriptions_pack_full_rules_and_limits_without_truncation",
+    "test_check_rule_requires_its_exact_covered_check_not_an_unrelated_positive_predicate",
+    "test_five_parts_compile_to_existing_recipe_without_canonical_capability",
+    "test_installed_verifier_can_require_companion_coverage_and_unresolved_question_blocks_trial",
+    "test_model_cannot_make_wrong_report_pass_by_selecting_false_or_untrusted_check",
+    "test_pretrial_feedback_preserves_canonical_description_bounds",
+    "test_pretrial_preserves_64_slots_and_bounds_grouped_canonical_transfer_descriptions",
+    "test_pretrial_reports_input_descriptions_only_when_packed_canonical_bounds_are_exceeded",
+    "test_pretrial_step_action_and_input_descriptions_fit_canonical_publication",
+    "test_review_has_exact_digest_and_preserves_all_actions_and_material_effects",
+    "test_selection_does_not_choose_lone_unrelated_method_and_rejects_unissued_refs",
+    "test_step_dependencies_are_explicit_and_ordered_before_compilation",
+    "test_unavailable_tool_hidden_effect_and_unsupported_rule_remain_actionable_gaps",
+    "test_wrong_pointer_gives_editable_path_then_explicit_correction_compiles"
+  ],
+  "tests/execution/test_workflow_authoring_native.py": [
+    "test_completed_document_verifier_reads_native_human_custody_without_recursive_results",
+    "test_normal_host_trial_reader_uses_same_admission_and_preserves_accepted_history",
+    "test_wrong_pointer_and_weakened_check_correct_then_native_repository_trial"
+  ],
+  "tests/execution/test_workflow_authoring_reuse.py": [
+    "test_case_exception_cannot_replace_saved_method_and_future_refinement_revises_same_canonical_id",
+    "test_native_promotion_recovers_then_use_only_employee_materializes_distinct_local_version",
+    "test_policy_digest_is_stable_across_fresh_python_hash_seeds",
+    "test_recorded_approval_advances_once_and_rejects_other_changes_until_settled"
+  ],
+  "tests/execution/test_workflow_authoring_service.py": [
+    "test_case_correction_keeps_old_trial_custody_and_new_review_admits_fresh_work",
+    "test_exhausted_compiler_repair_budget_preserves_rejected_receipt_without_another_contact",
+    "test_native_teaching_feedback_correction_trial_replay_and_fresh_saved_read",
+    "test_trial_admission_after_tool_revocation_recovers_same_command_when_exact_grant_restored"
+  ],
+  "tests/execution/test_workflow_conversation.py": [
+    "test_client_context_cannot_issue_a_reference_but_explicit_current_id_can",
+    "test_current_owned_workflow_directive_records_only_a_pending_native_instruction",
+    "test_missing_ambiguous_method_teaches_but_denial_does_not",
+    "test_questions_quotes_hypotheticals_and_ambiguous_scope_do_not_record",
+    "test_saved_workflow_read_only_rehydrates_authorized_projection",
+    "test_unavailable_projection_recovers_but_internal_read_fault_is_not_absence",
+    "test_wire_optional_old_bytes_closed_verbatim_and_single_operation"
+  ],
+  "tests/execution/test_workflow_learning_native.py": [
+    "test_distinct_native_learning_principal_preserves_operator_actions_and_source_disclosure",
+    "test_exact_teaching_frontier_preserves_old_bytes_and_rejects_ordinary_scope",
+    "test_reviewed_method_native_publication_replays_without_contacts_or_ordinary_checkpoint_changes"
+  ],
+  "tests/execution/test_workflow_policy_scope.py": [
+    "test_broader_host_cannot_admit_out_of_policy_trial_then_explicit_case_correction_completes",
+    "test_policy_effect_filter_and_existing_unactivated_binding_authority_are_distinct"
+  ],
+  "tests/execution/test_workflow_qualification.py": [
+    "test_method_digest_preserves_rules_but_allows_fresh_case_source_identity",
+    "test_native_case_labels_correct_restore_and_superseded_source_fail_without_reexecution"
+  ],
+  "tests/execution/test_workflow_selected_recovery.py": [
+    "test_known_selection_is_checkpointed_before_post_contact_authority_check",
+    "test_missing_case_input_and_lost_issuance_recover_same_selected_method",
+    "test_private_catalog_entry_does_not_block_an_authorized_method_or_hide_internal_faults"
+  ],
+  "tests/execution/test_workflow_selection_native.py": [
+    "test_lone_unrelated_candidate_does_not_run"
+  ],
+  "tests/goals/test_goal_preparation_latency.py": [
+    "test_next_preparation_and_source_context_do_not_discard_bootstraps"
+  ],
+  "tests/goals/test_question_receipts.py": [
+    "test_old_terminal_without_closure_remains_ordinary_qa_only",
+    "test_receipt_answer_and_view_binding",
+    "test_receipt_json_roundtrip_and_exact_source_descriptor_recheck",
+    "test_recovered_coverage_reads_both_legacy_receipts_and_keeps_v2_strict",
+    "test_release_receipt_search_closure_and_zero_provider_cache_read",
+    "test_uncited_input_revocation_blocks_cached_answer",
+    "test_uncited_inquiry_support_and_revision_are_part_of_release",
+    "test_uncited_search_result_revoked_before_first_release_fails_closed"
+  ],
+  "tests/product/test_artifacts.py": [
+    "test_authenticated_http_native_uploader_preview_download_restart_denial_restoration",
+    "test_native_original_occurrence_custody_survives_stripped_refs_and_http",
+    "test_normal_http_artifact_reads_require_exact_native_tool_grants"
+  ],
+  "tests/product/test_company_work_preview.py": [
+    "test_finite_worker_requires_explicit_start_and_closes_without_resuming",
+    "test_normal_reviewed_authoring_config_installs_native_services_without_grants_or_contacts",
+    "test_ordinary_cli_native_http_work_shares_allowance_and_reopens_without_effects",
+    "test_reviewed_config_cannot_install_company_facts_or_defaults",
+    "test_work_only_wrapper_preserves_company_boundary_and_exact_launch_routes"
+  ],
+  "tests/product/test_context_entry_pages.py": [
+    "test_company_continues_entries_then_objects_without_loss",
+    "test_continuation_reauthorizes_and_rejects_scope_or_version_change",
+    "test_goal_uses_actual_impact_not_shared_owner_and_pages_entries"
+  ],
+  "tests/product/test_local_preview_session.py": [
+    "test_direct_access_cannot_be_configured_for_a_non_preview_origin",
+    "test_direct_session_stays_local_and_rejects_foreign_bootstrap",
+    "test_local_open_issues_existing_session_without_secret_then_corrects_csrf",
+    "test_local_preview_ports_do_not_replace_each_others_browser_session",
+    "test_local_session_uses_actual_preview_wrapper_and_preserves_read_only_scope"
+  ],
+  "tests/product/test_preview_read_admission.py": [
+    "test_bulk_reads_leave_native_workers_for_goal_source_ask_and_static_and_skip_abandoned_queue"
+  ],
+  "tests/product/test_product_read_repairs.py": [
+    "test_adopted_child_survives_a_different_latest_recommendation",
+    "test_assessment_publication_updates_product_token_without_goal_revision",
+    "test_company_entry_pages_preserve_context_without_inventing_unassessed_goal_impact",
+    "test_search_paging_direct_changes_and_personal_coverage"
+  ],
+  "tests/product/test_state_issued_goal_interventions.py": [
+    "test_state_issued_person_survives_saved_gap_reads"
+  ],
+  "tests/product/test_unified_ask.py": [
+    "test_bad_message_passage_receives_native_feedback_and_corrects_before_one_report",
+    "test_company_name_cannot_crowd_out_the_nominated_question_topic",
+    "test_host_loss_after_native_report_recovers_exact_answer_without_another_model_call",
+    "test_lost_report_acknowledgement_recovers_one_native_report_without_new_generation",
+    "test_native_mixed_or_nonreport_turn_replays_and_opens_its_sources",
+    "test_new_named_state_is_discovered_without_being_in_embedding_nominations",
+    "test_question_snapshot_tolerates_later_reports_but_rejects_changed_existing_processing",
+    "test_report_denial_preserves_answer_and_does_not_append_source",
+    "test_report_processing_advertises_only_its_admitted_goal_lookup",
+    "test_rescoped_report_attempt_survives_host_loss_and_a_later_goal_version",
+    "test_stale_report_basis_is_corrected_in_place_without_regenerating_answer"
+  ],
+  "tests/product/test_workflow_saved_ask.py": [
+    "test_invalid_saved_reply_without_operational_receipt_keeps_original_rejection",
+    "test_saved_work_recovers_without_releasing_invalid_reply_or_regenerating",
+    "test_valid_saved_reply_displays_the_employee_message_without_model_context"
+  ],
+  "tests/product/test_workflow_teaching_preview.py": [
+    "test_authored_preview_obeys_native_search_gate_and_literal_output",
+    "test_corrected_app_proposal_qualifies_without_discarding_earlier_custody"
+  ],
+  "tests/providers/test_ask_responses.py": [
+    "test_api_question_uses_existing_native_decoder_without_cli_or_agent_prompt",
+    "test_embedding_receipts_reserve_without_serializing_independent_queries",
+    "test_inflight_token_reservations_prevent_parallel_budget_overspend",
+    "test_maintenance_cli_and_product_api_share_budget_without_blocking_each_other",
+    "test_parallel_api_reserves_before_contact_without_serializing_network",
+    "test_product_conversation_removes_only_implicit_goal_audit_and_keeps_native_request",
+    "test_source_navigation_reserves_a_read_without_truncating_originals",
+    "test_temporal_synthesis_retains_complete_state_and_compiles_all_support"
+  ],
+  "tests/providers/test_codex_cli.py": [
+    "test_codex_cli_accepts_new_add_and_rejects_legacy_origin",
+    "test_codex_cli_config_defaults_to_sol_medium",
+    "test_codex_cli_config_rejects_blank_required_fields",
+    "test_codex_cli_config_rejects_invalid_effort_and_timeout",
+    "test_codex_cli_exposes_and_parses_one_semantic_object_state_update",
+    "test_codex_cli_omits_reference_modules_that_cannot_affect_the_turn",
+    "test_codex_cli_payload_exposes_affected_existing_write_scope",
+    "test_codex_cli_preserves_whole_claim_support_reason",
+    "test_codex_cli_projects_bounded_history_as_superseded_orientation_only",
+    "test_codex_cli_projects_claim_ceiling_without_origin_permission",
+    "test_codex_cli_projects_exact_signal_semantics_and_authority_ceiling",
+    "test_codex_cli_provider_classifies_failures_without_echoing_stderr",
+    "test_codex_cli_provider_fails_closed_without_echoing_provider_stderr",
+    "test_codex_cli_provider_normalizes_process_failures",
+    "test_codex_cli_provider_projects_only_opaque_frontier_context",
+    "test_codex_cli_provider_projects_only_semantic_context_into_the_prompt",
+    "test_codex_cli_provider_rejects_invalid_final_response",
+    "test_codex_cli_provider_rejects_missing_or_oversized_final_response",
+    "test_codex_cli_provider_renders_capabilities_in_stable_wire_order",
+    "test_codex_cli_provider_round_trips_minimal_investigation_settlement",
+    "test_codex_cli_provider_round_trips_typed_investigation_focus",
+    "test_codex_cli_provider_runs_scientific_learning_stages",
+    "test_codex_cli_provider_satisfies_semantic_model_shape",
+    "test_codex_cli_provider_uses_isolated_schema_constrained_exec",
+    "test_codex_cli_question_cites_opaque_state_support_without_rendering_raw_evidence",
+    "test_codex_cli_rejects_missing_blank_or_oversized_support_reason",
+    "test_codex_cli_timeout_terminates_the_entire_provider_process_group",
+    "test_completed_historical_keep_receipt_retains_empty_default",
+    "test_current_learning_wire_cannot_emit_the_saved_missing_dimension_failure",
+    "test_dossier_projection_renders_records_once_and_accounts_catalog_and_index",
+    "test_goal_gap_state_support_has_the_same_wire_and_decode_boundary_as_the_answer",
+    "test_historical_coherence_findings_decode_without_invented_requirements",
+    "test_historical_object_state_projection_enforces_order_and_turn_bounds",
+    "test_historical_scientific_learning_receipts_are_not_current_outputs",
+    "test_keep_wire_rejects_missing_or_unissued_assessment",
+    "test_provider_preserves_native_author_as_a_separate_issued_object",
+    "test_retired_coherence_request_cannot_generate_provider_work",
+    "test_state_corroboration_does_not_widen_next_or_outcome_basis",
+    "test_state_entry_identity_links_reach_the_rendered_catalog"
+  ],
+  "tests/providers/test_codex_search_mcp.py": [
+    "test_batch_identity_tools_use_resolvable_strict_schemas",
+    "test_cleanup_failure_preserves_primary_provider_failure",
+    "test_concurrent_server_instances_have_independent_ports_and_tokens",
+    "test_evidence_read_errors_are_actionable_safe_and_recorded",
+    "test_goal_lookup_gateway_refreshes_issued_context_and_scopes_rejection",
+    "test_native_material_json_roundtrip_preserves_resumed_inquiry",
+    "test_private_mcp_debug_result_sink_is_disabled_by_default",
+    "test_private_mcp_emits_safe_lifecycle_call_and_debug_result_events",
+    "test_private_mcp_exposes_only_search_and_stays_alive_between_calls",
+    "test_private_mcp_logs_callback_failure_and_shutdown_without_secret",
+    "test_private_mcp_rejects_missing_or_wrong_bearer",
+    "test_provider_timeout_drains_active_mcp_callback_before_recovery",
+    "test_search_breadth_defaults_focused_and_can_expand_the_same_question",
+    "test_search_delivers_context_refresh_after_execution",
+    "test_search_delivery_has_one_material_copy_and_preserves_full_audit"
+  ],
+  "tests/providers/test_company_overview_packet.py": [
+    "test_expanded_packet_keeps_new_subject_and_whole_qualified_answers"
+  ],
+  "tests/providers/test_learning_handles.py": [
+    "test_acknowledgement_keeps_rejection_and_does_not_mutate_audit_receipt",
+    "test_decode_never_guesses_unknown_wrong_kind_or_canonical_input",
+    "test_handles_are_typed_stable_and_source_text_is_not_translated",
+    "test_malformed_fields_survive_for_existing_schema_validation",
+    "test_pass_known_handle_does_not_grant_question_read_authority",
+    "test_real_material_types_round_trip_with_fallback_target_and_history",
+    "test_reference_repair_maps_reference_paths_but_never_quote_paths",
+    "test_schema_enums_match_field_kind_and_do_not_rewrite_descriptions",
+    "test_tuple_read_feedback_uses_existing_handles_without_issuing_rejected_references"
+  ],
+  "tests/providers/test_work_values.py": [
+    "test_actual_responses_request_schema_and_decoder_forward_values_without_cli",
+    "test_native_old_bytes_and_closed_provider_rows_preserve_exact_literal_types"
+  ],
+  "tests/providers/test_workflow_authoring.py": [
+    "test_caller_cannot_attach_a_current_draft_belonging_to_another_native_authoring",
+    "test_generic_proposal_transports_real_inputs_then_explicit_correction_with_no_extra_contact",
+    "test_invalid_proposal_returns_feedback_without_retry_or_identity_substitution",
+    "test_lone_unrelated_method_can_be_rejected_semantically_without_forced_selection",
+    "test_question_and_unsupported_are_proposals_without_a_fabricated_draft",
+    "test_selection_cannot_invent_methods_or_cite_other_methods_metadata"
+  ],
+  "tests/semantic_loop/test_question_state_retrieval_core.py": [
+    "test_focus_keeps_longest_occurrence_and_independent_short_name",
+    "test_focus_preserves_alias_collisions_and_complete_identifiers",
+    "test_issue_key_and_inflection_recall_do_not_confuse_other_tickets",
+    "test_lexical_candidates_preserve_private_support_and_frozen_membership",
+    "test_question_search_adds_lexical_state_without_embeddings_and_replays",
+    "test_question_seed_does_not_infer_oshi_from_koshi",
+    "test_ranked_entries_keep_same_owner_dimensions_and_grounded_companion",
+    "test_targeted_question_search_widens_state_and_replays"
+  ],
+  "tests/semantic_loop/test_recent_company_state.py": [
+    "test_broader_followup_keeps_user_scope_and_excludes_assistant_anchoring",
+    "test_recent_company_intent",
+    "test_recent_large_original_does_not_crowd_out_other_company_events",
+    "test_recent_source_time_not_processing_time_nomination_or_word_similarity",
+    "test_topical_questions_keep_their_ranking"
+  ],
+  "tests/semantic_loop/test_scientific_learning_hypothesis_batch.py": [
+    "test_batch_deduplicates_shared_trajectories_and_round_trips_requests",
+    "test_batch_keeps_search_results_independent",
+    "test_batch_terminal_references_stay_within_each_seed",
+    "test_company_fallback_orientation_survives_batch_and_old_requests"
+  ],
+  "tests/semantic_loop/test_state_discovery.py": [
+    "test_assimilation_retrieves_semantic_neighbors_with_support_only_authority",
+    "test_composition_uses_state_transport_without_raw_evidence_backend",
+    "test_discovery_pages_authorized_candidates_and_stops_before_embedding",
+    "test_equal_lexical_votes_preserve_semantic_ranking",
+    "test_followup_questions_discover_closed_state_sources_and_replay_without_embedding",
+    "test_learning_embeds_independent_questions_and_loads_closed_lineage",
+    "test_private_and_future_states_cannot_displace_or_be_embedded",
+    "test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings"
+  ],
+  "tests/tools/test_artifact_qualification.py": [
+    "test_native_wrong_candidate_corrected_activation_invocation_restart_withdrawal"
+  ],
+  "tests/tools/test_artifacts.py": [
+    "test_derived_custody_physical_currentness_and_revocation",
+    "test_immutable_head_correction_replay_restart_and_a_b_a",
+    "test_installed_workspace_root_cannot_be_replaced_by_symlink",
+    "test_lost_ack_is_read_only_and_unpublished_manifest_is_not_confirmed",
+    "test_tampering_paths_empty_and_bounded_preview"
+  ],
+  "tests/tools/test_document_handoff.py": [
+    "test_last_clause_omission_wrong_owner_lineage_format_and_currentness_cannot_pass",
+    "test_native_owner_required_then_explicit_reply_completes_full_source_readback",
+    "test_owner_from_exact_native_approval_overrides_proposal_and_access_restore_succeeds"
+  ],
+  "tests/tools/test_local_formats.py": [
+    "test_actual_csv_json_xlsx_roundtrip_formula_rejection_and_correction",
+    "test_real_docx_pdf_markdown_extract_literal_content_and_page_sources",
+    "test_structured_table_and_document_previews_keep_json_and_exact_short_unicode",
+    "test_supplier_real_files_reconcile_then_new_receipt_repairs_only_changed_report"
+  ],
+  "tests/tools/test_tabular.py": [
+    "test_limits_duplicate_and_type_recovery",
+    "test_wrong_candidate_corrected_independently_then_useful_values"
+  ],
+  "tests/tools/test_workbench.py": [
+    "test_checkout_lost_ack_exact_pristine_readback_restart_and_native_completion",
+    "test_native_file_discovery_import_export_correction_history_and_restore",
+    "test_native_isolated_branch_bad_patch_correction_checks_packet_replay_cleanup"
+  ],
+  "tests/tools/test_workspace.py": [
+    "test_artifact_correction_readback_replay_scope_and_repository"
+  ]
+}

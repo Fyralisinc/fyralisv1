@@ -1,0 +1,31 @@
+{
+  "make_consolidation_check": "absent; invocation exits 2",
+  "checker_and_manifest": "absent from current and inspected incoming refs",
+  "missing_declared_test_file_paths": [
+    "tests/app/test_alpen_recovery.py",
+    "tests/app/test_alpen_recovery_timing.py",
+    "tests/app/test_alpen_worker.py",
+    "tests/app/test_assimilation_short_references.py",
+    "tests/app/test_batched_resolve_read.py",
+    "tests/app/test_document_continuation.py",
+    "tests/app/test_incremental_tool_context.py",
+    "tests/app/test_shared_evidence_reads.py",
+    "tests/app/test_shared_lookup_refresh.py",
+    "tests/goals/test_goal_continuation_sequences.py",
+    "tests/goals/test_goal_rejection_diagnostics.py",
+    "tests/goals/test_shared_goal_preparation.py",
+    "tests/objects/test_source_scoped_identity.py",
+    "tests/providers/test_assimilation_handles.py",
+    "tests/providers/test_goal_lookup_batch.py",
+    "tests/providers/test_joint_repair_gate.py",
+    "tests/providers/test_native_initial_packet.py",
+    "tests/providers/test_object_lookup_refresh.py",
+    "tests/providers/test_precise_context_delivery.py",
+    "tests/providers/test_precise_repair_feedback.py",
+    "tests/semantic_loop/test_catalog_composition_gate.py",
+    "tests/semantic_loop/test_state_discovery_operation.py",
+    "tests/semantic_loop/test_state_embedding_ranking.py"
+  ],
+  "count": 23,
+  "status": "not passing; no replacement assertion or complete assimilation/current gate claimed"
+}

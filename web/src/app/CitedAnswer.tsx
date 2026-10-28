@@ -15,43 +15,119 @@ function readableText(text: string) {
     );
 }
 
+function readableBlocks(text: string) {
+  return text.split(/\n\s*\n/).map((block, index) => {
+    const lines = block.trim().split("\n");
+    if (lines.every((line) => /^\s*[-*]\s+/.test(line)))
+      return (
+        <ul key={index}>
+          {lines.map((line, i) => (
+            <li key={i}>{readableText(line.replace(/^\s*[-*]\s+/, ""))}</li>
+          ))}
+        </ul>
+      );
+    if (lines.every((line) => /^\s*\d+[.)]\s+/.test(line)))
+      return (
+        <ol key={index}>
+          {lines.map((line, i) => (
+            <li key={i}>{readableText(line.replace(/^\s*\d+[.)]\s+/, ""))}</li>
+          ))}
+        </ol>
+      );
+    // Models sometimes return a long narrative despite a request for short points.
+    // Reflow it without summarizing, deleting words or changing the citation group.
+    const sentences = Array.from(
+      new Intl.Segmenter("en", { granularity: "sentence" }).segment(block),
+      (part) => part.segment,
+    );
+    if (block.length > 650 && sentences.length > 2) {
+      const paragraphs: string[] = [];
+      for (let i = 0; i < sentences.length; i += 2)
+        paragraphs.push(sentences.slice(i, i + 2).join(""));
+      return (
+        <div key={index}>
+          {paragraphs.map((paragraph, i) => (
+            <p key={i}>{readableText(paragraph)}</p>
+          ))}
+        </div>
+      );
+    }
+    return (
+      <p key={index} style={{ whiteSpace: "pre-line" }}>
+        {readableText(block)}
+      </p>
+    );
+  });
+}
+
 export function CitedAnswer({
   segments,
   fallback,
   onOpenEvidence,
   relatedGoals,
+  summary,
 }: {
   segments?: AskResponse["segments"];
   fallback?: string | null;
   onOpenEvidence: (id: string) => void;
   relatedGoals?: (ids: string[]) => ReactNode;
+  summary?: AskResponse["summary_segment"];
 }) {
   const sourceIds = [
     ...new Set(
       segments?.flatMap((part) => part.citations.map((c) => c.evidence_id)),
     ),
   ];
+  if (summary) {
+    const detail = segments?.filter(
+      (segment) => segment.text.trim() !== summary.text.trim(),
+    );
+    const detailFallback =
+      segments?.length || fallback === summary.text ? undefined : fallback;
+    return (
+      <>
+        <CitedAnswer
+          segments={[summary]}
+          onOpenEvidence={onOpenEvidence}
+          relatedGoals={relatedGoals}
+        />
+        {(!!detail?.length || !!detailFallback) && (
+          <details className="answer-detail">
+            <summary>Full saved assessment</summary>
+            <CitedAnswer
+              segments={detail}
+              fallback={detailFallback}
+              onOpenEvidence={onOpenEvidence}
+              relatedGoals={relatedGoals}
+            />
+          </details>
+        )}
+      </>
+    );
+  }
   return segments?.length ? (
     <>
       {segments.map((segment, index) => (
         <div className="answer-segment" key={index}>
-          <p>{readableText(segment.text)}</p>
+          {readableBlocks(segment.text)}
           {segment.citations.length > 0 && (
             <div
               className="answer-sources"
               aria-label={`Sources for paragraph ${index + 1}`}
             >
-              {segment.citations.map((citation) => (
-                <button
-                  key={citation.evidence_id}
-                  className="source-open"
-                  onClick={() => onOpenEvidence(citation.evidence_id)}
-                >
-                  {citation.document_title ??
-                    `Source ${sourceIds.indexOf(citation.evidence_id) + 1}`}{" "}
-                  ↗
-                </button>
-              ))}
+              <SourceDisclosure count={segment.citations.length}>
+                {segment.citations.map((citation) => (
+                  <button
+                    key={citation.evidence_id}
+                    className="source-open"
+                    onClick={() => onOpenEvidence(citation.evidence_id)}
+                  >
+                    {citation.document_title ??
+                      `Source ${sourceIds.indexOf(citation.evidence_id) + 1}`}{" "}
+                    ↗
+                  </button>
+                ))}
+              </SourceDisclosure>
             </div>
           )}
           {relatedGoals?.(
@@ -61,6 +137,23 @@ export function CitedAnswer({
       ))}
     </>
   ) : fallback ? (
-    <p className="answer-segment">{readableText(fallback)}</p>
+    <div className="answer-segment">{readableBlocks(fallback)}</div>
   ) : null;
+}
+
+function SourceDisclosure({
+  count,
+  children,
+}: {
+  count: number;
+  children: ReactNode;
+}) {
+  return count > 2 ? (
+    <details className="answer-sources-disclosure">
+      <summary>{count} supporting sources</summary>
+      <div className="answer-source-buttons">{children}</div>
+    </details>
+  ) : (
+    <>{children}</>
+  );
 }

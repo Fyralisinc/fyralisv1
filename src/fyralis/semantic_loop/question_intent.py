@@ -9,6 +9,43 @@ def _raw_question(question: str) -> str:
     return current.partition("\nSelected pursuit (orientation, not independent Evidence):\n")[0]
 
 
+def broader_state_requested(question: str) -> bool:
+    """An explicit research request, rather than a request for an apology."""
+    raw = _raw_question(question)
+    if re.match(r"\s*(?:please\s+)?(?:don't|dont|do not|avoid|stop)\b", raw, re.I):
+        return False
+    return bool(re.search(r"\b(?:search|look|check|review|consider|investigate)\b", raw, re.I)
+                and re.search(r"\b(?:more|broader|broadly|wider|widely|again|other|all)\b",
+                              raw, re.I))
+
+
+def state_retrieval_question(question: str) -> str:
+    """For a research follow-up, retain user scope without anchoring on an old answer."""
+    if not broader_state_requested(question):
+        return question
+    prior_questions = re.findall(r"(?m)^Question: (.+)$", question)
+    return "\n".join((*prior_questions, _raw_question(question)))
+
+
+def recent_company_question(question: str) -> bool:
+    """Relative-time company overviews need chronological recall, not topical neighbors.
+
+    Topic-specific and explicitly dated comparisons retain their ordinary ranking.
+    This is a retrieval hint only; it never establishes an event's importance or truth.
+    """
+    raw = state_retrieval_question(question)
+    raw = _raw_question(raw)
+    return bool(
+        re.search(r"\b(?:recent|recently|latest|lately|new|now|this week|last week)\b", raw, re.I)
+        and ((re.search(r"\b(?:company|business|organization|organisation|company-wide)\b",
+                        raw, re.I)
+              and re.search(r"\b(?:happened|highlights|developments|updates|news|events|overview)\b"
+                            r"|\b(?:most important|most significant|biggest|matters most)\b",
+                            raw, re.I))
+             or re.search(r"\bwhat(?:'s| is| has)?\s+(?:happened|changed|new)\b", raw, re.I))
+    )
+
+
 def source_references(question: str) -> tuple[str, ...]:
     """The existing exact-source reader accepts up to three user references."""
     references = tuple(dict.fromkeys(

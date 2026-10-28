@@ -9,7 +9,7 @@ from psycopg import Connection
 from psycopg.rows import dict_row
 
 from fyralis.execution.contracts import WorkFrame, WorkInput, WorkRequest
-from fyralis.execution.outcomes import assess_outcome
+from fyralis.execution.maintenance import reassess_maintenance
 from fyralis.foundation import AccessLabel, PrincipalContext, can_read
 from fyralis.tools import canonical_json
 
@@ -138,10 +138,10 @@ class PostgresWorkStore:
                     frame.request.maintenance is not None
                     and frame.request.deadline > now
                     and frame.outcome is not None
+                    and frame.wait is not None
+                    and frame.wait.reason == "external_event"
                 ):
-                    outcome = assess_outcome(
-                        frame.request.maintenance, frame.outcome.observations, (), now
-                    )
+                    outcome = reassess_maintenance(frame, now)
                     frame = frame.model_copy(
                         update={
                             "status": "queued",
@@ -158,13 +158,7 @@ class PostgresWorkStore:
                         conn, principal, row, frame, "freshness_due", fence=row["fence"] + 1
                     )
                 if frame.request.maintenance is not None and frame.outcome is not None:
-                    frame = frame.model_copy(
-                        update={
-                            "outcome": assess_outcome(
-                                frame.request.maintenance, frame.outcome.observations, (), now
-                            )
-                        }
-                    )
+                    frame = frame.model_copy(update={"outcome": reassess_maintenance(frame, now)})
                 frame = frame.model_copy(
                     update={
                         "status": "needs_attention",

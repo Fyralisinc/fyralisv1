@@ -15,7 +15,7 @@ import {
   useSession,
   useStateContext,
 } from "./useProductData";
-import { briefDate, goalTitle, recordExcerpt } from "./goalPresentation";
+import { briefDate, recordExcerpt, goalTitle } from "./goalPresentation";
 import { useGoalDraft } from "./GoalDrafts";
 import { savedGoalReply, type ReplyReceipt } from "./goalReplies";
 import { useDialogFocus } from "./useDialogFocus";
@@ -502,16 +502,11 @@ function Outcome({
               ? "Still observing results"
               : effectLabels[answer.parent_effect.status]}
           </h4>
-          <p>{answer.observation_sufficiency}</p>
           <p>{answer.parent_effect.summary}</p>
-          {answer.disposition === "continue_observing" && (
-            <p className="brief-scope-note">
-              {effectLabels[answer.parent_effect.status]} ·{" "}
-              {answer.disposition_reason}
-            </p>
-          )}
           <details>
-            <summary>Execution and evidence</summary>
+            <summary>Assessment and evidence</summary>
+            <p>{answer.observation_sufficiency}</p>
+            <p>{answer.disposition_reason}</p>
             <p>{answer.execution_summary}</p>
             <p>{answer.immediate_effect.summary}</p>
             <p>{answer.concurrent_changes}</p>
@@ -799,23 +794,41 @@ export function GoalContext({
 }) {
   const [open, setOpen] = useState(false);
   const context = useStateContext(goalId, open);
+  const [visible, setVisible] = useState(3);
+  const loaded =
+    (context.data?.state_changes.length ?? 0) +
+    (context.data?.capabilities.length ?? 0);
   return (
     <details
       className="goal-feedback"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <summary>Company developments and capabilities</summary>
-      {context.isLoading && <p>Reading relevant company context…</p>}
+      <summary>Evidence connected to this goal</summary>
+      {context.isLoading && <p>Reading connected evidence…</p>}
       {context.isError && (
         <p role="alert">
           Company context could not be read.
           <button onClick={() => void context.refetch()}>Try again</button>
         </p>
       )}
-      {context.data?.state_changes.map((change) => (
+      {context.data?.state_changes.slice(0, visible).map((change) => (
         <article key={change.change_id}>
           <strong>{change.object_name}</strong>
-          <p>{change.current_statement}</p>
+          <p>{recordExcerpt(change.current_statement, 280)}</p>
+          {change.current_statement.length > 280 && (
+            <details>
+              <summary>Read full entry</summary>
+              <p>{change.current_statement}</p>
+            </details>
+          )}
+          <small>
+            Connected to:{" "}
+            {change.goal_impacts
+              .flatMap((impact) =>
+                impact.conditions.map((condition) => condition.label),
+              )
+              .join(", ")}
+          </small>
           <small>{briefDate(change.occurred_at)}</small>
           {change.evidence_ids.map((id, i) => (
             <button key={id} onClick={() => onOpenEvidence(id)}>
@@ -824,70 +837,41 @@ export function GoalContext({
           ))}
         </article>
       ))}
-      {context.data?.capabilities.map((item) => (
-        <article key={`${item.object_id}:${item.statement}`}>
-          <strong>{item.statement}</strong>
-          <p>
-            {item.strength} · {item.confidence} confidence
-          </p>
-          {item.evidence_ids.map((id, i) => (
-            <button key={id} onClick={() => onOpenEvidence(id)}>
-              Read source {i + 1}
-            </button>
-          ))}
-        </article>
-      ))}
+      {context.data?.capabilities
+        .slice(0, Math.max(0, visible - context.data.state_changes.length))
+        .map((item) => (
+          <article key={`${item.object_id}:${item.statement}`}>
+            <strong>{item.statement}</strong>
+            <p>
+              {item.strength} · {item.confidence} confidence
+            </p>
+            {item.evidence_ids.map((id, i) => (
+              <button key={id} onClick={() => onOpenEvidence(id)}>
+                Read source {i + 1}
+              </button>
+            ))}
+          </article>
+        ))}
       {context.data &&
         context.data.state_changes.length + context.data.capabilities.length ===
           0 && (
           <p>
-            No developments or capabilities are available in this saved context.
+            No current assessment links company developments or capabilities to
+            this goal. You can explore broader company updates separately.
           </p>
         )}
-      {context.data?.trajectory && (
-        <details>
-          <summary>Context over time</summary>
-          <p className="brief-scope-note">
-            Starting context{" "}
-            {context.data.trajectory.baseline_status === "available"
-              ? "available"
-              : context.data.trajectory.baseline_status === "partial"
-                ? "partly available"
-                : "unavailable"}{" "}
-            · goal recorded {briefDate(context.data.trajectory.started_at)}
-          </p>
-          {context.data.trajectory.start_states.map((item) => (
-            <article key={`start:${item.object_id}:${item.state_version}`}>
-              <strong>{item.object_name} · starting context</strong>
-              <p>{item.summary}</p>
-              <small>{briefDate(item.recorded_at)}</small>
-              {item.evidence_ids.map((id, index) => (
-                <button key={id} onClick={() => onOpenEvidence(id)}>
-                  Read source {index + 1}
-                </button>
-              ))}
-            </article>
-          ))}
-          {context.data.trajectory.current_states.map((item) => (
-            <article key={`current:${item.object_id}:${item.state_version}`}>
-              <strong>{item.object_name} · latest context</strong>
-              <p>{item.summary}</p>
-              <small>{briefDate(item.recorded_at)}</small>
-              {item.evidence_ids.map((id, index) => (
-                <button key={id} onClick={() => onOpenEvidence(id)}>
-                  Read source {index + 1}
-                </button>
-              ))}
-            </article>
-          ))}
-        </details>
-      )}
-      {context.hasNextPage && (
+      {(loaded > visible || context.hasNextPage) && (
         <button
           disabled={context.isFetchingNextPage}
-          onClick={() => void context.fetchNextPage()}
+          onClick={() => {
+            if (loaded > visible) setVisible((count) => count + 3);
+            else
+              void context
+                .fetchNextPage()
+                .then(() => setVisible((count) => count + 3));
+          }}
         >
-          Load more context
+          Show more evidence
         </button>
       )}
       {context.data && !context.data.complete && (
@@ -988,7 +972,7 @@ export function GoalEditor({
             );
           }}
         >
-          {!goal && (
+          {!goal && (session.data?.goal_owner_options?.length ?? 0) > 1 && (
             <label>
               Goal owner
               <select

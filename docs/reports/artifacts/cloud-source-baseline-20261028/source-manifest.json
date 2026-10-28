@@ -1,0 +1,1358 @@
+[
+  {
+    "path": "AGENTS.md",
+    "size": 11716,
+    "sha256": "affec453d2f901dbd57c64eaf7232741ef8ad9d80425f97ad2d69e2ac6bbca47",
+    "tracked": true
+  },
+  {
+    "path": "architecture/public_api_snapshot.json",
+    "size": 5139791,
+    "sha256": "b561720e5cf79ed0a443f2a24fb3bad46f503da6ad04550c7502f2314c6c505c",
+    "tracked": true
+  },
+  {
+    "path": "docs/learnings/current.md",
+    "size": 431062,
+    "sha256": "ff3379d724e7b74438fb7d3f1717644410a31c14e7665af1d914904dce905beb",
+    "tracked": true
+  },
+  {
+    "path": "docs/learnings/decisions.md",
+    "size": 1038465,
+    "sha256": "af1e38c2e14933d01f4b4e6a7a8b6f628b40bc40d68e7326a3de9746dbfa1413",
+    "tracked": true
+  },
+  {
+    "path": "docs/learnings/journey.md",
+    "size": 2002481,
+    "sha256": "018f3bf7f81c3bd2604bd12c6fec7494789ab86f5535046afcbd2e185fb1fb80",
+    "tracked": true
+  },
+  {
+    "path": "docs/learnings/learnings.md",
+    "size": 760924,
+    "sha256": "2803fe45c786e6a1ffe222c2726e25a05deb45f7f88c031a29f4b4c1127049a3",
+    "tracked": true
+  },
+  {
+    "path": "docs/learnings/todo.md",
+    "size": 267956,
+    "sha256": "bbc7af21c105ab89a72859032ed233c302e6f2cd5daec1f2bd5aed450b1b53d5",
+    "tracked": true
+  },
+  {
+    "path": "docs/plans/alpen-integrated-live-loop-20261024.md",
+    "size": 6462,
+    "sha256": "d021a20e5977d08a21efe32ffc821c23b5df5e48318c8893494ca50c56fbc7c7",
+    "tracked": false
+  },
+  {
+    "path": "docs/plans/ask-clarity-20261023.md",
+    "size": 4682,
+    "sha256": "13950eda552dd1373bc794e69d56334164724dd8a9c3150a751a0ffde323918e",
+    "tracked": false
+  },
+  {
+    "path": "docs/plans/ask-companywide-repair-20261024.md",
+    "size": 3202,
+    "sha256": "4d7c985ed5ee42d59b7e3061d240639fab78b6e5b8183fc12d76e21ff470f509",
+    "tracked": false
+  },
+  {
+    "path": "docs/plans/company-harness-modular-expansion-20261024.md",
+    "size": 59739,
+    "sha256": "7e5b4ce075a615f6dad4f6f4bc0448a2abcaab83a65847cc11d5c232510ff4cc",
+    "tracked": true
+  },
+  {
+    "path": "docs/plans/company-harness-work-visuals-20261026.md",
+    "size": 2176,
+    "sha256": "81d1a388c972d935503d72c0f41a2294ce63a86b596016a00da38398b1b36195",
+    "tracked": false
+  },
+  {
+    "path": "docs/plans/conversational-workflow-teaching-20261026.md",
+    "size": 53816,
+    "sha256": "dc2866b4080515cbf3a3ebf5d0541fda80cefdf317dc1d47e7653373839fe36c",
+    "tracked": false
+  },
+  {
+    "path": "docs/plans/founder-journey-empathy-20261023.md",
+    "size": 5554,
+    "sha256": "8c4012dcfe940f5f4b2b09e54e09f9192c432dd02323cf9fda43837c3040d34c",
+    "tracked": true
+  },
+  {
+    "path": "docs/plans/fyralis-digestible-20261023.md",
+    "size": 3749,
+    "sha256": "59b18fa2fa7d29b83bf5344cd0bcced34df72f81e1bdde9897839db7d58f1b8f",
+    "tracked": false
+  },
+  {
+    "path": "docs/reports/alpen-integrated-live-loop-20261024.md",
+    "size": 11814,
+    "sha256": "304787de97e6cd0a1a423f73674bcbeff41a7bc119bdbb545e8523f071c4bd7a",
+    "tracked": false
+  },
+  {
+    "path": "docs/reports/ask-clarity-20261023.md",
+    "size": 12494,
+    "sha256": "df92b3ddd4761b05644ed7d10ad3f113df1dc6f160240fcb60b8ab469626ccd2",
+    "tracked": false
+  },
+  {
+    "path": "docs/reports/ask-companywide-repair-20261024.md",
+    "size": 7849,
+    "sha256": "b05729e7eb7112f109da7e36d23e4dbbabe63f6e5778829bacc6e28e89d6e2e4",
+    "tracked": false
+  },
+  {
+    "path": "docs/reports/company-harness-modular-20261024.md",
+    "size": 19896,
+    "sha256": "27d30da195c6c4be6ee19d875be9ed55ce79b0e982cc42559f3ada4cac440f11",
+    "tracked": false
+  },
+  {
+    "path": "docs/reports/company-harness-work-visuals-20261026.md",
+    "size": 4120,
+    "sha256": "0a598edc4802fd6dd0fa6cb150d30d53ad736589aaa9e4d2f799ab5466528ca5",
+    "tracked": false
+  },
+  {
+    "path": "docs/reports/conversational-workflow-teaching-20261026.md",
+    "size": 27705,
+    "sha256": "893b9a9d965a12f023bfc44d6be5b05e8ae8d06e4ffb3f543fb954bb9b416e06",
+    "tracked": false
+  },
+  {
+    "path": "docs/reports/founder-journey-empathy-20261023.md",
+    "size": 11296,
+    "sha256": "738efd638a7735a7467afe14d273ffabfb47a99f71aa73056bc4b99480cda10a",
+    "tracked": false
+  },
+  {
+    "path": "docs/reports/fyralis-digestible-20261023.md",
+    "size": 8335,
+    "sha256": "0ca66bd03148557e5ee6702c68a62915607ad774f3ebb76d1dbe38e69664d474",
+    "tracked": false
+  },
+  {
+    "path": "docs/reports/fyralis-page-ux-audit-20261023.md",
+    "size": 21059,
+    "sha256": "e1033fbfdd1c3e0b2d08654705cc1c930e861dcefe8036b7d591c27ba7c689a5",
+    "tracked": false
+  },
+  {
+    "path": "docs/reports/learning-system-expert-review-20261011.docx",
+    "size": 228020,
+    "sha256": "c0ef53d6efc88fae280d617c75ddf40743d8d1a4f6515a2a81eb056192d571f7",
+    "tracked": false
+  },
+  {
+    "path": "docs/reports/workflow-teaching-demo-20261026.md",
+    "size": 5193,
+    "sha256": "f6ee1b892fc1e5298892320146949cd54b927a7e36785ddc1811a3ed04a5c4d9",
+    "tracked": false
+  },
+  {
+    "path": "migrations/manifest.json",
+    "size": 9135,
+    "sha256": "a7525f503388125059174cb39479d70bdf615e15d13550a532f5fcee79806d0a",
+    "tracked": true
+  },
+  {
+    "path": "migrations/tool_execution/008_artifact_qualifications.sql",
+    "size": 401,
+    "sha256": "b9b0d7d161292db8eccd074d01fadc17ea96a1123198207b9938d8b6ace0fffe",
+    "tracked": false
+  },
+  {
+    "path": "migrations/tool_execution/009_workflow_authoring_events.sql",
+    "size": 1539,
+    "sha256": "d448846862d13357e00fba19b628b700127aa5ea6512c7d47f327551b9e9656e",
+    "tracked": false
+  },
+  {
+    "path": "pyproject.toml",
+    "size": 1191,
+    "sha256": "7af1da1a8086d3f1ade42ae10caf670039aaf60b7e8d59cc0d211283842c0cbb",
+    "tracked": true
+  },
+  {
+    "path": "scripts/company_work_preview.py",
+    "size": 15748,
+    "sha256": "feaa116ce9bf110c13fbd0299ee5394bd70847d8d920577aa9e7f045eed8dade",
+    "tracked": false
+  },
+  {
+    "path": "scripts/serve_company_preview.py",
+    "size": 33129,
+    "sha256": "bf3e02a843ac2042a170226c69163e9c5822107bc315cca7cf0b57bfdcc33776",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/answering/service.py",
+    "size": 55618,
+    "sha256": "bd74c54bd624aefb5c0a2c61b46a6dea9f6e88461530f97ab36c5c148ca4bd0e",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/answering/stored_answers.py",
+    "size": 9282,
+    "sha256": "45a3bd2c4f990aaa9c32b944be8cb96fcdc4da532dbeeab4322753eb853acc92",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/answering/types.py",
+    "size": 9919,
+    "sha256": "c91fca554fa7815028c60c1330aa5ca1760d705feb1955ba08af8a5460192b8f",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/app/__init__.py",
+    "size": 7249,
+    "sha256": "af5ab41388e5ca5bf3f4f3af771c4b93864342dac34b70e24e1cf0f95dd0ee51",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/app/capability_execution.py",
+    "size": 22873,
+    "sha256": "f8cfa25b814d3e59b84d6c54dff0a180ef285b0a91ff9ae09e3160367b8af76d",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/app/capability_inquiries.py",
+    "size": 29120,
+    "sha256": "4df74dce928dd042306d93ab7a0e9098fd945a9159bf42d0ccb9c0be45b40813",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/app/capability_request_http.py",
+    "size": 11748,
+    "sha256": "67dd7422c287aa2050a9e9736fee80c5e19e412736b8e698225d04171377e81f",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/app/capability_request_work.py",
+    "size": 18122,
+    "sha256": "d27cf19480b31c340b98bb945449e894fd4934f75fd466ad20c53f44ab398560",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/app/company_work_installation.py",
+    "size": 32664,
+    "sha256": "909a8bd10ca7054de1e98d22da94eb7aabc84927b6e14587a4fc2af6aa3a4e00",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/app/compose.py",
+    "size": 27896,
+    "sha256": "c5e51d0c6b6c49433305e28f82af0f809d29078478918f0999eeac4db499d86f",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/app/condition_observer.py",
+    "size": 11961,
+    "sha256": "7166aa062796811b4f502d6e1c5bd30d0d0d13254283c6184a0079762b591051",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/app/demonstrations.py",
+    "size": 20809,
+    "sha256": "ce0e2292c59431ba756b408071d13cf71d982f3e748b21aaaa94a898c0b19445",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/app/goal_next.py",
+    "size": 53510,
+    "sha256": "13c2de9e08a85ab8660741c49863e08296e2d5f4d545bb65370aa6dd60a30ce8",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/app/improvement.py",
+    "size": 12007,
+    "sha256": "304222480e02ef87566722a4f0c33ba720bcf25cbce7c13becab688a1fda2621",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/app/preparation.py",
+    "size": 15572,
+    "sha256": "b297322a7848cdc59b123f87a8e2abfff0d9d834e3b7e14fa32d7741893aa917",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/app/review_observer.py",
+    "size": 6907,
+    "sha256": "bbed79edbdebe7f232585d3a04c0a532db4761ee9fe36b6f97d363818df04b00",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/app/work_artifacts.py",
+    "size": 18373,
+    "sha256": "56461ad98ff5002b618b32da27c94949e5eb03c2f01770d693dfc5969fe22464",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/app/workflow_authoring.py",
+    "size": 81538,
+    "sha256": "2e918244d2809c6663b157c3775a829bbe245f293a753474731cfcbf56a074a0",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/app/workflow_authoring_store.py",
+    "size": 10606,
+    "sha256": "ea9dd53a1370241393d7d3bddfdcbb16029f0d0761c5518f0a78dd1482f03c73",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/app/workflow_learning.py",
+    "size": 23434,
+    "sha256": "90160aa82e43faf5526a54e2b9a0da50da6fa815449081742f21d9a6eae5d286",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/app/workflow_qualification.py",
+    "size": 11389,
+    "sha256": "9c2459b01a29461b86e079175633bb75f6d3ed8d57ee33bd41477a4462c6bae6",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/connectors/__init__.py",
+    "size": 5347,
+    "sha256": "8ae2b4f95e0233b896cc5b7cfe87323cf494ed0f5fb7b60889eac6845acb4209",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/connectors/operations/document_handoff.py",
+    "size": 7711,
+    "sha256": "9e80e6cbacb1058ec2d5ad69c120b1671b36265799e772406e6a2057f9a8e9c2",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/connectors/operations/local_formats.py",
+    "size": 35260,
+    "sha256": "9abdd62bcc41254f60efb0a397aab973cdc9fc91f02ae2c3b05fee51d3414176",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/connectors/operations/repository.py",
+    "size": 23938,
+    "sha256": "cecf87cc4618ead389dbf6b070b20ba8b6899abed754f996b9ccc2a686db2a79",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/connectors/operations/workbench.py",
+    "size": 13666,
+    "sha256": "1386d92a1a91aea7c4e241a7a6f56c256b1e3f7654b2cc6a5358b5bad3d67bf0",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/connectors/operations/workspace.py",
+    "size": 9051,
+    "sha256": "7153b137ecadef08062816458aab492f6c5abb76ddf32d7ec8af6721dc1ac32b",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/execution/__init__.py",
+    "size": 4138,
+    "sha256": "86f30d295de17b4e0f88b7470a0f6af7b5cd0094baa7cbe3fd2f860748e9a009",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/execution/conditions.py",
+    "size": 7394,
+    "sha256": "e3e78ad833d709fac365cf18ab714153bba9ad7403423320f010fc1864a466e0",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/execution/contracts.py",
+    "size": 11889,
+    "sha256": "2ea76d02624caae8d692f21a2f9714d9cfdc7b1e35ad11ec4175e590b6e67d14",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/execution/grounding.py",
+    "size": 23575,
+    "sha256": "35b235943ecdfd65ac6f2b7fdb3d036f16f0857db41dde3d8590eec360a03f44",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/execution/handoffs.py",
+    "size": 5366,
+    "sha256": "18ffc8d78ff044efb72d08c062718db9196978e980e876b8aa783e8200538a3c",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/execution/improvement.py",
+    "size": 3420,
+    "sha256": "3188a496bb73737711d944dbedaa3c63098ec45d77b351a480950ca3ab57a513",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/execution/maintenance.py",
+    "size": 1360,
+    "sha256": "835084cb19741025e6ba6a69e06c157831af613d6254bf4a380f33186c890aa6",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/execution/preparation.py",
+    "size": 25002,
+    "sha256": "e37a529f37259327ed338a7975c91baafe511a66b05c25f7157cdd0fd960c5b6",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/execution/preparation_contracts.py",
+    "size": 9950,
+    "sha256": "ba327ecc676133611ac29778136e5b133511dbfe0f6616fe0f01c0b8c1a59c63",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/execution/preparation_validation.py",
+    "size": 7497,
+    "sha256": "f94ceba551f7f84dce653d853a9ab3a14da5bbfedc02d44bbeaa17110f704282",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/execution/runner.py",
+    "size": 17792,
+    "sha256": "e47584e61e2a8606237b29264e7c22eadacd2dd20b6a88d937bf941928b15a91",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/execution/service.py",
+    "size": 41572,
+    "sha256": "87bf5f6f1e5326a05cb0bb1e0882baadf4a3ec260f201b160e4d89529b1335a8",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/execution/store.py",
+    "size": 12551,
+    "sha256": "aa8e19335020ba60bff7a54d76502b41f82bf8ff690ef9d815ce8d8bb56c2348",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/execution/workflow_authoring.py",
+    "size": 28436,
+    "sha256": "028ba389d4a2acbd37a876a734a43102db563a85312bae9565276d49486c3c6e",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/product/artifacts.py",
+    "size": 7405,
+    "sha256": "65d40fae270cb9c0c4e13c748971136234f4d0ccb2cf8431ffa7d030b9a48657",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/product/ask.py",
+    "size": 32696,
+    "sha256": "97fcf0c56009d17cc2b3294603916fdc9c0144a1f3f5124bae1fdaf118811cb5",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/product/conversation.py",
+    "size": 20292,
+    "sha256": "d96b1c1437a5c069b8312007258255cab896551d911cdde6481f3eb3c5f58bb1",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/product/demonstrations.py",
+    "size": 4197,
+    "sha256": "c6127099e53abebb7768220e10030ec1577832050704f51c3762afb5c33b4f7b",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/product/goal_work.py",
+    "size": 3191,
+    "sha256": "545e9afe083bf4b2c9d037f549bfb4f33e8f2218f3b81d27b71f5e5f353b506a",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/product/goals.py",
+    "size": 119111,
+    "sha256": "1fbb73512b81722cc49d7a02f3d1bf66d3562393f2ad20fb0c80eca81dc05a99",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/product/session.py",
+    "size": 11070,
+    "sha256": "17c966bdb0389fdc1ab23debe87cae3d22438787cf90e9c093e0d26a896a2a92",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/product/work.py",
+    "size": 8341,
+    "sha256": "5c32c6b689bdb6381dff09a958bcadb2288406a6e58d3aaf046568dc72a96133",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/product/workflow_authoring.py",
+    "size": 3052,
+    "sha256": "771455fe410d34d0ba4a5a46081c92849ce77ac09909bd9271d83f3ef04a0d25",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/providers/ask_responses.py",
+    "size": 26838,
+    "sha256": "2d167eacd4cc1a3f20f70f749d4f8cc4196096e14245e9c65419ce7af815a38f",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/providers/codex_cli.py",
+    "size": 352622,
+    "sha256": "0601f715a44a5a633719060ff7a128c43cc331acc9da1ad47abc900dc72fc6fe",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/providers/codex_search_mcp.py",
+    "size": 86171,
+    "sha256": "d59a25f9eba73fe6b770fbcddb7504792e1468b28b10874e986dbbf1da48903d",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/providers/learning_material.py",
+    "size": 13031,
+    "sha256": "e9d284cf86761c3521e3c55f987048eb3a25c8c8e9240b6b957149b9ed0f8852",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/providers/message_wire.py",
+    "size": 11987,
+    "sha256": "08163c24a3be47a475593a7d4d798191559a5db20ed4ac8377af2d6c0bede7cb",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/providers/work.py",
+    "size": 5321,
+    "sha256": "cff58c171cef21c65f6346dd93a2f01518b41a2a40b726b5524c083ed43de1be",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/providers/workflow_authoring.py",
+    "size": 13600,
+    "sha256": "7f4b571dba44885036526a1a49c77b476a63436999a8258d7d72f3a789402c00",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+    "size": 5370,
+    "sha256": "bbce42c02b8fa5508d7ea8b68beef0e62867742a895fdfc4ea710a0523b64312",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/semantic_loop/object_states.py",
+    "size": 168586,
+    "sha256": "be6327149f8190a400ba606b1e62df1bf3191c7b7a1504dc45834e6eb942ad32",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/semantic_loop/question_intent.py",
+    "size": 7689,
+    "sha256": "8ebc7043c182404783b49a5b8c3d7e03543d49c5a3ac9b6478aa4f3092130f47",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/semantic_loop/runtime.py",
+    "size": 266265,
+    "sha256": "9b3f2d2372f949cc1276fbecc101173019cf8a00ed1a7ed787ee85fdc445a36b",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/semantic_loop/scientific_learning.py",
+    "size": 359769,
+    "sha256": "52e061d4b6bc45c53cc3165f5e7f22237902947eb1002ca8ea0cabd26c4585cd",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/semantic_loop/types.py",
+    "size": 86264,
+    "sha256": "3c4af5419533bcdd1c2e7631075344830e8b36c8d8e1aa30ef93e343f2ca7582",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/tools/__init__.py",
+    "size": 2779,
+    "sha256": "3d39083154650c6f88c6dafbfdf99740cf58b45d566346d2d81cf26723233097",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/tools/artifact_qualification.py",
+    "size": 19701,
+    "sha256": "789365f5d7ba89d7869eabb10ad79f5643e048196fe35813d7b58479f1b5a6f5",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/tools/artifacts.py",
+    "size": 3259,
+    "sha256": "dfd92d374f3bcd96e518d1f9e46a204665c54137ba53aaa918d798594cafe0b2",
+    "tracked": false
+  },
+  {
+    "path": "src/fyralis/tools/dispatch.py",
+    "size": 19637,
+    "sha256": "6dd45e236e3102242ef6c36a944d8532f8b8e36d98e5bf263b5152a40dbb86bf",
+    "tracked": true
+  },
+  {
+    "path": "src/fyralis/tools/tabular.py",
+    "size": 10190,
+    "sha256": "01dac40dc045001bdd306d0007a7fe450705ae6aa3c13e6e6b6a3d5784c805f3",
+    "tracked": false
+  },
+  {
+    "path": "tests/answering/test_product_state_first.py",
+    "size": 30719,
+    "sha256": "b5d4605baeaa7b96fb03f1a19f66a7dd265f91bff5026dfff7f6e5bd8db60f24",
+    "tracked": true
+  },
+  {
+    "path": "tests/answering/test_release_digest.py",
+    "size": 9060,
+    "sha256": "80ff7592adf4ae55a534212403046cf0c360aa35593d75839441c02182af4e39",
+    "tracked": false
+  },
+  {
+    "path": "tests/capabilities/test_inquiry_loop.py",
+    "size": 46110,
+    "sha256": "6c082369af4a1b2ebd8300fae3abfc8af5e97a781514a22a862978800d372574",
+    "tracked": true
+  },
+  {
+    "path": "tests/execution/test_ask_work_values.py",
+    "size": 3597,
+    "sha256": "653bf5e4d6df76965aec22bec7be83dac7a5fca8c80644220ef0a20896cdae06",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_company_work_installation.py",
+    "size": 4081,
+    "sha256": "e96f66bc9861e2f8925555d0c763e1d4e6cd420874d7659bc7f8db6d89a109f6",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_condition_observer.py",
+    "size": 4631,
+    "sha256": "b346ada4c714c7082808b99856bc3e9b8db97b441349e413676247f1114b6477",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_conditions.py",
+    "size": 4917,
+    "sha256": "d5b77526de910408dd798ca99df6ab619f8562341d196a93bfd826e8f6196082",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_conditions_installation.py",
+    "size": 16715,
+    "sha256": "7180286432ee484aae6a0fe7edea6039779817523d223f0a1694ae2b16307f76",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_configured_request_gap.py",
+    "size": 13875,
+    "sha256": "240e64765a9308a68f2e421b3983448c4c532276a397174b58905901eb5abeaa",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_demonstrations.py",
+    "size": 7171,
+    "sha256": "1ff75da660086b4d074b66b812daa0a967143eefa250e2f312fdaaa58f84ca42",
+    "tracked": true
+  },
+  {
+    "path": "tests/execution/test_format_handoffs.py",
+    "size": 17883,
+    "sha256": "cd389d0345604906c8f1b8eaae99458e0f5a50c4107ffd7ff811e95341006b95",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_handoffs.py",
+    "size": 7280,
+    "sha256": "77d25b395ded94b09a6a8ba4eb20a99b8ff9f1588581264bf90c0d6200e0e707",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_modular_building.py",
+    "size": 3381,
+    "sha256": "493187181c7811f1ff477872bb6774af253bd2d4d7b8ada13cf6920a540cbf6e",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_modular_company_preparation.py",
+    "size": 11146,
+    "sha256": "54618d8ccd7ec6da80bb3df12a53d918b9c6548f4191d56b5515bc2ea91edcc6",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_modular_company_sessions.py",
+    "size": 1991,
+    "sha256": "3e1dfd269bf6e5062e399c4cce88a2864e48fb3aa51446c4e12a2ee006b62d1a",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_modular_maintained_work.py",
+    "size": 3889,
+    "sha256": "5a08138c3f6e645839a3d5cbac0f7a585076570affb62a41acb8979c00b8c9f0",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_modular_measurements.py",
+    "size": 3898,
+    "sha256": "73f40176f6425396069db7b363f2560280586f8387ba58c10eb5ffb403949745",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_modular_origins.py",
+    "size": 15964,
+    "sha256": "123b48846e8a13dbdce5bbb95b9cbbb3d4afe22c56f3fcac50e308ebed823102",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_modular_release_conditions.py",
+    "size": 10143,
+    "sha256": "9a69882c69f40a8bc00c647b78f793b753c072f9b1647454c25f18a99e042cdc",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_modular_teaching.py",
+    "size": 9909,
+    "sha256": "e644cf1200fecb05d9ae7517f14658b60532b4b1e00c1c94aad2d93e94956fd4",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_onboarding_preview.py",
+    "size": 3150,
+    "sha256": "080265e8dde0d3ca630a649893448f183b471e6d5298e902ee1aad1ed78ddf83",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_parameterized_preparation.py",
+    "size": 11828,
+    "sha256": "e83ead439f17943d5114dbf451826546f9a598a70f31d2e89f9fdc8679c32a2e",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_preparation_contracts.py",
+    "size": 3807,
+    "sha256": "108c024e403869cbd9c0c882f376da283e803dc4cfd79fb056225f722aa77054",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_saved_work_read.py",
+    "size": 2642,
+    "sha256": "1d5e525cc702c90f33b5c2070a0cc986b6ebe4abbdc4130c478122fdfb22cd8d",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_sourced_improvement.py",
+    "size": 6283,
+    "sha256": "1521ce84bd5a3ada26ff2eaada1ebb2eb96cd8f02c27185909fbc73ecd5fa93d",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_work_provider.py",
+    "size": 4112,
+    "sha256": "ecc9ea221e775dea50fb5c10ad1ca774f6475276f1b2bc45540025c635afd6af",
+    "tracked": true
+  },
+  {
+    "path": "tests/execution/test_workflow_authoring.py",
+    "size": 17458,
+    "sha256": "44662bc069ba79a4792040db825c8091ea3337c4aced3741f40d213e91f80ce8",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_workflow_authoring_native.py",
+    "size": 33110,
+    "sha256": "32715e7025a9c0b0512fff45b365ea3feb80ac656b1460612c5d9a2f525b9dbe",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_workflow_authoring_reuse.py",
+    "size": 31487,
+    "sha256": "d26d6e23f5067b8647825825e0bd9e971e77176a22489c600abc745274eb6203",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_workflow_authoring_service.py",
+    "size": 16405,
+    "sha256": "b4f8b285536e7f6410c15a1ff804043a934d7efdcf87311b9ec827cf6458d85d",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_workflow_conversation.py",
+    "size": 7675,
+    "sha256": "45d6e1d31c2ec1689564a73cec7ca5aaac777a916049cb1f96e6f33e846569cb",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_workflow_learning_native.py",
+    "size": 9966,
+    "sha256": "59055188751e9229dd873a4b689b3d58313ab06aefe349f7264f0e38f40bbfe1",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_workflow_policy_scope.py",
+    "size": 5173,
+    "sha256": "878eeb7b6f90658fdbc79e633ca67a9090d3571e6facd54182c2173f0c279dca",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_workflow_qualification.py",
+    "size": 5567,
+    "sha256": "19f8dca6abc7cc369ffcbff1726dbfd401ec028d39aef6f3baa4b1e2030450db",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_workflow_selected_recovery.py",
+    "size": 16719,
+    "sha256": "2ccf736a0428204699f37c1ed5b89555c436e05040496388498edf7ed5206c23",
+    "tracked": false
+  },
+  {
+    "path": "tests/execution/test_workflow_selection_native.py",
+    "size": 1283,
+    "sha256": "24faaaa915fc226b8eca8b53469ce1a07785b251932dbd2308866f9f8d768229",
+    "tracked": false
+  },
+  {
+    "path": "tests/fixtures/workflow_teaching/provenance.json",
+    "size": 474,
+    "sha256": "a04251909e1fdbd924330de378b0b39b2767c9866c4dce1f1b32a11718860b8f",
+    "tracked": false
+  },
+  {
+    "path": "tests/fixtures/workflow_teaching/repository_v1.json",
+    "size": 16158,
+    "sha256": "9ed8b2c30fca83aadcd9eeddb198e0a03fcadcbee12bd638438c9474b034050b",
+    "tracked": false
+  },
+  {
+    "path": "tests/fixtures/workflow_teaching/supplier_corrected_v1.json",
+    "size": 26767,
+    "sha256": "b0a2ec559caaf7f8f616751717c282e7b0c92df19873dbaefed775d398c09f71",
+    "tracked": false
+  },
+  {
+    "path": "tests/fixtures/workflow_teaching/supplier_initial_v1.json",
+    "size": 24838,
+    "sha256": "aae026deb5bc6fc76df201c7bf029ef1f7d7acdfc21a1190ce43692cafb0318b",
+    "tracked": false
+  },
+  {
+    "path": "tests/goals/test_question_receipts.py",
+    "size": 17674,
+    "sha256": "f1dcb561defbee7098dea18cf9bdb77446ecfcd0626863bcfaf1b077620e30b6",
+    "tracked": true
+  },
+  {
+    "path": "tests/product/test_artifacts.py",
+    "size": 13475,
+    "sha256": "b813cb97ca839631fba8e2efa0544fdaf3442dd6e63b9429ebef509679d22bbc",
+    "tracked": false
+  },
+  {
+    "path": "tests/product/test_company_work_preview.py",
+    "size": 19769,
+    "sha256": "0f2627a566a5e60ea69640bbbcd1dbb7331eba290cbef851893163ec03ab04ad",
+    "tracked": false
+  },
+  {
+    "path": "tests/product/test_context_entry_pages.py",
+    "size": 5273,
+    "sha256": "f37ba09355c3dba417e3507a05cd59b5cdd864bd98d82e9f5f0026539ebc9b71",
+    "tracked": false
+  },
+  {
+    "path": "tests/product/test_local_preview_session.py",
+    "size": 6231,
+    "sha256": "b77f3d93c905fe06da1ca1e134224286f46e5a6dd07c1c3c5be58d0b79ad9a45",
+    "tracked": true
+  },
+  {
+    "path": "tests/product/test_preview_read_admission.py",
+    "size": 3901,
+    "sha256": "c969e1d5e9e9f4d3872fa5d45f5542355d6cccb0f3d972c6148cb7e5a59798b0",
+    "tracked": false
+  },
+  {
+    "path": "tests/product/test_product_read_repairs.py",
+    "size": 12418,
+    "sha256": "fed5bbcbadb68df03e24b15cb65e60b98def4533801efe51b14595357de13e5e",
+    "tracked": true
+  },
+  {
+    "path": "tests/product/test_state_issued_goal_interventions.py",
+    "size": 13625,
+    "sha256": "1eedc0e5f0d13b6fb3812f1e50bfff59df2363c86e8ee1833804e0d1cef3ff29",
+    "tracked": true
+  },
+  {
+    "path": "tests/product/test_unified_ask.py",
+    "size": 19463,
+    "sha256": "7ff53d4e068ef4951ccea058d926cb4e013d6d31b60df675f4d6590e573368c3",
+    "tracked": true
+  },
+  {
+    "path": "tests/product/test_workflow_saved_ask.py",
+    "size": 6895,
+    "sha256": "04759ec11f89c06027cca0829809a2ad152859df0ecb6fc558871716f4258240",
+    "tracked": false
+  },
+  {
+    "path": "tests/product/test_workflow_teaching_preview.py",
+    "size": 6929,
+    "sha256": "fb499a2049009bc0b7ed31635a0bdd7ee83bdb829c85456a7c618ba3a814bff1",
+    "tracked": false
+  },
+  {
+    "path": "tests/providers/test_ask_responses.py",
+    "size": 17016,
+    "sha256": "87f59106ed504d2158d58a441e36794ee4b97ca2f5405215b9872d768f2e9970",
+    "tracked": true
+  },
+  {
+    "path": "tests/providers/test_company_overview_packet.py",
+    "size": 2770,
+    "sha256": "31c6cc079bd6bfa5edc6b4f3dd35cfe59193aaba7801ef4b184254179f44c86d",
+    "tracked": false
+  },
+  {
+    "path": "tests/providers/test_learning_handles.py",
+    "size": 7312,
+    "sha256": "df496693522c866800d7617bff2f496d2ec0b7da509cd607f1c91d51a99c2abf",
+    "tracked": true
+  },
+  {
+    "path": "tests/providers/test_work_values.py",
+    "size": 4428,
+    "sha256": "24bedc2a8eec6ee021fd685b79ad35cd168dac5b0d20cfd5065725d8cf341014",
+    "tracked": false
+  },
+  {
+    "path": "tests/providers/test_workflow_authoring.py",
+    "size": 10957,
+    "sha256": "74dbf3e103d8240f2e254ac3a3a9b1f5fcf185a958200968a41f5041a363b1c9",
+    "tracked": false
+  },
+  {
+    "path": "tests/semantic_loop/test_question_state_retrieval_core.py",
+    "size": 17875,
+    "sha256": "71198124673fd024d946ebca22a4ab00424313028fd49c394215da62988b8cac",
+    "tracked": true
+  },
+  {
+    "path": "tests/semantic_loop/test_recent_company_state.py",
+    "size": 5098,
+    "sha256": "538fe63968354704f1399aaa58d4ea6cc38b5f30bc45d5e2f1882d73d4295ec2",
+    "tracked": false
+  },
+  {
+    "path": "tests/semantic_loop/test_scientific_learning_hypothesis_batch.py",
+    "size": 6237,
+    "sha256": "69bdc7e55a370aacf86155a52a37c233e26014efe91b1f5a56b03de8c08cc344",
+    "tracked": true
+  },
+  {
+    "path": "tests/support/modular_company_browser.py",
+    "size": 33739,
+    "sha256": "218217583f36dc752ae971eb106e8343d5bf1cadbcbb0210d540ab5d5cd2522c",
+    "tracked": false
+  },
+  {
+    "path": "tests/support/modular_company_building.py",
+    "size": 13368,
+    "sha256": "29bffcd2af3403ba9dbf3d6be3982e872d5de9ef696040c76fa830c3d3074f5f",
+    "tracked": false
+  },
+  {
+    "path": "tests/support/modular_company_conditions.py",
+    "size": 6338,
+    "sha256": "6250e58e67f872453cf721a9a2e01275b812591128bda9d791f5c9f8672c3259",
+    "tracked": false
+  },
+  {
+    "path": "tests/support/modular_company_measurements.py",
+    "size": 19408,
+    "sha256": "2d2e837cb86160050ece74d69006181d865c2d13285724a5bdcacfb3294d2626",
+    "tracked": false
+  },
+  {
+    "path": "tests/support/modular_company_origins.py",
+    "size": 10161,
+    "sha256": "c02cc2f0526d041c9eec49fecb103c5bb84b2a7cb35f88a9bd038e1ca7a87217",
+    "tracked": false
+  },
+  {
+    "path": "tests/support/modular_company_seed.py",
+    "size": 12325,
+    "sha256": "0434dc48b70fc42fb31a710f30cc0fcce3700d48c8f0f82f9281fcf61ba96d2a",
+    "tracked": false
+  },
+  {
+    "path": "tests/support/modular_company_sessions.py",
+    "size": 4147,
+    "sha256": "9c53c36947da156769948f26b1a20ce4974c21648c85207057548a503ad6559f",
+    "tracked": false
+  },
+  {
+    "path": "tests/support/modular_company_teaching.py",
+    "size": 17830,
+    "sha256": "764e2fe1d2ba81ef086b4da43ff21ac6262e6b7fbb242c518595e5e491cb8d47",
+    "tracked": false
+  },
+  {
+    "path": "tests/support/modular_company_workflows.py",
+    "size": 29353,
+    "sha256": "f6e7e16f387ddacc5371db070f1ed6d01a83b2fe9a43a97a2a9e21d90e9557ab",
+    "tracked": false
+  },
+  {
+    "path": "tests/support/semantic_loop_state_discovery.py",
+    "size": 4813,
+    "sha256": "4ef529af3151ea72b833821e47c9e80a8fc218e93c97069c47e45e9add60618b",
+    "tracked": true
+  },
+  {
+    "path": "tests/support/workflow_teaching_browser.py",
+    "size": 33967,
+    "sha256": "2aa254ed9a328ca00c5953628bc3101009c8cb88389c32fdabbcfe81cb14b7f9",
+    "tracked": false
+  },
+  {
+    "path": "tests/support/workflow_teaching_scenarios.py",
+    "size": 27879,
+    "sha256": "f262b4d1761feb03894ce7f9ec7654f07aa7011b4acb9f447cca8983b64e1fc5",
+    "tracked": false
+  },
+  {
+    "path": "tests/tools/test_artifact_qualification.py",
+    "size": 6211,
+    "sha256": "bbecf125e69edb4355554158d6d73a39a6cc5139d9bdc89275bb5bf363265f47",
+    "tracked": false
+  },
+  {
+    "path": "tests/tools/test_artifacts.py",
+    "size": 4886,
+    "sha256": "cb1234f254da85aae9bc429059d5f7906a93828a64444abce7a899120e26135f",
+    "tracked": false
+  },
+  {
+    "path": "tests/tools/test_document_handoff.py",
+    "size": 6976,
+    "sha256": "eaad17b506e5a7dbf5561725cbccbee0c869762c03e9b7c0611b8eb43a502297",
+    "tracked": false
+  },
+  {
+    "path": "tests/tools/test_local_formats.py",
+    "size": 8399,
+    "sha256": "5905f3c2fc311cfd1456e7a3bd00216a066323c08557119a1d480af3d65b92e3",
+    "tracked": false
+  },
+  {
+    "path": "tests/tools/test_tabular.py",
+    "size": 2077,
+    "sha256": "4d068a57a262fad51d704999d059ba8a90a68dc5f1990daf0a7696bbab74d3a5",
+    "tracked": false
+  },
+  {
+    "path": "tests/tools/test_workbench.py",
+    "size": 12729,
+    "sha256": "6a04a9e71844494639b5664a1c8740ee4928369fed0645f9f3fda24214e30750",
+    "tracked": false
+  },
+  {
+    "path": "tests/tools/test_workspace.py",
+    "size": 3762,
+    "sha256": "00ac836da191a897ebcbf2388a301b967dc0f6722028991f252592532c3328bc",
+    "tracked": true
+  },
+  {
+    "path": "uv.lock",
+    "size": 327806,
+    "sha256": "16802c20f72a5d4cf1678c309293e28cf3bb32f32a3e0c7dec51b7ac36e58f80",
+    "tracked": true
+  },
+  {
+    "path": "web/src/api/client.test.ts",
+    "size": 13761,
+    "sha256": "4b9357a881666121d8b3eea2282f582c9c8414d1fab4affd027a1a85fc702633",
+    "tracked": true
+  },
+  {
+    "path": "web/src/api/client.ts",
+    "size": 19544,
+    "sha256": "ea2c0a7ce07add90a2fbac8f584e9edd5a2ef290f2b316a32cc333b1911de968",
+    "tracked": true
+  },
+  {
+    "path": "web/src/api/fixtures/native-improvement.json",
+    "size": 3396,
+    "sha256": "a04da21c9f55b6a42999ec20b18aaffd61a76317fa9635911c62cf1c56f641e6",
+    "tracked": false
+  },
+  {
+    "path": "web/src/api/work.ts",
+    "size": 4821,
+    "sha256": "bd2c45e09111cd1769107eff98ef75587db7bdccda69e47f2df362156d0835f7",
+    "tracked": false
+  },
+  {
+    "path": "web/src/api/workflows.ts",
+    "size": 3719,
+    "sha256": "3d4f9fb73f3f5c5dc17d4b13ab627e77417efc042556bb7a21038956e017b5f1",
+    "tracked": false
+  },
+  {
+    "path": "web/src/app/AnswerContinuity.test.tsx",
+    "size": 4734,
+    "sha256": "087b004023341ea23b37aad979ae12c232769a25fb5c4ed28489952969a1741a",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/App.states.test.tsx",
+    "size": 40777,
+    "sha256": "22431cbe000674fdde6760877ef8b00276c69a71d7c38dc1a0d28609c34eab32",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/App.test.tsx",
+    "size": 23015,
+    "sha256": "c3b6ebce83cc65d991df8d74d924028e1e44012080644c3f208e3961b0265fa3",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/App.tsx",
+    "size": 113312,
+    "sha256": "741995c13e119aad856424b5d12e31b95641c4194b8f19abba67e4b6a6d1d55f",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/AskClarity.test.tsx",
+    "size": 5275,
+    "sha256": "2a1a2adaf1fa4db48a87e1c5a69ab5d160d29dd1c75562469991aee12208238c",
+    "tracked": false
+  },
+  {
+    "path": "web/src/app/AskConversationContext.test.tsx",
+    "size": 3874,
+    "sha256": "b4512c07fdafd47ec7adc15e927b6a0fe9b58346563c008a6cb6e8d8cde0ee84",
+    "tracked": false
+  },
+  {
+    "path": "web/src/app/AskReading.test.tsx",
+    "size": 20326,
+    "sha256": "22434fe20946fc9c16e2ca739ddbc39125d816b4e3e35b83ef2220143acdec08",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/AskWorkRecovery.test.tsx",
+    "size": 5814,
+    "sha256": "60cae071d6701792c7c2a41e7ed0883bffa1a1ce5792fad8fb236dea5b158260",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/CitedAnswer.tsx",
+    "size": 4712,
+    "sha256": "b5cb0be099d176b1db85198857b8e755bcb8fbb4893f2fed119cf9eb506029d4",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/ConversationReceipt.tsx",
+    "size": 7680,
+    "sha256": "80d14475ec5b077e1b24f76d55f74918a8efa5e0b996a79980e1ece31b36c704",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/DecisionRequests.tsx",
+    "size": 4209,
+    "sha256": "99f40f93217d83da82ac4e47d4d3b39ea4151519bc9643d730feefa95a6a6a3b",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/DigestibleExperience.test.tsx",
+    "size": 8757,
+    "sha256": "bf8eafc5773479b9dbee7be856371c8c58a7a1a20f6f2fbfe4f5e611c5f9d195",
+    "tracked": false
+  },
+  {
+    "path": "web/src/app/DraftRecovery.tsx",
+    "size": 5136,
+    "sha256": "8c92f3336a177fb5ef8b4727cb446f33bd01933186decb4d7f8905777b72e3d9",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/FounderEmpathy.test.tsx",
+    "size": 12687,
+    "sha256": "9336c2d14367da9e46f74b613d45aa9cba22c1b73e56453702011d4b8d54e301",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/FounderJourney.test.tsx",
+    "size": 11412,
+    "sha256": "cac6724276bdf67713e4f59d7b41153b58d547ebc02ed117129883bab7f43bac",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/GoalBrief.tsx",
+    "size": 45923,
+    "sha256": "e75a6b9a8e115d226583a07dccaff5da75dff9b517820545b7af729ea8a3f95c",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/GoalConversation.tsx",
+    "size": 15283,
+    "sha256": "cb9cf5b9ddd7fcd65102d5621d8703081e7a865d2c0844b73db6d3603f5d404f",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/GoalDrafts.tsx",
+    "size": 4152,
+    "sha256": "3682dfbd6eef4b750e3eb858d9b14b5a45e328d63320b73d4b1e9b15c4ac8e63",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/GoalFeedback.tsx",
+    "size": 34571,
+    "sha256": "ff6e49f010cd2077cd1bc3d917b79435caa7133502868a869a8196a1a4dac884",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/GoalHome.tsx",
+    "size": 37917,
+    "sha256": "87f27e3473e8763b15d4ed843af1c5b7d5ccdeb26be0a0b4d9fb50f4ebd0137e",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/GoalUpdates.tsx",
+    "size": 14086,
+    "sha256": "0bdf904f1747b8519b2cc6e3d6482a5ae6f3b25e979468cca784effd0926f6d4",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/GoalWorkLaunch.test.tsx",
+    "size": 4278,
+    "sha256": "987b74272e7677b2740ddd88d9f6f851ee9aec9e8df0bc74c39a9ef7b99f7018",
+    "tracked": false
+  },
+  {
+    "path": "web/src/app/GoalWorkLaunch.tsx",
+    "size": 7962,
+    "sha256": "cc7180c621f196dc636909fa0f7c5e9456b19688b1aed7c45b8d674cc2209df9",
+    "tracked": false
+  },
+  {
+    "path": "web/src/app/HomeRefinement.test.tsx",
+    "size": 5980,
+    "sha256": "88d0934b31a5e115543b7cddcba20e408346a199efb7a63f759ba07d8cd7bacf",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/PersonalGoalHome.tsx",
+    "size": 22574,
+    "sha256": "6287db7fb25b7dc7071b274b7a666e15afee5b6ac9f6630cc9994e0e2490a88d",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/SourceReading.tsx",
+    "size": 1870,
+    "sha256": "d1c3ba79f555c3e614ff80c07abcaae7f028473caaccef3884420abf9a482d4c",
+    "tracked": false
+  },
+  {
+    "path": "web/src/app/WorkHub.test.tsx",
+    "size": 13407,
+    "sha256": "206823d5fcf20d5b7e48ae7d7c1e439ec4cedb4f43b8d944c3ff1ed26b93cb4c",
+    "tracked": false
+  },
+  {
+    "path": "web/src/app/WorkHub.tsx",
+    "size": 38221,
+    "sha256": "62a313ff4e453713ad6e8903f8cdfce0405f6344537fe8886318d7d5a2054707",
+    "tracked": false
+  },
+  {
+    "path": "web/src/app/WorkHubImprovement.test.tsx",
+    "size": 8617,
+    "sha256": "0a6a256472aa338de13c6df553a43c97cad3f87e0981c3718b4df041c7f5a445",
+    "tracked": false
+  },
+  {
+    "path": "web/src/app/WorkNavigation.test.tsx",
+    "size": 10334,
+    "sha256": "87eaeb34dac8f57bfb05f36646e6f3ab40ef615e22763a6242201ee685fe5e81",
+    "tracked": false
+  },
+  {
+    "path": "web/src/app/WorkReceipt.tsx",
+    "size": 13118,
+    "sha256": "392be3a4f25d8cd480f2c69cefcf4f249d527e59fc77f5207fee5c5eb1797156",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/WorkflowReview.test.tsx",
+    "size": 24212,
+    "sha256": "94cfe06cd87f6192050d319485a5f1378778be542ec455e93fba229fa4128509",
+    "tracked": false
+  },
+  {
+    "path": "web/src/app/WorkflowReview.tsx",
+    "size": 27295,
+    "sha256": "7f5eeaeb3e6aa619394bebd8c47c2800c2b0488655a94a320b945c3b6c6df48a",
+    "tracked": false
+  },
+  {
+    "path": "web/src/app/answerContext.ts",
+    "size": 2449,
+    "sha256": "83d61a3dd0d46e881a44fc41be63232a2b3a22f75029e5f05ca888a1a6bae99a",
+    "tracked": false
+  },
+  {
+    "path": "web/src/app/goalReplies.ts",
+    "size": 2314,
+    "sha256": "2f55ed248f0a72fd71cf077539d3f4cdb697be8d2f3ae7b7bd61098ae60444cd",
+    "tracked": true
+  },
+  {
+    "path": "web/src/app/useProductData.ts",
+    "size": 35422,
+    "sha256": "939fcd479ad88b712b4b38cbb07a9ef67038909c3cb4378dd3f0610abb1263fc",
+    "tracked": true
+  },
+  {
+    "path": "web/src/design/ask-reading.css",
+    "size": 4613,
+    "sha256": "bdc7df39116432e6398bcfd0814fdbd37f2a941d28120fabd53f1ab00868ea4c",
+    "tracked": true
+  },
+  {
+    "path": "web/src/design/digestible.css",
+    "size": 5511,
+    "sha256": "35b88a4129f08e47211d5ab38b4c663d6fcf96e32daaef6f19b5333c0ab3735d",
+    "tracked": false
+  },
+  {
+    "path": "web/src/design/work.css",
+    "size": 9964,
+    "sha256": "0fa36b1a2114212fd3bedb779b387fba2655ae55e14e7bc446d56a8d263301a2",
+    "tracked": false
+  },
+  {
+    "path": "web/src/design/workflow-review.css",
+    "size": 4609,
+    "sha256": "e210db2517c547613ea16ad14830f7ae03af88d5f291a0ec5ae9eaed5e85f16a",
+    "tracked": false
+  },
+  {
+    "path": "web/src/model.ts",
+    "size": 20167,
+    "sha256": "17229be0f1bb57d4d5d428eaa2f806326cadbf9237f2bba09709fc5c69676c0c",
+    "tracked": true
+  },
+  {
+    "path": "web/src/state/ui.ts",
+    "size": 2850,
+    "sha256": "9c5b132b27906da137d2535bf4595039f8298e240f20c76455a0e3fdddd1aa43",
+    "tracked": true
+  }
+]

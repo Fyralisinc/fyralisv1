@@ -1,8 +1,10 @@
+import { WorkHub } from "./WorkHub";
 import { CapabilityRequests } from "./CapabilityRequests";
 import { DecisionRequests } from "./DecisionRequests";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type {
+  AskResponse,
   DecisionOption,
   DelegationVersion,
   GoalCondition,
@@ -11,7 +13,13 @@ import type {
   ScenarioVersion,
 } from "../model";
 import { useUI } from "../state/ui";
-import { ApiError, api, pendingAskRequest, savedAskRequest, clearSavedAskRequest } from "../api/client";
+import {
+  ApiError,
+  api,
+  pendingAskRequest,
+  savedAskRequest,
+  clearSavedAskRequest,
+} from "../api/client";
 import {
   useCommitDecision,
   useAcceptNext,
@@ -57,7 +65,9 @@ import {
 } from "./GoalFeedback";
 import { GoalUpdates } from "./GoalUpdates";
 import { ConversationReceipt } from "./ConversationReceipt";
+import { SourceReading, sourceReading } from "./SourceReading";
 import { CitedAnswer } from "./CitedAnswer";
+import { conversationContext } from "./answerContext";
 import {
   questionWithContext,
   selectedPassage,
@@ -65,6 +75,7 @@ import {
 } from "./readingContext";
 import { AnswerProgress } from "./AnswerProgress";
 import "../design/ask-reading.css";
+import "../design/digestible.css";
 import { AnswerGoalLinks } from "./AnswerGoalLinks";
 import { goalsUsingEvidence, type AnswerGoalRecord } from "./answerGoals";
 import {
@@ -72,7 +83,7 @@ import {
   type DecisionAcknowledgement,
 } from "./decisionAcknowledgements";
 import { allGoalChecksMet, goalDecisions } from "./goalStructure";
-import { goalTitle, recordExcerpt } from "./goalPresentation";
+import { briefDate, goalTitle, recordExcerpt } from "./goalPresentation";
 import { fixture } from "./useProductData";
 
 const conditionFor = (
@@ -154,7 +165,7 @@ export function App() {
     );
   return (
     <GoalDraftProvider
-      key={`${session.data?.actor_object_id ?? ""}:${session.data?.csrf_token ?? ""}`}
+      key={session.data?.actor_object_id ?? "authenticated-workspace"}
     >
       <ProductApp />
     </GoalDraftProvider>
@@ -227,6 +238,7 @@ function ProductApp() {
   const [sourceSelection, setSourceSelection] = useState<string>();
   useEffect(() => setSourceSelection(undefined), [sourceId]);
   const source = useEvidence(sourceId);
+  const sourceView = source.data ? sourceReading(source.data) : undefined;
   const [choiceToConfirm, setChoiceToConfirm] = useState<DecisionOption>();
   const [utilityChoice, setUtilityChoice] = useState<
     | {
@@ -251,6 +263,17 @@ function ProductApp() {
   const delegations = useDelegations(ui.utility === "delegations");
   const transitionDelegation = useTransitionDelegation();
   const ask = useAsk();
+  const [earlierAnswers, setEarlierAnswers] = useState<AskResponse[]>([]);
+  const deniedAnswer =
+    ask.error instanceof ApiError && [401, 403, 404].includes(ask.error.status);
+  const displayedAnswer =
+    ask.data ??
+    (!deniedAnswer && (ask.isPending || ask.isError)
+      ? earlierAnswers.at(-1)
+      : undefined);
+  useEffect(() => {
+    if (deniedAnswer) setEarlierAnswers([]);
+  }, [deniedAnswer]);
   const recoveredAsk = useRef<string | null>(null);
   const savedAskId = savedAskRequest();
   const failedSavedAskId =
@@ -282,6 +305,7 @@ function ProductApp() {
       if (ask.data) setExploringAnswer(true);
     } else if (!exploringAnswer && !ask.isPending && !pendingAskRequest()) {
       ask.reset();
+      setEarlierAnswers([]);
     }
   }, [ui.section, ui.selectedGoalId, ask.reset]);
   useEffect(() => {
@@ -298,19 +322,24 @@ function ProductApp() {
       : (askScopeOverride ?? undefined);
   const questionScope = askGoalId ? `goal:${askGoalId}` : "company";
   const openDefaultAsk = () => {
-    setAskScopeOverride(undefined);
+    setAskScopeOverride(ui.utility === "notifications" ? null : undefined);
+    if (ui.utility === "notifications") ui.setUtility(undefined);
     ui.setAskOpen(true);
   };
   useEffect(
     () => setAskScopeOverride(undefined),
     [ui.selectedGoalId, ui.section],
   );
+  const goalsForDraft = useRef<GoalSummary[]>([]);
   const [question, setQuestion] = useGoalDraft(
     `ask:${questionScope}:draft`,
     "",
     (value) => Boolean(value.trim()),
     (value) => ({
-      title: "Ask Fyralis message",
+      title: askGoalId
+        ? `Ask · ${goalTitle(goalsForDraft.current.find((g) => g.goal_id === askGoalId) ?? ({ desired_state: "this goal" } as GoalSummary))}`
+        : "Ask · your company",
+      resume: "ask" as const,
       goalId: askGoalId,
       content: value,
     }),
@@ -324,6 +353,16 @@ function ProductApp() {
     initialQuestion: string;
   }>();
   const [stopAskError, setStopAskError] = useState(false);
+  const liveQuestion = useRef({
+    scope: questionScope,
+    text: question,
+    context: readingContext,
+  });
+  liveQuestion.current = {
+    scope: questionScope,
+    text: question,
+    context: readingContext,
+  };
   useLayoutEffect(() => {
     if (!incomingReading || incomingReading.scope !== questionScope) return;
     setReadingContext(incomingReading.context);
@@ -332,10 +371,6 @@ function ProductApp() {
     );
     setIncomingReading(undefined);
   }, [incomingReading, questionScope]);
-  const questionLimit = Math.max(
-    1,
-    4000 - questionWithContext("", readingContext).length,
-  );
   const openReadingAsk = (context: ReadingContext, initialQuestion = "") => {
     const scope = context.goalId ? `goal:${context.goalId}` : "company";
     setIncomingReading({ scope, context, initialQuestion });
@@ -415,8 +450,10 @@ function ProductApp() {
   useDialogFocus(decisionDialogRef, ui.selectedDecisionId, () =>
     ui.openDecision(undefined),
   );
-  useDialogFocus(utilityDialogRef, Boolean(ui.utility), () =>
-    ui.setUtility(undefined),
+  useDialogFocus(
+    utilityDialogRef,
+    Boolean(ui.utility) && ui.utility !== "notifications",
+    () => ui.setUtility(undefined),
   );
   useDialogFocus(sourceDialogRef, sourceId, () => setSourceId(undefined));
   useEffect(() => {
@@ -539,8 +576,11 @@ function ProductApp() {
     focus.data && focus.data.goal.goal_id === ui.selectedGoalId
       ? focus.data.goal
       : goals.find((goal) => goal.goal_id === ui.selectedGoalId);
+  goalsForDraft.current = goals;
   const composerGoal = goals.find((goal) => goal.goal_id === askGoalId);
-  const askGoal = goals.find((goal) => goal.goal_id === ask.data?.goal_id);
+  const askGoal = goals.find(
+    (goal) => goal.goal_id === displayedAnswer?.goal_id,
+  );
   const answerRecords: AnswerGoalRecord[] = [
     ...(!company.isError
       ? (company.data?.goal_index.goals ?? []).map((goal) => ({
@@ -574,6 +614,7 @@ function ProductApp() {
     clearSavedAskRequest();
     recoveredAsk.current = null;
     ask.reset();
+    setEarlierAnswers([]);
     setExploringAnswer(false);
     requestAnimationFrame(() => {
       if (ui.selectedGoalId)
@@ -584,11 +625,11 @@ function ProductApp() {
           ?.focus();
     });
   };
-  const askVisualResult = ask.data?.visual_result;
-  const showingAnswer = Boolean(ask.data && !exploringAnswer);
+  const askVisualResult = displayedAnswer?.visual_result;
+  const showingAnswer = Boolean(displayedAnswer && !exploringAnswer);
   const askSources = [
     ...new Map(
-      (ask.data?.segments ?? []).flatMap((segment) =>
+      (displayedAnswer?.segments ?? []).flatMap((segment) =>
         segment.citations.map(
           (citation) => [citation.evidence_id, citation] as const,
         ),
@@ -676,13 +717,239 @@ function ProductApp() {
         goals.find((goal) => goal.goal_id === relation.parent_goal_id),
       )
       .filter((goal): goal is GoalSummary => Boolean(goal)) ?? [];
-  const initials = (displayPersonName ?? companyName)
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
-
+  const renderAskComposer = (inline = false) => {
+    const composedContext: ReadingContext | undefined =
+      inline && displayedAnswer
+        ? {
+            text: conversationContext(
+              [...earlierAnswers, displayedAnswer].map((answer) => ({
+                question: answer.query,
+                answer,
+              })),
+              readingContext?.text,
+            ),
+            label: "Conversation so far",
+            goalId: askGoalId,
+            goalVersionId: composerGoal?.version_id,
+          }
+        : readingContext;
+    const questionLimit = Math.max(
+      1,
+      4000 - questionWithContext("", composedContext).length,
+    );
+    return (
+      <form
+        className={inline ? "ask-panel ask-inline" : "ask-panel"}
+        aria-busy={ask.isPending}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (
+            canAsk &&
+            question.trim() &&
+            question.length <= questionLimit &&
+            !ask.isPending
+          ) {
+            if (displayedAnswer)
+              setEarlierAnswers((all) =>
+                all.some(
+                  (a) => a.conversation_id === displayedAnswer.conversation_id,
+                )
+                  ? all
+                  : [...all, displayedAnswer],
+              );
+            if (!inline) ask.reset();
+            setStopAskError(false);
+            const submitted = question;
+            deferReply.current = false;
+            const origin = {
+              section: ui.section,
+              goalId: ui.selectedGoalId,
+              scope: questionScope,
+              context: readingContext,
+            };
+            ask.mutate(
+              {
+                question: question.trim(),
+                goalId: askGoalId,
+                goalVersionId: composerGoal?.version_id,
+                context: composedContext,
+              },
+              {
+                onSuccess: (answer) => {
+                  if (inline) focusedAnswerRef.current = answer.conversation_id;
+                  const now = useUI.getState();
+                  const latest = liveQuestion.current;
+                  const keepPlace =
+                    deferReply.current ||
+                    now.section !== origin.section ||
+                    now.selectedGoalId !== origin.goalId ||
+                    latest.scope !== origin.scope ||
+                    latest.context !== origin.context ||
+                    (!inline && !now.askOpen) ||
+                    (inline && now.askOpen) ||
+                    (latest.text !== submitted && Boolean(latest.text.trim()));
+                  deferReply.current = keepPlace;
+                  setExploringAnswer(keepPlace);
+                  setQuestion((current) =>
+                    current === submitted ? "" : current,
+                  );
+                  if (!keepPlace) now.setAskOpen(false);
+                },
+              },
+            );
+          }
+        }}
+      >
+        {!inline && (
+          <button
+            type="button"
+            className="close"
+            onClick={() => ui.setAskOpen(false)}
+            aria-label="Close Ask Fyralis"
+          >
+            ×
+          </button>
+        )}
+        <span>✦</span>
+        <p className="ask-scope">
+          {askGoalId
+            ? `Asking about: ${composerGoal ? goalTitle(composerGoal) : "this goal"}`
+            : "Asking about: your company"}
+        </p>
+        {ask.data && exploringAnswer && (
+          <div className="ask-ready" role="status">
+            <p>Your reply is ready when you are.</p>
+            <button
+              type="button"
+              onClick={() => {
+                ui.setAskOpen(false);
+                setExploringAnswer(false);
+              }}
+            >
+              Read reply
+            </button>
+          </div>
+        )}
+        {!inline && readingContext && (
+          <div className="ask-reading-context">
+            <div>
+              <small>{readingContext.label}</small>
+              <button
+                type="button"
+                aria-label="Remove reading context"
+                onClick={() => setReadingContext(undefined)}
+              >
+                ×
+              </button>
+            </div>
+            <details>
+              <summary>Read selected context</summary>
+              <blockquote>{readingContext.text}</blockquote>
+            </details>
+            {readingContext.goalVersionId &&
+              composerGoal?.version_id !== readingContext.goalVersionId && (
+                <small>
+                  This passage is from an earlier goal version. Ask will check
+                  the current records.
+                </small>
+              )}
+          </div>
+        )}
+        <>
+          <textarea
+            data-dialog-initial-focus
+            aria-label="Ask Fyralis"
+            rows={3}
+            placeholder={
+              composerGoal
+                ? inline
+                  ? "Ask a follow-up, add an update, or correct something…"
+                  : `Ask about ${goalTitle(composerGoal)}…`
+                : askGoalId
+                  ? "Ask about this goal…"
+                  : "Ask, share an update, or work through a decision…"
+            }
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !event.nativeEvent.isComposing
+              ) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+          />
+          {question.length > questionLimit - 200 && (
+            <p
+              className="message-length"
+              role={question.length > questionLimit ? "alert" : undefined}
+            >
+              {question.length > questionLimit
+                ? `Your writing is intact. Shorten this message by ${question.length - questionLimit} characters, or remove the reading context.`
+                : `${questionLimit - question.length} characters remaining with this context.`}
+            </p>
+          )}
+          <p className="ask-composer-hint">
+            Ask a question, share what changed, or correct something.
+            <br />
+            Enter to send · Shift + Enter for a new line
+          </p>
+          {!canAsk && (
+            <p role="status">
+              Ask is unavailable in this workspace. Saved goals and sources
+              remain available.
+            </p>
+          )}
+          <div className="ask-mode-shortcuts">
+            <button
+              type="submit"
+              className="primary"
+              disabled={
+                !canAsk ||
+                !question.trim() ||
+                question.length > questionLimit ||
+                ask.isPending
+              }
+            >
+              {ask.isPending ? "Working…" : "Send to Fyralis"}
+            </button>
+          </div>
+          {ask.isPending && (
+            <div>
+              <AnswerProgress startedAt={ask.submittedAt || undefined} />
+              <button
+                type="button"
+                onClick={() =>
+                  void api.cancelAsk().catch(() => setStopAskError(true))
+                }
+              >
+                Stop this reply
+              </button>
+              {stopAskError && (
+                <p role="alert">
+                  The stop request didn’t reach Fyralis. Your message is still
+                  here; try stopping again.
+                </p>
+              )}
+            </div>
+          )}
+          {ask.isError && (
+            <p className="local-error">
+              {ask.error instanceof ApiError &&
+              ask.error.code === "ask_cancelled"
+                ? "Question stopped. An inference already in progress may finish; no further model call will start."
+                : failedSavedAskId
+                  ? "The saved receipt is unavailable. Retry saved work to read the same request again."
+                  : "Fyralis couldn’t finish this reply. Your writing is still here; you can try sending it again."}
+            </p>
+          )}
+        </>
+      </form>
+    );
+  };
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -690,7 +957,7 @@ function ProductApp() {
           <span className="brand-mark">F</span>
           <strong>Fyralis</strong>
           <span className="company-name">{companyName}</span>
-          {!writes && !session.data?.operations?.capability_requests && (
+          {!writes && !session.data?.operations?.capability_requests && !session.data?.operations?.work && (
             <small className="brief-scope-note">
               Saved view · changes unavailable
             </small>
@@ -715,10 +982,28 @@ function ProductApp() {
           >
             Company goals
           </button>
+          {session.data?.operations?.work && (
+            <button
+              className={ui.section === "work" ? "active" : ""}
+              onClick={() => {
+                deferReply.current = true;
+                setExploringAnswer(true);
+                ui.setAskOpen(false);
+                ui.setSection("work");
+              }}
+            >
+              Work
+            </button>
+          )}
           {session.data?.operations?.capability_requests && (
             <button
               className={ui.section === "requests" ? "active" : ""}
-              onClick={() => ui.setSection("requests")}
+              onClick={() => {
+                deferReply.current = true;
+                setExploringAnswer(true);
+                ui.setAskOpen(false);
+                ui.setSection("requests");
+              }}
             >
               Requests
             </button>
@@ -727,7 +1012,7 @@ function ProductApp() {
         <button className="ask-top" onClick={openDefaultAsk}>
           ⌕{" "}
           <span>
-            {ui.selectedGoalId
+            {ui.selectedGoalId && ui.utility !== "notifications"
               ? "Ask about this goal…"
               : "Ask about your company…"}
           </span>
@@ -738,7 +1023,7 @@ function ProductApp() {
             className="ask-mobile"
             onClick={openDefaultAsk}
             aria-label={
-              ui.selectedGoalId
+              ui.selectedGoalId && ui.utility !== "notifications"
                 ? "Ask about this goal"
                 : "Ask about your company"
             }
@@ -776,27 +1061,40 @@ function ProductApp() {
               Unsent writing
             </button>
           )}
-          <button
-            className="sign-out-entry"
-            onClick={() =>
-              unsavedDrafts ? setConfirmSignOut(true) : logout.mutate()
-            }
-            disabled={logout.isPending}
-          >
-            {logout.isPending ? "Signing out…" : "Sign out"}
-          </button>
-          {logout.isError && (
-            <span className="top-error" role="status">
-              Sign out failed. Try again.
-            </span>
-          )}
-          <span className="avatar">{initials}</span>
+          <details className="account-menu">
+            <summary>Account</summary>
+            <div>
+              <small>{displayPersonName ?? "Your session"}</small>
+              <button
+                className="sign-out-entry"
+                onClick={() =>
+                  unsavedDrafts ? setConfirmSignOut(true) : logout.mutate()
+                }
+                disabled={logout.isPending}
+              >
+                {logout.isPending ? "Signing out…" : "Sign out"}
+              </button>
+              {logout.isError && (
+                <span className="top-error" role="status">
+                  Sign out failed. Try again.
+                </span>
+              )}
+            </div>
+          </details>
         </div>
       </header>
       {showDrafts && (
         <DraftRecovery
           onClose={() => setShowDrafts(false)}
           onOpenGoal={(id) => ui.selectGoal(id)}
+          onResumeConversation={(draft) => {
+            if (draft.resume === "goal-conversation" && draft.goalId)
+              ui.selectGoal(draft.goalId);
+            else {
+              setAskScopeOverride(draft.goalId ?? null);
+              ui.setAskOpen(true);
+            }
+          }}
           onResumeGoal={
             canRevise || canCreate
               ? (id) => {
@@ -848,17 +1146,25 @@ function ProductApp() {
         </div>
       )}
       {failedSavedAskId && (
-        <aside className="answer-return" role="alert" aria-label="Saved work unavailable">
+        <aside
+          className="answer-return"
+          role="alert"
+          aria-label="Saved work unavailable"
+        >
           <p>This saved work receipt couldn’t be opened.</p>
           <button
             disabled={!canAsk || ask.isPending}
-            onClick={() => ask.mutate(
-              { question: "", resumeId: failedSavedAskId },
-              { onSuccess: () => {
-                deferReply.current = true;
-                setExploringAnswer(true);
-              } },
-            )}
+            onClick={() =>
+              ask.mutate(
+                { question: "", resumeId: failedSavedAskId },
+                {
+                  onSuccess: () => {
+                    deferReply.current = true;
+                    setExploringAnswer(true);
+                  },
+                },
+              )
+            }
           >
             Retry saved work
           </button>
@@ -930,6 +1236,19 @@ function ProductApp() {
           </button>
         </section>
       )}
+      {ui.section === "work" && session.data?.operations?.work && (
+        <div
+          className={`home-surface ${showingAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
+        >
+          <WorkHub
+            key={session.data.actor_object_id ?? "signedout"}
+            onAsk={() => {
+              setAskScopeOverride(null);
+              ui.setAskOpen(true);
+            }}
+          />
+        </div>
+      )}
       {ui.section === "requests" &&
         session.data?.operations?.capability_requests && (
           <CapabilityRequests
@@ -938,7 +1257,7 @@ function ProductApp() {
           />
         )}
       <div
-        className={`home-surface ${ui.section === "requests" || ui.inspectorOpen || showingAnswer ? "workspace-hidden" : ""}`}
+        className={`home-surface ${ui.section === "requests" || ui.section === "work" || ui.inspectorOpen || showingAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
       >
         <div
           className={`home-surface ${ui.section !== "home" || fixture() ? "workspace-hidden" : ""}`}
@@ -1014,7 +1333,7 @@ function ProductApp() {
         </div>
       </div>
       <div
-        className={`workspace home-goal-focus ${ui.inspectorOpen && !showingAnswer ? "has-inspector" : "workspace-hidden"}`}
+        className={`workspace home-goal-focus ${ui.inspectorOpen && !showingAnswer && ui.utility !== "notifications" ? "has-inspector" : "workspace-hidden"}`}
       >
         <main
           className="inspector"
@@ -1407,9 +1726,9 @@ function ProductApp() {
           )}
         </main>
       </div>
-      {ask.data && (
+      {displayedAnswer && (
         <section
-          className={`ask-result-surface ${exploringAnswer ? "workspace-hidden" : ""}`}
+          className={`ask-result-surface ${exploringAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
           aria-label="Ask result"
           ref={answerRef}
           tabIndex={-1}
@@ -1423,35 +1742,70 @@ function ProductApp() {
               ← {selected ? goalTitle(selected) : "Your Goals"}
             </button>
             <small className="eyebrow">Asking</small>
-            <h2>{ask.data.query}</h2>
-            {ask.data.goal_id && askVisualResult?.type !== "goal_focus" && (
-              <button
-                className="query-context"
-                onClick={(event) =>
-                  openAnswerGoal(ask.data!.goal_id!, event.currentTarget)
-                }
-              >
-                {askGoal ? goalTitle(askGoal) : "Open the goal for this answer"}{" "}
-                →
-              </button>
-            )}
-            {ask.data.answer && (
+            {earlierAnswers
+              .filter(
+                (answer) =>
+                  answer.conversation_id !== displayedAnswer.conversation_id,
+              )
+              .map((answer) => (
+                <article
+                  className="ask-earlier-turn"
+                  key={answer.conversation_id}
+                >
+                  <h3>{answer.query}</h3>
+                  <CitedAnswer
+                    segments={answer.segments}
+                    summary={answer.summary_segment}
+                    fallback={answer.answer}
+                    onOpenEvidence={setSourceId}
+                  />
+                  <ConversationReceipt
+                    answer={answer}
+                    showActions={false}
+                    onOpenEvidence={setSourceId}
+                    onRefresh={() => void focus.refetch()}
+                  />
+                </article>
+              ))}
+            <h2>{displayedAnswer.query}</h2>
+            {displayedAnswer.goal_id &&
+              askVisualResult?.type !== "goal_focus" && (
+                <button
+                  className="query-context"
+                  onClick={(event) =>
+                    openAnswerGoal(
+                      displayedAnswer!.goal_id!,
+                      event.currentTarget,
+                    )
+                  }
+                >
+                  {askGoal
+                    ? goalTitle(askGoal)
+                    : "Open the goal for this answer"}{" "}
+                  →
+                </button>
+              )}
+            {displayedAnswer.answer && (
               <div className="query-answer">
-                {ask.data.matched_question && (
+                {displayedAnswer.matched_question && (
                   <p className="answer-coverage">
-                    Stored answer to: {ask.data.matched_question}
+                    Stored answer to: {displayedAnswer.matched_question}
                   </p>
                 )}
-                {ask.data.segments?.length ? (
+                {displayedAnswer.segments?.length ? (
                   <>
-                    {ask.data.answer_as_of && (
+                    {displayedAnswer.answer_as_of && (
                       <small className="brief-scope-note">
                         Answered using records available{" "}
-                        {new Date(ask.data.answer_as_of).toLocaleDateString()}.
+                        {new Date(
+                          displayedAnswer.answer_as_of,
+                        ).toLocaleDateString()}
+                        .
                       </small>
                     )}
                     <CitedAnswer
-                      segments={ask.data.segments}
+                      summary={displayedAnswer.summary_segment}
+                      segments={displayedAnswer.segments}
                       onOpenEvidence={setSourceId}
                       relatedGoals={(ids) => (
                         <AnswerGoalLinks
@@ -1459,19 +1813,20 @@ function ProductApp() {
                             ids,
                             answerRecords,
                           ).filter(
-                            ({ goal }) => goal.goal_id !== ask.data?.goal_id,
+                            ({ goal }) =>
+                              goal.goal_id !== displayedAnswer?.goal_id,
                           )}
                           onOpen={openAnswerGoal}
                         />
                       )}
                     />
                     <details className="answer-coverage">
-                      <summary>Full answer and coverage limits</summary>
-                      <p>{ask.data.answer}</p>
+                      <summary>Coverage details</summary>
+                      <p>{displayedAnswer.coverage_statement}</p>
                     </details>
                   </>
                 ) : (
-                  ask.data.answer
+                  displayedAnswer.answer
                 )}
               </div>
             )}
@@ -1565,14 +1920,14 @@ function ProductApp() {
               </button>
             )}
             <ConversationReceipt
-              answer={ask.data}
+              answer={displayedAnswer}
               goal={askGoal}
               gap={focus.data?.gap}
               onOpenEvidence={setSourceId}
               onRefresh={() => void focus.refetch()}
               showNavigation={false}
             />
-            {(ask.data.segments ?? []).some(
+            {(displayedAnswer.segments ?? []).some(
               (segment) => segment.citations.length > 0,
             ) && (
               <details className="answer-source-inventory">
@@ -1600,19 +1955,7 @@ function ProductApp() {
                 </div>
               </details>
             )}
-            <button
-              className="ask-followup"
-              onClick={() => {
-                openReadingAsk({
-                  text: ask.data!.answer?.slice(0, 2200) ?? ask.data!.query,
-                  label: "Previous Ask answer",
-                  goalId: ask.data!.goal_id ?? undefined,
-                  goalVersionId: askGoal?.version_id,
-                });
-              }}
-            >
-              ✦ Ask another question…
-            </button>
+            {!ui.askOpen && renderAskComposer(true)}
           </div>
         </section>
       )}
@@ -1625,250 +1968,7 @@ function ProductApp() {
           ref={askDialogRef}
           tabIndex={-1}
         >
-          <form
-            className="ask-panel"
-            aria-busy={ask.isPending}
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (
-                canAsk &&
-                question.trim() &&
-                question.length <= questionLimit &&
-                !ask.isPending
-              ) {
-                ask.reset();
-                setStopAskError(false);
-                const submitted = question;
-                ask.mutate(
-                  {
-                    question: question.trim(),
-                    goalId: askGoalId,
-                    goalVersionId: composerGoal?.version_id,
-                    context: readingContext,
-                  },
-                  {
-                    onSuccess: () => {
-                      setQuestion((current) =>
-                        current === submitted ? "" : current,
-                      );
-                      ui.setAskOpen(false);
-                    },
-                  },
-                );
-              }
-            }}
-          >
-            <button
-              type="button"
-              className="close"
-              onClick={() => ui.setAskOpen(false)}
-              aria-label="Close Ask Fyralis"
-            >
-              ×
-            </button>
-            <span>✦</span>
-            <p className="ask-scope">
-              {askGoalId
-                ? `Asking about: ${composerGoal ? goalTitle(composerGoal) : "this goal"}`
-                : "Asking about: your company"}
-            </p>
-            {readingContext && (
-              <div className="ask-reading-context">
-                <div>
-                  <small>{readingContext.label}</small>
-                  <button
-                    type="button"
-                    aria-label="Remove reading context"
-                    onClick={() => setReadingContext(undefined)}
-                  >
-                    ×
-                  </button>
-                </div>
-                <blockquote>{readingContext.text}</blockquote>
-                {readingContext.goalVersionId &&
-                  composerGoal?.version_id !== readingContext.goalVersionId && (
-                    <small>
-                      This passage is from an earlier goal version. Ask will
-                      check the current records.
-                    </small>
-                  )}
-              </div>
-            )}
-            <>
-              <textarea
-                data-dialog-initial-focus
-                aria-label="Ask Fyralis"
-                rows={3}
-                placeholder={
-                  composerGoal
-                    ? `Ask about ${goalTitle(composerGoal)}…`
-                    : askGoalId
-                      ? "Ask about this goal…"
-                      : "Ask, share an update, or work through a decision…"
-                }
-                value={question}
-                onChange={(event) => setQuestion(event.target.value)}
-                onKeyDown={(event) => {
-                  if (
-                    event.key === "Enter" &&
-                    !event.shiftKey &&
-                    !event.nativeEvent.isComposing
-                  ) {
-                    event.preventDefault();
-                    event.currentTarget.form?.requestSubmit();
-                  }
-                }}
-              />
-              {question.length > questionLimit - 200 && (
-                <p
-                  className="message-length"
-                  role={question.length > questionLimit ? "alert" : undefined}
-                >
-                  {question.length > questionLimit
-                    ? `Your writing is intact. Shorten this message by ${question.length - questionLimit} characters, or remove the reading context.`
-                    : `${questionLimit - question.length} characters remaining with this context.`}
-                </p>
-              )}
-              <p className="ask-composer-hint">
-                Ask a question, share what changed, or correct something.
-                <br />
-                Enter to send · Shift + Enter for a new line
-              </p>
-              {!canAsk && (
-                <p role="status">
-                  Ask is unavailable in this workspace. Saved goals and sources
-                  remain available.
-                </p>
-              )}
-              <div className="ask-mode-shortcuts">
-                <button
-                  type="submit"
-                  disabled={
-                    !canAsk ||
-                    !question.trim() ||
-                    question.length > questionLimit ||
-                    ask.isPending
-                  }
-                >
-                  {ask.isPending ? "Working…" : "Send to Fyralis"}
-                </button>
-                <button
-                  type="button"
-                  disabled={!canAsk || ask.isPending}
-                  onClick={() =>
-                    ask.mutate(
-                      {
-                        question: "What needs attention?",
-                        mode: "visual_query",
-                        options: { visual_type: "goal_attention" },
-                      },
-                      { onSuccess: () => ui.setAskOpen(false) },
-                    )
-                  }
-                >
-                  Show what needs attention
-                </button>
-                {selected && (
-                  <>
-                    <button
-                      type="button"
-                      disabled={!canAsk || ask.isPending}
-                      onClick={() =>
-                        ask.mutate(
-                          {
-                            question: "Focus this Goal",
-                            goalId: selected.goal_id,
-                            mode: "navigate",
-                          },
-                          { onSuccess: () => ui.setAskOpen(false) },
-                        )
-                      }
-                    >
-                      Return to this goal
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!canAsk || ask.isPending}
-                      onClick={() =>
-                        ask.mutate(
-                          {
-                            question: `${
-                              selectedPinned ? "Unpin" : "Pin"
-                            } this Goal`,
-                            goalId: selected.goal_id,
-                            mode: "action",
-                            options: {
-                              action: {
-                                type: "set_goal_pin",
-                                pinned: !selectedPinned,
-                              },
-                            },
-                          },
-                          { onSuccess: () => ui.setAskOpen(false) },
-                        )
-                      }
-                    >
-                      {selectedPinned ? "Remove pin" : "Pin this goal"}
-                    </button>
-                    {focus.data?.gap.assessment_id &&
-                      !selectedChecksMet &&
-                      !selectedNeedsUpdate &&
-                      focus.data.gap.freshness === "current" &&
-                      selected?.status === "active" && (
-                        <button
-                          type="button"
-                          disabled={!canAsk || ask.isPending}
-                          onClick={() =>
-                            ask.mutate(
-                              {
-                                question: "Refresh Next",
-                                goalId: selected.goal_id,
-                                mode: "action",
-                                options: {
-                                  action: { type: "refresh_goal_next" },
-                                },
-                              },
-                              { onSuccess: () => ui.setAskOpen(false) },
-                            )
-                          }
-                        >
-                          Review a new next step
-                        </button>
-                      )}
-                  </>
-                )}
-              </div>
-              {ask.isPending && (
-                <div>
-                  <AnswerProgress startedAt={ask.submittedAt || undefined} />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void api.cancelAsk().catch(() => setStopAskError(true))
-                    }
-                  >
-                    Stop this reply
-                  </button>
-                  {stopAskError && (
-                    <p role="alert">
-                      The stop request didn’t reach Fyralis. Your message is
-                      still here; try stopping again.
-                    </p>
-                  )}
-                </div>
-              )}
-              {ask.isError && (
-                <p className="local-error">
-                  {ask.error instanceof ApiError &&
-                  ask.error.code === "ask_cancelled"
-                    ? "Question stopped. An inference already in progress may finish; no further model call will start."
-                    : failedSavedAskId
-                      ? "The saved receipt is unavailable. Retry saved work to read the same request again."
-                      : "Fyralis couldn’t finish this reply. Your writing is still here; you can try sending it again."}
-                </p>
-              )}
-            </>
-          </form>
+          {renderAskComposer()}
         </div>
       )}
       {ui.selectedDecisionId && (
@@ -2087,10 +2187,16 @@ function ProductApp() {
       )}
       {ui.utility && (
         <div
-          className="ask-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${ui.utility} workspace`}
+          className={
+            ui.utility === "notifications" ? "updates-page" : "ask-overlay"
+          }
+          role={ui.utility === "notifications" ? "main" : "dialog"}
+          aria-modal={ui.utility === "notifications" ? undefined : true}
+          aria-label={
+            ui.utility === "notifications"
+              ? "Company updates"
+              : `${ui.utility} workspace`
+          }
           ref={utilityDialogRef}
           tabIndex={-1}
         >
@@ -2109,7 +2215,7 @@ function ProductApp() {
                 ? goalTitle(selected)
                 : "Company workspace"}
             </small>
-            <h2>
+            <h2 hidden={ui.utility === "waiting"}>
               {ui.utility === "waiting"
                 ? "Decision requests"
                 : ui.utility === "scenarios"
@@ -2221,7 +2327,7 @@ function ProductApp() {
                             })
                           }
                         >
-                          Accept route
+                          Review proposed route
                         </button>
                       </div>
                     )}
@@ -2289,14 +2395,25 @@ function ProductApp() {
                           )
                           .join(", ")}
                       </p>
-                      <small>
-                        {delegation.valid_from
-                          ? `From ${new Date(delegation.valid_from).toLocaleString()}`
-                          : "Start date unavailable"}
-                        {delegation.valid_to
-                          ? ` until ${new Date(delegation.valid_to).toLocaleString()}`
-                          : " · no end date recorded"}
-                      </small>
+                      <details className="authority-dates">
+                        <summary>
+                          Validity ·{" "}
+                          {delegation.valid_from
+                            ? briefDate(delegation.valid_from)
+                            : "Start date unavailable"}
+                          {delegation.valid_to
+                            ? ` – ${briefDate(delegation.valid_to)}`
+                            : " · no end date recorded"}
+                        </summary>
+                        <small>
+                          {delegation.valid_from
+                            ? `From ${new Date(delegation.valid_from).toLocaleString()}`
+                            : "Start date unavailable"}
+                          {delegation.valid_to
+                            ? ` until ${new Date(delegation.valid_to).toLocaleString()}`
+                            : " · no end date recorded"}
+                        </small>
+                      </details>
                       <span className="record-status">{delegation.status}</span>
                     </div>
                     <div className="row-actions">
@@ -2662,13 +2779,10 @@ function ProductApp() {
             )}
             {source.data && (
               <>
-                <h2>
-                  {source.data.kind === "message"
-                    ? "Message"
-                    : source.data.kind === "ticket"
-                      ? "Ticket"
-                      : "Document"}
-                </h2>
+                <h2>{sourceView?.ticket ?? sourceView?.title}</h2>
+                {sourceView?.ticket && (
+                  <p className="source-title">{sourceView.title}</p>
+                )}
                 <p className="source-date">
                   {source.data.source_updated_at ||
                   source.data.source_created_at
@@ -2682,7 +2796,7 @@ function ProductApp() {
                       })}`
                     : "Source dates not recorded"}
                 </p>
-                <p
+                <div
                   className="source-content"
                   data-ask-passage
                   onMouseUp={(event) => {
@@ -2701,10 +2815,19 @@ function ProductApp() {
                   }}
                   tabIndex={0}
                 >
-                  {source.data.content}
-                </p>
+                  <SourceReading
+                    text={sourceView?.body ?? source.data.content}
+                  />
+                </div>
+                <details className="source-exact">
+                  <summary>Exact original text</summary>
+                  <pre>{source.data.content}</pre>
+                </details>
                 <details className="source-metadata">
                   <summary>Source details</summary>
+                  {sourceView?.metadata.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
                   <dl>
                     <dt>Created</dt>
                     <dd>

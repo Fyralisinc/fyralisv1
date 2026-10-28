@@ -1,0 +1,260 @@
+{
+  "original_dirty_files": 43,
+  "byte_identical_now": [
+    "docs/plans/founder-journey-empathy-20261023.md",
+    "src/fyralis/answering/service.py",
+    "src/fyralis/answering/stored_answers.py",
+    "src/fyralis/product/ask.py",
+    "src/fyralis/product/session.py",
+    "src/fyralis/providers/ask_responses.py",
+    "src/fyralis/semantic_loop/object_states.py",
+    "src/fyralis/semantic_loop/question_intent.py",
+    "src/fyralis/semantic_loop/runtime.py",
+    "tests/product/test_local_preview_session.py",
+    "tests/product/test_product_read_repairs.py",
+    "tests/product/test_state_issued_goal_interventions.py",
+    "tests/product/test_unified_ask.py",
+    "tests/providers/test_ask_responses.py",
+    "tests/semantic_loop/test_question_state_retrieval_core.py",
+    "tests/support/semantic_loop_state_discovery.py",
+    "web/src/api/client.test.ts",
+    "web/src/app/AnswerContinuity.test.tsx",
+    "web/src/app/App.states.test.tsx",
+    "web/src/app/App.test.tsx",
+    "web/src/app/AskReading.test.tsx",
+    "web/src/app/CitedAnswer.tsx",
+    "web/src/app/DecisionRequests.tsx",
+    "web/src/app/DraftRecovery.tsx",
+    "web/src/app/FounderEmpathy.test.tsx",
+    "web/src/app/FounderJourney.test.tsx",
+    "web/src/app/GoalConversation.tsx",
+    "web/src/app/GoalDrafts.tsx",
+    "web/src/app/GoalFeedback.tsx",
+    "web/src/app/GoalHome.tsx",
+    "web/src/app/GoalUpdates.tsx",
+    "web/src/app/HomeRefinement.test.tsx",
+    "web/src/app/PersonalGoalHome.tsx",
+    "web/src/app/goalReplies.ts",
+    "web/src/design/ask-reading.css"
+  ],
+  "intentionally_extended": [
+    "docs/learnings/current.md",
+    "docs/learnings/decisions.md",
+    "docs/learnings/journey.md",
+    "docs/learnings/learnings.md",
+    "scripts/serve_company_preview.py",
+    "web/src/app/App.tsx",
+    "web/src/app/GoalBrief.tsx",
+    "web/src/state/ui.ts"
+  ],
+  "original_bytes_verified": true,
+  "audit_at": "2026-10-24T21:14:42.206791+00:00",
+  "baseline_head": "09154c36be6d7188629f214f9439816a7fdbdbcd",
+  "baseline_saved_at": "2026-10-24T19:10:06.458132+00:00",
+  "saved_originals_root": "/tmp/fyralis-modular-baseline-20261024/dirty",
+  "audit_scope": "Only the 43 tracked files already dirty at baseline; unrelated untracked work is not classified or changed. Point-in-time snapshot; current implementation files need not equal the baseline.",
+  "intentional_extension_details": [
+    {
+      "path": "docs/learnings/current.md",
+      "baseline_sha256": "b7ce6ca5150d23a2531f357765bba88e1b5d19cbbf6170ff3e86249b0b864d67",
+      "current_sha256": "ec06741ca00141a57c7ea315f619e2c89fd0f7e1271d55799533acfad2763bd9",
+      "saved_original_sha256": "b7ce6ca5150d23a2531f357765bba88e1b5d19cbbf6170ff3e86249b0b864d67",
+      "added_lines": 21,
+      "removed_lines": 0,
+      "intentional_extension": "Adds modular harness current-position entry; original lines remain intact."
+    },
+    {
+      "path": "docs/learnings/decisions.md",
+      "baseline_sha256": "baf3e36fa009668d1f633cc6c43052e546c22cda81b25e0252af92d7404cb9ac",
+      "current_sha256": "f81ca149f705a135323364c3c12e1001370b1372796f81591809314b17015408",
+      "saved_original_sha256": "baf3e36fa009668d1f633cc6c43052e546c22cda81b25e0252af92d7404cb9ac",
+      "added_lines": 20,
+      "removed_lines": 0,
+      "intentional_extension": "Adds DEC-20261024-MODULAR describing native engine reuse, reviewed opt-in installation, custody/read_saved and source-backed teaching/measurement; original decision history remains intact."
+    },
+    {
+      "path": "docs/learnings/journey.md",
+      "baseline_sha256": "2f7c009e56be0b7a1e7928a55113a13618290a26c6a982131cdd2071279ba7fb",
+      "current_sha256": "727038d4df68480f5daf7c5e1c3c09e4f6fc15efa0c4eb809ee8c1fca976f59e",
+      "saved_original_sha256": "2f7c009e56be0b7a1e7928a55113a13618290a26c6a982131cdd2071279ba7fb",
+      "added_lines": 31,
+      "removed_lines": 0,
+      "intentional_extension": "Adds dated modular harness implementation entry; original history remains intact."
+    },
+    {
+      "path": "docs/learnings/learnings.md",
+      "baseline_sha256": "e1b731170e26bdbe951669f5e18f6fc8e03cad5099aa8a002b205f436ec6e445",
+      "current_sha256": "96fcd0dc082a507910eccb6dd5a94cee41c7f0670bab690b150b4fe95efb9066",
+      "saved_original_sha256": "e1b731170e26bdbe951669f5e18f6fc8e03cad5099aa8a002b205f436ec6e445",
+      "added_lines": 16,
+      "removed_lines": 0,
+      "intentional_extension": "Adds reusable lessons from actual envelope/preview failures, complete source custody and read_saved writer-lock repair; original engineering history remains intact."
+    },
+    {
+      "path": "scripts/serve_company_preview.py",
+      "baseline_sha256": "27f697324057c62899bc2ffaa119dfe120917dc63f1715cf18f64c61df4bb821",
+      "current_sha256": "1480ccd8167ea29657eaa667454bff837ea5cd45b39d908b95f43017225f802d",
+      "saved_original_sha256": "27f697324057c62899bc2ffaa119dfe120917dc63f1715cf18f64c61df4bb821",
+      "added_lines": 83,
+      "removed_lines": 8,
+      "intentional_extension": "Adds explicit --authorize-work/config, finite worker opt-in, scoped Work/artifact/demonstration writes and installation wiring; preserves default disabled Work and existing Ask/company authorization. No serving process was started by this audit."
+    },
+    {
+      "path": "web/src/app/App.tsx",
+      "baseline_sha256": "02781aed445143e764aa98507910b3d900a346ddcb9108e78ea7476a428b89cc",
+      "current_sha256": "777923529d44b35af2411d1ea18d2e8395a230d79f7bdf3e6cb0620979305c33",
+      "saved_original_sha256": "02781aed445143e764aa98507910b3d900a346ddcb9108e78ea7476a428b89cc",
+      "added_lines": 42,
+      "removed_lines": 11,
+      "intentional_extension": "Adds actor-keyed WorkHub/navigation, defers Ask on explicit Work/Requests navigation including same-section late replies, and formats existing saved-Ask retry without removing its behavior."
+    },
+    {
+      "path": "web/src/app/GoalBrief.tsx",
+      "baseline_sha256": "289555293c8408eb9f59448d404d71a867f944049776812cc375ff5dc75d0dad",
+      "current_sha256": "e75a6b9a8e115d226583a07dccaff5da75dff9b517820545b7af729ea8a3f95c",
+      "saved_original_sha256": "289555293c8408eb9f59448d404d71a867f944049776812cc375ff5dc75d0dad",
+      "added_lines": 7,
+      "removed_lines": 0,
+      "intentional_extension": "Adds current-run GoalWorkLaunch alongside existing draft/acceptance controls."
+    },
+    {
+      "path": "web/src/state/ui.ts",
+      "baseline_sha256": "41f4f905010b9b578d0d929b7c3253f1aac62dbe6be0a83a407ee026ae4f32a9",
+      "current_sha256": "9c5b132b27906da137d2535bf4595039f8298e240f20c76455a0e3fdddd1aa43",
+      "saved_original_sha256": "41f4f905010b9b578d0d929b7c3253f1aac62dbe6be0a83a407ee026ae4f32a9",
+      "added_lines": 15,
+      "removed_lines": 9,
+      "intentional_extension": "Adds Work URL/type/navigation; preserves Home/Goals/Requests routes."
+    }
+  ],
+  "all_saved_original_hashes_verified": true,
+  "earlier_audit": {
+    "scope": "Earlier implementation audit before final opt-in preview wiring and lifecycle documentation",
+    "byte_identical_now": [
+      "docs/learnings/decisions.md",
+      "docs/learnings/learnings.md",
+      "docs/plans/founder-journey-empathy-20261023.md",
+      "scripts/serve_company_preview.py",
+      "src/fyralis/answering/service.py",
+      "src/fyralis/answering/stored_answers.py",
+      "src/fyralis/product/ask.py",
+      "src/fyralis/product/session.py",
+      "src/fyralis/providers/ask_responses.py",
+      "src/fyralis/semantic_loop/object_states.py",
+      "src/fyralis/semantic_loop/question_intent.py",
+      "src/fyralis/semantic_loop/runtime.py",
+      "tests/product/test_local_preview_session.py",
+      "tests/product/test_product_read_repairs.py",
+      "tests/product/test_state_issued_goal_interventions.py",
+      "tests/product/test_unified_ask.py",
+      "tests/providers/test_ask_responses.py",
+      "tests/semantic_loop/test_question_state_retrieval_core.py",
+      "tests/support/semantic_loop_state_discovery.py",
+      "web/src/api/client.test.ts",
+      "web/src/app/AnswerContinuity.test.tsx",
+      "web/src/app/App.states.test.tsx",
+      "web/src/app/App.test.tsx",
+      "web/src/app/AskReading.test.tsx",
+      "web/src/app/CitedAnswer.tsx",
+      "web/src/app/DecisionRequests.tsx",
+      "web/src/app/DraftRecovery.tsx",
+      "web/src/app/FounderEmpathy.test.tsx",
+      "web/src/app/FounderJourney.test.tsx",
+      "web/src/app/GoalConversation.tsx",
+      "web/src/app/GoalDrafts.tsx",
+      "web/src/app/GoalFeedback.tsx",
+      "web/src/app/GoalHome.tsx",
+      "web/src/app/GoalUpdates.tsx",
+      "web/src/app/HomeRefinement.test.tsx",
+      "web/src/app/PersonalGoalHome.tsx",
+      "web/src/app/goalReplies.ts",
+      "web/src/design/ask-reading.css"
+    ],
+    "intentionally_extended": [
+      "docs/learnings/current.md",
+      "docs/learnings/journey.md",
+      "web/src/app/App.tsx",
+      "web/src/app/GoalBrief.tsx",
+      "web/src/state/ui.ts"
+    ],
+    "original_bytes_verified": true
+  },
+  "previous_audit": {
+    "audit_at": "2026-10-24T20:52:52.553723+00:00",
+    "intentional_extension_details": [
+      {
+        "path": "docs/learnings/current.md",
+        "baseline_sha256": "b7ce6ca5150d23a2531f357765bba88e1b5d19cbbf6170ff3e86249b0b864d67",
+        "current_sha256": "b80e8d5697308175aac58485d62ae2d2cb47e32808a6480d9762078cb3508d0a",
+        "saved_original_sha256": "b7ce6ca5150d23a2531f357765bba88e1b5d19cbbf6170ff3e86249b0b864d67",
+        "added_lines": 14,
+        "removed_lines": 0,
+        "intentional_extension": "Adds modular harness current-position entry; original lines remain intact."
+      },
+      {
+        "path": "docs/learnings/decisions.md",
+        "baseline_sha256": "baf3e36fa009668d1f633cc6c43052e546c22cda81b25e0252af92d7404cb9ac",
+        "current_sha256": "f81ca149f705a135323364c3c12e1001370b1372796f81591809314b17015408",
+        "saved_original_sha256": "baf3e36fa009668d1f633cc6c43052e546c22cda81b25e0252af92d7404cb9ac",
+        "added_lines": 20,
+        "removed_lines": 0,
+        "intentional_extension": "Adds DEC-20261024-MODULAR describing native engine reuse, reviewed opt-in installation, custody/read_saved and source-backed teaching/measurement; original decision history remains intact."
+      },
+      {
+        "path": "docs/learnings/journey.md",
+        "baseline_sha256": "2f7c009e56be0b7a1e7928a55113a13618290a26c6a982131cdd2071279ba7fb",
+        "current_sha256": "7c79bce63eab13b14eae9b184a21ed5fd324cb77d2d77f32eabcf8a1fb37527c",
+        "saved_original_sha256": "2f7c009e56be0b7a1e7928a55113a13618290a26c6a982131cdd2071279ba7fb",
+        "added_lines": 12,
+        "removed_lines": 0,
+        "intentional_extension": "Adds dated modular harness implementation entry; original history remains intact."
+      },
+      {
+        "path": "docs/learnings/learnings.md",
+        "baseline_sha256": "e1b731170e26bdbe951669f5e18f6fc8e03cad5099aa8a002b205f436ec6e445",
+        "current_sha256": "96fcd0dc082a507910eccb6dd5a94cee41c7f0670bab690b150b4fe95efb9066",
+        "saved_original_sha256": "e1b731170e26bdbe951669f5e18f6fc8e03cad5099aa8a002b205f436ec6e445",
+        "added_lines": 16,
+        "removed_lines": 0,
+        "intentional_extension": "Adds reusable lessons from actual envelope/preview failures, complete source custody and read_saved writer-lock repair; original engineering history remains intact."
+      },
+      {
+        "path": "scripts/serve_company_preview.py",
+        "baseline_sha256": "27f697324057c62899bc2ffaa119dfe120917dc63f1715cf18f64c61df4bb821",
+        "current_sha256": "1480ccd8167ea29657eaa667454bff837ea5cd45b39d908b95f43017225f802d",
+        "saved_original_sha256": "27f697324057c62899bc2ffaa119dfe120917dc63f1715cf18f64c61df4bb821",
+        "added_lines": 83,
+        "removed_lines": 8,
+        "intentional_extension": "Adds explicit --authorize-work/config, finite worker opt-in, scoped Work/artifact/demonstration writes and installation wiring; preserves default disabled Work and existing Ask/company authorization. No serving process was started by this audit."
+      },
+      {
+        "path": "web/src/app/App.tsx",
+        "baseline_sha256": "02781aed445143e764aa98507910b3d900a346ddcb9108e78ea7476a428b89cc",
+        "current_sha256": "777923529d44b35af2411d1ea18d2e8395a230d79f7bdf3e6cb0620979305c33",
+        "saved_original_sha256": "02781aed445143e764aa98507910b3d900a346ddcb9108e78ea7476a428b89cc",
+        "added_lines": 42,
+        "removed_lines": 11,
+        "intentional_extension": "Adds actor-keyed WorkHub/navigation, defers Ask on explicit Work/Requests navigation including same-section late replies, and formats existing saved-Ask retry without removing its behavior."
+      },
+      {
+        "path": "web/src/app/GoalBrief.tsx",
+        "baseline_sha256": "289555293c8408eb9f59448d404d71a867f944049776812cc375ff5dc75d0dad",
+        "current_sha256": "e75a6b9a8e115d226583a07dccaff5da75dff9b517820545b7af729ea8a3f95c",
+        "saved_original_sha256": "289555293c8408eb9f59448d404d71a867f944049776812cc375ff5dc75d0dad",
+        "added_lines": 7,
+        "removed_lines": 0,
+        "intentional_extension": "Adds current-run GoalWorkLaunch alongside existing draft/acceptance controls."
+      },
+      {
+        "path": "web/src/state/ui.ts",
+        "baseline_sha256": "41f4f905010b9b578d0d929b7c3253f1aac62dbe6be0a83a407ee026ae4f32a9",
+        "current_sha256": "9c5b132b27906da137d2535bf4595039f8298e240f20c76455a0e3fdddd1aa43",
+        "saved_original_sha256": "41f4f905010b9b578d0d929b7c3253f1aac62dbe6be0a83a407ee026ae4f32a9",
+        "added_lines": 15,
+        "removed_lines": 9,
+        "intentional_extension": "Adds Work URL/type/navigation; preserves Home/Goals/Requests routes."
+      }
+    ],
+    "original_bytes_verified": true
+  }
+}

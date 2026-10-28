@@ -33,6 +33,14 @@ class CapabilityHumanQuestion(Contract):
     ]
 
 
+class CapabilityQuestionRecipient(Contract):
+    """Canonical Person grounded in issued State; nomination, not a current role claim."""
+
+    object_id: ObjectId
+    object_name: Text
+    state_entry_version_ids: Annotated[tuple[str, ...], Field(min_length=1)]
+
+
 class CapabilityRequestAssessment(Contract):
     capability: CapabilityReference
     status: Literal["supported", "conditional", "blocked", "unknown"]
@@ -95,9 +103,27 @@ def validate_capability_need_result(
             assessment.missing_conditions
         ):
             raise ValueError("A human question must address an unresolved inquiry condition")
-        people = {o.object_id for o in context.owner_candidates if o.object_kind == "person"}
-        if question.recipient_object_id not in people or not any(
-            question.recipient_object_id == entries[r.entry_version_id].object_id
+        # Old immutable contexts contain only owners. Preserve their original owned-State
+        # eligibility without granting a new recipient or rewriting a historical receipt.
+        routing_states = {
+            o.object_id: {
+                e.entry_version_id for e in entries.values() if e.object_id == o.object_id
+            }
+            for o in context.owner_candidates
+            if context.question_recipients is None
+            if o.object_kind == "person"
+        }
+        for candidate in context.question_recipients or ():
+            routing_states.setdefault(candidate.object_id, set()).update(
+                candidate.state_entry_version_ids
+            )
+        if not any(
+            r.entry_version_id in routing_states.get(question.recipient_object_id, set())
             for r in question.routing_observations
         ):
-            raise ValueError("Choose an issued Person with quoted responsibility evidence")
+            raise ValueError(
+                "Choose an issued Person with quoted responsibility evidence: use "
+                "question_recipients and a linked State quote describing their assignment "
+                "or responsibility; State ownership is not required. If responsibility "
+                "is historical, ask them to confirm the current role and capacity."
+            )

@@ -1,0 +1,41 @@
+{
+  "base": "09154c36",
+  "checks": [
+    {
+      "path": "tests/providers/test_codex_cli.py",
+      "function": "test_codex_cli_provider_runs_scientific_learning_stages",
+      "same_ast_as_input_base": true,
+      "base_ast_sha256": "737944a715f935ae22416beae0ce1ecbf5e03f420d86434d4f444874e55f66e6"
+    },
+    {
+      "path": "src/fyralis/providers/codex_cli.py",
+      "function": "test_learning_hypothesis",
+      "same_ast_as_input_base": true,
+      "base_ast_sha256": "e52a05fb6203785d471ffae4bfd3bfd87970b9c5609599c748c5912eb733d51a"
+    },
+    {
+      "path": "src/fyralis/providers/codex_cli.py",
+      "function": "_run_structured_stage",
+      "same_ast_as_input_base": true,
+      "base_ast_sha256": "e4469e76b1ebea6f5253c5303e5573528f5aa822bfa10ebc15d723dfe299d94c"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "function": "render_learning_hypothesis_prompt",
+      "same_ast_as_input_base": true,
+      "base_ast_sha256": "29e2577ed17e8e44b3ab3fca2cd1ac81d614c2bc80aa8627737104b2f38d81b7"
+    },
+    {
+      "path": "tests/providers/test_codex_cli.py",
+      "function": "test_current_learning_wire_cannot_emit_the_saved_missing_dimension_failure",
+      "same_ast_as_input_base": true,
+      "base_ast_sha256": "4f97a12720e3e1dc5236c0ada34c89d76c1fed377dc7f23f68d9a66e54d58ddf"
+    },
+    {
+      "path": "src/fyralis/providers/learning_wire.py",
+      "same_file_as_input_base": true,
+      "base_sha256": "6c29ebea98abdb11f8f8a3fc6a25ba461980c5701543931cfd865b5842e94087"
+    }
+  ],
+  "scope": "specific function equality; no broad reliability or semantic-equivalence claim"
+}

@@ -1445,14 +1445,16 @@ class CodexSearchMcpServer:
                 Start at zero; follow next_after_sequence until null. Returned records are full
                 answers eligible to this question. Exact page retries recheck current access.
                 """
-                return MaterialHistoryRead.model_validate(
-                    material_call(
-                        "read_learning_history",
-                        {
-                            "seed_id": seed_id,
-                            "entry_version_id": entry_version_id,
-                            "after_sequence": after_sequence,
-                        },
+                return MaterialHistoryRead.model_validate_json(
+                    json.dumps(
+                        material_call(
+                            "read_learning_history",
+                            {
+                                "seed_id": seed_id,
+                                "entry_version_id": entry_version_id,
+                                "after_sequence": after_sequence,
+                            },
+                        )
                     )
                 )
 

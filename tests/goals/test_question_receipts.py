@@ -92,7 +92,7 @@ def test_receipt_answer_and_view_binding(connection_factory):
     with pytest.raises(QuestionNotAnswered, match="does not match"):
         app.answering.reauthorize(other, released)
     unknown_version = released.model_copy(update={
-        "receipt": released.receipt.model_copy(update={"version": 3})
+        "receipt": released.receipt.model_copy(update={"version": 4})
     })
     with pytest.raises(QuestionNotAnswered, match="does not match"):
         app.answering.reauthorize(request.principal, unknown_version)

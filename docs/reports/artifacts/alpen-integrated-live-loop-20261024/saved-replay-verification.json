@@ -1,0 +1,10 @@
+{
+  "fresh_process": true,
+  "browser_restored_revision": 3,
+  "model_dispatch_enabled": false,
+  "worker_started": false,
+  "business_mutations_http_blocked": true,
+  "files_exact": 7,
+  "extra_model_calls": 0,
+  "extra_tool_operations": 0
+}

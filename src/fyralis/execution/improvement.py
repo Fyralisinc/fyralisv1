@@ -55,12 +55,19 @@ def compare_improvement(comparison: ImprovementComparison) -> dict[str, object]:
             "status": "adopted_unmeasured",
             "reason": "Acquire multiple independent matched cases",
         }
-    correct_before = sum(case.correct for case in comparison.before)
-    correct_after = sum(case.correct for case in comparison.after)
-    manual_before = sum(case.manual_actions for case in comparison.before)
-    manual_after = sum(case.manual_actions for case in comparison.after)
-    elapsed_before = sum(case.elapsed_seconds for case in comparison.before)
-    elapsed_after = sum(case.elapsed_seconds for case in comparison.after)
+    return compare_measurements(comparison.before, comparison.after)
+
+
+def compare_measurements(
+    before: tuple[CaseMeasurement, ...], after: tuple[CaseMeasurement, ...]
+) -> dict[str, object]:
+    """Arithmetic only; the caller separately authenticates adoption and source measurements."""
+    correct_before = sum(case.correct for case in before)
+    correct_after = sum(case.correct for case in after)
+    manual_before = sum(case.manual_actions for case in before)
+    manual_after = sum(case.manual_actions for case in after)
+    elapsed_before = sum(case.elapsed_seconds for case in before)
+    elapsed_after = sum(case.elapsed_seconds for case in after)
     improved = correct_after >= correct_before and (
         correct_after > correct_before
         or manual_after < manual_before
@@ -68,7 +75,7 @@ def compare_improvement(comparison: ImprovementComparison) -> dict[str, object]:
     )
     return {
         "status": "observed_on_cases" if improved else "no_observed_improvement",
-        "cases": len(comparison.before),
+        "cases": len(before),
         "correct_before": correct_before,
         "correct_after": correct_after,
         "manual_actions_before": manual_before,

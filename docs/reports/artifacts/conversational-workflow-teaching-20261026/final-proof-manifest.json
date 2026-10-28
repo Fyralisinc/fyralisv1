@@ -1,0 +1,193 @@
+{
+  "created_at": "2026-10-26T23:15:37.413394+00:00",
+  "files": [
+    {
+      "bytes": 6601,
+      "path": "app/qualification-through-host06.json",
+      "sha256": "d015fba1f3f0335343a59ad513c97fcd85addb3d07f773222b82d2fe2a8d240e",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-qualification.json"
+    },
+    {
+      "bytes": 12454,
+      "path": "app/independent-native-byte-review.json",
+      "sha256": "a872e548faf6f3cb3e87a73c96748d16275c475e27a704747fe64c9a75e1ea20",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-06/independent-native-byte-review.json"
+    },
+    {
+      "bytes": 1723,
+      "path": "app/independent-release-byte-review.json",
+      "sha256": "f49fff6fb8fb4abae1253b76c8b373e26fba41fa3946837237f51a87cfa028ea",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-06/independent-release-byte-review.json"
+    },
+    {
+      "bytes": 606,
+      "path": "app/fresh-v3-roundtrip-host06.json",
+      "sha256": "01f3c36794daac0cc0fe3fc9793de2dff62678d5c895b45c0520a7accab96ff1",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-06/fresh-v3-roundtrip.json"
+    },
+    {
+      "bytes": 799,
+      "path": "app/legacy-native-read-no-effects-host06.json",
+      "sha256": "4c82b88e341c777e78f800d7e86c265247aebad7baa1d8a44b5e670c19009e37",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-06/final-native-read-no-effects.json"
+    },
+    {
+      "bytes": 1715,
+      "path": "app/grant-denial-restore.json",
+      "sha256": "adef26c43fdf6471218babae7e27beac8bd538cf6be21d70ae630ad37871470f",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-05/grant-denial-restore.json"
+    },
+    {
+      "bytes": 2050,
+      "path": "app/authenticated-download-proof.json",
+      "sha256": "d20b2c6d44af53f2f6c9985bb49e01335447b89a67020c6835ba1c55f626f9af",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-05/authenticated-download-proof.json"
+    },
+    {
+      "bytes": 576,
+      "path": "owned-retirement-recheck-before-app-close.json",
+      "sha256": "13fe6e87329945c5d3dd50ce6a782c1ab99acfe5b5e9ed0966dec47b04e6a449",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/owned-retirement-recheck-before-app-close.json"
+    },
+    {
+      "bytes": 100383,
+      "path": "app/01-proposed-method.jpg",
+      "sha256": "f545b9ba7fc8aef1734011c7b9278c49551c40b984ca0243f01993ce5e352f5d",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-02/01-proposed-method.jpg"
+    },
+    {
+      "bytes": 109441,
+      "path": "app/02-corrected-plan.jpg",
+      "sha256": "67540d179d1e69766503aca9d8108e49475629b976a35f2f7890f9daa854d1e8",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-02/02-corrected-plan.jpg"
+    },
+    {
+      "bytes": 66246,
+      "path": "app/06-onboarding-clarification.jpg",
+      "sha256": "9a921d758c2fe3e4d30aa8c485e17b33c5e2eb9dc6fdc58115af5376768d182e",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-02/06-onboarding-clarification.jpg"
+    },
+    {
+      "bytes": 56767,
+      "path": "app/07-method-reusable.jpg",
+      "sha256": "4c4d9db445f6513f47c01905ac0ec4620829730a12971583cde43f47d4ec6a64",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-02/07-method-reusable.jpg"
+    },
+    {
+      "bytes": 29658,
+      "path": "app/12-mobile-reuse.jpg",
+      "sha256": "c58ccc171c47d83a5a5f0ddd54c3f17f46034c27dc0fbf9a2b9aa54d6664dfe1",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-05/12-mobile-reuse.jpg"
+    },
+    {
+      "bytes": 61092,
+      "path": "app/22-release-complete.jpg",
+      "sha256": "c005fba7563f56dbd49c9ac24e007064e2b30484a0a82971738cfb13fc1901c4",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-06/22-release-complete.jpg"
+    },
+    {
+      "bytes": 3498,
+      "path": "answer-release-digest.json",
+      "sha256": "22ac1509b92f7db3a7f2bbbb0e495d41087bfd4dd692bcfd2f9f70201d1a7306",
+      "source": "/tmp/fyralis-answer-release-digest-20261026.json"
+    },
+    {
+      "bytes": 6127,
+      "path": "production-semantic-summary.json",
+      "sha256": "3293ddc741869cda05ea668d8cb909f4c4534b4586fa8e058c32d406e49e687a",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-production-semantic-summary.json"
+    },
+    {
+      "bytes": 2264,
+      "path": "app/host06-status-summary.json",
+      "sha256": "2adc9e2c7c27c0b53b216eebf4910aa6806c9580f416c9138654ca9b7b45dd7d",
+      "source": "projection of /tmp/fyralis-workflow-teaching-20261026-01/p7-browser-06/status.json"
+    },
+    {
+      "bytes": 1439,
+      "path": "final-query-projection-check.json",
+      "sha256": "d02fd088dce1c8ec545d45f85845f059c14cfd57591384ada707af031b862a14",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/final-query-projection-check.json"
+    },
+    {
+      "bytes": 1351,
+      "path": "app/final-visible-readonly-proof.json",
+      "sha256": "cfca49e1c8c5a12f1ddcf6e1f0d22fc9ad8d8a2863ec12863d6f772f6dd2977f",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-07/visible-readonly-proof.json"
+    },
+    {
+      "bytes": 2862,
+      "path": "app/final-readonly-no-effects.json",
+      "sha256": "3ca0ecb1e6193a4ce80b07d2b74e117bae2899eb60cb0c9683b864354687534a",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-07/final-readonly-no-effects.json"
+    },
+    {
+      "bytes": 2089,
+      "path": "p7-final-resource-disposition.json",
+      "sha256": "1f4303ee6fe7f4b3d65bb1e40e4744fa4c5c8c297cc8c51387bc53ff1ae2252c",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-final-resource-disposition.json"
+    },
+    {
+      "bytes": 518,
+      "path": "app/owner-release-for-retirement.json",
+      "sha256": "828d2f4770b8999e45daabac6a031845abd45556c6ab7c2bffdadbf0feafeb9a",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-02/owner-release-for-retirement.json"
+    },
+    {
+      "bytes": 244,
+      "path": "app/owner-retirement.json",
+      "sha256": "0387db87fb107bad2a971fc25b1acaafdcfd378a5d8c2576180862891e9538fa",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-02/retirement.json"
+    },
+    {
+      "bytes": 83777,
+      "path": "app/23-final-old-recovered-clean-title.jpg",
+      "sha256": "7c7e59a8ff909ddc9039c510be9215cf90dc5ab1be8fb16f4e48bcb836dc6ebf",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-07/23-final-old-recovered-clean-title.jpg"
+    },
+    {
+      "bytes": 81606,
+      "path": "app/24-final-v3-clean-title-complete.jpg",
+      "sha256": "3bc318b7e97fc5464fe967350cfcc3d2947324b2ad749806ad7d09318f6955bc",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/p7-browser-07/24-final-v3-clean-title-complete.jpg"
+    },
+    {
+      "bytes": 2181,
+      "path": "app/host07-status-summary.json",
+      "sha256": "2ff899c764230485af5edcee618c49804e1659f9c7cbae06a94b2a9cec53810a",
+      "source": "projection of /tmp/fyralis-workflow-teaching-20261026-01/p7-browser-07/status.json"
+    },
+    {
+      "bytes": 1322,
+      "path": "final-terminal-badge-check.json",
+      "sha256": "53e9ad92ee599e0b9335aac50b36d937affef5b6c7e3f476640e59f307930d6b",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/final-terminal-badge-check.json"
+    },
+    {
+      "bytes": 1969,
+      "path": "final-owned-resource-recheck.json",
+      "sha256": "76c60c4891e354159c09a12e05490629502616b1208048038c3b35d510a9131f",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/final-owned-resource-recheck.json"
+    },
+    {
+      "bytes": 242005,
+      "path": "final-preservation-lifecycle.json",
+      "sha256": "f79b51d38d8485632769df58cecedf13006db8952ff652bb781a2fec51247de6",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/final-preservation-lifecycle.json"
+    },
+    {
+      "bytes": 838,
+      "path": "original-demo-process-readcheck.json",
+      "sha256": "ca1cd37c0dc0cb3487992655494b83826af6dfd7ce1b7948649875ccf177860c",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/original-demo-process-readcheck.json"
+    },
+    {
+      "bytes": 5059,
+      "path": "final-preservation-lifecycle.md",
+      "sha256": "0ae6281210bf834473ceb73619f5e8dec27ec0991ece995e17b6e8b8834f4894",
+      "source": "/tmp/fyralis-workflow-teaching-20261026-01/final-preservation-lifecycle.md"
+    }
+  ],
+  "scope": "Compact final actual-app/native/model/receipt/query/badge/cleanup/preservation artifacts. No credentials, bearer/control-token values, full database dumps or source-copy trees added. Earlier cohorts/manifests remain unchanged; final badge is component/build tier, browser proof uses its captured earlier source.",
+  "updated_at": "2026-10-26T23:22:02.694734+00:00"
+}

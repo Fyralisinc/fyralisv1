@@ -172,7 +172,8 @@ class GroundedAnswer(Contract):
 
 class QuestionReleaseReceipt(Contract):
     # Missing versions decode as the original contract. Current issuance explicitly
-    # uses v2: corrected coverage accounting without a legacy saved-read fallback.
+    # uses v3: canonical answer JSON hashing with v2's strict coverage accounting.
+    # Versions 1/2 keep their original order-sensitive answer digest contract.
     version: int = 1
     request: QuestionRequest
     inputs: QuestionInputClosure

@@ -97,7 +97,7 @@ export function WorkReceipt({ initial }: { initial: WorkFrame }) {
   const controlsDisabled = busy || readState !== "current";
   if (readState === "denied")
     return (
-      <section aria-label="Work progress">
+      <section className="work-receipt" aria-label="Work progress">
         <p role="alert">
           Work details are unavailable under your current access.
         </p>
@@ -107,7 +107,11 @@ export function WorkReceipt({ initial }: { initial: WorkFrame }) {
       </section>
     );
   return (
-    <section aria-label="Work progress">
+    <section
+      className="work-receipt"
+      data-status={work.status}
+      aria-label="Work progress"
+    >
       {readState === "stale" && (
         <>
           <p role="alert">
@@ -118,10 +122,12 @@ export function WorkReceipt({ initial }: { initial: WorkFrame }) {
           </button>
         </>
       )}
-      <p>
+      <p className="work-receipt-title">
         <strong>{work.request.outcome}</strong>
       </p>
-      <p role="status">{work.status.replaceAll("_", " ")}</p>
+      <p className="work-status" data-status={work.status} role="status">
+        {work.status.replaceAll("_", " ")}
+      </p>
       {plan && (
         <section aria-label="Saved work plan">
           <p>
@@ -170,32 +176,58 @@ export function WorkReceipt({ initial }: { initial: WorkFrame }) {
           ))}
           {work.outcome.observations.map((observation) => (
             <section
-              key={observation.finding_id}
-              aria-label={`Recorded checks for ${observation.finding_id}`}
+              key={`${observation.subject_id ?? observation.finding_id}:${observation.check_key ?? "review"}`}
+              aria-label={`Recorded checks for ${observation.subject_id ?? observation.finding_id}`}
             >
               <p>
-                <strong>{observation.finding_id}</strong>
+                <strong>
+                  {observation.subject_id ?? observation.finding_id}
+                </strong>
               </p>
-              <p>
-                Fix revision: {observation.fix_revision ?? "Unknown"}; executed
-                revision: {observation.executed_revision ?? "Unknown"}
-              </p>
-              <p>
-                Recorded packet readiness:{" "}
-                {observation.complete
-                  ? reviewStatus(observation.readiness_status)
-                  : "Unknown"}
-              </p>
-              <p>
-                Recorded reviewer acceptance:{" "}
-                {observation.complete
-                  ? reviewStatus(observation.acceptance_status)
-                  : "Unknown"}
-              </p>
-              {observation.accepted_revision && (
-                <p>
-                  Recorded accepted revision: {observation.accepted_revision}
-                </p>
+              {observation.subject_id ? (
+                <>
+                  <p>
+                    {observation.check_key}: recorded{" "}
+                    {reviewStatus(observation.status)}.{" "}
+                    {observation.reason_code}
+                  </p>
+                  <p>
+                    Current assessment:{" "}
+                    {work.outcome?.condition.replaceAll("_", " ")}. Recorded
+                    source checks may be historical.
+                  </p>
+                  {observation.sources?.map((source) => (
+                    <p key={source.evidence_id}>
+                      Source revision: {source.revision_key}
+                    </p>
+                  ))}
+                </>
+              ) : (
+                <>
+                  <p>
+                    Fix revision: {observation.fix_revision ?? "Unknown"};
+                    executed revision:{" "}
+                    {observation.executed_revision ?? "Unknown"}
+                  </p>
+                  <p>
+                    Recorded packet readiness:{" "}
+                    {observation.complete
+                      ? reviewStatus(observation.readiness_status)
+                      : "Unknown"}
+                  </p>
+                  <p>
+                    Recorded reviewer acceptance:{" "}
+                    {observation.complete
+                      ? reviewStatus(observation.acceptance_status)
+                      : "Unknown"}
+                  </p>
+                  {observation.accepted_revision && (
+                    <p>
+                      Recorded accepted revision:{" "}
+                      {observation.accepted_revision}
+                    </p>
+                  )}
+                </>
               )}
               {!observation.complete && <p>Source coverage is incomplete.</p>}
               <p>
@@ -304,8 +336,36 @@ function reviewStatus(
 function WorkResult({ value }: { value: string }) {
   let content = value;
   let label = "View confirmed result";
+  let artifacts: {
+    resource_id: string;
+    artifact_id: string;
+    logical_revision: number;
+  }[] = [];
   try {
     const parsed: unknown = JSON.parse(value);
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      "artifacts" in parsed &&
+      Array.isArray(parsed.artifacts)
+    ) {
+      artifacts = parsed.artifacts.filter(
+        (
+          item,
+        ): item is {
+          resource_id: string;
+          artifact_id: string;
+          logical_revision: number;
+        } =>
+          Boolean(
+            item &&
+            typeof item === "object" &&
+            typeof item.resource_id === "string" &&
+            typeof item.artifact_id === "string" &&
+            Number.isInteger(item.logical_revision),
+          ),
+      );
+    }
     if (
       parsed &&
       typeof parsed === "object" &&
@@ -322,6 +382,15 @@ function WorkResult({ value }: { value: string }) {
   return (
     <details>
       <summary>{label}</summary>
+      {artifacts.map((ref) => (
+        <p key={`${ref.artifact_id}:${ref.logical_revision}`}>
+          <a
+            href={`/api/artifacts/${encodeURIComponent(ref.resource_id)}/${encodeURIComponent(ref.artifact_id)}?revision=${ref.logical_revision}&download=1`}
+          >
+            Download {ref.artifact_id} revision {ref.logical_revision}
+          </a>
+        </p>
+      ))}
       <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
         {content}
       </pre>

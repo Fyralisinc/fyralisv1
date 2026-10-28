@@ -1,0 +1,32 @@
+{
+  "requirement": "HTTP artifact reads require the matching native per-tool permission in addition to workspace/source ACLs.",
+  "recorded_at": "2026-10-24T20:39:57.932180+00:00",
+  "executed_command": "uv run --no-sync pytest -q tests/product/test_artifacts.py",
+  "result": "2 passed",
+  "boundary": "normal ProductGoalApiHttpApp -> ProductArtifactHttpApp -> authorize_artifact_read -> current ToolDispatcher exact ToolRef discovery -> artifact custody",
+  "checks": {
+    "repository_only_cannot_index_preview_or_download": true,
+    "preview_grant_does_not_grant_index": true,
+    "index_grant_does_not_grant_preview_or_download": true,
+    "revocation_denies_despite_other_read_grants": true,
+    "restore_reads_identical_revision1_bytes": true,
+    "native_upload_remains_journaled": true,
+    "no_automatic_grants": true,
+    "workspace_source_acls_retained": true,
+    "read_permission_rechecked_before_response": true,
+    "standalone_explicit_service_policy_compatibility": true
+  },
+  "source_sha256": {
+    "src/fyralis/product/artifacts.py": "65d40fae270cb9c0c4e13c748971136234f4d0ccb2cf8431ffa7d030b9a48657",
+    "src/fyralis/product/goals.py": "b14085b7aa203487b6de6a81dda1d4eff7275c392a22c89bf1b36abb1500b75e",
+    "src/fyralis/app/company_work_installation.py": "39cedf396466574f7800fed062bc36a6588d6fb61c8ba17b904b79caf57bd533",
+    "tests/product/test_artifacts.py": "9f6b326843b60815415544fa248b63542cd562fbed4eca3d7ac06fa4ea43485d"
+  },
+  "validation": {
+    "scoped_ruff": "passed",
+    "targeted_mypy_follow_imports_silent": "passed for product/artifacts.py and app/company_work_installation.py",
+    "py_compile_product_goals": "passed",
+    "diff_whitespace": "passed"
+  },
+  "limits": "Native provider-free HTTP fixture proof, not a distinct real-company or production operation claim. Standalone custom mounts may intentionally rely on their own complete service read policy; normal installation always wires the exact gate."
+}

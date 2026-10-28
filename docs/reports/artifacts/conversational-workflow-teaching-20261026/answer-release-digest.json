@@ -1,0 +1,57 @@
+{
+  "added": [
+    "Private version-aware answer digest helper",
+    "Native nested Work-values persisted release/read regression"
+  ],
+  "company_api_calls": 0,
+  "created_at": "2026-10-26T23:01:04.361309+00:00",
+  "fixture_correction": "Initial test FrozenClock preceded SystemClock State seed; use existing current-time native composition. Failure exposed only authored fixture assumptions; no production policy relaxation.",
+  "modified": [
+    "New receipt issuance v3",
+    "Reader supports1/2/3 with strict original v1/2 digest",
+    "Receipt comment",
+    "Existing replay digest assertion maps to v3 canonical representation",
+    "Existing unknown-version rejection maps3 to4"
+  ],
+  "paid_calls": 0,
+  "preserved": [
+    "Version1 missing-version default",
+    "Original v1/2 digest verification, no normalization",
+    "Strict v2/v3 current coverage",
+    "Complete principal/run/snapshot/input/source/citation authorization",
+    "All historical rows/signatures",
+    "No schema/migration/config/provider/workflow changes"
+  ],
+  "recurrence": [
+    "LRN-20260824-193",
+    "DEC-20260824-155"
+  ],
+  "remaining": "Root owns old-signature-failed Ask operational fallback and final actual browser checks; old prose remains unauthenticated. This child makes no legacy-data repair.",
+  "requirement": "New protected answers must survive native JSONB object key reordering while rejecting changed content and retaining exact legacy signatures/authority",
+  "retired": [
+    "Order-sensitive hashing for newly issued receipts only"
+  ],
+  "source_sha256": {
+    "src/fyralis/answering/service.py": "bd74c54bd624aefb5c0a2c61b46a6dea9f6e88461530f97ab36c5c148ca4bd0e",
+    "src/fyralis/answering/types.py": "c91fca554fa7815028c60c1330aa5ca1760d705feb1955ba08af8a5460192b8f",
+    "tests/answering/test_product_state_first.py": "b5d4605baeaa7b96fb03f1a19f66a7dd265f91bff5026dfff7f6e5bd8db60f24",
+    "tests/answering/test_release_digest.py": "80ff7592adf4ae55a534212403046cf0c360aa35593d75839441c02182af4e39",
+    "tests/goals/test_question_receipts.py": "f1dcb561defbee7098dea18cf9bdb77446ecfcd0626863bcfaf1b077620e30b6"
+  },
+  "temporary_databases": "Owned pytest empty databases retired by existing exact-OID/zero-client fixture cleanup",
+  "verification": {
+    "baseline_scope_limits": "Unrestricted mypy includes12 existing imported-file errors; ruff includes7 preexisting lines in service/types outside new code. Preserved without cleanup.",
+    "command": "uv run --no-sync pytest tests/answering/test_release_digest.py tests/goals/test_question_receipts.py::test_receipt_answer_and_view_binding tests/answering/test_product_state_first.py::test_full_packet_search_budget_corrects_before_consuming_search_allowance",
+    "native_boundaries": [
+      "Real release\u2192completed product_ask JSONB row\u2192native saved answer read",
+      "Actual JSONB order-sensitive hash mismatch is asserted",
+      "v3 semantic dict reorder stable and matches stdlib canonical_json representation",
+      "Nested persisted value mutation denied; exact restoration succeeds without new inference",
+      "Strict legacy1 missing-version/legacy2 originals accepted; reordered/modified answers denied",
+      "v2/v3 changed current coverage denied",
+      "Existing principal/unknown version/source-authority tamper controls retain positive assertions"
+    ],
+    "result": "3 passed in3.70s",
+    "static": "New test ruff/format, changed-source mypy follow-imports=silent, scoped diff check pass"
+  }
+}

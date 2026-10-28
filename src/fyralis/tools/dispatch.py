@@ -135,6 +135,7 @@ class ToolDispatcher:
         clock: Clock | None = None,
     ):
         self._bindings: dict[ToolRef, ToolBinding] = {}
+        self._descriptions: dict[ToolRef, ToolDescription] = {}
         self._withdrawn: set[ToolRef] = set()
         self._connections, self._grants = connections, grants
         self._effects, self._clock = effects, clock or SystemClock()
@@ -142,11 +143,25 @@ class ToolDispatcher:
     def register(self, binding: ToolBinding) -> None:
         if binding.ref in self._bindings:
             raise ValueError("Tool version is already registered; publish a new version")
-        binding.describe()  # Validate the discoverable contract before registering.
+        description = binding.describe()  # Exact version metadata is immutable.
         self._bindings[binding.ref] = binding
+        self._descriptions[binding.ref] = description
 
     def withdraw(self, ref: ToolRef) -> None:
         self._withdrawn.add(ref)
+
+    def validate_arguments(self, principal: PrincipalContext, request: ToolInvocation) -> None:
+        """Validate typed materialized arguments without invoking or resolving an effect."""
+        binding = self._bindings.get(request.tool)
+        if binding is None or request.tool in self._withdrawn:
+            raise ToolRejected("tool_unavailable", "Discover an installed exact tool version.")
+        self._authorize(principal, binding, self._clock.now())
+        try:
+            binding.input_type.model_validate_json(canonical_json(_object(request.arguments_json)))
+        except (ValidationError, TypeError, ValueError) as error:
+            raise ToolRejected(
+                "argument_type_invalid", "Correct the tool arguments to match its schema."
+            ) from error
 
     def _authorize(
         self,
@@ -179,9 +194,13 @@ class ToolDispatcher:
             )
         return conn, grant
 
-    def discover(self, principal: PrincipalContext) -> tuple[ToolDescription, ...]:
+    def discover(
+        self, principal: PrincipalContext, *, refs: frozenset[ToolRef] | None = None
+    ) -> tuple[ToolDescription, ...]:
         available = []
         for binding in self._bindings.values():
+            if refs is not None and binding.ref not in refs:
+                continue
             if binding.ref in self._withdrawn or (
                 binding.effect == "write" and self._effects is None
             ):
@@ -191,7 +210,7 @@ class ToolDispatcher:
             except ToolRejected:
                 continue
             available.append(
-                binding.describe().model_copy(
+                self._descriptions[binding.ref].model_copy(
                     update={"resource_ids": tuple(sorted(grant.resource_ids))}
                 )
             )

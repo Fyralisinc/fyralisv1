@@ -1,0 +1,122 @@
+{
+  "tables": [],
+  "onboarding": [
+    {
+      "checks": {
+        "docx_original_text": true,
+        "pdf_original_text": true,
+        "markdown_original_text": true,
+        "docx_explicit_owner": true,
+        "pdf_explicit_owner": true,
+        "markdown_explicit_owner": true
+      },
+      "correct": true,
+      "source_text": "Alpen onboarding handoff Use the existing security onboarding checklist. Owner: unknown",
+      "output_text": {
+        "docx": "Alpen onboarding handoff Source guidance Alpen onboarding handoff Use the existing security onboarding checklist. Owner: unknown Confirmed owner: Preparer.",
+        "pdf": "Alpen onboarding handoff Source guidance Alpen onboarding handoff Use the existing security onboarding checklist. Owner: unknown Confirmed owner: Preparer.",
+        "markdown": "# Alpen onboarding handoff ## Source guidance Alpen onboarding handoff Use the existing security onboarding checklist. Owner: unknown Confirmed owner: Preparer."
+      },
+      "limit": "Exact original text/owner retained; writing quality and visual layout are separate."
+    }
+  ],
+  "releases": [],
+  "oracle_sha256": "213bd82c3c3236691fb76d06764542378481b883f13bd06e62de866b7761be5d",
+  "inventory_sha256": "f6ce669679e1a1967920f74c9bf2499ddc6533c5a61540e6faebbdf99f02a960",
+  "pass": true,
+  "file_integrity": {
+    "docx": {
+      "path": "/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/docs/reports/artifacts/company-harness-modular-20261024/outputs/onboarding-handoff.docx",
+      "native_reference": {
+        "resource_id": "company-files",
+        "artifact_id": "product-ask:cc7c1ea5-c8fe-4fd2-8165-d09e51d916e0:onboarding-docx",
+        "logical_revision": 1,
+        "sha256": "ffafa9b148f3d5b1c52908822d3f6235111b914d5a5afa917c68b45633ee7c25",
+        "media_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byte_count": 36705,
+        "evidence_id": "ev_7e9647f3ad442bca8562311a1d6d379d",
+        "payload_digest": "877137aaa9700401be89686c9f52b0a3f9cf929f33acde6b3def8e6fd58dea36"
+      },
+      "actual_sha256": "ffafa9b148f3d5b1c52908822d3f6235111b914d5a5afa917c68b45633ee7c25",
+      "actual_byte_count": 36705,
+      "exact_reference_match": true
+    },
+    "pdf": {
+      "path": "/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/docs/reports/artifacts/company-harness-modular-20261024/outputs/onboarding-handoff.pdf",
+      "native_reference": {
+        "resource_id": "company-files",
+        "artifact_id": "product-ask:cc7c1ea5-c8fe-4fd2-8165-d09e51d916e0:onboarding-pdf",
+        "logical_revision": 1,
+        "sha256": "4447645b9db55981fceb2f729cfe63ac15f0484c7efc4b2f6a08a0f5c9a66d93",
+        "media_type": "application/pdf",
+        "byte_count": 1770,
+        "evidence_id": "ev_ce771d53a5aa1ffb7b0fcb04f14e36fd",
+        "payload_digest": "ea5f35a82c037edd955c8e9b25dcde8556deec756efefe160dbd50ee43d37003"
+      },
+      "actual_sha256": "4447645b9db55981fceb2f729cfe63ac15f0484c7efc4b2f6a08a0f5c9a66d93",
+      "actual_byte_count": 1770,
+      "exact_reference_match": true
+    },
+    "markdown": {
+      "path": "/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/docs/reports/artifacts/company-harness-modular-20261024/outputs/onboarding-handoff.md",
+      "native_reference": {
+        "resource_id": "company-files",
+        "artifact_id": "product-ask:cc7c1ea5-c8fe-4fd2-8165-d09e51d916e0:onboarding-markdown",
+        "logical_revision": 1,
+        "sha256": "1366f9f9c1e5e1397a20d34f43b8c745c657f1c0f4809cac4eb6385e1a67feb5",
+        "media_type": "text/markdown",
+        "byte_count": 163,
+        "evidence_id": "ev_b4502c46e744e447b608bda5764d65ee",
+        "payload_digest": "97d3b0428c3920bc8744587b8eb6f3fc6d82a67ee106d329ab43f9b8b9d7daca"
+      },
+      "actual_sha256": "1366f9f9c1e5e1397a20d34f43b8c745c657f1c0f4809cac4eb6385e1a67feb5",
+      "actual_byte_count": 163,
+      "exact_reference_match": true
+    },
+    "source": {
+      "path": "/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/docs/reports/artifacts/company-harness-modular-20261024/outputs/onboarding-source.docx",
+      "native_reference": {
+        "resource_id": "company-files",
+        "artifact_id": "onboarding-source.docx",
+        "logical_revision": 2,
+        "sha256": "ea3fe829984c947e7465fe792c0a702e221a47ddcf8fc3baa19283996dc3a732",
+        "media_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byte_count": 36661,
+        "evidence_id": "ev_7e7ac566fd7789f17c6f85686ebf50e4",
+        "payload_digest": "d7c70352f88256bf981c080b9b11b6fb884ba3c1f247c82f54038ff54bed8e91"
+      },
+      "actual_sha256": "ea3fe829984c947e7465fe792c0a702e221a47ddcf8fc3baa19283996dc3a732",
+      "actual_byte_count": 36661,
+      "exact_reference_match": true
+    }
+  },
+  "rendering": {
+    "docx": {
+      "renderer": "Bundled LibreOffice via documents skill render_docx.py",
+      "renderer_executable": "/Users/rachinkalakheti/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/override/soffice",
+      "pages": 1,
+      "all_pages_visually_inspected": true,
+      "image": "rendering/onboarding-docx/page-1.png",
+      "clipping_overlap_or_missing_glyphs": false
+    },
+    "pdf": {
+      "renderer": "Bundled Poppler pdftoppm at120DPI",
+      "renderer_executable": "/Users/rachinkalakheti/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/override/pdftoppm",
+      "pages": 1,
+      "all_pages_visually_inspected": true,
+      "image": "rendering/onboarding-pdf/page-1.png",
+      "clipping_overlap_or_missing_glyphs": false
+    },
+    "cosmetic_observations": [
+      "DOCX uses a default blue title and rule.",
+      "PDF collapses the original source paragraph breaks into one readable paragraph."
+    ]
+  },
+  "review_notes": {
+    "source_owner_distinction": "Original Owner: unknown remains under Source guidance; Confirmed owner: Preparer is separately labelled in every output.",
+    "added_content": "Only handoff/source headings and the expected explicit owner confirmation accompany the original source text; no additional operational commitment appears.",
+    "reviewer_parser_correction": "The initial independent XML reviewer omitted Word w:br separators and falsely rejected DOCX source text. Actual OOXML contains w:br; the corrected reviewer preserves break whitespace. No candidate artifact changed.",
+    "preserved_failed_receipt": "onboarding-oracle-parser-failure.json",
+    "limits": "Offline exact-byte/text/layout review. Native source-manifest lineage, actor authorization and currentness remain the separate native tool/app proof; no real onboarding or semantic writing-quality claim."
+  }
+}

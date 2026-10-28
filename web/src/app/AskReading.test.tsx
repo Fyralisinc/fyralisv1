@@ -149,7 +149,9 @@ describe("continue reading with Ask", () => {
     expect(body.mode).toBe("auto");
     expect(body.message_text).toBe("Why is this still open?");
     expect(body.goal_version_id).toBe("atlas-v1");
-    expect(body.question).toContain(summary);
+    expect(body.question.replace(/\s+/g, " ")).toContain(
+      summary.replace(/\s+/g, " "),
+    );
     expect(body.question).toContain("not independent evidence");
     expect(screen.queryByRole("region", { name: "Ask result" })).toBeNull();
     await user.type(input, "Explain that more simply{Enter}");
@@ -276,7 +278,9 @@ describe("continue reading with Ask", () => {
     const source = await screen.findByRole("dialog", {
       name: "Original source",
     });
-    await user.click(within(source).getByRole("button", { name: "Close source" }));
+    await user.click(
+      within(source).getByRole("button", { name: "Close source" }),
+    );
     expect(
       within(conversation).getByRole("textbox", {
         name: "Follow up about this goal",
@@ -518,7 +522,7 @@ describe("continue reading with Ask", () => {
     ).toHaveTextContent(message);
   });
 
-  it("opens a single newest-first feed with filters, sources, history and contextual Ask", async () => {
+  it("opens a single feed with stable reading order, filters, sources, history and contextual Ask", async () => {
     const { user } = setup();
     await screen.findByRole("region", { name: "Where things stand" });
     await user.click(screen.getByRole("button", { name: "Company updates" }));
@@ -539,9 +543,7 @@ describe("continue reading with Ask", () => {
       expect(
         within(feed)
           .getAllByRole("article")
-          .every((article) =>
-            article.textContent?.includes("Company development"),
-          ),
+          .every((article) => !article.textContent?.includes("Goal update")),
       ).toBe(true),
     );
     const item = within(feed).getAllByRole("article")[0];
@@ -549,6 +551,9 @@ describe("continue reading with Ask", () => {
       within(item).getByRole("button", { name: /Ask about this/ }),
     );
     const dialog = await screen.findByRole("dialog", { name: "Ask Fyralis" });
+    await user.click(
+      within(dialog).getByText("Read selected context", { exact: true }),
+    );
     expect(dialog.querySelector("blockquote")).toBeVisible();
     expect(
       within(dialog).getByRole("textbox", { name: "Ask Fyralis" }),

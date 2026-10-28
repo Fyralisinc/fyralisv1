@@ -1,0 +1,13 @@
+{
+  "read_only_process_check": [
+    {
+      "expected_original_pid": 197,
+      "current_process": "197 S    /Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/.venv/bin/python3 -m tests.support.modular_company_browser --receipts /Users/rachinkalakheti/fyralis-company-harness-demo-20261026-01 --port 5201 --lifetime-seconds 21600"
+    },
+    {
+      "expected_original_pid": 55968,
+      "current_process": "55968 S    /Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/.venv/bin/python3 -m tests.support.modular_company_browser --receipts /Users/rachinkalakheti/fyralis-company-harness-demo-20261026-visuals-final --continue-from /Users/rachinkalakheti/fyralis-company-harness-demo-20261026-01 --port 5202 --lifetime-seconds 17400"
+    }
+  ],
+  "scope": "Read-only process inventory; no availability or latest runtime-source claim."
+}

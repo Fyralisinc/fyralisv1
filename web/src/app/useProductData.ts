@@ -8,7 +8,7 @@ import {
   type UseQueryResult,
   type InfiniteData,
 } from "@tanstack/react-query";
-import { ApiError, api, mergeCompanyPages } from "../api/client";
+import { ApiError, api, mergeCompanyPages, currentSessionVersion } from "../api/client";
 import {
   fixtureCompany,
   fixtureDecision,
@@ -18,6 +18,7 @@ import {
   fixtureWaiting,
 } from "../data/fixture";
 import { fixtureEvidence, fixtureInsights } from "../data/executiveFixture";
+import { workflowsApi } from "../api/workflows";
 import { questionWithContext, type ReadingContext } from "./readingContext";
 import type {
   CompanyProjection,
@@ -256,6 +257,7 @@ export function useAsk(pendingScope?: string) {
           | { type: "refresh_goal_next" };
       };
     }) => {
+      const submittedSession = currentSessionVersion();
       if (!fixture())
         return resumeId
           ? api.resumeAsk(resumeId, pendingScope)
@@ -277,7 +279,26 @@ export function useAsk(pendingScope?: string) {
                 },
                 pendingScope,
               )
-              .then((answer) => ({ ...answer, query: question }));
+              .then(async (answer) => {
+                const workflow = answer.message_receipt?.workflow;
+                // Only a just-submitted explicit intent starts the first proposal.
+                // Saved-answer reload/resume and polling never perform this command.
+                if (workflow?.phase === "drafting" && workflow.revision === 1 &&
+                    currentSessionVersion() === submittedSession) {
+                  try {
+                    const result = await workflowsApi.command(workflow.authoring_id, {
+                      command_id: `${workflow.authoring_id}:first-plan`,
+                      expected_revision: workflow.revision, operation: "advance", payload: {},
+                    });
+                    answer = { ...answer, message_receipt: { ...answer.message_receipt, workflow: result.workflow } };
+                  } catch {
+                    // Retain the native receipt for explicit recovery; no new allowance.
+                  }
+                }
+                if (currentSessionVersion() !== submittedSession)
+                  throw new ApiError(401, "session_changed");
+                return { ...answer, query: question };
+              });
       let resolvedMode = mode;
       let resolvedOptions = options;
       if (mode === "auto") {

@@ -1,0 +1,61 @@
+{
+  "onboarding": [
+    {
+      "name": "rich-onboarding-final",
+      "work_id": "product-ask:da3a283d-43e7-41e4-a4f1-9dbdc3a99a09",
+      "owner": "Preparer",
+      "source": {
+        "path": "/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/docs/reports/artifacts/company-harness-modular-20261024/outputs/rich-onboarding-source.docx",
+        "ref": {
+          "resource_id": "company-files",
+          "artifact_id": "onboarding-source.docx",
+          "logical_revision": 3,
+          "sha256": "b7b8c9d11b3fe16b0c90d0c9a707e8424d817312c6888a482eadad22fb498646",
+          "media_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "byte_count": 37292,
+          "evidence_id": "ev_a815df594ebb17beb9d6f706a5080255",
+          "payload_digest": "3203609f32836677640a568e9f62e909ca3f940e215381ac2d193f34581f9b22"
+        }
+      },
+      "docx": {
+        "path": "/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/docs/reports/artifacts/company-harness-modular-20261024/outputs/rich-onboarding-docx.docx",
+        "ref": {
+          "resource_id": "company-files",
+          "artifact_id": "product-ask:da3a283d-43e7-41e4-a4f1-9dbdc3a99a09:onboarding-docx",
+          "logical_revision": 1,
+          "sha256": "0c3946d9f572ccef093bf14c9adaf6555a7ef78cca38bdf8584bc0b095e93b19",
+          "media_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "byte_count": 37211,
+          "evidence_id": "ev_c283a692b8fd10bff38fbe80c077f74c",
+          "payload_digest": "889c8bfc6f38a014b890a0bd6d7ab9ff7ef9bb6bb4b196ab2a04a6b7c9eb6807"
+        }
+      },
+      "pdf": {
+        "path": "/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/docs/reports/artifacts/company-harness-modular-20261024/outputs/rich-onboarding-pdf.pdf",
+        "ref": {
+          "resource_id": "company-files",
+          "artifact_id": "product-ask:da3a283d-43e7-41e4-a4f1-9dbdc3a99a09:onboarding-pdf",
+          "logical_revision": 1,
+          "sha256": "3f3aacbec3eb91dbd7d32febed2c91de59f1bfc7dd800a687d9c5380461a2ae6",
+          "media_type": "application/pdf",
+          "byte_count": 2444,
+          "evidence_id": "ev_5dcfafb82ff4967208aae965e28b592e",
+          "payload_digest": "17a046dc04a58b3b5d5e739a936e95f24cd22f30a24b702ff8c3420840f09e19"
+        }
+      },
+      "markdown": {
+        "path": "/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/docs/reports/artifacts/company-harness-modular-20261024/outputs/rich-onboarding-markdown.md",
+        "ref": {
+          "resource_id": "company-files",
+          "artifact_id": "product-ask:da3a283d-43e7-41e4-a4f1-9dbdc3a99a09:onboarding-markdown",
+          "logical_revision": 1,
+          "sha256": "73741cdcfb8a8ec86c4b896b38f288ca171d5d4bd3eb5114753022139c4f4d68",
+          "media_type": "text/markdown",
+          "byte_count": 1479,
+          "evidence_id": "ev_99adc61452a4fd4932663b97e9b4c4e4",
+          "payload_digest": "41460116dfe861df745fac1e91a11c19b0873cfedf0b457cc6fde9199acd8191"
+        }
+      }
+    }
+  ]
+}

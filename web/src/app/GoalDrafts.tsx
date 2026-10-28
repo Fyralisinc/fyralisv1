@@ -67,6 +67,15 @@ export function useDraftRecovery() {
     entries: [...(session?.drafts ?? [])].filter(
       ([, entry]) => entry.unsaved && entry.recovery,
     ),
+    openConversation: (draft: DraftRecovery) => {
+      if (!draft.goalId || !draft.versionId) return;
+      const scope = `goal-reading:${draft.goalId}:${draft.versionId}`;
+      session?.setDrafts((current) =>
+        new Map(current)
+          .set(`${scope}:open`, { value: true, unsaved: false })
+          .set(`${scope}:resume`, { value: true, unsaved: false }),
+      );
+    },
     copied: (key: string, content: string) =>
       session?.setDrafts((current) => {
         const entry = current.get(key);

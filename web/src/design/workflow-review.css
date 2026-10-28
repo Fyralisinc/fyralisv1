@@ -1,0 +1,232 @@
+.workflow-review {
+  margin-block: 18px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+  font-size: 13px;
+  line-height: 1.65;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workflow-review-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.workflow-review .eyebrow {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.workflow-review h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.workflow-phase {
+  border-radius: 99px;
+  padding: 4px 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+}
+.workflow-review p {
+  margin: 0 0 12px;
+}
+.workflow-outcome {
+  font-size: 15px;
+  font-weight: 500;
+}
+.workflow-approach ol {
+  padding-left: 22px;
+  margin: 12px 0;
+}
+.workflow-approach li {
+  margin-block: 7px;
+  padding-left: 4px;
+}
+.workflow-approach li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+.workflow-boundary {
+  color: var(--muted);
+  font-size: 12px;
+}
+.workflow-question,
+.workflow-notice {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+.workflow-details,
+.workflow-feedback {
+  border-block-start: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+}
+.workflow-review summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.workflow-details section {
+  padding-top: 12px;
+}
+.workflow-review h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.workflow-details ul,
+.workflow-details ol {
+  margin: 6px 0 12px;
+  padding-left: 22px;
+}
+.workflow-details blockquote {
+  margin: 8px 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+.workflow-details dl {
+  margin: 0;
+}
+.workflow-details dl > div {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr);
+  gap: 12px;
+  padding-block: 4px;
+}
+.workflow-details dt {
+  color: var(--muted);
+}
+.workflow-details dd {
+  margin: 0;
+}
+.workflow-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.workflow-review :is(button, input, textarea) {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  padding: 8px 12px;
+  min-height: 40px;
+  max-width: 100%;
+}
+.workflow-review button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.workflow-review :is(button, input, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.workflow-review :is(button, input, textarea):disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.workflow-review .workflow-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+  font-weight: 500;
+}
+.workflow-review .workflow-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.workflow-review .source-open {
+  border: 0;
+  padding: 2px 8px;
+  min-height: 28px;
+  color: var(--accent);
+}
+.workflow-correction,
+.workflow-save {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.workflow-correction > label,
+.workflow-save > label {
+  display: grid;
+  gap: 6px;
+  font-weight: 500;
+}
+.workflow-correction textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.workflow-review fieldset {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+.workflow-review legend {
+  font-size: 12px;
+  font-weight: 500;
+  padding-inline: 4px;
+}
+.workflow-review fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.workflow-review input:is([type="radio"], [type="checkbox"]) {
+  accent-color: var(--accent);
+  min-height: 20px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.workflow-correction > button,
+.workflow-save > button {
+  justify-self: start;
+}
+.workflow-saved {
+  margin-top: 16px !important;
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+}
+.workflow-review .workflow-cancel {
+  margin-top: 18px;
+  border: 0;
+  padding: 4px 0;
+  min-height: 28px;
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .workflow-review {
+    padding: 18px;
+  }
+  .workflow-review-heading {
+    display: grid;
+  }
+  .workflow-phase {
+    justify-self: start;
+  }
+  .workflow-actions > button {
+    flex: 1 1 140px;
+  }
+}

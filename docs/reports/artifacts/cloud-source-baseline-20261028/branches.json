@@ -1,0 +1,1370 @@
+[
+  {
+    "branch": "archive/2026-09-05/codex/archive-scientific-learning-v4",
+    "oid": "51a5a2cce588d9cf8acebc1e9c04852aaa807e2a",
+    "date": "2026-08-28 18:11:15 -0400",
+    "subject": "Archive qualified scientific learning v4 implementation",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 296
+  },
+  {
+    "branch": "archive/2026-09-05/codex/assimilation-redesign",
+    "oid": "d4b3af46827d916acba1d7255ae9c04e1b0e4d60",
+    "date": "2026-09-03 20:19:32 -0400",
+    "subject": "Record v55 provider-free qualification",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 572
+  },
+  {
+    "branch": "archive/2026-09-05/codex/assimilation-redesign-evaluation-final",
+    "oid": "9c2fb5202d03b4e931cd60d51bc9802274db927e",
+    "date": "2026-09-02 22:31:18 -0400",
+    "subject": "fix: preserve current State fields in reconciliation qualification transport",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 520
+  },
+  {
+    "branch": "archive/2026-09-05/codex/assimilation-redesign-qa-stop",
+    "oid": "bdb76f8dd358137e4f35394a9489e879fed0f175",
+    "date": "2026-09-02 23:03:06 -0400",
+    "subject": "Stop qualified QA after the first failure",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 536
+  },
+  {
+    "branch": "archive/2026-09-05/codex/assimilation-redesign-read-replay",
+    "oid": "7e3390be4b5e67244c2e71e17f4f4956dd01ede7",
+    "date": "2026-09-02 21:40:24 -0400",
+    "subject": "Recheck replay access without resolving frozen actors again",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 501
+  },
+  {
+    "branch": "archive/2026-09-05/codex/assimilation-redesign-retained",
+    "oid": "86459a6507402a8718ca8573370942e3994dcf3e",
+    "date": "2026-09-02 22:32:13 -0400",
+    "subject": "Preserve retained qualification development receipts and failure boundaries",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 512
+  },
+  {
+    "branch": "archive/2026-09-05/codex/assimilation-redesign-script-tests",
+    "oid": "c9d6a9038449e355aa8150f6c93dc1bc2035daa0",
+    "date": "2026-09-02 22:30:40 -0400",
+    "subject": "Migrate current corpus fixtures and decode historical repairs with pinned source",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 520
+  },
+  {
+    "branch": "archive/2026-09-05/codex/assimilation-redesign-source-projection",
+    "oid": "5da1e187ddc353c00bf06573e1ee88940129a4d8",
+    "date": "2026-09-02 22:49:43 -0400",
+    "subject": "Merge compatible source projections consistently across semantic reads",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 532
+  },
+  {
+    "branch": "archive/2026-09-05/codex/assimilation-redesign-t00",
+    "oid": "445ad6effd0e6e9914f014320faa736c4449e645",
+    "date": "2026-09-02 21:57:54 -0400",
+    "subject": "Integrate thousand-signal delegation and correction qualification cases",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 470
+  },
+  {
+    "branch": "archive/2026-09-05/codex/assimilation-redesign-t01",
+    "oid": "e6f95c88fee18f605312bb72169ed5d9cea7949c",
+    "date": "2026-09-02 22:04:06 -0400",
+    "subject": "Keep State correction inputs scoped to affected State runs",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 477
+  },
+  {
+    "branch": "archive/2026-09-05/codex/assimilation-redesign-t04",
+    "oid": "01f933712214cb6ddb4e7d6d11d069598da1d0b5",
+    "date": "2026-09-02 19:40:28 -0400",
+    "subject": "Version native provenance profiles and scoped authority signal policy",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 419
+  },
+  {
+    "branch": "archive/2026-09-05/codex/assimilation-redesign-t07",
+    "oid": "b1ab1920957e356111122942082170510f07eca9",
+    "date": "2026-09-02 20:02:05 -0400",
+    "subject": "fix(retrieval): require current ACL verdict for exact hydration",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 439
+  },
+  {
+    "branch": "archive/2026-09-05/codex/assimilation-redesign-t12",
+    "oid": "314d9bb8b2842ecba4f74de91a1353e2fa10eb60",
+    "date": "2026-09-02 21:21:22 -0400",
+    "subject": "Snapshot affected-existing belief write scope",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 482
+  },
+  {
+    "branch": "archive/2026-09-05/codex/assimilation-redesign-t15-imports",
+    "oid": "f1b44fa59d4756edea16c56229f1501720423172",
+    "date": "2026-09-02 21:10:08 -0400",
+    "subject": "Refresh public contract snapshot for assimilation redesign",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 485
+  },
+  {
+    "branch": "archive/2026-09-05/codex/assimilation-thousand-discovery",
+    "oid": "6e8daefe8a39247ab9a83d51b786d6f978bbb4b8",
+    "date": "2026-09-02 23:30:16 -0400",
+    "subject": "Recover raw declarations after closed State without widening reads",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 537
+  },
+  {
+    "branch": "archive/2026-09-05/codex/automatic-learning-v5-pilot",
+    "oid": "e4e4b85ecd8ccca2c0147db2f0460018eaeba507",
+    "date": "2026-08-31 21:43:19 -0400",
+    "subject": "Record Scientific Learning v5 pilot failure",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 395
+  },
+  {
+    "branch": "archive/2026-09-05/codex/automatic-scientific-learning-live-proof",
+    "oid": "0933bdcf03fe358043c7eab3fce150ac14de33ca",
+    "date": "2026-08-31 19:21:11 -0400",
+    "subject": "Add clean automatic Learning live preflight",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 385
+  },
+  {
+    "branch": "archive/2026-09-05/codex/automatic-scientific-learning-live-run",
+    "oid": "6a544a29cb25a8cf6a8633f6965d39a5df7fe968",
+    "date": "2026-09-02 00:16:32 -0400",
+    "subject": "Record exact hypothesis replay and repair batching quality fixture",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 415
+  },
+  {
+    "branch": "archive/2026-09-05/codex/automatic-scientific-learning-pilot",
+    "oid": "a9b2a83357f6469b113e144c15084204331fb1a5",
+    "date": "2026-08-31 19:19:25 -0400",
+    "subject": "Add automatic Scientific Learning live canary",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 384
+  },
+  {
+    "branch": "archive/2026-09-05/codex/automatic-scientific-learning-proof",
+    "oid": "706956a169932acc7b5cd0b35ae1fd392c3c1f7d",
+    "date": "2026-08-31 19:03:25 -0400",
+    "subject": "Add automatic Learning E100 preflight",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 382
+  },
+  {
+    "branch": "archive/2026-09-05/codex/direct-state-lifecycle-neutral-recovery",
+    "oid": "4b1d1f7390708ad6158248a80924f21be90ccd3d",
+    "date": "2026-08-31 18:27:07 -0400",
+    "subject": "Enforce signal epistemic authority in State",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 380
+  },
+  {
+    "branch": "archive/2026-09-05/codex/document-retrieval-budget-fix",
+    "oid": "bc6ef9c06a35fe3f1d73c5d7182567db86acbe24",
+    "date": "2026-08-12 02:48:03 -0400",
+    "subject": "docs: record live long-document budget proof",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 10
+  },
+  {
+    "branch": "archive/2026-09-05/codex/full-system-e100-v2-live",
+    "oid": "3e130a359a7a83aea97c7d2f63cd5573a109ad65",
+    "date": "2026-08-31 15:41:09 -0400",
+    "subject": "preserve failed full-system E100 v2 live run",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 374
+  },
+  {
+    "branch": "archive/2026-09-05/codex/fyralis-v1-consolidated",
+    "oid": "4bb6e6767bba2495c438db6e8d0cc2c1b719bf7c",
+    "date": "2026-08-30 11:46:05 -0400",
+    "subject": "Record failed lifecycle-neutral E100 qualification",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 340
+  },
+  {
+    "branch": "archive/2026-09-05/codex/large-document-support",
+    "oid": "9e00b7b35c44344ab58a012135e403c2bd7989ef",
+    "date": "2026-08-12 02:13:34 -0400",
+    "subject": "feat: add provider-free large document support",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 8
+  },
+  {
+    "branch": "archive/2026-09-05/codex/pre-two-stage-build",
+    "oid": "39b52502bdb837fdd27f83da3421e0e8a70366f9",
+    "date": "2026-08-27 01:11:22 -0400",
+    "subject": "Record rejected prompt v16 scale qualification",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 256
+  },
+  {
+    "branch": "archive/2026-09-05/codex/recorded-run-demo",
+    "oid": "56d239b2afa0ef17f9f5c66b8dd6b7814e020008",
+    "date": "2026-09-05 15:02:45 -0400",
+    "subject": "Record passing live demo Learning gate",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 469
+  },
+  {
+    "branch": "archive/2026-09-05/codex/recorded-run-demo-uncommitted-preserved-20260905",
+    "oid": "f00d690aa203f28b4e9ed429f68e2949f2722681",
+    "date": "2026-09-02 23:40:12 -0400",
+    "subject": "Record multi-path 500 run and semantic limitations",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 430
+  },
+  {
+    "branch": "archive/2026-09-05/codex/scientific-learning-v11-review",
+    "oid": "8b1b0728b8b686b9f696c9fcd1c7b83968935513",
+    "date": "2026-09-05 12:53:45 -0400",
+    "subject": "Record Learning pattern family qualification",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 459
+  },
+  {
+    "branch": "archive/2026-09-05/codex/semantic-currentness-v5",
+    "oid": "9333ab9c93dc324a05fbacea56af9dc00e3b6891",
+    "date": "2026-08-29 18:19:58 -0400",
+    "subject": "Record semantic reconciliation v5 preflight",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 331
+  },
+  {
+    "branch": "archive/2026-09-05/codex/semantic-reconciliation-v6",
+    "oid": "090a57e1f647408b73f90ce55fc3c7274cb3efe1",
+    "date": "2026-08-29 18:58:34 -0400",
+    "subject": "Record semantic reconciliation v6 preflight",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 334
+  },
+  {
+    "branch": "archive/2026-09-05/codex/state-first-object-memory",
+    "oid": "07a466e0cc9b7d554bb710a1e1ee0effef448a60",
+    "date": "2026-09-05 15:40:30 -0400",
+    "subject": "Archive dirty state-first worktree before main switch",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 82
+  },
+  {
+    "branch": "archive/2026-09-05/codex/state-history-discovery",
+    "oid": "1eab7ce4843e681905a3f8fb8c5e7b8d2a8339b7",
+    "date": "2026-08-18 22:37:46 -0400",
+    "subject": "Prove same-object state history discovery",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 39
+  },
+  {
+    "branch": "archive/2026-09-05/codex/state-history-h4-live",
+    "oid": "ffc68556f9b90c4513824c27624cd432badbae30",
+    "date": "2026-08-24 01:30:31 -0400",
+    "subject": "Preserve partial State-Learning 18k run",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 186
+  },
+  {
+    "branch": "archive/2026-09-05/codex/state-history-integration",
+    "oid": "1eab7ce4843e681905a3f8fb8c5e7b8d2a8339b7",
+    "date": "2026-08-18 22:37:46 -0400",
+    "subject": "Prove same-object state history discovery",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 39
+  },
+  {
+    "branch": "archive/2026-09-05/codex/state-history-live-canary",
+    "oid": "98e6726eae5ad08c1f482f6d5a230e1ed63974c0",
+    "date": "2026-08-18 23:29:46 -0400",
+    "subject": "Record negative automatic history live canary",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 41
+  },
+  {
+    "branch": "archive/2026-09-05/codex/state-investigation-reconciliation",
+    "oid": "1e6d68002360df46db752b21159aee2f355984a4",
+    "date": "2026-08-28 13:20:32 -0400",
+    "subject": "Stabilize semantic commitments after 10k diagnostic",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 295
+  },
+  {
+    "branch": "archive/2026-09-05/codex/state-investigation-reconciliation-live",
+    "oid": "423b74396609887d41ecd47706ee7c855122efaf",
+    "date": "2026-08-28 17:13:18 -0400",
+    "subject": "Record passing live Investigation repair canary",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 310
+  },
+  {
+    "branch": "archive/2026-09-05/codex/state-learning-18k-repair",
+    "oid": "5a7db5dea76fd679fc2490b876d9cb5091f69f16",
+    "date": "2026-08-24 20:11:58 -0400",
+    "subject": "Record State-backed live qualification",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 215
+  },
+  {
+    "branch": "archive/2026-09-05/codex/state-semantic-compiler-v1",
+    "oid": "1558eaf7587dc0ba7910dce504de5883817201cc",
+    "date": "2026-08-25 02:05:23 -0400",
+    "subject": "Record rejected two-stage compiler live gate",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 230
+  },
+  {
+    "branch": "archive/2026-09-05/codex/whole-codebase-resilience-audit",
+    "oid": "aa2c97188856a7e9f82c14063f058716b7a3ae1e",
+    "date": "2026-08-12 20:52:39 -0400",
+    "subject": "Harden core resilience and trusted coverage",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 11
+  },
+  {
+    "branch": "archive/2026-09-05/codex/world-model-e100-repair",
+    "oid": "1a4dfe7e71dea39a49c780b7349a217c6cfde400",
+    "date": "2026-08-29 21:53:13 -0400",
+    "subject": "Record repaired E100 semantic failure",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 338
+  },
+  {
+    "branch": "archive/2026-09-05/codex/world-model-e100-v6",
+    "oid": "de0784685faf15233f20214e7027b616bf084f2c",
+    "date": "2026-08-29 19:13:13 -0400",
+    "subject": "Record semantic reconciliation v6 full live gate",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 335
+  },
+  {
+    "branch": "archive/2026-09-05/codex/world-model-live-e2e",
+    "oid": "f340b29e8ed66dde6197a81ac82f9e0d2964420d",
+    "date": "2026-08-24 21:39:32 -0400",
+    "subject": "Record world-model live qualification",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 220
+  },
+  {
+    "branch": "archive/2026-09-05/master",
+    "oid": "cabaf8e7673928573d332434e88f3de757cd8854",
+    "date": "2026-08-17 15:43:17 -0400",
+    "subject": "Implement Fyralis semantic retrieval and grounded answering flow",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 16
+  },
+  {
+    "branch": "archive/2026-09-05/origin-main",
+    "oid": "85b2c13b10c6a8e4a63c489f0f679232e8d24c80",
+    "date": "2026-09-01 11:55:34 -0400",
+    "subject": "Publish working Fyralisv1 source snapshot",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "archive/2026-09-08/codex/assimilation-persisted-scope",
+    "oid": "e2d3a5c49f034fe940fe0a0277b305526d18a652",
+    "date": "2026-09-07 22:31:22 -0400",
+    "subject": "Evaluate scoped claim formation and preserve failed semantic gate",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "archive/2026-09-08/codex/assimilation-source-coverage",
+    "oid": "667aa7567528bc1ff19547444b68690d2b5c42f2",
+    "date": "2026-09-08 14:23:15 -0400",
+    "subject": "Screen source meaning coverage and preserve failed qualification",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 1
+  },
+  {
+    "branch": "archive/2026-09-08/codex/assimilation-world-model-prompt",
+    "oid": "298a2c36bc77d532579f6efb528678c4050ceab7",
+    "date": "2026-09-07 02:18:50 -0400",
+    "subject": "Record completed practical story and preserve resume receipts",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "archive/2026-09-08/codex/changing-company-story",
+    "oid": "e8cce5cf6dadbd810b459138342cbe66ae1983a2",
+    "date": "2026-09-06 12:24:22 -0400",
+    "subject": "Record failed temporal classification in live coherence handoff gate",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "archive/2026-09-08/codex/knowledge-preservation",
+    "oid": "cb0179223e1efef2a688f54d4fb43de34de5a0bd",
+    "date": "2026-09-08 13:05:15 -0400",
+    "subject": "Qualify preservation comparison and repair frozen State identity exposure",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "archive/2026-09-08/codex/semantic-meaning-repair",
+    "oid": "7b74bedab4f6e632959462d81dd18ec464235a46",
+    "date": "2026-09-07 15:47:08 -0400",
+    "subject": "Repair transitive dependency scope and validate multi-stage lifecycles",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "archive/2026-09-08/codex/temporal-keep-recovery",
+    "oid": "06594018638f2a0fd398153dbb4366524cc1464c",
+    "date": "2026-09-08 11:18:56 -0400",
+    "subject": "Scope KEEP trigger assessments to repair change obligations",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 2
+  },
+  {
+    "branch": "archive/2026-09-08/codex/temporal-shape-recovery",
+    "oid": "ef1d064a8ca1ca3617c620d82ab100b344609de8",
+    "date": "2026-09-08 10:48:19 -0400",
+    "subject": "Require Learning proposal dimensions in the provider schema",
+    "ancestor_of_start": false,
+    "disposition": "historical archive retained locally; not selected or declared behaviorally superseded",
+    "nonancestral_nonmerge_commit_count": 1
+  },
+  {
+    "branch": "archive/2026-09-08/codex/temporal-trajectories",
+    "oid": "d837c8ad53379ff6692f2d0b64ca32db1346d67b",
+    "date": "2026-09-08 11:24:35 -0400",
+    "subject": "Record six completed temporal trajectories and semantic qualification limits",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/active-system-verification-20261001",
+    "oid": "78e1045459685251a01344c5b675e7c66ec3793c",
+    "date": "2026-09-19 00:10:04 -0700",
+    "subject": "Qualify evolving frontend model flow",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/alpen-batch104-investigation-page-20260929",
+    "oid": "46df2840f22f91394fb7138064ef958160e3b5a4",
+    "date": "2026-09-29 15:34:49 -0700",
+    "subject": "Verify assimilation transitions and fix integration gaps",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/alpen-batch59-replay-receipt-20260929",
+    "oid": "55cb6f186ebf30bf2f1d10e35ea4c2d9515787e2",
+    "date": "2026-09-29 12:36:39 -0700",
+    "subject": "Record batch 100 zero-call replay and exact publication",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/alpen-core-recovery-audit-20261004",
+    "oid": "e82b3d0f75c8aaa8fb43061f4d2298d11280ddcb",
+    "date": "2026-10-10 01:21:38 -0700",
+    "subject": "Record qualified Alpen storage repair and same database resumption",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 140
+  },
+  {
+    "branch": "codex/alpen-crash-recovery",
+    "oid": "eb01720ef906b57a2e4c75200b0af8d703971f8d",
+    "date": "2026-10-13 08:55:58 -0700",
+    "subject": "Preserve call budgets and native recovery after interrupted Alpen workers",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 144
+  },
+  {
+    "branch": "codex/alpen-engineer-routing-20261024",
+    "oid": "07e6dba75e15f78be7e2c1790af72090922d6435",
+    "date": "2026-10-24 12:21:21 -0700",
+    "subject": "docs(requests): expose engineering recipient routing gap",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 2
+  },
+  {
+    "branch": "codex/alpen-exact-identity-surface-20260929",
+    "oid": "a7bf72cbfc8308f4e19e7064a079a4c7ba6bf9e7",
+    "date": "2026-09-29 17:07:26 -0700",
+    "subject": "Normalize unique identity mentions across issued passages",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/alpen-failure-hardening-20261002",
+    "oid": "e0b56427efc5318c5426048cedcaa455360bfce7",
+    "date": "2026-10-04 07:50:07 -0700",
+    "subject": "Clarify citable Investigation seed references",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 21
+  },
+  {
+    "branch": "codex/alpen-harness-live-loop-20261024",
+    "oid": "3bdd37ceb5c26fdd11249e066818440daf4e87d3",
+    "date": "2026-10-24 21:04:03 -0700",
+    "subject": "Qualify identity v8 integration in the held Alpen run",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 13
+  },
+  {
+    "branch": "codex/alpen-identity-core-20261025",
+    "oid": "2f6618d3c2897cc51d5595d8c4ac5c2f3814fd54",
+    "date": "2026-10-24 20:52:05 -0700",
+    "subject": "Record qualified identity integration handoff and copy retirement",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 14
+  },
+  {
+    "branch": "codex/alpen-issued-belief-owner-normalization-20260929",
+    "oid": "197503583326a134964b03bbe8b414338594ad98",
+    "date": "2026-09-29 04:09:56 -0700",
+    "subject": "Normalize issued belief decisions to their owner",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/alpen-late-state-local-review-20260929",
+    "oid": "a548be216587637bfb7d944525f8f9004b95ffac",
+    "date": "2026-09-29 05:14:01 -0700",
+    "subject": "Localize review of State revealed after identity",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/alpen-local-context-packet-20260929",
+    "oid": "5bd3ff0f796d3fe7ea9bf5892c062e3c464528d4",
+    "date": "2026-09-29 16:12:04 -0700",
+    "subject": "Limit late-context review input to selected rows",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/alpen-performance-reliability",
+    "oid": "78e1045459685251a01344c5b675e7c66ec3793c",
+    "date": "2026-09-19 00:10:04 -0700",
+    "subject": "Qualify evolving frontend model flow",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/alpen-repair-integration",
+    "oid": "e9a1149247676561c24c65f6cb30d11f7fa0bfe5",
+    "date": "2026-09-29 00:59:24 -0700",
+    "subject": "Clarify saved batch 43 replay proof",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/alpen-request-browser-20261024",
+    "oid": "29b7138eacae5fb4b89ff412d25c2e300b502514",
+    "date": "2026-10-24 01:17:37 -0700",
+    "subject": "fix(requests): preserve review recovery and canonical readiness",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 1
+  },
+  {
+    "branch": "codex/alpen-request-browser-proof-20261024",
+    "oid": "3f8ba3262bfdd27b0afbdfa76e9d69fc5582f6df",
+    "date": "2026-10-24 02:11:33 -0700",
+    "subject": "docs(requests): qualify controlled Alpen browser lifecycle",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 1
+  },
+  {
+    "branch": "codex/alpen-request-live-20261024",
+    "oid": "8abced5a2ba5ef420116382629c3e1aea539e3f2",
+    "date": "2026-10-24 12:08:23 -0700",
+    "subject": "docs(requests): qualify live-model Alpen gap learning",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 1
+  },
+  {
+    "branch": "codex/alpen-retrieval-latency-20260929",
+    "oid": "a7bf72cbfc8308f4e19e7064a079a4c7ba6bf9e7",
+    "date": "2026-09-29 17:07:26 -0700",
+    "subject": "Normalize unique identity mentions across issued passages",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/assimilation-identity-prompt-revamp",
+    "oid": "78e1045459685251a01344c5b675e7c66ec3793c",
+    "date": "2026-09-19 00:10:04 -0700",
+    "subject": "Qualify evolving frontend model flow",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/background-learning-five-batches",
+    "oid": "1eaf0d1b075f488444b66f47bf69f6eb3f189747",
+    "date": "2026-09-09 00:33:59 -0400",
+    "subject": "Run Learning independently after five completed assimilation batches",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/backup-demo-before-optional-keep-20260909",
+    "oid": "0732754c8a7def3961e9242d4413b251eb2b53fc",
+    "date": "2026-09-09 16:53:51 -0400",
+    "subject": "Preserve current demo with aggregate State cap removal and repair diagnostics",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/backup-main-before-consolidation-20260916",
+    "oid": "5d47259c58c1db58d86b4b2603a5a6f2fbfabbf7",
+    "date": "2026-09-15 17:56:56 -0700",
+    "subject": "Record verified local main integration and retained quality limits",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/backup-main-before-identity-20260911",
+    "oid": "d4bd82824be9539ef3e5718a845eb6c85cb479f1",
+    "date": "2026-09-09 23:20:35 -0400",
+    "subject": "Preserve Rook demo work and implement focused Learning with company fallback",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/backup-main-before-optional-keep-20260909",
+    "oid": "4eded8255397e51eeb45d9a50bb3e15d84c701cf",
+    "date": "2026-09-08 16:08:48 -0400",
+    "subject": "Consolidate revised runtime on main and preserve experimental branches",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/backup-main-before-perspective-merge-20260916t004958z",
+    "oid": "77c95458b2c0d0028fa91f5559b85542446c11ce",
+    "date": "2026-09-15 14:24:31 -0700",
+    "subject": "Record accepted main integration and remaining quality limits",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/backup-main-before-semantic-20260915",
+    "oid": "a20340c4d6bced681b869a20950f3a5fc494cd6f",
+    "date": "2026-09-11 10:43:25 -0700",
+    "subject": "Integrate identity resolution with current runtime and preserve material ambiguity",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/batched-resolve-read-20261001",
+    "oid": "0bbbc123f0e8b8187cfde589e9e028192c5deeb8",
+    "date": "2026-10-01 01:17:08 -0700",
+    "subject": "Record bounded live tool-context latency qualification",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/capability-composition-completion-repair",
+    "oid": "a66d244b38fb3d03039e2e1776f3407239d16297",
+    "date": "2026-10-23 01:24:30 -0700",
+    "subject": "Clarify capability composition and native Learning deadline orientation",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 1
+  },
+  {
+    "branch": "codex/cloud-consolidated-20261028",
+    "oid": "09154c36be6d7188629f214f9439816a7fdbdbcd",
+    "date": "2026-10-24 12:08:32 -0700",
+    "subject": "Plan modular company harness expansion and no-API app gates",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/combined-e2e-qualification-20260930",
+    "oid": "9c48a99ee5dd6e7553129e8474fc52097d4f810c",
+    "date": "2026-09-30 13:52:51 -0700",
+    "subject": "Cover prepared Goal lookup recovery in assimilation preflight",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/compact-shared-identity",
+    "oid": "2e99c87879ff1c8d843472fdb8977ff30b524777",
+    "date": "2026-09-11 16:07:53 -0700",
+    "subject": "Add durable identity preparation and semantic conversation continuation",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/company-harness-20261023",
+    "oid": "09154c36be6d7188629f214f9439816a7fdbdbcd",
+    "date": "2026-10-24 12:08:32 -0700",
+    "subject": "Plan modular company harness expansion and no-API app gates",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/consolidate-current-20260916",
+    "oid": "77ab197fd34204f3a00b16318eb6028a8a885381",
+    "date": "2026-09-16 01:37:42 -0700",
+    "subject": "Consolidate current runtime, source ingestion, Rook demo and Learning reuse",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/context-compute-latency-20260930",
+    "oid": "a35455a734d5d1412a8e24331de3fce0e8cb3a67",
+    "date": "2026-09-30 18:17:30 -0700",
+    "subject": "Document measured post-model preparation duplication and simplification path",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/coverage-paired-stories",
+    "oid": "a9c2a323525766011fef00a23e3864ca4dc96208",
+    "date": "2026-09-08 15:50:29 -0400",
+    "subject": "Report paired Assimilation results and preserve checklist failures",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 3
+  },
+  {
+    "branch": "codex/database-optimization",
+    "oid": "c6724971cb0a6c8c69f2a622bbd09eb51a1925f8",
+    "date": "2026-10-13 10:56:21 -0700",
+    "subject": "docs: define single-customer production optimization and read cost gates",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 147
+  },
+  {
+    "branch": "codex/deterministic-input-bookkeeping",
+    "oid": "699e9a346c4441ae85b6b8c7fbeba7602b229798",
+    "date": "2026-10-12 20:32:17 -0700",
+    "subject": "Move native assimilation bookkeeping into deterministic host",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 143
+  },
+  {
+    "branch": "codex/embedding-context-ranking-20260930",
+    "oid": "11519f724418213cf2b4e6eed5e848edb5c16fba",
+    "date": "2026-09-29 23:34:51 -0700",
+    "subject": "Reduce tool preparation, batch Goal reads, and compact native packets",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/evidence-backed-question-routing-20261024",
+    "oid": "29f03944884ea28f21c71937c3d22c7ac7a29cda",
+    "date": "2026-10-24 12:48:07 -0700",
+    "subject": "Qualify direct Alpen engineer routing with a real model",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 4
+  },
+  {
+    "branch": "codex/evidence-first-learning",
+    "oid": "d4bd82824be9539ef3e5718a845eb6c85cb479f1",
+    "date": "2026-09-09 23:20:35 -0400",
+    "subject": "Preserve Rook demo work and implement focused Learning with company fallback",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/fix-codex-prompt-cache",
+    "oid": "570c09e5f61e165b3f45621c4d1fff0cd57a9712",
+    "date": "2026-09-07 13:43:08 -0400",
+    "subject": "Record bounded live Codex cache comparison without promotion",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 3
+  },
+  {
+    "branch": "codex/frontend-full-ux",
+    "oid": "78e1045459685251a01344c5b675e7c66ec3793c",
+    "date": "2026-09-19 00:10:04 -0700",
+    "subject": "Qualify evolving frontend model flow",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/goal-application-integration",
+    "oid": "e59e3f75c4255baf8b83950a2f3aa4e63de04e37",
+    "date": "2026-09-16 14:56:54 -0700",
+    "subject": "Wire authenticated Goal API and restricted operator policies",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/goal-citation-relax",
+    "oid": "fa69ec99b3c4b29f7337e15de582937173ec9682",
+    "date": "2026-09-29 03:03:52 -0700",
+    "subject": "Relax State and Goal evidence citation owner binding",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/goal-gap-next",
+    "oid": "93c34ecd8e35d5ca0bb67722983ad6228795cf81",
+    "date": "2026-09-16 22:40:31 -0700",
+    "subject": "Add on-demand Goal Next proposals and guarded acceptance",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/goal-layer",
+    "oid": "9772500fa40d778f5617d52845c8974285dfdfc4",
+    "date": "2026-09-16 14:46:20 -0700",
+    "subject": "Add declared Goals and scoped evidence-grounded gap assessments",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/goal-lookup-unique-budget-20261001",
+    "oid": "e00f1085981263e7f4267959b9791557c61ab6a7",
+    "date": "2026-10-01 02:36:15 -0700",
+    "subject": "Record Alpen batch 132 live recovery",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/harness-input-modular-20261024",
+    "oid": "0a3a7e6c7bd7961d15df499a2c7d08f7ac7dd838",
+    "date": "2026-10-24 14:26:11 -0700",
+    "subject": "Import frozen modular company harness and original qualification receipts",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 2
+  },
+  {
+    "branch": "codex/harness-input-preexisting-20261024",
+    "oid": "b6c49dc5a4a6605f07f01a56ae835b9e583953f0",
+    "date": "2026-10-24 14:26:05 -0700",
+    "subject": "Preserve preexisting source layer required by qualified harness snapshot",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 1
+  },
+  {
+    "branch": "codex/identity-conservative-live",
+    "oid": "31b984bb566c48baffe29bee74fa5985474d6086",
+    "date": "2026-09-08 16:02:54 -0400",
+    "subject": "Preserve identity and company-demo work before main consolidation",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 1
+  },
+  {
+    "branch": "codex/identity-current-main",
+    "oid": "a20340c4d6bced681b869a20950f3a5fc494cd6f",
+    "date": "2026-09-11 10:43:25 -0700",
+    "subject": "Integrate identity resolution with current runtime and preserve material ambiguity",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/identity-demo-wip-20260908",
+    "oid": "31b984bb566c48baffe29bee74fa5985474d6086",
+    "date": "2026-09-08 16:02:54 -0400",
+    "subject": "Preserve identity and company-demo work before main consolidation",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 1
+  },
+  {
+    "branch": "codex/learning-acquisition-effects",
+    "oid": "d03bb9f4e2f6cced204cb10dbc5fe23285eb7c7e",
+    "date": "2026-10-12 18:13:30 -0700",
+    "subject": "Close full Learning replay audits and report saved-account native pair",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 4
+  },
+  {
+    "branch": "codex/learning-alpen-run",
+    "oid": "25f64f4fef6c2046d4bd2f322ba5bc3ede3643de",
+    "date": "2026-10-12 17:24:12 -0700",
+    "subject": "Record isolated native compaction comparison and preserved Alpen checkpoint",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 3
+  },
+  {
+    "branch": "codex/learning-assimilation-reuse",
+    "oid": "93118cf33b65c9b24e23fa81ce61db33ed53c30c",
+    "date": "2026-10-12 20:06:26 -0700",
+    "subject": "Record native Learning reuse pair and qualified company findings",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 6
+  },
+  {
+    "branch": "codex/learning-company-maintenance",
+    "oid": "6a05275473837c555bda6d543ad1e4a8188da256",
+    "date": "2026-10-13 23:46:02 -0700",
+    "subject": "Advance working Alpen Learning baseline to checkpoint 1408",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 19
+  },
+  {
+    "branch": "codex/learning-experiments",
+    "oid": "bf9d8ef7661df35564e371e265f20a668d6bf651",
+    "date": "2026-10-13 14:24:24 -0700",
+    "subject": "Experiment with compact reloadable Learning context",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 5
+  },
+  {
+    "branch": "codex/learning-first-class-capabilities",
+    "oid": "af1a19ddf7d371af682ad4b0bcb1f8f9f0a3fcb8",
+    "date": "2026-10-23 23:17:43 -0700",
+    "subject": "Expose reassessment originals and record later Alpen evidence",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/learning-incremental-synthesis",
+    "oid": "ff31cb00326df2946500a08e777fe80209596574",
+    "date": "2026-10-15 13:27:32 -0700",
+    "subject": "Add bounded Learning consolidation reviews and explicit application",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 35
+  },
+  {
+    "branch": "codex/learning-latency-core",
+    "oid": "73f36491ddf871934946bd3fb8abd51a8eec22fb",
+    "date": "2026-10-18 23:08:48 -0700",
+    "subject": "Record focused Alpen recovered-evidence live qualification",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 42
+  },
+  {
+    "branch": "codex/learning-session-material-reuse",
+    "oid": "5d47259c58c1db58d86b4b2603a5a6f2fbfabbf7",
+    "date": "2026-09-15 17:56:56 -0700",
+    "subject": "Record verified local main integration and retained quality limits",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/learning-six-continuous",
+    "oid": "47c78d88e6ea7850775a3fc8380ef47332f4d6c4",
+    "date": "2026-10-13 15:52:07 -0700",
+    "subject": "Record completed ordinary Alpen Learning wave and exposure limit",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 12
+  },
+  {
+    "branch": "codex/learning-snapshot-alignment",
+    "oid": "c41bacea5257da122906dda870afd5146b4b6537",
+    "date": "2026-09-09 15:18:28 -0400",
+    "subject": "Align Learning snapshot time with its committed State frontier",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/learning-state-first",
+    "oid": "451fd9e66c1b106189bf945af9026764cca11903",
+    "date": "2026-10-13 01:09:25 -0700",
+    "subject": "Record ordinary autonomous Alpen Learning through checkpoint 960",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 10
+  },
+  {
+    "branch": "codex/learning-token-efficiency",
+    "oid": "2e99c87879ff1c8d843472fdb8977ff30b524777",
+    "date": "2026-09-11 16:07:53 -0700",
+    "subject": "Add durable identity preparation and semantic conversation continuation",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/local-first-repair-merge-20260929",
+    "oid": "7f4f7a8af5fbc9d068751b31d86e5a3b6e6af790",
+    "date": "2026-09-29 03:34:16 -0700",
+    "subject": "Keep durable batch policy stable across local repair upgrade",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/localized-atomic-repair",
+    "oid": "e376cb59abce8a81739a0f30899e61be0169cc9b",
+    "date": "2026-09-29 01:27:08 -0700",
+    "subject": "Localize native atomic semantic repairs to rejected rows",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/localized-capability-state",
+    "oid": "f3b3323fc8485075bb840cf0e025ff5769269a87",
+    "date": "2026-09-16 21:00:46 -0700",
+    "subject": "Record phase-separated live capability and advisory proof with budget stop",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/mcp-search-current-main",
+    "oid": "9133cd02fc324bfc7ba612548e3b3362e602eb2a",
+    "date": "2026-09-11 13:01:38 -0700",
+    "subject": "Integrate native MCP Search with current belief reconciliation and preserve proof",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/merge-optional-keep-20260909",
+    "oid": "96ffd9574e940dc2fc1741b03e49589adb296991",
+    "date": "2026-09-09 17:04:06 -0400",
+    "subject": "Merge optional KEEP with preserved State capacity and repair fixes",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/narrow-review-pilot",
+    "oid": "c72440964df55ce90b74c87285e35ff4f8d07e2d",
+    "date": "2026-09-09 16:03:35 -0400",
+    "subject": "Compare mandatory review on historical lifecycle failure cases",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/operating-program-library",
+    "oid": "6cf4fe67a1b1d5236ff31ca7cde903b9311b1fbd",
+    "date": "2026-10-16 11:11:50 -0700",
+    "subject": "Normalize generated reviewer appendix file endings",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 56
+  },
+  {
+    "branch": "codex/outcome-feedback",
+    "oid": "0f3233c9edca8068f5d1d8ffb37125c31db88bfa",
+    "date": "2026-09-17 13:38:25 -0700",
+    "subject": "Qualify outcome correction history and replay with live model",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/precise-context-and-repair-20260930",
+    "oid": "f35c6f09b88c99b85519d5d278d76d29994a6489",
+    "date": "2026-09-30 17:20:24 -0700",
+    "subject": "Record isolated Alpen batch 123 qualification and latency receipts",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/prepared-publication-20261001",
+    "oid": "8785f76fa429d48e50b15016bc14776d13d06e65",
+    "date": "2026-09-30 18:54:29 -0700",
+    "subject": "Record prepared publication replay and live Alpen gate",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/product-foundation",
+    "oid": "bb36c0b77dede669a9ac7b5a72e65ee5ed4a850f",
+    "date": "2026-09-17 18:40:36 -0700",
+    "subject": "Implement route scenarios and bounded delegation",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/provider-deferred-retry",
+    "oid": "dbb94b0c286044312f8da94f67a8485ff3defe75",
+    "date": "2026-10-12 12:35:59 -0700",
+    "subject": "Record authorized Alpen resumption at batch 925",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 142
+  },
+  {
+    "branch": "codex/real-source-integration",
+    "oid": "543efa174997f82346f7b880bf76eeece7ed0d40",
+    "date": "2026-09-09 18:02:58 -0400",
+    "subject": "Provision and qualify company PostgreSQL on Neon",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 3
+  },
+  {
+    "branch": "codex/recovered-outcome-feedback-copy-20261028",
+    "oid": "ba76f0884e88d457f4bec47894017c9e4372bb8e",
+    "date": "2026-09-17 12:19:36 -0700",
+    "subject": "Timestamp human Goal reports and require successful canary ingestion",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/relationship-meaning-coverage",
+    "oid": "78e1045459685251a01344c5b675e7c66ec3793c",
+    "date": "2026-09-19 00:10:04 -0700",
+    "subject": "Qualify evolving frontend model flow",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/repair-prevention",
+    "oid": "2e99c87879ff1c8d843472fdb8977ff30b524777",
+    "date": "2026-09-11 16:07:53 -0700",
+    "subject": "Add durable identity preparation and semantic conversation continuation",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/requests-harness-integration",
+    "oid": "17f0520a7b46f6e0471b2870b67fd4cdedaf6114",
+    "date": "2026-10-23 23:53:20 -0700",
+    "subject": "Record integration gate and database retirement results",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/rook-demo-known-identities",
+    "oid": "dc6226aaa27922c9ac344cc3f06c605de6f71804",
+    "date": "2026-09-09 14:45:16 -0400",
+    "subject": "Allow contextual State ownership while preserving citation integrity",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/rook-guided-demo",
+    "oid": "5d47259c58c1db58d86b4b2603a5a6f2fbfabbf7",
+    "date": "2026-09-15 17:56:56 -0700",
+    "subject": "Record verified local main integration and retained quality limits",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/rook-targeted-recovery-20260915",
+    "oid": "5d47259c58c1db58d86b4b2603a5a6f2fbfabbf7",
+    "date": "2026-09-15 17:56:56 -0700",
+    "subject": "Record verified local main integration and retained quality limits",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/search-exhaustion-continuation-20261001",
+    "oid": "a5b38bbf453d03e813553f1d9569fe1b10464b03",
+    "date": "2026-10-02 07:45:07 -0700",
+    "subject": "Clarify current Goal handles for history lookup",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 11
+  },
+  {
+    "branch": "codex/semantic-consistency-repair",
+    "oid": "77c95458b2c0d0028fa91f5559b85542446c11ce",
+    "date": "2026-09-15 14:24:31 -0700",
+    "subject": "Record accepted main integration and remaining quality limits",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/semantic-workspace-rebased-assimilation",
+    "oid": "78e1045459685251a01344c5b675e7c66ec3793c",
+    "date": "2026-09-19 00:10:04 -0700",
+    "subject": "Qualify evolving frontend model flow",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/single-customer-runtime",
+    "oid": "c060a99c3397aaed8d08b621500112d1670af0e5",
+    "date": "2026-10-13 13:02:25 -0700",
+    "subject": "Implement dedicated customer database and validate isolated storage replacement",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 5
+  },
+  {
+    "branch": "codex/source-scoped-identity-20260930",
+    "oid": "11519f724418213cf2b4e6eed5e848edb5c16fba",
+    "date": "2026-09-29 23:34:51 -0700",
+    "subject": "Reduce tool preparation, batch Goal reads, and compact native packets",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/source-scoped-identity-side",
+    "oid": "bcecbab2c1e8d72235cf99a1bfb3dc45890a8c62",
+    "date": "2026-09-30 13:12:31 -0700",
+    "subject": "Replace identity mention locators with source decision keys",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/system-verification-20261001",
+    "oid": "86cd471077f6f810d76d2ffc8e68d5c1597625ea",
+    "date": "2026-10-01 14:32:54 -0700",
+    "subject": "Bind verification proof to latest main and checkpoint",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 2
+  },
+  {
+    "branch": "codex/test-mcp-native-search",
+    "oid": "32cb34e774f49ec1e47a4206650cae464f58868f",
+    "date": "2026-09-06 17:33:41 +0545",
+    "subject": "Add Codex MCP-native in-session search",
+    "ancestor_of_start": false,
+    "disposition": "separate branch retained locally; independent changes require deliberate integration and verification before promotion",
+    "nonancestral_nonmerge_commit_count": 1
+  },
+  {
+    "branch": "codex/unified-identity-assimilation",
+    "oid": "2e99c87879ff1c8d843472fdb8977ff30b524777",
+    "date": "2026-09-11 16:07:53 -0700",
+    "subject": "Add durable identity preparation and semantic conversation continuation",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "codex/unified-learning-conversation",
+    "oid": "2e99c87879ff1c8d843472fdb8977ff30b524777",
+    "date": "2026-09-11 16:07:53 -0700",
+    "subject": "Add durable identity preparation and semantic conversation continuation",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  },
+  {
+    "branch": "main",
+    "oid": "18f3b0ec5fd8f91df29c671db9a2d0b0f60bb16c",
+    "date": "2026-10-01 13:12:50 -0700",
+    "subject": "Allow issued Goal Object scopes beyond eight handles",
+    "ancestor_of_start": true,
+    "disposition": "reachable from selected source base; ancestry is catalog evidence, not a separate semantic proof",
+    "nonancestral_nonmerge_commit_count": 0
+  }
+]

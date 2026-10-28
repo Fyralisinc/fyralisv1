@@ -311,33 +311,36 @@ export function GoalHome({
             {preview && (
               <span className="home-preview-label">Illustrative preview</span>
             )}
-            <div
-              className="goal-card-zoom"
-              role="group"
-              aria-label="Goal card zoom"
-            >
-              <button
-                aria-label="Zoom out Goals"
-                disabled={zoom <= 0.8}
-                onClick={() =>
-                  setZoom((value) => Math.max(0.8, +(value - 0.2).toFixed(1)))
-                }
+            <details className="goal-display-options">
+              <summary>Display</summary>
+              <div
+                className="goal-card-zoom"
+                role="group"
+                aria-label="Goal card zoom"
               >
-                −
-              </button>
-              <button aria-label="Reset Goal zoom" onClick={() => setZoom(1)}>
-                {Math.round(zoom * 100)}%
-              </button>
-              <button
-                aria-label="Zoom in Goals"
-                disabled={zoom >= 1.4}
-                onClick={() =>
-                  setZoom((value) => Math.min(1.4, +(value + 0.2).toFixed(1)))
-                }
-              >
-                +
-              </button>
-            </div>
+                <button
+                  aria-label="Zoom out Goals"
+                  disabled={zoom <= 0.8}
+                  onClick={() =>
+                    setZoom((value) => Math.max(0.8, +(value - 0.2).toFixed(1)))
+                  }
+                >
+                  −
+                </button>
+                <button aria-label="Reset Goal zoom" onClick={() => setZoom(1)}>
+                  {Math.round(zoom * 100)}%
+                </button>
+                <button
+                  aria-label="Zoom in Goals"
+                  disabled={zoom >= 1.4}
+                  onClick={() =>
+                    setZoom((value) => Math.min(1.4, +(value + 0.2).toFixed(1)))
+                  }
+                >
+                  +
+                </button>
+              </div>
+            </details>
           </div>
         </header>
 
@@ -368,25 +371,61 @@ export function GoalHome({
                 ["assessed", "With an assessment"],
                 ["pinned", "Pinned"],
               ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                aria-label={label}
-                aria-pressed={filter === value}
-                onClick={() => {
-                  setFilter(value);
-                  rememberBrowse(query, value);
-                  setVisibleCount(8);
-                }}
-              >
-                {label}
-                {(value === "blocked" || value === "verification") && (
-                  <span className="goal-filter-count" aria-hidden="true">
-                    {value === "blocked" ? blockedCount : verificationCount}
-                  </span>
-                )}
-              </button>
-            ))}
+            )
+              .filter(([value]) => ["all", "pinned"].includes(value))
+              .map(([value, label]) => (
+                <button
+                  key={value}
+                  aria-label={label}
+                  aria-pressed={filter === value}
+                  onClick={() => {
+                    setFilter(value);
+                    rememberBrowse(query, value);
+                    setVisibleCount(8);
+                  }}
+                >
+                  {label}
+                  {(value === "blocked" || value === "verification") && (
+                    <span className="goal-filter-count" aria-hidden="true">
+                      {value === "blocked" ? blockedCount : verificationCount}
+                    </span>
+                  )}
+                </button>
+              ))}
+            <details className="goal-filter-options">
+              <summary>More filters</summary>{" "}
+              {(
+                [
+                  ["all", "All goals"],
+                  ["grouped", "Grouped"],
+                  ["decisions", "Needs your decision"],
+                  ["blocked", "Blocked"],
+                  ["verification", "Needs verification"],
+                  ["assessed", "With an assessment"],
+                  ["pinned", "Pinned"],
+                ] as const
+              )
+                .filter(([value]) => !["all", "pinned"].includes(value))
+                .map(([value, label]) => (
+                  <button
+                    key={value}
+                    aria-label={label}
+                    aria-pressed={filter === value}
+                    onClick={() => {
+                      setFilter(value);
+                      rememberBrowse(query, value);
+                      setVisibleCount(8);
+                    }}
+                  >
+                    {label}
+                    {(value === "blocked" || value === "verification") && (
+                      <span className="goal-filter-count" aria-hidden="true">
+                        {value === "blocked" ? blockedCount : verificationCount}
+                      </span>
+                    )}
+                  </button>
+                ))}
+            </details>{" "}
           </div>
           <span>
             Company record order
@@ -522,11 +561,7 @@ export function GoalHome({
                       onClick={() => onOpenGoal(goal.goal_id)}
                     >
                       <span className="goal-card-meta">
-                        <span>
-                          {goal.standing !== "declared"
-                            ? "Proposed Goal"
-                            : "Goal"}
-                        </span>
+                        {goal.standing !== "declared" && <span>Proposed</span>}
                         <span
                           className={`goal-card-condition condition-${preview ? condition : savedGoalCondition(goal, gap, decisionAcknowledgements) === "Blocked" ? "blocked" : "unknown"}`}
                         >
@@ -549,22 +584,6 @@ export function GoalHome({
                         </span>
                       )}
                       <span className="goal-card-assessment">
-                        {gap?.assessment_id && gap?.text && (
-                          <small>
-                            {beforeDecision
-                              ? "Assessment before your decision"
-                              : gapStatusLabel(gap.freshness)}
-                            {gap.assessed_at
-                              ? ` · ${dateLabel(gap.assessed_at)}`
-                              : ""}
-                          </small>
-                        )}
-                        {goal.last_supported_at && (
-                          <small>
-                            Latest goal source ·{" "}
-                            {dateLabel(goal.last_supported_at)}
-                          </small>
-                        )}
                         {beforeDecision ? (
                           <span>
                             {recordedChoices
@@ -575,7 +594,6 @@ export function GoalHome({
                           </span>
                         ) : (
                           <>
-                            <GoalCheckSummary goal={goal} gap={gap} />
                             <span>{summary}</span>
                           </>
                         )}
@@ -775,7 +793,7 @@ export function GoalHome({
             )}
           </div>
         )}
-        {partial && onLoadMore && (
+        {partial && onLoadMore && matchingGoals.length <= visibleCount && (
           <button
             className="home-more"
             disabled={loadingMore}

@@ -1,0 +1,22 @@
+{
+  "work_id": "product-ask:bd26ca96-db3e-42b2-bdf6-249d8287a8a5",
+  "mode": "Read-only saved native frame identity and compactness check; no engine parser/model/reexecution",
+  "checks": {
+    "completed": true,
+    "exact_orders_identity": true,
+    "exact_receipts_identity": true,
+    "exact_report_identity": true,
+    "stored_frame_under_262144_bytes": true,
+    "all_completed_tool_result_json_under_262144_bytes": true
+  },
+  "stored_frame_bytes": 25746,
+  "stored_frame_sha256": "0cadba3c74680d2b42e605edbcd154cc69d95170625de7e7f1da89f0397ce346",
+  "model_calls": 6,
+  "tool_calls": 4,
+  "max_completed_tool_result_json_bytes": 577,
+  "downloaded_original_orders_bytes": 464288,
+  "downloaded_original_receipts_bytes": 122919,
+  "downloaded_report_bytes": 138795,
+  "independently_verified_rows": 5004,
+  "limits": "This checks stored WorkFrame/result compactness and exact pinned identities, not a fresh complete rendered model request or current-source eligibility after later input changes."
+}

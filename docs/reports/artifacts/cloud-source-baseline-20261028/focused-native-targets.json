@@ -1,0 +1,6 @@
+[
+  "tests/execution/test_saved_work_read.py",
+  "tests/execution/test_workflow_selected_recovery.py::test_missing_case_input_and_lost_issuance_recover_same_selected_method",
+  "tests/execution/test_workflow_authoring_native.py::test_wrong_pointer_and_weakened_check_correct_then_native_repository_trial",
+  "tests/execution/test_workflow_authoring_reuse.py::test_native_promotion_recovers_then_use_only_employee_materializes_distinct_local_version"
+]

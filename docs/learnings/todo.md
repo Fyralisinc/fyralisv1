@@ -1,5 +1,55 @@
 # Explicitly deferred work
 
+## 2026-10-26 — Workflow teaching implementation resumed and delivered with bounded proof
+
+The explicit implementation instruction supersedes the historical planning hold. P0–P8 runtime,
+normal installation, conversational review/correction, trial, qualification, native promotion
+and reuse paths are implemented. Actual app supplier teaching/correction/fresh-file and second-
+employee reuse, onboarding and Alpen release have local output-byte proof. See the
+[coverage and lifecycle report](../reports/conversational-workflow-teaching-20261026.md) for
+exact browser versus native gates; this is not a claim that every A1–A18 permutation ran in
+the browser or that autonomous company operation is qualified.
+
+P8 removed default Start/Stop recording and the new host's private authored `learn` mutation.
+The native capture/import API and its meaningful upload/access/session assertions remain a
+supported advanced evidence adapter, not a temporary second learning engine. Existing unrelated
+WorkTemplate/Request/Goal/Alpen compatibility retirement retains its original owners/gates.
+Company API connections, real employee commitments and production qualification remain outside
+this API-free instruction; no earlier paused campaign or closed allowance is reopened.
+
+## 2026-10-26 — Workflow teaching resumed by explicit implementation instruction
+
+The latest instruction explicitly resumes P0–P8, including parallel independent tasks and actual-app no-company-API teaching/correction/reuse. The prior planning hold below is historical. P8 owns the exact replacement/assertion-mapping cleanup; earlier compatibility cleanup and unrelated human-paused campaigns retain their original boundaries.
+
+## 2026-10-26 — Conversational workflow teaching implementation held by the human
+
+The human requests a detailed implementation plan and explicitly says not to implement.
+The [five-part conversational teaching plan](../plans/conversational-workflow-teaching-20261026.md)
+defines P0–P8, pure-core/semantic gates, draft-trial admission, review/correction custody, native
+promotion and app qualification. All are planned, not completed by this documentation task.
+Resume only after explicit implementation authorization; no existing pause or allowance is reopened.
+
+Planned replacement cleanup owner: P8 harness integrator. Remove the default WorkHub recording
+form after A4/A6/A11/A12/A17 and assertion mapping; remove authored private-learning mutations
+from the new qualification path after A9/S1. Keep historical native demonstration APIs/receipts
+and existing compatibility readers. The earlier WorkTemplate/Request/Python Goal/Alpen adapter
+cleanup retains its original named gates and is not implicitly resumed or retired here.
+
+## 2026-10-24 — Resumed modular harness; explicit compatibility cleanup
+
+The latest human instruction resumes C0-C12 on the current branch and requests all three
+actual-app workflows without APIs. The earlier planning hold below is historical. C0-C12 local implementation and bounded
+qualification are complete and recorded in the
+[closeout](../reports/company-harness-modular-20261024.md).
+
+The harness integrator owns remaining compatibility writers: WorkTemplate/WorkPreparer,
+non-installed Request fallback, Python Goal launch and old Alpen review adapters. Remove
+each writer only when its named controlled producer has migrated to common preparation
+and saved-history/replay passes; retain historical codecs while original receipts need
+them. No second store, dual-write migration or indefinite new feature flag was added.
+Live accounts, actual human commitments/delivery/acceptance and production operation remain
+outside this no-API qualification; no human pause or closed allowance is reopened.
+
 ## 2026-10-24 — Modular company harness expansion held after planning
 
 The human requests a detailed systematic plan and explicitly says not to implement yet. The
@@ -1598,7 +1648,7 @@ Original artifacts retained. Continue candidate from passed B4 and baseline from
 Full-story qualification and production remain open until new receipts establish the result.
 
 2026-09-06 completion follow-through: both paired arms now finish all161 records, eight20-record
-batches, all13 questions across receipts and final call-free replay (58/64 baseline,62/64 revised).
+batches, all 13 questions across receipts and final call-free replay (58/64 baseline,62/64 revised).
 Close the interrupted-story execution item. Semantic qualification remains open: B6 stale dependency
 and B8 predictor drift / incomplete comparative State basis are recorded in the completion report.
 Registry and production qualification remain deferred; do not restart a live comparison automatically.
@@ -1771,7 +1821,7 @@ Search and larger-run quality remain unqualified. Preserve both databases; no la
 
 2026-09-08 Rook formation repair: fixture associations, source-context projection and structural ADD
 repair accountability are implemented in the isolated demo stage. Original State proposal passes
-provider-free admission with all15 meanings and qualifications preserved. Live-model formation quality,
+provider-free admission with all 15 meanings and qualifications preserved. Live-model formation quality,
 QA Evidence Search and later records remain unqualified. Next separately authorized gate is a fresh
 same-18 pilot using v2 preflight and existing bounded caps; do not resume either retained v1 database
 against changed inputs. No automatic identity work resumed. Original runs and the intermediate v2
@@ -1904,7 +1954,7 @@ clone with contextual ownership. Completion and semantic review remain pending; 
 
 2026-09-09 user resumed policy adoption: merge the latest narrow-review branch into main, retaining
 pre-merge main and the current demo snapshot. Earlier adoption-withheld status is superseded by the
-explicit request; historical quality findings remain. The full Rook run stays stopped at167 and the
+explicit request; historical quality findings remain. The full Rook run stays stopped at 167 and the
 separately deferred identity and semantic-quality work is unchanged.
 
 2026-09-09 full Rook continuation resumed under explicit authorization from checkpoint167 on
@@ -1914,7 +1964,7 @@ Completion and semantic review remain pending; this is not a fresh238-record qua
 
 2026-09-09 State-first context repair completed with140 provider-free checks and saved-failure
 projection. Removed exhaustive affected-State recall; no compatibility cleanup remains for that
-helper. Existing Rook continuation remains pending at183/238, with live semantic quality of
+helper. Existing Rook continuation remains pending at 183/238, with live semantic quality of
 selective retrieval unqualified. Historical receipts and prior investigation scripts deliberately
 retain old behavior as evidence; they are not current runtime consumers.
 
@@ -2251,7 +2301,7 @@ continuation. Review whether updates drop unrelated roles or unsupported specifi
 focused investigation if either is observed. This is not acceptance of those claims as correct or
 closure of the full semantic/adoption gate. Preserve record17 checkpoint and stop at33.
 
-Continuation outcome: stopped at17 due to the existing-State/creation-only handoff mismatch,
+Continuation outcome: stopped at 17 due to the existing-State/creation-only handoff mismatch,
 not either semantic trigger above. The agreed semantic investigation deferral remains; stop33 review
 is incomplete. Failure retained at artifacts/shared-identity-batch/rook48-20260914T170436Z/report.md.
 
@@ -2422,7 +2472,7 @@ no unrelated cleanup was performed. Report: artifacts/source-comparison-single-a
 records18–25 revised Priya/Hana/Anchor without repair. Broad semantic/merge qualification remains
 open: later Anchor handoff was not reconciled, and delivered Evan/Sara answers stayed stale despite
 new recovery/Done Evidence. Five resumed shared replays were call-free, original database preserved.
-Eight additional calls,15/18 campaign; no further budget used. No new deferral or automatic merge.
+Eight additional calls, 15/18 campaign; no further budget used. No new deferral or automatic merge.
 Report: artifacts/rook48-single-authority-resume-20260915/report.md.
 
 

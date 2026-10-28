@@ -95,3 +95,38 @@ def test_local_session_uses_actual_preview_wrapper_and_preserves_read_only_scope
     status, _, denied = invoke(app, "POST", "/api/goals", authorized)
     assert status == 403 and denied == {"error": "read_only_preview"}
     assert SECRET not in json.dumps(body)
+
+
+def test_local_preview_ports_do_not_replace_each_others_browser_session():
+    """Cookies share a host across ports, unlike browser origins."""
+    apps = []
+    cookies = {}
+    sessions = []
+    for port in (5176, 5182):
+        origin = f"http://127.0.0.1:{port}"
+        app = with_client(ProductBrowserSessionApp(
+            Downstream(), bearer_secret=SecretStr(SECRET), origin=origin,
+            secure_cookie=False, direct_local_access=True,
+        ))
+        host = (b"host", f"127.0.0.1:{port}".encode())
+        shared = (b"cookie", "; ".join(f"{k}={v}" for k,v in cookies.items()).encode())
+        status, headers, session = invoke(app, "GET", "/session", (host,shared))
+        assert status == 201
+        name,value = headers["set-cookie"].split(";",1)[0].split("=",1)
+        cookies[name]=value
+        apps.append((app,host,origin)); sessions.append(session)
+    assert len(cookies) == 2, "A second preview must not overwrite the first preview's cookie"
+    shared = (b"cookie", "; ".join(f"{k}={v}" for k,v in cookies.items()).encode())
+    for (app,host,origin), session in zip(apps,sessions,strict=True):
+        authorized = (host,shared,(b"origin",origin.encode()),
+                      (b"x-fyralis-csrf",session["csrf_token"].encode()))
+        assert invoke(app, "POST", "/ask", authorized)[0] == 200
+        assert invoke(app, "GET", "/session", (host,shared))[0] == 200
+    assert invoke(apps[1][0], "DELETE", "/session", (
+        apps[1][1],shared,(b"origin",apps[1][2].encode()),
+        (b"x-fyralis-csrf",sessions[1]["csrf_token"].encode()),
+    ))[0] == 200
+    assert invoke(apps[0][0], "POST", "/ask", (
+        apps[0][1],shared,(b"origin",apps[0][2].encode()),
+        (b"x-fyralis-csrf",sessions[0]["csrf_token"].encode()),
+    ))[0] == 200

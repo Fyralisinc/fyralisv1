@@ -84,6 +84,12 @@ export function PersonalGoalHome({
   const replies = useGoalReplyReader();
   const [visible, setVisible] = useState(6);
   const [companyContextOpen, setCompanyContextOpen] = useState(false);
+  useEffect(() => {
+    if (data && !loading && !failed && !data.core?.items.length) {
+      setCompanyContextOpen(true);
+      onReadCompanyContext?.();
+    }
+  }, [Boolean(data), loading, failed, data?.core?.items.length]);
   const [savedReplyGoal, setSavedReplyGoal] = useState<string>();
   const [followUp, setFollowUp] = useState<{
     goalId: string;
@@ -406,32 +412,57 @@ export function PersonalGoalHome({
           </div>
         ) : null}
         {!personalMode && (
-          <details
+          <section
             className="home-company-context"
-            open={companyContextOpen}
-            onToggle={(event) => {
-              const open = event.currentTarget.open;
-              setCompanyContextOpen(open);
-              if (open) onReadCompanyContext?.();
-            }}
+            aria-label="Saved company assessments"
           >
-            <summary>Explore company assessments</summary>
-            <p>
-              Saved company checks. Your involvement and their personal priority
-              have not been established.
+            <h2>Saved company assessments</h2>
+            <p className="brief-scope-note">
+              Company records, shown without a personal priority ranking.
             </p>
-            {companyContextOpen && companyLoading && !actions.length && (
-              <p role="status">Reading available company assessments…</p>
+            {companyLoading && !companyRecords && (
+              <p role="status">Reading available assessments…</p>
             )}
-            {companyContextOpen &&
-              companyRecords &&
+            {(companyRecords?.goal_index.goals ?? [])
+              .flatMap((goal) => {
+                const gap = companyRecords?.goal_gaps?.find(
+                  (entry) => entry.goal_id === goal.goal_id,
+                )?.gap;
+                return gap?.assessment_id &&
+                  gap.goal_version_id === goal.version_id &&
+                  gap.freshness !== "unavailable"
+                  ? [{ goal, gap }]
+                  : [];
+              })
+              .slice(0, 3)
+              .map(({ goal, gap }) => (
+                <button
+                  className="home-saved-assessment"
+                  key={goal.goal_id}
+                  onClick={() => onOpenGoal(goal.goal_id)}
+                >
+                  <strong>{goalTitle(goal, gap)}</strong>
+                  <span>
+                    {savedGoalCondition(goal, gap, decisionAcknowledgements)}
+                  </span>
+                </button>
+              ))}
+            {companyRecords &&
               !companyLoading &&
               !companyFailed &&
-              !actions.length && (
-                <p>No current assessments are available in this view.</p>
+              !companyRecords.goal_gaps?.some(
+                (entry) =>
+                  entry.gap.assessment_id &&
+                  entry.gap.freshness !== "unavailable",
+              ) && (
+                <p>
+                  No saved assessments are available in these loaded records.
+                </p>
               )}
-            {companyContextOpen && companyCards}
-          </details>
+            <button className="home-refresh" onClick={onBrowseCompany}>
+              Explore company goals →
+            </button>
+          </section>
         )}
         {personalMode && companyCards}
         {personalMode &&

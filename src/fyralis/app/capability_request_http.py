@@ -20,7 +20,7 @@ from fyralis.app.capability_requests import (
     CapabilityReviewCommand,
 )
 from fyralis.app.decision_http import DecisionHttpApp
-from fyralis.execution import WorkConflict, WorkNotFound
+from fyralis.execution import PreparationFeedback, WorkConflict, WorkNotFound
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
 from fyralis.semantic_loop.capability_operations import (
     CapabilityOperationCommand,
@@ -98,7 +98,10 @@ class CapabilityRequestHttpApp:
                         "request": record.model_dump(mode="json"),
                         **await asyncio.to_thread(self._service.presentation, principal, record),
                         "work_available": self._work is not None
-                        and self._work.work.prepare is not None,
+                        and (
+                            self._work.work.prepare is not None
+                            or self._work.work.prepare_command_request is not None
+                        ),
                         "work": [
                             v.model_dump(mode="json")
                             for v in await asyncio.to_thread(self._work.list, principal, parts[1])
@@ -168,7 +171,9 @@ class CapabilityRequestHttpApp:
                     record = await asyncio.to_thread(self._service.get, principal, parts[1])
                     result = {
                         "request": record.model_dump(mode="json"),
-                        "work": frame.model_dump(mode="json"),
+                        (
+                            "preparation" if isinstance(frame, PreparationFeedback) else "work"
+                        ): frame.model_dump(mode="json"),
                     }
                 elif len(parts) == 3 and parts[2] in {"answer", "learn", "work-learn"}:
                     if self._runner_factory is None:

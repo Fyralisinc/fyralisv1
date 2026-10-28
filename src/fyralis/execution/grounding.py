@@ -18,7 +18,13 @@ from psycopg import Connection
 from psycopg.rows import dict_row
 from pydantic import Field, TypeAdapter, model_validator
 
-from fyralis.execution.contracts import Key, Text, WorkRequest
+from fyralis.execution.contracts import Key, Text, WorkInput, WorkRequest
+from fyralis.execution.preparation_contracts import (
+    PreparationCommand,
+    PreparationTemplate,
+    PreparedCommand,
+    preparation_digest,
+)
 from fyralis.execution.store import WorkConflict
 from fyralis.foundation import AccessLabel, Contract, PrincipalContext, can_read
 
@@ -223,6 +229,25 @@ class CompanyReferenceResolver:
 
 
 References = tuple[GroundedReference, ...]
+
+
+class PreparationEnvelope(Contract):
+    """Issued preparation snapshot in the existing admission journal, not new truth."""
+
+    format_version: Literal[1] = 1
+    command: PreparationCommand
+    references: References = ()
+    inputs: tuple[WorkInput, ...] = ()
+    template: PreparationTemplate
+
+
+def admission_references(raw: str) -> References:
+    """Retain immutable legacy array decoding alongside the explicit new envelope."""
+    if isinstance(json.loads(raw), list):
+        return TypeAdapter(References).validate_json(raw)
+    return PreparationEnvelope.model_validate_json(raw).references
+
+
 BuildWork = Callable[[PrincipalContext, str, str, str, References], WorkRequest]
 AuthorizeWork = Callable[[PrincipalContext, WorkRequest, References], bool]
 ResolveWork = Callable[[PrincipalContext, str, str, str], GroundingResult]
@@ -259,10 +284,116 @@ class GroundedWorkAdmission:
         self,
         connect: Callable[[], Connection[Any]],
         *,
-        policies: Callable[[PrincipalContext], tuple[GroundedWorkPolicy, ...]],
-        resolve: ResolveWork,
+        policies: Callable[[PrincipalContext], tuple[GroundedWorkPolicy, ...]] = lambda p: (),
+        resolve: ResolveWork = lambda p, m, o, k: GroundingResult(status="denied"),
+        authorize_command: Callable[
+            [PrincipalContext, WorkRequest, PreparationEnvelope, str, int], bool
+        ]
+        | None = None,
     ):
         self.connect, self.policies, self.resolve = connect, policies, resolve
+        self.authorize_command = authorize_command
+
+    def selected_command(
+        self, principal: PrincipalContext, command: PreparationCommand
+    ) -> PreparationCommand | None:
+        """Recover selection before consulting a changed catalog or company defaults."""
+        row = self._load(principal, command_id=command.command_id)
+        if row is None:
+            return None
+        request = WorkRequest.model_validate_json(row["request_json"])
+        if request.preparation_version != 1:
+            raise WorkConflict("This command belongs to a retained legacy preparation")
+        envelope = PreparationEnvelope.model_validate_json(row["references_json"])
+        original = envelope.command
+        proposed = command.model_copy(update={"selection": original.selection})
+        if proposed != original or (
+            command.selection is not None and command.selection != original.selection
+        ):
+            raise WorkConflict("This command already names different preparation values")
+        self._recover(principal, row, preparation_digest(original))
+        return original
+
+    def recover_command(
+        self, principal: PrincipalContext, command: PreparationCommand
+    ) -> PreparedCommand | None:
+        row = self._load(principal, command_id=command.command_id)
+        if row is None:
+            return None
+        request = self._recover(principal, row, preparation_digest(command))
+        if request.preparation_version != 1:
+            raise WorkConflict("This command belongs to a retained legacy preparation")
+        envelope = PreparationEnvelope.model_validate_json(row["references_json"])
+        if envelope.command != command:
+            raise WorkConflict("Stored preparation does not match the complete command")
+        return PreparedCommand(request, envelope.inputs)
+
+    def issue_command(
+        self,
+        principal: PrincipalContext,
+        command: PreparationCommand,
+        request: WorkRequest,
+        envelope: PreparationEnvelope,
+        *,
+        policy_id: str,
+        policy_version: int,
+    ) -> PreparedCommand:
+        if (
+            request.command_id != command.command_id
+            or request.outcome != command.outcome
+            or request.admission_id is not None
+            or request.instruction_digest is not None
+            or request.preparation_version != 1
+            or not request.planning_required
+            or request.resource_ids is None
+            or envelope.command != command
+        ):
+            raise ValueError("Generic admission requires exact scoped planned preparation")
+        request = request.model_copy(
+            update={
+                "admission_id": "admission:" + uuid.uuid4().hex,
+                "instruction_digest": preparation_digest(command),
+            }
+        )
+        if self.authorize_command is None or not self.authorize_command(
+            principal, request, envelope, policy_id, policy_version
+        ):
+            raise PermissionError("Current native authority does not cover preparation")
+        with self.connect() as conn:
+            conn.execute(
+                "INSERT INTO tool_execution.work_admissions "
+                "(tenant_id,principal_id,admission_id,command_id,instruction_digest,"
+                "policy_id,policy_version,kind,request_json,references_json) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+                (
+                    str(principal.tenant_id),
+                    str(principal.principal_id),
+                    request.admission_id,
+                    command.command_id,
+                    request.instruction_digest,
+                    policy_id,
+                    policy_version,
+                    command.kind,
+                    request.model_dump_json(),
+                    envelope.model_dump_json(),
+                ),
+            )
+        recovered = self.recover_command(principal, command)
+        if recovered is None:
+            raise WorkConflict("Preparation admission was not persisted")
+        return recovered
+
+    def command_envelope(
+        self, principal: PrincipalContext, request: WorkRequest
+    ) -> PreparationEnvelope:
+        row = self._load(principal, admission_id=request.admission_id)
+        if (
+            row is None
+            or request.preparation_version != 1
+            or not self._authorized(principal, request, row)
+        ):
+            raise PermissionError("Preparation snapshot is no longer authorized")
+        return PreparationEnvelope.model_validate_json(row["references_json"])
 
     def explain(
         self, principal: PrincipalContext, message: str, outcome: str, kind: str
@@ -385,9 +516,18 @@ class GroundedWorkAdmission:
     ) -> bool:
         if request != WorkRequest.model_validate_json(row["request_json"]):
             return False
-        references = TypeAdapter(References).validate_json(row["references_json"])
+        references = admission_references(row["references_json"])
         if any(not can_read(ref.access, principal) for ref in references):
             return False
+        if request.preparation_version == 1:
+            envelope = PreparationEnvelope.model_validate_json(row["references_json"])
+            return (
+                row["instruction_digest"] == preparation_digest(envelope.command)
+                and self.authorize_command is not None
+                and self.authorize_command(
+                    principal, request, envelope, row["policy_id"], row["policy_version"]
+                )
+            )
         matching = [
             policy
             for policy in self.policies(principal)
@@ -410,7 +550,7 @@ class GroundedWorkAdmission:
         row = self._load(principal, admission_id=request.admission_id)
         if row is None or not self._authorized(principal, request, row):
             raise PermissionError("Grounded references are no longer authorized")
-        return TypeAdapter(References).validate_json(row["references_json"])
+        return admission_references(row["references_json"])
 
     def labels(self, principal: PrincipalContext, request: WorkRequest) -> tuple[AccessLabel, ...]:
         return tuple(dict.fromkeys(ref.access for ref in self.references(principal, request)))

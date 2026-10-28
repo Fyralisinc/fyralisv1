@@ -246,7 +246,7 @@ class ProductAskHttpApp:
                     return
                 frame = await asyncio.to_thread(self._work.submit, principal, ask.work)
                 await self._send(send, 202, {"conversation_id": "work:" + frame.request.command_id,
-                    "mode": "work", "query": ask.question, "goal_id": ask.goal_id,
+                    "mode": "work", "query": ask.message_text or ask.question, "goal_id": ask.goal_id,
                     "work": frame.model_dump(mode="json"), "semantic_calls": 0})
                 return
             if ask.message_text is not None and self._conversation is None:
@@ -265,7 +265,7 @@ class ProductAskHttpApp:
                     {
                         "conversation_id": conversation_id,
                         "mode": "quick_answer",
-                        "query": ask.question,
+                        "query": ask.message_text or ask.question,
                         "goal_id": ask.goal_id,
                         "semantic_calls": 0,
                         "answer_origin": "saved_" + ask.saved_record,
@@ -285,7 +285,7 @@ class ProductAskHttpApp:
                     {
                         "conversation_id": conversation_id,
                         "mode": "navigate",
-                        "query": ask.question,
+                        "query": ask.message_text or ask.question,
                         "goal_id": ask.goal_id,
                         "visual_result": {"type": "goal_focus", "goal_id": ask.goal_id},
                     },
@@ -309,7 +309,7 @@ class ProductAskHttpApp:
                         {
                             "conversation_id": conversation_id,
                             "mode": "visual_query",
-                            "query": ask.question,
+                            "query": ask.message_text or ask.question,
                             "goal_id": ask.goal_id,
                             "visual_result": result,
                         },
@@ -347,7 +347,7 @@ class ProductAskHttpApp:
                     {
                         "conversation_id": conversation_id,
                         "mode": "action",
-                        "query": ask.question,
+                        "query": ask.message_text or ask.question,
                         "goal_id": ask.goal_id,
                         "proposed_action": proposed_action,
                     },
@@ -371,6 +371,10 @@ class ProductAskHttpApp:
                         "Distinguish an explicit assignment from an inferred responsibility or "
                         "a proposal made by this person.\n\n"
                     )
+            message_context = ask.message_context
+            workflow_authoring = getattr(self._conversation, "workflow_authoring", None)
+            if workflow_authoring is not None and message_context:
+                message_context = await asyncio.to_thread(workflow_authoring.authorized_context, principal, message_context)
             question_request = QuestionRequest(
                 tenant_id=principal.tenant_id,
                 principal=principal,
@@ -378,7 +382,7 @@ class ProductAskHttpApp:
                 question=ask.question,
                 user_message=ask.message_text,
                 state_candidate_version_ids=((ask.state_entry_version_id,) if ask.state_entry_version_id else ()),
-                message_context=ask.message_context,
+                message_context=message_context,
                 message_goal_version_id=ask.goal_version_id,
                 actor_context=actor_context or None,
                 actor_object_id=self._actor if actor_context else None,
@@ -390,7 +394,7 @@ class ProductAskHttpApp:
                         provider_id=self._answering.product_config.provider_id,
                         model_version=self._answering.product_config.model_version,
                     product_question=True,
-                    prompt_version="product-ask-v24-clear-conversation",
+                    prompt_version="product-ask-v25-recent-company-recall",
                     bootstrap_max_characters=36_000,
                     search_max_results=12,
                     search_max_characters=8_000,
@@ -435,7 +439,7 @@ class ProductAskHttpApp:
                     **({"message_receipt": effects, **{k: effects[k] for k in ("proposed_action", "visual_result") if k in effects}} if effects else {}),
                     "conversation_id": conversation_id,
                     "mode": "quick_answer",
-                    "query": ask.question,
+                    "query": ask.message_text or ask.question,
                     "answer": answer.rendered_text,
                     "segments": [segment.model_dump(mode="json") for segment in answer.segments],
                     "goal_id": answer.goal_id,
@@ -538,15 +542,45 @@ class ProductAskHttpApp:
     ) -> None:
         store = self._answering.product_requests
         assert store is not None
-        answer = fresh_answer or await asyncio.to_thread(
-            store.answer, self._answering, principal, row
-        )
+        try:
+            answer = fresh_answer or await asyncio.to_thread(
+                store.answer, self._answering, principal, row
+            )
+        except QuestionAnsweringError:
+            # Historical reply signatures remain strict. Independently reauthorize only
+            # the current operational receipt, never the unavailable prose or its sources.
+            saved = row.get("message_receipt") or {}
+            work_refs = {key: saved[key] for key in ("workflow", "work") if saved.get(key)}
+            if row["status"] != "completed" or not work_refs or self._conversation is None:
+                raise
+            effects = await asyncio.to_thread(self._conversation.read, principal, work_refs)
+            if not effects.get("workflow") and not effects.get("work"):
+                raise
+            request = QuestionRequest.model_validate_json(json.dumps(row["question_request"]))
+            await self._send(send, 200, {
+                "conversation_id": row["request_id"],
+                "status": "completed", "mode": "quick_answer",
+                "query": request.user_message or request.question,
+                "goal_id": request.goal_id, "answer": "", "segments": [],
+                "saved_reply_unavailable": True,
+                "coverage_statement": (
+                    "The saved reply is unavailable. Current work is shown below."
+                ),
+                "message_receipt": {
+                    **effects,
+                    "action_message": (
+                        "The saved reply is unavailable. This work was read from its "
+                        "current native receipt."
+                    ),
+                },
+            })
+            return
         request = QuestionRequest.model_validate_json(json.dumps(row["question_request"]))
         payload = {
             "conversation_id": row["request_id"],
             "status": row["status"],
             "mode": "quick_answer",
-            "query": request.question,
+            "query": request.user_message or request.question,
             "goal_id": request.goal_id,
         }
         if answer is not None:

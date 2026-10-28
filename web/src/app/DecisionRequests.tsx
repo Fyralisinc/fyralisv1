@@ -71,11 +71,13 @@ export function DecisionRequests({
                 <div>
                   <h3>{item.title}</h3>
                   <p>{item.why}</p>
-                  {item.required_input && (
-                    <p className="decision-required">
-                      <strong>Your input:</strong> {item.required_input}
-                    </p>
-                  )}
+                  {item.required_input &&
+                    item.required_input !==
+                      "Choose a path after reviewing the constraints." && (
+                      <p className="decision-required">
+                        <strong>Your input:</strong> {item.required_input}
+                      </p>
+                    )}
                   <div className="decision-request-goals">
                     {goals
                       .filter((goal) =>

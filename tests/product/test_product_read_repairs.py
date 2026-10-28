@@ -156,7 +156,7 @@ def test_search_paging_direct_changes_and_personal_coverage(connection_factory, 
     assert not provider.requests
 
 
-def test_explicit_state_context_pages_without_assessment_or_card_state_reads(
+def test_company_entry_pages_preserve_context_without_inventing_unassessed_goal_impact(
     maintained, monkeypatch
 ):
     from fyralis.foundation import RunId
@@ -186,22 +186,27 @@ def test_explicit_state_context_pages_without_assessment_or_card_state_reads(
     monkeypatch.setattr(runtime.object_states, "load", observed)
     status, cards = invoke(app, path="/company/cards")
     assert status == 200 and reads == [] and cards["state_changes"] == []
+    status, unassessed = invoke(app, path=f"/goals/{goal.goal_id}/context")
+    assert status == 200 and unassessed["complete"]
+    assert unassessed["state_changes"] == [] and unassessed["capabilities"] == []
     context_pages = []
     cursor = None
     while True:
         query = urlencode({"limit": 1, **({"cursor": cursor} if cursor else {})}).encode()
-        status, context = invoke(app, path=f"/goals/{goal.goal_id}/context", query=query)
+        status, context = invoke(app, path="/company/context", query=query)
         assert status == 200, context
         context_pages.append(context)
-        assert len(reads[-1]) <= 1 and context["goal_version_id"] == goal.version_id
+        assert len(context["state_changes"]) + len(context["capabilities"]) <= 1
+        assert context["goal_id"] is None
         cursor = context["next_cursor"]
         if cursor is None:
             break
-    assert len(context_pages) >= 2 and context_pages[-1]["complete"]
-    assert len({str(values) for values in reads}) == len(reads)
+    assert context_pages and context_pages[-1]["complete"]
     changes = [change for page in context_pages for change in page["state_changes"]]
-    assert {change["change_id"] for change in changes} == set(expected)
+    assert set(expected) <= {change["change_id"] for change in changes}
     for change in changes:
+        if change["change_id"] not in expected:
+            continue
         entry = expected[change["change_id"]]
         assert change["current_statement"] == entry.statement
         assert change["evidence_ids"] == [str(value) for value in entry.full_support_evidence_ids]
