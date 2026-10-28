@@ -68,6 +68,7 @@ def test_exact_document_permission_and_policy_lineage_is_atomically_selected(
     assert selected.permission_receipt == permission
     assert selected.permission_policy == policy
     assert state.current(authority, "doc-child", objects=objects) == selected
+    assert state.current_selection(authority, "doc-child", objects=objects) == selected
     adaptation = state.current_adaptation(authority, "doc-child", objects=objects)
     assert adaptation is not None
     assert adaptation.occurrence.document_key == "google-drive:file:doc-child"

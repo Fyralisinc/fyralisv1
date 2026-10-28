@@ -54,7 +54,7 @@ class GoogleDriveDocumentProjectionService:
         """Project only the control plane's selected current Drive lineage."""
         if self._current_documents is None:
             raise ValueError("Google Drive current document state is not configured")
-        with self._current_documents.locked_current_adaptation(
+        with self._current_documents.locked_current_selection_adaptation(
             authority, file_id, objects=objects
         ) as current:
             if current is None:

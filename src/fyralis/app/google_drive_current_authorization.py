@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from collections.abc import Callable
 from typing import Any, Literal
 
 from psycopg import Connection
@@ -82,7 +81,9 @@ class GoogleDriveCurrentDocumentAuthorizationService:
         bridged = GoogleDriveDocumentGroundingBridgeReceiptV1.model_validate(
             bridge.model_dump(mode="python"), strict=True
         )
-        with self._locked_current(selected, authority=authority, objects=objects) as current:
+        with self._documents.locked_current_selection_adaptation(
+            authority, selected.file_id, objects=objects
+        ) as current:
             if current is None or current[0] != selected:
                 raise ValueError("Google Drive input is not the current document selection")
             _, adaptation = current
@@ -148,26 +149,6 @@ class GoogleDriveCurrentDocumentAuthorizationService:
             state in {"GROUNDING_COMPLETE_PENDING_AUTHORIZATION", "READY_FOR_THINK"}
             for state in states.values()
         )
-
-    @contextmanager
-    def _locked_current(
-        self,
-        selection: Selection,
-        *,
-        authority: GoogleDriveInstallationAuthorityV1,
-        objects: object,
-    ) -> Iterator[tuple[Selection, Adaptation] | None]:
-        if type(selection) is GoogleDriveCurrentDocumentSelectionV1:
-            with self._documents.locked_current_adaptation(
-                authority, selection.file_id, objects=objects
-            ) as current:
-                yield current
-            return
-        with self._documents.locked_current_file_adaptation(
-            authority, selection.file_id, objects=objects
-        ) as current_file:
-            yield current_file
-
 
 def _validate_projection(
     adaptation: Adaptation,

@@ -34,6 +34,8 @@ from .types import (
 )
 
 ConnectionFactory = Callable[[], Connection[Any]]
+CurrentSelection = GoogleDriveCurrentDocumentSelectionV1 | GoogleDriveCurrentFileSelectionV1
+CurrentAdaptation = GoogleDriveDocumentAdaptationV1 | GoogleDriveMixedContentAdaptationV1
 
 
 class PostgresGoogleDriveRootCustody:
@@ -499,6 +501,30 @@ class PostgresGoogleDriveDocumentState:
                 else (selection, _adapt_file_selection(selection, authority, objects))
             )
 
+    @contextmanager
+    def locked_current_selection_adaptation(
+        self,
+        authority: GoogleDriveInstallationAuthorityV1,
+        file_id: str,
+        *,
+        objects: object,
+    ) -> Iterator[tuple[CurrentSelection, CurrentAdaptation] | None]:
+        """Hold and replay the exact current selection, regardless of supported content family."""
+        key = (
+            str(authority.tenant_id),
+            str(authority.source_instance_id),
+            authority.connector_installation_id,
+        )
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            cursor.execute(_LOCKED_CURRENT_SELECTION_SQL, (*key, file_id))
+            yield _selection_and_adaptation_from_row(
+                authority, cursor.fetchone(), objects=objects
+            )
+
     def current(
         self,
         authority: GoogleDriveInstallationAuthorityV1,
@@ -562,6 +588,33 @@ class PostgresGoogleDriveDocumentState:
     ) -> GoogleDriveMixedContentAdaptationV1 | None:
         selection = self._load_current_file(authority, file_id)
         return None if selection is None else _adapt_file_selection(selection, authority, objects)
+
+    def current_selection(
+        self,
+        authority: GoogleDriveInstallationAuthorityV1,
+        file_id: str,
+        *,
+        objects: object,
+    ) -> CurrentSelection | None:
+        current = self.current_selection_adaptation(authority, file_id, objects=objects)
+        return None if current is None else current[0]
+
+    def current_selection_adaptation(
+        self,
+        authority: GoogleDriveInstallationAuthorityV1,
+        file_id: str,
+        *,
+        objects: object,
+    ) -> tuple[CurrentSelection, CurrentAdaptation] | None:
+        key = (
+            str(authority.tenant_id),
+            str(authority.source_instance_id),
+            authority.connector_installation_id,
+        )
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(_CURRENT_SELECTION_SQL, (*key, file_id))
+            row = cursor.fetchone()
+        return _selection_and_adaptation_from_row(authority, row, objects=objects)
 
     def current_adaptation(
         self,
@@ -635,6 +688,26 @@ def _file_selection_from_row(
         ) from error
     _validate_file_selection_authority(authority, selection)
     return selection
+
+
+def _selection_and_adaptation_from_row(
+    authority: GoogleDriveInstallationAuthorityV1,
+    row: dict[str, Any] | None,
+    *,
+    objects: object,
+) -> tuple[CurrentSelection, CurrentAdaptation] | None:
+    payload = _selection_payload_from_row(authority, row)
+    if payload is None:
+        return None
+    if payload.get("schema_version") == "google-drive-current-document-selection-v1":
+        document = _document_selection_from_row(authority, row)
+        assert document is not None
+        return document, _adapt_selection(document, authority, objects)
+    if payload.get("schema_version") == "google-drive-current-file-selection-v1":
+        file = _file_selection_from_row(authority, row)
+        assert file is not None
+        return file, _adapt_file_selection(file, authority, objects)
+    raise GoogleDriveAcquisitionError("Google Drive current document state is corrupted")
 
 
 def _validate_receipt_authority(

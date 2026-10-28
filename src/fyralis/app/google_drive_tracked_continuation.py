@@ -76,9 +76,11 @@ class GoogleDriveTrackedContinuationService:
             or resolution.requires_restriction
         ):
             raise ValueError("Google Drive tracked action is not a visible continuation")
-        current = self._documents.current(authority, resolution.file_id, objects=objects)
+        current = self._documents.current_selection(
+            authority, resolution.file_id, objects=objects
+        )
         if current is None:
-            raise ValueError("Google Drive tracked continuation has no current document selection")
+            raise ValueError("Google Drive tracked continuation has no current file selection")
         restriction = GoogleDriveRefreshRestrictionReceiptV1(
             plan_digest=claim.plan_digest,
             action_sequence=claim.action.change_sequence,

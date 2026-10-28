@@ -61,6 +61,7 @@ def test_exact_mixed_content_permission_and_policy_lineage_is_atomically_selecte
     assert selected.file_receipt == file
     assert selected.permission_receipt == permission
     assert state.current_file(authority, "sheet-child", objects=objects) == selected
+    assert state.current_selection(authority, "sheet-child", objects=objects) == selected
     adaptation = state.current_file_adaptation(authority, "sheet-child", objects=objects)
     assert adaptation is not None
     assert adaptation.occurrence.document_key == "google-drive:file:sheet-child"
@@ -68,6 +69,10 @@ def test_exact_mixed_content_permission_and_policy_lineage_is_atomically_selecte
         authority, "sheet-child", objects=objects
     ) as locked:
         assert locked == (selected, adaptation)
+    with state.locked_current_selection_adaptation(
+        authority, "sheet-child", objects=objects
+    ) as locked_any:
+        assert locked_any == (selected, adaptation)
     # A Docs-only reader must not reinterpret a mixed-file state payload.
     assert state.current(authority, "sheet-child", objects=objects) is None
     assert state.current_adaptation(authority, "sheet-child", objects=objects) is None

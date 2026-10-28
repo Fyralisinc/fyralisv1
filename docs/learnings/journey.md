@@ -57,6 +57,10 @@ dated journey entries are append-only and preserve what happened, including mist
   the locked current head, all guarded grounding is complete and the frozen authority version
   matches. Stale selection and pre-grounding attempts remain closed; lifecycle composition remains
   absent.
+- C17A3l makes the existing current-file facade content-family aware. One locked state read now
+  returns the exact Docs or mixed selection/adaptation, so canonical `project_current` and tracked
+  lifecycle continuation no longer assume Google Docs. The durable post-promotion result contracts
+  still remain Docs-only and are the next lifecycle boundary.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22495,6 +22499,33 @@ Lifecycle accounting:
 - Deferred: mixed-content lifecycle composition, representative load and live Google qualification.
 
 Validation: focused mixed selection-to-authorization and full mixed projection tests pass against
+disposable PostgreSQL; complete Drive regression, Ruff, strict mypy, architecture and contract
+checks pass at closeout. No provider or model access occurred; the unrelated deployment-fixture
+baseline remains under C17A3d.
+
+## 2026-10-28 — C17A3l removes the Docs-only current-file seam
+
+The Drive state store now exposes one exact discriminated current selection/adaptation facade under
+the same row lock used by its typed readers. The existing canonical `project_current` operation and
+tracked lifecycle continuation use that facade, so a selected Sheet/PDF/text file can be projected
+or safely restricted before refresh without a format branch outside the state authority.
+
+Lifecycle accounting:
+
+- Added: generic current selection/adaptation read and locked-read methods plus mixed and Docs
+  regression assertions.
+- Modified: current canonical projection and tracked continuation consume the generic facade; the
+  current authorizer drops its duplicate type dispatch.
+- Superseded, retired or deleted: the authorizer's private duplicate selection dispatch is removed;
+  public typed Docs/mixed state methods remain available to exact consumers.
+- Preserved: schemas, migrations, historical receipts, canonical writer, grounding, authorization,
+  Docs lifecycle result contracts, Think and disabled deployment state.
+- No change: provider access, credentials, acquisition dispatch, durable worker result unions, OCR,
+  model calls or production claims.
+- Deferred: mixed-content post-promotion acquisition/result persistence and reconciliation,
+  representative load and live Google qualification.
+
+Validation: Docs/mixed state, canonical projection and current-authorization tests pass against
 disposable PostgreSQL; complete Drive regression, Ruff, strict mypy, architecture and contract
 checks pass at closeout. No provider or model access occurred; the unrelated deployment-fixture
 baseline remains under C17A3d.

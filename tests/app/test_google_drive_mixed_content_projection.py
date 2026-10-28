@@ -253,8 +253,12 @@ def test_only_grounded_current_mixed_selection_releases_routes(
         compartments=frozenset({"drive-folder-root"}),
         policy_version=1,
     )
-    projection = GoogleDriveDocumentProjectionService(evidence).project(
-        adaptation,
+    projection = GoogleDriveDocumentProjectionService(
+        evidence, current_documents=state
+    ).project_current(
+        authority,
+        file.file_id,
+        objects=objects,
         principal=principal,
         command_id="google-drive-sheet-child-current-r1",
     )
