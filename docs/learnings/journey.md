@@ -35,6 +35,10 @@ dated journey entries are append-only and preserve what happened, including mist
   workbook/sheet/A1/formula blocks, UTF-8 text gains stable title/body blocks, and text-bearing PDFs
   gain page blocks. Image-only, encrypted, malformed, empty and over-limit content remains a typed
   block-free parked outcome. No result yet claims entitlement, Evidence, readiness or Think.
+- C17A3g combines only successful mixed-content structure with exact permission custody and the
+  existing trusted permission-binding policy. The result is the shared `DocumentOccurrence` plus
+  the same source-grounded Drive-file Object claim used by Docs. Parked parser outcomes cannot
+  adapt. Evidence persistence, grounding, readiness, lifecycle wiring and Think remain absent.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22346,3 +22350,29 @@ Lifecycle accounting:
 Validation: focused mixed-content tests, the complete Drive/shared-HTTP regressions, Ruff, strict
 mypy, architecture and contract snapshots pass at closeout. No provider or model access occurred;
 the unrelated deployment-fixture baseline remains as recorded under C17A3d.
+
+## 2026-10-28 — C17A3g adapts authorized mixed content into document occurrences
+
+Successful Sheet/PDF/text normalizations now join their exact file-permission custody and trusted
+provider-permission bindings through the existing fail-closed Drive entitlement policy. Exact
+authority, root, file, content, normalization and permission lineage must agree. The result is one
+complete `DocumentOccurrence` with source MIME, stable blocks, access ceiling, fine-grained or
+explicitly unavailable entitlement, and the standard source-grounded Drive-file Object claim.
+Block-free OCR/encrypted/malformed/empty/limit outcomes fail before occurrence construction.
+
+Lifecycle accounting:
+
+- Added: generic file-entitlement derivation, mixed-content occurrence adapter and focused mapped,
+  parked and unrelated-lineage tests.
+- Modified: public connector exports and contract snapshot.
+- Superseded or retired: nothing; the Docs entitlement and adapter remain unchanged.
+- Preserved: exact root/content/permission custody, pure normalization, schemas, migrations,
+  historical receipts, canonical Docs, lifecycle/access evaluator/Think and disabled deployment.
+- No change: Evidence persistence, Object grounding, readiness, OCR, provider access, workers or
+  production claims.
+- Deferred: mixed-content canonical document projection, lifecycle execution, representative load
+  and live Google qualification.
+
+Validation: focused mixed-adapter tests, complete Drive/shared-HTTP regressions, Ruff, strict mypy,
+architecture and contract snapshots pass at closeout. No provider or model access occurred; the
+unrelated deployment-fixture baseline remains as recorded under C17A3d.

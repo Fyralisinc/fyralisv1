@@ -1,6 +1,7 @@
 from fyralis.connectors.google_drive.access import (
     GoogleDriveDocumentAuthorizationError,
     derive_google_drive_document_entitlement_v1,
+    derive_google_drive_file_entitlement_v1,
 )
 from fyralis.connectors.google_drive.adapter import (
     GoogleDriveDocumentAdaptationV1,
@@ -45,6 +46,10 @@ from fyralis.connectors.google_drive.lifecycle import (
     GoogleDriveMembershipResolutionV1,
     plan_google_drive_change_page_v1,
     resolve_google_drive_membership_v1,
+)
+from fyralis.connectors.google_drive.mixed_adapter import (
+    GoogleDriveMixedContentAdaptationV1,
+    adapt_google_drive_mixed_content_v1,
 )
 from fyralis.connectors.google_drive.mixed_content import (
     GoogleDriveMixedContentLimitsV1,
@@ -138,6 +143,7 @@ __all__ = [
     "GoogleDriveInventoryCoverageV1",
     "GoogleDriveLifecycleActionV1",
     "GoogleDriveMembershipResolutionV1",
+    "GoogleDriveMixedContentAdaptationV1",
     "GoogleDriveMixedContentLimitsV1",
     "GoogleDriveMixedContentNormalizationV1",
     "GoogleDriveMixedNormalizationStatusV1",
@@ -164,6 +170,7 @@ __all__ = [
     "PostgresGoogleDriveDocumentState",
     "PostgresGoogleDriveRootCustody",
     "adapt_google_drive_document_v1",
+    "adapt_google_drive_mixed_content_v1",
     "classify_google_drive_file_v1",
     "classify_google_drive_inventory_v1",
     "custody_google_drive_document_read_v1",
@@ -172,6 +179,7 @@ __all__ = [
     "custody_google_drive_permission_fence_v1",
     "custody_google_drive_root_capture_v1",
     "derive_google_drive_document_entitlement_v1",
+    "derive_google_drive_file_entitlement_v1",
     "google_drive_acquisition_installation_v1",
     "google_drive_authority_digest_v1",
     "google_drive_incremental_change_resource_v1",
