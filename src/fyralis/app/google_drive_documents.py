@@ -7,6 +7,7 @@ from pydantic import Field
 from fyralis.connectors import (
     GoogleDriveDocumentAdaptationV1,
     GoogleDriveInstallationAuthorityV1,
+    GoogleDriveMixedContentAdaptationV1,
     PostgresGoogleDriveDocumentState,
     normalize_document,
 )
@@ -63,18 +64,25 @@ class GoogleDriveDocumentProjectionService:
 
     def project(
         self,
-        adaptation: GoogleDriveDocumentAdaptationV1,
+        adaptation: GoogleDriveDocumentAdaptationV1 | GoogleDriveMixedContentAdaptationV1,
         *,
         principal: PrincipalContext,
         command_id: str,
     ) -> GoogleDriveDocumentProjectionReceiptV1:
-        if type(adaptation) is not GoogleDriveDocumentAdaptationV1:
+        if type(adaptation) is GoogleDriveDocumentAdaptationV1:
+            value: GoogleDriveDocumentAdaptationV1 | GoogleDriveMixedContentAdaptationV1 = (
+                GoogleDriveDocumentAdaptationV1.model_validate(
+                    adaptation.model_dump(mode="python"), strict=True
+                )
+            )
+        elif type(adaptation) is GoogleDriveMixedContentAdaptationV1:
+            value = GoogleDriveMixedContentAdaptationV1.model_validate(
+                adaptation.model_dump(mode="python"), strict=True
+            )
+        else:
             raise TypeError("Google Drive projection requires an exact adaptation contract")
         if not command_id.strip():
             raise ValueError("Google Drive projection command ID cannot be blank")
-        value = GoogleDriveDocumentAdaptationV1.model_validate(
-            adaptation.model_dump(mode="python"), strict=True
-        )
         occurrence = value.occurrence
         if principal.tenant_id != occurrence.tenant_id:
             raise ValueError("Google Drive projection principal tenant does not match the document")

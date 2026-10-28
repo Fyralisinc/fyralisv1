@@ -39,6 +39,10 @@ dated journey entries are append-only and preserve what happened, including mist
   existing trusted permission-binding policy. The result is the shared `DocumentOccurrence` plus
   the same source-grounded Drive-file Object claim used by Docs. Parked parser outcomes cannot
   adapt. Evidence persistence, grounding, readiness, lifecycle wiring and Think remain absent.
+- C17A3h sends mixed-content adaptations through the existing canonical document projector rather
+  than adding a second writer. Provider-free proof reaches the shared normalized revision contract;
+  disposable-PostgreSQL proof asserts pending document routes and no readiness. Grounding,
+  authorization release and lifecycle composition remain later boundaries.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22376,3 +22380,29 @@ Lifecycle accounting:
 Validation: focused mixed-adapter tests, complete Drive/shared-HTTP regressions, Ruff, strict mypy,
 architecture and contract snapshots pass at closeout. No provider or model access occurred; the
 unrelated deployment-fixture baseline remains as recorded under C17A3d.
+
+## 2026-10-28 — C17A3h reuses the sole canonical document writer
+
+The existing Drive document projection service now accepts either exact Docs or exact mixed-content
+adaptations, validates the concrete contract, and sends the shared occurrence through the unchanged
+document normalizer and Evidence ledger. No mixed-format writer, route table or alternate Evidence
+shape was introduced. Provider-free proof covers normalization and append inputs; the disposable-
+PostgreSQL proof asserts persisted sections, pending document routes and zero readiness when that
+fixture is available.
+
+Lifecycle accounting:
+
+- Added: provider-free and PostgreSQL-backed mixed-projection tests.
+- Modified: the existing Drive projector's accepted exact adaptation union only.
+- Superseded or retired: nothing; Docs projection and all ledger contracts remain unchanged.
+- Preserved: schemas, migrations, historical receipts, shared normalization, custody, access,
+  grounding, readiness, Think and disabled deployment state.
+- No change: provider access, credentials, lifecycle workers, Object grounding, route release or
+  production claims.
+- Deferred: mixed-content grounding/authorization release, lifecycle composition, representative
+  load and live Google qualification.
+
+Validation: the provider-free projection proof and all eight Drive projection tests pass against
+the existing disposable PostgreSQL container. Complete Drive/shared-HTTP, Ruff, strict mypy,
+architecture and contract checks pass at closeout. The unrelated deployment-fixture baseline
+remains as recorded under C17A3d.
