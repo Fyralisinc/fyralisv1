@@ -25,8 +25,12 @@ dated journey entries are append-only and preserve what happened, including mist
   PDFs and text blobs. Sheets use the structured API response; PDFs/text preserve exact Drive media
   bytes. Both paths verify the configured provider principal, require the current custodied root,
   bind the exact inventory/MIME classification, fence content with equal Drive metadata reads and
-  produce deterministic replayable raw receipts. Existing Docs behavior is unchanged. Permission
-  fencing, canonical projection and mixed-format lifecycle composition remain later boundaries.
+  produce deterministic replayable raw receipts. Existing Docs behavior is unchanged. Canonical
+  projection and mixed-format lifecycle composition remain later boundaries.
+- C17A3e surrounds the new Sheet/PDF/text read with complete opening and closing Drive permission
+  snapshots. Changed permissions fail closed; stable pages are raw-custodied and digest-bound to
+  the exact file-content receipt. This establishes source access evidence but does not yet map it
+  into entitlements, canonical Evidence, lifecycle workers or Think routes.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22285,3 +22289,30 @@ snapshot checks pass. The broader deployment suite remains explicitly non-green 
 baseline fixture assumptions: its frozen migration-set digest and 66-migration count no longer
 match the repository's current 82-migration bundle. This boundary changed no migration. No live
 provider or external model call occurred.
+
+## 2026-10-28 — C17A3e fences mixed content with exact permissions
+
+The Sheet/PDF/text path now reads complete Drive permission pages immediately before and after its
+metadata-fenced content read. A permission addition, removal, role change or pagination anomaly
+fails the read. Stable permission pages enter the existing deterministic raw custody mechanism, but
+a new receipt binds them to the exact generic file receipt rather than pretending a Sheet or PDF is
+a Google Docs document. Replay re-verifies root, file-content and permission-page lineage without
+provider access.
+
+Lifecycle accounting:
+
+- Added: generic file-permission fence and custody receipts, client composition, replay functions
+  and provider-free stable/change/receipt-substitution tests.
+- Modified: public connector exports and contract snapshot only.
+- Superseded or retired: nothing; existing Docs permission contracts and runtime paths are
+  unchanged.
+- Preserved: exact root/file custody, pure Sheet/PDF interpretation, schemas, migrations,
+  historical receipts, canonical Docs, lifecycle, authorization and disabled deployment state.
+- No change: provider credentials, entitlement mapping, Evidence, Object/access projection, Think,
+  OCR, deployed workers or production claims.
+- Deferred: mixed-content canonical projection and entitlement composition, lifecycle wiring,
+  representative load and live Google qualification.
+
+Validation: focused permission/custody tests, the complete Drive and shared HTTP regression suite,
+repository Ruff, strict mypy, architecture and contract checks pass at closeout. The unrelated
+deployment-fixture baseline remains non-green as recorded under C17A3d.

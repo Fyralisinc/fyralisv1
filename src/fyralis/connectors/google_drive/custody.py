@@ -28,6 +28,7 @@ from .types import (
     GoogleDriveCapturedPageV1,
     GoogleDriveCapturedPermissionPageV1,
     GoogleDriveConsistentDocumentReadV1,
+    GoogleDriveConsistentFilePermissionFenceV1,
     GoogleDriveConsistentFileReadV1,
     GoogleDriveConsistentPermissionFenceV1,
     GoogleDriveCustodiedPageV1,
@@ -35,6 +36,7 @@ from .types import (
     GoogleDriveDiscoveredFileV1,
     GoogleDriveDocumentCustodyReceiptV1,
     GoogleDriveFileCustodyReceiptV1,
+    GoogleDriveFilePermissionCustodyReceiptV1,
     GoogleDriveInstallationAuthorityV1,
     GoogleDrivePermissionCustodyReceiptV1,
     GoogleDrivePermissionV1,
@@ -585,6 +587,108 @@ def _file_command(
         resource_kind=f"google_drive_file_{kind}",
         resource_id=f"{file_id}:{kind}",
         stream_name=_RAW_STREAM,
+    )
+
+
+def custody_google_drive_file_permission_fence_v1(
+    fence: GoogleDriveConsistentFilePermissionFenceV1,
+    file_receipt: GoogleDriveFileCustodyReceiptV1,
+    root_receipt: GoogleDriveRootCustodyReceiptV1,
+    authority: GoogleDriveInstallationAuthorityV1,
+    *,
+    objects: GoogleDriveRawCustody,
+    broker: RawBroker,
+) -> GoogleDriveFilePermissionCustodyReceiptV1:
+    file_read = replay_google_drive_file_custody_v1(
+        file_receipt, root_receipt, authority, objects=objects
+    )
+    if fence.file_read != file_read:
+        raise GoogleDriveAcquisitionError(
+            "Google Drive file permission custody lineage does not match"
+        )
+    opening = _custody_permission_pages(
+        fence.opening_pages,
+        phase="opening",
+        file_id=fence.file_id,
+        authority=authority,
+        objects=objects,
+        broker=broker,
+    )
+    closing = _custody_permission_pages(
+        fence.closing_pages,
+        phase="closing",
+        file_id=fence.file_id,
+        authority=authority,
+        objects=objects,
+        broker=broker,
+    )
+    return GoogleDriveFilePermissionCustodyReceiptV1(
+        authority_digest=_authority_digest(authority),
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        selected_root_file_id=fence.selected_root_file_id,
+        file_id=fence.file_id,
+        file_receipt_digest=_receipt_digest(file_receipt),
+        permissions_digest=fence.permissions_digest,
+        opening_pages=opening,
+        closing_pages=closing,
+    )
+
+
+def replay_google_drive_file_permission_custody_v1(
+    receipt: GoogleDriveFilePermissionCustodyReceiptV1,
+    file_receipt: GoogleDriveFileCustodyReceiptV1,
+    root_receipt: GoogleDriveRootCustodyReceiptV1,
+    authority: GoogleDriveInstallationAuthorityV1,
+    *,
+    objects: object,
+) -> GoogleDriveConsistentFilePermissionFenceV1:
+    if (
+        receipt.authority_digest != _authority_digest(authority)
+        or receipt.tenant_id != authority.tenant_id
+        or receipt.source_instance_id != authority.source_instance_id
+        or receipt.connector_installation_id != authority.connector_installation_id
+        or receipt.installation_generation != authority.installation_generation
+        or receipt.selected_root_file_id != root_receipt.root_file_id
+        or receipt.file_id != file_receipt.file_id
+        or receipt.file_receipt_digest != _receipt_digest(file_receipt)
+    ):
+        raise GoogleDriveAcquisitionError(
+            "Google Drive file permission custody lineage does not match"
+        )
+    file_read = replay_google_drive_file_custody_v1(
+        file_receipt, root_receipt, authority, objects=objects
+    )
+    opening_pages, opening_permissions = _replay_permission_pages(
+        receipt.opening_pages,
+        phase="opening",
+        file_id=receipt.file_id,
+        authority=authority,
+        objects=objects,
+    )
+    closing_pages, closing_permissions = _replay_permission_pages(
+        receipt.closing_pages,
+        phase="closing",
+        file_id=receipt.file_id,
+        authority=authority,
+        objects=objects,
+    )
+    if opening_permissions != closing_permissions:
+        raise GoogleDriveAcquisitionError("Google Drive custodied permissions do not match")
+    if _permission_digest(opening_permissions) != receipt.permissions_digest:
+        raise GoogleDriveAcquisitionError("Google Drive permission custody digest does not match")
+    return GoogleDriveConsistentFilePermissionFenceV1(
+        authority_digest=receipt.authority_digest,
+        selected_root_file_id=receipt.selected_root_file_id,
+        file_id=receipt.file_id,
+        inventory_digest=file_read.inventory_digest,
+        file_read=file_read,
+        opening_pages=opening_pages,
+        closing_pages=closing_pages,
+        permissions=opening_permissions,
+        permissions_digest=receipt.permissions_digest,
     )
 
 

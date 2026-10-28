@@ -657,6 +657,53 @@ class GoogleDriveConsistentPermissionFenceV1(Contract):
         ).hexdigest()
 
 
+class GoogleDriveConsistentFilePermissionFenceV1(Contract):
+    """Complete permission lists surrounding one consistent Sheet/blob file read."""
+
+    schema_version: Literal["google-drive-consistent-file-permission-fence-v1"] = (
+        "google-drive-consistent-file-permission-fence-v1"
+    )
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    selected_root_file_id: GoogleDriveId
+    file_id: GoogleDriveId
+    inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    file_read: GoogleDriveConsistentFileReadV1
+    opening_pages: Annotated[tuple[GoogleDriveCapturedPermissionPageV1, ...], Field(min_length=1)]
+    closing_pages: Annotated[tuple[GoogleDriveCapturedPermissionPageV1, ...], Field(min_length=1)]
+    permissions: tuple[GoogleDrivePermissionV1, ...]
+    permissions_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @model_validator(mode="after")
+    def file_permissions_and_lineage_match(self) -> GoogleDriveConsistentFilePermissionFenceV1:
+        if (
+            self.authority_digest != self.file_read.authority_digest
+            or self.selected_root_file_id != self.file_read.selected_root_file_id
+            or self.file_id != self.file_read.file_id
+            or self.inventory_digest != self.file_read.inventory_digest
+        ):
+            raise ValueError("Google Drive permission fence file lineage does not match")
+        for pages in (self.opening_pages, self.closing_pages):
+            if tuple(page.sequence for page in pages) != tuple(range(len(pages))):
+                raise ValueError("Google Drive permission page sequence is malformed")
+        identifiers = tuple(permission.permission_id for permission in self.permissions)
+        if identifiers != tuple(sorted(identifiers)) or len(set(identifiers)) != len(identifiers):
+            raise ValueError("Google Drive permissions must be unique and sorted")
+        if self.permissions_digest != self.recomputed_permissions_digest:
+            raise ValueError("Google Drive permission digest does not match")
+        return self
+
+    @property
+    def recomputed_permissions_digest(self) -> str:
+        return sha256(
+            json.dumps(
+                [permission.model_dump(mode="json") for permission in self.permissions],
+                ensure_ascii=True,
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+        ).hexdigest()
+
+
 class GoogleDriveCustodiedPermissionPageV1(Contract):
     sequence: Annotated[int, Field(ge=0)]
     request_cursor_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
@@ -739,6 +786,37 @@ class GoogleDriveFileCustodyReceiptV1(Contract):
     @classmethod
     def drive_ids_are_opaque_and_path_safe(cls, value: str) -> str:
         return _drive_id(value)
+
+
+class GoogleDriveFilePermissionCustodyReceiptV1(Contract):
+    schema_version: Literal["google-drive-file-permission-custody-v1"] = (
+        "google-drive-file-permission-custody-v1"
+    )
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    selected_root_file_id: GoogleDriveId
+    file_id: GoogleDriveId
+    file_receipt_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    permissions_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    opening_pages: Annotated[tuple[GoogleDriveCustodiedPermissionPageV1, ...], Field(min_length=1)]
+    closing_pages: Annotated[tuple[GoogleDriveCustodiedPermissionPageV1, ...], Field(min_length=1)]
+
+    @field_validator("selected_root_file_id", "file_id")
+    @classmethod
+    def drive_ids_are_opaque_and_path_safe(cls, value: str) -> str:
+        return _drive_id(value)
+
+    @model_validator(mode="after")
+    def permission_page_sequences_are_complete(
+        self,
+    ) -> GoogleDriveFilePermissionCustodyReceiptV1:
+        for pages in (self.opening_pages, self.closing_pages):
+            if tuple(page.sequence for page in pages) != tuple(range(len(pages))):
+                raise ValueError("Google Drive permission custody page sequence is malformed")
+        return self
 
 
 class GoogleDriveCurrentDocumentSelectionV1(Contract):

@@ -29,6 +29,7 @@ from .types import (
     GoogleDriveChangePageV1,
     GoogleDriveChangeV1,
     GoogleDriveConsistentDocumentReadV1,
+    GoogleDriveConsistentFilePermissionFenceV1,
     GoogleDriveConsistentFileReadV1,
     GoogleDriveConsistentPermissionFenceV1,
     GoogleDriveDiscoveredFileV1,
@@ -346,6 +347,49 @@ class GoogleDriveProviderFreeClientV1:
             raise GoogleDriveAcquisitionError("Google Drive custody changed during read")
         return result
 
+    def read_custodied_file_with_permissions(
+        self, receipt: GoogleDriveRootCustodyReceiptV1, objects: object, file_id: str
+    ) -> GoogleDriveConsistentFilePermissionFenceV1:
+        """Fence one inventory-issued Sheet/blob read with complete permission snapshots."""
+        from .custody import replay_google_drive_root_custody_v1
+
+        current_custody = self._current_custody
+        if current_custody is None or current_custody(receipt.root_file_id) != receipt:
+            raise GoogleDriveAcquisitionError("Google Drive custody receipt is not current")
+        stable = replay_google_drive_root_custody_v1(
+            receipt, self._configuration.authority, objects=objects
+        )
+        self._issued_inventory_digests[stable.inventory.root_file_id] = _contract_digest(stable)
+        expected, root, inventory_digest, manifest = self._inventory_file_context(stable, file_id)
+        self._verify_provider_principal(expected)
+        opening_pages, opening_permissions = self._read_permissions(file_id)
+        file_read = self._read_file(
+            expected,
+            root,
+            manifest,
+            inventory_digest=inventory_digest,
+            verify_provider_principal=False,
+        )
+        closing_pages, closing_permissions = self._read_permissions(file_id)
+        if opening_permissions != closing_permissions:
+            raise GoogleDriveAcquisitionError(
+                "Google Drive permissions changed during content read"
+            )
+        self._assert_current(expected)
+        if current_custody(receipt.root_file_id) != receipt:
+            raise GoogleDriveAcquisitionError("Google Drive custody changed during read")
+        return GoogleDriveConsistentFilePermissionFenceV1(
+            authority_digest=_authority_digest(expected),
+            selected_root_file_id=root.root_file_id,
+            file_id=file_id,
+            inventory_digest=inventory_digest,
+            file_read=file_read,
+            opening_pages=opening_pages,
+            closing_pages=closing_pages,
+            permissions=opening_permissions,
+            permissions_digest=_permission_digest(opening_permissions),
+        )
+
     def _read_file(
         self,
         expected: GoogleDriveInstallationAuthorityV1,
@@ -353,6 +397,7 @@ class GoogleDriveProviderFreeClientV1:
         manifest: GoogleDriveFileManifestV1,
         *,
         inventory_digest: str,
+        verify_provider_principal: bool = True,
     ) -> GoogleDriveConsistentFileReadV1:
         if manifest.content_family is GoogleDriveContentFamilyV1.GOOGLE_SHEET:
             if self._sheets is None:
@@ -368,7 +413,8 @@ class GoogleDriveProviderFreeClientV1:
             )
 
         try:
-            self._verify_provider_principal(expected)
+            if verify_provider_principal:
+                self._verify_provider_principal(expected)
             before_response = self._drive.get(
                 f"/drive/v3/files/{manifest.file_id}",
                 query={"supportsAllDrives": "true", "fields": _FILE_FIELDS},
