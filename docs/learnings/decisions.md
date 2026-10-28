@@ -12116,3 +12116,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   permissive fallback.
 - Evidence: ten deterministic contract tests cover every admitted family, replay and unsupported
   reporting; complete Drive and static gates remain the closeout authority.
+
+## DEC-20261028-455 — Sheets preserve coordinates, displayed values and formulas
+
+- Status: accepted for local/provider-free C17A3b; custody, canonical projection and live Google
+  behavior remain unqualified.
+- Context: flattening a workbook to prose loses sheet/range identity and can make displayed values
+  disagree with the formulas that produced them. Compacting sparse rows also invents false cell
+  coordinates.
+- Decision: normalize one bounded structured Sheets response into ordered workbook/sheet headings
+  and table blocks. Preserve exact A1 ranges, provider sheet IDs, displayed values and formula
+  provenance, plus locale/timezone. Reject overlap, duplicate index, identity mismatch, unformatted
+  semantic cells and configured bounds rather than silently dropping data.
+- Consequences: generic document sectioning can later consume stable table blocks while numerical
+  answers retain source coordinates. The semantic core performs no HTTP, custody, access or
+  Evidence action and therefore cannot be mistaken for an authorized source read.
+- Evidence: five provider-free tests cover deterministic replay, Unicode, ordering, formulas,
+  sparse coordinates, identity/index errors and cell/character bounds.

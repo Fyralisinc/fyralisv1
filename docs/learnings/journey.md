@@ -12,6 +12,12 @@ dated journey entries are append-only and preserve what happened, including mist
   complete coverage receipt reports family counts and unsupported MIME counts, preventing a
   successful crawl from silently implying semantic coverage. Sheets/PDF acquisition, parsing,
   canonical projection and live Google behavior remain unimplemented at this boundary.
+- C17A3b adds the provider-free Google Sheets semantic core without transport or authority claims.
+  One bounded `spreadsheets.get`-shaped response becomes stable workbook/sheet/table blocks with
+  exact A1 source coordinates, displayed values, formula provenance, locale/timezone and explicit
+  sheet/range/cell/character ceilings. Identity mismatch, duplicate sheet order, overlapping ranges,
+  sparse-coordinate collapse and nonempty unformatted cells fail closed. HTTP, custody,
+  permissions, canonical Evidence and lifecycle composition remain later boundaries.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22205,3 +22211,27 @@ database). Repository-wide Ruff and strict mypy over 288 source files pass. Arch
 tests initially stopped on the intentionally changed public contract snapshot; after regeneration,
 the corrected gate is recorded with the commit. The mistakenly requested nonexistent
 `tests/release` path was a command error, not a product regression.
+
+## 2026-10-28 — C17A3b proves bounded Google Sheets structure
+
+One pure provider-free normalizer now interprets a sanitized
+`spreadsheets.get(includeGridData)`-shaped response. It orders sheets by provider index, preserves
+workbook/sheet identity, locale and timezone, renders bounded table blocks with exact A1 locators,
+and retains cell formulas alongside displayed values. Unicode normalizes to NFC and sparse rows
+retain their provider coordinates rather than being compacted into false ranges.
+
+Lifecycle accounting:
+
+- Added: bounded Sheets contracts, deterministic structural normalizer and five focused tests.
+- Modified: connector exports and public contract snapshot.
+- Superseded or retired: nothing; no current runtime consumes Sheets content.
+- Preserved: every Drive Docs, custody, permission, lifecycle, grounding and authorization path.
+- No change: provider HTTP, raw custody, database schema, canonical Evidence, routes, Think,
+  deployment or credentials.
+- Deferred within the approved sequence: exact Sheets HTTP/custody/permission composition,
+  canonical occurrence projection, large mixed-workbook qualification and live Google behavior.
+
+Validation: the five Sheets tests plus ten content-family tests pass; repository static, contract,
+Drive regression and architecture gates are rerun at commit closeout. No reusable engineering
+lesson beyond the accepted explicit-coverage decision was introduced, so `learnings.md` is not
+edited.

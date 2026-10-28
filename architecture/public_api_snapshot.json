@@ -6374,6 +6374,369 @@
       "normalization_digest"
     ]
   },
+  "fyralis.connectors.google_drive.sheets.GoogleDriveSheetLimitsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "max_cell_characters": {
+        "default": 100000,
+        "maximum": 1000000,
+        "minimum": 1,
+        "title": "Max Cell Characters",
+        "type": "integer"
+      },
+      "max_cells_scanned": {
+        "default": 2000000,
+        "maximum": 20000000,
+        "minimum": 1,
+        "title": "Max Cells Scanned",
+        "type": "integer"
+      },
+      "max_data_ranges": {
+        "default": 10000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Data Ranges",
+        "type": "integer"
+      },
+      "max_nonempty_cells": {
+        "default": 1000000,
+        "maximum": 10000000,
+        "minimum": 1,
+        "title": "Max Nonempty Cells",
+        "type": "integer"
+      },
+      "max_response_bytes": {
+        "default": 32000000,
+        "maximum": 1000000000,
+        "minimum": 1,
+        "title": "Max Response Bytes",
+        "type": "integer"
+      },
+      "max_rows_per_range": {
+        "default": 100000,
+        "maximum": 1000000,
+        "minimum": 1,
+        "title": "Max Rows Per Range",
+        "type": "integer"
+      },
+      "max_sheets": {
+        "default": 1000,
+        "maximum": 10000,
+        "minimum": 1,
+        "title": "Max Sheets",
+        "type": "integer"
+      }
+    },
+    "required": []
+  },
+  "fyralis.connectors.google_drive.sheets.GoogleDriveSheetStructuralNormalizationV1": {
+    "$defs": {
+      "DocumentBlock": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "heading_level": {
+            "anyOf": [
+              {
+                "maximum": 6,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Heading Level"
+          },
+          "kind": {
+            "$ref": "#/$defs/DocumentBlockKind"
+          },
+          "native_block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Native Block Id"
+          },
+          "parent_native_block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Native Block Id"
+          },
+          "source_locator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Locator"
+          },
+          "text": {
+            "default": "",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "DocumentBlock",
+        "type": "object"
+      },
+      "DocumentBlockKind": {
+        "enum": [
+          "heading",
+          "paragraph",
+          "list_item",
+          "table",
+          "code",
+          "quote",
+          "callout",
+          "separator"
+        ],
+        "title": "DocumentBlockKind",
+        "type": "string"
+      },
+      "GoogleDriveContentDispositionV1": {
+        "enum": [
+          "structured_api",
+          "blob_download",
+          "control_only",
+          "unsupported"
+        ],
+        "title": "GoogleDriveContentDispositionV1",
+        "type": "string"
+      },
+      "GoogleDriveContentFamilyV1": {
+        "enum": [
+          "google_doc",
+          "google_sheet",
+          "pdf",
+          "text",
+          "folder",
+          "shortcut",
+          "unsupported"
+        ],
+        "title": "GoogleDriveContentFamilyV1",
+        "type": "string"
+      },
+      "GoogleDriveFileManifestV1": {
+        "additionalProperties": false,
+        "description": "One inventory file classified without acquiring or interpreting its content.",
+        "properties": {
+          "content_family": {
+            "$ref": "#/$defs/GoogleDriveContentFamilyV1"
+          },
+          "created_time": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Created Time",
+            "type": "string"
+          },
+          "depth": {
+            "maximum": 1000,
+            "minimum": 0,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "disposition": {
+            "$ref": "#/$defs/GoogleDriveContentDispositionV1"
+          },
+          "file_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "File Id",
+            "type": "string"
+          },
+          "mime_type": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "modified_time": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Modified Time",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_file_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent File Id"
+          },
+          "schema_version": {
+            "const": "google-drive-file-manifest-v1",
+            "default": "google-drive-file-manifest-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "selected_root_file_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Selected Root File Id",
+            "type": "string"
+          },
+          "shared_drive_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared Drive Id"
+          },
+          "unsupported_reason": {
+            "anyOf": [
+              {
+                "const": "unsupported_mime_type",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unsupported Reason"
+          }
+        },
+        "required": [
+          "selected_root_file_id",
+          "file_id",
+          "parent_file_id",
+          "shared_drive_id",
+          "name",
+          "mime_type",
+          "created_time",
+          "modified_time",
+          "depth",
+          "content_family",
+          "disposition"
+        ],
+        "title": "GoogleDriveFileManifestV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "blocks": {
+        "items": {
+          "$ref": "#/$defs/DocumentBlock"
+        },
+        "minItems": 1,
+        "title": "Blocks",
+        "type": "array"
+      },
+      "locale": {
+        "title": "Locale",
+        "type": "string"
+      },
+      "manifest": {
+        "$ref": "#/$defs/GoogleDriveFileManifestV1"
+      },
+      "nonempty_cell_count": {
+        "minimum": 0,
+        "title": "Nonempty Cell Count",
+        "type": "integer"
+      },
+      "normalization_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Normalization Digest",
+        "type": "string"
+      },
+      "response_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Response Digest",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "google-drive-sheet-structural-normalization-v1",
+        "default": "google-drive-sheet-structural-normalization-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "structural_content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Structural Content Digest",
+        "type": "string"
+      },
+      "time_zone": {
+        "title": "Time Zone",
+        "type": "string"
+      },
+      "title": {
+        "title": "Title",
+        "type": "string"
+      }
+    },
+    "required": [
+      "manifest",
+      "response_digest",
+      "title",
+      "locale",
+      "time_zone",
+      "blocks",
+      "nonempty_cell_count",
+      "structural_content_digest",
+      "normalization_digest"
+    ]
+  },
   "fyralis.connectors.google_drive.types.GoogleDriveCapturedPageV1": {
     "additionalProperties": false,
     "properties": {
