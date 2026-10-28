@@ -20,7 +20,13 @@ dated journey entries are append-only and preserve what happened, including mist
   permissions, canonical Evidence and lifecycle composition remain later boundaries.
 - C17A3c adds a pinned pure-Python PDF parser core. Bounded PDF bytes produce page-addressed text
   blocks or explicit encrypted, malformed, OCR-required or limit-exceeded outcomes; no outcome
-  claims custody, access or Evidence. Blob acquisition and lifecycle composition remain later.
+  claims custody, access or Evidence.
+- C17A3d adds exact provider-free acquisition and raw custody for inventory-issued Google Sheets,
+  PDFs and text blobs. Sheets use the structured API response; PDFs/text preserve exact Drive media
+  bytes. Both paths verify the configured provider principal, require the current custodied root,
+  bind the exact inventory/MIME classification, fence content with equal Drive metadata reads and
+  produce deterministic replayable raw receipts. Existing Docs behavior is unchanged. Permission
+  fencing, canonical projection and mixed-format lifecycle composition remain later boundaries.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22246,3 +22252,36 @@ character ceilings. Encrypted, malformed and image-only files remain explicit no
 outcomes instead of disappearing or blocking other files. This adds no provider I/O, custody,
 Evidence, OCR, access, lifecycle or Think behavior. Two provider-free tests cover text extraction,
 replay and all three principal parked outcomes; static and complete gates are recorded at closeout.
+
+## 2026-10-28 — C17A3d custodies exact Sheet and blob responses
+
+The mixed-content transport boundary now reads only files issued by the exact current custodied
+root. Google Sheets use a loopback `spreadsheets.get(includeGridData=true)`-shaped endpoint; PDFs
+and text use bounded Drive `alt=media` bytes. Every read re-verifies the provider principal,
+surrounds content with equal strict Drive metadata, binds the discovered MIME classification and
+stores metadata-before/content/metadata-after through the existing raw object and broker ports.
+Replay verifies authority, root/inventory lineage, classification, deterministic command identity,
+object length and byte digest without provider access.
+
+Lifecycle accounting:
+
+- Added: one optional loopback Sheets endpoint, generic consistent-file/read-custody contracts,
+  deterministic custody/replay functions and focused Sheet/PDF/tamper/unsupported tests.
+- Modified: the shared HTTP binary GET supports encoded query parameters; public exports and the
+  public contract snapshot include the new contracts.
+- Superseded or retired: nothing; the Docs-specific read/custody contract remains the active Docs
+  path and no runtime consumer has moved to mixed content yet.
+- Preserved: root/document/permission custody, lifecycle coordination, canonical Docs, schemas,
+  migrations, historical receipts, Object/access/Think behavior and disabled deployment state.
+- No change: real Google access, credentials, database persistence, OCR, Evidence projection,
+  authorization overlays, model calls, deployment or production claims.
+- Deferred: permission fencing for Sheet/blob reads, pure-parser composition, canonical occurrence
+  projection, mixed-format lifecycle execution, representative load and final live Google
+  qualification.
+
+Validation: focused HTTP and file-custody tests, the complete Drive connector/application suite,
+strict mypy for the touched source surface, repository Ruff, architecture and regenerated contract
+snapshot checks pass. The broader deployment suite remains explicitly non-green on four unrelated
+baseline fixture assumptions: its frozen migration-set digest and 66-migration count no longer
+match the repository's current 82-migration bundle. This boundary changed no migration. No live
+provider or external model call occurred.

@@ -12141,3 +12141,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   encrypted, malformed, OCR-required and limit-exceeded outcomes; only parsed page text may later
   enter canonical document normalization after separate custody and permission proof.
 - Evidence: deterministic synthetic PDF tests cover extracted text and parked outcomes.
+
+## DEC-20261028-457 — Mixed Drive content retains source-native acquisition bytes
+
+- Status: accepted for local/provider-free C17A3d; permission, canonical and live Google behavior
+  remain unqualified.
+- Context: Sheets have structured provider semantics that disappear in CSV export, while PDFs and
+  text files already have source bytes. Treating both as one export mechanism would either discard
+  Sheet formulas/coordinates or invent a needless transformed blob for native files.
+- Decision: dispatch only from the exact custodied root inventory. Acquire Sheets through the
+  structured API and PDFs/text through bounded media download; surround either response with equal
+  strict Drive metadata, bind its inventory/MIME classification and custody the exact three raw
+  responses using the existing object/broker ports. Unsupported/control-only families fail before
+  content HTTP.
+- Consequences: the previously proven pure Sheet/PDF interpreters can consume exact replayed bytes
+  in later gates without a second acquisition authority. Docs remain on their existing contract.
+  Permission fencing and canonical projection are still mandatory before any mixed content can be
+  authorized or routed to Think.
+- Evidence: provider-free Sheet/PDF reads replay byte-for-byte, altered objects and classification
+  substitutions fail closed, and existing Docs/Drive regressions remain green.

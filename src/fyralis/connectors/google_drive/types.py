@@ -132,6 +132,7 @@ class GoogleDriveProviderFreeConfigV1(Contract):
     authority: GoogleDriveInstallationAuthorityV1
     drive_base_url: NonBlank
     docs_base_url: NonBlank
+    sheets_base_url: NonBlank | None = None
     http_limits: SourceHttpLimitsV1
     crawl_limits: GoogleDriveCrawlLimitsV1 = Field(default_factory=GoogleDriveCrawlLimitsV1)
 
@@ -139,6 +140,11 @@ class GoogleDriveProviderFreeConfigV1(Contract):
     @classmethod
     def bases_are_loopback_only(cls, value: str) -> str:
         return _provider_free_origin(value)
+
+    @field_validator("sheets_base_url")
+    @classmethod
+    def optional_sheets_base_is_loopback_only(cls, value: str | None) -> str | None:
+        return None if value is None else _provider_free_origin(value)
 
 
 class GoogleDriveDiscoveredFileV1(Contract):
@@ -376,6 +382,78 @@ class GoogleDriveConsistentDocumentReadV1(Contract):
     @property
     def document(self) -> dict[str, object]:
         return _strict_json_object(self.document_raw)
+
+
+GoogleDriveAcquiredContentFamilyV1 = Literal["google_sheet", "pdf", "text"]
+
+
+class GoogleDriveConsistentFileReadV1(Contract):
+    """Exact inventory-issued Sheet or blob bytes fenced by stable Drive metadata."""
+
+    schema_version: Literal["google-drive-consistent-file-read-v1"] = (
+        "google-drive-consistent-file-read-v1"
+    )
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    selected_root_file_id: GoogleDriveId
+    file_id: GoogleDriveId
+    inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    mime_type: NonBlank
+    content_family: GoogleDriveAcquiredContentFamilyV1
+    content_type: NonBlank
+    metadata_before_raw: bytes
+    content_raw: bytes
+    metadata_after_raw: bytes
+    metadata_before_raw_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    metadata_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    content_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    metadata_after_raw_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @field_validator("selected_root_file_id", "file_id")
+    @classmethod
+    def file_ids_are_opaque_and_path_safe(cls, value: str) -> str:
+        return _drive_id(value)
+
+    @model_validator(mode="after")
+    def exact_bytes_and_identity_match(self) -> GoogleDriveConsistentFileReadV1:
+        before = _strict_json_object(self.metadata_before_raw)
+        after = _strict_json_object(self.metadata_after_raw)
+        if before != after:
+            raise ValueError("Google Drive metadata changed during content read")
+        if before.get("id") != self.file_id or before.get("mimeType") != self.mime_type:
+            raise ValueError("Google Drive file-read identity does not match metadata")
+        if self.content_family == "google_sheet":
+            content = _strict_json_object(self.content_raw)
+            if content.get("spreadsheetId") != self.file_id:
+                raise ValueError("Google Drive Sheet identity does not match content")
+        expected = (
+            sha256(self.metadata_before_raw).hexdigest(),
+            sha256(
+                json.dumps(
+                    before, ensure_ascii=True, sort_keys=True, separators=(",", ":")
+                ).encode()
+            ).hexdigest(),
+            sha256(self.content_raw).hexdigest(),
+            sha256(self.metadata_after_raw).hexdigest(),
+        )
+        actual = (
+            self.metadata_before_raw_digest,
+            self.metadata_digest,
+            self.content_digest,
+            self.metadata_after_raw_digest,
+        )
+        if actual != expected:
+            raise ValueError("Google Drive file-read digest does not match its raw response")
+        return self
+
+    @property
+    def metadata(self) -> dict[str, object]:
+        return _strict_json_object(self.metadata_before_raw)
+
+    @property
+    def content(self) -> dict[str, object]:
+        if self.content_family != "google_sheet":
+            raise AttributeError("only Google Sheet content is a JSON object")
+        return _strict_json_object(self.content_raw)
 
 
 GoogleDrivePermissionRoleV1 = Literal[
@@ -629,6 +707,32 @@ class GoogleDriveDocumentCustodyReceiptV1(Contract):
     metadata_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     metadata_before: RawCustodyReceiptV2
     document: RawCustodyReceiptV2
+    metadata_after: RawCustodyReceiptV2
+
+    @field_validator("selected_root_file_id", "file_id")
+    @classmethod
+    def drive_ids_are_opaque_and_path_safe(cls, value: str) -> str:
+        return _drive_id(value)
+
+
+class GoogleDriveFileCustodyReceiptV1(Contract):
+    schema_version: Literal["google-drive-file-custody-v1"] = "google-drive-file-custody-v1"
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    selected_root_file_id: GoogleDriveId
+    stable_inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    root_receipt_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    file_id: GoogleDriveId
+    inventory_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    mime_type: NonBlank
+    content_family: GoogleDriveAcquiredContentFamilyV1
+    content_type: NonBlank
+    metadata_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    metadata_before: RawCustodyReceiptV2
+    content: RawCustodyReceiptV2
     metadata_after: RawCustodyReceiptV2
 
     @field_validator("selected_root_file_id", "file_id")

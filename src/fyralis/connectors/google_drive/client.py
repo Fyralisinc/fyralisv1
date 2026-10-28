@@ -15,13 +15,21 @@ from fyralis.connectors.http import (
     SourceRuntimeCredentialV1,
 )
 
+from .content import (
+    GoogleDriveContentDispositionV1,
+    GoogleDriveContentFamilyV1,
+    GoogleDriveFileManifestV1,
+    classify_google_drive_file_v1,
+)
 from .types import (
+    GoogleDriveAcquiredContentFamilyV1,
     GoogleDriveCapturedPageKindV1,
     GoogleDriveCapturedPageV1,
     GoogleDriveCapturedPermissionPageV1,
     GoogleDriveChangePageV1,
     GoogleDriveChangeV1,
     GoogleDriveConsistentDocumentReadV1,
+    GoogleDriveConsistentFileReadV1,
     GoogleDriveConsistentPermissionFenceV1,
     GoogleDriveDiscoveredFileV1,
     GoogleDriveInstallationAuthorityV1,
@@ -76,9 +84,21 @@ class GoogleDriveProviderFreeClientV1:
             credential=credential,
             limits=configuration.http_limits,
         )
+        self._sheets = (
+            None
+            if configuration.sheets_base_url is None
+            else SourceHttpClient(
+                base_url=configuration.sheets_base_url,
+                credential=credential,
+                limits=configuration.http_limits,
+            )
+        )
 
     def __repr__(self) -> str:
-        return f"GoogleDriveProviderFreeClientV1(drive={self._drive!r}, docs={self._docs!r})"
+        return (
+            "GoogleDriveProviderFreeClientV1("
+            f"drive={self._drive!r}, docs={self._docs!r}, sheets={self._sheets!r})"
+        )
 
     def read_selected_google_doc(self, root_file_id: str) -> GoogleDriveConsistentDocumentReadV1:
         expected = self._configuration.authority
@@ -302,6 +322,109 @@ class GoogleDriveProviderFreeClientV1:
             raise GoogleDriveAcquisitionError("Google Drive custody changed during read")
         return result
 
+    def read_custodied_file(
+        self, receipt: GoogleDriveRootCustodyReceiptV1, objects: object, file_id: str
+    ) -> GoogleDriveConsistentFileReadV1:
+        """Read an inventory-issued Sheet or downloadable blob through exact root custody."""
+        from .custody import replay_google_drive_root_custody_v1
+
+        current_custody = self._current_custody
+        if current_custody is None or current_custody(receipt.root_file_id) != receipt:
+            raise GoogleDriveAcquisitionError("Google Drive custody receipt is not current")
+        stable = replay_google_drive_root_custody_v1(
+            receipt, self._configuration.authority, objects=objects
+        )
+        self._issued_inventory_digests[stable.inventory.root_file_id] = _contract_digest(stable)
+        expected, root, inventory_digest, manifest = self._inventory_file_context(stable, file_id)
+        result = self._read_file(
+            expected,
+            root,
+            manifest,
+            inventory_digest=inventory_digest,
+        )
+        if current_custody(receipt.root_file_id) != receipt:
+            raise GoogleDriveAcquisitionError("Google Drive custody changed during read")
+        return result
+
+    def _read_file(
+        self,
+        expected: GoogleDriveInstallationAuthorityV1,
+        root: GoogleDriveTrustedRootV1,
+        manifest: GoogleDriveFileManifestV1,
+        *,
+        inventory_digest: str,
+    ) -> GoogleDriveConsistentFileReadV1:
+        if manifest.content_family is GoogleDriveContentFamilyV1.GOOGLE_SHEET:
+            if self._sheets is None:
+                raise GoogleDriveAcquisitionError("Google Drive Sheet endpoint is not configured")
+            family: GoogleDriveAcquiredContentFamilyV1 = "google_sheet"
+        elif manifest.content_family is GoogleDriveContentFamilyV1.PDF:
+            family = "pdf"
+        elif manifest.content_family is GoogleDriveContentFamilyV1.TEXT:
+            family = "text"
+        else:
+            raise GoogleDriveAcquisitionError(
+                "Google Drive inventory file is not content-acquirable"
+            )
+
+        try:
+            self._verify_provider_principal(expected)
+            before_response = self._drive.get(
+                f"/drive/v3/files/{manifest.file_id}",
+                query={"supportsAllDrives": "true", "fields": _FILE_FIELDS},
+            )
+            before = _file_metadata(before_response.payload, root, manifest)
+            if family == "google_sheet":
+                assert self._sheets is not None
+                content_response = self._sheets.get(
+                    f"/v4/spreadsheets/{manifest.file_id}",
+                    query={"includeGridData": "true"},
+                )
+                if content_response.payload.get("spreadsheetId") != manifest.file_id:
+                    raise GoogleDriveAcquisitionError(
+                        "Google Drive Sheet identity does not match inventory"
+                    )
+                content_type = "application/json"
+                content_raw = content_response.raw
+            else:
+                binary_response = self._drive.get_bytes(
+                    f"/drive/v3/files/{manifest.file_id}",
+                    query={"alt": "media", "supportsAllDrives": "true"},
+                )
+                content_type = binary_response.content_type
+                content_raw = binary_response.raw
+                if family == "pdf" and content_type.split(";", 1)[0].strip() != "application/pdf":
+                    raise GoogleDriveAcquisitionError(
+                        "Google Drive PDF download returned an unexpected content type"
+                    )
+            after_response = self._drive.get(
+                f"/drive/v3/files/{manifest.file_id}",
+                query={"supportsAllDrives": "true", "fields": _FILE_FIELDS},
+            )
+            after = _file_metadata(after_response.payload, root, manifest)
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise GoogleDriveAcquisitionError(str(error)) from error
+        if before != after:
+            raise GoogleDriveAcquisitionError("Google Drive metadata changed during content read")
+        self._assert_current(expected)
+        metadata_bytes = _canonical_json(before)
+        return GoogleDriveConsistentFileReadV1(
+            authority_digest=_authority_digest(expected),
+            selected_root_file_id=root.root_file_id,
+            file_id=manifest.file_id,
+            inventory_digest=inventory_digest,
+            mime_type=manifest.mime_type,
+            content_family=family,
+            content_type=content_type,
+            metadata_before_raw=before_response.raw,
+            content_raw=content_raw,
+            metadata_after_raw=after_response.raw,
+            metadata_before_raw_digest=hashlib.sha256(before_response.raw).hexdigest(),
+            metadata_digest=hashlib.sha256(metadata_bytes).hexdigest(),
+            content_digest=hashlib.sha256(content_raw).hexdigest(),
+            metadata_after_raw_digest=hashlib.sha256(after_response.raw).hexdigest(),
+        )
+
     def _read_google_doc(
         self,
         expected: GoogleDriveInstallationAuthorityV1,
@@ -480,6 +603,53 @@ class GoogleDriveProviderFreeClientV1:
         if issued.mime_type != _GOOGLE_DOCUMENT_MIME_TYPE:
             raise GoogleDriveAcquisitionError("Google Drive inventory file is not a Google Doc")
         return expected, root, _contract_digest(inventory)
+
+    def _inventory_file_context(
+        self, stable: GoogleDriveStableRootInventoryV1, file_id: str
+    ) -> tuple[
+        GoogleDriveInstallationAuthorityV1,
+        GoogleDriveTrustedRootV1,
+        str,
+        GoogleDriveFileManifestV1,
+    ]:
+        expected = self._configuration.authority
+        self._assert_current(expected)
+        if not expected.enabled:
+            raise GoogleDriveAcquisitionError("Google Drive connector is disabled")
+        inventory = stable.inventory
+        if inventory.authority_digest != _authority_digest(expected):
+            raise GoogleDriveAcquisitionError("Google Drive inventory authority does not match")
+        stable_digest = _contract_digest(stable)
+        if self._issued_inventory_digests.get(inventory.root_file_id) != stable_digest:
+            raise GoogleDriveAcquisitionError(
+                "Google Drive inventory was not issued by this client"
+            )
+        root = next(
+            (
+                item
+                for item in expected.selected_roots
+                if item.root_file_id == inventory.root_file_id
+            ),
+            None,
+        )
+        if root is None:
+            raise GoogleDriveAcquisitionError("Google Drive inventory root is no longer selected")
+        issued = next((item for item in inventory.files if item.file_id == file_id), None)
+        if issued is None:
+            raise GoogleDriveAcquisitionError("Google Drive file was not issued by the inventory")
+        manifest = classify_google_drive_file_v1(inventory.root_file_id, issued)
+        if (
+            manifest.disposition
+            not in {
+                GoogleDriveContentDispositionV1.STRUCTURED_API,
+                GoogleDriveContentDispositionV1.BLOB_DOWNLOAD,
+            }
+            or manifest.content_family is GoogleDriveContentFamilyV1.GOOGLE_DOC
+        ):
+            raise GoogleDriveAcquisitionError(
+                "Google Drive inventory file is not content-acquirable"
+            )
+        return expected, root, _contract_digest(inventory), manifest
 
     def crawl_selected_root(self, root_file_id: str) -> GoogleDriveRootInventoryV1:
         expected = self._configuration.authority
@@ -790,6 +960,22 @@ def _document_metadata(
 ) -> dict[str, object]:
     _base_file_metadata(payload, root)
     if payload["id"] != file_id or payload["mimeType"] != _GOOGLE_DOCUMENT_MIME_TYPE:
+        raise GoogleDriveAcquisitionError("Google Drive returned malformed file metadata")
+    return payload
+
+
+def _file_metadata(
+    payload: dict[str, object],
+    root: GoogleDriveTrustedRootV1,
+    manifest: GoogleDriveFileManifestV1,
+) -> dict[str, object]:
+    _base_file_metadata(payload, root)
+    expected_parents = [] if manifest.parent_file_id is None else [manifest.parent_file_id]
+    if (
+        payload["id"] != manifest.file_id
+        or payload["mimeType"] != manifest.mime_type
+        or payload.get("parents", []) != expected_parents
+    ):
         raise GoogleDriveAcquisitionError("Google Drive returned malformed file metadata")
     return payload
 

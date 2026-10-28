@@ -23,15 +23,18 @@ from .client import (
     _permission,
     _permission_digest,
 )
+from .content import GoogleDriveContentFamilyV1, classify_google_drive_file_v1
 from .types import (
     GoogleDriveCapturedPageV1,
     GoogleDriveCapturedPermissionPageV1,
     GoogleDriveConsistentDocumentReadV1,
+    GoogleDriveConsistentFileReadV1,
     GoogleDriveConsistentPermissionFenceV1,
     GoogleDriveCustodiedPageV1,
     GoogleDriveCustodiedPermissionPageV1,
     GoogleDriveDiscoveredFileV1,
     GoogleDriveDocumentCustodyReceiptV1,
+    GoogleDriveFileCustodyReceiptV1,
     GoogleDriveInstallationAuthorityV1,
     GoogleDrivePermissionCustodyReceiptV1,
     GoogleDrivePermissionV1,
@@ -413,6 +416,178 @@ def replay_google_drive_document_custody_v1(
     return read
 
 
+def custody_google_drive_file_read_v1(
+    read: GoogleDriveConsistentFileReadV1,
+    root_receipt: GoogleDriveRootCustodyReceiptV1,
+    authority: GoogleDriveInstallationAuthorityV1,
+    *,
+    objects: GoogleDriveRawCustody,
+    broker: RawBroker,
+) -> GoogleDriveFileCustodyReceiptV1:
+    _validate_file_lineage(read, root_receipt, authority, objects)
+    receipts = tuple(
+        capture_raw_page_v2(
+            _file_command(authority, read.file_id, kind, digest),
+            _RawPage(authority.installation_generation, raw, digest),
+            objects=objects,
+            broker=broker,
+        )
+        for kind, raw, digest in (
+            ("metadata_before", read.metadata_before_raw, read.metadata_before_raw_digest),
+            ("content", read.content_raw, read.content_digest),
+            ("metadata_after", read.metadata_after_raw, read.metadata_after_raw_digest),
+        )
+    )
+    return GoogleDriveFileCustodyReceiptV1(
+        authority_digest=_authority_digest(authority),
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        selected_root_file_id=root_receipt.root_file_id,
+        stable_inventory_digest=root_receipt.stable_inventory_digest,
+        root_receipt_digest=_receipt_digest(root_receipt),
+        file_id=read.file_id,
+        inventory_digest=read.inventory_digest,
+        mime_type=read.mime_type,
+        content_family=read.content_family,
+        content_type=read.content_type,
+        metadata_digest=read.metadata_digest,
+        metadata_before=receipts[0],
+        content=receipts[1],
+        metadata_after=receipts[2],
+    )
+
+
+def replay_google_drive_file_custody_v1(
+    receipt: GoogleDriveFileCustodyReceiptV1,
+    root_receipt: GoogleDriveRootCustodyReceiptV1,
+    authority: GoogleDriveInstallationAuthorityV1,
+    *,
+    objects: object,
+) -> GoogleDriveConsistentFileReadV1:
+    if (
+        receipt.authority_digest != _authority_digest(authority)
+        or receipt.tenant_id != authority.tenant_id
+        or receipt.source_instance_id != authority.source_instance_id
+        or receipt.connector_installation_id != authority.connector_installation_id
+        or receipt.installation_generation != authority.installation_generation
+        or receipt.selected_root_file_id != root_receipt.root_file_id
+        or receipt.stable_inventory_digest != root_receipt.stable_inventory_digest
+        or receipt.root_receipt_digest != _receipt_digest(root_receipt)
+    ):
+        raise GoogleDriveAcquisitionError("Google Drive file custody authority does not match")
+    stable = replay_google_drive_root_custody_v1(root_receipt, authority, objects=objects)
+    issued = next(
+        (item for item in stable.inventory.files if item.file_id == receipt.file_id), None
+    )
+    if (
+        receipt.inventory_digest != _contract_digest(stable.inventory)
+        or issued is None
+        or issued.mime_type != receipt.mime_type
+    ):
+        raise GoogleDriveAcquisitionError("Google Drive file custody lineage does not match")
+    manifest = classify_google_drive_file_v1(stable.inventory.root_file_id, issued)
+    if manifest.content_family.value != receipt.content_family:
+        raise GoogleDriveAcquisitionError("Google Drive file custody classification does not match")
+    reader = getattr(objects, "read", None)
+    if not callable(reader):
+        raise GoogleDriveAcquisitionError("Google Drive raw custody reader is unavailable")
+    raw_parts: list[bytes] = []
+    for kind, part in (
+        ("metadata_before", receipt.metadata_before),
+        ("content", receipt.content),
+        ("metadata_after", receipt.metadata_after),
+    ):
+        expected = _file_command(authority, receipt.file_id, kind, part.page_digest)
+        if (
+            part.tenant_id != expected.tenant_id
+            or part.source_instance_id != expected.source_instance_id
+            or part.connector_installation_id != expected.connector_installation_id
+            or part.installation_generation != expected.installation_generation
+            or part.capture_id != expected.capture_id
+            or part.ingress_kind != expected.ingress_kind
+            or part.resource_kind != expected.resource_kind
+            or part.resource_id != expected.resource_id
+            or part.stream_name != expected.stream_name
+            or part.object_receipt.object_key != raw_object_key_v2(expected)
+        ):
+            raise GoogleDriveAcquisitionError("Google Drive file custody identity is invalid")
+        try:
+            raw = reader(part.object_receipt.object_key)
+        except Exception as error:
+            raise GoogleDriveAcquisitionError("Google Drive raw custody read failed") from error
+        if (
+            type(raw) is not bytes
+            or hashlib.sha256(raw).hexdigest() != part.page_digest
+            or len(raw) != part.object_receipt.content_length
+        ):
+            raise GoogleDriveAcquisitionError(
+                "Google Drive raw custody failed integrity verification"
+            )
+        raw_parts.append(raw)
+    return GoogleDriveConsistentFileReadV1(
+        authority_digest=receipt.authority_digest,
+        selected_root_file_id=receipt.selected_root_file_id,
+        file_id=receipt.file_id,
+        inventory_digest=receipt.inventory_digest,
+        mime_type=receipt.mime_type,
+        content_family=receipt.content_family,
+        content_type=receipt.content_type,
+        metadata_before_raw=raw_parts[0],
+        content_raw=raw_parts[1],
+        metadata_after_raw=raw_parts[2],
+        metadata_before_raw_digest=receipt.metadata_before.page_digest,
+        metadata_digest=receipt.metadata_digest,
+        content_digest=receipt.content.page_digest,
+        metadata_after_raw_digest=receipt.metadata_after.page_digest,
+    )
+
+
+def _validate_file_lineage(
+    read: GoogleDriveConsistentFileReadV1,
+    root_receipt: GoogleDriveRootCustodyReceiptV1,
+    authority: GoogleDriveInstallationAuthorityV1,
+    objects: object,
+) -> None:
+    stable = replay_google_drive_root_custody_v1(root_receipt, authority, objects=objects)
+    issued = next((item for item in stable.inventory.files if item.file_id == read.file_id), None)
+    if (
+        read.authority_digest != _authority_digest(authority)
+        or read.selected_root_file_id != root_receipt.root_file_id
+        or read.inventory_digest != _contract_digest(stable.inventory)
+        or issued is None
+        or issued.mime_type != read.mime_type
+    ):
+        raise GoogleDriveAcquisitionError("Google Drive file custody lineage does not match")
+    manifest = classify_google_drive_file_v1(stable.inventory.root_file_id, issued)
+    if (
+        manifest.content_family is GoogleDriveContentFamilyV1.GOOGLE_DOC
+        or manifest.content_family.value != read.content_family
+    ):
+        raise GoogleDriveAcquisitionError("Google Drive file custody classification does not match")
+
+
+def _file_command(
+    authority: GoogleDriveInstallationAuthorityV1,
+    file_id: str,
+    kind: str,
+    digest: str,
+) -> RawCaptureCommandV2:
+    basis = f"{_authority_digest(authority)}:{file_id}:{kind}:{digest}".encode()
+    return RawCaptureCommandV2(
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        capture_id=hashlib.sha256(basis).hexdigest()[:32],
+        ingress_kind="google_drive_file_read",
+        resource_kind=f"google_drive_file_{kind}",
+        resource_id=f"{file_id}:{kind}",
+        stream_name=_RAW_STREAM,
+    )
+
+
 def _validate_document_lineage(
     read: GoogleDriveConsistentDocumentReadV1,
     root_receipt: GoogleDriveRootCustodyReceiptV1,
@@ -450,7 +625,11 @@ def _document_command(
 
 
 def _receipt_digest(
-    receipt: GoogleDriveRootCustodyReceiptV1 | GoogleDriveDocumentCustodyReceiptV1,
+    receipt: (
+        GoogleDriveRootCustodyReceiptV1
+        | GoogleDriveDocumentCustodyReceiptV1
+        | GoogleDriveFileCustodyReceiptV1
+    ),
 ) -> str:
     return hashlib.sha256(
         json.dumps(

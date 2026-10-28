@@ -96,6 +96,33 @@ def test_binary_get_is_bounded_and_authenticated() -> None:
     assert requests == [("/files/F-SYNTHETIC/download", f"Bearer {token}")]
 
 
+def test_binary_get_encodes_query_without_allowing_query_in_path() -> None:
+    body = b"synthetic pdf bytes"
+    with mock_source([(200, {"Content-Type": "application/pdf"}, body)]) as (
+        base_url,
+        requests,
+    ):
+        client = SourceHttpClient(
+            base_url=base_url,
+            credential=SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
+            limits=SourceHttpLimitsV1(max_attempts=1),
+        )
+
+        response = client.get_bytes(
+            "/drive/v3/files/pdf-child",
+            query={"alt": "media", "supportsAllDrives": "true"},
+        )
+
+    assert response.raw == body
+    assert response.content_type == "application/pdf"
+    assert requests == [
+        (
+            "/drive/v3/files/pdf-child?alt=media&supportsAllDrives=true",
+            "Bearer synthetic",
+        )
+    ]
+
+
 def test_json_post_uses_canonical_body_and_never_places_secret_in_url() -> None:
     class Response:
         def __enter__(self) -> "Response":

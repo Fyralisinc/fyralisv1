@@ -143,8 +143,13 @@ class SourceHttpClient:
     ) -> SourceJsonResponseV1:
         return self._request("GET", path, query=query)
 
-    def get_bytes(self, path: str) -> SourceBinaryResponseV1:
-        return self._request_raw("GET", path, accept="application/octet-stream")
+    def get_bytes(
+        self,
+        path: str,
+        *,
+        query: Mapping[str, str | int] | None = None,
+    ) -> SourceBinaryResponseV1:
+        return self._request_raw("GET", path, query=query, accept="application/octet-stream")
 
     def post_json(
         self,
