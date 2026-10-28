@@ -15,10 +15,18 @@ from pydantic import ValidationError
 from .adapter import GoogleDriveDocumentAdaptationV1, adapt_google_drive_document_v1
 from .client import GoogleDriveAcquisitionError, _authority_digest
 from .custody import replay_google_drive_root_custody_v1
+from .mixed_adapter import (
+    GoogleDriveMixedContentAdaptationV1,
+    adapt_google_drive_mixed_content_v1,
+)
+from .mixed_content import normalize_google_drive_mixed_file_custody_v1
 from .normalization import normalize_google_drive_document_custody_v1
 from .types import (
     GoogleDriveCurrentDocumentSelectionV1,
+    GoogleDriveCurrentFileSelectionV1,
     GoogleDriveDocumentCustodyReceiptV1,
+    GoogleDriveFileCustodyReceiptV1,
+    GoogleDriveFilePermissionCustodyReceiptV1,
     GoogleDriveInstallationAuthorityV1,
     GoogleDrivePermissionCustodyReceiptV1,
     GoogleDrivePermissionPolicyV1,
@@ -244,6 +252,74 @@ class PostgresGoogleDriveDocumentState:
         )
         _validate_selection_authority(authority, selection)
         _adapt_selection(selection, authority, objects)
+        self._store_current_selection(
+            authority,
+            selection,
+            content_receipt_digest=_payload_digest(document_receipt.model_dump(mode="json")),
+            permission_receipt_digest=_payload_digest(
+                permission_receipt.model_dump(mode="json")
+            ),
+            root_receipt=root_receipt,
+            expected_previous_digest=expected_previous_digest,
+            now=now,
+        )
+        return selection
+
+    def select_current_file(
+        self,
+        authority: GoogleDriveInstallationAuthorityV1,
+        file_receipt: GoogleDriveFileCustodyReceiptV1,
+        permission_receipt: GoogleDriveFilePermissionCustodyReceiptV1,
+        root_receipt: GoogleDriveRootCustodyReceiptV1,
+        policy: GoogleDrivePermissionPolicyV1,
+        *,
+        observed_at: datetime,
+        expected_previous_digest: str | None,
+        objects: object,
+        now: datetime,
+    ) -> GoogleDriveCurrentFileSelectionV1:
+        if observed_at.tzinfo is None or now.tzinfo is None:
+            raise ValueError("Google Drive current file clocks must be timezone-aware")
+        selection = GoogleDriveCurrentFileSelectionV1(
+            authority_digest=_authority_digest(authority),
+            tenant_id=authority.tenant_id,
+            source_instance_id=authority.source_instance_id,
+            connector_installation_id=authority.connector_installation_id,
+            installation_generation=authority.installation_generation,
+            selected_root_file_id=root_receipt.root_file_id,
+            file_id=file_receipt.file_id,
+            root_receipt=root_receipt,
+            file_receipt=file_receipt,
+            permission_receipt=permission_receipt,
+            permission_policy=policy,
+            observed_at=observed_at,
+        )
+        _validate_file_selection_authority(authority, selection)
+        _adapt_file_selection(selection, authority, objects)
+        self._store_current_selection(
+            authority,
+            selection,
+            content_receipt_digest=_payload_digest(file_receipt.model_dump(mode="json")),
+            permission_receipt_digest=_payload_digest(
+                permission_receipt.model_dump(mode="json")
+            ),
+            root_receipt=root_receipt,
+            expected_previous_digest=expected_previous_digest,
+            now=now,
+        )
+        return selection
+
+    def _store_current_selection(
+        self,
+        authority: GoogleDriveInstallationAuthorityV1,
+        selection: GoogleDriveCurrentDocumentSelectionV1 | GoogleDriveCurrentFileSelectionV1,
+        *,
+        content_receipt_digest: str,
+        permission_receipt_digest: str,
+        root_receipt: GoogleDriveRootCustodyReceiptV1,
+        expected_previous_digest: str | None,
+        now: datetime,
+    ) -> None:
         payload = selection.model_dump(mode="json")
         digest = selection.selection_digest
         key = (
@@ -252,8 +328,6 @@ class PostgresGoogleDriveDocumentState:
             authority.connector_installation_id,
         )
         root_digest = _payload_digest(root_receipt.model_dump(mode="json"))
-        document_digest = _payload_digest(document_receipt.model_dump(mode="json"))
-        permission_digest = _payload_digest(permission_receipt.model_dump(mode="json"))
         with (
             self._connect() as connection,
             connection.transaction(),
@@ -313,10 +387,10 @@ class PostgresGoogleDriveDocumentState:
                     root_receipt.root_file_id,
                     root_receipt.stable_inventory_digest,
                     root_digest,
-                    document_receipt.file_id,
-                    document_digest,
-                    permission_digest,
-                    policy.policy_digest,
+                    selection.file_id,
+                    content_receipt_digest,
+                    permission_receipt_digest,
+                    selection.permission_policy.policy_digest,
                     Jsonb(payload),
                     digest,
                     now,
@@ -328,7 +402,7 @@ class PostgresGoogleDriveDocumentState:
                 WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
                   AND installation_generation=%s AND file_id=%s AND selection_digest=%s
                 """,
-                (*key, authority.installation_generation, document_receipt.file_id, digest),
+                (*key, authority.installation_generation, selection.file_id, digest),
             )
             stored = cursor.fetchone()
             if stored is None or stored["selection_payload"] != payload:
@@ -340,7 +414,7 @@ class PostgresGoogleDriveDocumentState:
                 WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
                   AND file_id=%s FOR UPDATE
                 """,
-                (*key, document_receipt.file_id),
+                (*key, selection.file_id),
             )
             current = cursor.fetchone()
             actual_previous = (
@@ -363,9 +437,8 @@ class PostgresGoogleDriveDocumentState:
                 DO UPDATE SET installation_generation=EXCLUDED.installation_generation,
                     selection_digest=EXCLUDED.selection_digest, updated_at=EXCLUDED.updated_at
                 """,
-                (*key, authority.installation_generation, document_receipt.file_id, digest, now),
+                (*key, authority.installation_generation, selection.file_id, digest, now),
             )
-        return selection
 
     @contextmanager
     def locked_current_adaptation(
@@ -388,35 +461,42 @@ class PostgresGoogleDriveDocumentState:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
-            cursor.execute(
-                """
-                SELECT s.selection_payload, s.selection_digest,
-                       i.installation_generation, i.source_type, i.authority_digest, i.enabled
-                FROM connector_runtime.current_google_drive_document_state AS h
-                JOIN connector_runtime.google_drive_document_state AS s
-                  USING (tenant_id, source_instance_id, connector_installation_id,
-                         installation_generation, file_id, selection_digest)
-                JOIN connector_runtime.ingestion_installations AS i
-                  USING (tenant_id, source_instance_id, connector_installation_id)
-                JOIN connector_runtime.current_google_drive_root_custody AS r
-                  ON r.tenant_id=s.tenant_id AND r.source_instance_id=s.source_instance_id
-                 AND r.connector_installation_id=s.connector_installation_id
-                 AND r.installation_generation=s.installation_generation
-                 AND r.root_file_id=s.root_file_id
-                 AND r.stable_inventory_digest=s.stable_inventory_digest
-                 AND r.receipt_digest=s.root_receipt_digest
-                WHERE h.tenant_id=%s AND h.source_instance_id=%s
-                  AND h.connector_installation_id=%s AND h.file_id=%s
-                FOR SHARE OF h, i, r
-                """,
-                (*key, file_id),
-            )
+            cursor.execute(_LOCKED_CURRENT_SELECTION_SQL, (*key, file_id))
             row = cursor.fetchone()
-            selection = _selection_from_row(authority, row)
+            selection = _document_selection_from_row(authority, row)
             yield (
                 None
                 if selection is None
                 else (selection, _adapt_selection(selection, authority, objects))
+            )
+
+    @contextmanager
+    def locked_current_file_adaptation(
+        self,
+        authority: GoogleDriveInstallationAuthorityV1,
+        file_id: str,
+        *,
+        objects: object,
+    ) -> Iterator[
+        tuple[GoogleDriveCurrentFileSelectionV1, GoogleDriveMixedContentAdaptationV1] | None
+    ]:
+        """Hold mixed-file installation/root/current heads stable during projection."""
+        key = (
+            str(authority.tenant_id),
+            str(authority.source_instance_id),
+            authority.connector_installation_id,
+        )
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            cursor.execute(_LOCKED_CURRENT_SELECTION_SQL, (*key, file_id))
+            selection = _file_selection_from_row(authority, cursor.fetchone())
+            yield (
+                None
+                if selection is None
+                else (selection, _adapt_file_selection(selection, authority, objects))
             )
 
     def current(
@@ -442,30 +522,46 @@ class PostgresGoogleDriveDocumentState:
             authority.connector_installation_id,
         )
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            cursor.execute(
-                """
-                SELECT s.selection_payload, s.selection_digest,
-                       i.installation_generation, i.source_type, i.authority_digest, i.enabled
-                FROM connector_runtime.current_google_drive_document_state AS h
-                JOIN connector_runtime.google_drive_document_state AS s
-                  USING (tenant_id, source_instance_id, connector_installation_id,
-                         installation_generation, file_id, selection_digest)
-                JOIN connector_runtime.ingestion_installations AS i
-                  USING (tenant_id, source_instance_id, connector_installation_id)
-                JOIN connector_runtime.current_google_drive_root_custody AS r
-                  ON r.tenant_id=s.tenant_id AND r.source_instance_id=s.source_instance_id
-                 AND r.connector_installation_id=s.connector_installation_id
-                 AND r.installation_generation=s.installation_generation
-                 AND r.root_file_id=s.root_file_id
-                 AND r.stable_inventory_digest=s.stable_inventory_digest
-                 AND r.receipt_digest=s.root_receipt_digest
-                WHERE h.tenant_id=%s AND h.source_instance_id=%s
-                  AND h.connector_installation_id=%s AND h.file_id=%s
-                """,
-                (*key, file_id),
-            )
+            cursor.execute(_CURRENT_SELECTION_SQL, (*key, file_id))
             row = cursor.fetchone()
-        return _selection_from_row(authority, row)
+        return _document_selection_from_row(authority, row)
+
+    def current_file(
+        self,
+        authority: GoogleDriveInstallationAuthorityV1,
+        file_id: str,
+        *,
+        objects: object,
+    ) -> GoogleDriveCurrentFileSelectionV1 | None:
+        selection = self._load_current_file(authority, file_id)
+        if selection is not None:
+            _adapt_file_selection(selection, authority, objects)
+        return selection
+
+    def _load_current_file(
+        self,
+        authority: GoogleDriveInstallationAuthorityV1,
+        file_id: str,
+    ) -> GoogleDriveCurrentFileSelectionV1 | None:
+        key = (
+            str(authority.tenant_id),
+            str(authority.source_instance_id),
+            authority.connector_installation_id,
+        )
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(_CURRENT_SELECTION_SQL, (*key, file_id))
+            row = cursor.fetchone()
+        return _file_selection_from_row(authority, row)
+
+    def current_file_adaptation(
+        self,
+        authority: GoogleDriveInstallationAuthorityV1,
+        file_id: str,
+        *,
+        objects: object,
+    ) -> GoogleDriveMixedContentAdaptationV1 | None:
+        selection = self._load_current_file(authority, file_id)
+        return None if selection is None else _adapt_file_selection(selection, authority, objects)
 
     def current_adaptation(
         self,
@@ -478,10 +574,10 @@ class PostgresGoogleDriveDocumentState:
         return None if selection is None else _adapt_selection(selection, authority, objects)
 
 
-def _selection_from_row(
+def _selection_payload_from_row(
     authority: GoogleDriveInstallationAuthorityV1,
     row: dict[str, Any] | None,
-) -> GoogleDriveCurrentDocumentSelectionV1 | None:
+) -> dict[str, Any] | None:
     if row is None or (
         row["installation_generation"] != authority.installation_generation
         or row["source_type"] != "google_drive"
@@ -491,6 +587,18 @@ def _selection_from_row(
         return None
     payload = row["selection_payload"]
     if type(payload) is not dict or _payload_digest(payload) != row["selection_digest"]:
+        raise GoogleDriveAcquisitionError("Google Drive current document state is corrupted")
+    return payload
+
+
+def _document_selection_from_row(
+    authority: GoogleDriveInstallationAuthorityV1,
+    row: dict[str, Any] | None,
+) -> GoogleDriveCurrentDocumentSelectionV1 | None:
+    payload = _selection_payload_from_row(authority, row)
+    if payload is None or payload.get("schema_version") == "google-drive-current-file-selection-v1":
+        return None
+    if payload.get("schema_version") != "google-drive-current-document-selection-v1":
         raise GoogleDriveAcquisitionError("Google Drive current document state is corrupted")
     try:
         selection = GoogleDriveCurrentDocumentSelectionV1.model_validate_json(
@@ -502,6 +610,30 @@ def _selection_from_row(
             "Google Drive current document state is corrupted"
         ) from error
     _validate_selection_authority(authority, selection)
+    return selection
+
+
+def _file_selection_from_row(
+    authority: GoogleDriveInstallationAuthorityV1,
+    row: dict[str, Any] | None,
+) -> GoogleDriveCurrentFileSelectionV1 | None:
+    payload = _selection_payload_from_row(authority, row)
+    if payload is None or (
+        payload.get("schema_version") == "google-drive-current-document-selection-v1"
+    ):
+        return None
+    if payload.get("schema_version") != "google-drive-current-file-selection-v1":
+        raise GoogleDriveAcquisitionError("Google Drive current document state is corrupted")
+    try:
+        selection = GoogleDriveCurrentFileSelectionV1.model_validate_json(
+            json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":")),
+            strict=True,
+        )
+    except ValidationError as error:
+        raise GoogleDriveAcquisitionError(
+            "Google Drive current document state is corrupted"
+        ) from error
+    _validate_file_selection_authority(authority, selection)
     return selection
 
 
@@ -540,6 +672,25 @@ def _validate_selection_authority(
         raise GoogleDriveAcquisitionError("Google Drive current document authority does not match")
 
 
+def _validate_file_selection_authority(
+    authority: GoogleDriveInstallationAuthorityV1,
+    selection: GoogleDriveCurrentFileSelectionV1,
+) -> None:
+    if (
+        not authority.enabled
+        or selection.authority_digest != _authority_digest(authority)
+        or selection.tenant_id != authority.tenant_id
+        or selection.source_instance_id != authority.source_instance_id
+        or selection.connector_installation_id != authority.connector_installation_id
+        or selection.installation_generation != authority.installation_generation
+        or not any(
+            root.root_file_id == selection.selected_root_file_id
+            for root in authority.selected_roots
+        )
+    ):
+        raise GoogleDriveAcquisitionError("Google Drive current file authority does not match")
+
+
 def _adapt_selection(
     selection: GoogleDriveCurrentDocumentSelectionV1,
     authority: GoogleDriveInstallationAuthorityV1,
@@ -561,6 +712,52 @@ def _adapt_selection(
         observed_at=selection.observed_at,
         objects=objects,
     )
+
+
+def _adapt_file_selection(
+    selection: GoogleDriveCurrentFileSelectionV1,
+    authority: GoogleDriveInstallationAuthorityV1,
+    objects: object,
+) -> GoogleDriveMixedContentAdaptationV1:
+    normalized = normalize_google_drive_mixed_file_custody_v1(
+        selection.file_receipt,
+        selection.root_receipt,
+        authority,
+        objects=objects,
+    )
+    return adapt_google_drive_mixed_content_v1(
+        normalized,
+        selection.permission_receipt,
+        selection.file_receipt,
+        selection.root_receipt,
+        authority,
+        selection.permission_policy,
+        observed_at=selection.observed_at,
+        objects=objects,
+    )
+
+
+_CURRENT_SELECTION_SQL = """
+    SELECT s.selection_payload, s.selection_digest,
+           i.installation_generation, i.source_type, i.authority_digest, i.enabled
+    FROM connector_runtime.current_google_drive_document_state AS h
+    JOIN connector_runtime.google_drive_document_state AS s
+      USING (tenant_id, source_instance_id, connector_installation_id,
+             installation_generation, file_id, selection_digest)
+    JOIN connector_runtime.ingestion_installations AS i
+      USING (tenant_id, source_instance_id, connector_installation_id)
+    JOIN connector_runtime.current_google_drive_root_custody AS r
+      ON r.tenant_id=s.tenant_id AND r.source_instance_id=s.source_instance_id
+     AND r.connector_installation_id=s.connector_installation_id
+     AND r.installation_generation=s.installation_generation
+     AND r.root_file_id=s.root_file_id
+     AND r.stable_inventory_digest=s.stable_inventory_digest
+     AND r.receipt_digest=s.root_receipt_digest
+    WHERE h.tenant_id=%s AND h.source_instance_id=%s
+      AND h.connector_installation_id=%s AND h.file_id=%s
+"""
+
+_LOCKED_CURRENT_SELECTION_SQL = _CURRENT_SELECTION_SQL + " FOR SHARE OF h, i, r"
 
 
 def _payload_digest(payload: object) -> str:

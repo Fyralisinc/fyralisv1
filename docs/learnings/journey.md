@@ -47,6 +47,11 @@ dated journey entries are append-only and preserve what happened, including mist
   bridge depends only on the shared occurrence, Object claim, projection and installation
   authority. Disposable PostgreSQL proves document Object registration and guarded
   `PENDING_GROUNDING` work with no positive readiness. Authorization release remains unchanged.
+- C17A3j gives Docs and mixed content one durable current head per Drive file. A versioned mixed
+  selection binds the exact root, content receipt, permission receipt and mapping policy; the
+  existing compare-and-swap state persists it without a second table or migration. Exact readers
+  discriminate Docs from mixed payloads, and disposable PostgreSQL proves replay, generation
+  fencing, tamper detection and stale-predecessor rejection. Positive authorization remains absent.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22434,3 +22439,31 @@ Lifecycle accounting:
 Validation: nine Drive projection/grounding tests pass against disposable PostgreSQL; complete
 Drive/shared-HTTP, Ruff, strict mypy, architecture and contract checks pass at closeout. No provider
 or model access occurred; the unrelated deployment-fixture baseline remains under C17A3d.
+
+## 2026-10-28 — C17A3j selects one durable current lineage for every supported file
+
+The existing Drive state store now persists either a Docs selection or a versioned mixed-file
+selection under the same per-file current head. A mixed selection binds exact root custody, generic
+file custody, file-permission custody, mapping policy and observation time. Selection replays the
+entire deterministic normalization and adaptation before storage and on reads. Contract
+discrimination prevents Docs-only consumers from reinterpreting Sheet/PDF/text payloads while one
+compare-and-swap head prevents two accidental notions of current content.
+
+Lifecycle accounting:
+
+- Added: one mixed-file current-selection contract, exact state APIs and three disposable-
+  PostgreSQL tests covering replay, predecessor conflict, generation fencing and payload tamper.
+- Modified: the existing state implementation factors its shared persistence and current-row SQL;
+  the Docs contract and public methods retain their prior behavior.
+- Superseded or retired: nothing; legacy database column names remain because their stored digests
+  are opaque and historical migration evidence is immutable.
+- Preserved: one existing state table/current head, all migrations and receipts, Docs lifecycle,
+  canonical projection, grounding, authorization, Think and disabled deployment state.
+- No change: provider access, credentials, OCR, schemas, positive route release or production
+  claims.
+- Deferred: mixed-content post-grounding authorization, lifecycle composition, representative
+  load and live Google qualification.
+
+Validation: the six Docs/mixed state tests pass against disposable PostgreSQL; Ruff, strict mypy,
+architecture and contract snapshots pass at closeout. No provider or model access occurred; the
+unrelated deployment-fixture baseline remains under C17A3d.

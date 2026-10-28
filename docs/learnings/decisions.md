@@ -12160,3 +12160,19 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   authorized or routed to Think.
 - Evidence: provider-free Sheet/PDF reads replay byte-for-byte, altered objects and classification
   substitutions fail closed, and existing Docs/Drive regressions remain green.
+
+## DEC-20261028-458 — Every Drive file has one discriminated durable current head
+
+- Status: accepted for local/provider-free C17A3j; mixed lifecycle and live behavior remain open.
+- Context: a separate mixed-content state table would permit a file to have independent Docs and
+  mixed current heads, while the existing state payload already stores versioned JSON and opaque
+  content/permission digests under one per-file compare-and-swap head.
+- Decision: preserve the existing durable state tables and historical migration. Add a versioned
+  mixed-file selection payload that binds exact root, file-content, file-permission and policy
+  lineage. Parse by exact schema discriminator: Docs-only readers return not-applicable for a mixed
+  payload and mixed-only readers do the converse; unknown or tampered payloads fail closed.
+- Consequences: all supported Drive content has one definition of current state without a new
+  migration or dual-read compatibility path. Legacy `document_receipt_digest` column naming is
+  deliberately preserved as an opaque storage detail; renaming it has no current semantic value.
+- Evidence: disposable PostgreSQL proves both selection kinds, idempotent replay, predecessor
+  conflict, generation mismatch and payload tamper behavior.

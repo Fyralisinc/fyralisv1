@@ -885,6 +885,72 @@ class GoogleDriveCurrentDocumentSelectionV1(Contract):
         ).hexdigest()
 
 
+class GoogleDriveCurrentFileSelectionV1(Contract):
+    """Trusted current mixed-file content, permission and mapping lineage."""
+
+    schema_version: Literal["google-drive-current-file-selection-v1"] = (
+        "google-drive-current-file-selection-v1"
+    )
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    selected_root_file_id: GoogleDriveId
+    file_id: GoogleDriveId
+    root_receipt: GoogleDriveRootCustodyReceiptV1
+    file_receipt: GoogleDriveFileCustodyReceiptV1
+    permission_receipt: GoogleDriveFilePermissionCustodyReceiptV1
+    permission_policy: GoogleDrivePermissionPolicyV1
+    observed_at: datetime
+
+    @model_validator(mode="after")
+    def exact_lineage_matches(self) -> GoogleDriveCurrentFileSelectionV1:
+        authority = (
+            self.authority_digest,
+            self.tenant_id,
+            self.source_instance_id,
+            self.connector_installation_id,
+            self.installation_generation,
+        )
+        for value in (
+            self.root_receipt,
+            self.file_receipt,
+            self.permission_receipt,
+            self.permission_policy,
+        ):
+            if (
+                value.authority_digest,
+                value.tenant_id,
+                value.source_instance_id,
+                value.connector_installation_id,
+                value.installation_generation,
+            ) != authority:
+                raise ValueError("Google Drive current file authority lineage does not match")
+        if (
+            self.root_receipt.root_file_id != self.selected_root_file_id
+            or self.file_receipt.selected_root_file_id != self.selected_root_file_id
+            or self.permission_receipt.selected_root_file_id != self.selected_root_file_id
+            or self.file_receipt.file_id != self.file_id
+            or self.permission_receipt.file_id != self.file_id
+        ):
+            raise ValueError("Google Drive current file lineage does not match")
+        if self.observed_at.tzinfo is None:
+            raise ValueError("Google Drive current file observation must be timezone-aware")
+        return self
+
+    @property
+    def selection_digest(self) -> str:
+        return sha256(
+            json.dumps(
+                self.model_dump(mode="json"),
+                ensure_ascii=True,
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+        ).hexdigest()
+
+
 def _strict_json_object(raw: bytes) -> dict[str, object]:
     def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
         result: dict[str, object] = {}
