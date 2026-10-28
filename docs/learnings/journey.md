@@ -43,6 +43,10 @@ dated journey entries are append-only and preserve what happened, including mist
   than adding a second writer. Provider-free proof reaches the shared normalized revision contract;
   disposable-PostgreSQL proof asserts pending document routes and no readiness. Grounding,
   authorization release and lifecycle composition remain later boundaries.
+- C17A3i admits projected mixed content through the existing Drive grounding bridge because that
+  bridge depends only on the shared occurrence, Object claim, projection and installation
+  authority. Disposable PostgreSQL proves document Object registration and guarded
+  `PENDING_GROUNDING` work with no positive readiness. Authorization release remains unchanged.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22406,3 +22410,27 @@ Validation: the provider-free projection proof and all eight Drive projection te
 the existing disposable PostgreSQL container. Complete Drive/shared-HTTP, Ruff, strict mypy,
 architecture and contract checks pass at closeout. The unrelated deployment-fixture baseline
 remains as recorded under C17A3d.
+
+## 2026-10-28 — C17A3i reuses guarded shared grounding admission
+
+The existing Drive grounding bridge now accepts exact Docs or mixed-content adaptations. It uses
+the same document route, source-grounded file Object claim, collision-checked generic routes and
+shared exact-grounding work; no format-specific Object or work queue was introduced. Disposable
+PostgreSQL proves every mixed Sheet section enters `PENDING_GROUNDING`, registers the Drive file
+Object and leaves all readiness decisions empty.
+
+Lifecycle accounting:
+
+- Added: one disposable-PostgreSQL mixed grounding admission proof.
+- Modified: the grounding bridge's exact adaptation union only.
+- Superseded or retired: nothing; Docs grounding and all work/table contracts remain unchanged.
+- Preserved: schemas, migrations, receipts, canonical writer, exact grounding worker, positive
+  authorization, lifecycle, Think and disabled deployment.
+- No change: provider access, credentials, readiness release, worker scheduling or production
+  claims.
+- Deferred: mixed-content post-grounding current authorization, lifecycle composition,
+  representative load and live Google qualification.
+
+Validation: nine Drive projection/grounding tests pass against disposable PostgreSQL; complete
+Drive/shared-HTTP, Ruff, strict mypy, architecture and contract checks pass at closeout. No provider
+or model access occurred; the unrelated deployment-fixture baseline remains under C17A3d.

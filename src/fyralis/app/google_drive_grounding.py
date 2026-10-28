@@ -20,6 +20,7 @@ from fyralis.app.google_drive_documents import GoogleDriveDocumentProjectionRece
 from fyralis.connectors import (
     GoogleDriveDocumentAdaptationV1,
     GoogleDriveInstallationAuthorityV1,
+    GoogleDriveMixedContentAdaptationV1,
 )
 from fyralis.evidence import EvidenceLedger, route_event_id
 from fyralis.foundation import Clock, Contract, ObjectId, SystemClock
@@ -58,15 +59,24 @@ class GoogleDriveDocumentGroundingBridge:
 
     def bridge(
         self,
-        adaptation: GoogleDriveDocumentAdaptationV1,
+        adaptation: GoogleDriveDocumentAdaptationV1 | GoogleDriveMixedContentAdaptationV1,
         projection: GoogleDriveDocumentProjectionReceiptV1,
         *,
         authority: GoogleDriveInstallationAuthorityV1,
         source_authority_version: int = 1,
     ) -> GoogleDriveDocumentGroundingBridgeReceiptV1:
-        value = GoogleDriveDocumentAdaptationV1.model_validate(
-            adaptation.model_dump(mode="python"), strict=True
-        )
+        if type(adaptation) is GoogleDriveDocumentAdaptationV1:
+            value: GoogleDriveDocumentAdaptationV1 | GoogleDriveMixedContentAdaptationV1 = (
+                GoogleDriveDocumentAdaptationV1.model_validate(
+                    adaptation.model_dump(mode="python"), strict=True
+                )
+            )
+        elif type(adaptation) is GoogleDriveMixedContentAdaptationV1:
+            value = GoogleDriveMixedContentAdaptationV1.model_validate(
+                adaptation.model_dump(mode="python"), strict=True
+            )
+        else:
+            raise TypeError("Google Drive grounding requires an exact adaptation contract")
         projected = GoogleDriveDocumentProjectionReceiptV1.model_validate(
             projection.model_dump(mode="python"), strict=True
         )
@@ -104,8 +114,7 @@ class GoogleDriveDocumentGroundingBridge:
         document_route_id = projected.document.route_event_id
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
-                "SELECT * FROM evidence.document_route_outbox "
-                "WHERE tenant_id=%s AND event_id=%s",
+                "SELECT * FROM evidence.document_route_outbox WHERE tenant_id=%s AND event_id=%s",
                 (str(occurrence.tenant_id), document_route_id),
             )
             document_route = cursor.fetchone()

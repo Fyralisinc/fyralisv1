@@ -8,6 +8,7 @@ import psycopg
 from psycopg import Connection
 
 from fyralis.app.google_drive_documents import GoogleDriveDocumentProjectionService
+from fyralis.app.google_drive_grounding import GoogleDriveDocumentGroundingBridge
 from fyralis.connectors import adapt_google_drive_mixed_content_v1
 from fyralis.evidence import (
     DocumentIngestReceipt,
@@ -136,3 +137,68 @@ def test_mixed_drive_projection_uses_existing_canonical_document_writer(
         ).fetchone()
     assert route == [("pending",)] * receipt.document.section_count
     assert readiness == (0,)
+
+
+def test_mixed_drive_projection_enters_shared_grounding_fail_closed(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+) -> None:
+    normalized, permission, file, root, authority, policy, objects = _inputs()
+    adaptation = adapt_google_drive_mixed_content_v1(
+        normalized,
+        permission,
+        file,
+        root,
+        authority,
+        policy,
+        observed_at=datetime(2030, 1, 1, tzinfo=UTC),
+        objects=objects,
+    )
+    evidence = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    evidence.register_source(
+        SourceDescriptor(
+            tenant_id=adaptation.occurrence.tenant_id,
+            source_instance_id=adaptation.occurrence.source_instance_id,
+            descriptor_version=1,
+            source_type="google_drive",
+            semantic_role="company knowledge document",
+            authority_notes="provider-free governed Google Drive capture",
+            freshness_notes="complete mixed content and permission-fenced revision",
+            revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+        )
+    )
+    projection = GoogleDriveDocumentProjectionService(evidence).project(
+        adaptation,
+        principal=PrincipalContext(
+            tenant_id=adaptation.occurrence.tenant_id,
+            principal_id=PrincipalId("principal-alice"),
+            compartments=frozenset({"drive-folder-root"}),
+            policy_version=1,
+        ),
+        command_id="google-drive-sheet-child-r1",
+    )
+
+    bridged = GoogleDriveDocumentGroundingBridge(
+        connection_factory, evidence, clock=FrozenClock(instant)
+    ).bridge(adaptation, projection, authority=authority)
+
+    assert len(bridged.grounding_work_ids) == projection.document.section_count
+    with psycopg.connect(postgres_database_url) as connection:
+        states = connection.execute(
+            """
+            SELECT current_state
+            FROM ingestion.grounding_readiness_work
+            WHERE tenant_id = %s
+            """,
+            (str(adaptation.occurrence.tenant_id),),
+        ).fetchall()
+        ready = connection.execute(
+            """
+            SELECT count(*) FROM evidence.route_readiness
+            WHERE tenant_id = %s AND current_decision IS NOT NULL
+            """,
+            (str(adaptation.occurrence.tenant_id),),
+        ).fetchone()
+    assert states == [("PENDING_GROUNDING",)] * len(bridged.grounding_work_ids)
+    assert ready == (0,)
