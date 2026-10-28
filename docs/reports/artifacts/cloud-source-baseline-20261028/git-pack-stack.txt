@@ -1,0 +1,37 @@
+Call graph:
+    785 Thread_68059610   DispatchQueue_1: com.apple.main-thread  (serial)
+      785 start  (in dyld) + 7184  [0x1833e1d54]
+        785 main  (in git) + 208  [0x1043427d0]
+          785 cmd_main  (in git) + 864  [0x104295340]
+            785 handle_builtin  (in git) + 280  [0x104295a78]
+              785 run_builtin  (in git) + 448  [0x104296594]
+                785 cmd_pack_objects  (in git) + 6104  [0x1042fc61c]
+                  785 get_object_list  (in git) + 792  [0x1042ff404]
+                    785 mark_edges_uninteresting  (in git) + 240  [0x1043c49b0]
+                      785 mark_trees_uninteresting_sparse  (in git) + 684  [0x10443bdbc]
+                        785 mark_trees_uninteresting_sparse  (in git) + 684  [0x10443bdbc]
+                          785 mark_trees_uninteresting_sparse  (in git) + 348  [0x10443bc6c]
+                            785 parse_tree_gently  (in git) + 72  [0x10447ebc4]
+                              785 read_object_file_extended  (in git) + 172  [0x1043ec5ec]
+                                785 oid_object_info_extended  (in git) + 80  [0x1043eba38]
+                                  783 do_oid_object_info_extended  (in git) + 748  [0x1043ebd54]
+                                  + 783 map_loose_object_1  (in git) + 248  [0x1043eb6a0]
+                                  +   783 xmmap  (in git) + 16  [0x1043eafb8]
+                                  +     783 xmmap_gently  (in git) + 128  [0x1043eaf5c]
+                                  +       783 mmap  (in libsystem_kernel.dylib) + 80  [0x1837699a8]
+                                  +         783 __mmap  (in libsystem_kernel.dylib) + 8  [0x183769a04]
+                                  1 do_oid_object_info_extended  (in git) + 836  [0x1043ebdac]
+                                  + 1 unpack_loose_header  (in git) + 112  [0x1043eb76c]
+                                  +   1 git_inflate  (in git) + 128  [0x1044969ec]
+                                  +     1 inflate  (in libz.1.dylib) + 2428  [0x1931c5290]
+                                  +       1 ???  (in libz.1.dylib)  load address 0x1931c4000 + 0x4080  [0x1931c8080]
+                                  +         1 ???  (in libz.1.dylib)  load address 0x1931c4000 + 0x7e8c  [0x1931cbe8c]
+                                  1 do_oid_object_info_extended  (in git) + 1068  [0x1043ebe94]
+                                    1 unpack_loose_rest  (in git) + 172  [0x1043ee880]
+                                      1 git_inflate  (in git) + 128  [0x1044969ec]
+                                        1 ???  (in libz.1.dylib)  load address 0x1931c4000 + 0xbe14  [0x1931cfe14]
+
+Total number in stack (recursive counted multiple, when >=5):
+
+Sort by top of stack, same collapsed (when >= 5):
+        __mmap  (in libsystem_kernel.dylib)        783

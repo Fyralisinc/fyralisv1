@@ -2,7 +2,7 @@
 
 ## Current position — 2026-10-28 — One explicit cloud development source
 
-Prepared `codex/cloud-consolidated-20261028` from `09154c36` plus the current source/test/fixture
+Published source checkpoint `9cb20413` on `codex/cloud-consolidated-20261028` from `09154c36` plus the current source/test/fixture
 layer in an isolated managed checkout. Exact source/selected-assertion preservation, dependency
 installation, public contracts, frontend build and focused component/native checks are recorded
 in the [publication report](../reports/cloud-source-baseline-20261028.md). Separate branches and
@@ -25362,3 +25362,9 @@ its bytes and recovering its commit under a valid ref. Kept the original working
 company runtime/data/pauses intact. Exact source/assertion checks and affected provider-free checks
 are recorded in the publication report; absent inherited gates, separate candidates and unexecuted
 cloud/Linux/live/scale gates remain explicit. No runtime path or valid branch was retired.
+
+Source publication closeout: exact remote `9cb20413` readback passes; main remains `e376cb59`.
+The five focused native cases pass after successful correction/reuse; the separate non-PostgreSQL
+selection retains 250 passes and two inherited CLI assertion failures. The larger native run is
+bounded after 79 passes. All owned test databases are absent. Final metadata/transport receipts
+remain on the same selected branch; raw original work and independent candidates stay preserved.

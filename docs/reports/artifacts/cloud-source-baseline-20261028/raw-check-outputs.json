@@ -23,5 +23,30 @@
     "archive": "pytest.xml.gz",
     "original_bytes": 12699,
     "format": "gzip; decompressed bytes equal saved command output"
+  },
+  {
+    "archive": "pytest-native.log.gz",
+    "original_bytes": 197,
+    "format": "gzip; decompressed bytes equal saved command output"
+  },
+  {
+    "archive": "pytest-native.xml.gz",
+    "original_bytes": 1071,
+    "format": "gzip; decompressed bytes equal saved command output"
+  },
+  {
+    "archive": "push.log.gz",
+    "original_bytes": 2016,
+    "format": "gzip; decompressed bytes equal saved command output"
+  },
+  {
+    "archive": "push-nonsparse.log.gz",
+    "original_bytes": 15463,
+    "format": "gzip; decompressed bytes equal saved command output"
+  },
+  {
+    "archive": "push-publisher.log.gz",
+    "original_bytes": 18426,
+    "format": "gzip; decompressed bytes equal saved command output"
   }
 ]

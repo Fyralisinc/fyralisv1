@@ -3,10 +3,12 @@
 ## Current position — 2026-10-28 — Cloud source baseline preserved
 
 The current `codex/company-harness-20261023` source, pending migrations/dependencies, Work/Ask/
-teaching changes and regression files are captured in isolated `codex/cloud-consolidated-20261028`.
+teaching changes and regression files are published as `9cb20413` on isolated
+`codex/cloud-consolidated-20261028`, with exact remote readback. Contracts/build, 55 frontend and
+five focused native cases pass; two inherited CLI assertions and missing legacy gates remain.
 Independent branches have an explicit inventory; separate identity/current-inquiry/frozen-runtime
 candidates are not silently promoted or declared superseded. Original dirty work, historical refs,
-company data/hosts, allowances and pauses are preserved. This is source publication preparation;
+company data/hosts, allowances and pauses are preserved. This is a development source checkpoint;
 cloud/Linux CLI execution and production readiness remain separate gates. See the
 [selection, executed checks and remaining gaps](../reports/cloud-source-baseline-20261028.md).
 

@@ -13,9 +13,9 @@ or that cloud execution is already qualified. The original working checkout rema
 | Preserve independent work | 152 local branch refs, including 69 ancestral and 83 non-ancestral refs at inventory time | Exact branch revisions and explicit dispositions are saved in `branches.json`; no valid branch is deleted or overwritten | Non-ancestral feature integration is not claimed; see the candidate inventory below |
 | Reproduce dependencies/contracts | `pyproject.toml`, `uv.lock`, `web/package-lock.json`, public API snapshot | Fresh `uv sync --locked --all-groups`, `npm ci --ignore-scripts`, public-contract check, TypeScript check and production build pass | Linux installation and the actual CLI-backed cloud interaction have not executed |
 | Preserve Work/Ask/teaching presentation | Eight focused frontend test files | 55 component tests pass; build emits `index-D14iIRlp.js` and `index-DAIB7Trj.css` | This is component/build proof; no new browser or live-model qualification |
-| Check native saved-work, teaching and related source paths | 68 selected backend files, 280 named test functions before parametrization | Bounded native run: 79 passed before interruption after 375.71s; complete non-PostgreSQL selection: 250 passed, 2 failed, 155 deselected | Two inherited CLI assertions fail; focused teaching/recovery result is recorded in the final verification receipt |
+| Check native saved-work, teaching and related source paths | 68 selected backend files, 280 named test functions before parametrization | Bounded native run: 79 passed before interruption after 375.71s; complete non-PostgreSQL selection: 250 passed, 2 failed, 155 deselected | Five focused native saved-read, explicit correction, trial and second-employee reuse cases pass in 338.14s; two inherited CLI assertions still fail |
 | Preserve honest gate status | Existing Makefile and source/test inventory | `make consolidation-check` fails because the target/checker/manifest are absent; 23 inherited declared test file paths are also absent | No claim that the complete assimilation/current gate passes; this task does not replace absent behavior checks with unrelated assertions |
-| Publish only the chosen source branch | Existing private `Fyralisinc/fyralisv1` repository | Explicit branch push and remote SHA readback are required before closeout | Publication pending while preparing this report; no cloud resources are provisioned |
+| Publish only the chosen source branch | Existing private `Fyralisinc/fyralisv1` repository | Source checkpoint `9cb20413` pushed successfully; independent remote readback matches exactly and main remains `e376cb59` | A final metadata-only receipt commit follows on the same branch; no cloud resources are provisioned |
 
 ## Existing backend assertion gaps
 
@@ -29,6 +29,13 @@ does not resolve the underlying Learning contract/test mismatch or claim a fully
 The wider 68-file native run was deliberately bounded after 79 completed cases, including actual
 wrong-source/handoff and candidate/qualification correction through native completion. Its
 interruption and all executed case results remain in `pytest.xml.gz` and `pytest.log.gz`.
+
+The focused native follow-up passes all five cases: database-enforced saved reads and restored
+authority, lost-issuance recovery of the same selected method, incorrect pointer/check feedback
+followed by a successful native repository trial, and promotion/restart plus a second employee
+using a distinct authorized local binding. These are authored/provider-free native proofs, not
+fresh model judgment. Exact outputs are preserved in `pytest-native.log.gz` and
+`pytest-native.xml.gz`; `verification.json` separates every cohort and incomplete gate.
 
 ## Separate candidates, not silent retirement
 
@@ -64,6 +71,14 @@ and its existing commit `ba76f088` is preserved under
 legitimate `codex/outcome-feedback` ref is unchanged. No garbage collection or history rewrite
 is performed. Fetch's subsequent all-ref object walk was bounded and stopped; remote refs and
 push authorization were independently read using `ls-remote`, the connector and push dry-run.
+The initial real push was bounded in a slow loose-object `__mmap` walk; a non-sparse attempt
+enumerated the object set, counted slowly, then packed 4,251 objects / 11.35 MiB and failed with
+RPC HTTP 400. Remote readback showed no branch. Original stacks/progress are preserved.
+A temporary local Git publisher copies the required objects with buffered I/O and reuses untouched
+historical objects through a read-only alternate. This preserves commit IDs/history and changes
+only the publication transport. The retry uses command-local HTTP/1.1 and a 50 MiB post buffer;
+no global Git setting is changed. The source push succeeds and exact `9cb20413` readback passes.
+Its owned cache is retired after the final metadata-only head also passes remote SHA verification.
 
 A fresh comparison of all 226 captured paths in the original checkout reports zero changed
 source paths. The original branch stays `codex/company-harness-20261023`.
@@ -77,7 +92,8 @@ dependency advisories; no dependency or lockfile is changed by this publication 
 No existing database, serving host, worker, paid-model allowance or human pause is changed.
 Owned resources are this managed source checkout and its ignored dependency/build caches, retained
 for the cloud-development handoff. Test fixtures create empty owned databases and retire them
-through the existing OID/client-checked fixture cleanup; final absence is checked at closeout.
+through the existing OID/client-checked fixture cleanup. The final catalog has zero `fyralis_test_%`
+databases. Free space is recorded in `verification.json`; no full company copy was created.
 
 Records changed: this plan/report and compact inventory/proof receipts; current position, dated
 journey, material source-selection decision and executable-selection lesson. TODO statuses are

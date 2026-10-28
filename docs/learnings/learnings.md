@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## 2026-10-28 — Separate local Git packing from remote publication success
+
+A sampled push spends its time in loose-object `__mmap` under the Documents checkout; distant
+buffered reads also have substantial per-file delay. A non-sparse pack completes but its upload
+fails with RPC HTTP 400. Preserve the original ref/objects and failed progress, copy only the
+required objects to an owned local publisher, and retry with command-local transport settings.
+The successful source push uses HTTP/1.1 and a 50 MiB post buffer; exact independent remote SHA
+readback establishes publication. This is one bounded recovery, not a general reliability claim.
+
 ## 2026-10-28 — Pin the executable selected by the application
 
 Fyralis's provider prefers the Mac app's bundled CLI before the shell PATH. In this publication
