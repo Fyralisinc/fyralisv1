@@ -18,6 +18,9 @@ dated journey entries are append-only and preserve what happened, including mist
   sheet/range/cell/character ceilings. Identity mismatch, duplicate sheet order, overlapping ranges,
   sparse-coordinate collapse and nonempty unformatted cells fail closed. HTTP, custody,
   permissions, canonical Evidence and lifecycle composition remain later boundaries.
+- C17A3c adds a pinned pure-Python PDF parser core. Bounded PDF bytes produce page-addressed text
+  blocks or explicit encrypted, malformed, OCR-required or limit-exceeded outcomes; no outcome
+  claims custody, access or Evidence. Blob acquisition and lifecycle composition remain later.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22235,3 +22238,11 @@ Validation: the five Sheets tests plus ten content-family tests pass; repository
 Drive regression and architecture gates are rerun at commit closeout. No reusable engineering
 lesson beyond the accepted explicit-coverage decision was introduced, so `learnings.md` is not
 edited.
+
+## 2026-10-28 — C17A3c proves bounded PDF interpretation
+
+Pinned `pypdf` 6.21.3 now provides deterministic page-text extraction under byte, page and
+character ceilings. Encrypted, malformed and image-only files remain explicit noncanonical
+outcomes instead of disappearing or blocking other files. This adds no provider I/O, custody,
+Evidence, OCR, access, lifecycle or Think behavior. Two provider-free tests cover text extraction,
+replay and all three principal parked outcomes; static and complete gates are recorded at closeout.

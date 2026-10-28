@@ -12133,3 +12133,11 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Evidence action and therefore cannot be mistaken for an authorized source read.
 - Evidence: five provider-free tests cover deterministic replay, Unicode, ordering, formulas,
   sparse coordinates, identity/index errors and cell/character bounds.
+
+## DEC-20261028-456 — PDF interpretation is bounded and non-authoritative
+
+- Status: accepted for local/provider-free C17A3c; blob custody, OCR and live behavior remain open.
+- Decision: use pinned `pypdf` page extraction with hard byte/page/character ceilings. Emit typed
+  encrypted, malformed, OCR-required and limit-exceeded outcomes; only parsed page text may later
+  enter canonical document normalization after separate custody and permission proof.
+- Evidence: deterministic synthetic PDF tests cover extracted text and parked outcomes.

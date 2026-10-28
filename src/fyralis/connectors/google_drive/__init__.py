@@ -47,6 +47,12 @@ from fyralis.connectors.google_drive.normalization import (
     GoogleDriveDocumentNormalizationError,
     normalize_google_drive_document_custody_v1,
 )
+from fyralis.connectors.google_drive.pdf import (
+    GoogleDrivePdfLimitsV1,
+    GoogleDrivePdfParseStatusV1,
+    GoogleDrivePdfParseV1,
+    parse_google_drive_pdf_v1,
+)
 from fyralis.connectors.google_drive.sheets import (
     GoogleDriveSheetLimitsV1,
     GoogleDriveSheetNormalizationError,
@@ -114,6 +120,9 @@ __all__ = [
     "GoogleDriveInventoryCoverageV1",
     "GoogleDriveLifecycleActionV1",
     "GoogleDriveMembershipResolutionV1",
+    "GoogleDrivePdfLimitsV1",
+    "GoogleDrivePdfParseStatusV1",
+    "GoogleDrivePdfParseV1",
     "GoogleDrivePermissionBindingV1",
     "GoogleDrivePermissionCustodyReceiptV1",
     "GoogleDrivePermissionDetailV1",
@@ -147,6 +156,7 @@ __all__ = [
     "google_drive_stable_inventory_digest_v1",
     "normalize_google_drive_document_custody_v1",
     "normalize_google_drive_sheet_response_v1",
+    "parse_google_drive_pdf_v1",
     "plan_google_drive_change_page_v1",
     "replay_google_drive_document_custody_v1",
     "replay_google_drive_permission_custody_v1",
