@@ -19,6 +19,7 @@ from .types import (
     FirefliesTranscriptCaptureResultV1,
     FirefliesTranscriptHydrationV1,
     FirefliesTranscriptReferenceV1,
+    fireflies_authority_digest_v1,
 )
 
 
@@ -31,18 +32,6 @@ def _canonical_bytes(value: object) -> bytes:
     ).encode()
 
 
-def _authority_digest(configuration: FirefliesInstallationConfigV1) -> str:
-    basis = {
-        "connector_installation_id": configuration.connector_installation_id,
-        "coverage_mode": configuration.coverage_mode,
-        "expected_user_id": configuration.expected_user_id,
-        "installation_generation": configuration.installation_generation,
-        "source_instance_id": configuration.source_instance_id,
-        "tenant_id": configuration.tenant_id,
-    }
-    return hashlib.sha256(_canonical_bytes(basis)).hexdigest()
-
-
 class _FirefliesCustodyPage:
     def __init__(
         self,
@@ -52,7 +41,7 @@ class _FirefliesCustodyPage:
         self.installation_generation = hydration.installation_generation
         self.raw_response = _canonical_bytes(
             {
-                "authority_sha256": _authority_digest(configuration),
+                "authority_sha256": fireflies_authority_digest_v1(configuration),
                 "discovered_created_at_milliseconds": (
                     hydration.discovered_created_at_milliseconds
                 ),
@@ -99,7 +88,7 @@ def capture_fireflies_transcript_v1(
     _assert_current_authority(configuration, current_configuration)
     page = _FirefliesCustodyPage(hydration, configuration)
     capture_basis = {
-        "authority_sha256": _authority_digest(configuration),
+        "authority_sha256": fireflies_authority_digest_v1(configuration),
         "provider_response_sha256": hydration.provider_response_digest,
         "transcript_id": hydration.transcript_id,
     }

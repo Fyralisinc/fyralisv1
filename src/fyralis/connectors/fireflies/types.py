@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+import hashlib
 import ipaddress
+import json
 import unicodedata
 from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from fyralis.connectors.http import EnvironmentSecretReferenceV1, SourceHttpLimitsV1
 from fyralis.connectors.runtime.types import RawCustodyReceiptV2
@@ -80,6 +82,19 @@ class FirefliesInstallationConfigV1(Contract):
         if not normalized.strip():
             raise ValueError("Fireflies identity cannot be blank")
         return normalized
+
+
+def fireflies_authority_digest_v1(configuration: FirefliesInstallationConfigV1) -> str:
+    basis = {
+        "connector_installation_id": configuration.connector_installation_id,
+        "coverage_mode": configuration.coverage_mode,
+        "expected_user_id": configuration.expected_user_id,
+        "installation_generation": configuration.installation_generation,
+        "source_instance_id": configuration.source_instance_id,
+        "tenant_id": configuration.tenant_id,
+    }
+    raw = json.dumps(basis, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(raw).hexdigest()
 
 
 class FirefliesPrincipalV1(Contract):
@@ -227,3 +242,31 @@ class FirefliesMeetingDossierV1(Contract):
     transcript_revision_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     analysis_revision_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None
     dossier_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
+class FirefliesActorReferenceV1(Contract):
+    reference_namespace: Literal["fireflies.user.id", "fireflies.user.email"]
+    reference_value: NonBlank
+    roles: tuple[
+        Literal[
+            "attendee",
+            "fireflies_user",
+            "organizer",
+            "participant",
+            "provider_user",
+            "workspace_user",
+        ],
+        ...,
+    ]
+    display_name: str | None = None
+
+    @model_validator(mode="after")
+    def stable_identity_only(self) -> FirefliesActorReferenceV1:
+        if not self.roles or tuple(sorted(set(self.roles))) != self.roles:
+            raise ValueError("Fireflies actor roles must be unique and sorted")
+        if self.reference_namespace == "fireflies.user.email" and (
+            self.reference_value != self.reference_value.casefold()
+            or self.reference_value.count("@") != 1
+        ):
+            raise ValueError("Fireflies actor email must be canonical")
+        return self

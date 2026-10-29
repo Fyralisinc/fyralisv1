@@ -25,6 +25,7 @@ class ObjectKind(StrEnum):
     SYSTEM = "system"
     DOCUMENT = "document"
     REPOSITORY = "repository"
+    MEETING = "meeting"
     OTHER = "other"
 
 

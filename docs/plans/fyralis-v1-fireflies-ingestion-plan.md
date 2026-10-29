@@ -450,10 +450,13 @@ src/fyralis/connectors/fireflies/
   discovery.py      date-window manifests and transcript-ID discovery
   custody.py        Fireflies raw-resource identities and replay validation
   normalization.py  meeting dossier and deterministic transcript sections
-  adapter.py        NormalizedEnvelopeV1/EvidenceCandidate mapping
   access.py         complete source access facts and fail-closed conversion
   lifecycle.py      transcript/summary/reprocessed/current-head transitions
   governed.py       shared runtime acquisition/normalization composition
+
+src/fyralis/connectors/fireflies_documents.py
+                    dossier-to-shared-document adaptation; kept outside the source-only package
+                    because it depends on canonical Evidence document contracts
 ```
 
 Files should be introduced only in the boundary that exercises them; this map is not permission to
@@ -558,13 +561,16 @@ load is not a deployed throughput claim.
 Each boundary is one reviewable local commit. Tests precede its smallest implementation. FF-live
 and FF-think are separate gates; live source access does not authorize model egress.
 
-Implementation status on 2026-10-29: FF1-local through FF3-local are complete. FF2 activates only
+Implementation status on 2026-10-29: FF1-local through FF4-local are complete. FF2 activates only
 `fyralis.v1.raw.fireflies`; normalized/control/DLQ Fireflies topics remain absent until a boundary
 implements their producers and consumers. FF3 revalidates exact custody and produces a typed
 meeting dossier with bounded transcript sections, separately attributed provider analysis and
-independent transcript/analysis/dossier revisions. No `NormalizedEnvelopeV1`, canonical Evidence,
-Object, authorization or readiness effect exists yet. Expiring media URLs, plan-gated analytics
-and arbitrary AI App output remain excluded.
+independent transcript/analysis/dossier revisions. FF4 maps only the human transcript revision into
+the shared structural document path, durably stores its sections pending access and binds them to
+one exact Meeting Object. Stable actor identifiers remain guarded references rather than automatic
+Person Objects. The grounding-only entitlement is not a provider-access claim: no ordinary company
+principal can see the sections, and no generic route/readiness effect exists before FF5. Expiring
+media URLs, plan-gated analytics and arbitrary AI App output remain excluded.
 
 ## 17. Approved architectural defaults
 

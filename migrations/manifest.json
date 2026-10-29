@@ -23,7 +23,8 @@
         "objects/004_merges.sql",
         "objects/005_historical_cutoff_integrity.sql",
         "objects/006_evidence_object_postings.sql",
-        "objects/007_repository_kind.sql"
+        "objects/007_repository_kind.sql",
+        "objects/008_meeting_kind.sql"
       ]
     },
     {

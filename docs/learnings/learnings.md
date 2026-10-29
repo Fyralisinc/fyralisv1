@@ -7568,3 +7568,15 @@ Future guardrail: when a provider supplies redundant identity, time or revision 
 their representation and require agreement before canonicalization. Correct an inconsistent test
 fixture rather than weakening the production check; quarantine inconsistent live input instead of
 guessing which field is authoritative.
+
+## LRN-20261029-INGESTION-170 — Internal grounding authority is not source access authority
+
+A canonical section must be visible to the principal that binds it to an exact source Object, but
+that implementation requirement does not prove that any company user may read the source. Reusing
+an ordinary tenant principal at this stage would silently turn incomplete access knowledge into a
+positive authorization decision.
+
+Future guardrail: when durable projection must precede complete access qualification, use one
+deterministic internal-only entitlement for the smallest trusted operation, keep all user routes
+pending and require the later access boundary to replace it from complete current source facts.
+Never interpret an internal projection/grounding entitlement as provider-derived visibility.

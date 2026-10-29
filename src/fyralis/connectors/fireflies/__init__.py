@@ -14,6 +14,7 @@ from fyralis.connectors.fireflies.errors import (
 from fyralis.connectors.fireflies.normalization import normalize_fireflies_transcript_capture_v1
 from fyralis.connectors.fireflies.types import (
     FirefliesAcquisitionLimitsV1,
+    FirefliesActorReferenceV1,
     FirefliesCoverageModeV1,
     FirefliesInstallationConfigV1,
     FirefliesMeetingAttendanceV1,
@@ -30,6 +31,7 @@ from fyralis.connectors.fireflies.types import (
     FirefliesTranscriptHydrationV1,
     FirefliesTranscriptReferenceV1,
     FirefliesTranscriptSectionV1,
+    fireflies_authority_digest_v1,
     validate_fireflies_api_url,
 )
 
@@ -37,6 +39,7 @@ __all__ = [
     "FirefliesAccessOrExistenceUnknown",
     "FirefliesAcquisitionError",
     "FirefliesAcquisitionLimitsV1",
+    "FirefliesActorReferenceV1",
     "FirefliesAuthenticationError",
     "FirefliesCoverageModeV1",
     "FirefliesGraphQLClientV1",
@@ -59,6 +62,7 @@ __all__ = [
     "FirefliesTranscriptReferenceV1",
     "FirefliesTranscriptSectionV1",
     "capture_fireflies_transcript_v1",
+    "fireflies_authority_digest_v1",
     "fireflies_transcript_query_digest_v1",
     "normalize_fireflies_transcript_capture_v1",
     "validate_fireflies_api_url",

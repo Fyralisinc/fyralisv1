@@ -6,14 +6,14 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Fireflies FF3-local is complete. Exact FF2 captures now normalize into one typed meeting dossier
-  with separate meeting/attendance metadata, human transcript sentences, bounded stable-span
-  transcript sections and explicitly attributed provider analysis. Transcript, provider-analysis
-  and whole-dossier revisions are independent; exact authority, provider-response and raw-capture
-  digests remain attached as custody lineage. Replay, Unicode, long-duration, local-edit,
-  recurring-occurrence, missing-speaker, nullable-provider and redundant-clock tests pass.
-  NormalizedEnvelope/Evidence projection, Meeting Objects, access conversion, webhooks, live
-  credentials and Think remain outside FF3.
+- Fireflies FF4-local is complete. Exact FF3 dossiers now adapt to the shared canonical document
+  contract, persist transcript sections as durable pending Evidence and register/bind one typed
+  Meeting Object by exact Fireflies transcript ID. Stable provider IDs/emails become guarded actor
+  references; display names alone never create Person identity. A grounding-only principal permits
+  exact internal binding while ordinary company principals remain unable to see the Evidence, and
+  neither generic routes nor readiness work are produced. Provider analysis remains separate and
+  summary-only changes leave the human transcript document unchanged. Complete Fireflies access
+  conversion, webhooks, live credentials and Think remain outside FF4.
 - C17A3a starts the approved mixed-content Drive completion without changing the proven Docs or
   lifecycle path. Every exact root-inventory member now receives one deterministic content-family
   manifest: Google Doc, Google Sheet, PDF, text, folder, shortcut or explicit unsupported. One
@@ -22941,3 +22941,44 @@ stale migration/recovery and retained evaluation/script expectations, and no Fir
 Nine additional stale node IDs in pytest's `lastfailed` cache no longer exist at FF2 or FF3 and are
 not counted as executed failures. All changed Python files are formatted and `git diff --check`
 passes.
+
+## 2026-10-29 — FF4-local stores and exactly grounds meetings without granting access
+
+Tests were written first for deterministic dossier-to-document adaptation, a source-grounded
+Meeting claim, stable actor references, summary-only replay, authority substitution, durable
+projection, exact Object binding, ordinary-principal invisibility and tamper-before-write. The
+smallest implementation now sends only the human transcript through the shared structural document
+path, registers one typed Meeting Object by exact Fireflies transcript ID and binds every inserted
+section to it. Provider-generated analysis remains outside this revision and display names alone do
+not create actor identity.
+
+Review caught two architectural/release issues before commit. The first adapter location violated
+the source-only `connectors/fireflies` dependency rule because canonical document contracts belong
+to Evidence; it now lives at the connector-component boundary in `fireflies_documents.py`, while
+the source package stays Evidence-free. Adding the Meeting Object kind also changed the migration
+bundle, so every active release hash/count/digest consumer was reconciled rather than leaving the
+suite's historical migration drift in place.
+
+Lifecycle accounting:
+
+- Added: one Fireflies document adapter, one fail-closed projection service, typed actor/document/
+  receipt contracts, one Meeting Object-kind migration and pure plus disposable-PostgreSQL tests.
+- Modified: the public Fireflies/connector surfaces, primary Object-claim vocabulary, public API
+  snapshot, migration/release locks and Fireflies/product/learning records.
+- Superseded: the private custody-only authority-digest helper is replaced by one public exact
+  helper; no persisted contract or runtime path is superseded.
+- Retired or deleted: the temporary forbidden nested adapter location was removed before commit;
+  no compatibility path, dual writer, historical migration or receipt was removed.
+- Preserved: FF1-FF3 acquisition/custody/dossier behavior, shared document projection semantics,
+  existing Evidence digest behavior, sole readiness authority and unchanged Think batching.
+- No change: provider privacy/share conversion, webhook/lifecycle ingestion, normalized Kafka
+  stages, live credentials/data, deployment, model behavior or Think activation.
+- Deferred: no new TODO. FF5 remains the planned complete access-conversion boundary.
+
+Validation: all focused Fireflies tests pass. A fresh disposable pgvector/PostgreSQL instance
+applied all 83 migrations and passed Fireflies projection/replay/tamper plus the complete Evidence
+and Object regression sets; the container and socket were removed afterward. Architecture, public
+contract snapshot, release/migration contract tests, scoped Ruff format/lint, strict mypy and diff
+checks pass. The complete suite remains explicitly non-green at 118 failures, 1,843 passes and 828
+skips; the failures remain in missing retained evaluation/script artifacts and frozen historical
+expectations, with no Fireflies, Evidence, Object, migration or release-contract failure.

@@ -139,14 +139,16 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "file_shared_in_channel",
         "document_is_notion_page",
         "document_is_google_drive_file",
+        "meeting_is_fireflies_transcript",
     ]
-    object_kind: Literal["project", "repository", "document", "other"]
+    object_kind: Literal["project", "repository", "document", "meeting", "other"]
     reference_namespace: Literal[
         "jira.project.id",
         "github.repository.id",
         "slack.channel.id",
         "notion.page.id",
         "google_drive.file.id",
+        "fireflies.transcript.id",
     ]
     reference_value: NonBlank
 
@@ -173,6 +175,13 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
                 or self.relationship != "document_is_google_drive_file"
             ):
                 raise ValueError("Google Drive primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "fireflies.transcript.id":
+            if (
+                self.object_kind != "meeting"
+                or self.relationship != "meeting_is_fireflies_transcript"
+            ):
+                raise ValueError("Fireflies primary Object claim fields do not match")
             return self
         if self.object_kind != "repository" or self.relationship not in {
             "repository_is_primary_subject",

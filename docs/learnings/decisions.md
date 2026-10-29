@@ -12333,3 +12333,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   formatting a semantic change. FF4 must preserve these distinctions when creating Evidence.
 - Evidence: deterministic long/edited/Unicode/recurring/missing-speaker tests, independent summary
   revision tests, exact-custody-versus-semantic replay tests and the public contract snapshot.
+
+## DEC-20261029-467 — Ground stored Fireflies transcripts without inventing provider access
+
+- Status: accepted for local/provider-free FF4; complete provider access remains an FF5 gate.
+- Context: exact Meeting Object binding requires the newly stored Evidence to be visible to the
+  binding principal, but FF4 has not yet qualified Fireflies privacy, sharing or team coverage.
+  Tenant-wide or ordinary-user access would turn an internal grounding need into a false source
+  authorization claim.
+- Decision: adapt the human transcript through the shared structural-document contract and assign
+  one deterministic grounding-only principal derived from trusted installation authority. Persist
+  a fine-grained entitlement containing only that principal, register one typed Meeting Object by
+  exact transcript ID and bind every newly inserted transcript section to it. Carry stable actor
+  IDs/emails as guarded references; do not create Person Objects from display names. Keep provider
+  analysis outside the human transcript revision.
+- Consequences: FF4 can prove durable pending storage, replay and exact source grounding while
+  ordinary company principals see nothing and no generic route/readiness work exists. FF5 must
+  replace the grounding-only entitlement with a complete current provider-derived entitlement
+  before any route may be released. No parallel Evidence writer or readiness authority is added.
+- Evidence: pure adaptation tests, fresh disposable-pgvector projection/replay and tamper tests,
+  ordinary-principal invisibility assertions, pending-only outbox assertions, architecture and
+  public-contract checks.
