@@ -7744,3 +7744,16 @@ examples and do not belong in durable connector contracts.
 Future guardrail: model only the minimum authorization state needed to drive the UI. Wrap ephemeral
 login links as secrets, never model entered codes or passwords, persist only secret references and
 the verified provider account identity, and keep process errors free of provider response bodies.
+
+## LRN-20261029-INGESTION-185 — Account-wide streams must be scoped before raw custody
+
+A user-account client may receive updates for every dialog visible to that account even when the
+installation selected only a subset. Storing the complete account stream and filtering during
+normalization would already custody excluded DM or group content and make source selection a false
+boundary.
+
+Future guardrail: require the provider adapter to emit exact per-resource pages or batches whose
+declared dialog identities are all inside current installation authority, then verify that binding
+again before raw custody. Preserve the selected exact payload without interpreting it at custody;
+cross-check its internal semantics during deterministic normalization. Never use downstream access
+filtering to justify over-collection upstream.

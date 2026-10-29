@@ -1,0 +1,19 @@
+{
+  "account_user_id": 900000001,
+  "complete": true,
+  "dialogs": [
+    {
+      "archived": false,
+      "chat_id": -100104,
+      "has_protected_content": true,
+      "is_forum": false,
+      "kind": "channel",
+      "title": "Atlas Announcements",
+      "username": "atlas_announcements"
+    }
+  ],
+  "method": "dialog_page",
+  "next_cursor": null,
+  "protocol_version": 1,
+  "request_cursor": "dialogs:1"
+}

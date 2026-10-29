@@ -27,6 +27,7 @@ _SOURCES = (
     "jira",
     "notion",
     "slack",
+    "telegram",
 )
 _STAGES = ("raw", "normalized", "control", "dlq")
 _SOURCE_STAGES = {
@@ -38,6 +39,7 @@ _SOURCE_STAGES = {
     "jira": frozenset(_STAGES),
     "notion": frozenset(_STAGES),
     "slack": frozenset(_STAGES),
+    "telegram": frozenset({"raw"}),
 }
 _TOPIC_PREFIX = "fyralis.v1."
 

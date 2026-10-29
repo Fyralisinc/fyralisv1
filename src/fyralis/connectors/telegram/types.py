@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import base64
+import binascii
 import hashlib
 import json
 import unicodedata
@@ -13,6 +15,8 @@ from fyralis.foundation import Contract, PrincipalId, SourceInstanceId, TenantId
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=4096, pattern=r"\S")]
 PositiveInteger = Annotated[int, Field(ge=1)]
+Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+Base64Payload = Annotated[str, Field(min_length=1, max_length=67_108_864, pattern=r"\S")]
 TelegramUserId = Annotated[int, Field(ge=1, le=9_007_199_254_740_991)]
 TelegramChatId = Annotated[
     int,
@@ -144,11 +148,14 @@ class TelegramDialogV1(Contract):
 
 
 class TelegramDialogPageV1(Contract):
+    installation_generation: PositiveInteger
     account_user_id: TelegramUserId
     request_cursor: NonBlank | None
     next_cursor: NonBlank | None
     complete: bool
     dialogs: tuple[TelegramDialogV1, ...]
+    raw_response: bytes
+    raw_digest: Sha256Hex
 
     @field_validator("dialogs")
     @classmethod
@@ -166,9 +173,17 @@ class TelegramDialogPageV1(Contract):
             raise ValueError("Telegram dialog completion and continuation disagree")
         return self
 
+    @model_validator(mode="after")
+    def raw_digest_matches_bytes(self) -> TelegramDialogPageV1:
+        if hashlib.sha256(self.raw_response).hexdigest() != self.raw_digest:
+            raise ValueError("Telegram dialog page raw digest does not match bytes")
+        return self
+
 
 class TelegramOnboardingLimitsV1(Contract):
     max_dialogs_per_page: Annotated[int, Field(ge=1, le=100_000)] = 10_000
+    max_history_items_per_page: Annotated[int, Field(ge=1, le=100_000)] = 1_000
+    max_updates_per_batch: Annotated[int, Field(ge=1, le=100_000)] = 10_000
     max_process_response_bytes: Annotated[int, Field(ge=1024, le=67_108_864)] = 8_388_608
 
 
@@ -422,17 +437,28 @@ class TelegramProcessMethodV1(StrEnum):
     AUTHORIZATION_STATE = "authorization_state"
     ACCOUNT_IDENTITY = "account_identity"
     DIALOG_PAGE = "dialog_page"
+    HISTORY_PAGE = "history_page"
+    UPDATE_BATCH = "update_batch"
 
 
 class TelegramProcessCommandV1(Contract):
     protocol_version: Literal[1] = 1
     method: TelegramProcessMethodV1
+    chat_id: TelegramChatId | None = None
     cursor: NonBlank | None = None
 
     @model_validator(mode="after")
-    def cursor_is_dialog_only(self) -> TelegramProcessCommandV1:
-        if self.cursor is not None and self.method is not TelegramProcessMethodV1.DIALOG_PAGE:
-            raise ValueError("Telegram process cursor is valid only for dialog pages")
+    def request_coordinates_match_method(self) -> TelegramProcessCommandV1:
+        if (self.chat_id is not None) != (self.method is TelegramProcessMethodV1.HISTORY_PAGE):
+            raise ValueError("Telegram process chat identity is valid only for history pages")
+        if self.chat_id is not None:
+            _chat_id(self.chat_id)
+        if self.cursor is not None and self.method not in {
+            TelegramProcessMethodV1.DIALOG_PAGE,
+            TelegramProcessMethodV1.HISTORY_PAGE,
+            TelegramProcessMethodV1.UPDATE_BATCH,
+        }:
+            raise ValueError("Telegram process cursor is not valid for this method")
         return self
 
 
@@ -457,14 +483,132 @@ class TelegramDialogPageResponseV1(Contract):
     complete: bool
     dialogs: tuple[TelegramDialogV1, ...]
 
-    def to_page(self) -> TelegramDialogPageV1:
+    def to_page(
+        self,
+        *,
+        installation_generation: int,
+        raw_response: bytes,
+    ) -> TelegramDialogPageV1:
         return TelegramDialogPageV1(
+            installation_generation=installation_generation,
             account_user_id=self.account_user_id,
             request_cursor=self.request_cursor,
             next_cursor=self.next_cursor,
             complete=self.complete,
             dialogs=self.dialogs,
+            raw_response=raw_response,
+            raw_digest=hashlib.sha256(raw_response).hexdigest(),
         )
+
+
+class TelegramRawPageResponseV1(Contract):
+    protocol_version: Literal[1]
+    method: Literal[
+        TelegramProcessMethodV1.HISTORY_PAGE,
+        TelegramProcessMethodV1.UPDATE_BATCH,
+    ]
+    account_user_id: TelegramUserId
+    chat_id: TelegramChatId | None
+    chat_ids: Annotated[tuple[TelegramChatId, ...], Field(max_length=100_000)] = ()
+    request_cursor: NonBlank | None
+    next_cursor: NonBlank | None
+    complete: bool
+    item_count: Annotated[int, Field(ge=0, le=100_000)]
+    provider_payload_base64: Base64Payload
+    provider_payload_sha256: Sha256Hex
+
+    @field_validator("chat_id")
+    @classmethod
+    def chat_identity_is_nonzero(cls, value: int | None) -> int | None:
+        return None if value is None else _chat_id(value)
+
+    @field_validator("chat_ids")
+    @classmethod
+    def chat_identities_are_nonzero_unique_sorted(cls, values: tuple[int, ...]) -> tuple[int, ...]:
+        normalized = tuple(_chat_id(value) for value in values)
+        if len(normalized) != len(set(normalized)) or normalized != tuple(sorted(normalized)):
+            raise ValueError("Telegram update chat identities must be unique and sorted")
+        return normalized
+
+    @model_validator(mode="after")
+    def page_metadata_is_coherent(self) -> TelegramRawPageResponseV1:
+        if self.complete != (self.next_cursor is None):
+            raise ValueError("Telegram raw page completion and continuation disagree")
+        if self.method is TelegramProcessMethodV1.HISTORY_PAGE:
+            if self.chat_id is None or self.chat_ids:
+                raise ValueError("Telegram history page requires exactly one dialog identity")
+        elif self.chat_id is not None or (self.item_count > 0 and not self.chat_ids):
+            raise ValueError("Telegram update batch requires its touched dialog identities")
+        try:
+            payload = base64.b64decode(self.provider_payload_base64, validate=True)
+        except (ValueError, binascii.Error) as error:
+            raise ValueError("Telegram provider payload is not valid base64") from error
+        if hashlib.sha256(payload).hexdigest() != self.provider_payload_sha256:
+            raise ValueError("Telegram provider payload digest does not match bytes")
+        return self
+
+    def to_page(
+        self,
+        *,
+        installation_generation: int,
+        raw_response: bytes,
+    ) -> TelegramRawResourcePageV1:
+        return TelegramRawResourcePageV1(
+            installation_generation=installation_generation,
+            account_user_id=self.account_user_id,
+            method=self.method,
+            chat_id=self.chat_id,
+            chat_ids=self.chat_ids,
+            request_cursor=self.request_cursor,
+            next_cursor=self.next_cursor,
+            complete=self.complete,
+            item_count=self.item_count,
+            raw_response=raw_response,
+            raw_digest=hashlib.sha256(raw_response).hexdigest(),
+        )
+
+
+class TelegramRawResourcePageV1(Contract):
+    installation_generation: PositiveInteger
+    account_user_id: TelegramUserId
+    method: Literal[
+        TelegramProcessMethodV1.HISTORY_PAGE,
+        TelegramProcessMethodV1.UPDATE_BATCH,
+    ]
+    chat_id: TelegramChatId | None
+    chat_ids: tuple[TelegramChatId, ...]
+    request_cursor: NonBlank | None
+    next_cursor: NonBlank | None
+    complete: bool
+    item_count: Annotated[int, Field(ge=0, le=100_000)]
+    raw_response: bytes
+    raw_digest: Sha256Hex
+
+    @field_validator("chat_id")
+    @classmethod
+    def chat_identity_is_nonzero(cls, value: int | None) -> int | None:
+        return None if value is None else _chat_id(value)
+
+    @field_validator("chat_ids")
+    @classmethod
+    def chat_identities_are_nonzero_unique_sorted(cls, values: tuple[int, ...]) -> tuple[int, ...]:
+        normalized = tuple(_chat_id(value) for value in values)
+        if len(normalized) != len(set(normalized)) or normalized != tuple(sorted(normalized)):
+            raise ValueError("Telegram resource chat identities must be unique and sorted")
+        return normalized
+
+    @model_validator(mode="after")
+    def page_metadata_and_raw_digest_are_coherent(self) -> TelegramRawResourcePageV1:
+        if self.complete != (self.next_cursor is None):
+            raise ValueError("Telegram raw resource completion and continuation disagree")
+        if self.method is TelegramProcessMethodV1.HISTORY_PAGE:
+            if self.chat_id is None or self.chat_ids:
+                raise ValueError("Telegram history resource requires exactly one dialog identity")
+        elif self.chat_id is not None or (self.item_count > 0 and not self.chat_ids):
+            raise ValueError("Telegram update resource requires its touched dialog identities")
+        if hashlib.sha256(self.raw_response).hexdigest() != self.raw_digest:
+            raise ValueError("Telegram raw resource page digest does not match bytes")
+        return self
 
 
 def telegram_process_command_bytes_v1(command: TelegramProcessCommandV1) -> bytes:

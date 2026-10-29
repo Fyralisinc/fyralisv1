@@ -1,0 +1,19 @@
+{
+  "account_user_id": 900000001,
+  "complete": false,
+  "dialogs": [
+    {
+      "archived": false,
+      "chat_id": -100103,
+      "has_protected_content": false,
+      "is_forum": true,
+      "kind": "supergroup",
+      "title": "Atlas Partnerships",
+      "username": "atlas_partnerships"
+    }
+  ],
+  "method": "dialog_page",
+  "next_cursor": "dialogs:1",
+  "protocol_version": 1,
+  "request_cursor": null
+}

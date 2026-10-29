@@ -1,6 +1,12 @@
 from fyralis.connectors.telegram.client import (
+    TelegramAcquisitionClientV1,
     TelegramOnboardingClientV1,
     TelegramProcessTransportV1,
+)
+from fyralis.connectors.telegram.custody import (
+    capture_telegram_dialog_page_v1,
+    capture_telegram_history_page_v1,
+    capture_telegram_update_batch_v1,
 )
 from fyralis.connectors.telegram.errors import (
     TelegramAcquisitionError,
@@ -21,6 +27,7 @@ from fyralis.connectors.telegram.types import (
     TelegramOnboardingLimitsV1,
     TelegramProcessCommandV1,
     TelegramProcessMethodV1,
+    TelegramRawResourcePageV1,
     TelegramSelectedDialogV1,
     finalize_telegram_installation_v1,
     select_telegram_dialogs_v1,
@@ -30,6 +37,7 @@ from fyralis.connectors.telegram.types import (
 
 __all__ = [
     "TelegramAccountIdentityV1",
+    "TelegramAcquisitionClientV1",
     "TelegramAcquisitionError",
     "TelegramAuthorizationStateKindV1",
     "TelegramAuthorizationStateV1",
@@ -47,7 +55,11 @@ __all__ = [
     "TelegramProcessCommandV1",
     "TelegramProcessMethodV1",
     "TelegramProcessTransportV1",
+    "TelegramRawResourcePageV1",
     "TelegramSelectedDialogV1",
+    "capture_telegram_dialog_page_v1",
+    "capture_telegram_history_page_v1",
+    "capture_telegram_update_batch_v1",
     "finalize_telegram_installation_v1",
     "select_telegram_dialogs_v1",
     "telegram_authority_digest_v1",

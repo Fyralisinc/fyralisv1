@@ -1,8 +1,8 @@
 # Fyralis V1 Telegram ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** TG0 accepted and TG1-local provider-free contracts complete; no TDLib runtime,
-  Telegram provider access, session persistence, canonical ingestion or model route is authorized
+- **Status:** TG0 accepted and TG1–TG2-local provider-free contracts/raw custody complete; no TDLib
+  runtime, Telegram provider access, session persistence, normalization or model route is authorized
 - **Target:** regular Telegram cloud chats visible to explicitly connected user accounts, using the
   user-account API through TDLib; provider-free qualification first
 - **Governing product plan:**
@@ -556,7 +556,7 @@ counts. Synthetic throughput is not a provider-rate or production-capacity claim
 | --- | --- | --- |
 | TG0 — accepted | Source/onboarding architecture, semantic model, operation matrix and terms gate | Accepted by the requesting project/change owner on 2026-10-29; no provider or model authority |
 | TG1-local — locally complete | Disabled installation/account authority, authorization-state contracts, strict client port and mock process protocol | QR/code/2FA states, secret omission, exact human account identity, bulk dialog inventory and generation fencing pass against immutable fixtures; no session/runtime dependency |
-| TG2-local | Exact dialog inventory/history/update custody through shared raw S3/Kafka | Pagination, live/backfill duplicate, partial publish, restart and generation fences; no Evidence |
+| TG2-local — locally complete | Exact dialog inventory/history/update custody through shared raw S3/Kafka | Closed paginated process responses, selected-dialog update filtering, exact bytes, live/backfill overlap, duplicate/partial-publish restart, collision and generation fences pass; only the raw topic is active and no Evidence exists |
 | TG3-local | Deterministic message/relationship normalization | Authors, edits, replies/topics/forwards/albums/reactions/polls/service events, stable split digests and bounds |
 | TG4-local | Canonical message documents, dialog/topic Objects and guarded actors | Durable pending Evidence/receipt and exact grounding; all routes remain unclaimable |
 | TG5-local | Account/dialog consent, audience entitlements and visible-only multi-account fusion | Deselect/DM-consent/session/access/generation narrowing hides stored Evidence; unknown membership fails closed |
@@ -645,11 +645,12 @@ those later gates.
 - existing retrieval and Think batching; and
 - historical migrations, receipts, fixtures and failed-run artifacts.
 
-### No change through TG1-local
+### No change through TG2-local
 
-The provider-free contract package and tests are new. Schemas, migrations, runtime dependencies,
-deployed configuration, credentials, provider access, session storage, raw custody, Kafka/S3,
-Evidence, Objects, access, routes, retrieval, models and Think are unchanged.
+The provider-free contract/custody package, tests and disposable local raw-topic manifest are new.
+Schemas, migrations, runtime dependencies, credentials, provider access, session storage,
+normalization, Evidence, Objects, access, routes, retrieval, models and Think are unchanged. No
+deployed worker or concrete TDLib/Kafka/S3 client is composed by Telegram.
 
 ## 18. Official research sources
 
