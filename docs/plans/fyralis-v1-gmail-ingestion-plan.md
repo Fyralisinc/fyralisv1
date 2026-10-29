@@ -1,7 +1,7 @@
 # Fyralis V1 Gmail ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** GM1-local and GM2-local are implemented and provider-free qualified; later boundaries remain
+- **Status:** GM1-local through GM3-local are implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass
 - **Target:** Gmail API v1, read-only mailbox ingestion
 - **Governing product plan:**
@@ -272,14 +272,12 @@ Every returned excerpt retains mailbox, message, thread, body-part and attachmen
 ## 11. Package dependency graph
 
 ```text
-fyralis.connectors.gmail.types
-  <- client
-  <- custody
-  <- mime
-  <- normalizer
-  <- adapter
-  <- access
-  <- governed
+fyralis.connectors.gmail.types/errors
+  <- client <- custody
+  <- normalization
+
+future, inactive paths:
+normalization <- adapter <- access <- governed
 
 fyralis.connectors.gmail may depend on:
   fyralis.ingestion contracts/command authority
@@ -349,7 +347,12 @@ history and generation rechecks. Exact message/body/attachment custody begins in
 provider bytes and creates no Evidence. GM2 reads one exact `format=FULL` message plus every
 attachment response issued by its bounded MIME tree, verifies identities/sizes and commits one
 atomic versioned bundle through the shared raw object-store and confirmed `fyralis.v1.raw.gmail`
-broker lane. No normalized/control/DLQ Gmail topics are active.
+broker lane. GM3 replays only that sealed bundle, verifies every embedded response and attachment,
+walks bounded MIME, prefers plain text inside an alternative, sanitizes HTML without network I/O,
+preserves authored/quoted/signature regions and emits separate content, mailbox-state, full
+semantic and raw-custody digests. Raw JSON formatting therefore cannot change message semantics,
+while label/history changes cannot masquerade as body changes. No normalized/control/DLQ Gmail
+topics are active, and no Evidence, Object, access, cursor or Think path consumes the dossier yet.
 
 ## 14. Replacement and cleanup lifecycle
 

@@ -2,7 +2,10 @@
   "files": {
     "attachment.json": "57586440e2b2a5ca5c2a838d9d5b9282a8c895fd27ae7e84e7d0f1f5e85900f3",
     "history_page.json": "fd88fdd2f2b4f5c877fbe28859b8984cca2f906d7273e4ddc9d7fecdf633cd97",
+    "message_alternative.json": "a556aad80b9e8188134457e32095ce2c07a33c7eb85b7517d516ca88091279f9",
     "message_full.json": "a767410d3a3d01b76aaffd2e10a25245a696ad8efb3d82be3d290efa593673a4",
+    "message_html.json": "cf62602d8dcd7b8be9f081a9d65de5b911e49f32f6aa59c9699cc729c233396b",
+    "message_normalization.json": "afed360423a89edf789df4e91afa364628a2ded3e326fcd9876c75293301dbe0",
     "messages_page.json": "2874eb4c98014429e6cde56fa908fc7fb96434cd8345a84a6c6af6cd3fe173af",
     "profile.json": "991ab4a8156b3aa70ec1b6c27ece6648cdae8d1814d8cabc7d7b27f3ecef08e9"
   },

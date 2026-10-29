@@ -8,3 +8,7 @@ class GmailHistoryExpired(GmailAcquisitionError):
 
 class GmailMalformedResponse(GmailAcquisitionError):
     """The provider response did not satisfy the selected closed contract."""
+
+
+class GmailNormalizationError(Exception):
+    """A sealed Gmail bundle could not be replayed into the closed semantic contract."""

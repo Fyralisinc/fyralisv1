@@ -9420,6 +9420,67 @@
     },
     "required": []
   },
+  "fyralis.connectors.gmail.types.GmailAttachmentDescriptorV1": {
+    "additionalProperties": false,
+    "properties": {
+      "attachment_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Attachment Id",
+        "type": "string"
+      },
+      "decoded_content_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Decoded Content Sha256",
+        "type": "string"
+      },
+      "decoded_size": {
+        "minimum": 0,
+        "title": "Decoded Size",
+        "type": "integer"
+      },
+      "filename": {
+        "maxLength": 4096,
+        "title": "Filename",
+        "type": "string"
+      },
+      "mime_type": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Mime Type",
+        "type": "string"
+      },
+      "ordinal": {
+        "minimum": 0,
+        "title": "Ordinal",
+        "type": "integer"
+      },
+      "part_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Part Id",
+        "type": "string"
+      },
+      "provider_response_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Provider Response Sha256",
+        "type": "string"
+      }
+    },
+    "required": [
+      "ordinal",
+      "part_id",
+      "attachment_id",
+      "filename",
+      "mime_type",
+      "decoded_size",
+      "decoded_content_sha256",
+      "provider_response_sha256"
+    ]
+  },
   "fyralis.connectors.gmail.types.GmailAttachmentHydrationV1": {
     "additionalProperties": false,
     "properties": {
@@ -9466,6 +9527,93 @@
       "mime_type",
       "provider_response",
       "provider_response_digest"
+    ]
+  },
+  "fyralis.connectors.gmail.types.GmailBodyBlockV1": {
+    "$defs": {
+      "GmailBodyRoleV1": {
+        "enum": [
+          "authored",
+          "quoted",
+          "signature"
+        ],
+        "title": "GmailBodyRoleV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "content": {
+        "maxLength": 64000000,
+        "minLength": 1,
+        "title": "Content",
+        "type": "string"
+      },
+      "first_line": {
+        "minimum": 1,
+        "title": "First Line",
+        "type": "integer"
+      },
+      "last_line": {
+        "minimum": 1,
+        "title": "Last Line",
+        "type": "integer"
+      },
+      "mime_type": {
+        "enum": [
+          "text/plain",
+          "text/html"
+        ],
+        "title": "Mime Type",
+        "type": "string"
+      },
+      "ordinal": {
+        "minimum": 0,
+        "title": "Ordinal",
+        "type": "integer"
+      },
+      "part_id": {
+        "maxLength": 2048,
+        "title": "Part Id",
+        "type": "string"
+      },
+      "role": {
+        "$ref": "#/$defs/GmailBodyRoleV1"
+      }
+    },
+    "required": [
+      "ordinal",
+      "part_id",
+      "mime_type",
+      "role",
+      "first_line",
+      "last_line",
+      "content"
+    ]
+  },
+  "fyralis.connectors.gmail.types.GmailHeaderV1": {
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "maxLength": 1000,
+        "title": "Name",
+        "type": "string"
+      },
+      "ordinal": {
+        "minimum": 0,
+        "title": "Ordinal",
+        "type": "integer"
+      },
+      "value": {
+        "maxLength": 1000000,
+        "title": "Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "ordinal",
+      "name",
+      "value"
     ]
   },
   "fyralis.connectors.gmail.types.GmailHistoryPageV1": {
@@ -10327,6 +10475,293 @@
       "receipt"
     ]
   },
+  "fyralis.connectors.gmail.types.GmailMessageDossierV1": {
+    "$defs": {
+      "GmailAttachmentDescriptorV1": {
+        "additionalProperties": false,
+        "properties": {
+          "attachment_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Attachment Id",
+            "type": "string"
+          },
+          "decoded_content_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Decoded Content Sha256",
+            "type": "string"
+          },
+          "decoded_size": {
+            "minimum": 0,
+            "title": "Decoded Size",
+            "type": "integer"
+          },
+          "filename": {
+            "maxLength": 4096,
+            "title": "Filename",
+            "type": "string"
+          },
+          "mime_type": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "ordinal": {
+            "minimum": 0,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "part_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Part Id",
+            "type": "string"
+          },
+          "provider_response_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Provider Response Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ordinal",
+          "part_id",
+          "attachment_id",
+          "filename",
+          "mime_type",
+          "decoded_size",
+          "decoded_content_sha256",
+          "provider_response_sha256"
+        ],
+        "title": "GmailAttachmentDescriptorV1",
+        "type": "object"
+      },
+      "GmailBodyBlockV1": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "maxLength": 64000000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "first_line": {
+            "minimum": 1,
+            "title": "First Line",
+            "type": "integer"
+          },
+          "last_line": {
+            "minimum": 1,
+            "title": "Last Line",
+            "type": "integer"
+          },
+          "mime_type": {
+            "enum": [
+              "text/plain",
+              "text/html"
+            ],
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "ordinal": {
+            "minimum": 0,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "part_id": {
+            "maxLength": 2048,
+            "title": "Part Id",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/$defs/GmailBodyRoleV1"
+          }
+        },
+        "required": [
+          "ordinal",
+          "part_id",
+          "mime_type",
+          "role",
+          "first_line",
+          "last_line",
+          "content"
+        ],
+        "title": "GmailBodyBlockV1",
+        "type": "object"
+      },
+      "GmailBodyRoleV1": {
+        "enum": [
+          "authored",
+          "quoted",
+          "signature"
+        ],
+        "title": "GmailBodyRoleV1",
+        "type": "string"
+      },
+      "GmailHeaderV1": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 1000,
+            "title": "Name",
+            "type": "string"
+          },
+          "ordinal": {
+            "minimum": 0,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "value": {
+            "maxLength": 1000000,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ordinal",
+          "name",
+          "value"
+        ],
+        "title": "GmailHeaderV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "attachments": {
+        "items": {
+          "$ref": "#/$defs/GmailAttachmentDescriptorV1"
+        },
+        "title": "Attachments",
+        "type": "array"
+      },
+      "body_blocks": {
+        "items": {
+          "$ref": "#/$defs/GmailBodyBlockV1"
+        },
+        "title": "Body Blocks",
+        "type": "array"
+      },
+      "content_revision_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Content Revision Sha256",
+        "type": "string"
+      },
+      "headers": {
+        "items": {
+          "$ref": "#/$defs/GmailHeaderV1"
+        },
+        "title": "Headers",
+        "type": "array"
+      },
+      "history_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "History Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "internal_date_milliseconds": {
+        "minimum": 0,
+        "title": "Internal Date Milliseconds",
+        "type": "integer"
+      },
+      "label_ids": {
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "title": "Label Ids",
+        "type": "array"
+      },
+      "mailbox_address": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Mailbox Address",
+        "type": "string"
+      },
+      "mailbox_state_revision_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Mailbox State Revision Sha256",
+        "type": "string"
+      },
+      "message_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Message Id",
+        "type": "string"
+      },
+      "message_response_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Message Response Sha256",
+        "type": "string"
+      },
+      "message_size_estimate": {
+        "minimum": 0,
+        "title": "Message Size Estimate",
+        "type": "integer"
+      },
+      "provider_snippet": {
+        "maxLength": 100000,
+        "title": "Provider Snippet",
+        "type": "string"
+      },
+      "raw_bundle_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Bundle Sha256",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "gmail-message-dossier-v1",
+        "default": "gmail-message-dossier-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "semantic_revision_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Semantic Revision Sha256",
+        "type": "string"
+      },
+      "thread_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Thread Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "installation_generation",
+      "mailbox_address",
+      "message_id",
+      "thread_id",
+      "history_id",
+      "internal_date_milliseconds",
+      "message_size_estimate",
+      "provider_snippet",
+      "label_ids",
+      "headers",
+      "body_blocks",
+      "attachments",
+      "message_response_sha256",
+      "content_revision_sha256",
+      "mailbox_state_revision_sha256",
+      "semantic_revision_sha256",
+      "raw_bundle_sha256"
+    ]
+  },
   "fyralis.connectors.gmail.types.GmailMessageHydrationV1": {
     "$defs": {
       "GmailAttachmentHydrationV1": {
@@ -10534,6 +10969,75 @@
       "message_id",
       "thread_id"
     ]
+  },
+  "fyralis.connectors.gmail.types.GmailNormalizationLimitsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "max_attachment_bytes": {
+        "default": 64000000,
+        "maximum": 1000000000,
+        "minimum": 1024,
+        "title": "Max Attachment Bytes",
+        "type": "integer"
+      },
+      "max_attachments": {
+        "default": 1000,
+        "maximum": 10000,
+        "minimum": 0,
+        "title": "Max Attachments",
+        "type": "integer"
+      },
+      "max_body_blocks": {
+        "default": 10000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Body Blocks",
+        "type": "integer"
+      },
+      "max_body_bytes": {
+        "default": 64000000,
+        "maximum": 512000000,
+        "minimum": 1024,
+        "title": "Max Body Bytes",
+        "type": "integer"
+      },
+      "max_headers": {
+        "default": 10000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Headers",
+        "type": "integer"
+      },
+      "max_message_response_bytes": {
+        "default": 64000000,
+        "maximum": 256000000,
+        "minimum": 1024,
+        "title": "Max Message Response Bytes",
+        "type": "integer"
+      },
+      "max_mime_depth": {
+        "default": 100,
+        "maximum": 1000,
+        "minimum": 1,
+        "title": "Max Mime Depth",
+        "type": "integer"
+      },
+      "max_mime_parts": {
+        "default": 10000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Mime Parts",
+        "type": "integer"
+      },
+      "max_raw_bundle_bytes": {
+        "default": 128000000,
+        "maximum": 512000000,
+        "minimum": 1024,
+        "title": "Max Raw Bundle Bytes",
+        "type": "integer"
+      }
+    },
+    "required": []
   },
   "fyralis.connectors.gmail.types.GmailProfileV1": {
     "additionalProperties": false,

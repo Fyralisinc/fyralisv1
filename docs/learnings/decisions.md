@@ -12502,3 +12502,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   silently replacing evidence.
 - Evidence: exact loopback message/attachment assertions, digest inspection, partial-publish replay,
   generation fencing, raw-only topic registry and shared custody regressions.
+
+## DEC-20261029-475 — Separate Gmail content, mailbox state and raw-custody revisions
+
+- Status: accepted for local/provider-free GM3; live provider shapes remain unqualified.
+- Context: Gmail may reserialize identical JSON, change labels/history without changing a body, or
+  deliver new body/attachment bytes under one mailbox occurrence. Treating raw bytes as message
+  semantics creates false revisions, while one digest for body and mailbox state hides which fact
+  changed. Quote/signature reduction can also erase legitimate evidence if it is destructive.
+- Decision: verify raw bundle/response digests as custody, then derive a content revision from
+  normalized headers, body regions, attachment content and stable occurrence coordinates. Derive a
+  separate mailbox-state revision from labels and history, and combine both into the full semantic
+  revision. Preserve every body region while applying only conservative authored, quoted and
+  signature labels. Prefer plain text only inside a MIME alternative; sanitize HTML locally and
+  never fetch remote resources.
+- Consequences: JSON formatting changes remain auditable without producing false semantic changes;
+  label-only transitions keep a stable content identity; later canonical projection can classify
+  exact change type. Quote/signature labels are hints, not deletion. Attachment interpretation,
+  access, grounding and routes remain later boundaries.
+- Evidence: immutable plain/HTML/Unicode/multipart fixtures, provider/outer JSON volatility tests,
+  label-only revision separation, digest/substitution/malformed/limit failures and strict public
+  contract snapshots.

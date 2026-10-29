@@ -4,7 +4,7 @@ import hashlib
 import ipaddress
 import unicodedata
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator, model_validator
@@ -289,3 +289,69 @@ class GmailMessageHydrationV1(Contract):
 class GmailMessageCaptureResultV1(Contract):
     hydration: GmailMessageHydrationV1
     receipt: RawCustodyReceiptV2
+
+
+class GmailNormalizationLimitsV1(Contract):
+    max_raw_bundle_bytes: Annotated[int, Field(ge=1_024, le=512_000_000)] = 128_000_000
+    max_message_response_bytes: Annotated[int, Field(ge=1_024, le=256_000_000)] = 64_000_000
+    max_mime_parts: Annotated[int, Field(ge=1, le=100_000)] = 10_000
+    max_mime_depth: Annotated[int, Field(ge=1, le=1_000)] = 100
+    max_headers: Annotated[int, Field(ge=1, le=100_000)] = 10_000
+    max_body_bytes: Annotated[int, Field(ge=1_024, le=512_000_000)] = 64_000_000
+    max_body_blocks: Annotated[int, Field(ge=1, le=100_000)] = 10_000
+    max_attachments: Annotated[int, Field(ge=0, le=10_000)] = 1_000
+    max_attachment_bytes: Annotated[int, Field(ge=1_024, le=1_000_000_000)] = 64_000_000
+
+
+class GmailBodyRoleV1(StrEnum):
+    AUTHORED = "authored"
+    QUOTED = "quoted"
+    SIGNATURE = "signature"
+
+
+class GmailHeaderV1(Contract):
+    ordinal: Annotated[int, Field(ge=0)]
+    name: Annotated[str, Field(max_length=1_000)]
+    value: Annotated[str, Field(max_length=1_000_000)]
+
+
+class GmailBodyBlockV1(Contract):
+    ordinal: Annotated[int, Field(ge=0)]
+    part_id: Annotated[str, Field(max_length=2_048)]
+    mime_type: Literal["text/plain", "text/html"]
+    role: GmailBodyRoleV1
+    first_line: Annotated[int, Field(ge=1)]
+    last_line: Annotated[int, Field(ge=1)]
+    content: Annotated[str, Field(min_length=1, max_length=64_000_000)]
+
+
+class GmailAttachmentDescriptorV1(Contract):
+    ordinal: Annotated[int, Field(ge=0)]
+    part_id: NonBlank
+    attachment_id: NonBlank
+    filename: Annotated[str, Field(max_length=4_096)]
+    mime_type: NonBlank
+    decoded_size: Annotated[int, Field(ge=0)]
+    decoded_content_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    provider_response_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
+class GmailMessageDossierV1(Contract):
+    schema_version: Literal["gmail-message-dossier-v1"] = "gmail-message-dossier-v1"
+    installation_generation: PositiveInteger
+    mailbox_address: Annotated[str, Field(min_length=3, max_length=320)]
+    message_id: NonBlank
+    thread_id: NonBlank
+    history_id: NonBlank
+    internal_date_milliseconds: Annotated[int, Field(ge=0)]
+    message_size_estimate: Annotated[int, Field(ge=0)]
+    provider_snippet: Annotated[str, Field(max_length=100_000)]
+    label_ids: tuple[NonBlank, ...]
+    headers: tuple[GmailHeaderV1, ...]
+    body_blocks: tuple[GmailBodyBlockV1, ...]
+    attachments: tuple[GmailAttachmentDescriptorV1, ...]
+    message_response_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    content_revision_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    mailbox_state_revision_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    semantic_revision_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    raw_bundle_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]

@@ -6,12 +6,14 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Gmail GM2-local is complete. The disabled installation contract selects exact mailboxes under
+- Gmail GM3-local is complete. The disabled installation contract selects exact mailboxes under
   user OAuth or domain-wide delegation with only `gmail.readonly`; each runtime credential is bound
   to one mailbox subject. The strict loopback client verifies that profile and reads bounded exact
   message/history pages with increasing cursor semantics and typed expiry. One full message and all
-  issued attachment responses now enter one exact atomic raw S3/Kafka bundle. MIME semantics,
-  Evidence, access release, live provider read, route and Think behavior remain absent.
+  issued attachment responses now enter one exact atomic raw S3/Kafka bundle. Replay verifies
+  every embedded digest and produces a bounded deterministic dossier with sanitized text/HTML,
+  preserved quote/signature regions, attachment content digests and separate content/mailbox/raw
+  revisions. Evidence, access release, live provider read, route and Think behavior remain absent.
 - Fireflies FF8-local is complete. Shared fenced acquisition now runs bounded live overlap and
   historical windows, custodies exact transcript-index request/response lineage before cursor
   advancement, resumes after custody without page refetch and never treats inaccessible absence as
@@ -23268,3 +23270,35 @@ Lifecycle accounting:
 Validation: focused Gmail, shared custody/Kafka, deployment-manifest, architecture and public-
 contract tests pass with only the two existing real-infrastructure tests skipped. Repository lint,
 format, strict typing, architecture, contract snapshot and diff integrity are the closeout gates.
+
+## 2026-10-29 — GM3-local proves deterministic bounded Gmail normalization
+
+Tests were written first and failed at collection because the dossier and normalizer did not yet
+exist. The implemented replay boundary accepts only the sealed GM2 bundle, rejects duplicate or
+unknown JSON fields, verifies the exact message and attachment response digests and rechecks every
+message/thread/history/attachment relationship before producing semantic output.
+
+The parser walks bounded MIME without I/O, chooses plain text only inside a multipart alternative,
+renders HTML to inert Unicode text, never fetches remote images or links and retains duplicate
+headers in provider order. Conservative quote and signature labels do not delete text. Attachment
+bytes remain uninterpreted but receive exact size and content-digest descriptors. Content,
+mailbox-state, whole-semantic and raw-custody revisions are distinct, so provider/outer JSON
+formatting is not a content change and a label-only update leaves the content revision stable.
+
+Lifecycle accounting:
+
+- Added: one replay-only Gmail normalization module, closed dossier/limit/body/header/attachment
+  contracts, three immutable sanitized fixtures and malformed/limit/volatility tests.
+- Modified: Gmail and connector public exports/snapshot, the Gmail plan and current-position record.
+- Superseded: no runtime path; GM2's opaque bundle now has its first semantic consumer.
+- Retired or deleted: nothing.
+- Preserved: GM1 acquisition, GM2 atomic custody, all non-Gmail sources, sole canonical
+  Evidence/Object/readiness writers, retrieval/Think batching and historical artifacts.
+- No change: schemas/migrations, deployed composition, normalized/control/DLQ topics, cursor
+  advancement, authorization, credentials/provider data, model calls and production claims.
+- Deferred: GM4 owns canonical message projection and exact source grounding; GM5-GM8 and live
+  qualification remain their existing plan gates. No new TODO is required.
+
+Validation: focused Gmail contracts/custody/normalization, architecture boundaries and public
+contract snapshots pass. Ruff and strict mypy pass for the changed Gmail surface. Broader suite
+status is reported separately and is never inferred from these focused checks.
