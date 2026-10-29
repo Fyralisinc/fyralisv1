@@ -1,4 +1,5 @@
 fyralis.v1.raw.fireflies
+fyralis.v1.raw.gmail
 fyralis.v1.raw.github
 fyralis.v1.normalized.github
 fyralis.v1.control.github

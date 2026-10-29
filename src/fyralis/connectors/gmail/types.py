@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import ipaddress
 import unicodedata
 from enum import StrEnum
@@ -9,6 +10,7 @@ from urllib.parse import urlsplit
 from pydantic import Field, field_validator, model_validator
 
 from fyralis.connectors.http import EnvironmentSecretReferenceV1, SourceHttpLimitsV1
+from fyralis.connectors.runtime import RawCustodyReceiptV2
 from fyralis.foundation import Contract, PrincipalId, SourceInstanceId, TenantId
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=4096, pattern=r"\S")]
@@ -250,3 +252,40 @@ class GmailHistoryPageV1(Contract):
         if not value.isascii() or not value.isdigit():
             raise ValueError("Gmail history ID is malformed")
         return value
+
+
+class GmailAttachmentHydrationV1(Contract):
+    part_id: NonBlank
+    attachment_id: NonBlank
+    filename: str
+    mime_type: NonBlank
+    provider_response: bytes
+    provider_response_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @model_validator(mode="after")
+    def response_digest_matches(self) -> GmailAttachmentHydrationV1:
+        if hashlib.sha256(self.provider_response).hexdigest() != self.provider_response_digest:
+            raise ValueError("Gmail attachment response digest does not match bytes")
+        return self
+
+
+class GmailMessageHydrationV1(Contract):
+    mailbox_address: Annotated[str, Field(min_length=3, max_length=320)]
+    message_id: NonBlank
+    thread_id: NonBlank
+    history_id: NonBlank
+    installation_generation: PositiveInteger
+    provider_response: bytes
+    provider_response_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    attachments: tuple[GmailAttachmentHydrationV1, ...]
+
+    @model_validator(mode="after")
+    def message_response_digest_matches(self) -> GmailMessageHydrationV1:
+        if hashlib.sha256(self.provider_response).hexdigest() != self.provider_response_digest:
+            raise ValueError("Gmail message response digest does not match bytes")
+        return self
+
+
+class GmailMessageCaptureResultV1(Contract):
+    hydration: GmailMessageHydrationV1
+    receipt: RawCustodyReceiptV2

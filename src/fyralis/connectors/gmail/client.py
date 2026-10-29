@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import base64
+import binascii
+import hashlib
 import time
 from collections.abc import Callable, Mapping
 from urllib.parse import quote
@@ -19,11 +22,13 @@ from fyralis.foundation import PrincipalId
 
 from .errors import GmailAcquisitionError, GmailHistoryExpired, GmailMalformedResponse
 from .types import (
+    GmailAttachmentHydrationV1,
     GmailHistoryPageV1,
     GmailHistoryRecordV1,
     GmailInstallationConfigV1,
     GmailLabelChangeV1,
     GmailMailboxV1,
+    GmailMessageHydrationV1,
     GmailMessagePageV1,
     GmailMessageReferenceV1,
     GmailProfileV1,
@@ -36,6 +41,7 @@ _HISTORY_FIELDS = (
     "labelsAdded(message(id,threadId),labelIds),"
     "labelsRemoved(message(id,threadId),labelIds)),nextPageToken,historyId"
 )
+_FULL_MESSAGE_FIELDS = "id,threadId,labelIds,snippet,historyId,internalDate,sizeEstimate,payload"
 
 
 def _exact_fields(
@@ -332,6 +338,158 @@ class GmailReadOnlyClientV1:
         )
         self._assert_current()
         return result
+
+    def hydrate_message(self, mailbox_address: str, message_id: str) -> GmailMessageHydrationV1:
+        mailbox = self._selected_mailbox(mailbox_address)
+        message_id = _nonblank_string(message_id, label="message ID", maximum=2048)
+        try:
+            response = self._get(
+                mailbox.email_address,
+                f"messages/{quote(message_id, safe='')}",
+                query={"format": "full", "fields": _FULL_MESSAGE_FIELDS},
+            )
+        except SourceAccessOrExistenceUnknown as error:
+            raise GmailAcquisitionError("Gmail message access or existence is unknown") from error
+        item = _exact_fields(
+            response.payload,
+            required=frozenset(
+                {
+                    "id",
+                    "threadId",
+                    "labelIds",
+                    "snippet",
+                    "historyId",
+                    "internalDate",
+                    "sizeEstimate",
+                    "payload",
+                }
+            ),
+            label="full message",
+        )
+        returned_id = _nonblank_string(item["id"], label="message ID")
+        if returned_id != message_id:
+            raise GmailMalformedResponse("Gmail returned a substituted message ID")
+        for field in ("historyId", "internalDate"):
+            marker = _nonblank_string(item[field], label=field)
+            if not marker.isascii() or not marker.isdigit():
+                raise GmailMalformedResponse(f"Gmail returned malformed {field}")
+        _nonnegative_integer(item["sizeEstimate"], label="message size estimate")
+        if type(item["snippet"]) is not str or len(item["snippet"]) > 100_000:
+            raise GmailMalformedResponse("Gmail returned malformed message snippet")
+        label_ids = item["labelIds"]
+        if type(label_ids) is not list or any(
+            type(value) is not str or not value for value in label_ids
+        ):
+            raise GmailMalformedResponse("Gmail returned malformed message labels")
+        references = self._attachment_references(item["payload"])
+        attachments: list[GmailAttachmentHydrationV1] = []
+        for part_id, attachment_id, filename, mime_type in references:
+            try:
+                attachment_response = self._get(
+                    mailbox.email_address,
+                    f"messages/{quote(message_id, safe='')}/attachments/"
+                    f"{quote(attachment_id, safe='')}",
+                    query={"fields": "size,data"},
+                )
+            except SourceAccessOrExistenceUnknown as error:
+                raise GmailAcquisitionError(
+                    "Gmail attachment access or existence is unknown"
+                ) from error
+            attachment_payload = _exact_fields(
+                attachment_response.payload,
+                required=frozenset({"size", "data"}),
+                label="attachment response",
+            )
+            size = _nonnegative_integer(attachment_payload["size"], label="attachment size")
+            data = _nonblank_string(
+                attachment_payload["data"], label="attachment data", maximum=90_000_000
+            )
+            try:
+                decoded = base64.urlsafe_b64decode(data + "=" * (-len(data) % 4))
+            except (ValueError, binascii.Error) as error:
+                raise GmailMalformedResponse("Gmail returned malformed attachment data") from error
+            if len(decoded) != size:
+                raise GmailMalformedResponse("Gmail attachment size does not match data")
+            attachments.append(
+                GmailAttachmentHydrationV1(
+                    part_id=part_id,
+                    attachment_id=attachment_id,
+                    filename=filename,
+                    mime_type=mime_type,
+                    provider_response=attachment_response.raw,
+                    provider_response_digest=hashlib.sha256(attachment_response.raw).hexdigest(),
+                )
+            )
+        self._assert_current()
+        return GmailMessageHydrationV1(
+            mailbox_address=mailbox.email_address,
+            message_id=message_id,
+            thread_id=_nonblank_string(item["threadId"], label="thread ID"),
+            history_id=_nonblank_string(item["historyId"], label="history ID"),
+            installation_generation=self._configuration.installation_generation,
+            provider_response=response.raw,
+            provider_response_digest=hashlib.sha256(response.raw).hexdigest(),
+            attachments=tuple(attachments),
+        )
+
+    def _attachment_references(self, payload: object) -> tuple[tuple[str, str, str, str], ...]:
+        found: list[tuple[str, str, str, str]] = []
+        pending = [payload]
+        seen_parts = 0
+        while pending:
+            raw = pending.pop()
+            part = _exact_fields(
+                raw,
+                required=frozenset({"partId", "mimeType", "filename", "headers", "body"}),
+                optional=frozenset({"parts"}),
+                label="message part",
+            )
+            seen_parts += 1
+            if seen_parts > 10_000:
+                raise GmailMalformedResponse("Gmail message exceeded MIME part bound")
+            body = _exact_fields(
+                part["body"],
+                required=frozenset({"size"}),
+                optional=frozenset({"data", "attachmentId"}),
+                label="message part body",
+            )
+            _nonnegative_integer(body["size"], label="message part size")
+            if "data" in body and type(body["data"]) is not str:
+                raise GmailMalformedResponse("Gmail returned malformed inline part data")
+            filename = part["filename"]
+            if type(filename) is not str or len(filename) > 4096:
+                raise GmailMalformedResponse("Gmail returned malformed attachment filename")
+            headers = part["headers"]
+            if type(headers) is not list:
+                raise GmailMalformedResponse("Gmail returned malformed message headers")
+            for raw_header in headers:
+                header = _exact_fields(
+                    raw_header,
+                    required=frozenset({"name", "value"}),
+                    label="message header",
+                )
+                if type(header["name"]) is not str or type(header["value"]) is not str:
+                    raise GmailMalformedResponse("Gmail returned malformed message header")
+            attachment_id = body.get("attachmentId")
+            if attachment_id is not None:
+                found.append(
+                    (
+                        _nonblank_string(part["partId"], label="part ID"),
+                        _nonblank_string(attachment_id, label="attachment ID"),
+                        filename,
+                        _nonblank_string(part["mimeType"], label="MIME type"),
+                    )
+                )
+                if len(found) > 1_000:
+                    raise GmailMalformedResponse("Gmail message exceeded attachment bound")
+            children = part.get("parts", [])
+            if type(children) is not list:
+                raise GmailMalformedResponse("Gmail returned malformed message parts")
+            pending.extend(reversed(children))
+        identifiers = [item[1] for item in found]
+        if len(identifiers) != len(set(identifiers)):
+            raise GmailMalformedResponse("Gmail returned duplicate attachment identity")
+        return tuple(found)
 
     def _selected_mailbox(self, mailbox_address: str) -> GmailMailboxV1:
         self._assert_current()

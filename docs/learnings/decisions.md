@@ -12482,3 +12482,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   issuance and approved subjects; GM1 proves only the closed runtime contract.
 - Evidence: loopback tests for cross-mailbox rejection before HTTP, exact profile matching,
   disabled behavior, secret redaction and generation changes.
+
+## DEC-20261029-474 — Custody one Gmail message and its issued attachments atomically
+
+- Status: accepted for local/provider-free GM2; live size/provider behavior remains unqualified.
+- Context: Gmail `format=FULL` returns the MIME structure and inline bodies but supplies separate
+  attachment IDs for larger parts. Publishing the message before its attachment responses would
+  let downstream normalization observe a falsely complete message, while separate unrelated raw
+  records would require another join/readiness protocol before MIME parsing.
+- Decision: validate the bounded full-message tree, fetch every unique issued attachment ID and
+  place the exact message response plus every exact attachment response and digest in one
+  deterministic raw bundle. Bind its capture identity to mailbox, message and Gmail history ID,
+  generation-fence before/after provider reads and custody, and publish only a confirmed pointer on
+  the raw Gmail lane. Keep normalized/control/DLQ Gmail stages inactive until a consumer exists.
+- Consequences: normalization receives one complete replay unit and partial broker publication can
+  resume through existing object-store idempotency. The bundle duplicates base64 representation
+  and requires explicit response/part/attachment bounds; representative scale must measure that
+  overhead. Same identity/history with different bytes fails as a custody conflict instead of
+  silently replacing evidence.
+- Evidence: exact loopback message/attachment assertions, digest inspection, partial-publish replay,
+  generation fencing, raw-only topic registry and shared custody regressions.

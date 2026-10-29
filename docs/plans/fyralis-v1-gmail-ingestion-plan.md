@@ -1,7 +1,7 @@
 # Fyralis V1 Gmail ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** GM1-local is implemented and provider-free qualified; later boundaries remain
+- **Status:** GM1-local and GM2-local are implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass
 - **Target:** Gmail API v1, read-only mailbox ingestion
 - **Governing product plan:**
@@ -346,7 +346,10 @@ installation selects many domain-wide-delegated mailboxes. A loopback-tested rea
 strictly verifies that mailbox's profile and reads one bounded message-list or history page with
 exact repeated-label query encoding, closed response fields, increasing history IDs, typed expired
 history and generation rechecks. Exact message/body/attachment custody begins in GM2; GM1 stores no
-provider bytes and creates no Evidence.
+provider bytes and creates no Evidence. GM2 reads one exact `format=FULL` message plus every
+attachment response issued by its bounded MIME tree, verifies identities/sizes and commits one
+atomic versioned bundle through the shared raw object-store and confirmed `fyralis.v1.raw.gmail`
+broker lane. No normalized/control/DLQ Gmail topics are active.
 
 ## 14. Replacement and cleanup lifecycle
 

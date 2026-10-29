@@ -20,7 +20,7 @@ docker compose ps
 Kafka auto-topic creation is disabled. The one-shot `kafka-init` service creates exactly the topics
 in `topics.txt`. The one-shot `minio-init` service creates the raw bucket and enables versioning.
 All three images are pinned by digest. On the reference four-core development host, first-time
-creation of all twenty-one currently active topics takes about one minute. That is stack initialization, not
+creation of all twenty-two currently active topics takes about one minute. That is stack initialization, not
 signal-processing latency.
 
 For a local S3-adapter test, expose the same synthetic values through the standard AWS SDK

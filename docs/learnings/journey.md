@@ -6,11 +6,12 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Gmail GM1-local is complete. The disabled installation contract selects exact mailboxes under
+- Gmail GM2-local is complete. The disabled installation contract selects exact mailboxes under
   user OAuth or domain-wide delegation with only `gmail.readonly`; each runtime credential is bound
   to one mailbox subject. The strict loopback client verifies that profile and reads bounded exact
-  message/history pages with increasing cursor semantics and typed expiry. No custody, MIME,
-  Evidence, access release, live provider read, route or Think behavior exists yet.
+  message/history pages with increasing cursor semantics and typed expiry. One full message and all
+  issued attachment responses now enter one exact atomic raw S3/Kafka bundle. MIME semantics,
+  Evidence, access release, live provider read, route and Think behavior remain absent.
 - Fireflies FF8-local is complete. Shared fenced acquisition now runs bounded live overlap and
   historical windows, custodies exact transcript-index request/response lineage before cursor
   advancement, resumes after custody without page refetch and never treats inaccessible absence as
@@ -23234,3 +23235,36 @@ Validation: all 55 focused Gmail/shared-HTTP/architecture/public-contract tests 
 architecture and public-contract scripts, repository Ruff lint, scoped formatting, strict mypy
 across 308 source files and diff integrity pass. The broad-suite status remains the existing
 explicitly non-green retained-artifact baseline and is not relabeled by this source-local boundary.
+
+## 2026-10-29 — GM2-local custodies complete message bundles without parsing mail
+
+Tests were written first for exact full-message and attachment requests, deterministic custody,
+partial broker failure, replay, generation fencing and a raw-only Gmail topic. They initially failed
+because no capture function existed. The smallest implementation extends the GM1 client with one
+bounded `format=FULL` hydration: it walks at most 10,000 MIME parts, issues at most 1,000 unique
+attachments, verifies attachment base64 length and retains every exact provider response.
+
+One canonical raw envelope contains the message bytes, attachment bytes, individual digests and
+mailbox/message/thread/history/generation lineage. The shared V2 raw custody contract writes it
+conditionally and publishes only a pointer to `fyralis.v1.raw.gmail`; duplicate/partial publication
+reuses the exact object. No semantic body/header parsing occurs at this boundary.
+
+Lifecycle accounting:
+
+- Added: message/attachment hydration and capture contracts, atomic custody service, two additional
+  digest-locked fixtures, raw Gmail topic and exact provider-free tests.
+- Modified: Gmail client/public exports/snapshot, runtime topic registry, disposable topic manifest,
+  infrastructure expectations and Gmail/product/decision records.
+- Superseded: no path; GM1 page identities now have their first exact-content consumer.
+- Retired or deleted: nothing.
+- Preserved: all non-Gmail topics and encodings, sole Evidence/Object/readiness writers, existing
+  retrieval/Think behavior, historical migrations and receipts.
+- No change: database schemas/migrations, normalized/control/DLQ Gmail topics, MIME semantics,
+  Evidence, grounding, authorization, provider credentials/data, model calls and deployment.
+- Deferred: GM3 owns deterministic MIME normalization. Restartable cursor scheduling, canonical
+  projection, access, attachments-as-documents, representative load and live Google remain their
+  specified later gates; no additional TODO is required.
+
+Validation: focused Gmail, shared custody/Kafka, deployment-manifest, architecture and public-
+contract tests pass with only the two existing real-infrastructure tests skipped. Repository lint,
+format, strict typing, architecture, contract snapshot and diff integrity are the closeout gates.
