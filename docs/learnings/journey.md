@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Google Calendar CAL4-local is complete. Each exact
+- Google Calendar CAL5-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
   enforces the exact three read-only scopes, explicit OAuth/DWD mode, credential-subject binding,
@@ -26,7 +26,10 @@ dated journey entries are append-only and preserve what happened, including mist
   Events now become internal-only canonical coordination documents with exact event-copy and
   recurring-series Objects; guarded people and Drive references create no cross-source identity or
   access. Document routes remain pending with no generic readiness or Think work. No Calendar
-  end-user access, schema, cursor worker, model or Think path exists yet. CAL5-local is the next
+  credential-subject owner now receives current copy access only while the full installation and
+  selection authority matches; narrowing immediately hides stored Evidence and stale grants cannot
+  restore it. Equivalent copies may fuse only after visibility filtering. No Calendar ACL-expanded
+  access, schema, cursor worker, model or Think path exists yet. CAL6-local is the next
   implementation boundary.
 - Gmail GM8-local is complete for provider-free governed lifecycle/load, while GM6 and GM7 remain
   complete for unfiltered mailbox convergence and attachment documents. The disabled installation
@@ -23755,3 +23758,42 @@ dedicated test container could not initialize because the host filesystem was fu
 newly pulled image were removed, and the proof instead used a uniquely named database created and
 dropped by the test fixture on the existing local development PostgreSQL. The repository-wide
 formatting and broader deployment migration-count baselines remain explicitly non-green.
+
+## 2026-10-29 — CAL5-local authorizes exact owners before copy fusion
+
+The smallest access boundary reuses the existing document-entitlement ledger. A stored Calendar
+copy becomes visible only to the configured owner principal of its exact credential subject while
+the connector installation, generation, subject, selected calendar and full authority digest still
+match. Disablement, installation replacement, generation change, subject/calendar deselection or
+any changed authority writes an unavailable entitlement. An older allow observation cannot restore
+visibility after a newer revocation.
+
+Copies remain canonical and independently authorized. An optional retrieval key exists only when
+one `iCalUID` and all content, schedule and participant revisions match. The retrieval service
+checks current document visibility first, then groups equivalent visible keys and selects one
+deterministic representative. Actor assertions, administrative setup and address/domain strings
+grant no access, and fusion never merges custody, Evidence, Objects or entitlements.
+
+Lifecycle accounting:
+
+- Added: one Calendar current-owner access service, one visible-only retrieval fusion service,
+  decision/receipt/group contracts, provider-free database tests and DEC-486.
+- Modified: Calendar document adaptations now carry a strict optional duplicate-fusion key; public
+  contracts and Calendar/product/current-position records advance through CAL5.
+- Superseded: CAL4 grounding-only entitlement as the current end-user visibility state after a CAL5
+  observation. It remains the safe pre-access state owned by projection and needs no cleanup path.
+- Retired or deleted: nothing; no schema, migration or historical artifact is removed.
+- Preserved: every canonical Calendar copy and Object, CAL1-CAL4 behavior, all other sources,
+  Evidence digest semantics, sole readiness authority and existing Think batching.
+- No change: provider cursors/workers, ACL-derived principals, routes/readiness, credentials/live
+  provider access, models, deployment or Think.
+- Deferred: complete CalendarList/Events/ACL lifecycle and any ACL-expanded access remain CAL6;
+  CAL7-CAL8 and CAL-live retain their gates. No cleanup TODO is introduced.
+
+Validation: all 127 selected tests pass, covering owner visibility, actor exclusion, restrictive
+changes, monotonic stale-grant rejection, exact-copy fusion after visibility, every prior Calendar
+boundary, representative primary-claim regressions, architecture and public contracts. Repository
+Ruff lint, touched-file formatting, strict mypy across 327 source files, architecture,
+public-contract snapshot and diff hygiene pass. The fixture created and dropped only uniquely named
+databases on local development PostgreSQL, leaving zero test databases. Repository-wide formatting
+and the broader deployment migration-count baseline remain explicitly non-green.

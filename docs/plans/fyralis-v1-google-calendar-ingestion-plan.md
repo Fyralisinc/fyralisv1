@@ -1,7 +1,7 @@
 # Fyralis V1 Google Calendar ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** CAL4-local is implemented and provider-free qualified; later boundaries remain
+- **Status:** CAL5-local is implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass
 - **Target:** Google Calendar API v3, read-only calendar and event ingestion
 - **Governing product plan:**
@@ -407,7 +407,7 @@ claim.
 | CAL2-local — locally complete | Exact CalendarList, Events and readable-ACL custody | Independent request/response/cursor lineage, restart, duplicate, collision and generation proof through shared S3/Kafka |
 | CAL3-local — locally complete | Deterministic event/series normalization | Time-zone/all-day/recurrence/exception/participant/event-type/secret/limit fixture matrix and stable revisions |
 | CAL4-local — locally complete | Canonical coordination documents and exact event/series grounding | Durable pending Evidence, exact Objects, guarded actors/attachments, no broad access or Think |
-| CAL5-local | Current subject/calendar-copy authorization and visible-only duplicate fusion | Owner/subject default, ACL/visibility narrowing, disconnect/deselection/generation revocation and no stale grants |
+| CAL5-local — locally complete | Current subject/calendar-copy authorization and visible-only duplicate fusion | Owner/subject default, ACL/visibility narrowing, disconnect/deselection/generation revocation and no stale grants |
 | CAL6-local | CalendarList/Events/ACL convergence and exact lifecycle | Three independent token-expiry resyncs, cancellation/move/access matrix, crash replay and absence ambiguity |
 | CAL7-local | Bounded recurring occurrence and cross-source context retrieval | Exact master/exception view, independently authorized Drive attachment and meeting context, no secret leakage |
 | CAL8-local | Governed lifecycle, watch wake-ups and representative scale | Subject-bound fairness, cursor-preserving notifications, provider-free complete path, load receipt and zero Think routes |
@@ -475,6 +475,21 @@ principal, writes through the existing document/Evidence ledger and leaves the r
 route pending. It creates no generic route, readiness record, access grant, grounding work item,
 model call or Think outbox entry. Current user access remains exclusively CAL5.
 
+CAL5-local replaces grounding-only visibility with exactly the configured owner principal of the
+credential subject, and only while the same installation, generation, subject, selected calendar
+and full authority digest remain current. Provider administrators, organizer/creator/attendee
+addresses, domains and Calendar ACL strings grant nobody implicitly. Disablement, installation
+replacement, generation change, subject/calendar deselection or any changed authority fails closed
+and hides already-stored Evidence. The existing monotonic entitlement ledger prevents an older
+allow observation from undoing a newer revocation.
+
+Canonical copies remain separate. Where an event has one `iCalUID`, a guarded retrieval-only fusion
+key additionally requires identical content, schedule and participant revisions. Retrieval filters
+every candidate through current principal visibility before grouping and chooses a deterministic
+representative. The key never merges Evidence, Objects, custody or entitlements, and differing copy
+state cannot fuse. Additional ACL-derived principals remain unavailable until CAL6 has a complete
+current ACL state; CAL5's owner-only decision is deliberately narrower, not an inferred ACL grant.
+
 ## 14. Replacement and cleanup lifecycle
 
 ### Added by this source
@@ -504,7 +519,7 @@ model call or Think outbox entry. Current user access remains exclusively CAL5.
 - Gmail/Drive/Fireflies source occurrences and their independent access; and
 - historical migrations, receipts and failed-run artifacts.
 
-### Not added through CAL4
+### Not added through CAL5
 
 No schema, migration, credential, provider access, model call, Think route or production worker is
 added. CAL2 adds only the raw Calendar topic to the source capability registry and disposable local

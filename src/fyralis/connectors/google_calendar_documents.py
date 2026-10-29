@@ -67,6 +67,9 @@ class GoogleCalendarEventDocumentV1(Contract):
     actor_references: tuple[GoogleCalendarActorReferenceV1, ...]
     attachment_references: tuple[GoogleCalendarAttachmentReferenceAssertionV1, ...]
     grounding_principal_id: Annotated[str, Field(min_length=1, max_length=4_096)]
+    duplicate_fusion_key: (
+        Annotated[str, Field(pattern=r"^google-calendar-fusion-v1:[a-f0-9]{64}$")] | None
+    )
     semantic_revision_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
@@ -78,6 +81,7 @@ class GoogleCalendarEventDocumentV1(Contract):
         expected = {
             "google_calendar_authority_digest": self.authority_digest,
             "google_calendar_event_id": event_identity[3],
+            "google_calendar_duplicate_fusion_key": self.duplicate_fusion_key or "none",
             "google_calendar_semantic_revision_sha256": self.semantic_revision_sha256,
             "source_primary_claim_kind": claim.claim_kind,
             "source_primary_object_kind": claim.object_kind,
@@ -251,12 +255,30 @@ def adapt_google_calendar_event_v1(
         )
 
     grounding_principal = f"google-calendar-grounding:{authority_digest}"
+    duplicate_fusion_key = (
+        None
+        if event.i_cal_uid is None
+        else "google-calendar-fusion-v1:"
+        + hashlib.sha256(
+            json.dumps(
+                [
+                    event.i_cal_uid,
+                    event.content_revision_sha256,
+                    event.schedule_revision_sha256,
+                    event.participant_revision_sha256,
+                ],
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ).encode()
+        ).hexdigest()
+    )
     attributes = {
         "google_calendar_authority_digest": authority_digest,
         "google_calendar_calendar_id": event.calendar_id,
         "google_calendar_connector_installation_id": authority.connector_installation_id,
         "google_calendar_credential_subject": event.credential_subject,
         "google_calendar_event_id": event.event_id,
+        "google_calendar_duplicate_fusion_key": duplicate_fusion_key or "none",
         "google_calendar_installation_generation": str(event.installation_generation),
         "google_calendar_semantic_revision_sha256": event.semantic_revision_sha256,
         "google_calendar_series_reference_namespace": (
@@ -310,6 +332,7 @@ def adapt_google_calendar_event_v1(
             for item in event.attachments
         ),
         grounding_principal_id=grounding_principal,
+        duplicate_fusion_key=duplicate_fusion_key,
         semantic_revision_sha256=event.semantic_revision_sha256,
         authority_digest=authority_digest,
     )

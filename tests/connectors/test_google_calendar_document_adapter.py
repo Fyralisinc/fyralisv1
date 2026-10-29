@@ -52,6 +52,8 @@ def test_event_copy_becomes_internal_only_coordination_document() -> None:
     assert adapted.series_reference_value == (
         '[7,"operator@example.invalid","team-calendar@example.invalid","event-series-1"]'
     )
+    assert adapted.duplicate_fusion_key is not None
+    assert adapted.duplicate_fusion_key.startswith("google-calendar-fusion-v1:")
     assert "https://meet.example" not in occurrence.model_dump_json()
     attributes = dict(occurrence.attributes)
     assert attributes["source_primary_reference_value"] == (

@@ -12755,3 +12755,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: pure adaptation tests and disposable-PostgreSQL projection/replay tests prove canonical
   identity, dual bindings for every section, guarded references, tenant fencing, internal-only
   visibility, pending document route and zero generic/readiness/grounding/Think work.
+
+## DEC-20261029-486 — Authorize the credential-subject owner before optional copy fusion
+
+- Status: accepted for local/provider-free CAL5; ACL-expanded access and live provider behavior
+  remain later gates.
+- Context: Calendar copies can share an `iCalUID`, but their visible detail, participants, lifecycle
+  and access can differ. Acquisition authority, event actors and ACL address strings do not map
+  themselves to current Fyralis principals. Stored Evidence must become hidden immediately when its
+  exact subject/calendar authority narrows.
+- Decision: replace grounding-only visibility with exactly the selected credential subject's
+  configured owner principal while installation ID, generation, subject, calendar and complete
+  authority digest still match. Otherwise write an unavailable entitlement. Rely on the existing
+  monotonic entitlement ledger so stale grants cannot supersede newer revocations. Preserve every
+  copy canonically. For retrieval only, form an optional equivalence key from one `iCalUID` plus
+  identical content, schedule and participant revisions; visibility-filter first, then group and
+  select a deterministic representative.
+- Consequences: administrators, organizers, creators, attendees, groups and domains gain no
+  implicit access. Any changed authority fails closed until current source evidence is projected.
+  Equal visible copies may save retrieval budget without merging custody, Evidence, Objects or
+  entitlements. ACL-derived expansion waits for complete CAL6 state. No migration, generic route,
+  readiness or Think change is required.
+- Evidence: disposable-PostgreSQL tests cover owner-only access, actor exclusion, disconnect,
+  generation/deselection/installation replacement, stale-grant rejection, visible-only fusion and
+  zero generic/readiness/Think work.

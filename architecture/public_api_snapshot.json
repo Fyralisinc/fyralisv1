@@ -16411,6 +16411,18 @@
         "title": "Authority Digest",
         "type": "string"
       },
+      "duplicate_fusion_key": {
+        "anyOf": [
+          {
+            "pattern": "^google-calendar-fusion-v1:[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Duplicate Fusion Key"
+      },
       "grounding_principal_id": {
         "maxLength": 4096,
         "minLength": 1,
@@ -16462,6 +16474,7 @@
       "actor_references",
       "attachment_references",
       "grounding_principal_id",
+      "duplicate_fusion_key",
       "semantic_revision_sha256",
       "authority_digest"
     ]
