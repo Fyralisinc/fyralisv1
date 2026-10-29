@@ -1,0 +1,55 @@
+name: Cloud CLI preflight
+
+on:
+  push:
+    branches: [codex/cloud-consolidated-20261028]
+    paths:
+      - .github/workflows/cloud-cli.yml
+      - scripts/check_cloud_codex_cli.py
+      - src/fyralis/providers/codex_transport.py
+      - src/fyralis/providers/codex_cli.py
+      - src/fyralis/providers/codex_search_mcp.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-cli:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install locked development dependencies
+        run: uv sync --locked --all-groups
+      - name: Install the exact application CLI release
+        run: npm install --global --ignore-scripts @openai/codex@0.165.0-alpha.1.2
+      - name: Check the actual Linux CLI without model execution
+        run: >-
+          PYTHONPATH=src:. uv run --no-sync python scripts/check_cloud_codex_cli.py
+          --codex "$(command -v codex)" --output cli-preflight.json
+      - name: Check command isolation and positive native MCP interactions
+        run: >-
+          PYTHONPATH=src:. uv run --no-sync pytest -x --tb=short
+          --junitxml=cli-boundaries.xml
+          tests/providers/test_codex_cli.py::test_codex_cli_provider_uses_isolated_schema_constrained_exec
+          tests/providers/test_codex_search_mcp.py::test_private_mcp_exposes_only_search_and_stays_alive_between_calls
+          tests/providers/test_codex_search_mcp.py::test_search_breadth_defaults_focused_and_can_expand_the_same_question
+          tests/providers/test_codex_search_mcp.py::test_private_mcp_rejects_missing_or_wrong_bearer
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-cli-preflight
+          path: |
+            cli-preflight.json
+            cli-boundaries.xml
+          retention-days: 7
