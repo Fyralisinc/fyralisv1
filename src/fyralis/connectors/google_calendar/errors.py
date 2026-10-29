@@ -16,3 +16,7 @@ class GoogleCalendarSyncExpired(GoogleCalendarAcquisitionError):
 
 class GoogleCalendarMalformedResponse(GoogleCalendarAcquisitionError):
     """The provider response did not satisfy the selected closed contract."""
+
+
+class GoogleCalendarNormalizationError(ValueError):
+    """Exact Calendar custody could not produce a trusted semantic dossier."""

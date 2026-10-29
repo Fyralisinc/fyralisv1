@@ -5,7 +5,7 @@ import ipaddress
 import json
 import unicodedata
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator, model_validator
@@ -333,3 +333,183 @@ class GoogleCalendarAclPageV1(_GoogleCalendarBoundPageV1):
     rules: tuple[GoogleCalendarAclRuleV1, ...]
     next_page_token: NonBlank | None = None
     next_sync_token: NonBlank | None = None
+
+
+class GoogleCalendarTimeKindV1(StrEnum):
+    ALL_DAY = "all_day"
+    TIMED = "timed"
+
+
+class GoogleCalendarEventRelationV1(StrEnum):
+    STANDALONE = "standalone"
+    RECURRING_MASTER = "recurring_master"
+    CHANGED_EXCEPTION = "changed_exception"
+    CANCELLED_EXCEPTION = "cancelled_exception"
+
+
+class GoogleCalendarAttendeeResponseV1(StrEnum):
+    ACCEPTED = "accepted"
+    DECLINED = "declined"
+    NEEDS_ACTION = "needsAction"
+    TENTATIVE = "tentative"
+
+
+class GoogleCalendarNormalizationLimitsV1(Contract):
+    max_raw_bundle_bytes: Annotated[int, Field(ge=1, le=268_435_456)] = 33_554_432
+    max_provider_response_bytes: Annotated[int, Field(ge=1, le=268_435_456)] = 25_165_824
+    max_events_per_page: Annotated[int, Field(ge=1, le=10_000)] = 250
+    max_text_characters: Annotated[int, Field(ge=1, le=10_000_000)] = 1_000_000
+    max_attendees_per_event: Annotated[int, Field(ge=1, le=100_000)] = 20_000
+    max_recurrence_lines: Annotated[int, Field(ge=1, le=10_000)] = 1_024
+    max_attachments_per_event: Annotated[int, Field(ge=1, le=100_000)] = 1_024
+    max_conference_entry_points: Annotated[int, Field(ge=1, le=10_000)] = 128
+
+
+class GoogleCalendarTimeBoundaryV1(Contract):
+    kind: GoogleCalendarTimeKindV1
+    original_value: NonBlank
+    time_zone: NonBlank | None = None
+    local_date: NonBlank | None = None
+    utc_instant: NonBlank | None = None
+
+    @model_validator(mode="after")
+    def representation_is_coherent(self) -> GoogleCalendarTimeBoundaryV1:
+        if self.kind is GoogleCalendarTimeKindV1.ALL_DAY:
+            if self.local_date is None or self.utc_instant is not None:
+                raise ValueError("all-day Calendar boundary must remain a date")
+        elif self.utc_instant is None or self.local_date is not None:
+            raise ValueError("timed Calendar boundary must have a UTC instant")
+        return self
+
+
+class GoogleCalendarActorAssertionV1(Contract):
+    email_address: Annotated[str, Field(min_length=3, max_length=320)]
+    display_name: Annotated[str, Field(max_length=10_000)] | None = None
+    provider_id: NonBlank | None = None
+    self_asserted: bool = False
+
+    @model_validator(mode="after")
+    def email_is_canonical(self) -> GoogleCalendarActorAssertionV1:
+        if self.email_address != _email_address(self.email_address):
+            raise ValueError("Calendar actor email must be canonical")
+        return self
+
+
+class GoogleCalendarAttendeeAssertionV1(GoogleCalendarActorAssertionV1):
+    response_status: GoogleCalendarAttendeeResponseV1
+    organizer: bool = False
+    optional: bool = False
+    resource: bool = False
+    additional_guests: Annotated[int, Field(ge=0)] = 0
+    comment: Annotated[str, Field(max_length=1_000_000)] | None = None
+
+
+class GoogleCalendarAttachmentReferenceV1(Contract):
+    file_id: NonBlank
+    title: Annotated[str, Field(max_length=1_000_000)]
+    mime_type: NonBlank
+
+
+class GoogleCalendarConferenceMetadataV1(Contract):
+    solution_type: NonBlank
+    solution_name: Annotated[str, Field(max_length=10_000)] | None = None
+
+
+class GoogleCalendarNormalizedEventV1(Contract):
+    installation_generation: PositiveInteger
+    credential_subject: Annotated[str, Field(min_length=3, max_length=320)]
+    calendar_id: NonBlank
+    event_id: NonBlank
+    etag: NonBlank | None = None
+    status: GoogleCalendarEventStatusV1
+    event_type: GoogleCalendarEventTypeV1 | None = None
+    relation: GoogleCalendarEventRelationV1
+    source_created_at: NonBlank | None = None
+    source_updated_at: NonBlank | None = None
+    sequence: Annotated[int, Field(ge=0)] | None = None
+    i_cal_uid: NonBlank | None = None
+    recurring_event_id: NonBlank | None = None
+    summary: Annotated[str, Field(max_length=1_000_000)] | None = None
+    description: Annotated[str, Field(max_length=1_000_000)] | None = None
+    location: Annotated[str, Field(max_length=1_000_000)] | None = None
+    start: GoogleCalendarTimeBoundaryV1 | None = None
+    end: GoogleCalendarTimeBoundaryV1 | None = None
+    original_start: GoogleCalendarTimeBoundaryV1 | None = None
+    end_is_exclusive: bool = False
+    recurrence: tuple[NonBlank, ...] = ()
+    organizer: GoogleCalendarActorAssertionV1 | None = None
+    creator: GoogleCalendarActorAssertionV1 | None = None
+    attendees: tuple[GoogleCalendarAttendeeAssertionV1, ...] = ()
+    attendees_omitted: bool = False
+    transparency: Literal["opaque", "transparent"] | None = None
+    visibility: Literal["confidential", "default", "private", "public"] | None = None
+    conference: GoogleCalendarConferenceMetadataV1 | None = None
+    attachments: tuple[GoogleCalendarAttachmentReferenceV1, ...] = ()
+    provider_event_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    content_revision_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    schedule_revision_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    participant_revision_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    semantic_revision_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @model_validator(mode="after")
+    def source_graph_and_sets_are_coherent(self) -> GoogleCalendarNormalizedEventV1:
+        if self.credential_subject != _email_address(self.credential_subject):
+            raise ValueError("Calendar event subject must be canonical")
+        attendee_keys = tuple(
+            (item.provider_id or "", item.email_address) for item in self.attendees
+        )
+        if attendee_keys != tuple(sorted(set(attendee_keys))):
+            raise ValueError("Calendar event attendees must be unique and sorted")
+        attachment_ids = tuple(item.file_id for item in self.attachments)
+        if attachment_ids != tuple(sorted(set(attachment_ids))):
+            raise ValueError("Calendar event attachments must be unique and sorted")
+        if self.recurrence != tuple(sorted(set(self.recurrence))):
+            raise ValueError("Calendar recurrence lines must be unique and sorted")
+        is_exception = self.relation in {
+            GoogleCalendarEventRelationV1.CANCELLED_EXCEPTION,
+            GoogleCalendarEventRelationV1.CHANGED_EXCEPTION,
+        }
+        has_exception_lineage = (
+            self.recurring_event_id is not None and self.original_start is not None
+        )
+        if is_exception != has_exception_lineage:
+            raise ValueError("Calendar exception lineage does not match relation")
+        if (self.relation is GoogleCalendarEventRelationV1.RECURRING_MASTER) != bool(
+            self.recurrence
+        ):
+            raise ValueError("Calendar recurring-master relation does not match recurrence")
+        return self
+
+
+class GoogleCalendarEventPageDossierV1(Contract):
+    schema_version: Literal["google-calendar-event-page-dossier-v1"] = (
+        "google-calendar-event-page-dossier-v1"
+    )
+    installation_generation: PositiveInteger
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    credential_subject: Annotated[str, Field(min_length=3, max_length=320)]
+    calendar_id: NonBlank
+    access_role: GoogleCalendarAccessRoleV1
+    collection_time_zone: NonBlank
+    collection_updated_at: NonBlank
+    requested_page_token: NonBlank | None = None
+    requested_sync_token: NonBlank | None = None
+    next_page_token: NonBlank | None = None
+    next_sync_token: NonBlank | None = None
+    events: tuple[GoogleCalendarNormalizedEventV1, ...]
+    provider_response_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    semantic_revision_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    raw_bundle_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @model_validator(mode="after")
+    def page_lineage_is_coherent(self) -> GoogleCalendarEventPageDossierV1:
+        if self.credential_subject != _email_address(self.credential_subject):
+            raise ValueError("Calendar dossier subject must be canonical")
+        event_ids = tuple(item.event_id for item in self.events)
+        if event_ids != tuple(sorted(set(event_ids))):
+            raise ValueError("Calendar dossier events must be unique and sorted")
+        if self.requested_page_token is not None and self.requested_sync_token is not None:
+            raise ValueError("Calendar dossier request cursor is ambiguous")
+        if (self.next_page_token is None) == (self.next_sync_token is None):
+            raise ValueError("Calendar dossier continuation is ambiguous")
+        return self

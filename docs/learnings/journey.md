@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Google Calendar CAL2-local is complete. Each exact
+- Google Calendar CAL3-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
   enforces the exact three read-only scopes, explicit OAuth/DWD mode, credential-subject binding,
@@ -19,9 +19,12 @@ dated journey entries are append-only and preserve what happened, including mist
   credential subject, and notifications are wake-ups only. Each exact CalendarList, Events and
   readable-ACL page now enters one deterministic authority-bound raw bundle through shared V2
   custody, with collection-local request/continuation lineage, idempotent partial-publish replay and
-  content-collision rejection. Only the raw Calendar topic is active. No Calendar normalization,
-  schema, cursor worker, model or Think path exists yet. CAL3-local is the next implementation
-  boundary.
+  content-collision rejection. Exact Events bundles now replay into bounded copy-scoped dossiers
+  with stable content/schedule/participant revisions, UTC-equivalent timed boundaries, exclusive
+  all-day dates, strict recurrence/master/exception relationships, sorted guarded actor/Drive
+  assertions and no conference join secrets. Only the raw Calendar topic is active. No Calendar
+  Evidence, schema, cursor worker, model or Think path exists yet. CAL4-local is the next
+  implementation boundary.
 - Gmail GM8-local is complete for provider-free governed lifecycle/load, while GM6 and GM7 remain
   complete for unfiltered mailbox convergence and attachment documents. The disabled installation
   contract selects exact mailboxes under
@@ -23667,3 +23670,41 @@ source files, architecture, public contracts and diff hygiene pass. The broader 
 still contains the pre-existing migration-count baseline mismatch (tests expect 83 while the
 repository inventory contains 85), so it remains explicitly non-green and is not attributed to
 CAL2. Repository-wide formatting remains non-green on 96 unrelated files.
+
+## 2026-10-29 — CAL3-local normalizes Calendar copies without releasing them downstream
+
+Tests were written first and failed at collection because no Calendar normalization surface
+existed. The smallest implementation replays only exact CAL2 Events bundles into bounded,
+copy-scoped dossiers. Timed boundaries preserve their provider value and qualified zone while
+deriving a UTC-equivalent instant; all-day boundaries remain dates with an exclusive end. Recurring
+masters and explicit changed or cancelled exceptions remain separate and are never expanded into a
+theoretical occurrence set.
+
+Content, schedule and participant revisions change independently. JSON formatting, event page
+order, ETag and source-clock-only volatility do not change semantic revisions, while the same
+source clock with different semantics does. Organizer, creator, attendee and Drive identities stay
+guarded source assertions; response states do not claim attendance. Join URIs and access secrets
+remain only in exact raw custody. Unknown event types, malformed or ambiguous times, invalid
+recurrence, authority substitution, duplicate identities and configured ceilings fail closed.
+
+Lifecycle accounting:
+
+- Added: one pure Calendar normalizer, event/time/actor/attachment/conference/dossier contracts,
+  immutable contract tests, CAL2-to-CAL3 composition proof and DEC-484.
+- Modified: Calendar and connector public exports, the public contract snapshot and Calendar,
+  product and current-position records advance through CAL3.
+- Superseded: nothing. CAL2's exact Events bundle remains the sole normalization input and raw
+  custody contract.
+- Retired or deleted: nothing; no temporary compatibility path or historical artifact is removed.
+- Preserved: CAL1 provider reads, CAL2 collection custody, all other connectors, canonical Evidence
+  and Object semantics, sole readiness authority, retrieval and existing Think batching.
+- No change: schemas, migrations, topics beyond CAL2's raw topic, lifecycle cursors, workers,
+  credentials/live provider access, access grants, routes, models, deployment or Think.
+- Deferred: CAL4-CAL8 and CAL-live remain their named plan gates. They are planned boundaries, not
+  postponed cleanup, so `todo.md` does not change.
+
+Validation: all 75 focused Calendar and architecture/public-contract tests pass, including exact
+CAL2-to-CAL3 custody composition. Repository Ruff lint, touched-file formatting, strict mypy across
+324 source files, architecture checks, public-contract snapshot and diff hygiene pass. The
+pre-existing broader deployment migration-count mismatch and repository-wide formatting baseline
+remain explicitly non-green and are not represented as CAL3 successes.

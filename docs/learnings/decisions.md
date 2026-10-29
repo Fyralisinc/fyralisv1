@@ -12706,3 +12706,29 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: exact-byte recovery, three-collection identity, duplicate/partial-publish replay without
   provider refetch, collision, mixed-cursor rejection, selected-calendar/subject/generation fencing,
   raw-only topic and shared S3/Kafka regression tests.
+
+## DEC-20261029-484 — Separate Calendar content, schedule and participant revisions
+
+- Status: accepted for local/provider-free CAL3; canonical projection and live Calendar behavior
+  remain later gates.
+- Context: Calendar event copies combine independently changing prose, temporal/recurrence state and
+  participant assertions. Provider JSON formatting, ETags and source clocks are volatile, while the
+  original time-zone representation, all-day end exclusivity, recurrence exceptions and attendee
+  response states are material. Conference join coordinates are secret-bearing custody data rather
+  than model context.
+- Decision: normalize only verified CAL2 Events bundles into bounded copy-scoped dossiers. Retain
+  each original timed boundary and qualified IANA zone while deriving one UTC-equivalent semantic
+  instant; keep all-day boundaries as dates with an exclusive end. Preserve recurring masters and
+  explicit changed or cancelled exceptions without occurrence expansion. Derive independent stable
+  content, schedule and participant revisions, excluding only raw formatting, ETag and source-clock
+  volatility. Sort and deduplicate set-like assertions, treat organizer/creator/attendee identities
+  and Drive IDs as source assertions, and never infer attendance from an attendee response. Validate
+  but omit conference join URIs, PINs, passcodes and passwords from normalized output.
+- Consequences: offset-equivalent provider values converge, while the same source clock with
+  different semantic content remains a detectable conflict. Downstream projection can revise one
+  aspect without conflating it with the others. Unknown event types, malformed zones, ambiguous or
+  nonexistent local times, invalid recurrence and substituted authority fail closed. CAL3 creates no
+  Evidence, Object, access grant, cursor, route or Think work.
+- Evidence: immutable normalization fixtures and exact CAL2-to-CAL3 composition cover timed and
+  all-day events, recurrence masters/exceptions/cancellations, selected event types, Unicode,
+  volatility, attendee states/order, authority fencing, secret omission, collisions and ceilings.

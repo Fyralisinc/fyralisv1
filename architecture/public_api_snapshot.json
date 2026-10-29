@@ -13099,6 +13099,1027 @@
     },
     "required": []
   },
+  "fyralis.connectors.google_calendar.types.GoogleCalendarActorAssertionV1": {
+    "additionalProperties": false,
+    "properties": {
+      "display_name": {
+        "anyOf": [
+          {
+            "maxLength": 10000,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Display Name"
+      },
+      "email_address": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Email Address",
+        "type": "string"
+      },
+      "provider_id": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Provider Id"
+      },
+      "self_asserted": {
+        "default": false,
+        "title": "Self Asserted",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "email_address"
+    ]
+  },
+  "fyralis.connectors.google_calendar.types.GoogleCalendarAttachmentReferenceV1": {
+    "additionalProperties": false,
+    "properties": {
+      "file_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "File Id",
+        "type": "string"
+      },
+      "mime_type": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Mime Type",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 1000000,
+        "title": "Title",
+        "type": "string"
+      }
+    },
+    "required": [
+      "file_id",
+      "title",
+      "mime_type"
+    ]
+  },
+  "fyralis.connectors.google_calendar.types.GoogleCalendarAttendeeAssertionV1": {
+    "$defs": {
+      "GoogleCalendarAttendeeResponseV1": {
+        "enum": [
+          "accepted",
+          "declined",
+          "needsAction",
+          "tentative"
+        ],
+        "title": "GoogleCalendarAttendeeResponseV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "additional_guests": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Additional Guests",
+        "type": "integer"
+      },
+      "comment": {
+        "anyOf": [
+          {
+            "maxLength": 1000000,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Comment"
+      },
+      "display_name": {
+        "anyOf": [
+          {
+            "maxLength": 10000,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Display Name"
+      },
+      "email_address": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Email Address",
+        "type": "string"
+      },
+      "optional": {
+        "default": false,
+        "title": "Optional",
+        "type": "boolean"
+      },
+      "organizer": {
+        "default": false,
+        "title": "Organizer",
+        "type": "boolean"
+      },
+      "provider_id": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Provider Id"
+      },
+      "resource": {
+        "default": false,
+        "title": "Resource",
+        "type": "boolean"
+      },
+      "response_status": {
+        "$ref": "#/$defs/GoogleCalendarAttendeeResponseV1"
+      },
+      "self_asserted": {
+        "default": false,
+        "title": "Self Asserted",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "email_address",
+      "response_status"
+    ]
+  },
+  "fyralis.connectors.google_calendar.types.GoogleCalendarConferenceMetadataV1": {
+    "additionalProperties": false,
+    "properties": {
+      "solution_name": {
+        "anyOf": [
+          {
+            "maxLength": 10000,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Solution Name"
+      },
+      "solution_type": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Solution Type",
+        "type": "string"
+      }
+    },
+    "required": [
+      "solution_type"
+    ]
+  },
+  "fyralis.connectors.google_calendar.types.GoogleCalendarEventPageDossierV1": {
+    "$defs": {
+      "GoogleCalendarAccessRoleV1": {
+        "enum": [
+          "freeBusyReader",
+          "owner",
+          "reader",
+          "writer",
+          "writerWithoutPrivateAccess"
+        ],
+        "title": "GoogleCalendarAccessRoleV1",
+        "type": "string"
+      },
+      "GoogleCalendarActorAssertionV1": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "maxLength": 10000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Display Name"
+          },
+          "email_address": {
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Email Address",
+            "type": "string"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Provider Id"
+          },
+          "self_asserted": {
+            "default": false,
+            "title": "Self Asserted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email_address"
+        ],
+        "title": "GoogleCalendarActorAssertionV1",
+        "type": "object"
+      },
+      "GoogleCalendarAttachmentReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "file_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "File Id",
+            "type": "string"
+          },
+          "mime_type": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 1000000,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_id",
+          "title",
+          "mime_type"
+        ],
+        "title": "GoogleCalendarAttachmentReferenceV1",
+        "type": "object"
+      },
+      "GoogleCalendarAttendeeAssertionV1": {
+        "additionalProperties": false,
+        "properties": {
+          "additional_guests": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Additional Guests",
+            "type": "integer"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 1000000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Comment"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "maxLength": 10000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Display Name"
+          },
+          "email_address": {
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Email Address",
+            "type": "string"
+          },
+          "optional": {
+            "default": false,
+            "title": "Optional",
+            "type": "boolean"
+          },
+          "organizer": {
+            "default": false,
+            "title": "Organizer",
+            "type": "boolean"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Provider Id"
+          },
+          "resource": {
+            "default": false,
+            "title": "Resource",
+            "type": "boolean"
+          },
+          "response_status": {
+            "$ref": "#/$defs/GoogleCalendarAttendeeResponseV1"
+          },
+          "self_asserted": {
+            "default": false,
+            "title": "Self Asserted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email_address",
+          "response_status"
+        ],
+        "title": "GoogleCalendarAttendeeAssertionV1",
+        "type": "object"
+      },
+      "GoogleCalendarAttendeeResponseV1": {
+        "enum": [
+          "accepted",
+          "declined",
+          "needsAction",
+          "tentative"
+        ],
+        "title": "GoogleCalendarAttendeeResponseV1",
+        "type": "string"
+      },
+      "GoogleCalendarConferenceMetadataV1": {
+        "additionalProperties": false,
+        "properties": {
+          "solution_name": {
+            "anyOf": [
+              {
+                "maxLength": 10000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Solution Name"
+          },
+          "solution_type": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Solution Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "solution_type"
+        ],
+        "title": "GoogleCalendarConferenceMetadataV1",
+        "type": "object"
+      },
+      "GoogleCalendarEventRelationV1": {
+        "enum": [
+          "standalone",
+          "recurring_master",
+          "changed_exception",
+          "cancelled_exception"
+        ],
+        "title": "GoogleCalendarEventRelationV1",
+        "type": "string"
+      },
+      "GoogleCalendarEventStatusV1": {
+        "enum": [
+          "cancelled",
+          "confirmed",
+          "tentative"
+        ],
+        "title": "GoogleCalendarEventStatusV1",
+        "type": "string"
+      },
+      "GoogleCalendarEventTypeV1": {
+        "enum": [
+          "default",
+          "focusTime",
+          "fromGmail",
+          "outOfOffice"
+        ],
+        "title": "GoogleCalendarEventTypeV1",
+        "type": "string"
+      },
+      "GoogleCalendarNormalizedEventV1": {
+        "additionalProperties": false,
+        "properties": {
+          "attachments": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoogleCalendarAttachmentReferenceV1"
+            },
+            "title": "Attachments",
+            "type": "array"
+          },
+          "attendees": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoogleCalendarAttendeeAssertionV1"
+            },
+            "title": "Attendees",
+            "type": "array"
+          },
+          "attendees_omitted": {
+            "default": false,
+            "title": "Attendees Omitted",
+            "type": "boolean"
+          },
+          "calendar_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Calendar Id",
+            "type": "string"
+          },
+          "conference": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoogleCalendarConferenceMetadataV1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "content_revision_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Revision Sha256",
+            "type": "string"
+          },
+          "creator": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoogleCalendarActorAssertionV1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "credential_subject": {
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Credential Subject",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 1000000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoogleCalendarTimeBoundaryV1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "end_is_exclusive": {
+            "default": false,
+            "title": "End Is Exclusive",
+            "type": "boolean"
+          },
+          "etag": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Etag"
+          },
+          "event_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_type": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoogleCalendarEventTypeV1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "i_cal_uid": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "I Cal Uid"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "maxLength": 1000000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Location"
+          },
+          "organizer": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoogleCalendarActorAssertionV1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "original_start": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoogleCalendarTimeBoundaryV1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "participant_revision_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Participant Revision Sha256",
+            "type": "string"
+          },
+          "provider_event_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Provider Event Sha256",
+            "type": "string"
+          },
+          "recurrence": {
+            "default": [],
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Recurrence",
+            "type": "array"
+          },
+          "recurring_event_id": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Recurring Event Id"
+          },
+          "relation": {
+            "$ref": "#/$defs/GoogleCalendarEventRelationV1"
+          },
+          "schedule_revision_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Schedule Revision Sha256",
+            "type": "string"
+          },
+          "semantic_revision_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Semantic Revision Sha256",
+            "type": "string"
+          },
+          "sequence": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sequence"
+          },
+          "source_created_at": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Created At"
+          },
+          "source_updated_at": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Updated At"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoogleCalendarTimeBoundaryV1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "status": {
+            "$ref": "#/$defs/GoogleCalendarEventStatusV1"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "maxLength": 1000000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Summary"
+          },
+          "transparency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "opaque",
+                  "transparent"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transparency"
+          },
+          "visibility": {
+            "anyOf": [
+              {
+                "enum": [
+                  "confidential",
+                  "default",
+                  "private",
+                  "public"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Visibility"
+          }
+        },
+        "required": [
+          "installation_generation",
+          "credential_subject",
+          "calendar_id",
+          "event_id",
+          "status",
+          "relation",
+          "provider_event_sha256",
+          "content_revision_sha256",
+          "schedule_revision_sha256",
+          "participant_revision_sha256",
+          "semantic_revision_sha256"
+        ],
+        "title": "GoogleCalendarNormalizedEventV1",
+        "type": "object"
+      },
+      "GoogleCalendarTimeBoundaryV1": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/GoogleCalendarTimeKindV1"
+          },
+          "local_date": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Local Date"
+          },
+          "original_value": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Original Value",
+            "type": "string"
+          },
+          "time_zone": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Time Zone"
+          },
+          "utc_instant": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Utc Instant"
+          }
+        },
+        "required": [
+          "kind",
+          "original_value"
+        ],
+        "title": "GoogleCalendarTimeBoundaryV1",
+        "type": "object"
+      },
+      "GoogleCalendarTimeKindV1": {
+        "enum": [
+          "all_day",
+          "timed"
+        ],
+        "title": "GoogleCalendarTimeKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access_role": {
+        "$ref": "#/$defs/GoogleCalendarAccessRoleV1"
+      },
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "calendar_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Calendar Id",
+        "type": "string"
+      },
+      "collection_time_zone": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Collection Time Zone",
+        "type": "string"
+      },
+      "collection_updated_at": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Collection Updated At",
+        "type": "string"
+      },
+      "credential_subject": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Credential Subject",
+        "type": "string"
+      },
+      "events": {
+        "items": {
+          "$ref": "#/$defs/GoogleCalendarNormalizedEventV1"
+        },
+        "title": "Events",
+        "type": "array"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "next_page_token": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Next Page Token"
+      },
+      "next_sync_token": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Next Sync Token"
+      },
+      "provider_response_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Provider Response Sha256",
+        "type": "string"
+      },
+      "raw_bundle_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Bundle Sha256",
+        "type": "string"
+      },
+      "requested_page_token": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Requested Page Token"
+      },
+      "requested_sync_token": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Requested Sync Token"
+      },
+      "schema_version": {
+        "const": "google-calendar-event-page-dossier-v1",
+        "default": "google-calendar-event-page-dossier-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "semantic_revision_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Semantic Revision Sha256",
+        "type": "string"
+      }
+    },
+    "required": [
+      "installation_generation",
+      "authority_digest",
+      "credential_subject",
+      "calendar_id",
+      "access_role",
+      "collection_time_zone",
+      "collection_updated_at",
+      "events",
+      "provider_response_sha256",
+      "semantic_revision_sha256",
+      "raw_bundle_sha256"
+    ]
+  },
   "fyralis.connectors.google_calendar.types.GoogleCalendarEventPageV1": {
     "$defs": {
       "GoogleCalendarAccessRoleV1": {
@@ -13962,6 +14983,729 @@
       "entries"
     ]
   },
+  "fyralis.connectors.google_calendar.types.GoogleCalendarNormalizationLimitsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "max_attachments_per_event": {
+        "default": 1024,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Attachments Per Event",
+        "type": "integer"
+      },
+      "max_attendees_per_event": {
+        "default": 20000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Attendees Per Event",
+        "type": "integer"
+      },
+      "max_conference_entry_points": {
+        "default": 128,
+        "maximum": 10000,
+        "minimum": 1,
+        "title": "Max Conference Entry Points",
+        "type": "integer"
+      },
+      "max_events_per_page": {
+        "default": 250,
+        "maximum": 10000,
+        "minimum": 1,
+        "title": "Max Events Per Page",
+        "type": "integer"
+      },
+      "max_provider_response_bytes": {
+        "default": 25165824,
+        "maximum": 268435456,
+        "minimum": 1,
+        "title": "Max Provider Response Bytes",
+        "type": "integer"
+      },
+      "max_raw_bundle_bytes": {
+        "default": 33554432,
+        "maximum": 268435456,
+        "minimum": 1,
+        "title": "Max Raw Bundle Bytes",
+        "type": "integer"
+      },
+      "max_recurrence_lines": {
+        "default": 1024,
+        "maximum": 10000,
+        "minimum": 1,
+        "title": "Max Recurrence Lines",
+        "type": "integer"
+      },
+      "max_text_characters": {
+        "default": 1000000,
+        "maximum": 10000000,
+        "minimum": 1,
+        "title": "Max Text Characters",
+        "type": "integer"
+      }
+    },
+    "required": []
+  },
+  "fyralis.connectors.google_calendar.types.GoogleCalendarNormalizedEventV1": {
+    "$defs": {
+      "GoogleCalendarActorAssertionV1": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "maxLength": 10000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Display Name"
+          },
+          "email_address": {
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Email Address",
+            "type": "string"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Provider Id"
+          },
+          "self_asserted": {
+            "default": false,
+            "title": "Self Asserted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email_address"
+        ],
+        "title": "GoogleCalendarActorAssertionV1",
+        "type": "object"
+      },
+      "GoogleCalendarAttachmentReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "file_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "File Id",
+            "type": "string"
+          },
+          "mime_type": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 1000000,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_id",
+          "title",
+          "mime_type"
+        ],
+        "title": "GoogleCalendarAttachmentReferenceV1",
+        "type": "object"
+      },
+      "GoogleCalendarAttendeeAssertionV1": {
+        "additionalProperties": false,
+        "properties": {
+          "additional_guests": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Additional Guests",
+            "type": "integer"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 1000000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Comment"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "maxLength": 10000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Display Name"
+          },
+          "email_address": {
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Email Address",
+            "type": "string"
+          },
+          "optional": {
+            "default": false,
+            "title": "Optional",
+            "type": "boolean"
+          },
+          "organizer": {
+            "default": false,
+            "title": "Organizer",
+            "type": "boolean"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Provider Id"
+          },
+          "resource": {
+            "default": false,
+            "title": "Resource",
+            "type": "boolean"
+          },
+          "response_status": {
+            "$ref": "#/$defs/GoogleCalendarAttendeeResponseV1"
+          },
+          "self_asserted": {
+            "default": false,
+            "title": "Self Asserted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email_address",
+          "response_status"
+        ],
+        "title": "GoogleCalendarAttendeeAssertionV1",
+        "type": "object"
+      },
+      "GoogleCalendarAttendeeResponseV1": {
+        "enum": [
+          "accepted",
+          "declined",
+          "needsAction",
+          "tentative"
+        ],
+        "title": "GoogleCalendarAttendeeResponseV1",
+        "type": "string"
+      },
+      "GoogleCalendarConferenceMetadataV1": {
+        "additionalProperties": false,
+        "properties": {
+          "solution_name": {
+            "anyOf": [
+              {
+                "maxLength": 10000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Solution Name"
+          },
+          "solution_type": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Solution Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "solution_type"
+        ],
+        "title": "GoogleCalendarConferenceMetadataV1",
+        "type": "object"
+      },
+      "GoogleCalendarEventRelationV1": {
+        "enum": [
+          "standalone",
+          "recurring_master",
+          "changed_exception",
+          "cancelled_exception"
+        ],
+        "title": "GoogleCalendarEventRelationV1",
+        "type": "string"
+      },
+      "GoogleCalendarEventStatusV1": {
+        "enum": [
+          "cancelled",
+          "confirmed",
+          "tentative"
+        ],
+        "title": "GoogleCalendarEventStatusV1",
+        "type": "string"
+      },
+      "GoogleCalendarEventTypeV1": {
+        "enum": [
+          "default",
+          "focusTime",
+          "fromGmail",
+          "outOfOffice"
+        ],
+        "title": "GoogleCalendarEventTypeV1",
+        "type": "string"
+      },
+      "GoogleCalendarTimeBoundaryV1": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/GoogleCalendarTimeKindV1"
+          },
+          "local_date": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Local Date"
+          },
+          "original_value": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Original Value",
+            "type": "string"
+          },
+          "time_zone": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Time Zone"
+          },
+          "utc_instant": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Utc Instant"
+          }
+        },
+        "required": [
+          "kind",
+          "original_value"
+        ],
+        "title": "GoogleCalendarTimeBoundaryV1",
+        "type": "object"
+      },
+      "GoogleCalendarTimeKindV1": {
+        "enum": [
+          "all_day",
+          "timed"
+        ],
+        "title": "GoogleCalendarTimeKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "attachments": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GoogleCalendarAttachmentReferenceV1"
+        },
+        "title": "Attachments",
+        "type": "array"
+      },
+      "attendees": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GoogleCalendarAttendeeAssertionV1"
+        },
+        "title": "Attendees",
+        "type": "array"
+      },
+      "attendees_omitted": {
+        "default": false,
+        "title": "Attendees Omitted",
+        "type": "boolean"
+      },
+      "calendar_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Calendar Id",
+        "type": "string"
+      },
+      "conference": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/GoogleCalendarConferenceMetadataV1"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "content_revision_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Content Revision Sha256",
+        "type": "string"
+      },
+      "creator": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/GoogleCalendarActorAssertionV1"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "credential_subject": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Credential Subject",
+        "type": "string"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "maxLength": 1000000,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "end": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/GoogleCalendarTimeBoundaryV1"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "end_is_exclusive": {
+        "default": false,
+        "title": "End Is Exclusive",
+        "type": "boolean"
+      },
+      "etag": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Etag"
+      },
+      "event_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Event Id",
+        "type": "string"
+      },
+      "event_type": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/GoogleCalendarEventTypeV1"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "i_cal_uid": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "I Cal Uid"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "location": {
+        "anyOf": [
+          {
+            "maxLength": 1000000,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Location"
+      },
+      "organizer": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/GoogleCalendarActorAssertionV1"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "original_start": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/GoogleCalendarTimeBoundaryV1"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "participant_revision_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Participant Revision Sha256",
+        "type": "string"
+      },
+      "provider_event_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Provider Event Sha256",
+        "type": "string"
+      },
+      "recurrence": {
+        "default": [],
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "title": "Recurrence",
+        "type": "array"
+      },
+      "recurring_event_id": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Recurring Event Id"
+      },
+      "relation": {
+        "$ref": "#/$defs/GoogleCalendarEventRelationV1"
+      },
+      "schedule_revision_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Schedule Revision Sha256",
+        "type": "string"
+      },
+      "semantic_revision_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Semantic Revision Sha256",
+        "type": "string"
+      },
+      "sequence": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Sequence"
+      },
+      "source_created_at": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Source Created At"
+      },
+      "source_updated_at": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Source Updated At"
+      },
+      "start": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/GoogleCalendarTimeBoundaryV1"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "status": {
+        "$ref": "#/$defs/GoogleCalendarEventStatusV1"
+      },
+      "summary": {
+        "anyOf": [
+          {
+            "maxLength": 1000000,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Summary"
+      },
+      "transparency": {
+        "anyOf": [
+          {
+            "enum": [
+              "opaque",
+              "transparent"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Transparency"
+      },
+      "visibility": {
+        "anyOf": [
+          {
+            "enum": [
+              "confidential",
+              "default",
+              "private",
+              "public"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Visibility"
+      }
+    },
+    "required": [
+      "installation_generation",
+      "credential_subject",
+      "calendar_id",
+      "event_id",
+      "status",
+      "relation",
+      "provider_event_sha256",
+      "content_revision_sha256",
+      "schedule_revision_sha256",
+      "participant_revision_sha256",
+      "semantic_revision_sha256"
+    ]
+  },
   "fyralis.connectors.google_calendar.types.GoogleCalendarSelectedCalendarV1": {
     "additionalProperties": false,
     "properties": {
@@ -14021,6 +15765,80 @@
       "email_address",
       "owner_principal_id",
       "selected_calendars"
+    ]
+  },
+  "fyralis.connectors.google_calendar.types.GoogleCalendarTimeBoundaryV1": {
+    "$defs": {
+      "GoogleCalendarTimeKindV1": {
+        "enum": [
+          "all_day",
+          "timed"
+        ],
+        "title": "GoogleCalendarTimeKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "kind": {
+        "$ref": "#/$defs/GoogleCalendarTimeKindV1"
+      },
+      "local_date": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Local Date"
+      },
+      "original_value": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Original Value",
+        "type": "string"
+      },
+      "time_zone": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Time Zone"
+      },
+      "utc_instant": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Utc Instant"
+      }
+    },
+    "required": [
+      "kind",
+      "original_value"
     ]
   },
   "fyralis.connectors.google_drive.adapter.GoogleDriveDocumentAdaptationV1": {

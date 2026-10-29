@@ -1,7 +1,7 @@
 # Fyralis V1 Google Calendar ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** CAL2-local is implemented and provider-free qualified; later boundaries remain
+- **Status:** CAL3-local is implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass
 - **Target:** Google Calendar API v3, read-only calendar and event ingestion
 - **Governing product plan:**
@@ -405,7 +405,7 @@ claim.
 | CAL0 — this plan | Source model, authority, canonical units, operation/access matrix and certification sequence | Documentation and architecture review; no source code |
 | CAL1-local — locally complete | Disabled subject/calendar/event-type contracts and strict read-only client | Exact scopes, subject binding, CalendarList/Events/ACL one-page contracts, pagination/errors against loopback mock |
 | CAL2-local — locally complete | Exact CalendarList, Events and readable-ACL custody | Independent request/response/cursor lineage, restart, duplicate, collision and generation proof through shared S3/Kafka |
-| CAL3-local | Deterministic event/series normalization | Time-zone/all-day/recurrence/exception/participant/event-type/secret/limit fixture matrix and stable revisions |
+| CAL3-local — locally complete | Deterministic event/series normalization | Time-zone/all-day/recurrence/exception/participant/event-type/secret/limit fixture matrix and stable revisions |
 | CAL4-local | Canonical coordination documents and exact event/series grounding | Durable pending Evidence, exact Objects, guarded actors/attachments, no broad access or Think |
 | CAL5-local | Current subject/calendar-copy authorization and visible-only duplicate fusion | Owner/subject default, ACL/visibility narrowing, disconnect/deselection/generation revocation and no stale grants |
 | CAL6-local | CalendarList/Events/ACL convergence and exact lifecycle | Three independent token-expiry resyncs, cancellation/move/access matrix, crash replay and absence ambiguity |
@@ -443,6 +443,23 @@ while the same identity with different bytes conflicts. Only `fyralis.v1.raw.goo
 active. Normalized/control/DLQ topics, lifecycle cursor advancement, workers and downstream
 semantics remain absent until their named boundaries.
 
+CAL3-local now replays only sealed Events bundles into bounded deterministic page dossiers and
+calendar-local event copies. Timed boundaries retain the provider representation and qualified IANA
+zone while semantic schedule revisions use a normalized UTC instant; offset-equivalent values
+therefore converge without losing provenance. All-day boundaries remain dates with an exclusive
+end. Recurring masters, changed exceptions, cancelled exceptions and standalone copies remain
+distinct, with strict supported recurrence lines and no theoretical occurrence expansion.
+
+Content, schedule and participant revisions are independently stable. Provider formatting, object
+key order, event page order, ETag and source-clock-only volatility do not change semantic identity;
+the same source clock with different semantic content does. Actor emails and Drive IDs remain
+guarded source assertions, attendee responses never claim attendance, and set-like attendees,
+attachments and recurrence lines are unique and sorted. Conference join coordinates, PINs,
+passcodes and attachment URLs remain only in exact raw custody; the dossier retains non-secret
+conference type and Drive file identity. Unknown/unselected event types, malformed zones/times/
+recurrence, authority substitution, duplicate identities and configured ceilings fail closed. No
+Evidence, Object, access, cursor or route behavior is added.
+
 ## 14. Replacement and cleanup lifecycle
 
 ### Added by this source
@@ -472,7 +489,7 @@ semantics remain absent until their named boundaries.
 - Gmail/Drive/Fireflies source occurrences and their independent access; and
 - historical migrations, receipts and failed-run artifacts.
 
-### Not added through CAL2
+### Not added through CAL3
 
 No schema, migration, credential, provider access, model call, Think route or production worker is
 added. CAL2 adds only the raw Calendar topic to the source capability registry and disposable local
