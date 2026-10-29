@@ -12638,3 +12638,28 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable-PostgreSQL exact-lease/wake tests, two-mailbox domain-worker proof, strict
   payload/coalescing/collision fixtures, complete message/attachment visibility with zero routes
   and the content-free 5,000-message representative-load receipt.
+
+## DEC-20261029-481 — Preserve Calendar-local event copies and synchronize authority collections independently
+
+- Status: accepted as CAL0 architecture direction; executable behavior remains subject to its own
+  local and live gates.
+- Context: Google Calendar exposes events under separately authorized user/calendar copies, while
+  CalendarList, Events and ACL each have independent incremental state. Recurrence, private detail,
+  attendee responses and copies differ by calendar. Events sync tokens cannot be combined with
+  date/query filters, so a bounded filtered crawl cannot truthfully claim complete lifecycle.
+- Decision: make `(installation generation, credential subject, calendar ID, event ID)` the
+  canonical source occurrence. Preserve recurring masters and explicit exceptions without
+  unbounded expansion; treat `iCalUID` only as a guarded retrieval hint. Run independent complete
+  CalendarList, unfiltered/non-expanded Events and readable-ACL sync resources, applying retention
+  or Evidence admission after custody rather than changing the lifecycle query. Default visibility
+  to the credential subject and require current complete access evidence before granting anyone
+  else. Treat watch notifications as cursor-preserving wake-ups and scheduled/accepted events as
+  coordination assertions, not proof of attendance or occurrence.
+- Consequences: event history, access and cancellation remain correct for each source copy while
+  authorized retrieval can relate visible copies, recurrence exceptions and independently
+  authorized Drive/Fireflies context. Initial backfills can be large and must be fair/restartable.
+  ACL unavailability narrows access. Working-location/birthday content stays excluded pending
+  explicit privacy/product selection. CAL0 adds no code, schema, topic, dependency or model path.
+- Evidence required: CAL1-CAL8 immutable fixtures, exact raw custody, disposable-PostgreSQL
+  lifecycle/access proof, recurring/copy retrieval tests, representative provider-free load and a
+  separately approved live shadow.

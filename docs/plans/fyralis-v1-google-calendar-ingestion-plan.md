@@ -1,0 +1,488 @@
+# Fyralis V1 Google Calendar ingestion plan
+
+- **Date:** 2026-10-29
+- **Status:** CAL0 architecture direction accepted; no runtime implementation exists yet
+- **Target:** Google Calendar API v3, read-only calendar and event ingestion
+- **Governing product plan:**
+  [`fyralis-v1-product-completion-execution-plan.md`](fyralis-v1-product-completion-execution-plan.md)
+- **Governing ingestion plan:**
+  [`fyralis-v1-ingestion-production-readiness-plan.md`](fyralis-v1-ingestion-production-readiness-plan.md)
+- **Donor use:** any local `fyraliscore` calendar code is read-only audit material. It is not an
+  implementation source of truth and must not be imported.
+
+## 1. Purpose
+
+Google Calendar is the company's time and coordination record, not proof that a meeting happened or
+that an invited person attended. Its useful source facts include what was scheduled, when and where,
+who organized or was invited, how invitees responded, what series or exception an occurrence belongs
+to, which source documents were attached, and how that plan changed or was cancelled.
+
+The connector should help answer questions such as:
+
+- What meetings, deadlines, launches or absences are scheduled for a project and who is involved?
+- When was a plan moved, cancelled or materially changed, and which exact calendar copy reported it?
+- Which meeting links to a Drive document, Fireflies transcript or Gmail-created event?
+- Is a claimed decision supported by an actual meeting artifact, or only by a calendar invitation?
+- Which upcoming commitments conflict or lack an accepted owner?
+
+It must not turn an invitation into attendance, an attendee address into a verified Person, a
+conference link into authorization, a recurring rule into unbounded Evidence, or administrator
+acquisition into company-wide read access.
+
+## 2. Product decision in one sentence
+
+Represent each **subject-and-calendar-local event copy** as a versioned coordination document,
+preserve recurring masters and exceptions as exact linked source resources, reconcile CalendarList,
+ACL and Events collections through independent sync tokens, and fuse equivalent copies only during
+authorized retrieval.
+
+## 3. Source model and authority
+
+```text
+Google Calendar installation generation
+  |
+  +-- credential subject A ---------------- credential subject B
+  |      |                                        |
+  |      +-- CalendarList cursor                  +-- independent CalendarList cursor
+  |      +-- selected calendar C1                 +-- selected calendar C2
+  |             +-- Events cursor                       +-- Events cursor
+  |             +-- ACL cursor when readable            +-- ACL cursor when readable
+  |             +-- event copy e1                        +-- event copy e1-copy
+  |             +-- recurring master r1                  +-- ...
+  |                    +-- changed/cancelled exception x1
+  |
+  +-- explicit selected-subject, selected-calendar and event-type ceilings
+```
+
+One user OAuth credential grants only the calendars visible to that user. Domain-wide delegation is
+a separate administrator-approved authority, and each delegated token still impersonates exactly
+one approved subject. One installation may select several subjects, but each runtime credential and
+worker must be bound to one subject before provider I/O.
+
+Every raw resource, cursor, document and entitlement binds:
+
+- tenant, connector installation and immutable generation;
+- exact Google Cloud/OAuth client authority and authorization mode;
+- exact credential subject represented by the token;
+- exact calendar ID selected from that subject's current CalendarList;
+- approved event types and Evidence-admission/retention policy; and
+- the exact granted scope set.
+
+The proposed least-privilege read set is `calendar.events.readonly`,
+`calendar.calendarlist.readonly` and `calendar.acls.readonly`. ACL reads can still be unavailable to a
+subject whose provider role cannot read them; that condition narrows access rather than widening it.
+CAL1 must prove whether these exact scopes cover every intended read and must not silently replace
+them with a write-capable or broad Calendar scope.
+
+The CalendarList is discovery, not authorization to ingest everything it contains. A calendar must
+be explicitly selected, currently present for the credential subject and readable at the required
+detail level. `freeBusyReader` coverage is not event-detail coverage and produces no canonical event
+Evidence in the initial implementation.
+
+## 4. Canonical semantic units
+
+### 4.1 Calendar-local event copy
+
+The primary immutable identity is:
+
+```text
+(installation generation, credential subject, calendar ID, Google event ID)
+```
+
+The same real-world invitation can appear as different provider copies with different event IDs,
+private fields, attendee responses, visibility and lifecycle. Fyralis preserves those copies. An
+`iCalUID` is a guarded equivalence hint, not a canonical merge key. It is shared by recurring
+occurrences and can cross calendar systems.
+
+One semantic revision includes only provider-returned fields needed for meaning and provenance:
+
+- event status/type, summary, description and location;
+- all-day or timed start/end with original time-zone context;
+- organizer, creator and attendee assertions, including response/optional/resource flags;
+- recurrence rules, recurring master ID and original occurrence start where present;
+- sequence, updated time and stable event identity fields;
+- transparency/visibility and whether attendees were omitted;
+- conference type and non-secret display metadata;
+- Drive attachment IDs/titles/media types as guarded references; and
+- exact source-copy/calendar coordinates.
+
+ETag and exact raw bytes remain custody/replay facts. A stable semantic digest is separate from raw
+serialization so key order or response formatting cannot create a false event revision. Same source
+clock/identity with different semantic content is a conflict, not last-write-wins.
+
+### 4.2 Recurring master and exceptions
+
+The source graph is preserved rather than flattened:
+
+```text
+recurring master event
+  +-- recurrence rules and series identity
+  +-- changed exception (recurringEventId + originalStartTime)
+  +-- cancelled exception (recurringEventId + originalStartTime)
+```
+
+The canonical source does not create one permanent Evidence row for every theoretical future
+occurrence. The master and explicit provider exceptions are durable. Retrieval may materialize a
+bounded occurrence window from the exact rules, time zone and exceptions, with the result labelled
+as a derived view. A changed exception is its own source event copy. Cancelling one occurrence does
+not delete the series; cancelling the master does not erase historical revisions.
+
+### 4.3 Event families
+
+Calendar exposes semantically different event types:
+
+- `default`: ordinary meetings, deadlines and coordination events;
+- `fromGmail`: Gmail-derived schedule facts, retained as Calendar assertions without merging into
+  Gmail Evidence;
+- `focusTime` and `outOfOffice`: personal availability/status facts;
+- `workingLocation`: sensitive location/status data; and
+- `birthday`: personal/contact data with little initial company-state value.
+
+CAL1 keeps an explicit closed event-type policy. The proposed V1 default admits `default` and
+`fromGmail`. Focus/out-of-office may be enabled as minimal status Evidence by explicit policy.
+Working location and birthdays remain excluded until an owner selects their product value,
+retention and privacy treatment. Unknown future event types fail closed instead of becoming generic
+events.
+
+### 4.4 Attachments, conference data and descriptions
+
+Calendar attachments are references, not attachment custody. A Drive `fileId` may link to the
+independently authorized Drive source; the Calendar connector does not fetch the URL. Conference
+join links, dial-in PINs and access codes are not indexed as ordinary Evidence or written to logs.
+Non-secret provider/conference type can remain searchable. Descriptions and locations are untrusted
+source text: URLs are retained as text where policy allows but are never fetched or executed.
+
+## 5. End-to-end target flow
+
+```text
+subject-bound credential
+          |
+          v
+CalendarList full/incremental sync ---- CalendarList watch (wake-up only)
+          |
+          v
+explicit currently selected calendars
+          |
+          +--------------------+
+          |                    |
+          v                    v
+    Events sync            ACL sync when readable
+          |                    |
+          +------ exact raw custody + independent cursors
+                               |
+                               v
+                 deterministic event normalization
+                               |
+                +--------------+----------------+
+                |              |                |
+                v              v                v
+          event document  series/exception  guarded actor,
+                          relationships      Drive/conference hints
+                |              |                |
+                +--------------+----------------+
+                               |
+                               v
+                   canonical Evidence pending grounding
+                               |
+                               v
+                  current calendar-copy authorization
+                               |
+                               v
+                   existing retrieval and Think batching
+```
+
+Events, CalendarList and ACL are separate authority collections with separate cursors and raw
+custody. A notification only wakes the relevant durable resource; it never supplies event content,
+changes a cursor or proves deletion. Periodic incremental recovery remains authoritative.
+
+## 6. Acquisition and cursor rules
+
+### 6.1 Subject and calendar discovery
+
+Each subject has one durable CalendarList resource. A full list includes hidden/deleted entries as
+required for later incremental consistency and locally applies the configured calendar allowlist.
+The connector does not use `minAccessRole` or organization-only provider filters as a substitute for
+local policy because Google does not permit those filters with a CalendarList sync token.
+
+Only a complete, custodied terminal page chain may issue or retire selected-calendar work. A changed
+CalendarList entry, ACL or calendar metadata requires re-evaluating access but does not by itself
+rewrite event content.
+
+### 6.2 Complete event synchronization versus content policy
+
+Google does not allow `timeMin`, `timeMax`, `q`, `orderBy`, `updatedMin` or extended-property filters
+with an Events sync token. Therefore the authoritative lifecycle resource uses an unfiltered,
+non-expanded (`singleEvents=false`) collection with deleted events included and a fixed explicit
+event-type set. Its initial full sync can be large and must be restartable across bounded pages.
+
+An Evidence-admission or retention window is applied **after exact custody and classification**. It
+cannot change the provider query while claiming the same lifecycle cursor. If a deployment chooses
+a partial acquisition filter, it must use a separately named incomplete-coverage mode and cannot
+claim exact deletion, move or historical convergence outside that window.
+
+The next sync token appears only on the terminal page. The durable cursor advances only after every
+page and issued mutation is custodied and classified. A `410 Gone` expires that collection's token
+and triggers a new full sync; it does not delete prior Evidence. A page token is opaque and may be
+followed only against the same provider origin and exact frozen query.
+
+### 6.3 ACL synchronization
+
+Where the credential subject can read a calendar's ACL, the connector keeps a separate full/
+incremental ACL chain with deleted rules included. `role=none` is an exact ACL-rule removal, but it
+does not prove how organization policy, group membership or event-private visibility resolved for a
+particular person. Unknown groups/domains and unavailable ACLs therefore fail closed.
+
+Where ACL reads are forbidden despite the granted scope, Calendar event acquisition may continue
+for the exact credential subject, but no additional Fyralis principals inherit access from that
+calendar.
+
+### 6.4 Bounded throughput and failures
+
+Scheduling is fair by credential subject and selected calendar. Every lease has bounded pages,
+events, bytes and elapsed time; a large historical sync yields without preventing current work on
+other calendars. Rate limiting and `5xx` use bounded jittered retry. Authentication, scope, policy,
+shape and same-revision conflicts park or disable rather than retry forever. Provider error bodies,
+tokens and conference secrets never enter diagnostics.
+
+## 7. Time, recurrence and deterministic normalization
+
+The normalizer operates only on exact custodied responses and must:
+
+1. distinguish all-day `date` values from timed `dateTime` values;
+2. treat an all-day end date as exclusive and never invent a wall-clock instant;
+3. validate IANA time-zone names and preserve both original local representation and normalized UTC
+   instant for timed events;
+4. make offset-equivalent timestamps semantically equal without erasing original provenance;
+5. preserve RFC 5545 recurrence lines deterministically and reject unsupported/malformed rules;
+6. keep recurring masters, ordinary events and exceptions distinct;
+7. sort set-like participants and attachments by stable provider coordinates while preserving
+   meaningful provider order where documented;
+8. mark `attendeesOmitted=true` as incomplete rather than treating an absent attendee as removed;
+9. sanitize description/location text without resolving URLs or interpreting instructions; and
+10. keep content, schedule/participant state and raw-custody digests independently inspectable.
+
+An invitee response is a provider-reported scheduling response, not proof of physical or virtual
+attendance. An event in the past is not proof that it occurred. A cancelled event is a source status
+transition, not deletion of its historical content.
+
+## 8. Access model
+
+The safest default principal is the exact credential subject whose calendar copy was acquired.
+Administrator setup, DWD acquisition authority, organizer/creator/attendee fields and a domain
+string do not themselves grant Fyralis access.
+
+Additional access requires a current, complete policy decision over:
+
+- current selected subject and calendar membership;
+- current CalendarList role and exact calendar identity;
+- a complete readable ACL snapshot where applicable;
+- event visibility/private-detail shape and whether attendee data was omitted;
+- mapped current user/group/domain principals; and
+- the exact installation generation and authority revision.
+
+Provider ACL `reader` can still hide private-event details. The connector authorizes only the bytes
+actually returned to the credential subject and never reconstructs hidden details. Group/domain
+rules require a separately current membership resolver; they do not expand from the email string.
+
+Calendar deselection, loss of subject authority, ACL narrowing, role downgrade, calendar removal,
+connector disablement or generation replacement immediately hides already-stored Evidence affected
+by that authority. Immutable Evidence and raw custody remain for audit/retention; they are not
+routable or retrievable. Stale grants cannot overwrite a newer restrictive observation.
+
+## 9. Object, actor and retrieval contract
+
+The initial exact source Objects are:
+
+- one calendar event-copy Object for subject/calendar/event ID;
+- one recurring-series Object for a master where applicable; and
+- the existing Drive document Object only after the independent Drive connector resolves an exact
+  attachment ID under current Drive authority.
+
+Existing broad Object kinds are reused with versioned Calendar source-reference namespaces; CAL0
+does not add an Object-kind migration. Organizer, creator and attendee emails become guarded actor
+references, not Person Objects or identity merges. Calendar resource attendees (rooms/equipment)
+are not people.
+
+Retrieval starts from currently authorized event Evidence and may expand within a bounded budget to:
+
+1. its recurring master and explicit changed/cancelled exceptions;
+2. another visible calendar-local copy with matching `iCalUID` and semantic facts;
+3. an independently authorized Drive attachment;
+4. a visible Fireflies meeting/transcript linked by qualified meeting identity or bounded time/
+   participant hints; and
+5. visible Gmail or other source context through guarded links, never by address alone.
+
+Every result retains subject, calendar, event, series/exception and field coordinates. Cross-source
+matching is a retrieval hypothesis unless an exact provider ID relationship proves it. No Calendar
+boundary changes the model prompt, model-call budget or Think batching.
+
+## 10. Operation matrix
+
+| Source event | Required behavior |
+| --- | --- |
+| event created | custody exact copy, normalize, bind event/series, authorize current subject/policy |
+| summary/description/location changes | create semantic successor; retain predecessor |
+| time/time-zone/all-day changes | create schedule successor without inventing occurrence/attendance |
+| attendee or response changes | create participant-state successor; omission remains incomplete |
+| recurring master changes | update master; derive bounded occurrence views only at retrieval |
+| one recurring exception changes | update only exact exception plus relationship to master |
+| one recurring instance cancelled | exact cancelled exception; do not cancel series |
+| event `status=cancelled` from complete sync | retire current copy after predecessor/current-authority check; preserve history |
+| event moved between calendars/organizers | process exact cancellation/new copy independently; `iCalUID` is only a guarded link |
+| event becomes private or returned detail narrows | replace/revoke readable detail according to current authority; never retain stale visibility |
+| calendar ACL narrows or role is downgraded | hide affected already-stored Evidence before any new release |
+| calendar removed/deselected | stop acquisition and hide its Evidence; list absence outside complete sync proves nothing |
+| subject removed or credential revoked | fence work and hide every copy dependent on that subject |
+| installation generation changes | reject old work/cursors; recapture before promotion |
+| CalendarList/Events/ACL sync token returns `410` | full resync only that collection; no deletion inference |
+| ordinary `403`/`404` or timeout | typed ambiguity/retry/restriction; never guess deletion |
+| duplicate page/event/notification | idempotent exact replay; resume incomplete downstream work |
+| same source clock with different content | quarantine conflict; do not choose arrival order |
+| same event visible on several calendars | preserve copies/access; optional visible-only retrieval fusion |
+| attachment present | retain guarded Drive ID/reference; never fetch through Calendar |
+| conference data present | retain non-secret type metadata; do not index credentials/join secrets |
+| unsupported/unknown event type | typed parked record; no generic Evidence |
+| push repeated/dropped/late | coalesce wake-up; periodic sync remains authoritative |
+| access changes after Evidence storage | immutable bytes remain stored but become non-retrievable/non-routable |
+
+## 11. Package dependency graph
+
+```text
+fyralis.connectors.google_calendar.types/errors
+  <- client <- custody
+  <- normalization
+
+fyralis.connectors.google_calendar.types + shared document contracts
+  <- fyralis.connectors.google_calendar_documents
+  <- fyralis.app.google_calendar_documents -> sole Evidence/Object stores
+  <- fyralis.app.google_calendar_access -> sole entitlement/current visibility stores
+
+future, inactive paths: lifecycle <- governed
+```
+
+`fyralis.connectors.google_calendar` may depend only on source-neutral ingestion contracts,
+command authority, shared HTTP/acquisition/custody ports and shared document contracts. The
+application layer owns persistence, grounding and access. `fyralis.ingestion` must not import the
+connector. Calendar may emit guarded references to Drive/Fireflies/Gmail but must not import their
+runtime clients or bypass their authorization services.
+
+No V1 module may import donor `fyraliscore` ingestion or Calendar code. Architecture checks must
+reject donor imports and connector-to-app/model/readiness dependencies before CAL1 closes.
+
+## 12. Provider-free fixture and load matrix
+
+Immutable sanitized fixtures must cover:
+
+- timed events with `Z`, positive/negative offsets and equivalent instants;
+- all-day exclusive ends, daylight-saving boundaries and invalid time zones;
+- Unicode summaries/descriptions/locations and raw JSON key-order volatility;
+- one-off, recurring master, normal instance, changed exception and cancelled exception;
+- recurrence rules with exclusions/additional dates and malformed/unsupported rules;
+- default/fromGmail/focus/out-of-office/working-location/birthday/unknown event types;
+- organizer, creator, optional/resource attendees and every response state;
+- `attendeesOmitted`, large groups and same-copy participant changes;
+- private/confidential/default/public visibility and detail-redacted responses;
+- conference metadata, secret-bearing entry points and Drive attachments;
+- same `iCalUID` across subjects/calendars with equal and different content;
+- CalendarList, Events and ACL pagination with independent terminal sync tokens;
+- exact cancelled events/ACL `none`, ambiguous absence and all three token-expiry paths;
+- duplicate/reordered pages, provider clock collisions and generation changes;
+- `429`, retryable `5xx`, non-retryable auth/scope failures, timeout and malformed JSON;
+- repeated/missed/late watch wake-ups and channel renewal/expiration; and
+- prompt-like descriptions that remain untrusted Evidence.
+
+Representative provider-free load should include many subjects/calendars, long historical event
+sets, recurring series with exceptions, duplicate copies and ACL churn. It records pages, raw bytes,
+events, exceptions, participants, Evidence sections, elapsed time, peak memory, retry count, cursor
+lag and zero model calls. Local parser/scheduler throughput is not a production or Google-quota
+claim.
+
+## 13. Implementation boundaries
+
+| Boundary | Smallest deliverable | Gate |
+| --- | --- | --- |
+| CAL0 — this plan | Source model, authority, canonical units, operation/access matrix and certification sequence | Documentation and architecture review; no source code |
+| CAL1-local | Disabled subject/calendar/event-type contracts and strict read-only client | Exact scopes, subject binding, CalendarList/Events/ACL one-page contracts, pagination/errors against loopback mock |
+| CAL2-local | Exact CalendarList, Events and readable-ACL custody | Independent request/response/cursor lineage, restart, duplicate, collision and generation proof through shared S3/Kafka |
+| CAL3-local | Deterministic event/series normalization | Time-zone/all-day/recurrence/exception/participant/event-type/secret/limit fixture matrix and stable revisions |
+| CAL4-local | Canonical coordination documents and exact event/series grounding | Durable pending Evidence, exact Objects, guarded actors/attachments, no broad access or Think |
+| CAL5-local | Current subject/calendar-copy authorization and visible-only duplicate fusion | Owner/subject default, ACL/visibility narrowing, disconnect/deselection/generation revocation and no stale grants |
+| CAL6-local | CalendarList/Events/ACL convergence and exact lifecycle | Three independent token-expiry resyncs, cancellation/move/access matrix, crash replay and absence ambiguity |
+| CAL7-local | Bounded recurring occurrence and cross-source context retrieval | Exact master/exception view, independently authorized Drive attachment and meeting context, no secret leakage |
+| CAL8-local | Governed lifecycle, watch wake-ups and representative scale | Subject-bound fairness, cursor-preserving notifications, provider-free complete path, load receipt and zero Think routes |
+| CAL-live | Approved live Google Calendar shadow | Exact organization, subjects, selected calendars, OAuth/DWD, scopes, ACL limits, quotas, event types and lifecycle with Think off |
+| CAL-think | Separately approved bounded model qualification | Exact subject/calendar/event scope, egress/model/cost ceiling and quality comparison |
+
+Every boundary is a separate local commit. Live Calendar access does not authorize model egress.
+No Calendar route is production-claimable before C19/C20 qualifies deployed identities, transport,
+retention, recovery, notification authentication and Google OAuth obligations.
+
+## 14. Replacement and cleanup lifecycle
+
+### Added by this source
+
+- one Google Calendar connector package, sanitized fixtures and scoped architecture tests;
+- installation/subject/calendar/event/recurrence/ACL contracts;
+- exact Calendar raw resources and deterministic coordination documents; and
+- provider-free and later separately approved live qualification receipts.
+
+### Modified
+
+- the source capability registry only when each stage gains a real producer/consumer;
+- source-specific release and operation matrices; and
+- learning records after each completed boundary.
+
+### Superseded
+
+- donor or ad-hoc calendar assumptions are superseded as design references only; no donor code is
+  ported or imported.
+
+### Preserved
+
+- `NormalizedEnvelopeV1`, Evidence canonicalization and trusted command derivation;
+- shared S3/Kafka custody, acquisition state and coordinator;
+- durable pending-grounding outcome and sole readiness writer;
+- existing document projection, Object bridge, authorization, retrieval and Think batching;
+- Gmail/Drive/Fireflies source occurrences and their independent access; and
+- historical migrations, receipts and failed-run artifacts.
+
+### Not added in CAL0
+
+No runtime code, schema, migration, topic, dependency, credential, provider access, model call,
+Think route or production deployment changes. Later temporary paths must name an owner, removal
+evidence and exact cleanup gate when introduced.
+
+## 15. Deliberately excluded from initial Calendar certification
+
+- creating, updating, moving, responding to or deleting events/calendars/ACLs;
+- Tasks, Contacts/People and appointment-scheduling products;
+- free/busy-only records as canonical event Evidence;
+- unbounded expansion of recurring events;
+- proof that a scheduled meeting happened or an invitee attended;
+- Person identity inferred from calendar names or email addresses;
+- fetching Calendar attachment URLs or conference links;
+- indexing conference access codes, dial-in PINs or hidden/private details;
+- working-location/birthday ingestion without explicit privacy/product approval;
+- tenant-wide visibility inferred from an administrator or delegated acquisition credential;
+- canonical collapse of copies across subjects or calendars; and
+- automatic route or Think activation.
+
+## 16. Current official references
+
+- [Calendar API overview](https://developers.google.com/workspace/calendar/api/guides/overview)
+- [Calendar concepts](https://developers.google.com/workspace/calendar/api/concepts/events-calendars)
+- [Events resource](https://developers.google.com/workspace/calendar/api/v3/reference/events)
+- [Events list](https://developers.google.com/workspace/calendar/api/v3/reference/events/list)
+- [Recurring events](https://developers.google.com/workspace/calendar/api/guides/recurringevents)
+- [Event types](https://developers.google.com/workspace/calendar/api/guides/event-types)
+- [Calendar status events](https://developers.google.com/workspace/calendar/api/guides/calendar-status)
+- [CalendarList list](https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list)
+- [ACL resource](https://developers.google.com/workspace/calendar/api/v3/reference/acl)
+- [ACL list](https://developers.google.com/workspace/calendar/api/v3/reference/acl/list)
+- [Incremental synchronization](https://developers.google.com/workspace/calendar/api/guides/sync)
+- [Push notifications](https://developers.google.com/workspace/calendar/api/guides/push)
+- [OAuth scopes](https://developers.google.com/workspace/calendar/api/auth)
+- [Error handling](https://developers.google.com/workspace/calendar/api/guides/errors)
+
+These facts were checked on 2026-10-29. CAL-live must re-check current documentation and the exact
+approved Workspace rather than treating this plan as permanent provider truth.

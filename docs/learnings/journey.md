@@ -6,6 +6,14 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
+- Google Calendar CAL0 is accepted as the next provider-free source architecture. Each exact
+  credential subject owns independent CalendarList work; each explicitly selected calendar owns
+  independent Events and readable-ACL synchronization. The canonical unit is a
+  subject-and-calendar-local event copy, with recurring masters and explicit exceptions preserved
+  rather than infinitely expanded. Complete event lifecycle cannot use date/query filters with a
+  sync token, so content admission is downstream of exact custody. Access defaults to the
+  credential subject, notifications are wake-ups only, and no Calendar runtime/schema/topic/model
+  or Think path exists yet. CAL1-local is the next implementation boundary.
 - Gmail GM8-local is complete for provider-free governed lifecycle/load, while GM6 and GM7 remain
   complete for unfiltered mailbox convergence and attachment documents. The disabled installation
   contract selects exact mailboxes under
@@ -23537,3 +23545,36 @@ migration inventory. Repository Ruff lint, strict mypy across 318 source files, 
 formatting, architecture checks, public contract snapshot and diff hygiene pass. The known
 repository-wide format baseline remains non-green on 100 unrelated files and is not represented as
 passing.
+
+## 2026-10-29 — CAL0 specifies Calendar as copy-scoped coordination evidence
+
+Current official Calendar v3 documentation and the existing Fyralis custody, acquisition,
+document, Object, authorization, retrieval and Think contracts were reconciled before runtime work.
+The central design correction is that Calendar has three independent authority collections and an
+event is observed through a subject/calendar copy. Google also forbids date/query filters with an
+Events sync token. CAL0 therefore keeps a complete non-expanded lifecycle stream separate from
+downstream Evidence-admission policy, preserves recurring masters/exceptions and refuses to infer
+attendance or occurrence from scheduling metadata.
+
+Lifecycle accounting:
+
+- Added: one Google Calendar architecture covering credential-subject/calendar authority,
+  canonical event copies, recurrence, time normalization, CalendarList/Events/ACL convergence,
+  access, operations, fixtures, dependency rules and CAL1-CAL8 proof boundaries.
+- Modified: the product execution table, current implementation position and architectural
+  decisions now select Calendar as the next provider-free source.
+- Superseded: donor or ad-hoc Calendar assumptions as design authority only; no current runtime
+  path.
+- Retired or deleted: nothing.
+- Preserved: every current source runtime, shared Kafka/S3 custody, canonical Evidence, grounding,
+  sole readiness writer, retrieval and Think batching.
+- No change: runtime code, schemas, migrations, topics, dependencies, credentials, provider access,
+  routes, model calls and deployment.
+- Deferred: CAL1-CAL8 executable work and exact live organization/subject/calendar/OAuth-or-DWD/
+  scope/ACL/quota facts remain explicit plan gates. No temporary compatibility path or cleanup TODO
+  is introduced by CAL0.
+
+Validation: official provider links and current repository contracts were checked. Runtime tests
+are not applicable because CAL0 changes no executable surface. Diff integrity, plan/decision/journey
+consistency and documentation link/reference checks are the commit gate. The known repository-wide
+format baseline remains explicitly non-green and unchanged.
