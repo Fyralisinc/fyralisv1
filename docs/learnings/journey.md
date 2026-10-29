@@ -6,17 +6,21 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Telegram TG0 is specified for owner review; no Telegram runtime or provider access exists. The
-  proposed design uses one official TDLib owner per explicitly consenting user account, automatic
-  regular-cloud-dialog discovery and one bulk policy review rather than chat-by-chat bot invites.
+- Telegram TG1-local is complete; no native TDLib runtime, persisted session or provider access
+  exists. The accepted design uses one official TDLib owner per explicitly consenting user account,
+  automatic regular-cloud-dialog discovery and one bulk policy review rather than chat-by-chat bot
+  invites.
   Canonical message occurrences retain authorship, edits, reply/topic/forward/album/media and
   interaction relationships, while bounded conversation context is derived only after current
   visibility filtering. DMs default to account-owner-only and secret chats are excluded. Current
   Telegram API/content terms also leave every live and Think route hard-disabled pending an
   authorized terms/legal decision plus counsel-approved continued-consent scope or a
-  Telegram-granted exception. DEC-490
-  through DEC-492 and every TG implementation boundary remain proposed; TG1-local requires owner
-  approval before source code begins.
+  Telegram-granted exception. DEC-490 through DEC-492 are accepted architectural directions.
+  TG1-local now provides only closed disabled authority, authorization-state/process contracts,
+  exact human-account binding, generation fencing and deterministic bulk regular-dialog selection
+  against immutable sanitized fixtures. DMs require explicit consent; secret chats are excluded.
+  TG2-local is next. Kafka/S3 custody, messages, Evidence, access, routes, TDLib and every live/model
+  gate remain absent or closed.
 - Google Calendar CAL8-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
@@ -24000,3 +24004,44 @@ Lifecycle accounting:
 
 Validation was documentation-only: Markdown whitespace, link/path presence, decision numbering,
 scope language and repository diff were checked. No runtime suite was run or claimed.
+
+## 2026-10-29 — TG1-local closes Telegram onboarding authority without adding TDLib
+
+The first provider-free Telegram boundary began with failing contract tests and immutable sanitized
+fixtures for QR, code and 2FA authorization states, exact account identity and a mixed dialog page.
+The resulting package defines only a closed disabled installation authority, library-neutral
+versioned process protocol, strict client port and deterministic bulk selection. It binds inventory
+to one verified human account, checks the complete installation generation before and after process
+I/O, rejects unknown protocol versions/fields and account/cursor substitution, applies response and
+page ceilings, selects regular groups/channels and archived dialogs by default, requires explicit
+DM consent and always excludes secret chats.
+
+No code or password enters a durable contract. API credentials and the session-encryption key are
+environment-secret references only, the ephemeral QR token is redacted, and the final authority
+digest covers the exact account, selections, consent, enabled state, limits and distinct secret
+references. Self-review added failing regressions before closing two omissions: finalized
+installations now revalidate distinct secret references, and authority-limit changes now alter the
+digest. Selection receipts also reject zero, duplicate or unstable secret-chat identities.
+
+Lifecycle accounting:
+
+- Added: one `fyralis.connectors.telegram` provider-free contract/client package, five immutable
+  sanitized fixtures, focused contract tests and one architecture-negative fixture.
+- Modified: scoped dependency rules, Telegram/product plans, DEC-490 through DEC-492, current
+  position and one reusable authorization-safety lesson.
+- Superseded: nothing in an active runtime. The donor Telethon path remains reference-only and is
+  not imported.
+- Retired or deleted: nothing. No temporary compatibility or dual runtime path was introduced.
+- Preserved: all existing connectors, schemas, migrations, runtime dependencies, shared custody,
+  canonical Evidence/Object/access/readiness, retrieval, Think batching and historical proof.
+- No change: TDLib/native libraries, encrypted session persistence, provider/network access,
+  S3/Kafka, databases, workers, message normalization, media, Evidence, routes, model calls and
+  Think.
+- Deferred: TG2-local onward are named future plan boundaries rather than postponed cleanup, so
+  `todo.md` needs no new item.
+
+Validation: all 708 collected connector tests finished in their passing or existing
+environment-gated skip states. The 45-test Telegram/architecture/release-guard selection passes;
+Ruff and touched formatting pass; strict mypy passes for the four new source files; standalone
+architecture and public-contract snapshots pass. No provider, native-runtime, deployment or
+production qualification is inferred from these local checks.

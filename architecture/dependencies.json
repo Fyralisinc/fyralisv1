@@ -89,6 +89,20 @@
       "fyralis.objects",
       "fyralis.workflows",
       "fyralis.app"
+    ],
+    "connectors/telegram": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app",
+      "fyralis.connectors.fireflies",
+      "fyralis.connectors.github",
+      "fyralis.connectors.gmail",
+      "fyralis.connectors.google_calendar",
+      "fyralis.connectors.google_drive",
+      "fyralis.connectors.jira",
+      "fyralis.connectors.notion",
+      "fyralis.connectors.slack"
     ]
   },
   "public_import_rule": "Cross-component imports must target fyralis.<component>, never an internal module."

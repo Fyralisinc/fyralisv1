@@ -777,9 +777,10 @@ time/co-ordination coverage without requiring a new backbone. The exact set rema
 choice at this boundary; no candidate is silently treated as selected.
 
 The owner selected Telegram as the next architecture candidate on 2026-10-29 after completing the
-provider-free Calendar path. TG0 specifies a user-account/TDLib design with automatic dialog
-discovery and bulk selection rather than bot-per-chat invitation. That selection does not yet
-approve the proposed architectural defaults, a TDLib dependency, provider access or implementation.
+provider-free Calendar path, accepted TG0 and authorized TG1-local. The provider-free boundary now
+defines disabled installation/account authority, a closed authorization/process protocol, exact
+human-account binding and automatic bulk dialog discovery rather than bot-per-chat invitation. It
+does not add or approve a TDLib dependency, stored session, provider access or canonical ingestion.
 Current Telegram API/content terms also make legal/provider-terms review and exact consent evidence
 a hard prerequisite for any live Telegram-to-Think route. The complete proposed gate sequence is in
 [`fyralis-v1-telegram-ingestion-plan.md`](fyralis-v1-telegram-ingestion-plan.md).
@@ -1484,7 +1485,8 @@ fetchers or manifests alone do not meet this gate.
 | CAL6-local — locally complete | Independent Calendar collection lifecycle | Stable CalendarList/Events/ACL resources persist exact immutable/current lifecycle heads by local custodied-page version; typed `410` resets only its fenced collection, exact cancellations/removals/ACL narrowing restrict access, and absence/ambiguous errors never imply deletion. No ACL group/domain expansion, deployed worker, route or Think release |
 | CAL7-local — locally complete | Bounded derived recurrence and authorized context selection | A 366-day/result-capped RFC recurrence view overlays exact changed/cancelled exceptions without persistence. Already visibility-filtered Calendar-series and Drive links expand exactly; Fireflies time/participant matches remain labelled hypotheses and address-only matching is rejected. No cross-source fetch, route, model or Think change |
 | CAL8-local — locally complete | Governed Calendar lifecycle and representative local scale | Subject-bound workers custody exact typed/raw pages before lifecycle and cursor advancement, replay post-custody crashes without provider refetch, isolate typed sync expiry and treat authenticated watch deliveries only as cursor-preserving wake-ups. A content-free 32-subject/96-resource local receipt records zero model calls and zero ready routes; no public webhook, Google quota or deployed-capacity claim |
-| TG0 — proposed | Telegram source/onboarding architecture and certification sequence | One consented user-account session, automatic bulk dialog discovery, rich message/relationship/media semantics, current account/dialog access, operation matrix and Telegram-terms gate are specified in `fyralis-v1-telegram-ingestion-plan.md`; no source code or provider access is approved |
+| TG0 — accepted | Telegram source/onboarding architecture and certification sequence | One consented user-account session, automatic bulk dialog discovery, rich message/relationship/media semantics, current account/dialog access, operation matrix and Telegram-terms gate are specified in `fyralis-v1-telegram-ingestion-plan.md`; no provider or model access is approved |
+| TG1-local — locally complete | Telegram installation/onboarding contracts | Disabled authority, QR/code/2FA state contracts, strict library-neutral process protocol, exact human-account binding, generation fencing and bulk regular-dialog selection pass against immutable sanitized fixtures. DMs require explicit consent and secret chats remain unsupported; no TDLib/session/provider/custody/Evidence runtime exists |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |

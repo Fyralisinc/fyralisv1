@@ -134,6 +134,20 @@ def test_provider_connectors_cannot_import_canonical_or_runtime_layers() -> None
         assert messages == {message.format(provider=provider) for message in expected}
 
 
+def test_telegram_connector_cannot_import_canonical_or_other_provider_layers() -> None:
+    forbidden = FIXTURE_SOURCE / "connectors" / "telegram" / "forbidden.py"
+    assert {item.message for item in check_file(forbidden, FIXTURE_SOURCE)} == {
+        "connectors cannot import later/unapproved component app",
+        "connectors cannot import later/unapproved component objects",
+        "connectors cannot import later/unapproved component workflows",
+        "connectors/telegram cannot import forbidden component fyralis.app",
+        "connectors/telegram cannot import forbidden component fyralis.connectors.fireflies",
+        "connectors/telegram cannot import forbidden component fyralis.evidence",
+        "connectors/telegram cannot import forbidden component fyralis.objects",
+        "connectors/telegram cannot import forbidden component fyralis.workflows",
+    }
+
+
 def test_runtime_donor_import_prefixes_are_rejected_exactly() -> None:
     forbidden = FIXTURE_SOURCE / "ingestion" / "forbidden_donor.py"
     assert {item.message for item in check_file(forbidden, FIXTURE_SOURCE)} == {

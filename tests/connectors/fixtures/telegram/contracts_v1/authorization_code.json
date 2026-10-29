@@ -1,0 +1,9 @@
+{
+  "authorization": {
+    "code_delivery_kind": "telegram_message",
+    "code_timeout_seconds": 60,
+    "state": "wait_code"
+  },
+  "method": "authorization_state",
+  "protocol_version": 1
+}

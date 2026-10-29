@@ -12858,13 +12858,14 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20261029-490 — Connect Telegram user accounts once through a TDLib boundary
 
-- Status: proposed pending project/change-owner approval; no implementation or provider use is
-  authorized.
+- Status: accepted as the local architectural direction by the requesting project/change owner on
+  2026-10-29. TG1-local contracts are authorized and complete; native TDLib and provider use are
+  not authorized.
 - Context: the Bot API requires a bot to be added to chats, can be restricted by privacy mode and
   cannot page arbitrary prior history. Telegram has no organization-wide administrator grant. The
   donor used Telethon, pasted serialized sessions and proposed two authorizations per account, but
   none of those choices is V1 production evidence.
-- Proposed decision: use the user-account API behind one library-neutral client port and one
+- Decision: use the user-account API behind one library-neutral client port and one
   long-lived official TDLib owner per explicitly consenting account. Configure one Telegram API
   application per BYOC deployment, drive QR/code/2FA authorization without exposing session
   material, automatically inventory every visible regular cloud dialog and apply one bulk
@@ -12879,11 +12880,12 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20261029-491 — Preserve Telegram message occurrences and derive conversation context
 
-- Status: proposed pending project/change-owner approval; no implementation is authorized.
+- Status: accepted as the local architectural direction by the requesting project/change owner on
+  2026-10-29. TG1-local implements only account/dialog authority; message semantics begin at TG3.
 - Context: decisions and commitments can span reply chains, forum topics, edits, forwards, media and
   reactions. A whole dialog is too large for canonical Evidence, while one flattened message drops
   authorship and relationships and encourages one Think action per utterance.
-- Proposed decision: preserve each account/chat/message occurrence with independent content,
+- Decision: preserve each account/chat/message occurrence with independent content,
   relationship, interaction and custody revisions; ground it to the exact dialog and optional topic;
   keep actors guarded; and derive bounded reply/topic/neighborhood/album views only during
   visibility-filtered retrieval. Treat media as separately authorized child documents where safely
@@ -12895,13 +12897,14 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20261029-492 — Keep every Telegram-to-Think route closed behind a terms and consent gate
 
-- Status: proposed pending project/change-owner and authorized legal/provider-terms approval; no
-  live capture or model use is authorized.
+- Status: accepted as the fail-closed architectural direction by the requesting project/change
+  owner on 2026-10-29. Authorized legal/provider-terms approval remains pending; no live capture,
+  semantic/vector indexing or model use is authorized.
 - Context: Telegram's current API Terms prohibit using or aggregating platform data to train,
   enhance, benchmark or deploy AI/ML. Its Content Licensing terms describe only a narrow exception
   based on exact informed/continued consent or a Telegram-granted exception. Fyralis Think is AI
   processing, and BYOC does not change those provider terms.
-- Proposed decision: permit sanitized provider-free development, then require current terms review
+- Decision: permit sanitized provider-free development, then require current terms review
   before even a non-model live test. Before semantic/vector indexing or model use, require authorized
   counsel to document that the exact continued participant-consent scope satisfies the current
   terms, or obtain a Telegram-granted exception. Account-owner consent alone is not assumed to

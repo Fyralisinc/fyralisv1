@@ -1,8 +1,8 @@
 # Fyralis V1 Telegram ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** proposed architecture for owner review; no Telegram source code, provider access or
-  model route is authorized by this document
+- **Status:** TG0 accepted and TG1-local provider-free contracts complete; no TDLib runtime,
+  Telegram provider access, session persistence, canonical ingestion or model route is authorized
 - **Target:** regular Telegram cloud chats visible to explicitly connected user accounts, using the
   user-account API through TDLib; provider-free qualification first
 - **Governing product plan:**
@@ -554,8 +554,8 @@ counts. Synthetic throughput is not a provider-rate or production-capacity claim
 
 | Boundary | Smallest deliverable | Gate |
 | --- | --- | --- |
-| TG0 — this plan | Source/onboarding architecture, semantic model, operation matrix and terms gate | Owner design review; no source code |
-| TG1-local | Disabled installation/account authority, authorization-state contracts, strict client port and mock TDLib process | QR/code/2FA states, secret omission, exact account identity, bulk dialog inventory; no session/runtime dependency |
+| TG0 — accepted | Source/onboarding architecture, semantic model, operation matrix and terms gate | Accepted by the requesting project/change owner on 2026-10-29; no provider or model authority |
+| TG1-local — locally complete | Disabled installation/account authority, authorization-state contracts, strict client port and mock process protocol | QR/code/2FA states, secret omission, exact human account identity, bulk dialog inventory and generation fencing pass against immutable fixtures; no session/runtime dependency |
 | TG2-local | Exact dialog inventory/history/update custody through shared raw S3/Kafka | Pagination, live/backfill duplicate, partial publish, restart and generation fences; no Evidence |
 | TG3-local | Deterministic message/relationship normalization | Authors, edits, replies/topics/forwards/albums/reactions/polls/service events, stable split digests and bounds |
 | TG4-local | Canonical message documents, dialog/topic Objects and guarded actors | Durable pending Evidence/receipt and exact grounding; all routes remain unclaimable |
@@ -571,7 +571,7 @@ Every boundary is one reviewable local commit. Tests precede the smallest implem
 account grant does not authorize model egress, and a legal opinion does not by itself activate a
 route.
 
-## 15. Decisions requiring owner approval before TG1
+## 15. Approved local direction and remaining external decisions
 
 1. **User-account API and TDLib.** Recommend one official TDLib session per explicitly consenting
    account; reject bot-per-chat onboarding and do not port Telethon.
@@ -586,7 +586,11 @@ route.
 6. **One-session topology.** Recommend one long-lived TDLib owner per account; add another account
    session only if a controlled live test proves a concrete liveness failure.
 
-These are architectural defaults, not approvals recorded by this plan.
+The requesting project/change owner approved items 1–6 as the local architectural direction by
+authorizing implementation on 2026-10-29. This does not approve a native TDLib dependency,
+provider access, live capture, participant consent, legal interpretation, semantic/vector indexing,
+model egress or Think. The external terms and consent decision in item 5 remains mandatory before
+those later gates.
 
 ## 16. Deliberately excluded from initial V1 certification
 
@@ -641,10 +645,11 @@ These are architectural defaults, not approvals recorded by this plan.
 - existing retrieval and Think batching; and
 - historical migrations, receipts, fixtures and failed-run artifacts.
 
-### No change in TG0
+### No change through TG1-local
 
-Runtime code, schemas, migrations, dependencies, configuration, tests, credentials, provider
-access, routes, models and Think are unchanged. TG0 is documentation only.
+The provider-free contract package and tests are new. Schemas, migrations, runtime dependencies,
+deployed configuration, credentials, provider access, session storage, raw custody, Kafka/S3,
+Evidence, Objects, access, routes, retrieval, models and Think are unchanged.
 
 ## 18. Official research sources
 
@@ -662,6 +667,7 @@ access, routes, models and Think are unchanged. TG0 is documentation only.
 - [Telegram API Terms of Service](https://core.telegram.org/api/terms)
 - [Telegram Content Licensing and AI terms](https://telegram.org/tos/content-licensing)
 
-These URLs describe provider behavior and terms observed on 2026-10-29. TG1 must freeze fixtures
-against the exact TDLib/API version it supports, and every live gate must re-check current provider
-documentation and terms before making compatibility or permission claims.
+These URLs describe provider behavior and terms observed on 2026-10-29. TG1 freezes a
+library-neutral process contract against sanitized fixtures; TG8 must pin and qualify the exact
+TDLib version it supports. Every live gate must re-check current provider documentation and terms
+before making compatibility or permission claims.

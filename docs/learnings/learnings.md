@@ -7733,3 +7733,14 @@ provider exposes. Remove avoidable repetition with automatic inventory and bulk 
 unavoidable user consent and coverage limits directly. Never compensate for a narrow provider grant
 by widening Fyralis access, guessing company completeness or adding a second credential topology
 without a measured failure.
+
+## LRN-20261029-INGESTION-184 — Interactive authorization output can itself be a credential
+
+A QR-login link is operationally a prompt, but its embedded token can authorize an account session.
+Treating it like ordinary diagnostic state would expose a credential through representations,
+logs or fixtures. Verification codes, passwords, API secrets and session material are even clearer
+examples and do not belong in durable connector contracts.
+
+Future guardrail: model only the minimum authorization state needed to drive the UI. Wrap ephemeral
+login links as secrets, never model entered codes or passwords, persist only secret references and
+the verified provider account identity, and keep process errors free of provider response bodies.
