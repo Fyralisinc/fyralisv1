@@ -65,7 +65,9 @@ from fyralis.connectors.fireflies import (
     verify_fireflies_webhook_v2,
 )
 from fyralis.connectors.fireflies_documents import (
+    FirefliesMeetingAnalysisDocumentV1,
     FirefliesMeetingDocumentV1,
+    adapt_fireflies_analysis_v1,
     adapt_fireflies_meeting_v1,
 )
 from fyralis.connectors.github import (
@@ -318,6 +320,7 @@ __all__ = [
     "FirefliesInstallationConfigV1",
     "FirefliesMalformedResponse",
     "FirefliesMeetingAccessDecisionV1",
+    "FirefliesMeetingAnalysisDocumentV1",
     "FirefliesMeetingAttendanceV1",
     "FirefliesMeetingAttendeeV1",
     "FirefliesMeetingDocumentV1",
@@ -486,6 +489,7 @@ __all__ = [
     "TrialFileCustody",
     "TrialObservationSpool",
     "TrialObservationSpoolManifestV1",
+    "adapt_fireflies_analysis_v1",
     "adapt_fireflies_meeting_v1",
     "adapt_google_drive_document_v1",
     "adapt_google_drive_mixed_content_v1",

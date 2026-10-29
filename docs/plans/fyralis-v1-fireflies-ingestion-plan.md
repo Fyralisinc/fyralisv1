@@ -573,7 +573,7 @@ load is not a deployed throughput claim.
 Each boundary is one reviewable local commit. Tests precede its smallest implementation. FF-live
 and FF-think are separate gates; live source access does not authorize model egress.
 
-Implementation status on 2026-10-29: FF1-local through FF6-local are complete. FF2 activates only
+Implementation status on 2026-10-29: FF1-local through FF7-local are complete. FF2 activates only
 `fyralis.v1.raw.fireflies`; normalized/control/DLQ Fireflies topics remain absent until a boundary
 implements their producers and consumers. FF3 revalidates exact custody and produces a typed
 meeting dossier with bounded transcript sections, separately attributed provider analysis and
@@ -596,6 +596,12 @@ from its exact response. Hydrated dossier digests—not webhook claims—classif
 transcript/analysis changes, stale work and equal-marker conflicts. `meeting.bot_joined` is ignored
 for canonical ingestion. Durable webhook scheduling/acknowledgement and public HTTPS activation
 remain FF8 and FF-live work respectively.
+FF7 maps only a nonempty processed provider analysis into its own independently versioned document.
+Every independently retrievable section contains an explicit Fireflies-generated/not-human-speech
+warning, binds its analysis revision to the exact transcript revision it interpreted, and grounds
+to the same Meeting Object without entering the human transcript document. Current meeting access
+applies to the analysis document and revocation hides it immediately. Provider analysis remains a
+retrieval hint; no Think prompt, route, batching or truth-admission behavior changes.
 
 ## 17. Approved architectural defaults
 

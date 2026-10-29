@@ -9,6 +9,7 @@ from fyralis.connectors.fireflies.types import (
     FirefliesActorReferenceV1,
     FirefliesInstallationConfigV1,
     FirefliesMeetingDossierV1,
+    FirefliesProviderAnalysisV1,
     fireflies_authority_digest_v1,
 )
 from fyralis.evidence import (
@@ -61,6 +62,46 @@ class FirefliesMeetingDocumentV1(Contract):
         ]
         if identities != sorted(set(identities)):
             raise ValueError("Fireflies actor references must be unique and sorted")
+        return self
+
+
+class FirefliesMeetingAnalysisDocumentV1(Contract):
+    occurrence: DocumentOccurrence
+    primary_object_claim: SourceGroundedPrimaryObjectClaimV1
+    grounding_principal_id: str
+    transcript_revision_digest: str
+    analysis_revision_digest: str
+    authority_digest: str
+
+    @model_validator(mode="after")
+    def analysis_is_attributed_and_source_bound(self) -> FirefliesMeetingAnalysisDocumentV1:
+        claim = self.primary_object_claim
+        attributes = dict(self.occurrence.attributes)
+        expected = {
+            "fireflies_analysis_revision_digest": self.analysis_revision_digest,
+            "fireflies_authority_digest": self.authority_digest,
+            "fireflies_content_authority": "provider_generated_analysis",
+            "fireflies_derived_from_transcript_revision_digest": self.transcript_revision_digest,
+            "fireflies_generated_by": "fireflies",
+            "fireflies_transcript_id": claim.reference_value,
+            "source_primary_claim_kind": claim.claim_kind,
+            "source_primary_object_kind": claim.object_kind,
+            "source_primary_reference_namespace": claim.reference_namespace,
+            "source_primary_reference_value": claim.reference_value,
+            "source_primary_relationship": claim.relationship,
+        }
+        if (
+            self.occurrence.document_key != f"fireflies:analysis:{claim.reference_value}"
+            or claim.relationship != "meeting_is_fireflies_transcript"
+            or claim.object_kind != "meeting"
+            or claim.reference_namespace != "fireflies.transcript.id"
+            or self.occurrence.raw_content_digest != self.analysis_revision_digest
+            or self.occurrence.entitlement.capability is not EntitlementCapability.FINE_GRAINED
+            or self.occurrence.entitlement.tenant_visible
+            or self.occurrence.entitlement.allowed_principal_ids != (self.grounding_principal_id,)
+            or any(attributes.get(key) != value for key, value in expected.items())
+        ):
+            raise ValueError("Fireflies provider-analysis occurrence is not source-bound")
         return self
 
 
@@ -188,6 +229,168 @@ def adapt_fireflies_meeting_v1(
         transcript_revision_digest=trusted.transcript_revision_digest,
         authority_digest=authority_digest,
     )
+
+
+def adapt_fireflies_analysis_v1(
+    dossier: FirefliesMeetingDossierV1,
+    configuration: FirefliesInstallationConfigV1,
+    *,
+    revision_order: int,
+    predecessor_revision_key: str | None = None,
+) -> FirefliesMeetingAnalysisDocumentV1 | None:
+    """Build a separately attributed provider-analysis document, never human speech."""
+
+    if type(dossier) is not FirefliesMeetingDossierV1:
+        raise TypeError("Fireflies analysis adapter requires an exact meeting dossier")
+    if type(configuration) is not FirefliesInstallationConfigV1:
+        raise TypeError("Fireflies analysis adapter requires an exact installation contract")
+    trusted = FirefliesMeetingDossierV1.model_validate(
+        dossier.model_dump(mode="python"), strict=True
+    )
+    authority = FirefliesInstallationConfigV1.model_validate(
+        configuration.model_dump(mode="python"), strict=True
+    )
+    authority_digest = fireflies_authority_digest_v1(authority)
+    if (
+        not authority.enabled
+        or trusted.installation_generation != authority.installation_generation
+        or trusted.authority_digest != authority_digest
+    ):
+        raise ValueError("Fireflies dossier differs from current installation authority")
+    if type(revision_order) is not int or revision_order < 0:
+        raise ValueError("Fireflies analysis revision order must be a nonnegative integer")
+    analysis = trusted.provider_analysis
+    if analysis is None or trusted.analysis_revision_digest is None:
+        return None
+    fields = _analysis_fields(analysis)
+    if not fields:
+        return None
+    claim = SourceGroundedPrimaryObjectClaimV1(
+        claim_kind="source_grounded_primary_object",
+        relationship="meeting_is_fireflies_transcript",
+        object_kind="meeting",
+        reference_namespace="fireflies.transcript.id",
+        reference_value=trusted.transcript_id,
+    )
+    grounding_principal_id = f"fireflies-grounding:{authority_digest}"
+    base_locator = (
+        trusted.header.transcript_url.strip()
+        if trusted.header.transcript_url and trusted.header.transcript_url.strip()
+        else f"fireflies://transcript/{trusted.transcript_id}"
+    )
+    source_locator = f"{base_locator}#fireflies-provider-analysis"
+    blocks = (
+        DocumentBlock(
+            kind=DocumentBlockKind.HEADING,
+            text=f"{trusted.header.title} — Fireflies provider analysis",
+            native_block_id="fireflies-provider-analysis-title-v1",
+            heading_level=1,
+            source_locator=source_locator,
+        ),
+        DocumentBlock(
+            kind=DocumentBlockKind.PARAGRAPH,
+            text=(
+                "Fireflies provider-generated analysis derived from the meeting transcript; "
+                "this is not human speech or an independently verified fact."
+            ),
+            native_block_id="fireflies-provider-analysis-authority-v1",
+            source_locator=source_locator,
+            attributes=(("content_authority", "provider_generated_analysis"),),
+        ),
+        *(
+            DocumentBlock(
+                kind=DocumentBlockKind.PARAGRAPH,
+                text=(
+                    f"Fireflies provider-generated analysis (not human speech).\n{label}:\n{value}"
+                ),
+                native_block_id=f"fireflies-provider-analysis-{key}-v1",
+                source_locator=f"{source_locator}#{key}",
+                attributes=(
+                    ("content_authority", "provider_generated_analysis"),
+                    ("provider_field", key),
+                ),
+            )
+            for key, label, value in fields
+        ),
+    )
+    attributes = {
+        "fireflies_analysis_revision_digest": trusted.analysis_revision_digest,
+        "fireflies_authority_digest": authority_digest,
+        "fireflies_connector_installation_id": authority.connector_installation_id,
+        "fireflies_content_authority": analysis.content_authority,
+        "fireflies_derived_from_transcript_revision_digest": (
+            analysis.derived_from_transcript_revision_digest
+        ),
+        "fireflies_generated_by": analysis.generated_by,
+        "fireflies_installation_generation": str(authority.installation_generation),
+        "fireflies_transcript_id": trusted.transcript_id,
+        "source_primary_claim_kind": claim.claim_kind,
+        "source_primary_object_kind": claim.object_kind,
+        "source_primary_reference_namespace": claim.reference_namespace,
+        "source_primary_reference_value": claim.reference_value,
+        "source_primary_relationship": claim.relationship,
+    }
+    occurrence = DocumentOccurrence(
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        document_key=f"fireflies:analysis:{trusted.transcript_id}",
+        revision_key=f"fireflies-analysis-v1:{trusted.analysis_revision_digest}",
+        predecessor_revision_key=predecessor_revision_key,
+        revision_order=revision_order,
+        title=f"{trusted.header.title} — Fireflies provider analysis",
+        source_locator=source_locator,
+        mime_type="application/vnd.fireflies.provider-analysis",
+        source_created_at=trusted.header.meeting_started_at,
+        access=AccessLabel(tenant_id=authority.tenant_id),
+        entitlement=DocumentEntitlement(
+            capability=EntitlementCapability.FINE_GRAINED,
+            allowed_principal_ids=(grounding_principal_id,),
+            source_acl_version=f"fireflies-grounding-only-v1:{authority_digest}",
+            observed_at=trusted.header.meeting_started_at,
+        ),
+        raw_content_digest=trusted.analysis_revision_digest,
+        blocks=blocks,
+        attributes=tuple(sorted(attributes.items())),
+    )
+    return FirefliesMeetingAnalysisDocumentV1(
+        occurrence=occurrence,
+        primary_object_claim=claim,
+        grounding_principal_id=grounding_principal_id,
+        transcript_revision_digest=trusted.transcript_revision_digest,
+        analysis_revision_digest=trusted.analysis_revision_digest,
+        authority_digest=authority_digest,
+    )
+
+
+def _analysis_fields(
+    analysis: FirefliesProviderAnalysisV1,
+) -> tuple[tuple[str, str, str], ...]:
+    values = analysis.model_dump(mode="python")
+    labels = {
+        "action_items": "Action items",
+        "bullet_gist": "Bullet gist",
+        "gist": "Gist",
+        "keywords": "Keywords",
+        "meeting_type": "Meeting type",
+        "notes": "Notes",
+        "outline": "Outline",
+        "overview": "Overview",
+        "short_overview": "Short overview",
+        "short_summary": "Short summary",
+        "shorthand_bullet": "Shorthand bullets",
+        "topics_discussed": "Topics discussed",
+        "transcript_chapters": "Transcript chapters",
+    }
+    result: list[tuple[str, str, str]] = []
+    for key, label in labels.items():
+        value = values.get(key)
+        if isinstance(value, tuple):
+            rendered = "\n".join(f"- {item}" for item in value if str(item).strip())
+        else:
+            rendered = "" if value is None else str(value).strip()
+        if rendered:
+            result.append((key, label, rendered))
+    return tuple(result)
 
 
 def _meeting_header_text(dossier: FirefliesMeetingDossierV1) -> str:

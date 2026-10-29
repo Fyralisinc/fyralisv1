@@ -6,13 +6,13 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Fireflies FF6-local is complete. Exact Webhooks V2 request bytes are HMAC-verified before strict
-  parsing, cursors are installation-authority bound and resends order only by `reprocessed_at`, not
-  retry-varying delivery time. Poll and webhook wake-ups coalesce by meeting ID; webhook-only IDs
-  use the same strict hydration query. Hydrated dossier semantics distinguish transcript changes,
-  analysis-only changes, duplicates, stale revisions and equal-marker conflicts. Webhooks remain
-  wake-ups rather than canonical content, `meeting.bot_joined` is ignored for ingestion and no
-  public endpoint, durable scheduler, live credentials or Think behavior is enabled.
+- Fireflies FF7-local is complete. Nonempty processed summary/action-item output becomes a separate
+  provider-analysis document with its own revision, exact transcript-revision lineage and the same
+  Meeting Object grounding. Every independently retrievable section visibly says it is
+  Fireflies-generated and not human speech, so retrieval cannot isolate an unlabeled inferred
+  action item. Current meeting authorization and revocation apply while the human transcript,
+  routing, Think prompts and batching remain unchanged. Full recovery/scale, live credentials and
+  model qualification remain later gates.
 - C17A3a starts the approved mixed-content Drive completion without changing the proven Docs or
   lifecycle path. Every exact root-inventory member now receives one deterministic content-family
   manifest: Google Doc, Google Sheet, PDF, text, folder, shortcut or explicit unsupported. One
@@ -23066,3 +23066,41 @@ Ruff lint, scoped formatting, strict mypy across 303 source files, architecture,
 snapshots and diff checks pass. The immediately preceding FF5 complete run remains explicitly
 non-green with 159 cached baseline failures after its migration-count correction; FF6 did not
 repeat that expensive unrelated retained-artifact suite. No failing node is Fireflies-related.
+
+## 2026-10-29 — FF7-local stores provider analysis without presenting it as speech
+
+Tests were written first for separate provider-analysis adaptation, transcript-revision lineage,
+summary-only replacement, absence while processing, durable projection, exact Meeting grounding,
+current access, revocation and zero Think routes. Collection initially failed because no analysis
+adapter existed. The smallest implementation now emits one independently versioned document only
+when normalized provider analysis is nonempty and processed; the human transcript occurrence stays
+byte-for-byte unchanged when only the summary changes.
+
+Review found that document-level attributes are durable lifecycle metadata but are not copied into
+each canonical section Evidence candidate. Relying on those attributes would let retrieval return
+an isolated action item without its authority warning. The adapter therefore repeats
+“Fireflies provider-generated analysis (not human speech)” inside every independently retrievable
+field section, while also retaining structured document attributes and exact derived-from digest.
+
+Lifecycle accounting:
+
+- Added: one provider-analysis document contract/adapter, one projection receipt/service, one
+  analysis access method and pure plus disposable-PostgreSQL tests.
+- Modified: connector exports, public snapshots, Fireflies/product plans and
+  implementation/decision/learning records.
+- Superseded: no existing transcript or analysis path; FF3's typed provider-analysis value now has
+  its first canonical consumer.
+- Retired or deleted: no schema, migration, topic, historical receipt or runtime path.
+- Preserved: human transcript Evidence and digest semantics, FF1-FF6 acquisition/custody/access,
+  exact Meeting grounding, sole readiness authority and existing Think batching/retrieval rules.
+- No change: no provider read, webhook runtime, Kafka stage, model prompt/call, Think route or
+  production deployment was added.
+- Deferred: no new TODO. FF8 remains the planned recovery/representative-scale composition; live
+  source and bounded model quality remain separate FF-live/FF-think gates.
+
+Validation: every FF1-FF7 connector test passes (one environment-dependent integration skips), and
+the disposable-PostgreSQL Fireflies application plus complete Evidence/Object regression sets pass.
+Repository Ruff lint, scoped formatting, strict mypy across 303 source files, architecture, public
+contract snapshots and diff checks pass. The immediately preceding complete-suite baseline remains
+explicitly non-green with 159 cached unrelated retained-artifact/environment failures; no failing
+node is Fireflies-related, and FF7 does not claim that suite is green.

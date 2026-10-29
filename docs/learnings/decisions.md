@@ -12397,3 +12397,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: digest-locked signed fixtures, substitution/schema tests, retry/resend/cursor tests,
   poll-overlap and webhook-only hydration tests, semantic revision matrix, architecture and public
   contract checks.
+
+## DEC-20261029-470 — Persist provider analysis separately and label every retrievable section
+
+- Status: accepted for local/provider-free FF7; live provider and model-quality qualification remain
+  separate gates.
+- Context: Fireflies summaries and action items are useful retrieval hints but are provider
+  interpretations, not participant statements or independently verified facts. Document-level
+  metadata alone is insufficient because retrieval operates on individual section Evidence.
+- Decision: store only nonempty processed provider analysis in a separate document and revision,
+  bind it to the exact transcript revision it interpreted and ground it to the same Meeting Object.
+  Put an explicit Fireflies-generated/not-human-speech warning inside every retrievable field
+  section, in addition to structured document attributes. Reuse current meeting access and hide the
+  analysis immediately on revocation. Do not alter the human transcript document or release Think.
+- Consequences: summary-only regeneration replaces only analysis Evidence, an isolated action-item
+  chunk retains its authority label, and transcript citations remain the durable human-source basis.
+  Repetition adds small index cost but prevents attribution loss under section-level retrieval.
+- Evidence: pure separation/revision/processing tests, disposable-PostgreSQL projection and exact
+  Meeting binding, per-section warning assertions, access/revocation and zero-route checks.

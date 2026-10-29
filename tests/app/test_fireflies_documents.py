@@ -8,13 +8,15 @@ from psycopg import Connection
 
 from fyralis.app.fireflies_documents import (
     FirefliesMeetingAccessService,
+    FirefliesMeetingAnalysisProjectionService,
     FirefliesMeetingProjectionService,
 )
-from fyralis.connectors import derive_fireflies_meeting_access_v1
+from fyralis.connectors import adapt_fireflies_analysis_v1, derive_fireflies_meeting_access_v1
 from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId
 from fyralis.objects import ObjectKind, ObjectRegistry
 from tests.connectors.test_fireflies_access import _dossier, _policy
+from tests.connectors.test_fireflies_analysis_adapter import _dossier as _analysis_dossier
 from tests.connectors.test_fireflies_document_adapter import _adapted, _configuration
 
 
@@ -267,6 +269,77 @@ def test_current_access_reveals_then_immediately_hides_stored_evidence(
     assert (
         evidence.claim_outbox(
             "tenant-synthetic", "think-worker", 100, instant + timedelta(minutes=4)
+        )
+        == ()
+    )
+
+
+def test_provider_analysis_persists_separately_with_access_and_exact_meeting_grounding(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant,
+) -> None:  # type: ignore[no-untyped-def]
+    evidence = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    evidence.register_source(
+        SourceDescriptor(
+            tenant_id="tenant-synthetic",
+            source_instance_id="fireflies:synthetic",
+            descriptor_version=1,
+            source_type="fireflies",
+            semantic_role="source-grounded meeting transcript and attributed provider analysis",
+            authority_notes="provider-free exact transcript custody",
+            freshness_notes="independent transcript and analysis revisions",
+            revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+        )
+    )
+    configuration = _configuration()
+    analysis = adapt_fireflies_analysis_v1(_analysis_dossier(), configuration, revision_order=1)
+    assert analysis is not None
+    principal = PrincipalContext(
+        tenant_id="tenant-synthetic",
+        principal_id=PrincipalId(analysis.grounding_principal_id),
+        policy_version=1,
+    )
+    projection = FirefliesMeetingAnalysisProjectionService(
+        evidence,
+        ObjectRegistry(connection_factory, evidence, clock=FrozenClock(instant)),
+    ).project(analysis, principal=principal, command_id="project-fireflies-analysis-r1")
+
+    allowed = derive_fireflies_meeting_access_v1(
+        _dossier(configuration),
+        configuration,
+        _policy(configuration),
+        observed_at=datetime(2026, 10, 29, tzinfo=UTC),
+    )
+    FirefliesMeetingAccessService(evidence).apply_analysis(
+        analysis, allowed, command_id="authorize-fireflies-analysis-r1"
+    )
+    evidence_ids = frozenset(item.evidence_id for item in projection.document.inserted_evidence)
+    operator = PrincipalContext(
+        tenant_id="tenant-synthetic",
+        principal_id=PrincipalId("person-operator"),
+        policy_version=1,
+    )
+
+    assert projection.document_object_kind is ObjectKind.MEETING
+    assert len(projection.meeting_binding_ids) == projection.document.section_count
+    assert evidence.visible_evidence_ids("tenant-synthetic", evidence_ids, operator) == evidence_ids
+    assert all(
+        "not human speech" in item.candidate.content
+        for item in projection.document.inserted_evidence
+    )
+    unavailable = derive_fireflies_meeting_access_v1(
+        _dossier(configuration),
+        configuration.model_copy(update={"enabled": False}),
+        _policy(configuration),
+        observed_at=datetime(2026, 10, 29, 0, 1, tzinfo=UTC),
+    )
+    FirefliesMeetingAccessService(evidence).apply_analysis(
+        analysis, unavailable, command_id="hide-fireflies-analysis-r2"
+    )
+    assert evidence.visible_evidence_ids("tenant-synthetic", evidence_ids, operator) == frozenset()
+    assert (
+        evidence.claim_outbox(
+            "tenant-synthetic", "think-worker", 100, instant + timedelta(minutes=1)
         )
         == ()
     )

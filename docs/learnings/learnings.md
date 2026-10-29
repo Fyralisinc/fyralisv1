@@ -7602,3 +7602,14 @@ Future guardrail: verify and retain exact event bytes, deduplicate by authority-
 identity, and use only a provider-documented change marker for ordering. Treat notifications as
 wake-ups; hydrate exact source state and compare its semantic revision before changing canonical
 content. When no trustworthy change marker exists, do not invent ordering from arrival time.
+
+## LRN-20261029-INGESTION-173 — Attribution must survive the smallest retrieval unit
+
+A document can carry correct provider-authority attributes while its independently retrieved
+sections expose only generic document metadata. If the warning exists only at document level or in
+the first section, retrieval can return a later inferred action item as though it were human text.
+
+Future guardrail: inspect the exact unit presented to retrieval and models. Repeat a concise
+authority label inside every independently selectable derived-content unit, while retaining
+structured lineage for trusted code. Never assume parent metadata accompanies a child chunk unless
+the executable retrieval contract proves it.
