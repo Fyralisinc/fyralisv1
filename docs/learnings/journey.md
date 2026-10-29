@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Google Calendar CAL6-local is complete. Each exact
+- Google Calendar CAL7-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
   enforces the exact three read-only scopes, explicit OAuth/DWD mode, credential-subject binding,
@@ -33,8 +33,11 @@ dated journey entries are append-only and preserve what happened, including mist
   expiry resets only the exactly leased collection. Immutable lifecycle revisions classify only
   exact deleted/cancelled/role-none/ACL-unavailable facts, reject same-version content conflict and
   ignore absence or ambiguous errors. Authority-bound snapshots can only narrow current owner
-  access; no ACL group/domain expansion is implemented. No deployed Calendar worker, watch
-  delivery, model or Think path exists yet. CAL7-local is the next implementation boundary.
+  access; no ACL group/domain expansion is implemented. Bounded recurrence views now overlay exact
+  master/exception state without persistence, and visibility-filtered context selection can follow
+  exact series/Drive links or labelled two-participant meeting hypotheses without cross-source
+  fetching. No deployed Calendar worker, watch delivery, model or Think path exists yet. CAL8-local
+  is the next implementation boundary.
 - Gmail GM8-local is complete for provider-free governed lifecycle/load, while GM6 and GM7 remain
   complete for unfiltered mailbox convergence and attachment documents. The disabled installation
   contract selects exact mailboxes under
@@ -23845,3 +23848,39 @@ along with strict source mypy, Ruff, architecture, public-contract snapshot, mig
 release hash-lock and upgrade-contract tests. The repository migration baseline is now intentionally
 87 and green for the affected release gates. Repository-wide formatting remains a known unrelated
 non-green baseline; no live Google or deployed worker claim is made.
+
+## 2026-10-29 — CAL7-local derives bounded recurrence and visible context
+
+Tests were written first against a missing application module. The smallest implementation adds a
+non-persistent recurrence view and one pure context selector. The recurrence view accepts at most a
+366-day timezone-aware window and explicit occurrence ceiling, uses the pinned mature RFC engine,
+then overlays exact changed/cancelled exceptions by original occurrence identity. Changed instances
+moved into or out of the window follow their actual revised time; cancellations remain labelled.
+
+Context selection accepts only source/document coordinates already filtered by the existing
+retrieval authority. It follows exact Calendar-series and Drive-file IDs, while a Fireflies match
+requires bounded start proximity and at least two shared source actor assertions and remains
+labelled a hypothesis. Address-only matching, hidden candidates and cross-source document-key
+substitution are rejected. No Gmail link is invented because Calendar supplies no exact message or
+thread identity.
+
+Lifecycle accounting:
+
+- Added: bounded occurrence/context contracts, recurrence materialization, deterministic visible
+  context selection, four focused tests and DEC-488.
+- Modified: the root dependency declaration now names the already locked `python-dateutil`
+  recurrence engine; Calendar and product plans/current-position records advance through CAL7.
+- Superseded: no runtime path or contract. CAL7 consumes CAL3 facts and CAL5/CAL6-visible candidate
+  coordinates without replacing their authority.
+- Retired or deleted: nothing; no compatibility path or cleanup debt is introduced.
+- Preserved: canonical event copies, exact lifecycle/access, source-specific authorization,
+  retrieval/Think batching, every other connector and all historical migrations/proofs.
+- No change: Evidence/Object persistence, source routes/readiness, provider I/O, workers/watches,
+  prompts, model calls, deployment or Think.
+- Deferred: CAL8 governed composition/load and CAL-live remain named plan gates. Gmail context waits
+  for a real guarded provider relationship rather than an address heuristic; `todo.md` is unchanged
+  because this is an explicit plan boundary, not postponed cleanup.
+
+Validation: focused recurrence/context, Calendar normalization/document/access, architecture and
+release dependency guards pass with Ruff and strict mypy. No theoretical occurrence is persisted,
+no other source is fetched and no live/provider/model claim is made.

@@ -12804,3 +12804,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   resources, isolated expiry reset, replay/stale/conflict behavior, generation fencing, exact
   cancellations/moves/calendar removal/ACL narrowing, authority-substitution rejection and zero
   route release.
+
+## DEC-20261029-488 — Keep recurrence and cross-source expansion derived, bounded and visibility-first
+
+- Status: accepted for local/provider-free CAL7; worker composition and live-provider context
+  quality remain later gates.
+- Context: recurring rules can describe unbounded theoretical instances, while Calendar Drive IDs
+  and meeting hints point at content governed by other source authorities. Persisting theoretical
+  occurrences would inflate canonical state; fetching or exposing another source under Calendar
+  authority would widen access. Email overlap alone is too weak to link a meeting.
+- Decision: materialize recurrence only as a non-persistent retrieval view inside a timezone-aware
+  window of at most 366 days and an explicit result ceiling, using the pinned RFC recurrence engine
+  and exact changed/cancelled exception identities. Select context only from source/document pairs
+  already visibility-filtered by existing retrieval authority. Treat exact series and Drive file
+  IDs as exact links. Require start-time proximity plus at least two shared actor assertions for a
+  Fireflies candidate and label the relationship as a hypothesis. Do not invent a Gmail link when
+  Calendar exposes no exact message/thread identity.
+- Consequences: retrieval can show useful schedules, attachments and likely meeting records without
+  creating Evidence, crossing an entitlement boundary or claiming that a meeting occurred. Moved
+  exceptions follow their revised time, cancellations remain explicit and context selection is
+  deterministic and capped. CAL7 changes no route, prompt, model budget or Think batching.
+- Evidence: provider-free tests cover rule expansion, changed/cancelled overrides, hard window and
+  output ceilings, exact Drive/series links, hidden/cross-source candidates, two-participant meeting
+  hypotheses and rejection of address-only matching.

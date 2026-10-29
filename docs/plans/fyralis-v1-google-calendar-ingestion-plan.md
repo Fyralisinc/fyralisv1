@@ -1,7 +1,7 @@
 # Fyralis V1 Google Calendar ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** CAL6-local is implemented and provider-free qualified; later boundaries remain
+- **Status:** CAL7-local is implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass
 - **Target:** Google Calendar API v3, read-only calendar and event ingestion
 - **Governing product plan:**
@@ -358,7 +358,11 @@ fyralis.connectors.google_calendar.types + shared document contracts
   <- fyralis.app.google_calendar_documents -> sole Evidence/Object stores
   <- fyralis.app.google_calendar_access -> sole entitlement/current visibility stores
 
-future, inactive paths: lifecycle <- governed
+fyralis.connectors.google_calendar.lifecycle
+  <- future governed worker
+
+fyralis.app.google_calendar_context
+  <- exact normalized Calendar facts + already visibility-filtered source candidates
 ```
 
 `fyralis.connectors.google_calendar` may depend only on source-neutral ingestion contracts,
@@ -409,7 +413,7 @@ claim.
 | CAL4-local — locally complete | Canonical coordination documents and exact event/series grounding | Durable pending Evidence, exact Objects, guarded actors/attachments, no broad access or Think |
 | CAL5-local — locally complete | Current subject/calendar-copy authorization and visible-only duplicate fusion | Owner/subject default, ACL/visibility narrowing, disconnect/deselection/generation revocation and no stale grants |
 | CAL6-local — locally complete | CalendarList/Events/ACL convergence and exact lifecycle | Three independent token-expiry resyncs, cancellation/move/access matrix, crash replay and absence ambiguity |
-| CAL7-local | Bounded recurring occurrence and cross-source context retrieval | Exact master/exception view, independently authorized Drive attachment and meeting context, no secret leakage |
+| CAL7-local — locally complete | Bounded recurring occurrence and cross-source context retrieval | Exact master/exception view, independently authorized Drive attachment and meeting context, no secret leakage |
 | CAL8-local | Governed lifecycle, watch wake-ups and representative scale | Subject-bound fairness, cursor-preserving notifications, provider-free complete path, load receipt and zero Think routes |
 | CAL-live | Approved live Google Calendar shadow | Exact organization, subjects, selected calendars, OAuth/DWD, scopes, ACL limits, quotas, event types and lifecycle with Think off |
 | CAL-think | Separately approved bounded model qualification | Exact subject/calendar/event scope, egress/model/cost ceiling and quality comparison |
@@ -505,6 +509,20 @@ access snapshots are fail-closed and bind tenant, source, installation, generati
 digest before they may narrow an entitlement. Group/domain membership and broader ACL-derived
 grants remain unimplemented, as do deployed workers, watch delivery, routes, readiness and Think.
 
+CAL7-local adds only derived retrieval behavior. A caller supplies a timezone-aware window of at
+most 366 days and an explicit result ceiling; the mature RFC recurrence engine materializes exact
+master rules, then applies changed and cancelled exceptions by their original occurrence identity.
+Moved-in exceptions can enter the window, moved-out exceptions leave it, and the result says
+`persisted=false`. No theoretical occurrence becomes Evidence or an Object.
+
+Context selection consumes only source/document pairs already visibility-filtered by existing
+retrieval authority. Exact Calendar series and Drive-file references are distinguished from a
+Fireflies meeting hypothesis, which requires bounded start-time proximity plus at least two shared
+source actor assertions. Email alone never links meetings. Gmail context is not fabricated because
+Calendar exposes no exact Gmail message/thread ID; it remains unavailable until a real guarded
+provider relationship exists. Selection is bounded and deterministic and fetches no other source.
+No route, readiness, prompt, model-call or Think batching behavior changes.
+
 ## 14. Replacement and cleanup lifecycle
 
 ### Added by this source
@@ -534,12 +552,14 @@ grants remain unimplemented, as do deployed workers, watch delivery, routes, rea
 - Gmail/Drive/Fireflies source occurrences and their independent access; and
 - historical migrations, receipts and failed-run artifacts.
 
-### Not added through CAL5
+### Not added through CAL7
 
-No schema, migration, credential, provider access, model call, Think route or production worker is
-added. CAL2 adds only the raw Calendar topic to the source capability registry and disposable local
-topic manifest; no consumer or deployed source role is activated. Later temporary paths must name
-an owner, removal evidence and exact cleanup gate when introduced.
+No credential, live provider access, model call, Think route or production worker is added. CAL2
+adds only the raw Calendar topic to the source capability registry and disposable local topic
+manifest. CAL6 adds the exact immutable/current lifecycle schema and tenant RLS; CAL7 adds one
+already-locked RFC recurrence dependency but no persistence. No consumer or deployed source role is
+activated. Later temporary paths must name an owner, removal evidence and exact cleanup gate when
+introduced.
 
 ## 15. Deliberately excluded from initial Calendar certification
 
