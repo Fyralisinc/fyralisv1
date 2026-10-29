@@ -7720,3 +7720,16 @@ the already validated typed page under the stable acquisition-resource command. 
 authority, resource and both digests, restore the exact typed contract, reapply idempotent lifecycle
 facts and only then advance the cursor. Preserve older component custody APIs only when they have no
 active competing runtime path, and state that lifecycle explicitly.
+
+## LRN-20261029-INGESTION-183 — Low-click onboarding cannot substitute for provider coverage
+
+A bot can look operationally simple while requiring installation in every chat and lacking prior
+history. Conversely, a user-account session can enumerate every dialog that one account sees but
+cannot become an organization-wide administrator grant. Treating either surface as “one-click
+Telegram” would hide a material completeness boundary.
+
+Future guardrail: start source onboarding design from the exact historical and live authority the
+provider exposes. Remove avoidable repetition with automatic inventory and bulk policy, but state
+unavoidable user consent and coverage limits directly. Never compensate for a narrow provider grant
+by widening Fyralis access, guessing company completeness or adding a second credential topology
+without a measured failure.

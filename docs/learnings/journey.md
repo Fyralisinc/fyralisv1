@@ -6,6 +6,17 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
+- Telegram TG0 is specified for owner review; no Telegram runtime or provider access exists. The
+  proposed design uses one official TDLib owner per explicitly consenting user account, automatic
+  regular-cloud-dialog discovery and one bulk policy review rather than chat-by-chat bot invites.
+  Canonical message occurrences retain authorship, edits, reply/topic/forward/album/media and
+  interaction relationships, while bounded conversation context is derived only after current
+  visibility filtering. DMs default to account-owner-only and secret chats are excluded. Current
+  Telegram API/content terms also leave every live and Think route hard-disabled pending an
+  authorized terms/legal decision plus counsel-approved continued-consent scope or a
+  Telegram-granted exception. DEC-490
+  through DEC-492 and every TG implementation boundary remain proposed; TG1-local requires owner
+  approval before source code begins.
 - Google Calendar CAL8-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
@@ -23942,3 +23953,50 @@ contract remains explicitly non-green on its pre-existing migration-count expect
 the accepted current baseline of 87; the other 48 selected release/upgrade checks pass. Full-tree
 formatting also remains explicitly non-green on 96 unrelated files (800 files pass). No live Google,
 public watch, deployed capacity, route or model claim is made.
+
+## 2026-10-29 — TG0 specifies low-friction rich Telegram ingestion
+
+Current official Telegram user-authorization, history, update, TDLib, bot/privacy, content-
+protection and terms documentation was compared with the donor's Telethon proposal and the current
+V1 custody/document/access architecture. Bot API and Telegram Business bot paths cannot provide the
+required one-time onboarding plus complete existing group history: bots still need chat placement
+and user-only history is unavailable to them. The proposed source therefore connects one explicitly
+consenting user account once, discovers all visible regular cloud dialogs automatically and offers
+one bulk review rather than per-chat installation.
+
+The semantic design preserves stable account/chat/message occurrences and separates human content,
+relationships, interactions and raw custody. Exact reply/topic/forward/album/media relationships
+allow bounded context expansion without flattening a group or running Think per message. Actor
+assertions stay guarded; DMs default to account-owner-only; overlapping account copies fuse only
+after visibility; access loss hides stored Evidence; and secret chats remain unsupported.
+
+Official TDLib is proposed behind a library-neutral port because it owns authorization states,
+ordered updates, networking and local consistency. The donor's Telethon/two-session/pasted-session
+design is not ported. One TDLib owner per account is the smallest proposed topology unless a live
+test proves a concrete concurrency failure.
+
+The research also found a hard external gate: Telegram's current API and content-licensing terms
+restrict AI/ML use of Telegram-derived data. Provider-free synthetic implementation can be planned,
+but no live or Think route can be claimed from account consent alone. Current terms review and the
+required counsel-confirmed continued-consent scope or Telegram exception must be resolved before
+such a route is enabled.
+
+Lifecycle accounting:
+
+- Added: one documentation-only Telegram plan, proposed DEC-490 through DEC-492 and one proposed
+  product-plan boundary.
+- Modified: the product execution plan now names Telegram as the next architecture candidate and
+  records the non-negotiable provider-terms gate; current-position records name the exact state.
+- Superseded: donor Telethon, two-session, serialized-session and shallow/truncated normalization
+  assumptions as design authority only. No V1 runtime path is superseded.
+- Retired or deleted: nothing.
+- Preserved: every existing source/runtime path, `NormalizedEnvelopeV1`, Evidence/Object/access/
+  readiness semantics, S3/Kafka custody, retrieval, Think batching, dependencies, schemas,
+  migrations and historical proof.
+- No change: runtime code, tests, fixtures, configuration, credentials, provider access, deployed
+  services, routes, model calls or Think.
+- Deferred: TG1-local through TG8-local and every live/model gate remain named plan boundaries, not
+  implementation cleanup; `todo.md` therefore needs no new entry.
+
+Validation was documentation-only: Markdown whitespace, link/path presence, decision numbering,
+scope language and repository diff were checked. No runtime suite was run or claimed.

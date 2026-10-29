@@ -12855,3 +12855,60 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   subject-bounded turns, exact lifecycle convergence, post-custody replay, ACL unreadability,
   isolated sync expiry, binding substitution, cursor-preserving wake-up, zero routes/model calls
   and content-free 32-subject/96-resource telemetry.
+
+## DEC-20261029-490 — Connect Telegram user accounts once through a TDLib boundary
+
+- Status: proposed pending project/change-owner approval; no implementation or provider use is
+  authorized.
+- Context: the Bot API requires a bot to be added to chats, can be restricted by privacy mode and
+  cannot page arbitrary prior history. Telegram has no organization-wide administrator grant. The
+  donor used Telethon, pasted serialized sessions and proposed two authorizations per account, but
+  none of those choices is V1 production evidence.
+- Proposed decision: use the user-account API behind one library-neutral client port and one
+  long-lived official TDLib owner per explicitly consenting account. Configure one Telegram API
+  application per BYOC deployment, drive QR/code/2FA authorization without exposing session
+  material, automatically inventory every visible regular cloud dialog and apply one bulk
+  selection screen. Add a second account session only if a controlled live test proves one official
+  client cannot preserve live progress during conservative backfill.
+- Consequences: a company-owned partnership/community account can connect all chats it already sees
+  without per-chat bot invitation. Each additional employee account still requires its own consent,
+  and no installation can claim company-wide coverage. TG1 must prove the port/authorization
+  contract without adding TDLib; TG8 is the first proposed native-runtime boundary.
+- Evidence: current official user-history, authorization, bot-privacy and TDLib documentation plus
+  the donor architecture audit recorded in `fyralis-v1-telegram-ingestion-plan.md`.
+
+## DEC-20261029-491 — Preserve Telegram message occurrences and derive conversation context
+
+- Status: proposed pending project/change-owner approval; no implementation is authorized.
+- Context: decisions and commitments can span reply chains, forum topics, edits, forwards, media and
+  reactions. A whole dialog is too large for canonical Evidence, while one flattened message drops
+  authorship and relationships and encourages one Think action per utterance.
+- Proposed decision: preserve each account/chat/message occurrence with independent content,
+  relationship, interaction and custody revisions; ground it to the exact dialog and optional topic;
+  keep actors guarded; and derive bounded reply/topic/neighborhood/album views only during
+  visibility-filtered retrieval. Treat media as separately authorized child documents where safely
+  interpretable.
+- Consequences: canonical truth remains precise and revision-local while retrieval can recover the
+  surrounding exchange. Forwarded material, channel senders, bots, aggregate reactions and service
+  events retain their distinct authority. Existing downstream Think batching remains unchanged.
+- Evidence: proposed canonical model, operation matrix and fixture set in the Telegram plan.
+
+## DEC-20261029-492 — Keep every Telegram-to-Think route closed behind a terms and consent gate
+
+- Status: proposed pending project/change-owner and authorized legal/provider-terms approval; no
+  live capture or model use is authorized.
+- Context: Telegram's current API Terms prohibit using or aggregating platform data to train,
+  enhance, benchmark or deploy AI/ML. Its Content Licensing terms describe only a narrow exception
+  based on exact informed/continued consent or a Telegram-granted exception. Fyralis Think is AI
+  processing, and BYOC does not change those provider terms.
+- Proposed decision: permit sanitized provider-free development, then require current terms review
+  before even a non-model live test. Before semantic/vector indexing or model use, require authorized
+  counsel to document that the exact continued participant-consent scope satisfies the current
+  terms, or obtain a Telegram-granted exception. Account-owner consent alone is not assumed to
+  cover every group participant.
+- Consequences: Telegram can be engineered and tested locally without creating an accidental live AI
+  route, but it cannot be called company-ready until the external permission question is actually
+  resolved. Revocation of that permission must close current routes independently of immutable
+  custody.
+- Evidence: Telegram API Terms of Service and Content Licensing/AI terms observed on 2026-10-29 and
+  linked from the Telegram plan.

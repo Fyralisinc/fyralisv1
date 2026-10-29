@@ -776,6 +776,14 @@ and Google Calendar are the recommended first candidates because they extend doc
 time/co-ordination coverage without requiring a new backbone. The exact set remains a named owner
 choice at this boundary; no candidate is silently treated as selected.
 
+The owner selected Telegram as the next architecture candidate on 2026-10-29 after completing the
+provider-free Calendar path. TG0 specifies a user-account/TDLib design with automatic dialog
+discovery and bulk selection rather than bot-per-chat invitation. That selection does not yet
+approve the proposed architectural defaults, a TDLib dependency, provider access or implementation.
+Current Telegram API/content terms also make legal/provider-terms review and exact consent evidence
+a hard prerequisite for any live Telegram-to-Think route. The complete proposed gate sequence is in
+[`fyralis-v1-telegram-ingestion-plan.md`](fyralis-v1-telegram-ingestion-plan.md).
+
 Each selected source receives its own contract, fixtures, operation/access matrix, mock/load gate,
 approved live shadow, and local commit. A donor connector or generic REST fetcher is audit material,
 not evidence that the source is complete. Full-system P8 tests use the selected expanded set, not
@@ -1476,6 +1484,7 @@ fetchers or manifests alone do not meet this gate.
 | CAL6-local — locally complete | Independent Calendar collection lifecycle | Stable CalendarList/Events/ACL resources persist exact immutable/current lifecycle heads by local custodied-page version; typed `410` resets only its fenced collection, exact cancellations/removals/ACL narrowing restrict access, and absence/ambiguous errors never imply deletion. No ACL group/domain expansion, deployed worker, route or Think release |
 | CAL7-local — locally complete | Bounded derived recurrence and authorized context selection | A 366-day/result-capped RFC recurrence view overlays exact changed/cancelled exceptions without persistence. Already visibility-filtered Calendar-series and Drive links expand exactly; Fireflies time/participant matches remain labelled hypotheses and address-only matching is rejected. No cross-source fetch, route, model or Think change |
 | CAL8-local — locally complete | Governed Calendar lifecycle and representative local scale | Subject-bound workers custody exact typed/raw pages before lifecycle and cursor advancement, replay post-custody crashes without provider refetch, isolate typed sync expiry and treat authenticated watch deliveries only as cursor-preserving wake-ups. A content-free 32-subject/96-resource local receipt records zero model calls and zero ready routes; no public webhook, Google quota or deployed-capacity claim |
+| TG0 — proposed | Telegram source/onboarding architecture and certification sequence | One consented user-account session, automatic bulk dialog discovery, rich message/relationship/media semantics, current account/dialog access, operation matrix and Telegram-terms gate are specified in `fyralis-v1-telegram-ingestion-plan.md`; no source code or provider access is approved |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |
