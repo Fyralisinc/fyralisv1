@@ -7,6 +7,11 @@ from pydantic import Field, model_validator
 from fyralis.connectors import GoogleDriveInstallationAuthorityV1
 from fyralis.foundation import Contract, PrincipalContext, TenantId
 
+from .google_drive_current_authorization import (
+    GoogleDriveCurrentDocumentAuthorizationResultV1,
+    GoogleDriveCurrentDocumentAuthorizationService,
+)
+from .google_drive_current_file_acquisition import GoogleDrivePostPromotionFileResultV1
 from .google_drive_new_document_authorization import (
     GoogleDriveNewDocumentAuthorizationReceiptV1,
     GoogleDriveNewDocumentAuthorizationService,
@@ -16,6 +21,7 @@ from .google_drive_new_document_reconciliation import (
 )
 from .google_drive_newly_visible_document import GoogleDriveNewlyVisibleDocumentReceiptV1
 from .google_drive_post_promotion_reconciliation import (
+    GoogleDriveCurrentFileReconciliationReceiptV1,
     GoogleDrivePostPromotionReconciliationWorker,
 )
 from .google_drive_post_promotion_work import PostgresGoogleDrivePostPromotionWork, WorkKind
@@ -29,7 +35,9 @@ from .google_drive_refresh_reconciliation import GoogleDriveRefreshReconciliatio
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 AuthorizationOutcome = Literal["parked", "pending_grounding", "authorized"]
 Authorization = (
-    GoogleDriveRefreshAuthorizationReceiptV1 | GoogleDriveNewDocumentAuthorizationReceiptV1
+    GoogleDriveRefreshAuthorizationReceiptV1
+    | GoogleDriveNewDocumentAuthorizationReceiptV1
+    | GoogleDriveCurrentDocumentAuthorizationResultV1
 )
 
 
@@ -46,6 +54,10 @@ class GoogleDrivePostPromotionAuthorizationItemV1(Contract):
         if (self.outcome == "authorized") != (self.authorization is not None):
             raise ValueError("Google Drive authorization outcome and receipt do not match")
         if self.authorization is not None:
+            if self.authorization.schema_version == (
+                "google-drive-current-document-authorization-result-v1"
+            ):
+                return self
             tracked = (
                 self.authorization.schema_version == "google-drive-refresh-authorization-receipt-v1"
             )
@@ -72,11 +84,13 @@ class GoogleDrivePostPromotionAuthorizationWorker:
         reconciliation: GoogleDrivePostPromotionReconciliationWorker,
         tracked: GoogleDriveRefreshAuthorizationService,
         new_documents: GoogleDriveNewDocumentAuthorizationService,
+        current_files: GoogleDriveCurrentDocumentAuthorizationService | None = None,
     ) -> None:
         self._work = work
         self._reconciliation = reconciliation
         self._tracked = tracked
         self._new_documents = new_documents
+        self._current_files = current_files
 
     def authorize_completed(
         self,
@@ -123,12 +137,39 @@ class GoogleDrivePostPromotionAuthorizationWorker:
             reconciled_result = reconciliation.reconciliation
             if reconciled_result is None:
                 raise ValueError("Google Drive completed work has no reconciliation")
+            authorization: Authorization | None
             if reconciled_result.schema_version == (
                 "google-drive-current-file-reconciliation-receipt-v1"
             ):
-                raise ValueError("Google Drive current file authorization is not configured")
-            authorization: Authorization | None
-            if completion.work_kind == "refresh_tracked_file":
+                if self._current_files is None:
+                    raise ValueError("Google Drive current file authorization is not configured")
+                current_reconciliation = (
+                    GoogleDriveCurrentFileReconciliationReceiptV1.model_validate(
+                        reconciled_result.model_dump(mode="python"), strict=True
+                    )
+                )
+                current_result = GoogleDrivePostPromotionFileResultV1.model_validate(
+                    completion.result.model_dump(mode="python"), strict=True
+                )
+                selection = current_result.acquisition.selection
+                if selection is None:
+                    raise ValueError("Google Drive current file authorization has no selection")
+                if not self._current_files.grounding_complete(
+                    current_reconciliation.bridge,
+                    tenant_id=authority.tenant_id,
+                ):
+                    authorization = None
+                else:
+                    authorization = self._current_files.authorize(
+                        selection,
+                        current_reconciliation.projection,
+                        current_reconciliation.bridge,
+                        authority=authority,
+                        objects=objects,
+                        principal=principal,
+                        authority_version=completion.source_authority_version,
+                    )
+            elif completion.work_kind == "refresh_tracked_file":
                 refresh = GoogleDriveTrackedRefreshReceiptV3.model_validate(
                     completion.result.model_dump(mode="python"), strict=True
                 )

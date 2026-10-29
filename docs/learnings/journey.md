@@ -76,8 +76,13 @@ dated journey entries are append-only and preserve what happened, including mist
 - C17A3o consumes the unified result without inventing another document path. A selected
   acquisition reuses the locked current adaptation, canonical projector and grounding bridge;
   a parked acquisition terminalizes with no Evidence, grounding work or authorization. Legacy
-  completed rows keep their existing reconciliation services while the active producer and unified
-  selected authorization remain the next cleanup/composition boundary.
+  completed rows keep their existing reconciliation services. C17A3p composes unified selected
+  authorization; the active producer remains the cleanup boundary.
+- C17A3p composes selected unified results through the existing current-selection authorizer. The
+  exact reconciliation projection/bridge remains pending until every grounding item completes;
+  then the locked current selection and frozen source-authority version release the same guarded
+  routes idempotently. The active producer still emits legacy results and is the remaining local
+  migration boundary.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22636,3 +22641,33 @@ Validation: three focused reconciliation tests, the post-promotion authorization
 the complete Drive suite pass against disposable PostgreSQL. Strict mypy across 293 source files,
 architecture, contract snapshots and targeted Ruff format/lint pass. The unrelated repository-wide
 format baseline remains non-green on the same 98 files; no provider or model access occurred.
+
+## 2026-10-29 — C17A3p authorizes grounded unified selections
+
+The post-promotion authorization worker now recognizes the generic current-file reconciliation
+receipt. It verifies that the completed result is the unified selected acquisition, waits until the
+entire bridge grounding set is complete, and delegates to the already-proven current-selection
+authorizer with the completion's frozen source-authority version. That service locks the exact
+Docs/mixed head, validates projection lineage and releases routes only through the shared
+authorization coordinator. Parked outcomes remain terminal.
+
+Lifecycle accounting:
+
+- Added: no new authorization authority or persistence; focused unified pending/complete/replay
+  proof extends the existing post-promotion authorization regression.
+- Modified: the post-promotion authorization union and worker accept the generic current-file
+  authorization result and optionally receive the existing current-selection service.
+- Superseded, retired or deleted: nothing. Legacy tracked/new-document authorization remains active
+  until the producer migration and remains required for historical completed rows afterward.
+- Preserved: current-selection locking, complete-grounding check, frozen authority revision,
+  route evaluator, schemas, migrations, historical receipts, parked behavior, Think and disabled
+  deployment state.
+- No change: active acquisition worker, provider access or credentials, OCR, Object semantics,
+  model calls or production claims.
+- Deferred: migrate the active worker to shared current-file acquisition/unified completion, prove
+  its crash/retry behavior and reject new legacy completions while retaining historical reads.
+
+Validation: the focused authorization/reconciliation tests and complete Drive suite pass against
+disposable PostgreSQL. Strict mypy across 293 source files, architecture, contract snapshots and
+targeted Ruff format/lint pass. The unrelated repository-wide format baseline remains non-green on
+the same 98 files; no provider or model access occurred.

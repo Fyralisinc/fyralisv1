@@ -12239,3 +12239,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   readers and their exact receipts remain.
 - Evidence: disposable-PostgreSQL selected reconciliation is idempotent and remains unready; parked
   reconciliation and authorization create no outbox work and invoke no positive effect.
+
+## DEC-20261029-462 — Unified selections reuse the sole current-file authorization authority
+
+- Status: accepted for local/provider-free C17A3p; active producer migration and live Google
+  behavior remain open.
+- Completes: the selected unified authorization composition left open by DEC-20261029-461; its
+  generic reconciliation and parked-terminal decisions remain unchanged.
+- Context: C17A3o gives Docs and mixed selections one generic reconciliation receipt, but route
+  release still understood only the two historical Docs result shapes. Adding another mixed or
+  post-promotion authorizer would duplicate current-state and grounding authority.
+- Decision: when the generic reconciliation's full grounding set is complete, pass its exact
+  selection, projection and bridge to the existing current-file authorization service using the
+  frozen source-authority version from durable work. Before completeness, report
+  `pending_grounding`; preserve parked as terminal and never invoke positive authorization for it.
+- Consequences: Docs/Sheet/PDF/text now converge on one locked current-head and route-release rule.
+  This adds no readiness writer, database state or work-kind-specific mixed branch. Historical
+  results continue through their exact legacy authorizers.
+- Cleanup gate: migrate the sole active producer to shared acquisition and unified completion,
+  prove selected/parked crash recovery, then reject new legacy completions under DEC-20261029-460.
+- Evidence: disposable PostgreSQL proves pending-before-grounding, exact authorization after shared
+  grounding, frozen authority-version restoration and idempotent replay for a unified selection.

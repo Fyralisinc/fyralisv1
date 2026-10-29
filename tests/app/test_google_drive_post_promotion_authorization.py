@@ -4,6 +4,13 @@ from datetime import timedelta
 
 import psycopg
 
+from fyralis.app.google_drive_current_authorization import (
+    GoogleDriveCurrentDocumentAuthorizationService,
+)
+from fyralis.app.google_drive_current_file_acquisition import (
+    GoogleDriveCurrentFileAcquisitionV1,
+    GoogleDrivePostPromotionFileResultV1,
+)
 from fyralis.app.google_drive_lifecycle_journal import GoogleDriveLifecycleJournal
 from fyralis.app.google_drive_lifecycle_successor_state import (
     PostgresGoogleDriveLifecycleSuccessorState,
@@ -51,6 +58,11 @@ def _authorization_worker(connection_factory, work, documents, evidence):
             current_documents=documents,
             clock=FrozenClock(NOW),
         ),
+        current_files=GoogleDriveCurrentDocumentAuthorizationService(
+            connection_factory,
+            current_documents=documents,
+            clock=FrozenClock(NOW),
+        ),
     )
 
 
@@ -82,7 +94,21 @@ def test_completed_refresh_waits_for_grounding_then_authorizes_idempotently(
         lease_until=NOW + timedelta(minutes=1),
     )
     assert claim is not None
-    work.complete(claim, refreshed)
+    work.complete(
+        claim,
+        GoogleDrivePostPromotionFileResultV1(
+            plan_digest=claim.plan_digest,
+            action_sequence=claim.action_sequence,
+            file_id=claim.file_id,
+            input_digest=claim.input_digest,
+            promotion_digest=claim.promotion_digest,
+            acquisition=GoogleDriveCurrentFileAcquisitionV1(
+                file_id=claim.file_id,
+                outcome="selected",
+                selection=refreshed.selection,
+            ),
+        ),
+    )
     evidence = EvidenceLedger(connection_factory, clock=FrozenClock(NOW))
     _register_source(evidence)
     worker = _authorization_worker(connection_factory, work, documents, evidence)
@@ -128,6 +154,9 @@ def test_completed_refresh_waits_for_grounding_then_authorizes_idempotently(
     assert replay == authorized
     assert authorized.items[0].outcome == "authorized"
     assert authorized.items[0].authorization is not None
+    assert authorized.items[0].authorization.schema_version == (
+        "google-drive-current-document-authorization-result-v1"
+    )
     assert authorized.items[0].authorization.authorization.authority_version == 3
     with psycopg.connect(postgres_database_url) as connection:
         assert connection.execute(
