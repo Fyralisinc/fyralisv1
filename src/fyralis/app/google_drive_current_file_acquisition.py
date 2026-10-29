@@ -203,6 +203,24 @@ class GoogleDriveCurrentFileAcquisitionService:
                 file_receipt=file_receipt,
                 permission_receipt=permission_receipt,
             )
+        current = self._documents.current_selection(authority, file_id, objects=self._objects)
+        if isinstance(current, GoogleDriveCurrentFileSelectionV1):
+            candidate = GoogleDriveCurrentFileSelectionV1(
+                authority_digest=current.authority_digest,
+                tenant_id=authority.tenant_id,
+                source_instance_id=authority.source_instance_id,
+                connector_installation_id=authority.connector_installation_id,
+                installation_generation=authority.installation_generation,
+                selected_root_file_id=root_receipt.root_file_id,
+                file_id=file_receipt.file_id,
+                root_receipt=root_receipt,
+                file_receipt=file_receipt,
+                permission_receipt=permission_receipt,
+                permission_policy=permission_policy,
+                observed_at=observed_at,
+            )
+            if current == candidate:
+                expected_previous_digest = current.selection_digest
         selection = self._documents.select_current_file(
             authority,
             file_receipt,
@@ -255,6 +273,24 @@ class GoogleDriveCurrentFileAcquisitionService:
             objects=self._objects,
             broker=self._broker,
         )
+        current = self._documents.current_selection(authority, file_id, objects=self._objects)
+        if isinstance(current, GoogleDriveCurrentDocumentSelectionV1):
+            candidate = GoogleDriveCurrentDocumentSelectionV1(
+                authority_digest=current.authority_digest,
+                tenant_id=authority.tenant_id,
+                source_instance_id=authority.source_instance_id,
+                connector_installation_id=authority.connector_installation_id,
+                installation_generation=authority.installation_generation,
+                selected_root_file_id=root_receipt.root_file_id,
+                file_id=document.file_id,
+                root_receipt=root_receipt,
+                document_receipt=document,
+                permission_receipt=permissions,
+                permission_policy=permission_policy,
+                observed_at=observed_at,
+            )
+            if current == candidate:
+                expected_previous_digest = current.selection_digest
         selection = self._documents.select_current(
             authority,
             document,

@@ -39,6 +39,7 @@ from tests.app.test_google_drive_newly_visible_document import (
     _promoted_entry,
 )
 from tests.app.test_google_drive_post_promotion_reconciliation import _worker
+from tests.app.test_google_drive_post_promotion_work import _record_historical_completion
 from tests.app.test_google_drive_promoted_refresh import _promoted_refresh
 from tests.app.test_google_drive_tracked_refresh import NOW
 from tests.connectors.test_google_drive_permission_entitlement import _policy
@@ -219,7 +220,7 @@ def test_completed_new_document_uses_frozen_authority_version_after_grounding(
         lease_until=NOW + timedelta(minutes=1),
     )
     assert claim is not None
-    work.complete(claim, selected)
+    _record_historical_completion(connection_factory, claim, selected)
     evidence = EvidenceLedger(connection_factory, clock=FrozenClock(NOW))
     _register_source(evidence)
     worker = _authorization_worker(connection_factory, work, documents, evidence)

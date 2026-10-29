@@ -73,13 +73,23 @@ def test_sheet_acquisition_dispatches_to_exact_mixed_selection(connection_factor
     client = _Client(fence)
     state = PostgresGoogleDriveDocumentState(connection_factory)
 
-    result = GoogleDriveCurrentFileAcquisitionService(
+    service = GoogleDriveCurrentFileAcquisitionService(
         client=client,
         roots=PostgresGoogleDriveRootCustody(connection_factory),
         documents=state,
         objects=objects,
         broker=broker,
-    ).acquire(
+    )
+    result = service.acquire(
+        authority=authority,
+        root_receipt=root,
+        file_id="sheet-child",
+        permission_policy=policy,
+        observed_at=NOW,
+        expected_previous_digest=None,
+        now=NOW,
+    )
+    replay = service.acquire(
         authority=authority,
         root_receipt=root,
         file_id="sheet-child",
@@ -97,7 +107,8 @@ def test_sheet_acquisition_dispatches_to_exact_mixed_selection(connection_factor
     assert result.file_receipt == result.selection.file_receipt
     assert result.permission_receipt == result.selection.permission_receipt
     assert state.current_selection(authority, "sheet-child", objects=objects) == result.selection
-    assert client.calls == 1
+    assert replay == result
+    assert client.calls == 2
 
 
 def test_doc_acquisition_preserves_the_existing_selection_path(connection_factory) -> None:
@@ -117,13 +128,14 @@ def test_doc_acquisition_preserves_the_existing_selection_path(connection_factor
     ) = _setup(connection_factory)
     client = _DocClient(fence)
 
-    result = GoogleDriveCurrentFileAcquisitionService(
+    service = GoogleDriveCurrentFileAcquisitionService(
         client=client,
         roots=PostgresGoogleDriveRootCustody(connection_factory),
         documents=state,
         objects=objects,
         broker=broker,
-    ).acquire(
+    )
+    result = service.acquire(
         authority=authority,
         root_receipt=root,
         file_id="doc-child",
@@ -132,10 +144,20 @@ def test_doc_acquisition_preserves_the_existing_selection_path(connection_factor
         expected_previous_digest=initial.selection_digest,
         now=NOW,
     )
+    replay = service.acquire(
+        authority=authority,
+        root_receipt=root,
+        file_id="doc-child",
+        permission_policy=policy,
+        observed_at=NOW,
+        expected_previous_digest=None,
+        now=NOW,
+    )
 
     assert result.outcome == "selected"
     assert result.selection == initial
     assert result.normalization is None
     assert result.file_receipt is None
     assert result.permission_receipt is None
-    assert client.calls == 1
+    assert replay == result
+    assert client.calls == 2

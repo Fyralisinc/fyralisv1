@@ -78,11 +78,12 @@ dated journey entries are append-only and preserve what happened, including mist
   a parked acquisition terminalizes with no Evidence, grounding work or authorization. Legacy
   completed rows keep their existing reconciliation services. C17A3p composes unified selected
   authorization; the active producer remains the cleanup boundary.
-- C17A3p composes selected unified results through the existing current-selection authorizer. The
-  exact reconciliation projection/bridge remains pending until every grounding item completes;
-  then the locked current selection and frozen source-authority version release the same guarded
-  routes idempotently. The active producer still emits legacy results and is the remaining local
-  migration boundary.
+- C17A3p composes selected unified results through the existing current-selection authorizer. C17A3q
+  closes the local migration: the sole active post-promotion worker now schedules every supported
+  Docs/Sheets/PDF/text member, acquires through the shared current-file core and writes only the
+  unified selected/parked result. Exact-current retry closes the selection-to-completion crash
+  window. New legacy writes are rejected; historical result rows remain readable. Live provider,
+  representative mixed-format load and deployed operation remain open.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22671,3 +22672,42 @@ Validation: the focused authorization/reconciliation tests and complete Drive su
 disposable PostgreSQL. Strict mypy across 293 source files, architecture, contract snapshots and
 targeted Ruff format/lint pass. The unrelated repository-wide format baseline remains non-green on
 the same 98 files; no provider or model access occurred.
+
+## 2026-10-29 — C17A3q retires active legacy Drive outcomes
+
+The sole post-promotion effect worker now consumes the immutable successor stage and durable work
+claim, replays the exact root inventory, and dispatches every supported file through the shared
+current-file acquisition service. It persists only the promotion-bound unified selected/parked
+result. Newly visible Docs, Sheets, PDFs and text files are scheduled from the existing content
+classifier; folders, shortcuts and unknown MIME types remain explicit non-work.
+
+The migration also closes the crash window between selecting a current file and recording durable
+work completion. A retry still begins with its frozen predecessor identity, but may resume against
+the current digest only when the reconstructed root/content/permission/policy/time selection is
+exactly equal to the already-current head. A different head remains a collision. New legacy result
+completion is rejected while retained historical rows continue to parse and traverse their exact
+legacy reconciliation/authorization consumers.
+
+Lifecycle accounting:
+
+- Added: supported-content scheduling matrix, exact-current retry regression, unified worker
+  persistence assertions and explicit new-legacy-write rejection/historical-read proof.
+- Modified: the active post-promotion worker, bounded local lifecycle composition, shared
+  acquisition retry behavior and work-result completion acceptance.
+- Superseded: the Docs-only active tracked/new-document effect dispatch and legacy completion input
+  union. Their receipt models and readers are deliberately preserved only for historical rows.
+- Retired or deleted: both legacy effect protocol dependencies from the active worker and every
+  active legacy completion call. No temporary feature flag or dual-write path remains.
+- Preserved: historical migrations and receipts, one work table, one current-file head, exact
+  legacy completed-row parsing, shared projection/grounding/authorization, Think and disabled
+  deployment state.
+- No change: schemas, migrations, provider credentials/access, OCR, Object semantics, model calls,
+  deployed composition or production claims.
+- Deferred: representative mixed-format load, approved live Google qualification, deployment and
+  production recovery/security gates.
+
+Validation: all 179 Drive-selected tests pass against disposable PostgreSQL, including focused
+acquisition/work/worker/reconciliation/authorization/local-lifecycle coverage. Repository Ruff
+lint, strict mypy across 293 source files, architecture and contract snapshots pass; every changed
+file passes Ruff format. The unrelated repository-wide format baseline remains explicitly
+non-green on 101 pre-existing files. No provider or model access occurred.

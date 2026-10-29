@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from datetime import timedelta
 
 import pytest
+from psycopg.types.json import Jsonb
 
 from fyralis.app.google_drive_current_file_acquisition import (
     GoogleDriveCurrentFileAcquisitionV1,
@@ -17,6 +20,7 @@ from fyralis.app.google_drive_newly_visible_document import (
 )
 from fyralis.app.google_drive_post_promotion_work import (
     PostgresGoogleDrivePostPromotionWork,
+    _work_from_payload,
 )
 from fyralis.app.google_drive_successor_promotion import (
     GoogleDriveLifecycleSuccessorPromotionService,
@@ -39,6 +43,64 @@ from tests.app.test_google_drive_newly_visible_document import (
 from tests.app.test_google_drive_promoted_refresh import _promoted_refresh
 from tests.app.test_google_drive_tracked_refresh import NOW, _setup
 from tests.connectors.test_google_drive_permission_entitlement import _policy
+
+
+def _record_historical_completion(connection_factory, claim, result) -> None:
+    payload = result.model_dump(mode="json")
+    digest = hashlib.sha256(
+        json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE connector_runtime.google_drive_post_promotion_work "
+            "SET work_state='COMPLETE', lease_owner=NULL, lease_expires_at=NULL, "
+            "result_digest=%s, result_payload=%s, completed_at=%s "
+            "WHERE tenant_id=%s AND plan_digest=%s AND change_sequence=%s",
+            (
+                digest,
+                Jsonb(payload),
+                NOW,
+                str(claim.tenant_id),
+                claim.plan_digest,
+                claim.action_sequence,
+            ),
+        )
+
+
+@pytest.mark.parametrize(
+    ("mime_type", "scheduled"),
+    [
+        ("application/vnd.google-apps.document", True),
+        ("application/vnd.google-apps.spreadsheet", True),
+        ("application/pdf", True),
+        ("text/plain", True),
+        ("application/vnd.google-apps.folder", False),
+        ("application/octet-stream", False),
+    ],
+)
+def test_newly_visible_work_uses_supported_content_families(
+    connection_factory,
+    mime_type: str,
+    scheduled: bool,
+) -> None:
+    _, _, _, _, _, plan, membership, promotion = _promoted_entry(connection_factory)
+    discovered = membership.resolution.discovered_file
+    assert discovered is not None
+    candidate = membership.model_copy(
+        update={
+            "resolution": membership.resolution.model_copy(
+                update={"discovered_file": discovered.model_copy(update={"mime_type": mime_type})}
+            )
+        }
+    )
+
+    result = _work_from_payload(
+        candidate.model_dump(mode="json"),
+        promotion,
+        selected_root_file_id=plan.root_file_id,
+    )
+
+    assert (result is not None) is scheduled
 
 
 def test_tracked_refresh_work_is_derived_leased_completed_and_replayed(
@@ -220,7 +282,19 @@ def test_new_document_work_is_derived_and_lease_expiry_is_recoverable(
         lease_until=NOW + timedelta(minutes=2),
     )
     assert recovered is not None
-    completion = state.complete(recovered, selected)
+    unified = GoogleDrivePostPromotionFileResultV1(
+        plan_digest=recovered.plan_digest,
+        action_sequence=recovered.action_sequence,
+        file_id=recovered.file_id,
+        input_digest=recovered.input_digest,
+        promotion_digest=recovered.promotion_digest,
+        acquisition=GoogleDriveCurrentFileAcquisitionV1(
+            file_id=recovered.file_id,
+            outcome="selected",
+            selection=selected.selection,
+        ),
+    )
+    completion = state.complete(recovered, unified)
 
     assert prepared.work_count == 1
     assert recovered.work_kind == "acquire_new_document"
@@ -228,7 +302,7 @@ def test_new_document_work_is_derived_and_lease_expiry_is_recoverable(
     assert recovered.permission_policy == policy
     assert recovered.source_authority_version == 2
     assert recovered.attempt_number == 2
-    assert completion.result == selected
+    assert completion.result == unified
     assert completion.source_authority_version == 2
 
 
@@ -268,13 +342,76 @@ def test_post_promotion_work_rejects_colliding_result(connection_factory) -> Non
         lease_until=NOW + timedelta(minutes=1),
     )
     assert claim is not None
-    state.complete(claim, refreshed)
+    unified = GoogleDrivePostPromotionFileResultV1(
+        plan_digest=claim.plan_digest,
+        action_sequence=claim.action_sequence,
+        file_id=claim.file_id,
+        input_digest=claim.input_digest,
+        promotion_digest=claim.promotion_digest,
+        acquisition=GoogleDriveCurrentFileAcquisitionV1(
+            file_id=claim.file_id,
+            outcome="selected",
+            selection=refreshed.selection,
+        ),
+    )
+    state.complete(claim, unified)
 
     with pytest.raises(ValueError, match="result collided"):
         state.complete(
             claim,
-            refreshed.model_copy(update={"predecessor_selection_digest": "f" * 64}),
+            unified.model_copy(
+                update={
+                    "acquisition": unified.acquisition.model_copy(
+                        update={
+                            "selection": refreshed.selection.model_copy(
+                                update={"observed_at": NOW + timedelta(seconds=1)}
+                            )
+                        }
+                    )
+                }
+            ),
         )
+
+
+def test_post_promotion_work_rejects_new_legacy_completion_but_reads_history(
+    connection_factory,
+) -> None:
+    authority, objects, _, _, _, refreshed, _, plan, _, promotion, _, policy = _promoted_refresh(
+        connection_factory
+    )
+    state = PostgresGoogleDrivePostPromotionWork(
+        connection_factory,
+        journal=GoogleDriveLifecycleJournal(connection_factory),
+        successors=PostgresGoogleDriveLifecycleSuccessorState(connection_factory),
+        clock=FrozenClock(NOW),
+    )
+    state.prepare(
+        plan,
+        promotion=promotion,
+        authority=authority,
+        permission_policy=policy,
+        source_authority_version=3,
+        objects=objects,
+    )
+    claim = state.claim(
+        tenant_id=authority.tenant_id,
+        plan_digest=promotion.plan_digest,
+        worker_id="legacy-result-worker",
+        lease_until=NOW + timedelta(minutes=1),
+    )
+    assert claim is not None
+    with pytest.raises(ValueError, match=r"legacy .* completions are not accepted"):
+        state.complete(claim, refreshed)  # type: ignore[arg-type]
+
+    _record_historical_completion(connection_factory, claim, refreshed)
+
+    assert (
+        state.completed_results(
+            tenant_id=authority.tenant_id,
+            plan_digest=promotion.plan_digest,
+        )[0].result
+        == refreshed
+    )
 
 
 def test_post_promotion_preparation_rejects_unbound_promotion(connection_factory) -> None:

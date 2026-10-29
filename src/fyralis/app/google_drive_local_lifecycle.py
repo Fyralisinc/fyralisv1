@@ -135,6 +135,7 @@ class GoogleDriveLocalLifecycleRunner:
             tenant_id=tenant_id,
             plan=plan,
             authority=authority,
+            objects=objects,
             worker_id=f"{worker_id}:effect",
             lease_until=lease_until,
             now=now,

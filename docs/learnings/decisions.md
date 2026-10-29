@@ -12196,8 +12196,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20261029-460 — Persist one promotion-bound file outcome and retain legacy reads only
 
-- Status: accepted for local/provider-free C17A3n; active worker migration is C17A3o and live
-  Google behavior remains open.
+- Status: accepted and cleanup-complete through local/provider-free C17A3q; live Google behavior
+  remains open.
 - Context: the shared acquisition can select usable Docs/Sheet/PDF/text or terminally park unusable
   mixed content, but the durable work store previously accepted only two Docs-specific result
   contracts. Replacing those readers immediately would make retained completed rows unreadable;
@@ -12210,17 +12210,17 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: selected and parked outcomes can survive process loss without repeating provider
   I/O, no migration or second queue is required, and retained evidence stays readable. C17A3n does
   not yet change active worker execution or downstream reconciliation.
-- Cleanup owner and gate: C17A3o owns the active post-promotion worker. Once focused crash/replay
-  proof shows every current work kind emits the unified result, remove legacy types from
-  `complete`/`_validate_result` input acceptance and retain them only in `_completion_from_row` for
-  historical rows. A repository-wide producer search must find no active legacy completion call.
-- Evidence: disposable-PostgreSQL completion and exact replay of the unified result plus the
-  unchanged legacy-result regression suite.
+- Cleanup evidence: C17A3q makes the shared current-file worker the sole active producer, removes
+  legacy types from `complete`/`_validate_result` acceptance and retains them only in completed-row
+  parsing and historical consumers. A repository-wide producer search finds no active legacy
+  completion call.
+- Evidence: disposable-PostgreSQL completion/replay of the unified result, exact already-current
+  crash recovery, explicit rejection of a new legacy completion and historical-row replay.
 
 ## DEC-20261029-461 — Reconcile selected current files generically and terminalize parked files
 
-- Status: accepted for local/provider-free C17A3o; active producer and selected unified
-  authorization migration remain open.
+- Status: accepted and composition-complete through local/provider-free C17A3q; live Google
+  behavior remains open.
 - Supersedes: only DEC-20261029-460's assignment of active-producer cleanup specifically to C17A3o.
   C17A3o proved the prerequisite consumer path first; DEC-20261029-460's result architecture and
   cleanup requirement remain accepted.
@@ -12234,16 +12234,15 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: selected mixed content reaches the same guarded pending-grounding boundary as Docs,
   while OCR/encrypted/malformed/empty/limit outcomes stop retrying without becoming company memory.
   No new persistence, route family or authorization authority is introduced.
-- Cleanup gate: the active post-promotion producer and selected unified authorization still need
-  migration before new legacy writes can be rejected under DEC-20261029-460. Historical result
-  readers and their exact receipts remain.
+- Cleanup outcome: C17A3p composed selected authorization and C17A3q migrated the active producer
+  and rejected new legacy writes. Historical result readers and their exact receipts remain.
 - Evidence: disposable-PostgreSQL selected reconciliation is idempotent and remains unready; parked
   reconciliation and authorization create no outbox work and invoke no positive effect.
 
 ## DEC-20261029-462 — Unified selections reuse the sole current-file authorization authority
 
-- Status: accepted for local/provider-free C17A3p; active producer migration and live Google
-  behavior remain open.
+- Status: accepted and composition-complete through local/provider-free C17A3q; live Google
+  behavior remains open.
 - Completes: the selected unified authorization composition left open by DEC-20261029-461; its
   generic reconciliation and parked-terminal decisions remain unchanged.
 - Context: C17A3o gives Docs and mixed selections one generic reconciliation receipt, but route
@@ -12256,7 +12255,28 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: Docs/Sheet/PDF/text now converge on one locked current-head and route-release rule.
   This adds no readiness writer, database state or work-kind-specific mixed branch. Historical
   results continue through their exact legacy authorizers.
-- Cleanup gate: migrate the sole active producer to shared acquisition and unified completion,
-  prove selected/parked crash recovery, then reject new legacy completions under DEC-20261029-460.
+- Cleanup outcome: C17A3q migrated the sole active producer to shared acquisition and unified
+  completion, proved exact-current crash recovery and rejected new legacy completions under
+  DEC-20261029-460.
 - Evidence: disposable PostgreSQL proves pending-before-grounding, exact authorization after shared
   grounding, frozen authority-version restoration and idempotent replay for a unified selection.
+
+## DEC-20261029-463 — Schedule supported new files and resume only an identical selected head
+
+- Status: accepted for local/provider-free C17A3q; live Google behavior remains open.
+- Context: migrating the active worker exposed two correctness gaps. The old work derivation
+  admitted only newly visible Google Docs even though the shared acquisition supports Sheets, PDFs
+  and text. Also, a crash after current-head selection but before work completion leaves retry with
+  the durable pre-selection digest while the identical successor selection is already current.
+- Decision: derive newly visible work from the exact approved content-family classifier and admit
+  only Docs, Sheets, PDF and text. The shared acquisition may replace its frozen predecessor with
+  the current selection digest only when the fully reconstructed selection—including root,
+  custody, permission policy and observation time—is exactly equal to the current head. Any
+  different head remains a compare-and-swap collision.
+- Consequences: supported files no longer disappear from lifecycle scheduling, control-only and
+  unsupported files remain explicit non-work, and completion crashes can resume without weakening
+  concurrent-update protection. No new store, migration or alternate authority exists.
+- Evidence: the content-family matrix covers supported/control/unsupported MIME types; disposable
+  PostgreSQL proves a repeated acquisition with the original predecessor returns the exact same
+  selection, and the bounded local lifecycle reaches guarded grounding and authorization through
+  the unified result.

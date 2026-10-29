@@ -15,6 +15,7 @@ from fyralis.connectors import (
     GoogleDriveChangePlanV1,
     GoogleDriveInstallationAuthorityV1,
     GoogleDrivePermissionPolicyV1,
+    classify_google_drive_file_v1,
     google_drive_authority_digest_v1,
     replay_google_drive_root_custody_v1,
 )
@@ -37,13 +38,12 @@ ConnectionFactory = Callable[[], Connection[Any]]
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 WorkKind = Literal["refresh_tracked_file", "acquire_new_document"]
 WorkInput = GoogleDriveTrackedContinuationResultV1 | GoogleDriveCustodiedMembershipResultV1
-WorkResult = (
+StoredWorkResult = (
     GoogleDriveTrackedRefreshReceiptV3
     | GoogleDriveNewlyVisibleDocumentReceiptV1
     | GoogleDrivePostPromotionFileResultV1
 )
 Positive = Annotated[int, Field(ge=1)]
-_GOOGLE_DOC_MIME_TYPE = "application/vnd.google-apps.document"
 
 
 class GoogleDrivePostPromotionPreparationV1(Contract):
@@ -97,7 +97,7 @@ class GoogleDrivePostPromotionCompletionV1(Contract):
     file_id: str
     attempt_number: Annotated[int, Field(ge=1)]
     result_digest: Digest
-    result: WorkResult
+    result: StoredWorkResult
     source_authority_version: Positive
     completed_at: datetime
 
@@ -187,7 +187,14 @@ class PostgresGoogleDrivePostPromotionWork:
         expected = tuple(
             item
             for payload in payloads
-            if (item := _work_from_payload(payload, promoted)) is not None
+            if (
+                item := _work_from_payload(
+                    payload,
+                    promoted,
+                    selected_root_file_id=root.root_file_id,
+                )
+            )
+            is not None
         )
         observed_at = self._clock.now()
         if observed_at.tzinfo is None:
@@ -351,7 +358,7 @@ class PostgresGoogleDrivePostPromotionWork:
     def complete(
         self,
         claim: GoogleDrivePostPromotionClaimV1,
-        result: WorkResult,
+        result: GoogleDrivePostPromotionFileResultV1,
     ) -> GoogleDrivePostPromotionCompletionV1:
         leased = GoogleDrivePostPromotionClaimV1.model_validate(
             claim.model_dump(mode="python"), strict=True
@@ -445,6 +452,8 @@ class PostgresGoogleDrivePostPromotionWork:
 def _work_from_payload(
     payload: dict[str, object],
     promotion: GoogleDriveLifecycleSuccessorPromotionV1,
+    *,
+    selected_root_file_id: str,
 ) -> tuple[WorkKind, int, str, WorkInput] | None:
     schema = payload.get("schema_version")
     if schema == "google-drive-tracked-continuation-result-v1":
@@ -462,11 +471,12 @@ def _work_from_payload(
         membership = GoogleDriveCustodiedMembershipResultV1.model_validate(payload, strict=True)
         resolution = membership.resolution
         discovered = resolution.discovered_file
-        if (
-            resolution.disposition != "became_visible_in_selected_root"
-            or discovered is None
-            or discovered.mime_type != _GOOGLE_DOC_MIME_TYPE
-        ):
+        if resolution.disposition != "became_visible_in_selected_root" or discovered is None:
+            return None
+        family = classify_google_drive_file_v1(
+            selected_root_file_id, discovered
+        ).content_family.value
+        if family not in {"google_doc", "google_sheet", "pdf", "text"}:
             return None
         if (
             resolution.plan_digest != promotion.plan_digest
@@ -531,30 +541,20 @@ def _claim_from_row(
     )
 
 
-def _validate_result(result: WorkResult, claim: GoogleDrivePostPromotionClaimV1) -> WorkResult:
-    if type(result) is GoogleDrivePostPromotionFileResultV1:
-        unified = GoogleDrivePostPromotionFileResultV1.model_validate(
-            result.model_dump(mode="python"), strict=True
-        )
-        value: WorkResult = unified
-        input_digest = unified.input_digest
-    elif claim.work_kind == "refresh_tracked_file":
-        tracked = GoogleDriveTrackedRefreshReceiptV3.model_validate(
-            result.model_dump(mode="python"), strict=True
-        )
-        value = tracked
-        input_digest = tracked.continuation_result_digest
-    else:
-        selected = GoogleDriveNewlyVisibleDocumentReceiptV1.model_validate(
-            result.model_dump(mode="python"), strict=True
-        )
-        value = selected
-        input_digest = selected.membership_result_digest
+def _validate_result(
+    result: GoogleDrivePostPromotionFileResultV1,
+    claim: GoogleDrivePostPromotionClaimV1,
+) -> GoogleDrivePostPromotionFileResultV1:
+    if type(result) is not GoogleDrivePostPromotionFileResultV1:
+        raise ValueError("legacy Google Drive post-promotion completions are not accepted")
+    value = GoogleDrivePostPromotionFileResultV1.model_validate(
+        result.model_dump(mode="python"), strict=True
+    )
     if (
         value.plan_digest != claim.plan_digest
         or value.action_sequence != claim.action_sequence
         or value.file_id != claim.file_id
-        or input_digest != claim.input_digest
+        or value.input_digest != claim.input_digest
         or value.promotion_digest != claim.promotion_digest
     ):
         raise ValueError("Google Drive post-promotion result does not match claim")
@@ -568,7 +568,7 @@ def _completion_from_row(
     if isinstance(payload, dict) and payload.get("schema_version") == (
         "google-drive-post-promotion-file-result-v1"
     ):
-        result: WorkResult = GoogleDrivePostPromotionFileResultV1.model_validate_json(
+        result: StoredWorkResult = GoogleDrivePostPromotionFileResultV1.model_validate_json(
             json.dumps(payload), strict=True
         )
     elif row["work_kind"] == "refresh_tracked_file":

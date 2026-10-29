@@ -6,6 +6,12 @@ from datetime import timedelta
 
 import psycopg
 
+from fyralis.app.google_drive_current_authorization import (
+    GoogleDriveCurrentDocumentAuthorizationService,
+)
+from fyralis.app.google_drive_current_file_acquisition import (
+    GoogleDriveCurrentFileAcquisitionService,
+)
 from fyralis.app.google_drive_lifecycle_journal import GoogleDriveLifecycleJournal
 from fyralis.app.google_drive_lifecycle_post_promotion import (
     GoogleDriveLifecyclePostPromotionCoordinator,
@@ -20,16 +26,15 @@ from fyralis.app.google_drive_new_document_authorization import (
 from fyralis.app.google_drive_new_document_reconciliation import (
     GoogleDriveNewDocumentReconciliationService,
 )
-from fyralis.app.google_drive_newly_visible_document import GoogleDriveNewlyVisibleDocumentService
 from fyralis.app.google_drive_post_promotion_authorization import (
     GoogleDrivePostPromotionAuthorizationWorker,
 )
 from fyralis.app.google_drive_post_promotion_reconciliation import (
+    GoogleDriveCurrentFileReconciliationService,
     GoogleDrivePostPromotionReconciliationWorker,
 )
 from fyralis.app.google_drive_post_promotion_work import PostgresGoogleDrivePostPromotionWork
 from fyralis.app.google_drive_post_promotion_worker import GoogleDrivePostPromotionWorker
-from fyralis.app.google_drive_promoted_refresh import GoogleDrivePromotedRefreshService
 from fyralis.app.google_drive_refresh_authorization import GoogleDriveRefreshAuthorizationService
 from fyralis.app.google_drive_refresh_reconciliation import (
     GoogleDriveRefreshReconciliationService,
@@ -46,7 +51,6 @@ from tests.app.test_google_drive_document_projection import _principal, _registe
 from tests.app.test_google_drive_lifecycle_action_worker import _worker as _action_worker
 from tests.app.test_google_drive_lifecycle_journal import _mixed_plan
 from tests.app.test_google_drive_newly_visible_document import _FenceClient, _new_document_fence
-from tests.app.test_google_drive_post_promotion_worker import _Unused
 from tests.app.test_google_drive_tracked_refresh import NOW, _RefreshClient, _setup
 
 
@@ -111,15 +115,14 @@ def test_local_runner_orders_refresh_through_authorization_and_replays(
     )
     effects = GoogleDrivePostPromotionWorker(
         work=work,
-        tracked=GoogleDrivePromotedRefreshService(
+        current_files=GoogleDriveCurrentFileAcquisitionService(
             client=_RefreshClient(fence),
             roots=roots,
             documents=documents,
-            successors=successors,
             objects=objects,
             broker=broker,
         ),
-        new_documents=_Unused(),
+        successors=successors,
     )
     evidence = EvidenceLedger(connection_factory, clock=FrozenClock(NOW))
     _register_source(evidence)
@@ -137,6 +140,12 @@ def test_local_runner_orders_refresh_through_authorization_and_replays(
             current_documents=documents,
             clock=FrozenClock(NOW),
         ),
+        current_files=GoogleDriveCurrentFileReconciliationService(
+            connection_factory,
+            evidence,
+            current_documents=documents,
+            clock=FrozenClock(NOW),
+        ),
     )
     authorization = GoogleDrivePostPromotionAuthorizationWorker(
         work=work,
@@ -147,6 +156,11 @@ def test_local_runner_orders_refresh_through_authorization_and_replays(
             clock=FrozenClock(NOW),
         ),
         new_documents=GoogleDriveNewDocumentAuthorizationService(
+            connection_factory,
+            current_documents=documents,
+            clock=FrozenClock(NOW),
+        ),
+        current_files=GoogleDriveCurrentDocumentAuthorizationService(
             connection_factory,
             current_documents=documents,
             clock=FrozenClock(NOW),
@@ -294,6 +308,12 @@ def test_local_runner_resumes_mixed_plan_and_authorizes_both_document_paths(
                 current_documents=documents,
                 clock=FrozenClock(NOW),
             ),
+            current_files=GoogleDriveCurrentFileReconciliationService(
+                connection_factory,
+                evidence,
+                current_documents=documents,
+                clock=FrozenClock(NOW),
+            ),
         )
         return GoogleDriveLocalLifecycleRunner(
             lifecycle=GoogleDriveLifecyclePostPromotionCoordinator(
@@ -316,26 +336,18 @@ def test_local_runner_resumes_mixed_plan_and_authorizes_both_document_paths(
             ),
             effects=GoogleDrivePostPromotionWorker(
                 work=work,
-                tracked=GoogleDrivePromotedRefreshService(
-                    client=_RefreshClient(refresh_fence),
+                current_files=GoogleDriveCurrentFileAcquisitionService(
+                    client=(
+                        _RefreshClient(refresh_fence)
+                        if new_document_fence is None
+                        else _FenceClient(new_document_fence)
+                    ),
                     roots=roots,
                     documents=documents,
-                    successors=successors,
                     objects=objects,
                     broker=broker,
                 ),
-                new_documents=(
-                    _Unused()
-                    if new_document_fence is None
-                    else GoogleDriveNewlyVisibleDocumentService(
-                        client=_FenceClient(new_document_fence),
-                        roots=roots,
-                        documents=documents,
-                        successors=successors,
-                        objects=objects,
-                        broker=broker,
-                    )
-                ),
+                successors=successors,
             ),
             grounding=ExactGroundingWorker(
                 connection_factory,
@@ -351,6 +363,11 @@ def test_local_runner_resumes_mixed_plan_and_authorizes_both_document_paths(
                     clock=FrozenClock(NOW),
                 ),
                 new_documents=GoogleDriveNewDocumentAuthorizationService(
+                    connection_factory,
+                    current_documents=documents,
+                    clock=FrozenClock(NOW),
+                ),
+                current_files=GoogleDriveCurrentDocumentAuthorizationService(
                     connection_factory,
                     current_documents=documents,
                     clock=FrozenClock(NOW),
