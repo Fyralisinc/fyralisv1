@@ -1,7 +1,7 @@
 # Fyralis V1 Gmail ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** GM1-local through GM4-local are implemented and provider-free qualified; later boundaries remain
+- **Status:** GM1-local through GM5-local are implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass
 - **Target:** Gmail API v1, read-only mailbox ingestion
 - **Governing product plan:**
@@ -279,8 +279,9 @@ fyralis.connectors.gmail.types/errors
 fyralis.connectors.gmail.types + ingestion/evidence document contracts
   <- fyralis.connectors.gmail_documents
   <- fyralis.app.gmail_documents -> sole Evidence/Object stores
+  <- fyralis.app.gmail_access -> sole document-entitlement store/current visibility
 
-future, inactive paths: access <- governed
+future, inactive paths: lifecycle <- governed
 
 fyralis.connectors.gmail may depend on:
   fyralis.ingestion contracts/command authority
@@ -358,7 +359,12 @@ while label/history changes cannot masquerade as body changes. No normalized/con
 topics are active. GM4 converts the dossier into one internal-only message document, persists it
 through the sole canonical Evidence ledger and binds every inserted section to distinct exact
 mailbox-message and mailbox-thread source Objects. Header addresses remain guarded assertions, not
-Person Objects. User access, cursor advancement and Think remain absent.
+Person Objects. GM5 replaces that internal-only head with an owner-only current entitlement when
+the exact installation authority still matches. Disablement, mailbox deselection, generation
+change and any authority mismatch fail closed; older observations cannot restore newer revocation.
+Canonical mailbox occurrences remain separate. A retrieval-only selector may suppress visible
+copies only when one guarded RFC `Message-ID` and a mailbox-independent semantic-content digest
+both match. Cursor advancement and Think remain absent.
 
 ## 14. Replacement and cleanup lifecycle
 

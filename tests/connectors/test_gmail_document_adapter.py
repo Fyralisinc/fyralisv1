@@ -65,6 +65,8 @@ def test_message_dossier_becomes_internal_only_canonical_document() -> None:
     assert occurrence.entitlement.allowed_principal_ids == (adapted.grounding_principal_id,)
     assert occurrence.blocks[0].text == "Synthetic decision"
     assert occurrence.blocks[-1].text == "Synthetic body."
+    assert len(adapted.portable_content_sha256) == 64
+    assert adapted.duplicate_fusion_key is None
     assert adapted.primary_object_claim == SourceGroundedPrimaryObjectClaimV1(
         claim_kind="source_grounded_primary_object",
         relationship="document_is_gmail_message_occurrence",

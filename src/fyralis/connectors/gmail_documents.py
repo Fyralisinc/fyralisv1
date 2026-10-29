@@ -41,6 +41,8 @@ class GmailMessageDocumentV1(Contract):
     actor_references: tuple[GmailActorReferenceV1, ...]
     grounding_principal_id: Annotated[str, Field(min_length=1, max_length=4_096)]
     content_revision_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    portable_content_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    duplicate_fusion_key: Annotated[str, Field(pattern=r"^gmail-fusion-v1:[a-f0-9]{64}$")] | None
     authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
     @model_validator(mode="after")
@@ -52,6 +54,7 @@ class GmailMessageDocumentV1(Contract):
         expected = {
             "gmail_authority_digest": self.authority_digest,
             "gmail_content_revision_sha256": self.content_revision_sha256,
+            "gmail_portable_content_sha256": self.portable_content_sha256,
             "gmail_thread_reference_namespace": self.thread_reference_namespace,
             "gmail_thread_reference_value": self.thread_reference_value,
             "source_primary_claim_kind": claim.claim_kind,
@@ -75,6 +78,7 @@ class GmailMessageDocumentV1(Contract):
             or claim.reference_namespace != _MESSAGE_NAMESPACE
             or self.thread_reference_namespace != _THREAD_NAMESPACE
             or self.occurrence.raw_content_digest != self.content_revision_sha256
+            or attributes.get("gmail_duplicate_fusion_key") != (self.duplicate_fusion_key or "none")
             or self.occurrence.entitlement.capability is not EntitlementCapability.FINE_GRAINED
             or self.occurrence.entitlement.tenant_visible
             or self.occurrence.entitlement.allowed_principal_ids != (self.grounding_principal_id,)
@@ -115,6 +119,20 @@ def adapt_gmail_message_v1(
         raise ValueError("Gmail revision order must be a nonnegative integer")
 
     authority_digest = gmail_authority_digest_v1(authority)
+    portable_content_digest = _portable_content_digest(trusted)
+    message_id_header = _single_message_id_header(trusted)
+    duplicate_fusion_key = (
+        "gmail-fusion-v1:"
+        + hashlib.sha256(
+            json.dumps(
+                [message_id_header, portable_content_digest],
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ).encode()
+        ).hexdigest()
+        if message_id_header is not None
+        else None
+    )
     message_reference = _source_identity(
         trusted.installation_generation, trusted.mailbox_address, trusted.message_id
     )
@@ -194,9 +212,11 @@ def adapt_gmail_message_v1(
         "gmail_authority_digest": authority_digest,
         "gmail_connector_installation_id": authority.connector_installation_id,
         "gmail_content_revision_sha256": trusted.content_revision_sha256,
+        "gmail_duplicate_fusion_key": duplicate_fusion_key or "none",
         "gmail_installation_generation": str(trusted.installation_generation),
         "gmail_mailbox_address": trusted.mailbox_address,
         "gmail_message_id": trusted.message_id,
+        "gmail_portable_content_sha256": portable_content_digest,
         "gmail_thread_id": trusted.thread_id,
         "gmail_thread_reference_namespace": _THREAD_NAMESPACE,
         "gmail_thread_reference_value": thread_reference,
@@ -239,6 +259,8 @@ def adapt_gmail_message_v1(
         actor_references=_actor_references(trusted),
         grounding_principal_id=grounding_principal,
         content_revision_sha256=trusted.content_revision_sha256,
+        portable_content_sha256=portable_content_digest,
+        duplicate_fusion_key=duplicate_fusion_key,
         authority_digest=authority_digest,
     )
 
@@ -272,6 +294,63 @@ def _subject(dossier: GmailMessageDossierV1) -> str:
         if header.name.casefold() == "subject" and header.value.strip():
             return unicodedata.normalize("NFC", header.value).strip()
     return "(no subject)"
+
+
+def _single_message_id_header(dossier: GmailMessageDossierV1) -> str | None:
+    values = [
+        unicodedata.normalize("NFC", item.value).strip()
+        for item in dossier.headers
+        if item.name.casefold() == "message-id" and item.value.strip()
+    ]
+    if len(values) != 1 or len(values[0]) > 4_096:
+        return None
+    return values[0]
+
+
+def _portable_content_digest(dossier: GmailMessageDossierV1) -> str:
+    semantic_headers = {
+        "cc",
+        "date",
+        "from",
+        "in-reply-to",
+        "message-id",
+        "references",
+        "reply-to",
+        "sender",
+        "subject",
+        "to",
+    }
+    basis = {
+        "attachments": [
+            {
+                "decoded_content_sha256": item.decoded_content_sha256,
+                "decoded_size": item.decoded_size,
+                "filename": item.filename,
+                "mime_type": item.mime_type,
+                "part_id": item.part_id,
+            }
+            for item in dossier.attachments
+        ],
+        "body_blocks": [
+            {
+                "content": item.content,
+                "first_line": item.first_line,
+                "last_line": item.last_line,
+                "mime_type": item.mime_type,
+                "part_id": item.part_id,
+                "role": item.role,
+            }
+            for item in dossier.body_blocks
+        ],
+        "headers": [
+            {"name": item.name.casefold(), "value": item.value}
+            for item in dossier.headers
+            if item.name.casefold() in semantic_headers
+        ],
+    }
+    return hashlib.sha256(
+        json.dumps(basis, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
 
 
 def _header_text(dossier: GmailMessageDossierV1) -> str:

@@ -7651,3 +7651,16 @@ trusted textual coordinate for each relationship rather than overwriting one men
 Derive Object registration commands and canonical source names from immutable provider identity,
 not mutable content such as titles or subjects. Keep human labels in Evidence and aliases unless a
 separate rename protocol is explicitly qualified.
+
+## LRN-20261029-INGESTION-177 — Duplicate suppression must follow authorization and use a portable digest
+
+An occurrence revision digest correctly included Gmail generation, mailbox and provider IDs, which
+made it unsuitable for recognizing the same delivered content in two mailboxes. Removing those
+coordinates from canonical identity would instead erase custody and access. The safe boundary is a
+second, noncanonical equivalence key.
+
+Future guardrail: preserve exact source occurrences and derive a separate guarded portable digest
+only for presentation/retrieval. Filter candidates through current authorization before grouping,
+require more than one weak provider assertion to match and never let fusion broaden visibility or
+rewrite canonical lineage. Treat an earlier access observation as stale even when it is more
+permissive; timestamps are part of revocation correctness, not test decoration.

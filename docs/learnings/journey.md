@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Gmail GM4-local is complete. The disabled installation contract selects exact mailboxes under
+- Gmail GM5-local is complete. The disabled installation contract selects exact mailboxes under
   user OAuth or domain-wide delegation with only `gmail.readonly`; each runtime credential is bound
   to one mailbox subject. The strict loopback client verifies that profile and reads bounded exact
   message/history pages with increasing cursor semantics and typed expiry. One full message and all
@@ -14,8 +14,11 @@ dated journey entries are append-only and preserve what happened, including mist
   every embedded digest and produces a bounded deterministic dossier with sanitized text/HTML,
   preserved quote/signature regions, attachment content digests and separate content/mailbox/raw
   revisions. One internal-only message document now enters the sole Evidence ledger and grounds to
-  exact mailbox-message and mailbox-thread Objects with no new Object kind or migration. User
-  access release, live provider read, cursor advancement and Think behavior remain absent.
+  exact mailbox-message and mailbox-thread Objects with no new Object kind or migration. Current
+  authority can now replace the grounding-only entitlement with mailbox-owner-only access, while
+  disablement, deselection, generation change and stale authority fail closed. Equivalent copies
+  remain canonical and are suppressed only after principal visibility in an optional retrieval
+  selection. Live provider read, cursor advancement and Think behavior remain absent.
 - Fireflies FF8-local is complete. Shared fenced acquisition now runs bounded live overlap and
   historical windows, custodies exact transcript-index request/response lineage before cursor
   advancement, resumes after custody without page refetch and never treats inaccessible absence as
@@ -23339,3 +23342,43 @@ Lifecycle accounting:
 Validation includes exact adaptation and authority tests plus real migrations and persistence in a
 disposable pgvector/PostgreSQL container, proving replay, two exact Object bindings per inserted
 section, internal-only visibility, pending document routes and zero Think outbox work.
+
+## 2026-10-29 — GM5-local releases owner access and fuses only visible equivalent copies
+
+Tests were written first and failed because Gmail had no current mailbox-access or duplicate-copy
+selection path. The smallest implementation reuses the existing versioned document entitlement
+head: an exact current installation grants only the selected mailbox owner, while connector
+disablement, mailbox deselection, generation replacement or changed authority writes an unavailable
+head. Header addresses never become readers.
+
+The first database run remained hidden after an apparent grant. Investigation showed the test's
+authorization observation preceded the message's provider timestamp, so the entitlement store
+correctly rejected it as stale. Tests now use source-relative times and retain an explicit
+regression that an older allowed observation cannot undo a newer disconnect revocation.
+
+Cross-mailbox copies stay as separate Evidence and Objects. GM5 adds a distinct portable semantic
+digest that excludes mailbox-local IDs and combines it with exactly one RFC `Message-ID` to form a
+guarded fusion key. The retrieval selector checks current document visibility first, then chooses a
+deterministic representative only among copies the requesting principal can already read. Missing,
+conflicting or changed content stays separate.
+
+Lifecycle accounting:
+
+- Added: current Gmail owner-access decisions/service, visible-copy fusion selection and five
+  disposable-PostgreSQL access/retrieval tests.
+- Modified: the message document contract with a mailbox-independent content digest and optional
+  guarded fusion key; public snapshot and Gmail plan/current records.
+- Superseded: the GM4 grounding-only entitlement as the current head after one exact GM5 decision;
+  its historical transition remains preserved.
+- Retired or deleted: no runtime or compatibility path.
+- Preserved: separate canonical mailbox occurrences, exact message/thread Objects, raw custody,
+  normalized content, existing entitlement schema/store, retrieval snapshot invalidation and all
+  non-Gmail providers.
+- No change: schemas/migrations, routes/readiness, normalized Kafka, deployed composition, cursor
+  lifecycle, attachments, provider credentials/live data, models or Think batching.
+- Deferred: GM6 owns exact Gmail history/full-sync convergence. Existing live, deployment and Think
+  gates remain unchanged, so no TODO record is added.
+
+Validation proves owner-only visibility, header-recipient denial, immediate disconnect/deselection/
+generation/installation-replacement revocation, stale-grant rejection, tenant isolation,
+visible-only fusion, different-content separation, unchanged canonical copies and zero Think work.

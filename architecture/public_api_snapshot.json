@@ -11603,6 +11603,18 @@
         "title": "Content Revision Sha256",
         "type": "string"
       },
+      "duplicate_fusion_key": {
+        "anyOf": [
+          {
+            "pattern": "^gmail-fusion-v1:[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Duplicate Fusion Key"
+      },
       "grounding_principal_id": {
         "maxLength": 4096,
         "minLength": 1,
@@ -11611,6 +11623,11 @@
       },
       "occurrence": {
         "$ref": "#/$defs/DocumentOccurrence"
+      },
+      "portable_content_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Portable Content Sha256",
+        "type": "string"
       },
       "primary_object_claim": {
         "$ref": "#/$defs/SourceGroundedPrimaryObjectClaimV1"
@@ -11635,6 +11652,8 @@
       "actor_references",
       "grounding_principal_id",
       "content_revision_sha256",
+      "portable_content_sha256",
+      "duplicate_fusion_key",
       "authority_digest"
     ]
   },

@@ -12544,3 +12544,28 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   model presentation, while the source namespace retains precise machine semantics.
 - Evidence: pure adapter/claim tests and disposable-PostgreSQL projection proving two registrations,
   two distinct bindings per section, replay, pending routes, internal-only visibility and no Think.
+
+## DEC-20261029-477 — Authorize mailbox copies before optional retrieval-only fusion
+
+- Status: accepted for local/provider-free GM5; live Gmail and Think remain separate gates.
+- Context: one delivered email can exist as several mailbox-local occurrences. Collapsing them in
+  canonical storage would erase custody, lifecycle and access differences. Conversely, presenting
+  every visible copy can waste retrieval budget. The GM3 content digest cannot identify portable
+  equivalence because it deliberately includes installation, mailbox and provider IDs.
+- Decision: replace GM4's grounding-only entitlement with exactly the current selected mailbox
+  owner's principal when the full installation authority still matches. Fail closed on connector
+  disablement, mailbox deselection, generation change or any changed authority, and rely on the
+  existing monotonic entitlement observation rule so stale grants cannot undo newer revocations.
+  Preserve every occurrence canonically. For retrieval only, form an optional equivalence key from
+  exactly one sender-asserted RFC `Message-ID` plus a separate mailbox-independent digest of
+  semantic headers, body regions and attachment content metadata. Filter by current principal
+  visibility before grouping and choose a deterministic representative.
+- Consequences: administrators, acquisition credentials and header recipients gain no implicit
+  read access; stored Evidence becomes immediately hidden after a restrictive change. A forged or
+  repeated `Message-ID`, changed content or hidden copy cannot cause fusion. Retrieval may suppress
+  duplicate presentation without merging Objects, Evidence, source lineage or entitlements. No
+  migration, route release or model change is required.
+- Evidence: disposable-PostgreSQL tests covering owner-only grant, disconnect/deselection/
+  generation/installation-replacement revocation, stale-grant rejection, tenant isolation,
+  visible-only equivalent fusion and same-ID/different-content separation with zero generic/Think
+  routes.
