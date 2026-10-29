@@ -27,7 +27,7 @@ from tests.connectors.test_google_drive_provider_free_inventory import _config, 
 from tests.connectors.test_source_http import mock_source
 
 
-def _inspection_plan(authority, stable):
+def _inspection_plan(authority, stable, *, file_id="doc-new"):
     raw = b'{"kind":"drive#changeList","newStartPageToken":"token-inspect"}'
     return plan_google_drive_change_page_v1(
         GoogleDriveChangePageV1(
@@ -36,7 +36,7 @@ def _inspection_plan(authority, stable):
             request_cursor=stable.new_start_page_token,
             next_cursor="token-inspect",
             complete=True,
-            changes=(GoogleDriveChangeV1(change_type="file", file_id="doc-new", removed=False),),
+            changes=(GoogleDriveChangeV1(change_type="file", file_id=file_id, removed=False),),
             raw_response=raw,
             raw_digest=hashlib.sha256(raw).hexdigest(),
         ),
@@ -53,6 +53,8 @@ def _successor_receipt(
     name="New document",
     include_doc_child=True,
     include_doc_new=True,
+    new_file_id="doc-new",
+    new_mime_type="application/vnd.google-apps.document",
 ):
     folder = "application/vnd.google-apps.folder"
     document = "application/vnd.google-apps.document"
@@ -60,7 +62,7 @@ def _successor_receipt(
     if include_doc_child:
         children.append(_file("doc-child", "Child", document, parent="folder-root"))
     if include_doc_new:
-        children.append(_file("doc-new", name, document, parent="folder-root"))
+        children.append(_file(new_file_id, name, new_mime_type, parent="folder-root"))
     responses = [
         (200, {}, _raw({"user": {"permissionId": authority.provider_principal_id}})),
         (200, {}, _raw({"kind": "drive#startPageToken", "startPageToken": "token-11"})),
@@ -91,10 +93,16 @@ def _successor_receipt(
     return custody_google_drive_root_capture_v1(capture, authority, objects=objects, broker=broker)
 
 
-def _leased_service(connection_factory):
+def _leased_service(
+    connection_factory,
+    *,
+    new_file_id="doc-new",
+    new_mime_type="application/vnd.google-apps.document",
+    new_name="New document",
+):
     authority, objects, broker, prior_receipt, *setup = _setup(connection_factory)
     stable = setup[-2]
-    plan = _inspection_plan(authority, stable)
+    plan = _inspection_plan(authority, stable, file_id=new_file_id)
     journal = GoogleDriveLifecycleJournal(connection_factory, clock=FrozenClock(NOW))
     admission = journal.admit(plan, stable=stable, authority=authority)
     claim = journal.claim(
@@ -104,7 +112,14 @@ def _leased_service(connection_factory):
         lease_until=NOW + timedelta(minutes=1),
     )
     assert claim is not None and claim.action.action == "inspect_file_membership"
-    successor_receipt = _successor_receipt(authority, objects, broker)
+    successor_receipt = _successor_receipt(
+        authority,
+        objects,
+        broker,
+        name=new_name,
+        new_file_id=new_file_id,
+        new_mime_type=new_mime_type,
+    )
     service = GoogleDriveCustodiedMembershipService(
         roots=PostgresGoogleDriveRootCustody(connection_factory),
         journal=journal,

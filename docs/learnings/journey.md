@@ -83,7 +83,9 @@ dated journey entries are append-only and preserve what happened, including mist
   Docs/Sheets/PDF/text member, acquires through the shared current-file core and writes only the
   unified selected/parked result. Exact-current retry closes the selection-to-completion crash
   window. New legacy writes are rejected; historical result rows remain readable. Live provider,
-  representative mixed-format load and deployed operation remain open.
+  representative mixed-format load and deployed operation remain open. C17A3r then qualifies the
+  complete provider-free composition for selected Sheet/PDF/text and an OCR-required parked PDF;
+  no additional runtime path was necessary.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22711,3 +22713,33 @@ acquisition/work/worker/reconciliation/authorization/local-lifecycle coverage. R
 lint, strict mypy across 293 source files, architecture and contract snapshots pass; every changed
 file passes Ruff format. The unrelated repository-wide format baseline remains explicitly
 non-green on 101 pre-existing files. No provider or model access occurred.
+
+## 2026-10-29 — C17A3r qualifies the composed mixed-format lifecycle
+
+The active provider-free path now has one complete integration proof for every selected mixed
+family. Newly visible Google Sheets, text-bearing PDFs and Markdown files pass through the actual
+shared current-file acquisition worker, persist the unified result, project canonical Evidence,
+enter guarded grounding and release only through current-selection authorization after grounding
+completes. A scanned/image-only PDF follows the same acquisition and durable completion path but
+terminates as `OCR_REQUIRED`, with no current selection, Evidence, grounding work or authorization.
+
+Lifecycle accounting:
+
+- Added: one composed PostgreSQL integration matrix covering selected Sheet/PDF/text and parked PDF
+  behavior, plus parameterized provider-free lifecycle fixtures.
+- Modified: test fixture builders accept an explicit newly visible file identity/MIME while keeping
+  their existing Google Doc defaults unchanged.
+- Superseded, retired or deleted: nothing; the proof uses the sole runtime architecture completed by
+  C17A3q and introduces no alternate producer, writer or authorization path.
+- Preserved: all production contracts, schemas, migrations, historical receipts, Docs behavior,
+  exact custody, canonical Evidence, grounding, authorization, Think and disabled deployment state.
+- No change: production runtime code, provider access, credentials, OCR execution, Object semantics,
+  model calls, deployed composition or production claims.
+- Deferred: representative mixed-format load/resource qualification, approved live Google shadow,
+  deployment and production recovery/security gates.
+
+Validation: the four-case composed lifecycle matrix and all 183 Drive-selected tests pass against
+disposable PostgreSQL. Repository Ruff lint, strict mypy across 293 source files, architecture and
+contract snapshots pass; every changed file passes Ruff format. The unrelated repository-wide
+format baseline remains explicitly non-green on 101 pre-existing files. No provider or model
+access occurred.

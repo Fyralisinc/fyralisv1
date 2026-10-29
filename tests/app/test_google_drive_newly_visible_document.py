@@ -87,7 +87,13 @@ def _new_document_fence(authority, roots, objects):
         return client.read_custodied_google_doc_with_permissions(current, objects, "doc-new")
 
 
-def _promoted_entry(connection_factory):
+def _promoted_entry(
+    connection_factory,
+    *,
+    new_file_id="doc-new",
+    new_mime_type="application/vnd.google-apps.document",
+    new_name="New document",
+):
     (
         authority,
         objects,
@@ -98,7 +104,12 @@ def _promoted_entry(connection_factory):
         journal,
         claim,
         membership,
-    ) = _leased_service(connection_factory)
+    ) = _leased_service(
+        connection_factory,
+        new_file_id=new_file_id,
+        new_mime_type=new_mime_type,
+        new_name=new_name,
+    )
     membership_completion = membership.resolve_and_complete(
         claim,
         plan=plan,
