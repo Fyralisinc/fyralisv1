@@ -70,8 +70,14 @@ dated journey entries are append-only and preserve what happened, including mist
 - C17A3n gives that selected/parked acquisition one promotion-bound durable result. The existing
   post-promotion work table validates the exact plan, action, file, input and promotion digests,
   stores the complete typed acquisition and replays it byte-for-byte. Historical Docs-only result
-  rows remain readable. The active worker still writes its legacy result shape until C17A3o; that
-  temporary current-write compatibility is explicitly owned and must be retired at that gate.
+  rows remain readable. The active worker still writes its legacy result shape during the staged
+  consumer migration; that temporary current-write compatibility is explicitly owned and must be
+  retired after unified authorization is composed.
+- C17A3o consumes the unified result without inventing another document path. A selected
+  acquisition reuses the locked current adaptation, canonical projector and grounding bridge;
+  a parked acquisition terminalizes with no Evidence, grounding work or authorization. Legacy
+  completed rows keep their existing reconciliation services while the active producer and unified
+  selected authorization remain the next cleanup/composition boundary.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22600,3 +22606,33 @@ Validation: seven focused post-promotion persistence tests and the complete Driv
 against disposable PostgreSQL; repository strict mypy, architecture and contract checks pass.
 Targeted Ruff format/lint passes. The repository-wide format check remains explicitly non-green on
 98 pre-existing files outside this diff; no provider or model access occurred.
+
+## 2026-10-29 — C17A3o reconciles unified selected and parked outcomes
+
+Post-promotion reconciliation now discriminates the durable unified acquisition. A selected result
+must equal the locked current file head, then flows through the existing canonical document
+projector and grounding bridge, producing the same guarded `PENDING_GROUNDING` work used by Docs.
+A parked result produces an explicit terminal item with no projection, Evidence or grounding work;
+authorization inspection preserves that parked outcome and cannot release a route.
+
+Lifecycle accounting:
+
+- Added: one generic current-file reconciliation receipt/service and focused selected, exact-replay
+  and parked/no-route proofs.
+- Modified: post-promotion reconciliation items now carry `pending_grounding` or `parked`; the
+  authorization inspector propagates parked results without invoking grounding or authorization.
+- Superseded, retired or deleted: nothing. The tracked-refresh and new-document reconciliation
+  services remain active for historical rows and for the still-legacy active producer.
+- Preserved: existing canonical projection, grounding bridge, source-authority version, command-ID
+  derivation, legacy completed-row parsing, schemas, migrations, receipts, Think and disabled
+  deployment state.
+- No change: active provider acquisition worker, selected unified authorization, live credentials
+  or access, OCR execution, Object semantics, model calls or production claims.
+- Deferred: migrate the active worker to the shared acquisition/result, authorize selected unified
+  results through the existing current-selection authorizer, then reject new legacy completions.
+  Historical legacy reads remain permanently preserved.
+
+Validation: three focused reconciliation tests, the post-promotion authorization regressions and
+the complete Drive suite pass against disposable PostgreSQL. Strict mypy across 293 source files,
+architecture, contract snapshots and targeted Ruff format/lint pass. The unrelated repository-wide
+format baseline remains non-green on the same 98 files; no provider or model access occurred.

@@ -27,7 +27,7 @@ from .google_drive_refresh_authorization import (
 from .google_drive_refresh_reconciliation import GoogleDriveRefreshReconciliationReceiptV1
 
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
-AuthorizationOutcome = Literal["pending_grounding", "authorized"]
+AuthorizationOutcome = Literal["parked", "pending_grounding", "authorized"]
 Authorization = (
     GoogleDriveRefreshAuthorizationReceiptV1 | GoogleDriveNewDocumentAuthorizationReceiptV1
 )
@@ -109,13 +109,31 @@ class GoogleDrivePostPromotionAuthorizationWorker:
 
         items: list[GoogleDrivePostPromotionAuthorizationItemV1] = []
         for completion, reconciliation in zip(completed, reconciled.items, strict=True):
+            if reconciliation.outcome == "parked":
+                items.append(
+                    GoogleDrivePostPromotionAuthorizationItemV1(
+                        action_sequence=completion.action_sequence,
+                        work_kind=completion.work_kind,
+                        result_digest=completion.result_digest,
+                        source_authority_version=completion.source_authority_version,
+                        outcome="parked",
+                    )
+                )
+                continue
+            reconciled_result = reconciliation.reconciliation
+            if reconciled_result is None:
+                raise ValueError("Google Drive completed work has no reconciliation")
+            if reconciled_result.schema_version == (
+                "google-drive-current-file-reconciliation-receipt-v1"
+            ):
+                raise ValueError("Google Drive current file authorization is not configured")
             authorization: Authorization | None
             if completion.work_kind == "refresh_tracked_file":
                 refresh = GoogleDriveTrackedRefreshReceiptV3.model_validate(
                     completion.result.model_dump(mode="python"), strict=True
                 )
                 tracked_reconciliation = GoogleDriveRefreshReconciliationReceiptV1.model_validate(
-                    reconciliation.reconciliation.model_dump(mode="python"), strict=True
+                    reconciled_result.model_dump(mode="python"), strict=True
                 )
                 if not self._tracked.grounding_complete(tracked_reconciliation):
                     authorization = None
@@ -134,7 +152,7 @@ class GoogleDrivePostPromotionAuthorizationWorker:
                 )
                 new_document_reconciliation = (
                     GoogleDriveNewDocumentReconciliationReceiptV1.model_validate(
-                        reconciliation.reconciliation.model_dump(mode="python"), strict=True
+                        reconciled_result.model_dump(mode="python"), strict=True
                     )
                 )
                 if not self._new_documents.grounding_complete(new_document_reconciliation):

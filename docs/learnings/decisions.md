@@ -12216,3 +12216,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   historical rows. A repository-wide producer search must find no active legacy completion call.
 - Evidence: disposable-PostgreSQL completion and exact replay of the unified result plus the
   unchanged legacy-result regression suite.
+
+## DEC-20261029-461 — Reconcile selected current files generically and terminalize parked files
+
+- Status: accepted for local/provider-free C17A3o; active producer and selected unified
+  authorization migration remain open.
+- Supersedes: only DEC-20261029-460's assignment of active-producer cleanup specifically to C17A3o.
+  C17A3o proved the prerequisite consumer path first; DEC-20261029-460's result architecture and
+  cleanup requirement remain accepted.
+- Context: a unified acquisition may contain either an exact current Docs/Sheet/PDF/text selection
+  or exact custody that could not produce usable semantic structure. Dispatching by old work kind
+  would keep reconciliation Docs-specific; projecting parked content would fabricate Evidence.
+- Decision: for a selected unified result, lock and verify the sole current file selection and use
+  the existing adaptation, canonical projector and grounding bridge. For a parked result, emit a
+  typed terminal reconciliation/authorization outcome with no projection, Evidence, grounding or
+  route release. Continue reading historical legacy results through their existing services.
+- Consequences: selected mixed content reaches the same guarded pending-grounding boundary as Docs,
+  while OCR/encrypted/malformed/empty/limit outcomes stop retrying without becoming company memory.
+  No new persistence, route family or authorization authority is introduced.
+- Cleanup gate: the active post-promotion producer and selected unified authorization still need
+  migration before new legacy writes can be rejected under DEC-20261029-460. Historical result
+  readers and their exact receipts remain.
+- Evidence: disposable-PostgreSQL selected reconciliation is idempotent and remains unready; parked
+  reconciliation and authorization create no outbox work and invoke no positive effect.
