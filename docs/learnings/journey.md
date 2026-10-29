@@ -67,6 +67,11 @@ dated journey entries are append-only and preserve what happened, including mist
   encrypted, malformed or bounded-out mixed files return a versioned parked result retaining exact
   content/permission custody instead of becoming retrying failures. Durable work-result integration
   remains the next boundary.
+- C17A3n gives that selected/parked acquisition one promotion-bound durable result. The existing
+  post-promotion work table validates the exact plan, action, file, input and promotion digests,
+  stores the complete typed acquisition and replays it byte-for-byte. Historical Docs-only result
+  rows remain readable. The active worker still writes its legacy result shape until C17A3o; that
+  temporary current-write compatibility is explicitly owned and must be retired at that gate.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22562,3 +22567,36 @@ Lifecycle accounting:
 Validation: exact Docs and Sheet dispatch tests pass against disposable PostgreSQL; complete Drive
 regression, Ruff, strict mypy, architecture and contract checks pass at closeout. No provider or
 model access occurred; the unrelated deployment-fixture baseline remains under C17A3d.
+
+## 2026-10-29 — C17A3n makes unified acquisition outcomes restartable
+
+The durable post-promotion work store now accepts one promotion-bound file result containing the
+exact selected or parked current-file acquisition. Completion validates the plan, action, file,
+input and promotion identities before commit, and completed-result replay reconstructs that exact
+typed payload and verifies its canonical digest. Existing historical tracked-refresh and
+new-document rows remain readable.
+
+Lifecycle accounting:
+
+- Added: one versioned promotion-bound file-result contract and focused durable completion/replay
+  proof.
+- Modified: the existing post-promotion result union, validator and persisted-result reader accept
+  the unified result without a schema or migration change.
+- Superseded: the two Docs-only active completion shapes as future write contracts. They remain
+  temporarily writable because the current worker still emits them; C17A3o owns migrating that
+  worker and rejecting new legacy completions.
+- Retired or deleted: nothing in this boundary. Historical result parsing must remain for retained
+  receipts after the active legacy write path is removed.
+- Preserved: the existing work table, leases, result digests, migrations, historical receipts,
+  acquisition primitives, current-state CAS, projection, grounding, authorization, Think and
+  disabled deployment state.
+- No change: provider credentials or access, OCR execution, Evidence schemas, Object resolution,
+  readiness semantics, model calls or production claims.
+- Deferred: C17A3o worker migration and active legacy-write removal, then downstream reconciliation
+  of selected versus parked outcomes; representative mixed-format load and live Google
+  qualification remain later gates.
+
+Validation: seven focused post-promotion persistence tests and the complete Drive suite pass
+against disposable PostgreSQL; repository strict mypy, architecture and contract checks pass.
+Targeted Ruff format/lint passes. The repository-wide format check remains explicitly non-green on
+98 pre-existing files outside this diff; no provider or model access occurred.

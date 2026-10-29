@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal, Protocol
+from typing import Annotated, Literal, Protocol
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from fyralis.connectors import (
     GoogleDriveConsistentFilePermissionFenceV1,
@@ -32,6 +32,7 @@ from fyralis.connectors import (
 from fyralis.foundation import Contract
 
 Selection = GoogleDriveCurrentDocumentSelectionV1 | GoogleDriveCurrentFileSelectionV1
+Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
 
 class GoogleDriveCurrentFileClient(Protocol):
@@ -95,11 +96,28 @@ class GoogleDriveCurrentFileAcquisitionV1(Contract):
             or self.normalization.file_id != self.file_id
             or self.file_receipt.file_id != self.file_id
             or self.permission_receipt.file_id != self.file_id
-            or self.permission_receipt.file_receipt_digest
-            != self.normalization.file_custody_digest
+            or self.permission_receipt.file_receipt_digest != self.normalization.file_custody_digest
             or self.normalization.status is GoogleDriveMixedNormalizationStatusV1.NORMALIZED
         ):
             raise ValueError("Google Drive parked acquisition payload does not match")
+        return self
+
+
+class GoogleDrivePostPromotionFileResultV1(Contract):
+    schema_version: Literal["google-drive-post-promotion-file-result-v1"] = (
+        "google-drive-post-promotion-file-result-v1"
+    )
+    plan_digest: Digest
+    action_sequence: Annotated[int, Field(ge=0)]
+    file_id: str
+    input_digest: Digest
+    promotion_digest: Digest
+    acquisition: GoogleDriveCurrentFileAcquisitionV1
+
+    @model_validator(mode="after")
+    def acquisition_matches_work(self) -> GoogleDrivePostPromotionFileResultV1:
+        if self.acquisition.file_id != self.file_id:
+            raise ValueError("Google Drive post-promotion acquisition file does not match")
         return self
 
 
@@ -134,9 +152,7 @@ class GoogleDriveCurrentFileAcquisitionService:
     ) -> GoogleDriveCurrentFileAcquisitionV1:
         if self._roots.current(authority, root_receipt.root_file_id) != root_receipt:
             raise ValueError("Google Drive acquisition root is not current")
-        stable = replay_google_drive_root_custody_v1(
-            root_receipt, authority, objects=self._objects
-        )
+        stable = replay_google_drive_root_custody_v1(root_receipt, authority, objects=self._objects)
         discovered = next(
             (item for item in stable.inventory.files if item.file_id == file_id), None
         )

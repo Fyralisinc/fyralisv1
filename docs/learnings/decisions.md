@@ -12193,3 +12193,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   transformer and cannot silently upgrade a parked item.
 - Evidence: provider-free Docs and Sheet dispatch traverse exact current-root checks, custody and
   current-state selection; existing bounded PDF/mixed tests prove every parked classification.
+
+## DEC-20261029-460 — Persist one promotion-bound file outcome and retain legacy reads only
+
+- Status: accepted for local/provider-free C17A3n; active worker migration is C17A3o and live
+  Google behavior remains open.
+- Context: the shared acquisition can select usable Docs/Sheet/PDF/text or terminally park unusable
+  mixed content, but the durable work store previously accepted only two Docs-specific result
+  contracts. Replacing those readers immediately would make retained completed rows unreadable;
+  leaving them indefinitely writable would preserve two executable architectures.
+- Decision: wrap the exact acquisition in one result bound to the durable plan, action, file, input
+  and promotion identities. Persist and replay that full typed payload in the existing work table.
+  Preserve exact legacy parsing for historical rows. Temporarily accept legacy completions only
+  until C17A3o migrates the sole active worker; at that gate, reject new legacy writes while keeping
+  historical reads.
+- Consequences: selected and parked outcomes can survive process loss without repeating provider
+  I/O, no migration or second queue is required, and retained evidence stays readable. C17A3n does
+  not yet change active worker execution or downstream reconciliation.
+- Cleanup owner and gate: C17A3o owns the active post-promotion worker. Once focused crash/replay
+  proof shows every current work kind emits the unified result, remove legacy types from
+  `complete`/`_validate_result` input acceptance and retain them only in `_completion_from_row` for
+  historical rows. A repository-wide producer search must find no active legacy completion call.
+- Evidence: disposable-PostgreSQL completion and exact replay of the unified result plus the
+  unchanged legacy-result regression suite.

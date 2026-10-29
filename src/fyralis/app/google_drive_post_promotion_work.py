@@ -20,6 +20,7 @@ from fyralis.connectors import (
 )
 from fyralis.foundation import Clock, Contract, SystemClock, TenantId
 
+from .google_drive_current_file_acquisition import GoogleDrivePostPromotionFileResultV1
 from .google_drive_lifecycle_journal import (
     GoogleDriveCustodiedMembershipResultV1,
     GoogleDriveLifecycleJournal,
@@ -36,7 +37,11 @@ ConnectionFactory = Callable[[], Connection[Any]]
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 WorkKind = Literal["refresh_tracked_file", "acquire_new_document"]
 WorkInput = GoogleDriveTrackedContinuationResultV1 | GoogleDriveCustodiedMembershipResultV1
-WorkResult = GoogleDriveTrackedRefreshReceiptV3 | GoogleDriveNewlyVisibleDocumentReceiptV1
+WorkResult = (
+    GoogleDriveTrackedRefreshReceiptV3
+    | GoogleDriveNewlyVisibleDocumentReceiptV1
+    | GoogleDrivePostPromotionFileResultV1
+)
 Positive = Annotated[int, Field(ge=1)]
 _GOOGLE_DOC_MIME_TYPE = "application/vnd.google-apps.document"
 
@@ -527,11 +532,17 @@ def _claim_from_row(
 
 
 def _validate_result(result: WorkResult, claim: GoogleDrivePostPromotionClaimV1) -> WorkResult:
-    if claim.work_kind == "refresh_tracked_file":
+    if type(result) is GoogleDrivePostPromotionFileResultV1:
+        unified = GoogleDrivePostPromotionFileResultV1.model_validate(
+            result.model_dump(mode="python"), strict=True
+        )
+        value: WorkResult = unified
+        input_digest = unified.input_digest
+    elif claim.work_kind == "refresh_tracked_file":
         tracked = GoogleDriveTrackedRefreshReceiptV3.model_validate(
             result.model_dump(mode="python"), strict=True
         )
-        value: WorkResult = tracked
+        value = tracked
         input_digest = tracked.continuation_result_digest
     else:
         selected = GoogleDriveNewlyVisibleDocumentReceiptV1.model_validate(
@@ -553,13 +564,20 @@ def _validate_result(result: WorkResult, claim: GoogleDrivePostPromotionClaimV1)
 def _completion_from_row(
     row: dict[str, object], *, tenant_id: TenantId
 ) -> GoogleDrivePostPromotionCompletionV1:
-    if row["work_kind"] == "refresh_tracked_file":
-        result: WorkResult = GoogleDriveTrackedRefreshReceiptV3.model_validate_json(
-            json.dumps(row["result_payload"]), strict=True
+    payload = row["result_payload"]
+    if isinstance(payload, dict) and payload.get("schema_version") == (
+        "google-drive-post-promotion-file-result-v1"
+    ):
+        result: WorkResult = GoogleDrivePostPromotionFileResultV1.model_validate_json(
+            json.dumps(payload), strict=True
+        )
+    elif row["work_kind"] == "refresh_tracked_file":
+        result = GoogleDriveTrackedRefreshReceiptV3.model_validate_json(
+            json.dumps(payload), strict=True
         )
     else:
         result = GoogleDriveNewlyVisibleDocumentReceiptV1.model_validate_json(
-            json.dumps(row["result_payload"]), strict=True
+            json.dumps(payload), strict=True
         )
     if _digest(result.model_dump(mode="json")) != row["result_digest"]:
         raise ValueError("Google Drive post-promotion persisted result is invalid")

@@ -4,6 +4,10 @@ from datetime import timedelta
 
 import pytest
 
+from fyralis.app.google_drive_current_file_acquisition import (
+    GoogleDriveCurrentFileAcquisitionV1,
+    GoogleDrivePostPromotionFileResultV1,
+)
 from fyralis.app.google_drive_lifecycle_journal import GoogleDriveLifecycleJournal
 from fyralis.app.google_drive_lifecycle_successor_state import (
     PostgresGoogleDriveLifecycleSuccessorState,
@@ -102,7 +106,20 @@ def test_tracked_refresh_work_is_derived_leased_completed_and_replayed(
         lease_until=NOW + timedelta(minutes=1),
     )
     assert claim is not None
-    completion = state.complete(claim, refreshed)
+    unified = GoogleDrivePostPromotionFileResultV1(
+        plan_digest=claim.plan_digest,
+        action_sequence=claim.action_sequence,
+        file_id=claim.file_id,
+        input_digest=claim.input_digest,
+        promotion_digest=claim.promotion_digest,
+        acquisition=GoogleDriveCurrentFileAcquisitionV1(
+            file_id=claim.file_id,
+            outcome="selected",
+            selection=refreshed.selection,
+        ),
+    )
+    completion = state.complete(claim, unified)
+    completion_replay = state.complete(claim, unified)
 
     assert replay == prepared
     assert prepared.work_count == 1
@@ -111,7 +128,8 @@ def test_tracked_refresh_work_is_derived_leased_completed_and_replayed(
     assert claim.permission_policy == policy
     assert claim.source_authority_version == 3
     assert claim.input.schema_version == "google-drive-tracked-continuation-result-v1"
-    assert completion.result == refreshed
+    assert completion.result == unified
+    assert completion_replay == completion
     assert completion.source_authority_version == 3
     assert (
         state.claim(
