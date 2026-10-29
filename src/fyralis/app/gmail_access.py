@@ -9,6 +9,7 @@ from pydantic import Field, model_validator
 
 from fyralis.connectors import (
     GmailInstallationConfigV1,
+    GmailMailboxStateV1,
     GmailMessageDocumentV1,
     gmail_authority_digest_v1,
 )
@@ -32,6 +33,10 @@ class GmailMessageAccessDecisionV1(Contract):
     access_state: Literal["allowed", "revoked"]
     allowed_principal_ids: tuple[PrincipalId, ...]
     current_authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    mailbox_lifecycle_state: Literal["active", "deleted"] | None = None
+    mailbox_lifecycle_revision_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = (
+        None
+    )
     access_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     observed_at: datetime
 
@@ -43,6 +48,12 @@ class GmailMessageAccessDecisionV1(Contract):
             raise ValueError("Gmail allowed principals must be unique and sorted")
         if (self.access_state == "allowed") != (len(self.allowed_principal_ids) == 1):
             raise ValueError("only allowed Gmail access has one mailbox owner")
+        if (self.mailbox_lifecycle_state is None) != (
+            self.mailbox_lifecycle_revision_digest is None
+        ):
+            raise ValueError("Gmail lifecycle state and revision must be supplied together")
+        if self.mailbox_lifecycle_state == "deleted" and self.access_state != "revoked":
+            raise ValueError("deleted Gmail lifecycle must revoke document access")
         if self.access_digest != _access_digest(self):
             raise ValueError("Gmail access digest does not match the decision")
         return self
@@ -86,6 +97,46 @@ class GmailMessageAccessService:
         observed_at: datetime,
         command_id: str,
     ) -> GmailMessageAccessReceiptV1:
+        return self._apply(
+            adaptation,
+            configuration,
+            lifecycle=None,
+            observed_at=observed_at,
+            command_id=command_id,
+        )
+
+    def apply_lifecycle(
+        self,
+        adaptation: GmailMessageDocumentV1,
+        configuration: GmailInstallationConfigV1,
+        lifecycle: GmailMailboxStateV1,
+        *,
+        observed_at: datetime,
+        command_id: str,
+    ) -> GmailMessageAccessReceiptV1:
+        """Apply an exact active/deleted mailbox head to an already stored occurrence."""
+
+        if type(lifecycle) is not GmailMailboxStateV1:
+            raise TypeError("Gmail lifecycle access requires an exact mailbox-state head")
+        return self._apply(
+            adaptation,
+            configuration,
+            lifecycle=GmailMailboxStateV1.model_validate(
+                lifecycle.model_dump(mode="python"), strict=True
+            ),
+            observed_at=observed_at,
+            command_id=command_id,
+        )
+
+    def _apply(
+        self,
+        adaptation: GmailMessageDocumentV1,
+        configuration: GmailInstallationConfigV1,
+        *,
+        lifecycle: GmailMailboxStateV1 | None,
+        observed_at: datetime,
+        command_id: str,
+    ) -> GmailMessageAccessReceiptV1:
         if type(adaptation) is not GmailMessageDocumentV1:
             raise TypeError("Gmail access requires an exact document adaptation")
         if type(configuration) is not GmailInstallationConfigV1:
@@ -107,6 +158,16 @@ class GmailMessageAccessService:
             raise ValueError("Gmail current installation differs from the stored source identity")
 
         mailbox = attributes["gmail_mailbox_address"]
+        if lifecycle is not None and (
+            lifecycle.tenant_id != occurrence.tenant_id
+            or lifecycle.source_instance_id != occurrence.source_instance_id
+            or lifecycle.connector_installation_id != attributes["gmail_connector_installation_id"]
+            or lifecycle.installation_generation != int(attributes["gmail_installation_generation"])
+            or lifecycle.mailbox_address != mailbox
+            or lifecycle.message_id != attributes["gmail_message_id"]
+            or lifecycle.thread_id != attributes["gmail_thread_id"]
+        ):
+            raise ValueError("Gmail lifecycle head differs from the stored occurrence")
         selected = {
             item.email_address: item.owner_principal_id for item in current.selected_mailboxes
         }
@@ -118,6 +179,7 @@ class GmailMessageAccessService:
             and current.installation_generation == int(attributes["gmail_installation_generation"])
             and mailbox in selected
             and current_digest == document.authority_digest
+            and (lifecycle is None or lifecycle.lifecycle_state == "active")
         )
         principals = (selected[mailbox],) if allowed else ()
         draft = {
@@ -131,6 +193,10 @@ class GmailMessageAccessService:
             "access_state": "allowed" if allowed else "revoked",
             "allowed_principal_ids": principals,
             "current_authority_digest": current_digest,
+            "mailbox_lifecycle_state": (None if lifecycle is None else lifecycle.lifecycle_state),
+            "mailbox_lifecycle_revision_digest": (
+                None if lifecycle is None else lifecycle.revision_digest
+            ),
             "observed_at": observed_at,
         }
         decision = GmailMessageAccessDecisionV1.model_validate(

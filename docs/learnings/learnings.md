@@ -7664,3 +7664,15 @@ only for presentation/retrieval. Filter candidates through current authorization
 require more than one weak provider assertion to match and never let fusion broaden visibility or
 rewrite canonical lineage. Treat an earlier access observation as stale even when it is more
 permissive; timestamps are part of revocation correctness, not test decoration.
+
+## LRN-20261029-INGESTION-178 — A discovery filter is not automatically an incremental-change filter
+
+Gmail can list messages under an arbitrary query and repeated label ceiling, but its history feed
+does not reproduce that complete predicate. Reusing the unfiltered change stream would silently
+capture outside the configured ceiling; comparing a later filtered list and calling every absence a
+deletion would erase the distinction between deletion, policy exclusion and provider ambiguity.
+
+Future guardrail: before claiming incremental convergence, prove that the provider's change feed
+has the same selection semantics as initial discovery. Otherwise keep that mode disabled or design
+an explicit complete-inventory/excluded-state reconciliation. Never let a convenient cursor widen
+source authority or turn absence into destructive lifecycle evidence.

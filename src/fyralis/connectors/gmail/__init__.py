@@ -6,6 +6,21 @@ from fyralis.connectors.gmail.errors import (
     GmailMalformedResponse,
     GmailNormalizationError,
 )
+from fyralis.connectors.gmail.governed import (
+    GmailGovernedAcquisitionWorker,
+    GmailRawCustody,
+    gmail_mailbox_resource_v1,
+    gmail_mailbox_resources_v1,
+)
+from fyralis.connectors.gmail.lifecycle import (
+    GmailHistoryActionV1,
+    GmailMailboxMutationV1,
+    GmailMailboxStateReceiptV1,
+    GmailMailboxStateV1,
+    PostgresGmailMailboxState,
+    classify_gmail_history_page_v1,
+    gmail_acquisition_installation_v1,
+)
 from fyralis.connectors.gmail.normalization import normalize_gmail_message_bundle_v1
 from fyralis.connectors.gmail.types import (
     GMAIL_READONLY_SCOPE,
@@ -44,12 +59,17 @@ __all__ = [
     "GmailAuthorizationModeV1",
     "GmailBodyBlockV1",
     "GmailBodyRoleV1",
+    "GmailGovernedAcquisitionWorker",
     "GmailHeaderV1",
+    "GmailHistoryActionV1",
     "GmailHistoryExpired",
     "GmailHistoryPageV1",
     "GmailHistoryRecordV1",
     "GmailInstallationConfigV1",
     "GmailLabelChangeV1",
+    "GmailMailboxMutationV1",
+    "GmailMailboxStateReceiptV1",
+    "GmailMailboxStateV1",
     "GmailMailboxV1",
     "GmailMalformedResponse",
     "GmailMessageCaptureResultV1",
@@ -61,10 +81,16 @@ __all__ = [
     "GmailNormalizationError",
     "GmailNormalizationLimitsV1",
     "GmailProfileV1",
+    "GmailRawCustody",
     "GmailReadOnlyClientV1",
+    "PostgresGmailMailboxState",
     "adapt_gmail_message_v1",
     "capture_gmail_message_v1",
+    "classify_gmail_history_page_v1",
+    "gmail_acquisition_installation_v1",
     "gmail_authority_digest_v1",
+    "gmail_mailbox_resource_v1",
+    "gmail_mailbox_resources_v1",
     "normalize_gmail_message_bundle_v1",
     "validate_gmail_api_url",
 ]

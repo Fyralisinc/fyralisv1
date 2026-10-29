@@ -12569,3 +12569,30 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   generation/installation-replacement revocation, stale-grant rejection, tenant isolation,
   visible-only equivalent fusion and same-ID/different-content separation with zero generic/Think
   routes.
+
+## DEC-20261029-478 — Journal Gmail mailbox lifecycle separately and advance only after classification
+
+- Status: accepted for local/provider-free GM6; filtered and live coverage remain later gates.
+- Context: a Gmail label change does not change stable message content, while an exact history
+  deletion must hide one mailbox copy. Raw history custody alone is replayable but does not expose a
+  monotonic current lifecycle head, and putting labels into the canonical body revision would undo
+  GM3's content/state separation. Gmail `history.list` also cannot reproduce an arbitrary
+  `messages.list` query predicate.
+- Decision: reuse one shared live acquisition resource per mailbox and custody each full-sync or
+  history page before issued message work. Store immutable monotonic mailbox-state revisions keyed
+  by exact installation generation, mailbox, message and history ID, with separate active/deleted
+  current heads. Hydrate active/label mutations into exact raw custody before selecting their head;
+  record a typed full- or history-hydration basis for active state and accept a typed deletion basis
+  only from exact `messagesDeleted`. Advance the shared cursor only after every resulting state is
+  durable. On expired history, start a new bounded full sync without deleting absent prior heads.
+  Let the existing document-entitlement service consume an exact deleted head to revoke stored
+  Evidence. Keep query/label-filtered incremental lifecycle fail-closed until an exact coverage
+  policy is qualified.
+- Consequences: crash replay can repeat provider hydration but cannot skip a mutation or publish a
+  cursor first; same-history/different-state conflicts stop; label-only revisions do not rewrite
+  body semantics; deletion has a durable predecessor/current-authority boundary. Two RLS-protected
+  tables and release/migration inventory changes are added. The GM6 worker is not in deployed
+  composition and creates no route or Think work. Filtered configurations cannot yet use it.
+- Evidence: disposable-PostgreSQL tests for monotonic replay, labels, exact deletion and entitlement
+  revocation, same-history conflict, expired-marker resync, ambiguous `403`, post-custody restart,
+  tenant RLS/migration inventory and zero provider credentials.

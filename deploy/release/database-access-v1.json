@@ -13,10 +13,12 @@
     "workflow_reconciliation"
   ],
   "objects": [
+    {"schema": "connector_runtime", "name": "current_gmail_mailbox_state", "kind": "table"},
     {"schema": "connector_runtime", "name": "current_google_drive_document_state", "kind": "table"},
     {"schema": "connector_runtime", "name": "current_google_drive_root_custody", "kind": "table"},
     {"schema": "connector_runtime", "name": "document_checkpoints", "kind": "table"},
     {"schema": "connector_runtime", "name": "document_sync_attempts", "kind": "table"},
+    {"schema": "connector_runtime", "name": "gmail_mailbox_state_revisions", "kind": "table"},
     {"schema": "connector_runtime", "name": "google_drive_document_state", "kind": "table"},
     {"schema": "connector_runtime", "name": "google_drive_lifecycle_action_attempts", "kind": "table"},
     {"schema": "connector_runtime", "name": "google_drive_lifecycle_actions", "kind": "table"},

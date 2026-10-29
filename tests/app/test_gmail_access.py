@@ -13,7 +13,9 @@ from fyralis.connectors.gmail import (
     GmailAuthorizationModeV1,
     GmailHeaderV1,
     GmailInstallationConfigV1,
+    GmailMailboxMutationV1,
     GmailMailboxV1,
+    PostgresGmailMailboxState,
     adapt_gmail_message_v1,
     normalize_gmail_message_bundle_v1,
 )
@@ -273,6 +275,55 @@ def test_generation_change_and_mailbox_deselection_fail_closed(
     assert (
         evidence.visible_evidence_ids(
             "tenant-synthetic", evidence_ids, _principal("principal:operator")
+        )
+        == frozenset()
+    )
+
+
+def test_exact_deleted_mailbox_head_hides_stored_occurrence(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+) -> None:
+    evidence, projection, access, _ = _services(connection_factory, instant)
+    configuration = _configuration(("operator@example.invalid", "principal:mailbox-owner"))
+    adaptation = _adaptation(configuration)
+    projected = _project(projection, adaptation, "gmail-project-lifecycle-delete")
+    access.apply_current(
+        adaptation,
+        configuration,
+        observed_at=_observed_after(adaptation, 1),
+        command_id="gmail-access-lifecycle-active",
+    )
+    state = PostgresGmailMailboxState(connection_factory)
+    state.register_configuration(configuration, now=_observed_after(adaptation, 2))
+    deleted = state.apply(
+        configuration,
+        GmailMailboxMutationV1(
+            mailbox_address="operator@example.invalid",
+            message_id="message-003",
+            thread_id="thread-001",
+            history_id="987654350",
+            basis="history_delete",
+            lifecycle_state="deleted",
+        ),
+        observed_at=_observed_after(adaptation, 3),
+    ).current
+
+    receipt = access.apply_lifecycle(
+        adaptation,
+        configuration,
+        deleted,
+        observed_at=_observed_after(adaptation, 3),
+        command_id="gmail-access-lifecycle-deleted",
+    )
+
+    evidence_ids = frozenset(item.evidence_id for item in projected.document.inserted_evidence)
+    assert receipt.decision.access_state == "revoked"
+    assert receipt.decision.mailbox_lifecycle_state == "deleted"
+    assert receipt.decision.mailbox_lifecycle_revision_digest == deleted.revision_digest
+    assert (
+        evidence.visible_evidence_ids(
+            "tenant-synthetic", evidence_ids, _principal("principal:mailbox-owner")
         )
         == frozenset()
     )

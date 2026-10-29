@@ -1,7 +1,7 @@
 # Fyralis V1 Gmail ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** GM1-local through GM5-local are implemented and provider-free qualified; later boundaries remain
+- **Status:** GM1-local through GM6-local are implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass
 - **Target:** Gmail API v1, read-only mailbox ingestion
 - **Governing product plan:**
@@ -331,7 +331,7 @@ lag. Parser throughput is not deployed or provider capacity.
 | GM3-local | Bounded deterministic MIME normalization | Plain/HTML/multipart/Unicode/quoted/limit/malformed fixture matrix and stable revisions |
 | GM4-local | Canonical message document and exact thread/message grounding | Durable pending Evidence, exact Objects, guarded actors, no broad access or Think |
 | GM5-local | Mailbox occurrence authorization and cross-mailbox duplicate handling | Owner-only default, narrowing/disconnect/generation revocation, retrieval-only fusion |
-| GM6-local | History/full-sync convergence and exact lifecycle | Expired cursor resync, deletion/label matrix, crash replay and absence ambiguity |
+| GM6-local — locally complete for unfiltered mailbox coverage | History/full-sync convergence and exact lifecycle | Expired cursor resync, deletion/label matrix, crash replay and absence ambiguity; query/label-filtered incremental coverage remains fail-closed |
 | GM7-local | Attachment document projection and contextual retrieval | Supported shared parsers, typed parked children, parent/thread context and prompt-injection isolation |
 | GM8-local | Governed lifecycle and representative scale | Fairness, backfill/live recovery, watch wake-ups, load receipt and zero Think routes |
 | GM-live | Approved live Gmail shadow | Exact organization, mailboxes, OAuth/DWD mode, scope verification, retention, quotas and lifecycle with Think off |
@@ -364,7 +364,16 @@ the exact installation authority still matches. Disablement, mailbox deselection
 change and any authority mismatch fail closed; older observations cannot restore newer revocation.
 Canonical mailbox occurrences remain separate. A retrieval-only selector may suppress visible
 copies only when one guarded RFC `Message-ID` and a mailbox-independent semantic-content digest
-both match. Cursor advancement and Think remain absent.
+both match. GM6 adds one shared live acquisition resource per selected unfiltered mailbox. It
+custodies each full-sync or history discovery page, durably applies every issued mutation, and only
+then advances the compare-and-swap cursor. Immutable mailbox-state revisions retain current labels
+and exact deletion separately from stable body Evidence. Active heads carry typed full- or
+history-hydration custody provenance; deleted heads require typed exact history-deletion
+provenance. An exact deleted head can revoke an already stored occurrence through the existing
+entitlement service. Expired history starts a bounded full resync from a newly verified marker;
+list absence and ambiguous `403`/`404` never delete. Query/label-filtered configurations remain
+rejected because Gmail history does not reproduce the complete `messages.list` predicate. Deployed
+operation and Think remain absent.
 
 ## 14. Replacement and cleanup lifecycle
 

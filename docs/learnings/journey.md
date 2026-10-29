@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Gmail GM5-local is complete. The disabled installation contract selects exact mailboxes under
+- Gmail GM6-local is complete for unfiltered mailbox coverage. The disabled installation contract selects exact mailboxes under
   user OAuth or domain-wide delegation with only `gmail.readonly`; each runtime credential is bound
   to one mailbox subject. The strict loopback client verifies that profile and reads bounded exact
   message/history pages with increasing cursor semantics and typed expiry. One full message and all
@@ -18,7 +18,12 @@ dated journey entries are append-only and preserve what happened, including mist
   authority can now replace the grounding-only entitlement with mailbox-owner-only access, while
   disablement, deselection, generation change and stale authority fail closed. Equivalent copies
   remain canonical and are suppressed only after principal visibility in an optional retrieval
-  selection. Live provider read, cursor advancement and Think behavior remain absent.
+  selection. Shared mailbox resources now custody exact full-sync/history pages before applying
+  issued mutations or advancing a compare-and-swap cursor. Immutable mailbox-state revisions keep
+  labels and exact deletion separate from stable body Evidence; an exact deleted head revokes an
+  already stored occurrence through the existing entitlement service. Expired history starts a
+  bounded full resync, while list absence and ambiguous `403`/`404` never delete. Filtered
+  `q`/`labelIds` convergence, deployed operation, live provider reads and Think remain absent.
 - Fireflies FF8-local is complete. Shared fenced acquisition now runs bounded live overlap and
   historical windows, custodies exact transcript-index request/response lineage before cursor
   advancement, resumes after custody without page refetch and never treats inaccessible absence as
@@ -23382,3 +23387,53 @@ Lifecycle accounting:
 Validation proves owner-only visibility, header-recipient denial, immediate disconnect/deselection/
 generation/installation-replacement revocation, stale-grant rejection, tenant isolation,
 visible-only fusion, different-content separation, unchanged canonical copies and zero Think work.
+
+## 2026-10-29 — GM6-local converges unfiltered Gmail history without absence deletion
+
+Tests were written first for history coalescing, monotonic mailbox-state revisions, label changes,
+exact deletion, same-history conflicts, cursor expiry, ambiguous message access and restart after
+discovery custody. Pure tests passed first; database tests initially skipped because no local server
+was running, so the final gate used a uniquely named disposable pinned PostgreSQL 16/pgvector 0.8.6
+container and executed every durability case.
+
+The smallest implementation reuses shared installation/resource leases and raw capture attempts.
+Each mailbox page is custodied before message hydration or lifecycle classification. Active and
+label mutations receive exact message custody and an immutable mailbox-state successor; only an
+exact `messagesDeleted` item creates a deleted head. Cursor compare-and-swap occurs last. An expired
+history marker verifies a fresh profile and begins full sync without retiring absent heads. The
+existing Gmail entitlement service can consume the exact lifecycle head, so a deleted occurrence
+becomes unavailable while its immutable Evidence remains stored.
+
+Final self-review tightened this boundary further: every persisted active state now carries a
+typed full- or history-hydration basis, and a deleted state is valid only with the typed exact
+history-deletion basis. The trusted worker is the active producer; strict store revalidation and a
+database constraint prevent a bypassed or internally inconsistent model from persisting. The
+focused Gmail/architecture/migration/access suite passed 123 tests; 13
+role-specific database-access tests skipped because that separate role environment was not
+configured. Repository Ruff lint, strict mypy across 315 source files, touched-file formatting,
+architecture checks and the public contract snapshot pass. The repository-wide format check is
+still explicitly non-green on 100 pre-existing unrelated files and is not represented as passing.
+
+Self-review found that the installation's arbitrary `q` and repeated `labelIds` discovery ceiling
+cannot safely be reused with an unfiltered history feed. The worker therefore rejects filtered
+coverage before provider I/O. That limitation is explicit TODO-20261029-098 rather than a silent
+scope widening or deletion-by-absence shortcut.
+
+Lifecycle accounting:
+
+- Added: one deterministic history classifier, one shared-state governed mailbox worker, immutable
+  and current Gmail mailbox-state tables with tenant RLS, exact lifecycle access consumption and
+  provider-free fault/replay tests.
+- Modified: Gmail access decisions, connector exports, migration/release/access inventories and the
+  Gmail/product/learning records.
+- Superseded: GM5's “cursor advancement absent” position; the provider-free unfiltered mailbox path
+  now owns a durable cursor. No deployed composition was superseded.
+- Retired or deleted: no runtime or compatibility path. The disposable GM6 database container is
+  removed after validation.
+- Preserved: canonical message/body revisions, raw message bundles, exact message/thread Objects,
+  historical Evidence, all non-Gmail providers, sole readiness authority and existing Think
+  batching.
+- No change: normalized/control/DLQ Gmail topics, attachment document interpretation, production
+  credentials/data, live Google access, route release, models or Think.
+- Deferred: exact filtered lifecycle is TODO-20261029-098; GM7 owns attachment projection and GM8
+  owns deployed-style lifecycle/load composition under their existing gates.

@@ -9390,6 +9390,381 @@
       "source_attributes"
     ]
   },
+  "fyralis.connectors.gmail.lifecycle.GmailHistoryActionV1": {
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "hydrate",
+          "delete"
+        ],
+        "title": "Action",
+        "type": "string"
+      },
+      "history_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "History Id",
+        "type": "string"
+      },
+      "message_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Message Id",
+        "type": "string"
+      },
+      "thread_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Thread Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "action",
+      "history_id",
+      "message_id",
+      "thread_id"
+    ]
+  },
+  "fyralis.connectors.gmail.lifecycle.GmailMailboxMutationV1": {
+    "additionalProperties": false,
+    "properties": {
+      "basis": {
+        "enum": [
+          "full_hydration",
+          "history_hydration",
+          "history_delete"
+        ],
+        "title": "Basis",
+        "type": "string"
+      },
+      "custody_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Custody Digest"
+      },
+      "history_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "History Id",
+        "type": "string"
+      },
+      "label_ids": {
+        "default": [],
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "title": "Label Ids",
+        "type": "array"
+      },
+      "lifecycle_state": {
+        "enum": [
+          "active",
+          "deleted"
+        ],
+        "title": "Lifecycle State",
+        "type": "string"
+      },
+      "mailbox_address": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Mailbox Address",
+        "type": "string"
+      },
+      "message_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Message Id",
+        "type": "string"
+      },
+      "thread_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Thread Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "mailbox_address",
+      "message_id",
+      "thread_id",
+      "history_id",
+      "basis",
+      "lifecycle_state"
+    ]
+  },
+  "fyralis.connectors.gmail.lifecycle.GmailMailboxStateReceiptV1": {
+    "$defs": {
+      "GmailMailboxStateV1": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "enum": [
+              "full_hydration",
+              "history_hydration",
+              "history_delete"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "connector_installation_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "custody_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custody Digest"
+          },
+          "history_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "History Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "label_ids": {
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Label Ids",
+            "type": "array"
+          },
+          "lifecycle_state": {
+            "enum": [
+              "active",
+              "deleted"
+            ],
+            "title": "Lifecycle State",
+            "type": "string"
+          },
+          "mailbox_address": {
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Mailbox Address",
+            "type": "string"
+          },
+          "message_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Message Id",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "revision_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision Digest",
+            "type": "string"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "thread_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Thread Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "mailbox_address",
+          "message_id",
+          "thread_id",
+          "history_id",
+          "basis",
+          "lifecycle_state",
+          "label_ids",
+          "custody_digest",
+          "revision_digest",
+          "observed_at"
+        ],
+        "title": "GmailMailboxStateV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "changed": {
+        "title": "Changed",
+        "type": "boolean"
+      },
+      "current": {
+        "$ref": "#/$defs/GmailMailboxStateV1"
+      }
+    },
+    "required": [
+      "current",
+      "changed"
+    ]
+  },
+  "fyralis.connectors.gmail.lifecycle.GmailMailboxStateV1": {
+    "additionalProperties": false,
+    "properties": {
+      "basis": {
+        "enum": [
+          "full_hydration",
+          "history_hydration",
+          "history_delete"
+        ],
+        "title": "Basis",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "custody_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Custody Digest"
+      },
+      "history_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "History Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "label_ids": {
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "title": "Label Ids",
+        "type": "array"
+      },
+      "lifecycle_state": {
+        "enum": [
+          "active",
+          "deleted"
+        ],
+        "title": "Lifecycle State",
+        "type": "string"
+      },
+      "mailbox_address": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Mailbox Address",
+        "type": "string"
+      },
+      "message_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Message Id",
+        "type": "string"
+      },
+      "observed_at": {
+        "format": "date-time",
+        "title": "Observed At",
+        "type": "string"
+      },
+      "revision_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Revision Digest",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "thread_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Thread Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "mailbox_address",
+      "message_id",
+      "thread_id",
+      "history_id",
+      "basis",
+      "lifecycle_state",
+      "label_ids",
+      "custody_digest",
+      "revision_digest",
+      "observed_at"
+    ]
+  },
   "fyralis.connectors.gmail.types.GmailAcquisitionLimitsV1": {
     "additionalProperties": false,
     "properties": {
