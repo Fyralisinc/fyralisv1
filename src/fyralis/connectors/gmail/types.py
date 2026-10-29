@@ -360,6 +360,19 @@ class GmailAttachmentDescriptorV1(Contract):
     provider_response_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
 
+class GmailAttachmentPayloadV1(Contract):
+    descriptor: GmailAttachmentDescriptorV1
+    content: bytes
+
+    @model_validator(mode="after")
+    def content_matches_descriptor(self) -> GmailAttachmentPayloadV1:
+        if len(self.content) != self.descriptor.decoded_size:
+            raise ValueError("Gmail attachment payload size does not match descriptor")
+        if hashlib.sha256(self.content).hexdigest() != self.descriptor.decoded_content_sha256:
+            raise ValueError("Gmail attachment payload digest does not match descriptor")
+        return self
+
+
 class GmailMessageDossierV1(Contract):
     schema_version: Literal["gmail-message-dossier-v1"] = "gmail-message-dossier-v1"
     installation_generation: PositiveInteger

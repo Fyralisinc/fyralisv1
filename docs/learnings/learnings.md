@@ -7676,3 +7676,11 @@ Future guardrail: before claiming incremental convergence, prove that the provid
 has the same selection semantics as initial discovery. Otherwise keep that mode disabled or design
 an explicit complete-inventory/excluded-state reconciliation. Never let a convenient cursor widen
 source authority or turn absence into destructive lifecycle evidence.
+
+## LRN-20261029-INGESTION-179 — Child interpretation must replay custody, not enlarge semantic parents
+
+When a parent capture already seals child bytes, adding those bytes to a later semantic parent
+contract duplicates custody and makes large parents expensive to validate. Keep the parent
+semantic contract descriptor-only. A child interpreter should replay the sealed unit, verify the
+complete parent contract and then select one exact child. Unsupported or unsafe children need
+typed parked outcomes; an empty document is not successful interpretation.

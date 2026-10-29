@@ -12596,3 +12596,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable-PostgreSQL tests for monotonic replay, labels, exact deletion and entitlement
   revocation, same-history conflict, expired-marker resync, ambiguous `403`, post-custody restart,
   tenant RLS/migration inventory and zero provider credentials.
+
+## DEC-20261029-479 — Preserve Gmail attachments as separately authorized child documents
+
+- Status: accepted for local/provider-free GM7; live MIME/provider behavior remains later.
+- Context: GM2 seals attachment bytes with the message while GM3 keeps only verified descriptors
+  in the semantic dossier. Folding attachment text into the message would erase child identity;
+  copying bytes into the dossier would create duplicate custody.
+- Decision: replay child bytes only from the verified sealed bundle. Interpret bounded UTF-8 text
+  and PDF locally; park unsupported, malformed, encrypted, OCR-required, empty or over-limit
+  content. Persist selected children separately with exact attachment, parent-message and thread
+  lineage, mark interpreted content as untrusted source material, inherit current mailbox-owner
+  access and assemble parent context only after visibility checks. Parked children create no
+  Evidence.
+- Consequences: parent messages may succeed with explicit attachment incompleteness. Prompt-like
+  text remains evidence rather than instruction. No schema, alternate Evidence writer, route or
+  Think path is added.
+- Evidence: deterministic text/PDF/unsupported fixtures and disposable-PostgreSQL projection,
+  owner/outsider visibility, parent-context and zero-route tests.

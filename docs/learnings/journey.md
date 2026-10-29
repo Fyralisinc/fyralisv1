@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Gmail GM6-local is complete for unfiltered mailbox coverage. The disabled installation contract selects exact mailboxes under
+- Gmail GM7-local is complete for provider-free attachment documents, while GM6 remains complete for unfiltered mailbox coverage. The disabled installation contract selects exact mailboxes under
   user OAuth or domain-wide delegation with only `gmail.readonly`; each runtime credential is bound
   to one mailbox subject. The strict loopback client verifies that profile and reads bounded exact
   message/history pages with increasing cursor semantics and typed expiry. One full message and all
@@ -24,6 +24,10 @@ dated journey entries are append-only and preserve what happened, including mist
   already stored occurrence through the existing entitlement service. Expired history starts a
   bounded full resync, while list absence and ambiguous `403`/`404` never delete. Filtered
   `q`/`labelIds` convergence, deployed operation, live provider reads and Think remain absent.
+  Exact child bytes now replay from sealed custody into bounded UTF-8 text/PDF interpretation.
+  Selected children are separate documents with attachment, parent and thread lineage;
+  unsupported or unsafe children park without Evidence. Content remains explicitly untrusted and
+  parent/child context is returned only after current mailbox-owner visibility checks.
 - Fireflies FF8-local is complete. Shared fenced acquisition now runs bounded live overlap and
   historical windows, custodies exact transcript-index request/response lineage before cursor
   advancement, resumes after custody without page refetch and never treats inaccessible absence as
@@ -23437,3 +23441,40 @@ Lifecycle accounting:
   credentials/data, live Google access, route release, models or Think.
 - Deferred: exact filtered lifecycle is TODO-20261029-098; GM7 owns attachment projection and GM8
   owns deployed-style lifecycle/load composition under their existing gates.
+
+## 2026-10-29 — GM7-local projects bounded attachment children without trusting their text
+
+Tests first established exact sealed-bundle byte replay, deterministic text/PDF interpretation,
+typed unsupported parking, parent/thread context and preservation of a prompt-injection canary as
+untrusted source content. Raw child bytes remain out of the semantic message dossier; the complete
+dossier is replay-verified against custody before any payload is returned.
+
+Selected attachments become separate shared document occurrences and exact Document Objects using
+the existing Evidence/Object stores. Trusted identity blocks retain parent message and thread
+coordinates while content blocks remain explicitly untrusted. Current access derives from the
+same installation generation, authority digest, selected mailbox and owner as the parent. Context
+selection checks current visibility for parent and child independently. Parked outcomes cannot
+project or receive access.
+
+Lifecycle accounting:
+
+- Added: exact attachment payload replay, bounded text/PDF interpretation, typed parked outcomes,
+  attachment projection/access/context services and provider-free tests.
+- Modified: source-primary claim vocabulary with one exact Gmail attachment relationship,
+  connector exports/public snapshot and Gmail/product/learning records.
+- Superseded: message attachment metadata remains preserved but is no longer the only local
+  semantic representation for supported children.
+- Retired or deleted: no runtime or compatibility path.
+- Preserved: sealed GM2 custody, descriptor-only GM3 dossier, parent Evidence, sole
+  Evidence/Object stores, readiness authority, all non-Gmail sources and Think batching.
+- No change: schemas/migrations, provider credentials/data, deployed composition, Pub/Sub,
+  normalized/control/DLQ topics, route release, models or Think.
+- Deferred: GM8 owns deployed-style lifecycle/load composition; live provider and model gates
+  remain unchanged. No new TODO is required.
+
+Validation passes 233 focused Gmail/ingestion/architecture tests, including disposable PostgreSQL
+projection, owner-only context, outsider denial, parked-child exclusion and zero route/readiness
+work. Repository Ruff lint, strict mypy across 317 source files, touched-file formatting,
+architecture checks, the public contract snapshot and diff hygiene also pass. The known
+repository-wide format baseline remains non-green on 100 unrelated files and is not represented as
+passing.

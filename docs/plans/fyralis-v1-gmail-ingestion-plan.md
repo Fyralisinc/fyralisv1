@@ -1,7 +1,7 @@
 # Fyralis V1 Gmail ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** GM1-local through GM6-local are implemented and provider-free qualified; later boundaries remain
+- **Status:** GM1-local through GM7-local are implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass
 - **Target:** Gmail API v1, read-only mailbox ingestion
 - **Governing product plan:**
@@ -332,7 +332,7 @@ lag. Parser throughput is not deployed or provider capacity.
 | GM4-local | Canonical message document and exact thread/message grounding | Durable pending Evidence, exact Objects, guarded actors, no broad access or Think |
 | GM5-local | Mailbox occurrence authorization and cross-mailbox duplicate handling | Owner-only default, narrowing/disconnect/generation revocation, retrieval-only fusion |
 | GM6-local — locally complete for unfiltered mailbox coverage | History/full-sync convergence and exact lifecycle | Expired cursor resync, deletion/label matrix, crash replay and absence ambiguity; query/label-filtered incremental coverage remains fail-closed |
-| GM7-local | Attachment document projection and contextual retrieval | Supported shared parsers, typed parked children, parent/thread context and prompt-injection isolation |
+| GM7-local — locally complete | Attachment document projection and contextual retrieval | Bounded text/PDF interpretation, typed parked children, parent/thread context, owner-only visibility and prompt-injection isolation |
 | GM8-local | Governed lifecycle and representative scale | Fairness, backfill/live recovery, watch wake-ups, load receipt and zero Think routes |
 | GM-live | Approved live Gmail shadow | Exact organization, mailboxes, OAuth/DWD mode, scope verification, retention, quotas and lifecycle with Think off |
 | GM-think | Separately approved bounded model qualification | Exact mailbox/message scope, egress/model/cost ceiling and quality comparison |
@@ -374,6 +374,15 @@ entitlement service. Expired history starts a bounded full resync from a newly v
 list absence and ambiguous `403`/`404` never delete. Query/label-filtered configurations remain
 rejected because Gmail history does not reproduce the complete `messages.list` predicate. Deployed
 operation and Think remain absent.
+
+GM7 replays exact child bytes from the sealed GM2 bundle while preserving GM3's descriptor-only
+message dossier. Bounded UTF-8 text and text-bearing PDF children become separate document
+occurrences with exact attachment, parent-message and thread lineage. Unsupported, malformed,
+encrypted, OCR-required, empty and over-limit children remain typed parked outcomes with no
+Evidence. Interpreted content is marked as untrusted source material at both document and block
+boundaries. Current access is mailbox-owner-only under the same installation authority as the
+parent, and contextual retrieval checks current visibility for parent and child independently.
+No schema, deployed lifecycle, route, model or Think behavior changes in GM7.
 
 ## 14. Replacement and cleanup lifecycle
 

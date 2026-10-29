@@ -13,6 +13,7 @@ from typing import Literal, cast
 from .errors import GmailNormalizationError
 from .types import (
     GmailAttachmentDescriptorV1,
+    GmailAttachmentPayloadV1,
     GmailBodyBlockV1,
     GmailBodyRoleV1,
     GmailHeaderV1,
@@ -85,6 +86,54 @@ _BLOCK_TAGS = frozenset(
     }
 )
 type _TextMime = Literal["text/plain", "text/html"]
+
+
+def replay_gmail_attachment_payloads_v1(
+    raw_bundle: bytes,
+    dossier: GmailMessageDossierV1,
+    *,
+    limits: GmailNormalizationLimitsV1 | None = None,
+) -> tuple[GmailAttachmentPayloadV1, ...]:
+    """Recover exact child bytes only after replaying the complete sealed message bundle."""
+
+    selected = limits or GmailNormalizationLimitsV1()
+    trusted = GmailMessageDossierV1.model_validate(dossier.model_dump(mode="python"), strict=True)
+    replay = normalize_gmail_message_bundle_v1(raw_bundle, limits=selected)
+    if replay != trusted:
+        raise GmailNormalizationError("Gmail attachment dossier does not match sealed custody")
+    bundle = _exact(
+        _closed_json(raw_bundle, label="raw bundle"), required=_BUNDLE_FIELDS, label="raw bundle"
+    )
+    descriptors = {item.attachment_id: item for item in trusted.attachments}
+    result: list[GmailAttachmentPayloadV1] = []
+    attachment_items = bundle["attachments"]
+    if type(attachment_items) is not list:
+        raise GmailNormalizationError("invalid attachment inventory")
+    for item in attachment_items:
+        exact = _exact(item, required=_ATTACHMENT_FIELDS, label="attachment inventory")
+        attachment_id = _text(exact["attachment_id"], label="attachment identity")
+        descriptor = descriptors.get(attachment_id)
+        if descriptor is None:
+            raise GmailNormalizationError("attachment inventory does not match dossier")
+        provider_raw = _decode_base64(
+            exact["provider_response_base64"],
+            label="attachment response",
+            maximum=selected.max_attachment_bytes * 2,
+        )
+        provider = _exact(
+            _closed_json(provider_raw, label="attachment response"),
+            required=frozenset({"data", "size"}),
+            label="attachment response",
+        )
+        content = _decode_base64(
+            provider["data"], label="attachment data", maximum=selected.max_attachment_bytes
+        )
+        result.append(GmailAttachmentPayloadV1(descriptor=descriptor, content=content))
+    if tuple(item.descriptor.attachment_id for item in result) != tuple(
+        item.attachment_id for item in trusted.attachments
+    ):
+        raise GmailNormalizationError("attachment inventory order does not match dossier")
+    return tuple(result)
 
 
 def _canonical_bytes(value: object) -> bytes:

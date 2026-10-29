@@ -21,13 +21,17 @@ from fyralis.connectors.gmail.lifecycle import (
     classify_gmail_history_page_v1,
     gmail_acquisition_installation_v1,
 )
-from fyralis.connectors.gmail.normalization import normalize_gmail_message_bundle_v1
+from fyralis.connectors.gmail.normalization import (
+    normalize_gmail_message_bundle_v1,
+    replay_gmail_attachment_payloads_v1,
+)
 from fyralis.connectors.gmail.types import (
     GMAIL_READONLY_SCOPE,
     GmailAcquisitionLimitsV1,
     GmailActorReferenceV1,
     GmailAttachmentDescriptorV1,
     GmailAttachmentHydrationV1,
+    GmailAttachmentPayloadV1,
     GmailAuthorizationModeV1,
     GmailBodyBlockV1,
     GmailBodyRoleV1,
@@ -47,6 +51,12 @@ from fyralis.connectors.gmail.types import (
     gmail_authority_digest_v1,
     validate_gmail_api_url,
 )
+from fyralis.connectors.gmail_attachments import (
+    GmailAttachmentDocumentV1,
+    GmailAttachmentLimitsV1,
+    GmailAttachmentStatusV1,
+    adapt_gmail_attachment_v1,
+)
 from fyralis.connectors.gmail_documents import GmailMessageDocumentV1, adapt_gmail_message_v1
 
 __all__ = [
@@ -55,7 +65,11 @@ __all__ = [
     "GmailAcquisitionLimitsV1",
     "GmailActorReferenceV1",
     "GmailAttachmentDescriptorV1",
+    "GmailAttachmentDocumentV1",
     "GmailAttachmentHydrationV1",
+    "GmailAttachmentLimitsV1",
+    "GmailAttachmentPayloadV1",
+    "GmailAttachmentStatusV1",
     "GmailAuthorizationModeV1",
     "GmailBodyBlockV1",
     "GmailBodyRoleV1",
@@ -84,6 +98,7 @@ __all__ = [
     "GmailRawCustody",
     "GmailReadOnlyClientV1",
     "PostgresGmailMailboxState",
+    "adapt_gmail_attachment_v1",
     "adapt_gmail_message_v1",
     "capture_gmail_message_v1",
     "classify_gmail_history_page_v1",
@@ -92,5 +107,6 @@ __all__ = [
     "gmail_mailbox_resource_v1",
     "gmail_mailbox_resources_v1",
     "normalize_gmail_message_bundle_v1",
+    "replay_gmail_attachment_payloads_v1",
     "validate_gmail_api_url",
 ]
