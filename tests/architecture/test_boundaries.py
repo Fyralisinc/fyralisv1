@@ -118,7 +118,7 @@ def test_only_the_kafka_runtime_adapter_may_import_the_kafka_sdk() -> None:
     }
 
 
-def test_trial_provider_connectors_cannot_import_canonical_or_runtime_layers() -> None:
+def test_provider_connectors_cannot_import_canonical_or_runtime_layers() -> None:
     expected = {
         "connectors cannot import later/unapproved component app",
         "connectors cannot import later/unapproved component objects",
@@ -128,7 +128,7 @@ def test_trial_provider_connectors_cannot_import_canonical_or_runtime_layers() -
         "connectors/{provider} cannot import forbidden component fyralis.objects",
         "connectors/{provider} cannot import forbidden component fyralis.workflows",
     }
-    for provider in ("slack", "notion"):
+    for provider in ("slack", "notion", "fireflies"):
         forbidden = FIXTURE_SOURCE / "connectors" / provider / "forbidden.py"
         messages = {item.message for item in check_file(forbidden, FIXTURE_SOURCE)}
         assert messages == {message.format(provider=provider) for message in expected}

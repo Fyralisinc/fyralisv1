@@ -6,13 +6,13 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Fireflies is the next owner-selected source, but remains documentation-only at FF0. The proposed
-  architecture treats each meeting as a versioned dossier with separate human transcript,
-  participant/attendance, provider-generated analysis, access and processing layers. It specifies
-  deterministic transcript sections, honest owner-scoped versus Enterprise Super Admin coverage,
-  exact GraphQL/Webhooks V2 custody, lifecycle/access gates and a provider-free-to-live proof
-  sequence. Transcript retention, provider-analysis inclusion, media exclusion, coverage policy,
-  public-link handling and webhook activation still require project-owner approval before FF1.
+- Fireflies FF1-local is complete. The disabled installation contract distinguishes
+  principal-accessible from Enterprise Super Admin team coverage, stores only a secret reference
+  and requires exact API-principal verification before discovery. The read-only GraphQL client uses
+  current date/organizer/participant/channel filters, bounded offset pagination, safe shared HTTP
+  retries and strict partial/error response rejection. Sanitized digest-locked fixtures and scoped
+  architecture tests pass. Transcript hydration, raw custody, Evidence, webhooks, live credentials
+  and Think remain outside FF1.
 - C17A3a starts the approved mixed-content Drive completion without changing the proven Docs or
   lifecycle path. Every exact root-inventory member now receives one deterministic content-family
   manifest: Google Doc, Google Sheet, PDF, text, folder, shortcut or explicit unsupported. One
@@ -22795,11 +22795,12 @@ provider-generated summaries/action items, access and processing history inside 
 meeting dossier. It uses deterministic bounded transcript sections rather than sentence-level
 Evidence or a single unbounded blob.
 
-The plan also makes source coverage explicit: a normal token is owner-scoped, while team-wide
-webhooks and privacy bypass require a separately proven Enterprise Super Admin authority. Signed
-webhooks are durable hydration hints; bounded GraphQL discovery and individual transcript reads
-remain the content authority. Fireflies summaries are useful attributed retrieval aids but never
-become human assertions merely because the provider generated them.
+The plan also makes source coverage explicit: a normal API token can query only data visible to its
+principal and ordinary webhooks cover only meetings it owns, while team-wide webhooks and privacy
+bypass require a separately proven Enterprise Super Admin authority. Signed webhooks are durable
+hydration hints; bounded GraphQL discovery and individual transcript reads remain the content
+authority. Fireflies summaries are useful attributed retrieval aids but never become human
+assertions merely because the provider generated them.
 
 Lifecycle accounting:
 
@@ -22818,3 +22819,41 @@ Lifecycle accounting:
 
 Validation: official provider documentation was rechecked on 2026-10-29; repository diff and link
 structure were reviewed. This boundary makes no executable or provider-compatibility claim.
+
+## 2026-10-29 — FF1-local proves the Fireflies read boundary
+
+Tests were written first for a disabled and closed installation contract, secret-safe runtime
+credentials, exact provider principal verification, current GraphQL list filters, 50-item maximum
+pagination, duplicate and resource ceilings, GraphQL errors alongside partial data, malformed
+responses and bounded `429` retry. Their initial collection failed because no Fireflies package
+existed. The smallest connector package now satisfies those contracts through the shared source
+HTTP client and a deterministic loopback GraphQL server.
+
+Review corrected the original coverage name before commit. A normal API token can query data
+visible to its principal, while ordinary Webhooks V2 notify only for meetings that principal owns.
+The contract therefore says `principal_accessible`, not `owner_scoped`. Only a separately proven
+Enterprise Super Admin installation may claim team-wide coverage. Every discovery verifies the
+configured API principal first; neither mode treats list absence as deletion.
+
+Lifecycle accounting:
+
+- Added: four small `connectors.fireflies` modules, four sanitized response fixtures plus manifest,
+  sixteen contract tests and one negative architecture fixture.
+- Modified: the scoped dependency policy, Fireflies plan, product boundary table and current
+  implementation position.
+- Superseded: the proposed `owner_scoped` label is replaced before becoming a committed wire or
+  persistence contract; no compatibility alias is retained.
+- Retired or deleted: no current runtime path, schema, migration or historical artifact.
+- Preserved: shared HTTP transport behavior, all S3/Kafka/Evidence/grounding/authorization/Think
+  contracts and disabled deployment state.
+- No change: runtime composition, databases, release configuration, credentials, provider data,
+  webhooks, transcript normalization, model calls or production infrastructure.
+- Deferred: no new TODO; FF2 and later work remains the ordinary plan sequence.
+
+Validation: all 48 focused Fireflies/shared-HTTP/architecture tests pass. Architecture and contract
+snapshot checks, repository Ruff lint and strict mypy across 297 source files pass. All eight
+changed Python files satisfy Ruff format. The unrelated whole-tree formatter remains non-green on
+97 pre-existing files. The full suite remains explicitly non-green: 1,816 passed, 825 skipped and
+122 failed in unchanged deployment/evaluation/script fixtures, principally stale migration bundle
+expectations and absent retained evaluation artifacts; no Fireflies test failed. No provider,
+credential, model or production access occurred.

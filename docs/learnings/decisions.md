@@ -12280,3 +12280,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   PostgreSQL proves a repeated acquisition with the original predecessor returns the exact same
   selection, and the bounded local lifecycle reaches guarded grounding and authorization through
   the unified result.
+
+## DEC-20261029-464 — Fireflies coverage is principal-accessible or proven team-wide
+
+- Status: accepted for local/provider-free FF1; live provider authority remains unqualified.
+- Context: Fireflies applies different coverage to API reads and Webhooks V2. A normal token can
+  query data visible to its API principal, while an ordinary webhook reports meetings that
+  principal owns. Enterprise Super Admin can additionally receive team-owned meeting events and
+  bypass team privacy for API reads. Calling the normal mode owner-scoped would understate API
+  visibility; calling it workspace-scoped would overstate completeness.
+- Decision: bind each installation to an exact expected API user and one coverage mode:
+  `principal_accessible` or `enterprise_super_admin_team`. Verify the API principal before every
+  bounded discovery operation. Only live proof may enable the team-wide mode, and neither mode may
+  infer deletion from list absence.
+- Consequences: GraphQL discovery and later webhook completeness remain honest without separate
+  connector architectures. FF1 adds no persistence or compatibility alias for the discarded
+  proposed `owner_scoped` name.
+- Evidence: strict provider-free principal/discovery tests, the current official Fireflies User,
+  Webhooks V2 and Super Admin documentation, and the scoped architecture gate.

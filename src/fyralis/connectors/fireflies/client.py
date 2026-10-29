@@ -1,0 +1,303 @@
+from __future__ import annotations
+
+import math
+import time
+from collections.abc import Callable, Mapping, Sequence
+from datetime import UTC, datetime
+
+from pydantic import ValidationError
+
+from fyralis.connectors.fireflies.errors import (
+    FirefliesAccessOrExistenceUnknown,
+    FirefliesAcquisitionError,
+    FirefliesAuthenticationError,
+    FirefliesGraphQLError,
+    FirefliesMalformedResponse,
+)
+from fyralis.connectors.fireflies.types import (
+    FirefliesInstallationConfigV1,
+    FirefliesPrincipalV1,
+    FirefliesTranscriptDiscoveryV1,
+    FirefliesTranscriptReferenceV1,
+)
+from fyralis.connectors.http import (
+    SourceAccessOrExistenceUnknown,
+    SourceAuthenticationError,
+    SourceHttpClient,
+    SourceHttpError,
+    SourceMalformedResponse,
+    SourceRuntimeCredentialV1,
+)
+
+_PRINCIPAL_QUERY = """\
+query FyralisFirefliesPrincipalV1 {
+  user {
+    user_id
+    name
+    email
+    is_admin
+  }
+}
+"""
+
+_TRANSCRIPTS_QUERY = """\
+query FyralisFirefliesTranscriptsV1(
+  $fromDate: DateTime!
+  $toDate: DateTime!
+  $limit: Int!
+  $skip: Int!
+  $organizers: [String!]
+  $participants: [String!]
+  $channelId: String
+) {
+  transcripts(
+    fromDate: $fromDate
+    toDate: $toDate
+    limit: $limit
+    skip: $skip
+    organizers: $organizers
+    participants: $participants
+    channel_id: $channelId
+  ) {
+    id
+    date
+  }
+}
+"""
+
+
+def _exact_object(value: object, *, fields: frozenset[str], label: str) -> dict[str, object]:
+    if type(value) is not dict or frozenset(value) != fields:
+        raise FirefliesMalformedResponse(f"Fireflies returned malformed {label}")
+    return value
+
+
+def _nonblank_string(value: object, *, label: str, maximum: int = 4096) -> str:
+    if type(value) is not str or not value.strip() or len(value) > maximum:
+        raise FirefliesMalformedResponse(f"Fireflies returned malformed {label}")
+    return value
+
+
+def _graphql_data(payload: Mapping[str, object], *, field: str) -> object:
+    keys = frozenset(payload)
+    if "errors" in payload:
+        errors = payload["errors"]
+        if type(errors) is not list or not errors:
+            raise FirefliesMalformedResponse("Fireflies returned malformed GraphQL errors")
+        first = errors[0]
+        code = "unknown"
+        if type(first) is dict:
+            extensions = first.get("extensions")
+            if type(extensions) is dict and type(extensions.get("code")) is str:
+                candidate = extensions["code"]
+                if candidate and len(candidate) <= 128 and candidate.replace("_", "").isalnum():
+                    code = candidate
+        if code == "auth_failed":
+            raise FirefliesAuthenticationError("Fireflies GraphQL authentication failed")
+        if code in {"object_not_found", "not_in_team"}:
+            raise FirefliesAccessOrExistenceUnknown(
+                f"Fireflies GraphQL access or existence is unknown ({code})"
+            )
+        raise FirefliesGraphQLError(f"Fireflies GraphQL request failed ({code})")
+    if keys != {"data"}:
+        raise FirefliesMalformedResponse("Fireflies returned unexpected GraphQL top-level fields")
+    data = payload["data"]
+    if type(data) is not dict or frozenset(data) != {field}:
+        raise FirefliesMalformedResponse("Fireflies returned malformed GraphQL data")
+    return data[field]
+
+
+def _iso8601_milliseconds(value: datetime) -> str:
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("Fireflies discovery timestamps must be timezone-aware")
+    rendered = value.astimezone(UTC).isoformat(timespec="milliseconds")
+    return rendered.replace("+00:00", "Z")
+
+
+def _filters(values: Sequence[str], *, label: str) -> list[str]:
+    result: list[str] = []
+    seen: set[str] = set()
+    for value in values:
+        if (
+            not value
+            or len(value) > 256
+            or "@" not in value
+            or any(item.isspace() for item in value)
+        ):
+            raise ValueError(f"Fireflies {label} filter is invalid")
+        if value in seen:
+            raise ValueError(f"Fireflies {label} filters contain a duplicate")
+        seen.add(value)
+        result.append(value)
+    return result
+
+
+def _epoch_milliseconds(value: object) -> int:
+    if type(value) is int:
+        result = value
+    elif type(value) is float and math.isfinite(value) and value.is_integer():
+        result = int(value)
+    else:
+        raise FirefliesMalformedResponse("Fireflies returned malformed transcript date")
+    if result < 0:
+        raise FirefliesMalformedResponse("Fireflies returned malformed transcript date")
+    return result
+
+
+class FirefliesGraphQLClientV1:
+    """Read-only bounded Fireflies GraphQL contract for provider-free FF1 qualification."""
+
+    def __init__(
+        self,
+        configuration: FirefliesInstallationConfigV1,
+        credential: SourceRuntimeCredentialV1,
+        *,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self._configuration = configuration
+        self._http = SourceHttpClient(
+            base_url=configuration.api_url,
+            credential=credential,
+            limits=configuration.http_limits,
+            request_budget=configuration.limits.max_requests,
+            sleep=sleep,
+        )
+
+    def __repr__(self) -> str:
+        return (
+            "FirefliesGraphQLClientV1("
+            f"api_url={self._configuration.api_url!r}, credential=**********)"
+        )
+
+    def verify_principal(self) -> FirefliesPrincipalV1:
+        payload = self._execute(
+            operation_name="FyralisFirefliesPrincipalV1",
+            query=_PRINCIPAL_QUERY,
+            variables={},
+        )
+        user = _graphql_data(payload, field="user")
+        item = _exact_object(
+            user,
+            fields=frozenset({"user_id", "name", "email", "is_admin"}),
+            label="principal",
+        )
+        if type(item["is_admin"]) is not bool:
+            raise FirefliesMalformedResponse("Fireflies returned malformed principal")
+        try:
+            principal = FirefliesPrincipalV1(
+                user_id=_nonblank_string(item["user_id"], label="user ID"),
+                name=_nonblank_string(item["name"], label="user name"),
+                email=_nonblank_string(item["email"], label="user email"),
+                is_admin=item["is_admin"],
+            )
+        except ValidationError as error:
+            raise FirefliesMalformedResponse("Fireflies returned malformed principal") from error
+        if principal.user_id != self._configuration.expected_user_id:
+            raise FirefliesAcquisitionError("Fireflies provider principal does not match authority")
+        return principal
+
+    def discover_transcripts(
+        self,
+        *,
+        from_date: datetime,
+        to_date: datetime,
+        organizers: Sequence[str] = (),
+        participants: Sequence[str] = (),
+        channel_id: str | None = None,
+    ) -> FirefliesTranscriptDiscoveryV1:
+        from_value = _iso8601_milliseconds(from_date)
+        to_value = _iso8601_milliseconds(to_date)
+        if from_date.astimezone(UTC) >= to_date.astimezone(UTC):
+            raise ValueError("Fireflies discovery window must be strictly ordered")
+        organizer_values = _filters(organizers, label="organizer")
+        participant_values = _filters(participants, label="participant")
+        if channel_id is not None and (
+            not channel_id or len(channel_id) > 256 or any(item.isspace() for item in channel_id)
+        ):
+            raise ValueError("Fireflies channel filter is invalid")
+        self.verify_principal()
+
+        found: list[FirefliesTranscriptReferenceV1] = []
+        seen: dict[str, FirefliesTranscriptReferenceV1] = {}
+        page_size = self._configuration.limits.page_size
+        for page_number in range(1, self._configuration.limits.max_pages + 1):
+            payload = self._execute(
+                operation_name="FyralisFirefliesTranscriptsV1",
+                query=_TRANSCRIPTS_QUERY,
+                variables={
+                    "fromDate": from_value,
+                    "toDate": to_value,
+                    "limit": page_size,
+                    "skip": (page_number - 1) * page_size,
+                    "organizers": organizer_values,
+                    "participants": participant_values,
+                    "channelId": channel_id,
+                },
+            )
+            transcripts = _graphql_data(payload, field="transcripts")
+            if type(transcripts) is not list or len(transcripts) > page_size:
+                raise FirefliesMalformedResponse("Fireflies returned malformed transcript page")
+            for raw_item in transcripts:
+                item = _exact_object(
+                    raw_item,
+                    fields=frozenset({"id", "date"}),
+                    label="transcript reference",
+                )
+                transcript_id = _nonblank_string(item["id"], label="transcript ID")
+                created_at_milliseconds = _epoch_milliseconds(item["date"])
+                try:
+                    reference = FirefliesTranscriptReferenceV1(
+                        transcript_id=transcript_id,
+                        created_at_milliseconds=created_at_milliseconds,
+                    )
+                except ValidationError as error:
+                    raise FirefliesMalformedResponse(
+                        "Fireflies returned malformed transcript reference"
+                    ) from error
+                previous = seen.get(transcript_id)
+                if previous is not None:
+                    if previous != reference:
+                        raise FirefliesMalformedResponse(
+                            "Fireflies returned conflicting duplicate transcript ID"
+                        )
+                    continue
+                seen[transcript_id] = reference
+                found.append(reference)
+                if len(found) > self._configuration.limits.max_transcripts:
+                    raise FirefliesAcquisitionError("Fireflies transcript bound exceeded")
+            if len(transcripts) < page_size:
+                return FirefliesTranscriptDiscoveryV1(
+                    transcripts=tuple(found),
+                    pages=page_number,
+                )
+        raise FirefliesAcquisitionError("Fireflies transcript-page bound exhausted")
+
+    def _execute(
+        self,
+        *,
+        operation_name: str,
+        query: str,
+        variables: Mapping[str, object],
+    ) -> dict[str, object]:
+        if not self._configuration.enabled:
+            raise FirefliesAcquisitionError("Fireflies connector is disabled")
+        try:
+            response = self._http.post_json(
+                "/graphql",
+                {
+                    "operationName": operation_name,
+                    "query": query,
+                    "variables": dict(variables),
+                },
+            )
+        except SourceAuthenticationError as error:
+            raise FirefliesAuthenticationError("Fireflies authentication failed") from error
+        except SourceAccessOrExistenceUnknown as error:
+            raise FirefliesAccessOrExistenceUnknown(
+                "Fireflies access or existence is unknown"
+            ) from error
+        except SourceMalformedResponse as error:
+            raise FirefliesMalformedResponse("Fireflies returned malformed JSON") from error
+        except SourceHttpError as error:
+            raise FirefliesAcquisitionError(str(error).replace("source", "Fireflies", 1)) from error
+        return response.payload

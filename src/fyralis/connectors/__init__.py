@@ -15,6 +15,21 @@ from fyralis.connectors.documents import (
     normalize_document,
 )
 from fyralis.connectors.fake import SyntheticConnector
+from fyralis.connectors.fireflies import (
+    FirefliesAccessOrExistenceUnknown,
+    FirefliesAcquisitionError,
+    FirefliesAcquisitionLimitsV1,
+    FirefliesAuthenticationError,
+    FirefliesCoverageModeV1,
+    FirefliesGraphQLClientV1,
+    FirefliesGraphQLError,
+    FirefliesInstallationConfigV1,
+    FirefliesMalformedResponse,
+    FirefliesPrincipalV1,
+    FirefliesTranscriptDiscoveryV1,
+    FirefliesTranscriptReferenceV1,
+    validate_fireflies_api_url,
+)
 from fyralis.connectors.github import (
     GitHubActorReferenceV1,
     GitHubInstallationAuthorityV1,
@@ -252,6 +267,18 @@ __all__ = [
     "DocumentSyncResult",
     "DurableDeliveryReceiptV1",
     "EnvironmentSecretReferenceV1",
+    "FirefliesAccessOrExistenceUnknown",
+    "FirefliesAcquisitionError",
+    "FirefliesAcquisitionLimitsV1",
+    "FirefliesAuthenticationError",
+    "FirefliesCoverageModeV1",
+    "FirefliesGraphQLClientV1",
+    "FirefliesGraphQLError",
+    "FirefliesInstallationConfigV1",
+    "FirefliesMalformedResponse",
+    "FirefliesPrincipalV1",
+    "FirefliesTranscriptDiscoveryV1",
+    "FirefliesTranscriptReferenceV1",
     "GitHubActorReferenceV1",
     "GitHubInstallationAuthorityV1",
     "GitHubPrimaryRepositoryClaimV1",
@@ -457,6 +484,7 @@ __all__ = [
     "slack_acquisition_installation_v1",
     "slack_incremental_public_resources_v1",
     "slack_initial_public_resources_v1",
+    "validate_fireflies_api_url",
     "validate_trial_base_url",
     "verify_slack_event_v1",
 ]

@@ -4347,6 +4347,324 @@
     },
     "required": []
   },
+  "fyralis.connectors.fireflies.types.FirefliesAcquisitionLimitsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "max_pages": {
+        "default": 10000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Pages",
+        "type": "integer"
+      },
+      "max_requests": {
+        "default": 1100000,
+        "maximum": 10000000,
+        "minimum": 1,
+        "title": "Max Requests",
+        "type": "integer"
+      },
+      "max_transcripts": {
+        "default": 1000000,
+        "maximum": 10000000,
+        "minimum": 1,
+        "title": "Max Transcripts",
+        "type": "integer"
+      },
+      "page_size": {
+        "default": 50,
+        "maximum": 50,
+        "minimum": 1,
+        "title": "Page Size",
+        "type": "integer"
+      }
+    },
+    "required": []
+  },
+  "fyralis.connectors.fireflies.types.FirefliesInstallationConfigV1": {
+    "$defs": {
+      "EnvironmentSecretReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "variable_name": {
+            "pattern": "^[A-Z][A-Z0-9_]{2,127}$",
+            "title": "Variable Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable_name"
+        ],
+        "title": "EnvironmentSecretReferenceV1",
+        "type": "object"
+      },
+      "FirefliesAcquisitionLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_pages": {
+            "default": 10000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_requests": {
+            "default": 1100000,
+            "maximum": 10000000,
+            "minimum": 1,
+            "title": "Max Requests",
+            "type": "integer"
+          },
+          "max_transcripts": {
+            "default": 1000000,
+            "maximum": 10000000,
+            "minimum": 1,
+            "title": "Max Transcripts",
+            "type": "integer"
+          },
+          "page_size": {
+            "default": 50,
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Page Size",
+            "type": "integer"
+          }
+        },
+        "title": "FirefliesAcquisitionLimitsV1",
+        "type": "object"
+      },
+      "FirefliesCoverageModeV1": {
+        "enum": [
+          "principal_accessible",
+          "enterprise_super_admin_team"
+        ],
+        "title": "FirefliesCoverageModeV1",
+        "type": "string"
+      },
+      "SourceHttpLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_attempts": {
+            "default": 3,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "default": 8388608,
+            "maximum": 67108864,
+            "minimum": 1024,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retry_after_seconds": {
+            "default": 60,
+            "maximum": 300,
+            "minimum": 0,
+            "title": "Max Retry After Seconds",
+            "type": "integer"
+          },
+          "minimum_request_interval_milliseconds": {
+            "default": 0,
+            "maximum": 60000,
+            "minimum": 0,
+            "title": "Minimum Request Interval Milliseconds",
+            "type": "integer"
+          },
+          "request_timeout_seconds": {
+            "default": 30,
+            "maximum": 120,
+            "minimum": 1,
+            "title": "Request Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "title": "SourceHttpLimitsV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "api_url": {
+        "default": "https://api.fireflies.ai",
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Api Url",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "coverage_mode": {
+        "$ref": "#/$defs/FirefliesCoverageModeV1"
+      },
+      "credential_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "expected_user_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Expected User Id",
+        "type": "string"
+      },
+      "http_limits": {
+        "$ref": "#/$defs/SourceHttpLimitsV1",
+        "default": {
+          "max_attempts": 3,
+          "max_response_bytes": 8388608,
+          "max_retry_after_seconds": 60,
+          "minimum_request_interval_milliseconds": 0,
+          "request_timeout_seconds": 30
+        }
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "limits": {
+        "$ref": "#/$defs/FirefliesAcquisitionLimitsV1",
+        "default": {
+          "max_pages": 10000,
+          "max_requests": 1100000,
+          "max_transcripts": 1000000,
+          "page_size": 50
+        }
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "credential_reference",
+      "expected_user_id",
+      "coverage_mode"
+    ]
+  },
+  "fyralis.connectors.fireflies.types.FirefliesPrincipalV1": {
+    "additionalProperties": false,
+    "properties": {
+      "email": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Email",
+        "type": "string"
+      },
+      "is_admin": {
+        "title": "Is Admin",
+        "type": "boolean"
+      },
+      "name": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Name",
+        "type": "string"
+      },
+      "user_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "User Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "user_id",
+      "name",
+      "email",
+      "is_admin"
+    ]
+  },
+  "fyralis.connectors.fireflies.types.FirefliesTranscriptDiscoveryV1": {
+    "$defs": {
+      "FirefliesTranscriptReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at_milliseconds": {
+            "minimum": 0,
+            "title": "Created At Milliseconds",
+            "type": "integer"
+          },
+          "transcript_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Transcript Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transcript_id",
+          "created_at_milliseconds"
+        ],
+        "title": "FirefliesTranscriptReferenceV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "pages": {
+        "minimum": 1,
+        "title": "Pages",
+        "type": "integer"
+      },
+      "transcripts": {
+        "items": {
+          "$ref": "#/$defs/FirefliesTranscriptReferenceV1"
+        },
+        "title": "Transcripts",
+        "type": "array"
+      }
+    },
+    "required": [
+      "transcripts",
+      "pages"
+    ]
+  },
+  "fyralis.connectors.fireflies.types.FirefliesTranscriptReferenceV1": {
+    "additionalProperties": false,
+    "properties": {
+      "created_at_milliseconds": {
+        "minimum": 0,
+        "title": "Created At Milliseconds",
+        "type": "integer"
+      },
+      "transcript_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Transcript Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "transcript_id",
+      "created_at_milliseconds"
+    ]
+  },
   "fyralis.connectors.github.pull_context.GitHubPullCodeContextCustodyReceiptV1": {
     "additionalProperties": false,
     "properties": {

@@ -1,8 +1,8 @@
 # Fyralis V1 Fireflies ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** proposed architecture and implementation sequence; no Fireflies source code is
-  authorized by this document alone
+- **Status:** architecture direction approved by the project/change owner on 2026-10-29; FF1-local
+  is implemented and provider-free qualified, while later boundaries remain separately scoped
 - **Target:** Fireflies.ai GraphQL API and Webhooks V2, provider-free qualification first
 - **Governing product plan:**
   [`fyralis-v1-product-completion-execution-plan.md`](fyralis-v1-product-completion-execution-plan.md)
@@ -159,7 +159,7 @@ One immutable installation generation should contain:
 - a secret reference, never a token value;
 - the verified Fireflies principal/user identity;
 - one explicit coverage mode:
-  - `owner_scoped`, or
+  - `principal_accessible`, or
   - `enterprise_super_admin_team`;
 - optional approved channel/user/date ceilings;
 - earliest approved history date and backfill bounds;
@@ -168,9 +168,11 @@ One immutable installation generation should contain:
 - transcript-text retention and provider-analysis inclusion choices; and
 - a disabled-by-default activation state.
 
-Coverage is an authority fact, not a convenience flag. An `owner_scoped` installation must never
-claim workspace completeness or use absence from its result set to infer deletion. Super Admin
-mode requires live proof of the Enterprise capability and the exact team identity.
+Coverage is an authority fact, not a convenience flag. A `principal_accessible` installation may
+query only data visible to its verified API principal and receives ordinary webhook events only for
+meetings that principal owns. It must never claim workspace completeness or use absence from its
+result set to infer deletion. Super Admin mode requires live proof of the Enterprise capability and
+the exact team identity.
 
 Every raw resource, normalized envelope, command and current-head update must bind the installation
 generation. A rotated token, changed coverage mode or changed selection creates a new generation;
@@ -556,9 +558,11 @@ load is not a deployed throughput claim.
 Each boundary is one reviewable local commit. Tests precede its smallest implementation. FF-live
 and FF-think are separate gates; live source access does not authorize model egress.
 
-## 17. Decisions requiring project-owner approval before FF1
+## 17. Approved architectural defaults
 
-The following are recommendations, not approvals:
+The project/change owner's 2026-10-29 instruction to begin implementation accepted these defaults
+as architectural direction. It did not authorize live credentials, company data, model egress,
+Think activation or production deployment:
 
 1. **Transcript retention.** Recommend ingesting verbatim edited transcript text plus raw-text
    provenance because exact statements are the principal product value. Alternative: summaries
@@ -568,17 +572,16 @@ The following are recommendations, not approvals:
    retrieval hints but simplifying semantics.
 3. **Media.** Recommend excluding audio/video bytes and expiring download URLs from V1 canonical
    custody. Alternative: a later separately approved media-retention boundary.
-4. **Coverage modes.** Recommend implementing honest `owner_scoped` and
-   `enterprise_super_admin_team` contracts while defaulting to owner-scoped. The live company must
-   choose and prove the available mode.
+4. **Coverage modes.** Recommend implementing honest `principal_accessible` and
+   `enterprise_super_admin_team` contracts. The installation must explicitly select one, and the
+   live company must separately prove the team-wide mode before using it.
 5. **Public-link privacy.** Recommend fail-closed handling until a company policy explicitly maps
    Fireflies link access into Fyralis entitlements. Alternative: tenant-wide exposure, which is too
    broad to assume.
 6. **Webhooks.** Recommend provider-free V2 verification in FF6 and polling as the complete recovery
    path; public HTTPS activation waits for deployment qualification.
 
-These decisions do not authorize real credentials, company data, model egress, Think activation or
-production deployment.
+Each later boundary must still prove the behavior before claiming it complete.
 
 ## 18. Deliberately excluded from initial V1 Fireflies certification
 

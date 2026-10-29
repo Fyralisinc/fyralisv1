@@ -7535,3 +7535,15 @@ successful recovery into a collision or change access meaning.
 Future guardrail: before composing a restartable effect worker, enumerate every input that affects
 its durable output identity. Freeze those inputs with the obligation, validate their authority and
 digest before leasing, and reject missing legacy state instead of inventing a replacement.
+
+## LRN-20261029-INGESTION-167 — One provider token can have different coverage by surface
+
+An API and its webhook system can expose different subsets under the same account. Fireflies API
+reads are bounded by what the verified principal may access, while ordinary Webhooks V2 are tied to
+meetings that principal owns. Naming the whole installation after only one surface either hides
+read breadth or invents completeness.
+
+Future guardrail: model installation coverage as the strongest claim common to its qualified
+surfaces, and record narrower per-surface behavior explicitly. Verify principal identity before
+reads, require separate proof for elevated/team-wide modes and never infer deletion from a surface
+that cannot prove complete inventory.
