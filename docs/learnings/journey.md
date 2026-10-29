@@ -6,6 +6,13 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
+- Fireflies is the next owner-selected source, but remains documentation-only at FF0. The proposed
+  architecture treats each meeting as a versioned dossier with separate human transcript,
+  participant/attendance, provider-generated analysis, access and processing layers. It specifies
+  deterministic transcript sections, honest owner-scoped versus Enterprise Super Admin coverage,
+  exact GraphQL/Webhooks V2 custody, lifecycle/access gates and a provider-free-to-live proof
+  sequence. Transcript retention, provider-analysis inclusion, media exclusion, coverage policy,
+  public-link handling and webhook activation still require project-owner approval before FF1.
 - C17A3a starts the approved mixed-content Drive completion without changing the proven Docs or
   lifecycle path. Every exact root-inventory member now receives one deterministic content-family
   manifest: Google Doc, Google Sheet, PDF, text, folder, shortcut or explicit unsupported. One
@@ -22778,3 +22785,36 @@ this boundary changes no runtime code. Repository-wide Ruff lint, strict mypy ac
 architecture, contract snapshot, changed-file format and diff checks pass. The whole-tree formatter
 remains explicitly non-green on 97 unrelated pre-existing files. No provider, credential, model or
 production infrastructure access occurred.
+
+## 2026-10-29 — FF0 specifies Fireflies as a meeting information system
+
+The next source plan was derived from current official Fireflies GraphQL and Webhooks V2
+documentation plus a read-only audit of the donor connector. The donor's shallow single-observation
+shape is not carried forward. The proposed V1 model separates human transcript, attendance,
+provider-generated summaries/action items, access and processing history inside one versioned
+meeting dossier. It uses deterministic bounded transcript sections rather than sentence-level
+Evidence or a single unbounded blob.
+
+The plan also makes source coverage explicit: a normal token is owner-scoped, while team-wide
+webhooks and privacy bypass require a separately proven Enterprise Super Admin authority. Signed
+webhooks are durable hydration hints; bounded GraphQL discovery and individual transcript reads
+remain the content authority. Fireflies summaries are useful attributed retrieval aids but never
+become human assertions merely because the provider generated them.
+
+Lifecycle accounting:
+
+- Added: one documentation-only Fireflies architecture, operation matrix, package map, fixture
+  matrix and FF1-through-live/Think gate sequence.
+- Modified: the product completion boundary table and current-position record.
+- Superseded: the donor's historical Fireflies assumptions as design authority; no donor code is
+  imported or changed.
+- Retired or deleted: nothing in the current V1 runtime.
+- Preserved: shared S3/Kafka custody, `NormalizedEnvelopeV1`, canonical Evidence, document
+  projection, guarded grounding, sole readiness writer, authorization and existing Think batching.
+- No change: source code, schemas, migrations, configuration, tests, credentials, provider access,
+  production infrastructure, Object semantics or Think.
+- Pending: six named project-owner decisions before FF1; live provider and Think remain independent
+  later authorizations.
+
+Validation: official provider documentation was rechecked on 2026-10-29; repository diff and link
+structure were reviewed. This boundary makes no executable or provider-compatibility claim.
