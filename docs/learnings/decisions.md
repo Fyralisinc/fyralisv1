@@ -12440,3 +12440,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable-PostgreSQL priority/restart/pagination/absence tests, exact index-custody
   assertions, webhook partial-publish recovery, composed raw-to-authorized-Evidence proof with an
   empty Think outbox and the content-free 2,000-meeting representative-load receipt.
+
+## DEC-20261029-472 — Preserve mailbox-local Gmail occurrences and fuse duplicates only at retrieval
+
+- Status: accepted as GM0 architecture direction; executable behavior remains subject to its own
+  local and live gates.
+- Context: one delivered email may exist in several selected mailboxes with different Gmail IDs,
+  labels, lifecycle and access. Gmail thread IDs are also mailbox-local, while RFC address and
+  message headers are sender-controlled. Collapsing these copies canonically would erase custody
+  and could broaden access; treating every copy as unrelated would add retrieval noise.
+- Decision: make `(installation generation, mailbox, Gmail message ID)` the canonical occurrence
+  identity, bind it to one mailbox-local Thread Object and preserve attachments as exact children.
+  Treat RFC `Message-ID` plus normalized content digest only as a guarded retrieval-fusion key.
+  Default visibility to the mailbox owner; administrator acquisition, header recipients and
+  domain-wide delegation do not themselves grant Fyralis read access. Use exact Gmail history as
+  the lifecycle source, with bounded full resync after an expired cursor and no deletion inference
+  from list absence or ambiguous `403`/`404`.
+- Consequences: custody, revocation and audit remain correct for each mailbox while authorized
+  retrieval can suppress repeated copies. Thread assembly does not rewrite earlier messages, and
+  spoofed headers cannot merge Objects or principals. Provider-free boundaries must prove these
+  rules before any live source or route can be claimed.
+- Evidence required: GM1-GM8 sanitized fixtures, disposable custody/PostgreSQL lifecycle tests,
+  cross-mailbox access/retrieval tests, representative load and a separately approved live shadow.

@@ -6,6 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
+- Gmail GM0 is specified as the next selected local source boundary. Its unit is a mailbox-local
+  message occurrence bound to a mailbox-local thread, with separately custodied attachments,
+  exact-history recovery and owner-only default access. Repeated copies may fuse only during
+  authorized retrieval; admin acquisition and message headers never broaden access. No Gmail code,
+  credentials, provider reads, runtime role, route or Think behavior exists yet.
 - Fireflies FF8-local is complete. Shared fenced acquisition now runs bounded live overlap and
   historical windows, custodies exact transcript-index request/response lineage before cursor
   advancement, resumes after custody without page refetch and never treats inaccessible absence as
@@ -23163,3 +23168,33 @@ stopped at 7% after reproducing the known missing
 `artifacts/evaluation/phase9-long-horizon-v3/manifest.json` baseline failure; it is explicitly
 non-green and incomplete, not an FF8 regression. The last completed broad baseline remains 159
 unrelated retained-artifact/environment failures; FF8 does not relabel it green.
+
+## 2026-10-29 — GM0 specifies Gmail as mailbox-scoped communication evidence
+
+Current official Gmail API documentation and the existing Fyralis document, custody, acquisition,
+Object, authorization, retrieval and Think contracts were reconciled before implementation. The
+key design correction is that Gmail has no tenant-global read stream: authorization and history are
+mailbox-specific, an administrator login alone does not grant other mailboxes, and domain-wide
+delegation still requires exact approved subjects. The plan therefore keeps every mailbox copy as
+an independent occurrence and permits duplicate suppression only under authorized retrieval.
+
+Lifecycle accounting:
+
+- Added: one Gmail source architecture covering authority, canonical message/thread/attachment
+  units, MIME normalization, history/full-sync convergence, access, operation matrix, fixtures,
+  proof ladder and GM1-GM8 boundaries.
+- Modified: the product execution table, current implementation position and architectural
+  decisions now select Gmail as the next provider-free source.
+- Superseded: donor or ad-hoc email assumptions as design authority only; no current runtime path.
+- Retired or deleted: nothing.
+- Preserved: all current source runtimes, shared Kafka/S3 custody, canonical Evidence, grounding,
+  sole readiness writer, retrieval and Think batching.
+- No change: runtime code, schemas, migrations, topics, dependencies, credentials, provider access,
+  routes, model calls and deployment.
+- Deferred: live organization/mailbox/OAuth-or-domain-delegation facts, restricted-scope policy,
+  quotas and lifecycle qualification remain GM-live/C19 gates already represented by the plan; no
+  implementation-only TODO is created at GM0.
+
+Validation: documentation links and repository references were checked, architecture/lint/runtime
+tests are not applicable because GM0 changes no executable surface. Diff integrity and plan-record
+consistency are the commit gate.
