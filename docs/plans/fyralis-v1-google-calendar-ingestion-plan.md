@@ -1,7 +1,7 @@
 # Fyralis V1 Google Calendar ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** CAL7-local is implemented and provider-free qualified; later boundaries remain
+- **Status:** CAL8-local is implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass
 - **Target:** Google Calendar API v3, read-only calendar and event ingestion
 - **Governing product plan:**
@@ -414,7 +414,7 @@ claim.
 | CAL5-local — locally complete | Current subject/calendar-copy authorization and visible-only duplicate fusion | Owner/subject default, ACL/visibility narrowing, disconnect/deselection/generation revocation and no stale grants |
 | CAL6-local — locally complete | CalendarList/Events/ACL convergence and exact lifecycle | Three independent token-expiry resyncs, cancellation/move/access matrix, crash replay and absence ambiguity |
 | CAL7-local — locally complete | Bounded recurring occurrence and cross-source context retrieval | Exact master/exception view, independently authorized Drive attachment and meeting context, no secret leakage |
-| CAL8-local | Governed lifecycle, watch wake-ups and representative scale | Subject-bound fairness, cursor-preserving notifications, provider-free complete path, load receipt and zero Think routes |
+| CAL8-local — locally complete | Governed lifecycle, watch wake-ups and representative scale | Subject-bound fairness, cursor-preserving notifications, provider-free complete path, load receipt and zero Think routes |
 | CAL-live | Approved live Google Calendar shadow | Exact organization, subjects, selected calendars, OAuth/DWD, scopes, ACL limits, quotas, event types and lifecycle with Think off |
 | CAL-think | Separately approved bounded model qualification | Exact subject/calendar/event scope, egress/model/cost ceiling and quality comparison |
 
@@ -523,6 +523,24 @@ Calendar exposes no exact Gmail message/thread ID; it remains unavailable until 
 provider relationship exists. Selection is bounded and deterministic and fetches no other source.
 No route, readiness, prompt, model-call or Think batching behavior changes.
 
+CAL8-local composes the provider-free acquisition path without deploying it. One worker is bound to
+one exact credential subject and may lease only that subject's pre-registered CalendarList, Events
+and ACL resources. It gives each supplied subject one bounded turn, custodies one deterministic
+governed page before lifecycle classification and advances the opaque collection cursor only after
+both are durable. The governed page contains the exact typed page plus the immutable CAL2 raw
+bundle, so a crash after custody replays without another provider read or a second response parser.
+Typed sync expiry invalidates only the leased collection and immediately resumes a bounded full
+read; ACL unreadability records a restrictive exact fact while ordinary ambiguity remains
+non-destructive.
+
+Already-authenticated watch notifications are only acceleration hints. Exact channel and provider
+resource bindings may wake one selected acquisition resource, but message numbers and resource
+states cannot alter its cursor or establish content/deletion. Duplicate, late and missed hints
+therefore degrade to the polling authority. The local representative gate processes 32 independent
+credential subjects and 96 resources with content-free duration/RSS/page/byte/mutation telemetry,
+zero model calls and zero ready routes. This proves bounded local composition, not Google quota,
+public webhook, deployed-worker or production capacity behavior.
+
 ## 14. Replacement and cleanup lifecycle
 
 ### Added by this source
@@ -552,14 +570,15 @@ No route, readiness, prompt, model-call or Think batching behavior changes.
 - Gmail/Drive/Fireflies source occurrences and their independent access; and
 - historical migrations, receipts and failed-run artifacts.
 
-### Not added through CAL7
+### Not added through CAL8
 
 No credential, live provider access, model call, Think route or production worker is added. CAL2
 adds only the raw Calendar topic to the source capability registry and disposable local topic
 manifest. CAL6 adds the exact immutable/current lifecycle schema and tenant RLS; CAL7 adds one
-already-locked RFC recurrence dependency but no persistence. No consumer or deployed source role is
-activated. Later temporary paths must name an owner, removal evidence and exact cleanup gate when
-introduced.
+already-locked RFC recurrence dependency but no persistence. CAL8 adds a provider-free governed
+worker and authenticated-boundary wake contract but no public webhook, watch registration/renewal,
+consumer service or deployed source role. Later temporary paths must name an owner, removal
+evidence and exact cleanup gate when introduced.
 
 ## 15. Deliberately excluded from initial Calendar certification
 

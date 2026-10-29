@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Google Calendar CAL7-local is complete. Each exact
+- Google Calendar CAL8-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
   enforces the exact three read-only scopes, explicit OAuth/DWD mode, credential-subject binding,
@@ -36,8 +36,14 @@ dated journey entries are append-only and preserve what happened, including mist
   access; no ACL group/domain expansion is implemented. Bounded recurrence views now overlay exact
   master/exception state without persistence, and visibility-filtered context selection can follow
   exact series/Drive links or labelled two-participant meeting hypotheses without cross-source
-  fetching. No deployed Calendar worker, watch delivery, model or Think path exists yet. CAL8-local
-  is the next implementation boundary.
+  fetching. Subject-bound governed workers now compose stable CalendarList/Events/ACL resources,
+  exact typed-plus-raw custody, lifecycle classification and cursor advancement in that order.
+  Post-custody restart performs no provider refetch; typed expiry resets only one collection and
+  already-authenticated watch notifications only wake an exact resource without changing its
+  cursor. A content-free 32-subject/96-resource local gate records zero model calls and zero ready
+  routes. No public webhook, watch registration/renewal, deployed Calendar worker, live Google,
+  model or Think path exists yet. CAL-live is the next Calendar boundary and requires external
+  organization, credential, scope, quota and selected-calendar authority.
 - Gmail GM8-local is complete for provider-free governed lifecycle/load, while GM6 and GM7 remain
   complete for unfiltered mailbox convergence and attachment documents. The disabled installation
   contract selects exact mailboxes under
@@ -23884,3 +23890,55 @@ Lifecycle accounting:
 Validation: focused recurrence/context, Calendar normalization/document/access, architecture and
 release dependency guards pass with Ruff and strict mypy. No theoretical occurrence is persisted,
 no other source is fetched and no live/provider/model claim is made.
+
+## 2026-10-29 — CAL8-local composes governed Calendar progress without activating it
+
+The executable boundary binds each worker to one configured credential subject and leases only its
+stable CalendarList, Events and ACL resources. Each page is prepared under that resource, sealed as
+an exact typed-page plus immutable CAL2 raw bundle, recorded in shared custody, classified into the
+CAL6 lifecycle ledger and only then allowed to advance its opaque cursor. A crash after custody
+replays the durable envelope without another HTTP request. Typed `410` resets only the leased
+collection and ACL unreadability creates a restrictive exact fact without guessing deletion.
+
+Already-authenticated watch deliveries now have one narrow contract: an exact channel/resource
+binding may wake one selected resource. Provider message numbers and resource-state labels cannot
+alter cursor value/version or create content facts, so polling remains the correctness authority.
+The bounded subject scheduler gives each supplied credential subject one turn and isolates typed
+source failure. A provider-free 32-subject/96-resource run records page/byte/mutation count,
+duration, peak RSS, retry and cursor-lag telemetry without source content, model calls or ready
+routes. This is local composition evidence, not a live Google or production-capacity claim.
+
+Lifecycle accounting:
+
+- Added: subject-bound governed worker/cycle receipts, stable-resource governed page envelope,
+  cursor-preserving watch binding/wake contracts, content-free load telemetry and eight focused
+  provider-free/PostgreSQL tests.
+- Modified: CAL2 custody exposes its immutable raw-bundle builder for exact reuse; Calendar package
+  exports and governing/product plans now record CAL8-local completion.
+- Superseded: request-position CAL2 commands are not used by the composed worker because governed
+  progress requires a stable resource command. CAL2's capture functions remain deliberately
+  preserved as component-level compatibility/proof APIs; no older deployed Calendar runtime exists
+  and no dual active composition was introduced.
+- Retired or deleted: nothing. Historical migrations, contracts and proofs remain intact.
+- Preserved: CAL1-CAL7 authority, normalization, Evidence/Object/access semantics, source-specific
+  lifecycle, existing retrieval/Think batching and every other connector.
+- No change: schemas/migrations, credentials, public HTTPS delivery, Google watch registration or
+  renewal, provider quotas, ACL group/domain grants, route/readiness, deployment, models or Think.
+- Deferred: CAL-live, CAL-think and C19/C20 retain their explicit gates. These are plan boundaries,
+  not postponed cleanup, so `todo.md` receives no new item.
+
+Self-review found and fixed three composition defects before commit: CalendarList pagination needed
+explicit multi-turn coverage, JSON replay needed a closed restoration step for enum/tuple contracts,
+and fixed resource-ID scheduling could starve another collection behind a long page chain. The
+final scheduler selects the subject's earliest eligible resource with a stable-ID tie-breaker, and
+tests exercise the resulting interleaving rather than assuming one-page collections or relying on
+permissive provider reparsing.
+
+Validation: all 122 selected Calendar, shared-acquisition, migration, architecture and contract
+tests complete with 115 passes and seven environment-gated skips against disposable PostgreSQL;
+zero test databases remain. Ruff lint and touched formatting pass, strict mypy passes across all
+330 source files, and standalone architecture/public-contract checks pass. The broader release
+contract remains explicitly non-green on its pre-existing migration-count expectation of 83 versus
+the accepted current baseline of 87; the other 48 selected release/upgrade checks pass. Full-tree
+formatting also remains explicitly non-green on 96 unrelated files (800 files pass). No live Google,
+public watch, deployed capacity, route or model claim is made.

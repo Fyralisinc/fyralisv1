@@ -12827,3 +12827,31 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: provider-free tests cover rule expansion, changed/cancelled overrides, hard window and
   output ceilings, exact Drive/series links, hidden/cross-source candidates, two-participant meeting
   hypotheses and rejection of address-only matching.
+
+## DEC-20261029-489 — Govern Calendar progress by stable resources and treat watches only as wake-ups
+
+- Status: accepted for local/provider-free CAL8; deployed/public watch operation and live Google
+  behavior remain later gates.
+- Context: the CAL2 component custody API identifies a page by its request position, while shared
+  governed acquisition requires one stable resource identity across the full cursor lifecycle. A
+  crash after custody must not refetch Google or require another provider-response parser. Calendar
+  watch deliveries may be duplicated, delayed or missed and therefore cannot prove content,
+  deletion or completed progress.
+- Decision: bind each worker to exactly one credential subject and lease only that subject's stable
+  CalendarList, Events and ACL resources, selecting the earliest eligible subject-local resource
+  with stable identity as the tie-breaker. For the composed path, seal one governed page containing
+  the exact typed page and immutable CAL2 raw bundle under the stable resource command; classify its
+  local lifecycle version before cursor advancement and replay that envelope after a crash. Reset
+  only the leased collection on its typed `410`. Accept watch notifications only after an external
+  authentication boundary and exact channel/resource binding, and use them solely to make the
+  existing resource eligible without changing its cursor.
+- Consequences: polling remains authoritative, subjects and collections cannot steal each other's
+  work, post-custody restart performs no provider read and notification loss delays rather than
+  loses work. The CAL2 capture functions remain a proven component API, but no composed worker uses
+  their request-position command; there was no older deployed Calendar runtime to migrate. Public
+  webhook authentication, channel creation/renewal, Google quota behavior, routes and Think remain
+  absent.
+- Evidence: disposable-PostgreSQL and loopback tests cover independent collection progress,
+  subject-bounded turns, exact lifecycle convergence, post-custody replay, ACL unreadability,
+  isolated sync expiry, binding substitution, cursor-preserving wake-up, zero routes/model calls
+  and content-free 32-subject/96-resource telemetry.

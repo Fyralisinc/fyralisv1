@@ -7708,3 +7708,15 @@ Future guardrail: bind every derived access/lifecycle snapshot to tenant, source
 installation, immutable generation and authority digest as well as the source item. Revalidate the
 current installation on reads, not only writes, and reject structurally valid snapshots whose full
 authority differs from the stored occurrence.
+
+## LRN-20261029-INGESTION-182 — Governed restart custody must bind stable work and replay typed facts
+
+A component capture keyed by request position can safely preserve exact bytes, but it cannot serve
+as the command identity for a governed resource whose cursor changes across many pages. Conversely,
+raw provider bytes alone force restart code either to refetch or to duplicate the provider parser.
+
+Future guardrail: keep the immutable raw provider bundle, but let the governed worker seal it beside
+the already validated typed page under the stable acquisition-resource command. On restart, verify
+authority, resource and both digests, restore the exact typed contract, reapply idempotent lifecycle
+facts and only then advance the cursor. Preserve older component custody APIs only when they have no
+active competing runtime path, and state that lifecycle explicitly.

@@ -65,6 +65,29 @@ class _GoogleCalendarCustodyPage:
         self.raw_digest = hashlib.sha256(self.raw_response).hexdigest()
 
 
+def google_calendar_raw_page_bundle_v1(
+    configuration: GoogleCalendarInstallationConfigV1,
+    credential_subject: str,
+    page: _Page,
+    *,
+    collection: _Collection,
+    calendar_id: str | None,
+    requested_page_token: str | None = None,
+    requested_sync_token: str | None = None,
+) -> bytes:
+    """Build the immutable CAL2 bundle without performing custody I/O."""
+
+    return _GoogleCalendarCustodyPage(
+        configuration,
+        collection=collection,
+        credential_subject=credential_subject,
+        calendar_id=calendar_id,
+        requested_page_token=requested_page_token,
+        requested_sync_token=requested_sync_token,
+        page=page,
+    ).raw_response
+
+
 def capture_google_calendar_list_page_v1(
     configuration: GoogleCalendarInstallationConfigV1,
     credential_subject: str,
