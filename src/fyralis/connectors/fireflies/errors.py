@@ -16,3 +16,7 @@ class FirefliesMalformedResponse(FirefliesAcquisitionError):
 
 class FirefliesGraphQLError(FirefliesAcquisitionError):
     pass
+
+
+class FirefliesNormalizationError(Exception):
+    """Safe deterministic normalization failure; messages exclude provider content."""

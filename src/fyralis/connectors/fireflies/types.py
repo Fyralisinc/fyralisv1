@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ipaddress
 import unicodedata
+from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
@@ -112,3 +113,117 @@ class FirefliesTranscriptHydrationV1(Contract):
 class FirefliesTranscriptCaptureResultV1(Contract):
     hydration: FirefliesTranscriptHydrationV1
     receipt: RawCustodyReceiptV2
+
+
+class FirefliesNormalizationLimitsV1(Contract):
+    max_sentences: Annotated[int, Field(ge=1, le=1_000_000)] = 100_000
+    max_sections: Annotated[int, Field(ge=1, le=100_000)] = 10_000
+    max_section_characters: Annotated[int, Field(ge=256, le=100_000)] = 8_000
+    max_section_duration_seconds: Annotated[float, Field(ge=1, le=86_400)] = 1_800
+
+
+class FirefliesMeetingAttendeeV1(Contract):
+    display_name: str | None
+    email: str | None
+    phone_number: str | None
+    name: str | None
+    location: str | None
+
+
+class FirefliesMeetingAttendanceV1(Contract):
+    name: str | None
+    join_time_seconds: float
+    leave_time_seconds: float
+
+
+class FirefliesMeetingSpeakerV1(Contract):
+    speaker_id: int | None
+    name: str | None
+
+
+class FirefliesMeetingSentenceV1(Contract):
+    index: int = Field(ge=0)
+    speaker_id: int | None
+    speaker_name: str | None
+    text: str
+    raw_text: str | None
+    start_time_seconds: float = Field(ge=0)
+    end_time_seconds: float = Field(ge=0)
+
+
+class FirefliesMeetingHeaderV1(Contract):
+    title: str
+    organizer_email: str | None
+    provider_user_id: str | None
+    provider_user_email: str | None
+    provider_user_name: str | None
+    participant_emails: tuple[str, ...]
+    fireflies_user_emails: tuple[str, ...]
+    workspace_user_emails: tuple[str, ...]
+    attendees: tuple[FirefliesMeetingAttendeeV1, ...]
+    attendance: tuple[FirefliesMeetingAttendanceV1, ...]
+    meeting_started_at: datetime
+    duration_minutes: float
+    calendar_series_id: str | None
+    calendar_occurrence_id: str | None
+    calendar_type: str | None
+    meeting_link: str | None
+    transcript_url: str | None
+    channel_ids: tuple[str, ...]
+    privacy: str | None
+    summary_status: Literal["processing", "processed", "failed", "skipped"]
+    fred_joined: bool
+    silent_meeting: bool
+    is_live: bool
+
+
+class FirefliesTranscriptSectionV1(Contract):
+    ordinal: int = Field(ge=0)
+    section_id: NonBlank
+    section_revision_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    first_sentence_index: int = Field(ge=0)
+    last_sentence_index: int = Field(ge=0)
+    start_time_seconds: float = Field(ge=0)
+    end_time_seconds: float = Field(ge=0)
+    speaker_labels: tuple[str, ...]
+    content: NonBlank
+    raw_content: str | None
+    previous_section_id: str | None
+    next_section_id: str | None
+
+
+class FirefliesProviderAnalysisV1(Contract):
+    content_authority: Literal["provider_generated_analysis"] = "provider_generated_analysis"
+    generated_by: Literal["fireflies"] = "fireflies"
+    derived_from_transcript_revision_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    keywords: str | None
+    action_items: str | None
+    outline: str | None
+    overview: str | None
+    shorthand_bullet: str | None
+    notes: str | None
+    gist: str | None
+    bullet_gist: str | None
+    short_summary: str | None
+    short_overview: str | None
+    meeting_type: str | None
+    topics_discussed: tuple[str, ...]
+    transcript_chapters: tuple[str, ...]
+
+
+class FirefliesMeetingDossierV1(Contract):
+    schema_version: Literal["fireflies-meeting-dossier-v1"] = "fireflies-meeting-dossier-v1"
+    transcript_id: NonBlank
+    installation_generation: PositiveInteger
+    discovered_created_at_milliseconds: int = Field(ge=0)
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    provider_response_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    raw_capture_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    header: FirefliesMeetingHeaderV1
+    speakers: tuple[FirefliesMeetingSpeakerV1, ...]
+    sentences: tuple[FirefliesMeetingSentenceV1, ...]
+    transcript_sections: tuple[FirefliesTranscriptSectionV1, ...]
+    provider_analysis: FirefliesProviderAnalysisV1 | None
+    transcript_revision_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    analysis_revision_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None
+    dossier_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]

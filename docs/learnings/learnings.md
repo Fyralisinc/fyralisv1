@@ -7557,3 +7557,14 @@ from that runtime catalog, leaving an accepted producer without a deployable top
 Future guardrail: make active source/stage pairs explicit, reject unimplemented pairs, and compare
 the runtime catalog with disposable infrastructure whenever a source first crosses Kafka. Prove at
 least one exact provider-shaped record through the real local object-store and broker adapters.
+
+## LRN-20261029-INGESTION-169 — Redundant source clocks are consistency checks, not choices
+
+A sanitized Fireflies fixture carried three supposed representations of the same meeting start but
+one epoch value differed from the ISO timestamp. Choosing any one silently would make revision and
+ordering behavior depend on an arbitrary field while hiding bad source custody.
+
+Future guardrail: when a provider supplies redundant identity, time or revision facts, normalize
+their representation and require agreement before canonicalization. Correct an inconsistent test
+fixture rather than weakening the production check; quarantine inconsistent live input instead of
+guessing which field is authoritative.

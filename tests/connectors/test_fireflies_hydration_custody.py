@@ -98,7 +98,7 @@ def _mock_graphql(
 def _reference() -> FirefliesTranscriptReferenceV1:
     return FirefliesTranscriptReferenceV1(
         transcript_id="meeting-synthetic-001",
-        created_at_milliseconds=1_793_228_400_000,
+        created_at_milliseconds=1_793_214_000_000,
     )
 
 

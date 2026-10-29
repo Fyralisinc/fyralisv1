@@ -6,14 +6,14 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Fireflies FF2-local is complete. The FF1 principal-bound discovery contract now hydrates each
-  discovered transcript through one modern stable-field query, rejects substituted or partial
-  resources and omits volatile audio/video URLs and plan-gated analytics/apps. One deterministic
-  raw capture record preserves exact provider bytes, response/query digests, exact variables,
-  discovery time and installation authority, then reuses shared V2 S3/Kafka custody on the sole
-  active Fireflies raw topic. Duplicate, partial broker failure, generation change and disposable
-  MinIO/Kafka round-trip proof pass. Semantic normalization, Evidence, access conversion, webhooks,
-  live credentials and Think remain outside FF2.
+- Fireflies FF3-local is complete. Exact FF2 captures now normalize into one typed meeting dossier
+  with separate meeting/attendance metadata, human transcript sentences, bounded stable-span
+  transcript sections and explicitly attributed provider analysis. Transcript, provider-analysis
+  and whole-dossier revisions are independent; exact authority, provider-response and raw-capture
+  digests remain attached as custody lineage. Replay, Unicode, long-duration, local-edit,
+  recurring-occurrence, missing-speaker, nullable-provider and redundant-clock tests pass.
+  NormalizedEnvelope/Evidence projection, Meeting Objects, access conversion, webhooks, live
+  credentials and Think remain outside FF3.
 - C17A3a starts the approved mixed-content Drive completion without changing the proven Docs or
   lifecycle path. Every exact root-inventory member now receives one deterministic content-family
   manifest: Google Doc, Google Sheet, PDF, text, folder, shortcut or explicit unsupported. One
@@ -22902,3 +22902,42 @@ Ruff lint and strict mypy across 298 source files pass. The full suite remains e
 with the same 122 baseline failures in stale migration/recovery expectations and absent retained
 evaluation artifacts; every Fireflies test passes. Whole-tree formatting also remains non-green on
 101 pre-existing files, while every changed Python file is formatted.
+
+## 2026-10-29 — FF3-local normalizes Fireflies meetings without inventing Evidence
+
+Tests were written first for typed meeting dossiers, attributed Fireflies analysis, bounded long
+Unicode transcripts, stable local-edit spans, recurring occurrences, timezone equivalence, missing
+speakers, summary-later states, exact-custody replay and malformed lineage. The smallest pure
+normalizer now revalidates the FF2 capture, normalizes source text to NFC, preserves exact human
+sentence/timing structure and emits character- and duration-bounded adjacent sections. Provider
+analysis remains separate from human speech, and semantic revisions remain stable when only exact
+JSON byte formatting changes.
+
+Review found two issues before commit. First, authority and exact provider/capture digests were
+validated but discarded; the dossier now retains them so FF4 can prove its custody lineage.
+Second, the initial normalizer bounded characters but omitted the plan's duration ceiling; the
+same deterministic sectioner now enforces both. The review also exposed an inconsistent synthetic
+epoch/ISO fixture, which was corrected rather than weakening the redundant-clock check.
+
+Lifecycle accounting:
+
+- Added: one pure normalization module, nine public meeting/dossier contracts and provider-free
+  tests for semantic, lineage, boundary and malformed cases.
+- Modified: the hydration query-digest helper and exports, one sanitized fixture and digest, the
+  public contract snapshot, Fireflies plan and implementation records.
+- Superseded: no runtime contract. The inconsistent synthetic fixture bytes are replaced; their
+  committed predecessor remains preserved in Git history.
+- Retired or deleted: no current runtime path, schema, migration or historical evidence artifact.
+- Preserved: FF1/FF2 acquisition and shared raw custody, all canonical Evidence semantics,
+  grounding, authorization, retrieval and existing Think batching.
+- No change: databases, migrations, normalized Kafka stages, Objects, access overlays, webhooks,
+  deployment configuration, credentials, provider data, model behavior or Think.
+- Deferred: no new TODO. FF4 remains the planned canonical document/Evidence boundary.
+
+Validation: the focused Fireflies/architecture/contract-snapshot set passes, as do repository-wide
+Ruff lint and strict mypy across 299 source files. The complete suite remains explicitly non-green
+with the same 122 failures reproduced in a clean detached FF2 worktree; they remain concentrated in
+stale migration/recovery and retained evaluation/script expectations, and no Fireflies test fails.
+Nine additional stale node IDs in pytest's `lastfailed` cache no longer exist at FF2 or FF3 and are
+not counted as executed failures. All changed Python files are formatted and `git diff --check`
+passes.

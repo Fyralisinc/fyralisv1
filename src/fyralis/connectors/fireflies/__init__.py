@@ -1,4 +1,7 @@
-from fyralis.connectors.fireflies.client import FirefliesGraphQLClientV1
+from fyralis.connectors.fireflies.client import (
+    FirefliesGraphQLClientV1,
+    fireflies_transcript_query_digest_v1,
+)
 from fyralis.connectors.fireflies.custody import capture_fireflies_transcript_v1
 from fyralis.connectors.fireflies.errors import (
     FirefliesAccessOrExistenceUnknown,
@@ -6,16 +9,27 @@ from fyralis.connectors.fireflies.errors import (
     FirefliesAuthenticationError,
     FirefliesGraphQLError,
     FirefliesMalformedResponse,
+    FirefliesNormalizationError,
 )
+from fyralis.connectors.fireflies.normalization import normalize_fireflies_transcript_capture_v1
 from fyralis.connectors.fireflies.types import (
     FirefliesAcquisitionLimitsV1,
     FirefliesCoverageModeV1,
     FirefliesInstallationConfigV1,
+    FirefliesMeetingAttendanceV1,
+    FirefliesMeetingAttendeeV1,
+    FirefliesMeetingDossierV1,
+    FirefliesMeetingHeaderV1,
+    FirefliesMeetingSentenceV1,
+    FirefliesMeetingSpeakerV1,
+    FirefliesNormalizationLimitsV1,
     FirefliesPrincipalV1,
+    FirefliesProviderAnalysisV1,
     FirefliesTranscriptCaptureResultV1,
     FirefliesTranscriptDiscoveryV1,
     FirefliesTranscriptHydrationV1,
     FirefliesTranscriptReferenceV1,
+    FirefliesTranscriptSectionV1,
     validate_fireflies_api_url,
 )
 
@@ -29,11 +43,23 @@ __all__ = [
     "FirefliesGraphQLError",
     "FirefliesInstallationConfigV1",
     "FirefliesMalformedResponse",
+    "FirefliesMeetingAttendanceV1",
+    "FirefliesMeetingAttendeeV1",
+    "FirefliesMeetingDossierV1",
+    "FirefliesMeetingHeaderV1",
+    "FirefliesMeetingSentenceV1",
+    "FirefliesMeetingSpeakerV1",
+    "FirefliesNormalizationError",
+    "FirefliesNormalizationLimitsV1",
     "FirefliesPrincipalV1",
+    "FirefliesProviderAnalysisV1",
     "FirefliesTranscriptCaptureResultV1",
     "FirefliesTranscriptDiscoveryV1",
     "FirefliesTranscriptHydrationV1",
     "FirefliesTranscriptReferenceV1",
+    "FirefliesTranscriptSectionV1",
     "capture_fireflies_transcript_v1",
+    "fireflies_transcript_query_digest_v1",
+    "normalize_fireflies_transcript_capture_v1",
     "validate_fireflies_api_url",
 ]

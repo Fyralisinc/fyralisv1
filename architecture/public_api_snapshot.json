@@ -4562,6 +4562,1369 @@
       "coverage_mode"
     ]
   },
+  "fyralis.connectors.fireflies.types.FirefliesMeetingAttendanceV1": {
+    "additionalProperties": false,
+    "properties": {
+      "join_time_seconds": {
+        "title": "Join Time Seconds",
+        "type": "number"
+      },
+      "leave_time_seconds": {
+        "title": "Leave Time Seconds",
+        "type": "number"
+      },
+      "name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Name"
+      }
+    },
+    "required": [
+      "name",
+      "join_time_seconds",
+      "leave_time_seconds"
+    ]
+  },
+  "fyralis.connectors.fireflies.types.FirefliesMeetingAttendeeV1": {
+    "additionalProperties": false,
+    "properties": {
+      "display_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Display Name"
+      },
+      "email": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Email"
+      },
+      "location": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Location"
+      },
+      "name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Name"
+      },
+      "phone_number": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Phone Number"
+      }
+    },
+    "required": [
+      "display_name",
+      "email",
+      "phone_number",
+      "name",
+      "location"
+    ]
+  },
+  "fyralis.connectors.fireflies.types.FirefliesMeetingDossierV1": {
+    "$defs": {
+      "FirefliesMeetingAttendanceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "join_time_seconds": {
+            "title": "Join Time Seconds",
+            "type": "number"
+          },
+          "leave_time_seconds": {
+            "title": "Leave Time Seconds",
+            "type": "number"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "name",
+          "join_time_seconds",
+          "leave_time_seconds"
+        ],
+        "title": "FirefliesMeetingAttendanceV1",
+        "type": "object"
+      },
+      "FirefliesMeetingAttendeeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "phone_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number"
+          }
+        },
+        "required": [
+          "display_name",
+          "email",
+          "phone_number",
+          "name",
+          "location"
+        ],
+        "title": "FirefliesMeetingAttendeeV1",
+        "type": "object"
+      },
+      "FirefliesMeetingHeaderV1": {
+        "additionalProperties": false,
+        "properties": {
+          "attendance": {
+            "items": {
+              "$ref": "#/$defs/FirefliesMeetingAttendanceV1"
+            },
+            "title": "Attendance",
+            "type": "array"
+          },
+          "attendees": {
+            "items": {
+              "$ref": "#/$defs/FirefliesMeetingAttendeeV1"
+            },
+            "title": "Attendees",
+            "type": "array"
+          },
+          "calendar_occurrence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendar Occurrence Id"
+          },
+          "calendar_series_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendar Series Id"
+          },
+          "calendar_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendar Type"
+          },
+          "channel_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Channel Ids",
+            "type": "array"
+          },
+          "duration_minutes": {
+            "title": "Duration Minutes",
+            "type": "number"
+          },
+          "fireflies_user_emails": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fireflies User Emails",
+            "type": "array"
+          },
+          "fred_joined": {
+            "title": "Fred Joined",
+            "type": "boolean"
+          },
+          "is_live": {
+            "title": "Is Live",
+            "type": "boolean"
+          },
+          "meeting_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Link"
+          },
+          "meeting_started_at": {
+            "format": "date-time",
+            "title": "Meeting Started At",
+            "type": "string"
+          },
+          "organizer_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organizer Email"
+          },
+          "participant_emails": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Participant Emails",
+            "type": "array"
+          },
+          "privacy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Privacy"
+          },
+          "provider_user_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider User Email"
+          },
+          "provider_user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider User Id"
+          },
+          "provider_user_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider User Name"
+          },
+          "silent_meeting": {
+            "title": "Silent Meeting",
+            "type": "boolean"
+          },
+          "summary_status": {
+            "enum": [
+              "processing",
+              "processed",
+              "failed",
+              "skipped"
+            ],
+            "title": "Summary Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "transcript_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcript Url"
+          },
+          "workspace_user_emails": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Workspace User Emails",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title",
+          "organizer_email",
+          "provider_user_id",
+          "provider_user_email",
+          "provider_user_name",
+          "participant_emails",
+          "fireflies_user_emails",
+          "workspace_user_emails",
+          "attendees",
+          "attendance",
+          "meeting_started_at",
+          "duration_minutes",
+          "calendar_series_id",
+          "calendar_occurrence_id",
+          "calendar_type",
+          "meeting_link",
+          "transcript_url",
+          "channel_ids",
+          "privacy",
+          "summary_status",
+          "fred_joined",
+          "silent_meeting",
+          "is_live"
+        ],
+        "title": "FirefliesMeetingHeaderV1",
+        "type": "object"
+      },
+      "FirefliesMeetingSentenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "end_time_seconds": {
+            "minimum": 0,
+            "title": "End Time Seconds",
+            "type": "number"
+          },
+          "index": {
+            "minimum": 0,
+            "title": "Index",
+            "type": "integer"
+          },
+          "raw_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Text"
+          },
+          "speaker_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker Id"
+          },
+          "speaker_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker Name"
+          },
+          "start_time_seconds": {
+            "minimum": 0,
+            "title": "Start Time Seconds",
+            "type": "number"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "speaker_id",
+          "speaker_name",
+          "text",
+          "raw_text",
+          "start_time_seconds",
+          "end_time_seconds"
+        ],
+        "title": "FirefliesMeetingSentenceV1",
+        "type": "object"
+      },
+      "FirefliesMeetingSpeakerV1": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "speaker_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker Id"
+          }
+        },
+        "required": [
+          "speaker_id",
+          "name"
+        ],
+        "title": "FirefliesMeetingSpeakerV1",
+        "type": "object"
+      },
+      "FirefliesProviderAnalysisV1": {
+        "additionalProperties": false,
+        "properties": {
+          "action_items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Items"
+          },
+          "bullet_gist": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bullet Gist"
+          },
+          "content_authority": {
+            "const": "provider_generated_analysis",
+            "default": "provider_generated_analysis",
+            "title": "Content Authority",
+            "type": "string"
+          },
+          "derived_from_transcript_revision_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Derived From Transcript Revision Digest",
+            "type": "string"
+          },
+          "generated_by": {
+            "const": "fireflies",
+            "default": "fireflies",
+            "title": "Generated By",
+            "type": "string"
+          },
+          "gist": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gist"
+          },
+          "keywords": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keywords"
+          },
+          "meeting_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Type"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "outline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outline"
+          },
+          "overview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overview"
+          },
+          "short_overview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Overview"
+          },
+          "short_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Summary"
+          },
+          "shorthand_bullet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shorthand Bullet"
+          },
+          "topics_discussed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Topics Discussed",
+            "type": "array"
+          },
+          "transcript_chapters": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Transcript Chapters",
+            "type": "array"
+          }
+        },
+        "required": [
+          "derived_from_transcript_revision_digest",
+          "keywords",
+          "action_items",
+          "outline",
+          "overview",
+          "shorthand_bullet",
+          "notes",
+          "gist",
+          "bullet_gist",
+          "short_summary",
+          "short_overview",
+          "meeting_type",
+          "topics_discussed",
+          "transcript_chapters"
+        ],
+        "title": "FirefliesProviderAnalysisV1",
+        "type": "object"
+      },
+      "FirefliesTranscriptSectionV1": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Content",
+            "type": "string"
+          },
+          "end_time_seconds": {
+            "minimum": 0,
+            "title": "End Time Seconds",
+            "type": "number"
+          },
+          "first_sentence_index": {
+            "minimum": 0,
+            "title": "First Sentence Index",
+            "type": "integer"
+          },
+          "last_sentence_index": {
+            "minimum": 0,
+            "title": "Last Sentence Index",
+            "type": "integer"
+          },
+          "next_section_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Section Id"
+          },
+          "ordinal": {
+            "minimum": 0,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "previous_section_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Section Id"
+          },
+          "raw_content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Content"
+          },
+          "section_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Section Id",
+            "type": "string"
+          },
+          "section_revision_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Section Revision Digest",
+            "type": "string"
+          },
+          "speaker_labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Speaker Labels",
+            "type": "array"
+          },
+          "start_time_seconds": {
+            "minimum": 0,
+            "title": "Start Time Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ordinal",
+          "section_id",
+          "section_revision_digest",
+          "first_sentence_index",
+          "last_sentence_index",
+          "start_time_seconds",
+          "end_time_seconds",
+          "speaker_labels",
+          "content",
+          "raw_content",
+          "previous_section_id",
+          "next_section_id"
+        ],
+        "title": "FirefliesTranscriptSectionV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "analysis_revision_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Analysis Revision Digest"
+      },
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "discovered_created_at_milliseconds": {
+        "minimum": 0,
+        "title": "Discovered Created At Milliseconds",
+        "type": "integer"
+      },
+      "dossier_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Dossier Digest",
+        "type": "string"
+      },
+      "header": {
+        "$ref": "#/$defs/FirefliesMeetingHeaderV1"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "provider_analysis": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/FirefliesProviderAnalysisV1"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "provider_response_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Provider Response Digest",
+        "type": "string"
+      },
+      "raw_capture_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Capture Digest",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "fireflies-meeting-dossier-v1",
+        "default": "fireflies-meeting-dossier-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "sentences": {
+        "items": {
+          "$ref": "#/$defs/FirefliesMeetingSentenceV1"
+        },
+        "title": "Sentences",
+        "type": "array"
+      },
+      "speakers": {
+        "items": {
+          "$ref": "#/$defs/FirefliesMeetingSpeakerV1"
+        },
+        "title": "Speakers",
+        "type": "array"
+      },
+      "transcript_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Transcript Id",
+        "type": "string"
+      },
+      "transcript_revision_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Transcript Revision Digest",
+        "type": "string"
+      },
+      "transcript_sections": {
+        "items": {
+          "$ref": "#/$defs/FirefliesTranscriptSectionV1"
+        },
+        "title": "Transcript Sections",
+        "type": "array"
+      }
+    },
+    "required": [
+      "transcript_id",
+      "installation_generation",
+      "discovered_created_at_milliseconds",
+      "authority_digest",
+      "provider_response_digest",
+      "raw_capture_digest",
+      "header",
+      "speakers",
+      "sentences",
+      "transcript_sections",
+      "provider_analysis",
+      "transcript_revision_digest",
+      "analysis_revision_digest",
+      "dossier_digest"
+    ]
+  },
+  "fyralis.connectors.fireflies.types.FirefliesMeetingHeaderV1": {
+    "$defs": {
+      "FirefliesMeetingAttendanceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "join_time_seconds": {
+            "title": "Join Time Seconds",
+            "type": "number"
+          },
+          "leave_time_seconds": {
+            "title": "Leave Time Seconds",
+            "type": "number"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "name",
+          "join_time_seconds",
+          "leave_time_seconds"
+        ],
+        "title": "FirefliesMeetingAttendanceV1",
+        "type": "object"
+      },
+      "FirefliesMeetingAttendeeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "phone_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number"
+          }
+        },
+        "required": [
+          "display_name",
+          "email",
+          "phone_number",
+          "name",
+          "location"
+        ],
+        "title": "FirefliesMeetingAttendeeV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "attendance": {
+        "items": {
+          "$ref": "#/$defs/FirefliesMeetingAttendanceV1"
+        },
+        "title": "Attendance",
+        "type": "array"
+      },
+      "attendees": {
+        "items": {
+          "$ref": "#/$defs/FirefliesMeetingAttendeeV1"
+        },
+        "title": "Attendees",
+        "type": "array"
+      },
+      "calendar_occurrence_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Calendar Occurrence Id"
+      },
+      "calendar_series_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Calendar Series Id"
+      },
+      "calendar_type": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Calendar Type"
+      },
+      "channel_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Channel Ids",
+        "type": "array"
+      },
+      "duration_minutes": {
+        "title": "Duration Minutes",
+        "type": "number"
+      },
+      "fireflies_user_emails": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Fireflies User Emails",
+        "type": "array"
+      },
+      "fred_joined": {
+        "title": "Fred Joined",
+        "type": "boolean"
+      },
+      "is_live": {
+        "title": "Is Live",
+        "type": "boolean"
+      },
+      "meeting_link": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Meeting Link"
+      },
+      "meeting_started_at": {
+        "format": "date-time",
+        "title": "Meeting Started At",
+        "type": "string"
+      },
+      "organizer_email": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Organizer Email"
+      },
+      "participant_emails": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Participant Emails",
+        "type": "array"
+      },
+      "privacy": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Privacy"
+      },
+      "provider_user_email": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Provider User Email"
+      },
+      "provider_user_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Provider User Id"
+      },
+      "provider_user_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Provider User Name"
+      },
+      "silent_meeting": {
+        "title": "Silent Meeting",
+        "type": "boolean"
+      },
+      "summary_status": {
+        "enum": [
+          "processing",
+          "processed",
+          "failed",
+          "skipped"
+        ],
+        "title": "Summary Status",
+        "type": "string"
+      },
+      "title": {
+        "title": "Title",
+        "type": "string"
+      },
+      "transcript_url": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Transcript Url"
+      },
+      "workspace_user_emails": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Workspace User Emails",
+        "type": "array"
+      }
+    },
+    "required": [
+      "title",
+      "organizer_email",
+      "provider_user_id",
+      "provider_user_email",
+      "provider_user_name",
+      "participant_emails",
+      "fireflies_user_emails",
+      "workspace_user_emails",
+      "attendees",
+      "attendance",
+      "meeting_started_at",
+      "duration_minutes",
+      "calendar_series_id",
+      "calendar_occurrence_id",
+      "calendar_type",
+      "meeting_link",
+      "transcript_url",
+      "channel_ids",
+      "privacy",
+      "summary_status",
+      "fred_joined",
+      "silent_meeting",
+      "is_live"
+    ]
+  },
+  "fyralis.connectors.fireflies.types.FirefliesMeetingSentenceV1": {
+    "additionalProperties": false,
+    "properties": {
+      "end_time_seconds": {
+        "minimum": 0,
+        "title": "End Time Seconds",
+        "type": "number"
+      },
+      "index": {
+        "minimum": 0,
+        "title": "Index",
+        "type": "integer"
+      },
+      "raw_text": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Raw Text"
+      },
+      "speaker_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Speaker Id"
+      },
+      "speaker_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Speaker Name"
+      },
+      "start_time_seconds": {
+        "minimum": 0,
+        "title": "Start Time Seconds",
+        "type": "number"
+      },
+      "text": {
+        "title": "Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "index",
+      "speaker_id",
+      "speaker_name",
+      "text",
+      "raw_text",
+      "start_time_seconds",
+      "end_time_seconds"
+    ]
+  },
+  "fyralis.connectors.fireflies.types.FirefliesMeetingSpeakerV1": {
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Name"
+      },
+      "speaker_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Speaker Id"
+      }
+    },
+    "required": [
+      "speaker_id",
+      "name"
+    ]
+  },
+  "fyralis.connectors.fireflies.types.FirefliesNormalizationLimitsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "max_section_characters": {
+        "default": 8000,
+        "maximum": 100000,
+        "minimum": 256,
+        "title": "Max Section Characters",
+        "type": "integer"
+      },
+      "max_section_duration_seconds": {
+        "default": 1800,
+        "maximum": 86400,
+        "minimum": 1,
+        "title": "Max Section Duration Seconds",
+        "type": "number"
+      },
+      "max_sections": {
+        "default": 10000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Sections",
+        "type": "integer"
+      },
+      "max_sentences": {
+        "default": 100000,
+        "maximum": 1000000,
+        "minimum": 1,
+        "title": "Max Sentences",
+        "type": "integer"
+      }
+    },
+    "required": []
+  },
   "fyralis.connectors.fireflies.types.FirefliesPrincipalV1": {
     "additionalProperties": false,
     "properties": {
@@ -4596,6 +5959,179 @@
       "name",
       "email",
       "is_admin"
+    ]
+  },
+  "fyralis.connectors.fireflies.types.FirefliesProviderAnalysisV1": {
+    "additionalProperties": false,
+    "properties": {
+      "action_items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Action Items"
+      },
+      "bullet_gist": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Bullet Gist"
+      },
+      "content_authority": {
+        "const": "provider_generated_analysis",
+        "default": "provider_generated_analysis",
+        "title": "Content Authority",
+        "type": "string"
+      },
+      "derived_from_transcript_revision_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Derived From Transcript Revision Digest",
+        "type": "string"
+      },
+      "generated_by": {
+        "const": "fireflies",
+        "default": "fireflies",
+        "title": "Generated By",
+        "type": "string"
+      },
+      "gist": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Gist"
+      },
+      "keywords": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Keywords"
+      },
+      "meeting_type": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Meeting Type"
+      },
+      "notes": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Notes"
+      },
+      "outline": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Outline"
+      },
+      "overview": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Overview"
+      },
+      "short_overview": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Short Overview"
+      },
+      "short_summary": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Short Summary"
+      },
+      "shorthand_bullet": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Shorthand Bullet"
+      },
+      "topics_discussed": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Topics Discussed",
+        "type": "array"
+      },
+      "transcript_chapters": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Transcript Chapters",
+        "type": "array"
+      }
+    },
+    "required": [
+      "derived_from_transcript_revision_digest",
+      "keywords",
+      "action_items",
+      "outline",
+      "overview",
+      "shorthand_bullet",
+      "notes",
+      "gist",
+      "bullet_gist",
+      "short_summary",
+      "short_overview",
+      "meeting_type",
+      "topics_discussed",
+      "transcript_chapters"
     ]
   },
   "fyralis.connectors.fireflies.types.FirefliesTranscriptCaptureResultV1": {
@@ -4957,6 +6493,109 @@
     "required": [
       "transcript_id",
       "created_at_milliseconds"
+    ]
+  },
+  "fyralis.connectors.fireflies.types.FirefliesTranscriptSectionV1": {
+    "additionalProperties": false,
+    "properties": {
+      "content": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Content",
+        "type": "string"
+      },
+      "end_time_seconds": {
+        "minimum": 0,
+        "title": "End Time Seconds",
+        "type": "number"
+      },
+      "first_sentence_index": {
+        "minimum": 0,
+        "title": "First Sentence Index",
+        "type": "integer"
+      },
+      "last_sentence_index": {
+        "minimum": 0,
+        "title": "Last Sentence Index",
+        "type": "integer"
+      },
+      "next_section_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Next Section Id"
+      },
+      "ordinal": {
+        "minimum": 0,
+        "title": "Ordinal",
+        "type": "integer"
+      },
+      "previous_section_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Previous Section Id"
+      },
+      "raw_content": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Raw Content"
+      },
+      "section_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Section Id",
+        "type": "string"
+      },
+      "section_revision_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Section Revision Digest",
+        "type": "string"
+      },
+      "speaker_labels": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Speaker Labels",
+        "type": "array"
+      },
+      "start_time_seconds": {
+        "minimum": 0,
+        "title": "Start Time Seconds",
+        "type": "number"
+      }
+    },
+    "required": [
+      "ordinal",
+      "section_id",
+      "section_revision_digest",
+      "first_sentence_index",
+      "last_sentence_index",
+      "start_time_seconds",
+      "end_time_seconds",
+      "speaker_labels",
+      "content",
+      "raw_content",
+      "previous_section_id",
+      "next_section_id"
     ]
   },
   "fyralis.connectors.github.pull_context.GitHubPullCodeContextCustodyReceiptV1": {

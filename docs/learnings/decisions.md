@@ -12314,3 +12314,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   with no speculative Fireflies consumers or application roles.
 - Evidence: topic-catalog and local-deployment regressions, real disposable Kafka topic creation,
   and an exact Fireflies mock-provider to MinIO/Kafka custody round trip.
+
+## DEC-20261029-466 — Version human transcript and provider analysis independently
+
+- Status: accepted for local/provider-free FF3; Evidence projection and live provider behavior
+  remain open.
+- Context: Fireflies can regenerate a summary without changing human transcript text, while a user
+  can correct one transcript passage without changing unrelated passages. A single opaque meeting
+  revision would rewrite too much current state and could present Fireflies analysis as speech.
+- Decision: normalize one typed meeting dossier, but assign separate transcript and provider-analysis
+  revision digests. Derive transcript-section identity from transcript ID plus exact sentence-index
+  span, and derive its revision from the displayed/raw text, speaker and timing records in that
+  span. Keep provider-generated analysis explicitly attributed and bind it to the exact transcript
+  revision it summarizes. Bind the dossier to exact authority, provider-response and raw-capture
+  digests without including byte formatting in semantic revision identity.
+- Consequences: a summary-only change leaves transcript revisions stable; a local edit can replace
+  only affected stable spans; exact custody remains auditable without making inconsequential JSON
+  formatting a semantic change. FF4 must preserve these distinctions when creating Evidence.
+- Evidence: deterministic long/edited/Unicode/recurring/missing-speaker tests, independent summary
+  revision tests, exact-custody-versus-semantic replay tests and the public contract snapshot.

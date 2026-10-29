@@ -558,11 +558,13 @@ load is not a deployed throughput claim.
 Each boundary is one reviewable local commit. Tests precede its smallest implementation. FF-live
 and FF-think are separate gates; live source access does not authorize model egress.
 
-Implementation status on 2026-10-29: FF1-local and FF2-local are complete. FF2 activates only
+Implementation status on 2026-10-29: FF1-local through FF3-local are complete. FF2 activates only
 `fyralis.v1.raw.fireflies`; normalized/control/DLQ Fireflies topics remain absent until a boundary
-implements their producers and consumers. The exact raw record includes the stable transcript
-field set needed by FF3 while intentionally excluding expiring media URLs and plan-gated analytics
-or arbitrary AI App output.
+implements their producers and consumers. FF3 revalidates exact custody and produces a typed
+meeting dossier with bounded transcript sections, separately attributed provider analysis and
+independent transcript/analysis/dossier revisions. No `NormalizedEnvelopeV1`, canonical Evidence,
+Object, authorization or readiness effect exists yet. Expiring media URLs, plan-gated analytics
+and arbitrary AI App output remain excluded.
 
 ## 17. Approved architectural defaults
 

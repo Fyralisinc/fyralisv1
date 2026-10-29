@@ -151,6 +151,10 @@ _TRANSCRIPT_FIELDS = frozenset(
 )
 
 
+def fireflies_transcript_query_digest_v1() -> str:
+    return hashlib.sha256(_TRANSCRIPT_QUERY.encode()).hexdigest()
+
+
 def _exact_object(value: object, *, fields: frozenset[str], label: str) -> dict[str, object]:
     if type(value) is not dict or frozenset(value) != fields:
         raise FirefliesMalformedResponse(f"Fireflies returned malformed {label}")
@@ -386,7 +390,7 @@ class FirefliesGraphQLClientV1:
             installation_generation=self._configuration.installation_generation,
             transcript_id=transcript_id,
             discovered_created_at_milliseconds=reference.created_at_milliseconds,
-            query_digest=hashlib.sha256(_TRANSCRIPT_QUERY.encode()).hexdigest(),
+            query_digest=fireflies_transcript_query_digest_v1(),
             variables=variables,
             provider_response=response.raw,
             provider_response_digest=hashlib.sha256(response.raw).hexdigest(),
