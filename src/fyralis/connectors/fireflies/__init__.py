@@ -1,4 +1,5 @@
 from fyralis.connectors.fireflies.client import FirefliesGraphQLClientV1
+from fyralis.connectors.fireflies.custody import capture_fireflies_transcript_v1
 from fyralis.connectors.fireflies.errors import (
     FirefliesAccessOrExistenceUnknown,
     FirefliesAcquisitionError,
@@ -11,7 +12,9 @@ from fyralis.connectors.fireflies.types import (
     FirefliesCoverageModeV1,
     FirefliesInstallationConfigV1,
     FirefliesPrincipalV1,
+    FirefliesTranscriptCaptureResultV1,
     FirefliesTranscriptDiscoveryV1,
+    FirefliesTranscriptHydrationV1,
     FirefliesTranscriptReferenceV1,
     validate_fireflies_api_url,
 )
@@ -27,7 +30,10 @@ __all__ = [
     "FirefliesInstallationConfigV1",
     "FirefliesMalformedResponse",
     "FirefliesPrincipalV1",
+    "FirefliesTranscriptCaptureResultV1",
     "FirefliesTranscriptDiscoveryV1",
+    "FirefliesTranscriptHydrationV1",
     "FirefliesTranscriptReferenceV1",
+    "capture_fireflies_transcript_v1",
     "validate_fireflies_api_url",
 ]

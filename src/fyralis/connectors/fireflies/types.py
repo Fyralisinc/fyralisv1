@@ -3,12 +3,13 @@ from __future__ import annotations
 import ipaddress
 import unicodedata
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator
 
 from fyralis.connectors.http import EnvironmentSecretReferenceV1, SourceHttpLimitsV1
+from fyralis.connectors.runtime.types import RawCustodyReceiptV2
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=4096, pattern=r"\S")]
@@ -95,3 +96,19 @@ class FirefliesTranscriptReferenceV1(Contract):
 class FirefliesTranscriptDiscoveryV1(Contract):
     transcripts: tuple[FirefliesTranscriptReferenceV1, ...]
     pages: Annotated[int, Field(ge=1)]
+
+
+class FirefliesTranscriptHydrationV1(Contract):
+    installation_generation: PositiveInteger
+    transcript_id: NonBlank
+    discovered_created_at_milliseconds: Annotated[int, Field(ge=0)]
+    operation_name: Literal["FyralisFirefliesTranscriptV1"] = "FyralisFirefliesTranscriptV1"
+    query_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    variables: dict[str, str]
+    provider_response: bytes
+    provider_response_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
+class FirefliesTranscriptCaptureResultV1(Contract):
+    hydration: FirefliesTranscriptHydrationV1
+    receipt: RawCustodyReceiptV2

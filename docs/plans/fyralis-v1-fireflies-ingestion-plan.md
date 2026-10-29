@@ -558,6 +558,12 @@ load is not a deployed throughput claim.
 Each boundary is one reviewable local commit. Tests precede its smallest implementation. FF-live
 and FF-think are separate gates; live source access does not authorize model egress.
 
+Implementation status on 2026-10-29: FF1-local and FF2-local are complete. FF2 activates only
+`fyralis.v1.raw.fireflies`; normalized/control/DLQ Fireflies topics remain absent until a boundary
+implements their producers and consumers. The exact raw record includes the stable transcript
+field set needed by FF3 while intentionally excluding expiring media URLs and plan-gated analytics
+or arbitrary AI App output.
+
 ## 17. Approved architectural defaults
 
 The project/change owner's 2026-10-29 instruction to begin implementation accepted these defaults

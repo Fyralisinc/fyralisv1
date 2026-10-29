@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import math
 import time
 from collections.abc import Callable, Mapping, Sequence
@@ -18,6 +19,7 @@ from fyralis.connectors.fireflies.types import (
     FirefliesInstallationConfigV1,
     FirefliesPrincipalV1,
     FirefliesTranscriptDiscoveryV1,
+    FirefliesTranscriptHydrationV1,
     FirefliesTranscriptReferenceV1,
 )
 from fyralis.connectors.http import (
@@ -25,6 +27,7 @@ from fyralis.connectors.http import (
     SourceAuthenticationError,
     SourceHttpClient,
     SourceHttpError,
+    SourceJsonResponseV1,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
 )
@@ -64,6 +67,88 @@ query FyralisFirefliesTranscriptsV1(
   }
 }
 """
+
+_TRANSCRIPT_QUERY = """\
+query FyralisFirefliesTranscriptV1($transcriptId: String!) {
+  transcript(id: $transcriptId) {
+    id
+    title
+    organizer_email
+    user { user_id email name }
+    speakers { id name }
+    transcript_url
+    participants
+    fireflies_users
+    workspace_users
+    duration
+    dateString
+    date
+    sentences {
+      index
+      speaker_name
+      speaker_id
+      text
+      raw_text
+      start_time
+      end_time
+    }
+    meeting_attendees { displayName email phoneNumber name location }
+    meeting_attendance { name join_time leave_time }
+    calendar_id
+    cal_id
+    calendar_type
+    summary {
+      action_items
+      keywords
+      outline
+      overview
+      shorthand_bullet
+      notes
+      gist
+      bullet_gist
+      short_summary
+      short_overview
+      meeting_type
+      topics_discussed
+      transcript_chapters
+    }
+    meeting_info { fred_joined silent_meeting summary_status }
+    meeting_link
+    channels { id title is_private }
+    privacy
+    is_live
+  }
+}
+"""
+
+_TRANSCRIPT_FIELDS = frozenset(
+    {
+        "id",
+        "title",
+        "organizer_email",
+        "user",
+        "speakers",
+        "transcript_url",
+        "participants",
+        "fireflies_users",
+        "workspace_users",
+        "duration",
+        "dateString",
+        "date",
+        "sentences",
+        "meeting_attendees",
+        "meeting_attendance",
+        "calendar_id",
+        "cal_id",
+        "calendar_type",
+        "summary",
+        "meeting_info",
+        "meeting_link",
+        "channels",
+        "privacy",
+        "is_live",
+    }
+)
 
 
 def _exact_object(value: object, *, fields: frozenset[str], label: str) -> dict[str, object]:
@@ -169,6 +254,10 @@ class FirefliesGraphQLClientV1:
             f"api_url={self._configuration.api_url!r}, credential=**********)"
         )
 
+    @property
+    def configuration(self) -> FirefliesInstallationConfigV1:
+        return self._configuration
+
     def verify_principal(self) -> FirefliesPrincipalV1:
         payload = self._execute(
             operation_name="FyralisFirefliesPrincipalV1",
@@ -272,6 +361,37 @@ class FirefliesGraphQLClientV1:
                 )
         raise FirefliesAcquisitionError("Fireflies transcript-page bound exhausted")
 
+    def hydrate_transcript(
+        self, reference: FirefliesTranscriptReferenceV1
+    ) -> FirefliesTranscriptHydrationV1:
+        """Fetch one complete, stable-field transcript response for exact raw custody."""
+
+        self.verify_principal()
+        variables = {"transcriptId": reference.transcript_id}
+        response = self._execute_response(
+            operation_name="FyralisFirefliesTranscriptV1",
+            query=_TRANSCRIPT_QUERY,
+            variables=variables,
+        )
+        transcript = _graphql_data(response.payload, field="transcript")
+        item = _exact_object(
+            transcript,
+            fields=_TRANSCRIPT_FIELDS,
+            label="transcript fields",
+        )
+        transcript_id = _nonblank_string(item["id"], label="transcript ID")
+        if transcript_id != reference.transcript_id:
+            raise FirefliesMalformedResponse("Fireflies returned a substituted transcript ID")
+        return FirefliesTranscriptHydrationV1(
+            installation_generation=self._configuration.installation_generation,
+            transcript_id=transcript_id,
+            discovered_created_at_milliseconds=reference.created_at_milliseconds,
+            query_digest=hashlib.sha256(_TRANSCRIPT_QUERY.encode()).hexdigest(),
+            variables=variables,
+            provider_response=response.raw,
+            provider_response_digest=hashlib.sha256(response.raw).hexdigest(),
+        )
+
     def _execute(
         self,
         *,
@@ -279,6 +399,19 @@ class FirefliesGraphQLClientV1:
         query: str,
         variables: Mapping[str, object],
     ) -> dict[str, object]:
+        return self._execute_response(
+            operation_name=operation_name,
+            query=query,
+            variables=variables,
+        ).payload
+
+    def _execute_response(
+        self,
+        *,
+        operation_name: str,
+        query: str,
+        variables: Mapping[str, object],
+    ) -> SourceJsonResponseV1:
         if not self._configuration.enabled:
             raise FirefliesAcquisitionError("Fireflies connector is disabled")
         try:
@@ -300,4 +433,4 @@ class FirefliesGraphQLClientV1:
             raise FirefliesMalformedResponse("Fireflies returned malformed JSON") from error
         except SourceHttpError as error:
             raise FirefliesAcquisitionError(str(error).replace("source", "Fireflies", 1)) from error
-        return response.payload
+        return response

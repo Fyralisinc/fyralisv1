@@ -7547,3 +7547,13 @@ Future guardrail: model installation coverage as the strongest claim common to i
 surfaces, and record narrower per-surface behavior explicitly. Verify principal identity before
 reads, require separate proof for elevated/team-wide modes and never infer deletion from a surface
 that cannot prove complete inventory.
+
+## LRN-20261029-INGESTION-168 — A source catalog should not imply unimplemented stages
+
+Adding a source to a Cartesian topic catalog silently provisions normalized, control and DLQ
+surfaces even when only raw custody exists. A separate static deployment manifest can also drift
+from that runtime catalog, leaving an accepted producer without a deployable topic.
+
+Future guardrail: make active source/stage pairs explicit, reject unimplemented pairs, and compare
+the runtime catalog with disposable infrastructure whenever a source first crosses Kafka. Prove at
+least one exact provider-shaped record through the real local object-store and broker adapters.

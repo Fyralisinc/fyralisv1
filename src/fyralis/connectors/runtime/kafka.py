@@ -18,8 +18,16 @@ from fyralis.connectors.runtime.types import (
 )
 from fyralis.foundation import Contract
 
-_SOURCES = ("github", "google_drive", "jira", "notion", "slack")
+_SOURCES = ("fireflies", "github", "google_drive", "jira", "notion", "slack")
 _STAGES = ("raw", "normalized", "control", "dlq")
+_SOURCE_STAGES = {
+    "fireflies": frozenset({"raw"}),
+    "github": frozenset(_STAGES),
+    "google_drive": frozenset(_STAGES),
+    "jira": frozenset(_STAGES),
+    "notion": frozenset(_STAGES),
+    "slack": frozenset(_STAGES),
+}
 _TOPIC_PREFIX = "fyralis.v1."
 
 
@@ -97,11 +105,24 @@ def ingestion_topic_v1(stage: str, source: str) -> str:
         raise ValueError("unknown ingestion topic stage")
     if source not in _SOURCES:
         raise ValueError("unknown ingestion topic source")
+    if stage not in _SOURCE_STAGES[source]:
+        raise ValueError("ingestion topic stage is not active for source")
     return f"{_TOPIC_PREFIX}{stage}.{source}"
 
 
 def all_ingestion_topics_v1() -> tuple[str, ...]:
-    return tuple(ingestion_topic_v1(stage, source) for stage in _STAGES for source in _SOURCES)
+    return tuple(
+        ingestion_topic_v1(stage, source)
+        for stage in _STAGES
+        for source in _SOURCES
+        if stage in _SOURCE_STAGES[source]
+    )
+
+
+def _topics_for_stage(stage: str) -> frozenset[str]:
+    return frozenset(
+        ingestion_topic_v1(stage, source) for source in _SOURCES if stage in _SOURCE_STAGES[source]
+    )
 
 
 def _common_client_config(
@@ -168,7 +189,7 @@ class KafkaConfirmedPublisher:
     def publish_confirmed(
         self, *, stream_name: str, message_key: str, message: bytes
     ) -> RawBrokerReceiptV1:
-        if stream_name not in {ingestion_topic_v1("raw", source) for source in _SOURCES}:
+        if stream_name not in _topics_for_stage("raw"):
             raise KafkaAdapterError("Kafka raw broker requires a raw topic")
         topic, partition, offset, digest = self._publish(
             stream_name=stream_name, message_key=message_key, message=message
@@ -189,9 +210,7 @@ class KafkaConfirmedPublisher:
             "control": "control",
             "dlq": "dlq",
         }[output.kind.value]
-        if output.stream_name not in {
-            ingestion_topic_v1(required_stage, source) for source in _SOURCES
-        }:
+        if output.stream_name not in _topics_for_stage(required_stage):
             raise KafkaAdapterError("Kafka topic does not match normalization output kind")
         topic, partition, offset, digest = self._publish(
             stream_name=output.stream_name,
@@ -330,9 +349,7 @@ class KafkaManualConsumer:
     ) -> None:
         if not accepted_stages or len(accepted_stages) != len(set(accepted_stages)):
             raise KafkaAdapterError("Kafka consumer declared stages are invalid")
-        accepted_topics = {
-            ingestion_topic_v1(stage, source) for stage in accepted_stages for source in _SOURCES
-        }
+        accepted_topics = set().union(*(_topics_for_stage(stage) for stage in accepted_stages))
         if not topics or any(topic not in accepted_topics for topic in topics):
             label = "raw topics" if accepted_stages == ("raw",) else "declared stages"
             raise KafkaAdapterError(f"Kafka consumer requires manifest {label}")

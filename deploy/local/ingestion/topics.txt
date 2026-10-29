@@ -1,7 +1,12 @@
+fyralis.v1.raw.fireflies
 fyralis.v1.raw.github
 fyralis.v1.normalized.github
 fyralis.v1.control.github
 fyralis.v1.dlq.github
+fyralis.v1.raw.google_drive
+fyralis.v1.normalized.google_drive
+fyralis.v1.control.google_drive
+fyralis.v1.dlq.google_drive
 fyralis.v1.raw.jira
 fyralis.v1.normalized.jira
 fyralis.v1.control.jira

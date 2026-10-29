@@ -6,13 +6,14 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Fireflies FF1-local is complete. The disabled installation contract distinguishes
-  principal-accessible from Enterprise Super Admin team coverage, stores only a secret reference
-  and requires exact API-principal verification before discovery. The read-only GraphQL client uses
-  current date/organizer/participant/channel filters, bounded offset pagination, safe shared HTTP
-  retries and strict partial/error response rejection. Sanitized digest-locked fixtures and scoped
-  architecture tests pass. Transcript hydration, raw custody, Evidence, webhooks, live credentials
-  and Think remain outside FF1.
+- Fireflies FF2-local is complete. The FF1 principal-bound discovery contract now hydrates each
+  discovered transcript through one modern stable-field query, rejects substituted or partial
+  resources and omits volatile audio/video URLs and plan-gated analytics/apps. One deterministic
+  raw capture record preserves exact provider bytes, response/query digests, exact variables,
+  discovery time and installation authority, then reuses shared V2 S3/Kafka custody on the sole
+  active Fireflies raw topic. Duplicate, partial broker failure, generation change and disposable
+  MinIO/Kafka round-trip proof pass. Semantic normalization, Evidence, access conversion, webhooks,
+  live credentials and Think remain outside FF2.
 - C17A3a starts the approved mixed-content Drive completion without changing the proven Docs or
   lifecycle path. Every exact root-inventory member now receives one deterministic content-family
   manifest: Google Doc, Google Sheet, PDF, text, folder, shortcut or explicit unsupported. One
@@ -22857,3 +22858,47 @@ changed Python files satisfy Ruff format. The unrelated whole-tree formatter rem
 122 failed in unchanged deployment/evaluation/script fixtures, principally stale migration bundle
 expectations and absent retained evaluation artifacts; no Fireflies test failed. No provider,
 credential, model or production access occurred.
+
+## 2026-10-29 — FF2-local hydrates and durably custodies exact Fireflies transcripts
+
+Tests were added first for the individual transcript query, stable high-value fields, exact provider
+bytes, request lineage, transcript substitution, partial response, duplicate replay, object-written/
+broker-failed recovery, installation-generation fencing and a disposable MinIO/Kafka round trip.
+The first test collection failed because no hydration or custody API existed. The smallest
+implementation now fetches one complete transcript only after principal verification, wraps exact
+response bytes with query/variable/discovery/authority digests and passes that record through the
+shared V2 raw-custody primitive.
+
+Review found that adding `fyralis.v1.raw.fireflies` to the old Cartesian topic catalog would also
+claim three unimplemented Fireflies stages. The catalog is now source-stage explicit: Fireflies has
+raw only, while the five previously qualified sources retain their existing stages. That review
+also reconciled the disposable topic manifest with the already accepted Google Drive topic set.
+The transcript query deliberately excludes expiring audio/video URLs, plan-gated analytics and
+arbitrary AI App output; FF3 receives transcript, speaker/timing, attendance, calendar, summary,
+processing, channel and privacy data without raw-payload volatility.
+
+Lifecycle accounting:
+
+- Added: one Fireflies custody module, two public hydration/capture contracts, one full sanitized
+  transcript fixture, six provider-free custody tests and one disposable-adapter integration test.
+- Modified: the Fireflies client/exports, public contract snapshot, Kafka source-stage catalog,
+  disposable topic manifest/README, fixture digest manifest, Fireflies plan and learning records.
+- Superseded: the Cartesian assumption that every admitted source automatically has all four Kafka
+  stages; no wire message or retained receipt is superseded.
+- Retired or deleted: no runtime producer, schema, migration, fixture history or persisted artifact.
+- Preserved: FF1 discovery behavior, shared V2 custody bytes, all canonical Evidence semantics,
+  grounding, authorization, retrieval and existing Think batching.
+- No change: databases, migrations, canonical normalization, Object resolution, readiness,
+  webhooks, production configuration, credentials, provider data or model behavior.
+- Deferred: FF3 and later remain the ordinary plan sequence. `shared_with` access conversion stays
+  fail closed until its current GraphQL shape is qualified; no incomplete access fact is emitted.
+
+Validation: the focused Fireflies, raw-custody, S3, Kafka, deployment and architecture set passes,
+with only environment-dependent tests skipped when their endpoints are absent. A fresh pinned
+disposable Kafka/MinIO stack created all twenty-one active topics and passed the exact Fireflies
+provider-to-S3/Kafka round trip; its containers, volumes and network were then removed. No live
+provider, company data, model egress, Think or production infrastructure was used. Repository-wide
+Ruff lint and strict mypy across 298 source files pass. The full suite remains explicitly non-green
+with the same 122 baseline failures in stale migration/recovery expectations and absent retained
+evaluation artifacts; every Fireflies test passes. Whole-tree formatting also remains non-green on
+101 pre-existing files, while every changed Python file is formatted.

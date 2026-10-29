@@ -9,19 +9,12 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 STACK = ROOT / "deploy" / "local" / "ingestion"
 
-KAFKA_IMAGE = (
-    "apache/kafka@sha256:"
-    "836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f"
-)
-MINIO_IMAGE = (
-    "minio/minio@sha256:"
-    "14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e"
-)
+KAFKA_IMAGE = "apache/kafka@sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f"
+MINIO_IMAGE = "minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e"
 MINIO_CLIENT_IMAGE = (
-    "minio/mc@sha256:"
-    "a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727"
+    "minio/mc@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727"
 )
-SOURCES = ("github", "jira", "notion", "slack")
+SOURCES = ("github", "google_drive", "jira", "notion", "slack")
 STAGES = ("raw", "normalized", "control", "dlq")
 
 
@@ -103,10 +96,10 @@ def test_local_topic_manifest_is_complete_unique_and_source_isolated() -> None:
         if line.strip()
     )
 
-    assert len(topics) == len(set(topics)) == len(SOURCES) * len(STAGES)
-    assert set(topics) == {
-        f"fyralis.v1.{stage}.{source}" for source in SOURCES for stage in STAGES
-    }
+    expected = {f"fyralis.v1.{stage}.{source}" for source in SOURCES for stage in STAGES}
+    expected.add("fyralis.v1.raw.fireflies")
+    assert len(topics) == len(set(topics)) == len(expected)
+    assert set(topics) == expected
 
 
 def test_minio_requires_external_synthetic_credentials_and_initializes_versioned_bucket() -> None:
@@ -115,9 +108,7 @@ def test_minio_requires_external_synthetic_credentials_and_initializes_versioned
     init_environment = services["minio-init"]["environment"]
 
     required_user = "${FYRALIS_LOCAL_MINIO_ROOT_USER:?set a synthetic local MinIO user}"
-    required_password = (
-        "${FYRALIS_LOCAL_MINIO_ROOT_PASSWORD:?set a synthetic local MinIO password}"
-    )
+    required_password = "${FYRALIS_LOCAL_MINIO_ROOT_PASSWORD:?set a synthetic local MinIO password}"
     assert minio_environment == {
         "MINIO_ROOT_USER": required_user,
         "MINIO_ROOT_PASSWORD": required_password,
@@ -156,6 +147,5 @@ def test_local_stack_contains_no_application_or_think_runtime() -> None:
         "think": False,
     }
     assert all(
-        not role["enabled"] and role["replicas"] == 0
-        for role in helm_defaults["roles"].values()
+        not role["enabled"] and role["replicas"] == 0 for role in helm_defaults["roles"].values()
     )

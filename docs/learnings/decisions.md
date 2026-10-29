@@ -12298,3 +12298,19 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   proposed `owner_scoped` name.
 - Evidence: strict provider-free principal/discovery tests, the current official Fireflies User,
   Webhooks V2 and Super Admin documentation, and the scoped architecture gate.
+
+## DEC-20261029-465 — Activate ingestion topics per implemented source stage
+
+- Status: accepted for local/provider-free FF2; deployed and production topic policy remains open.
+- Context: FF2 needs a Fireflies raw topic, but no Fireflies normalizer, control producer or DLQ
+  producer exists. The previous Cartesian source/stage catalog would provision three unused topics
+  merely because one raw producer was added. The disposable manifest had also not incorporated the
+  already accepted Google Drive topic set, so runtime and local infrastructure had drifted.
+- Decision: keep the closed topic catalog, but declare active stages per source. Existing sources
+  retain all four qualified stages; FF2 activates only `fyralis.v1.raw.fireflies`. Reconcile the
+  disposable manifest with the runtime catalog, including the already accepted Drive topics.
+- Consequences: Kafka rejects a Fireflies normalized/control/DLQ publication until a later boundary
+  actually implements that stage. The local stack provisions exactly twenty-one current topics,
+  with no speculative Fireflies consumers or application roles.
+- Evidence: topic-catalog and local-deployment regressions, real disposable Kafka topic creation,
+  and an exact Fireflies mock-provider to MinIO/Kafka custody round trip.
