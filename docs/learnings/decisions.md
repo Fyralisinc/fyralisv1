@@ -12176,3 +12176,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   deliberately preserved as an opaque storage detail; renaming it has no current semantic value.
 - Evidence: disposable PostgreSQL proves both selection kinds, idempotent replay, predecessor
   conflict, generation mismatch and payload tamper behavior.
+
+## DEC-20261029-459 — Mixed-content acquisition parks semantic limits without selecting them
+
+- Status: accepted for local/provider-free C17A3m; durable worker composition and live Google
+  behavior remain open.
+- Context: permission-fenced bytes can be durably valid while their semantic interpreter reports
+  OCR-required, encrypted, malformed, empty or configured-limit outcomes. Treating that condition
+  as a transient exception causes endless provider retries; selecting it fabricates usable content.
+- Decision: one current-file acquisition core dispatches by the exact root-inventory manifest.
+  Successful Docs or mixed normalization may advance the sole current head. A non-successful mixed
+  normalization returns a versioned parked result containing the exact normalization, file custody
+  and permission custody, with no selection or Evidence.
+- Consequences: later durable workers can terminalize and measure semantic limits without losing
+  source evidence or repeatedly reading the provider. OCR remains a separately authorized future
+  transformer and cannot silently upgrade a parked item.
+- Evidence: provider-free Docs and Sheet dispatch traverse exact current-root checks, custody and
+  current-state selection; existing bounded PDF/mixed tests prove every parked classification.

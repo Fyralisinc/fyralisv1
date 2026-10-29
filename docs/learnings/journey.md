@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-10-28
+- Last updated: 2026-10-29
 - C17A3a starts the approved mixed-content Drive completion without changing the proven Docs or
   lifecycle path. Every exact root-inventory member now receives one deterministic content-family
   manifest: Google Doc, Google Sheet, PDF, text, folder, shortcut or explicit unsupported. One
@@ -61,6 +61,12 @@ dated journey entries are append-only and preserve what happened, including mist
   returns the exact Docs or mixed selection/adaptation, so canonical `project_current` and tracked
   lifecycle continuation no longer assume Google Docs. The durable post-promotion result contracts
   still remain Docs-only and are the next lifecycle boundary.
+- C17A3m adds the smallest shared post-promotion acquisition core. It dispatches an inventory-issued
+  file to the existing Docs fence or mixed Sheet/PDF/text fence, preserves exact custody, requires
+  the durable root to remain current and selects only successfully normalized content. Non-textual,
+  encrypted, malformed or bounded-out mixed files return a versioned parked result retaining exact
+  content/permission custody instead of becoming retrying failures. Durable work-result integration
+  remains the next boundary.
 - The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
@@ -22529,3 +22535,30 @@ Validation: Docs/mixed state, canonical projection and current-authorization tes
 disposable PostgreSQL; complete Drive regression, Ruff, strict mypy, architecture and contract
 checks pass at closeout. No provider or model access occurred; the unrelated deployment-fixture
 baseline remains under C17A3d.
+
+## 2026-10-29 — C17A3m centralizes current-file acquisition dispatch
+
+One application core now replays the exact current root inventory, classifies the issued file and
+dispatches to the already-qualified Docs or Sheet/PDF/text permission-fenced read. Both paths use
+the same raw custody and durable current-selection authorities. Mixed content is normalized before
+selection: usable structure becomes the single current head, while OCR-required, encrypted,
+malformed, empty or over-limit content returns a typed parked result that retains its exact file and
+permission receipts without creating canonical Evidence.
+
+Lifecycle accounting:
+
+- Added: a versioned selected/parked acquisition result, one shared dispatch service and
+  provider-free Docs/Sheet integration tests against disposable PostgreSQL.
+- Modified: nothing in active lifecycle composition yet; this core is the next worker dependency.
+- Superseded, retired or deleted: nothing; existing Docs and mixed acquisition primitives remain
+  the exact lower-level implementations used by the new core.
+- Preserved: schemas, migrations, historical receipts, current-state CAS, projection, grounding,
+  authorization, existing Docs workers, Think and disabled deployment state.
+- No change: live provider access, credentials, OCR execution, durable post-promotion result unions,
+  model calls or production claims.
+- Deferred: worker/result/reconciliation integration of this acquisition result, representative
+  mixed-format load and live Google qualification.
+
+Validation: exact Docs and Sheet dispatch tests pass against disposable PostgreSQL; complete Drive
+regression, Ruff, strict mypy, architecture and contract checks pass at closeout. No provider or
+model access occurred; the unrelated deployment-fixture baseline remains under C17A3d.
