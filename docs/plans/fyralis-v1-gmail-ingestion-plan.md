@@ -1,7 +1,7 @@
 # Fyralis V1 Gmail ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** GM1-local through GM7-local are implemented and provider-free qualified; later boundaries remain
+- **Status:** GM1-local through GM8-local are implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass
 - **Target:** Gmail API v1, read-only mailbox ingestion
 - **Governing product plan:**
@@ -333,7 +333,7 @@ lag. Parser throughput is not deployed or provider capacity.
 | GM5-local | Mailbox occurrence authorization and cross-mailbox duplicate handling | Owner-only default, narrowing/disconnect/generation revocation, retrieval-only fusion |
 | GM6-local — locally complete for unfiltered mailbox coverage | History/full-sync convergence and exact lifecycle | Expired cursor resync, deletion/label matrix, crash replay and absence ambiguity; query/label-filtered incremental coverage remains fail-closed |
 | GM7-local — locally complete | Attachment document projection and contextual retrieval | Bounded text/PDF interpretation, typed parked children, parent/thread context, owner-only visibility and prompt-injection isolation |
-| GM8-local | Governed lifecycle and representative scale | Fairness, backfill/live recovery, watch wake-ups, load receipt and zero Think routes |
+| GM8-local — locally complete | Governed lifecycle and representative scale | Credential-bound mailbox fairness, full-sync/history recovery, authenticated-boundary push wake-ups, representative load receipt and zero Think routes |
 | GM-live | Approved live Gmail shadow | Exact organization, mailboxes, OAuth/DWD mode, scope verification, retention, quotas and lifecycle with Think off |
 | GM-think | Separately approved bounded model qualification | Exact mailbox/message scope, egress/model/cost ceiling and quality comparison |
 
@@ -383,6 +383,20 @@ Evidence. Interpreted content is marked as untrusted source material at both doc
 boundaries. Current access is mailbox-owner-only under the same installation authority as the
 parent, and contextual retrieval checks current visibility for parent and child independently.
 No schema, deployed lifecycle, route, model or Think behavior changes in GM7.
+
+GM8 pins each acquisition worker to the exact mailbox subject of its credential, so a delegated
+installation may cover many mailboxes without allowing one subject token to lease another
+mailbox. The shared lease store now supports an exact resource selector and an idempotent wake that
+changes only `next_eligible_at`; it never changes the durable cursor. A strict wrapped Pub/Sub
+payload parser and coalescer retain only the greatest history marker per mailbox after an external
+authentication boundary, then schedule the authoritative periodic/history worker sooner. Dropped
+pushes remain recoverable through polling. A bounded local cycle gives every supplied mailbox one
+turn and continues after a typed failure. Provider-free composition reaches owner-visible message
+and attachment Evidence with zero readiness or Think routes. A content-free local receipt covers
+5,000 messages across eight mailboxes, 1,250 attachment children, 200 threads and 50 duplicate-copy
+groups in 7.516 seconds at about 83.6 MiB peak RSS. This is parser/composition evidence, not live
+Google behavior or production capacity. Deployed JWT verification, watch registration/renewal,
+public delivery and live quota behavior remain TODO-20261029-099.
 
 ## 14. Replacement and cleanup lifecycle
 

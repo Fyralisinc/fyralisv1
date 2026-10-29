@@ -283,6 +283,45 @@ def test_raw_custody_resume_is_cursor_last_and_does_not_repeat_after_durable_rec
     assert objects.write_count == broker.publish_count == 1
 
 
+def test_exact_resource_leasing_and_idempotent_wakeup(
+    c4_connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    state = PostgresAcquisitionState(c4_connection_factory)
+    current = installation()
+    alpha = resource(current, resource_id="mailbox/alpha")
+    beta = resource(current, resource_id="mailbox/beta")
+    state.register_installation(current, now=NOW)
+    state.register_resource(alpha, now=NOW)
+    state.register_resource(beta, now=NOW)
+
+    leased = state.acquire_next_lease(
+        current,
+        owner_id="mailbox-beta-worker",
+        now=NOW,
+        ttl=timedelta(seconds=30),
+        resource_id=beta.resource_id,
+    )
+    assert leased.resource_id == beta.resource_id
+    state.defer_leased_resource(
+        current,
+        leased,
+        next_eligible_at=NOW + timedelta(hours=1),
+        now=NOW,
+    )
+    state.release_lease(current, leased, now=NOW)
+
+    assert state.wake_resource(current, beta, now=NOW + timedelta(minutes=1)) is True
+    assert state.wake_resource(current, beta, now=NOW + timedelta(minutes=1)) is False
+    awakened = state.acquire_next_lease(
+        current,
+        owner_id="mailbox-beta-worker",
+        now=NOW + timedelta(minutes=1),
+        ttl=timedelta(seconds=30),
+        resource_id=beta.resource_id,
+    )
+    assert awakened.resource_id == beta.resource_id
+
+
 def test_lease_loss_generation_rotation_and_capture_collision_fail_closed(
     c4_connection_factory: Callable[[], Connection[tuple[object, ...]]],
 ) -> None:

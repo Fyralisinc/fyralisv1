@@ -1,0 +1,39 @@
+{
+  "authorizes_live_gmail": false,
+  "authorizes_production_capacity": false,
+  "component_proof": {
+    "credential_bound_mailbox_leasing": true,
+    "exact_custody_replay": true,
+    "history_polling_remains_authoritative": true,
+    "mailbox_failure_isolation": true,
+    "provider_free_message_and_attachment_visibility": true,
+    "push_coalesces_to_durable_wakeup": true,
+    "zero_think_routes": true
+  },
+  "generated_at": "2026-10-29T00:00:00Z",
+  "network_access_performed": false,
+  "observed": {
+    "aggregate_digest": "d976a73d5f041947e2956eb633b5f6a3128c7badfff75a236659052dd1d17233",
+    "api_equivalent_request_units": 325050,
+    "attachment_children": 1250,
+    "duplicate_copy_groups": 50,
+    "elapsed_milliseconds": 7516,
+    "evidence_sections": 6325,
+    "mailboxes": 8,
+    "maximum_processing_lag_milliseconds": 7516,
+    "maximum_rss_bytes": 87646208,
+    "messages": 5000,
+    "mime_parts": 11250,
+    "raw_bytes": 8903318,
+    "retry_count": 0,
+    "threads": 200
+  },
+  "physical_model_calls": 0,
+  "provider_free": true,
+  "receipt_digest": "34bea402862ac70973795c6ec424e4f44b4226e2e5f487cfe8c332240b54102e",
+  "schema_version": "gmail-representative-load-receipt-v1",
+  "workload": {
+    "mailboxes": 8,
+    "messages": 5000
+  }
+}

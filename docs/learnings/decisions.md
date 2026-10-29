@@ -12614,3 +12614,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Think path is added.
 - Evidence: deterministic text/PDF/unsupported fixtures and disposable-PostgreSQL projection,
   owner/outsider visibility, parent-context and zero-route tests.
+
+## DEC-20261029-480 — Pin Gmail workers to credential subjects and treat push only as a wake-up
+
+- Status: accepted for local/provider-free GM8; deployed push authentication and live Google
+  operation remain later gates.
+- Context: one domain-wide installation may select many mailboxes, but every delegated credential
+  represents exactly one mailbox subject. The prior worker leased from the whole installation,
+  allowing a subject-bound client to select a different mailbox and fail only at provider I/O.
+  Gmail push contains a mailbox and history marker but may be duplicated, delayed or dropped.
+- Decision: let shared acquisition leasing optionally select one exact resource, and always pin a
+  Gmail worker to the resource derived from its credential mailbox. Fail before leasing if that
+  subject is not currently selected. Parse only strict wrapped Pub/Sub payloads after an external
+  authentication boundary, detect message-ID collisions, coalesce the greatest marker per mailbox
+  and use the result only to make the durable polling resource eligible sooner. Never write the
+  push marker into the cursor.
+- Consequences: delegated mailboxes can progress independently without cross-subject requests; a
+  failing or idle mailbox does not consume another mailbox's work, and the bounded local cycle
+  continues after typed acquisition failures. Push improves latency without becoming custody or
+  recovery authority. The generic lease API gains an optional resource filter and idempotent wake
+  operation but no schema or migration changes. Public endpoint/JWT/watch operation remains
+  disabled under TODO-20261029-099.
+- Evidence: disposable-PostgreSQL exact-lease/wake tests, two-mailbox domain-worker proof, strict
+  payload/coalescing/collision fixtures, complete message/attachment visibility with zero routes
+  and the content-free 5,000-message representative-load receipt.

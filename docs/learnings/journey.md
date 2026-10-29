@@ -6,7 +6,9 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Gmail GM7-local is complete for provider-free attachment documents, while GM6 remains complete for unfiltered mailbox coverage. The disabled installation contract selects exact mailboxes under
+- Gmail GM8-local is complete for provider-free governed lifecycle/load, while GM6 and GM7 remain
+  complete for unfiltered mailbox convergence and attachment documents. The disabled installation
+  contract selects exact mailboxes under
   user OAuth or domain-wide delegation with only `gmail.readonly`; each runtime credential is bound
   to one mailbox subject. The strict loopback client verifies that profile and reads bounded exact
   message/history pages with increasing cursor semantics and typed expiry. One full message and all
@@ -28,6 +30,11 @@ dated journey entries are append-only and preserve what happened, including mist
   Selected children are separate documents with attachment, parent and thread lineage;
   unsupported or unsafe children park without Evidence. Content remains explicitly untrusted and
   parent/child context is returned only after current mailbox-owner visibility checks.
+  Each worker now leases only its credential-bound mailbox. Strict already-authenticated push
+  payloads coalesce into cursor-preserving wake-ups while polling remains authoritative. One
+  provider-free cycle reaches owner-visible parent/child Evidence with zero Think routes, and the
+  content-free 5,000-message/eight-mailbox local load gate passes. Live Google, deployed push/watch
+  operation and production capacity remain unqualified.
 - Fireflies FF8-local is complete. Shared fenced acquisition now runs bounded live overlap and
   historical windows, custodies exact transcript-index request/response lineage before cursor
   advancement, resumes after custody without page refetch and never treats inaccessible absence as
@@ -23476,5 +23483,57 @@ Validation passes 233 focused Gmail/ingestion/architecture tests, including disp
 projection, owner-only context, outsider denial, parked-child exclusion and zero route/readiness
 work. Repository Ruff lint, strict mypy across 317 source files, touched-file formatting,
 architecture checks, the public contract snapshot and diff hygiene also pass. The known
+repository-wide format baseline remains non-green on 100 unrelated files and is not represented as
+passing.
+
+## 2026-10-29 — GM8-local pins mailbox work and qualifies cursor-preserving push wake-ups
+
+Tests first exposed that a domain-wide installation could register several mailbox resources while
+one subject-bound client leased from the installation-wide pool. The provider would eventually
+reject a cross-subject request, but that was too late for fair scheduling and could make one
+mailbox consume another mailbox's work. Shared leasing now accepts an optional exact resource ID,
+and the Gmail worker derives that resource only from its credential mailbox. A deselected subject
+fails before leasing or provider I/O. A bounded local cycle gives each supplied mailbox one turn
+and records only processed/idle/typed-failure status, so one source failure does not stop the next
+mailbox.
+
+The second executable core treats Gmail push as acceleration only. A strict wrapped Pub/Sub parser
+extracts the mailbox/history marker after an external authentication boundary, rejects collisions
+and coalesces the greatest marker per mailbox. Its durable wake operation changes only
+`next_eligible_at`; it cannot change the cursor. Periodic `history.list` recovery therefore remains
+authoritative when notifications are duplicated, delayed or dropped. Public endpoint/JWT/watch
+operation remains deferred under TODO-20261029-099.
+
+One provider-free composition proof now runs discovery and message custody, deterministic
+normalization, parent/attachment adaptation, canonical projection and owner access against
+disposable PostgreSQL. Both documents are visible to the owner while generic route and readiness
+tables and the Think outbox remain empty. The content-free representative workload covers 5,000
+messages across eight mailboxes, 1,250 attachment children, 200 long-lived thread groups and 50
+duplicate-copy groups. It completed in 7.516 seconds at 87,646,208-byte peak RSS with zero model
+calls. This is local parser/composition evidence, not deployed throughput or production capacity.
+
+Lifecycle accounting:
+
+- Added: strict provider-free push payload/coalescing contracts, cursor-preserving mailbox wake,
+  exact mailbox lease tests, one complete local composition proof and a content-free load receipt.
+- Modified: the shared acquisition lease API with an optional exact resource selector, the Gmail
+  client/worker mailbox binding, public contracts and Gmail/product/learning records.
+- Superseded: installation-wide Gmail lease selection for a subject-bound credential. The same
+  polling/history worker remains authoritative.
+- Retired or deleted: no schema, migration, runtime or compatibility path. The disposable GM8
+  database container is removed after validation.
+- Preserved: GM2-GM7 custody/canonical/access contracts, historical Evidence, all non-Gmail
+  connectors, sole readiness authority and existing Think batching.
+- No change: live Google access, deployed Pub/Sub/JWT/watch operation, normalized/control/DLQ
+  topics, route release, models or Think.
+- Deferred: deployed authenticated push/watch is TODO-20261029-099; filtered lifecycle remains
+  TODO-20261029-098. GM-live and release gates retain their original authority.
+
+The strongest focused gate collected 257 tests: 256 passed and one existing S3/Kafka disposable
+composition test skipped because those external endpoints were not configured. The executed set
+included the opt-in 5,000-message load, shared acquisition regressions, all Gmail contracts,
+custody/normalization/lifecycle/projection/access tests, ingestion boundaries, architecture and
+migration inventory. Repository Ruff lint, strict mypy across 318 source files, touched-file
+formatting, architecture checks, public contract snapshot and diff hygiene pass. The known
 repository-wide format baseline remains non-green on 100 unrelated files and is not represented as
 passing.

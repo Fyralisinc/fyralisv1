@@ -341,8 +341,11 @@ class PostgresAcquisitionState:
         owner_id: str,
         now: datetime,
         ttl: timedelta,
+        resource_id: str | None = None,
     ) -> AcquisitionLeaseV1:
         _validate_lease_request(owner_id, now, ttl)
+        if resource_id is not None and (not resource_id.strip() or len(resource_id) > 512):
+            raise ValueError("lease resource ID is malformed")
         token = secrets.token_hex(32)
         expires_at = now + ttl
         with (
@@ -371,6 +374,7 @@ class PostgresAcquisitionState:
                 WHERE tenant_id = %s AND source_instance_id = %s
                   AND connector_installation_id = %s AND installation_generation = %s
                   AND enabled = true AND next_eligible_at <= %s
+                  AND (%s::text IS NULL OR resource_id = %s)
                   AND (lane = 'live' OR cycle_complete = false)
                   AND (lease_expires_at IS NULL OR lease_expires_at <= %s)
                 ORDER BY CASE lane WHEN 'live' THEN 0 ELSE 1 END,
@@ -382,6 +386,8 @@ class PostgresAcquisitionState:
                     *_installation_key(installation),
                     installation.installation_generation,
                     now,
+                    resource_id,
+                    resource_id,
                     now,
                 ),
             )
@@ -413,6 +419,56 @@ class PostgresAcquisitionState:
                 ),
             )
             return _lease_from_row(selected, owner_id, token, fence, expires_at)
+
+    def wake_resource(
+        self,
+        installation: AcquisitionInstallationV1,
+        resource: AcquisitionResourceV1,
+        *,
+        now: datetime,
+    ) -> bool:
+        """Make one exact resource eligible now without changing its cursor or authority."""
+
+        _require_aware(now, "resource wake clock")
+        _validate_authority(installation, resource)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, installation, now=now, require_ready=True)
+            cursor.execute(
+                """
+                SELECT * FROM connector_runtime.ingestion_resources
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s
+                FOR UPDATE
+                """,
+                _resource_key(resource),
+            )
+            current = cursor.fetchone()
+            if current is None:
+                raise AcquisitionStateConflict("acquisition resource is not registered")
+            if (
+                current["range_start"] != resource.range_start
+                or current["range_end"] != resource.range_end
+                or bool(current["enabled"]) != resource.enabled
+            ):
+                raise AcquisitionStateConflict("acquisition resource changed in place")
+            if current["next_eligible_at"] <= now:
+                return False
+            cursor.execute(
+                """
+                UPDATE connector_runtime.ingestion_resources
+                SET next_eligible_at = %s, updated_at = %s
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s
+                """,
+                (now, now, *_resource_key(resource)),
+            )
+        return True
 
     def assert_lease(
         self,

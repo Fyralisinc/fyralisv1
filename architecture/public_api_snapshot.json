@@ -9394,6 +9394,140 @@
       "source_attributes"
     ]
   },
+  "fyralis.connectors.gmail.governed.GmailMailboxCycleItemV1": {
+    "additionalProperties": false,
+    "properties": {
+      "cursor_version": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Cursor Version"
+      },
+      "error_kind": {
+        "anyOf": [
+          {
+            "const": "GmailAcquisitionError",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Error Kind"
+      },
+      "mailbox_address": {
+        "title": "Mailbox Address",
+        "type": "string"
+      },
+      "status": {
+        "enum": [
+          "processed",
+          "idle",
+          "failed"
+        ],
+        "title": "Status",
+        "type": "string"
+      }
+    },
+    "required": [
+      "mailbox_address",
+      "status"
+    ]
+  },
+  "fyralis.connectors.gmail.governed.GmailMailboxCycleReceiptV1": {
+    "$defs": {
+      "GmailMailboxCycleItemV1": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor Version"
+          },
+          "error_kind": {
+            "anyOf": [
+              {
+                "const": "GmailAcquisitionError",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Error Kind"
+          },
+          "mailbox_address": {
+            "title": "Mailbox Address",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "processed",
+              "idle",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mailbox_address",
+          "status"
+        ],
+        "title": "GmailMailboxCycleItemV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "failed": {
+        "title": "Failed",
+        "type": "integer"
+      },
+      "idle": {
+        "title": "Idle",
+        "type": "integer"
+      },
+      "items": {
+        "items": {
+          "$ref": "#/$defs/GmailMailboxCycleItemV1"
+        },
+        "title": "Items",
+        "type": "array"
+      },
+      "observed_at": {
+        "format": "date-time",
+        "title": "Observed At",
+        "type": "string"
+      },
+      "processed": {
+        "title": "Processed",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "observed_at",
+      "items",
+      "processed",
+      "idle",
+      "failed"
+    ]
+  },
   "fyralis.connectors.gmail.lifecycle.GmailHistoryActionV1": {
     "additionalProperties": false,
     "properties": {
@@ -9767,6 +9901,50 @@
       "custody_digest",
       "revision_digest",
       "observed_at"
+    ]
+  },
+  "fyralis.connectors.gmail.push.GmailPushNotificationV1": {
+    "additionalProperties": false,
+    "properties": {
+      "email_address": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Email Address",
+        "type": "string"
+      },
+      "history_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "History Id",
+        "type": "string"
+      },
+      "published_at": {
+        "format": "date-time",
+        "title": "Published At",
+        "type": "string"
+      },
+      "pubsub_message_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Pubsub Message Id",
+        "type": "string"
+      },
+      "subscription": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Subscription",
+        "type": "string"
+      }
+    },
+    "required": [
+      "email_address",
+      "history_id",
+      "pubsub_message_id",
+      "published_at",
+      "subscription"
     ]
   },
   "fyralis.connectors.gmail.types.GmailAcquisitionLimitsV1": {

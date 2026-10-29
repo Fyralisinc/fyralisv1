@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from typing import Literal, Protocol
 from urllib.parse import quote, unquote
 
-from pydantic import ValidationError
+from pydantic import ValidationError, model_validator
 
 from fyralis.connectors.runtime import (
     AcquisitionCaptureResultV1,
@@ -24,6 +24,7 @@ from fyralis.connectors.runtime import (
     RawObjectStore,
     capture_raw_page_v2,
 )
+from fyralis.foundation import Contract
 
 from .client import GmailReadOnlyClientV1
 from .custody import capture_gmail_message_v1
@@ -43,6 +44,96 @@ from .types import (
 
 class GmailRawCustody(RawObjectStore, Protocol):
     def read(self, key: str) -> bytes: ...
+
+
+class GmailMailboxCycleItemV1(Contract):
+    mailbox_address: str
+    status: Literal["processed", "idle", "failed"]
+    cursor_version: int | None = None
+    error_kind: Literal["GmailAcquisitionError"] | None = None
+
+    @model_validator(mode="after")
+    def status_matches_details(self) -> GmailMailboxCycleItemV1:
+        if self.status == "processed" and (
+            self.cursor_version is None or self.error_kind is not None
+        ):
+            raise ValueError("processed Gmail mailbox cycle item requires a cursor")
+        if self.status == "idle" and (
+            self.cursor_version is not None or self.error_kind is not None
+        ):
+            raise ValueError("idle Gmail mailbox cycle item cannot carry work details")
+        if self.status == "failed" and (self.cursor_version is not None or self.error_kind is None):
+            raise ValueError("failed Gmail mailbox cycle item requires a typed error")
+        return self
+
+
+class GmailMailboxCycleReceiptV1(Contract):
+    observed_at: datetime
+    items: tuple[GmailMailboxCycleItemV1, ...]
+    processed: int
+    idle: int
+    failed: int
+
+    @model_validator(mode="after")
+    def counts_match_items(self) -> GmailMailboxCycleReceiptV1:
+        if self.observed_at.tzinfo is None or self.observed_at.utcoffset() is None:
+            raise ValueError("Gmail mailbox cycle receipt clock must be timezone-aware")
+        if (
+            self.processed != sum(item.status == "processed" for item in self.items)
+            or self.idle != sum(item.status == "idle" for item in self.items)
+            or self.failed != sum(item.status == "failed" for item in self.items)
+            or tuple(sorted(self.items, key=lambda item: item.mailbox_address)) != self.items
+        ):
+            raise ValueError("Gmail mailbox cycle receipt summary does not match items")
+        return self
+
+
+def process_gmail_mailbox_cycle_v1(
+    workers: tuple[GmailGovernedAcquisitionWorker, ...],
+    *,
+    now: datetime,
+    max_mailboxes: int,
+) -> GmailMailboxCycleReceiptV1:
+    """Give each supplied subject-bound mailbox one turn and isolate typed source failures."""
+
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("Gmail mailbox cycle clock must be timezone-aware")
+    if type(max_mailboxes) is not int or not 1 <= max_mailboxes <= 10_000:
+        raise ValueError("Gmail mailbox cycle bound is invalid")
+    if not workers or len(workers) > max_mailboxes:
+        raise ValueError("Gmail mailbox cycle exceeds its explicit bound")
+    mailboxes = [worker.client.credential_mailbox_address for worker in workers]
+    if len(mailboxes) != len(set(mailboxes)):
+        raise ValueError("Gmail mailbox cycle contains a duplicate credential subject")
+    items: list[GmailMailboxCycleItemV1] = []
+    for worker in workers:
+        mailbox = worker.client.credential_mailbox_address
+        try:
+            result = worker.process_one(now=now)
+        except GmailAcquisitionError:
+            items.append(
+                GmailMailboxCycleItemV1(
+                    mailbox_address=mailbox,
+                    status="failed",
+                    error_kind="GmailAcquisitionError",
+                )
+            )
+            continue
+        items.append(
+            GmailMailboxCycleItemV1(
+                mailbox_address=mailbox,
+                status="idle" if result is None else "processed",
+                cursor_version=None if result is None else result.cursor.cursor_version,
+            )
+        )
+    ordered = tuple(sorted(items, key=lambda item: item.mailbox_address))
+    return GmailMailboxCycleReceiptV1(
+        observed_at=now,
+        items=ordered,
+        processed=sum(item.status == "processed" for item in ordered),
+        idle=sum(item.status == "idle" for item in ordered),
+        failed=sum(item.status == "failed" for item in ordered),
+    )
 
 
 @dataclass(frozen=True)
@@ -135,6 +226,7 @@ class GmailGovernedAcquisitionWorker:
                 owner_id=self.owner_id,
                 now=now,
                 ttl=self.lease_ttl,
+                resource_id=(f"mailbox/{quote(self.client.credential_mailbox_address, safe='')}"),
             )
         except AcquisitionStateConflict as error:
             if str(error) == "no acquisition resource is currently eligible":
@@ -348,6 +440,10 @@ class GmailGovernedAcquisitionWorker:
         _assert_installation(self.configuration, self.installation)
         if self.client.configuration != self.configuration:
             raise GmailAcquisitionError("Gmail client authority does not match worker authority")
+        if self.client.credential_mailbox_address not in {
+            item.email_address for item in self.configuration.selected_mailboxes
+        }:
+            raise GmailAcquisitionError("Gmail credential mailbox is not selected")
         if self.configuration.query is not None or self.configuration.label_ids:
             raise GmailAcquisitionError(
                 "filtered Gmail lifecycle requires a separately qualified coverage policy"

@@ -7684,3 +7684,15 @@ contract duplicates custody and makes large parents expensive to validate. Keep 
 semantic contract descriptor-only. A child interpreter should replay the sealed unit, verify the
 complete parent contract and then select one exact child. Unsupported or unsafe children need
 typed parked outcomes; an empty document is not successful interpretation.
+
+## LRN-20261029-INGESTION-180 — Acceleration signals must not become recovery cursors
+
+A provider wake-up can name a mailbox and newer marker while still being duplicated, delayed or
+dropped. Persisting that marker as the completed cursor would claim work that has not been listed,
+custodied or classified. The safe use is narrower: verify the delivery outside the content parser,
+coalesce notifications and make the existing durable resource eligible sooner. Its prior cursor
+continues to drive `history.list` and advances only after custody and classification.
+
+Future guardrail: separate “work may exist” from “work is complete.” Notification acknowledgement,
+cursor advancement and content custody need independent proof boundaries. Missing acceleration
+must degrade to polling, not data loss.

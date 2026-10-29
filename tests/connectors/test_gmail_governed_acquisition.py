@@ -3,23 +3,44 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime, timedelta
 
+import psycopg
 import pytest
 from pydantic import SecretStr
 
+from fyralis.app.gmail_access import GmailMessageAccessService
+from fyralis.app.gmail_attachments import (
+    GmailAttachmentAccessService,
+    GmailAttachmentProjectionService,
+)
+from fyralis.app.gmail_documents import GmailMessageProjectionService
 from fyralis.connectors.gmail import (
     GmailAcquisitionError,
+    GmailAuthorizationModeV1,
     GmailGovernedAcquisitionWorker,
+    GmailInstallationConfigV1,
+    GmailMailboxCycleReceiptV1,
+    GmailMailboxV1,
     GmailReadOnlyClientV1,
     PostgresGmailMailboxState,
+    adapt_gmail_attachment_v1,
+    adapt_gmail_message_v1,
     gmail_acquisition_installation_v1,
     gmail_mailbox_resource_v1,
+    gmail_mailbox_resources_v1,
+    normalize_gmail_message_bundle_v1,
+    process_gmail_mailbox_cycle_v1,
+    replay_gmail_attachment_payloads_v1,
 )
 from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
+    deserialize_raw_capture_message,
 )
+from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
+from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId
+from fyralis.objects import ObjectRegistry
 from tests.connectors.test_gmail_custody import FIXTURES, _configuration, _fixture
 from tests.connectors.test_source_http import mock_source
 
@@ -322,3 +343,243 @@ def test_filtered_lifecycle_fails_closed_before_provider_reads(connection_factor
 
 def test_fixture_path_remains_sanitized() -> None:
     assert FIXTURES.name == "contracts_v1"
+
+
+def test_domain_worker_leases_only_its_credential_bound_mailbox(connection_factory) -> None:
+    finance = "finance@example.invalid"
+    responses = [
+        (200, {}, _profile("987654500").replace(MAILBOX.encode(), finance.encode())),
+        (200, {}, _raw({"resultSizeEstimate": 0})),
+    ]
+    with mock_source(responses) as (base_url, requests):
+        base = _configuration(base_url)
+        configuration = GmailInstallationConfigV1.model_validate(
+            {
+                **base.model_dump(mode="python"),
+                "authorization_mode": GmailAuthorizationModeV1.DOMAIN_WIDE_DELEGATION,
+                "selected_mailboxes": (
+                    GmailMailboxV1(
+                        email_address=MAILBOX,
+                        owner_principal_id="principal:operator@example.invalid",
+                    ),
+                    GmailMailboxV1(
+                        email_address=finance,
+                        owner_principal_id="principal:finance@example.invalid",
+                    ),
+                ),
+            },
+            strict=True,
+        )
+        installation = gmail_acquisition_installation_v1(configuration)
+        acquisition = PostgresAcquisitionState(connection_factory)
+        acquisition.register_installation(installation, now=NOW)
+        for resource in gmail_mailbox_resources_v1(installation, configuration):
+            acquisition.register_resource(resource, now=NOW)
+        result = GmailGovernedAcquisitionWorker(
+            state=acquisition,
+            mailbox_state=PostgresGmailMailboxState(connection_factory),
+            installation=installation,
+            configuration=configuration,
+            client=GmailReadOnlyClientV1(
+                configuration,
+                SourceRuntimeCredentialV1(secret=SecretStr("synthetic-finance-token")),
+                credential_mailbox_address=finance,
+                current_configuration=lambda: configuration,
+            ),
+            current_configuration=lambda: configuration,
+            objects=InMemoryRawObjectStore(),
+            broker=InMemoryRawBroker(),
+            owner_id="gmail-finance-worker",
+        ).process_one(now=NOW)
+
+    assert result is not None
+    assert result.attempt.resource_id.endswith("finance%40example.invalid")
+    assert all("operator%40example.invalid" not in path for path, _ in requests)
+
+
+def test_worker_rejects_a_credential_mailbox_outside_current_selection(
+    connection_factory,
+) -> None:
+    with mock_source([]) as (base_url, requests):
+        configuration = _configuration(base_url)
+        installation = gmail_acquisition_installation_v1(configuration)
+        state = PostgresAcquisitionState(connection_factory)
+        state.register_installation(installation, now=NOW)
+        state.register_resource(
+            gmail_mailbox_resource_v1(installation, mailbox_address=MAILBOX), now=NOW
+        )
+        worker = GmailGovernedAcquisitionWorker(
+            state=state,
+            mailbox_state=PostgresGmailMailboxState(connection_factory),
+            installation=installation,
+            configuration=configuration,
+            client=GmailReadOnlyClientV1(
+                configuration,
+                SourceRuntimeCredentialV1(secret=SecretStr("synthetic-wrong-subject")),
+                credential_mailbox_address="finance@example.invalid",
+                current_configuration=lambda: configuration,
+            ),
+            current_configuration=lambda: configuration,
+            objects=InMemoryRawObjectStore(),
+            broker=InMemoryRawBroker(),
+            owner_id="gmail-invalid-worker",
+        )
+
+        with pytest.raises(GmailAcquisitionError, match="credential mailbox is not selected"):
+            worker.process_one(now=NOW)
+
+    assert requests == []
+
+
+def test_bounded_mailbox_cycle_continues_after_one_mailbox_failure(
+    connection_factory,
+) -> None:
+    finance = "finance@example.invalid"
+    responses = [
+        (500, {}, b'{"error":{"message":"synthetic outage"}}'),
+        (200, {}, _profile("987654500").replace(MAILBOX.encode(), finance.encode())),
+        (200, {}, _raw({"resultSizeEstimate": 0})),
+    ]
+    with mock_source(responses) as (base_url, _):
+        base = _configuration(base_url)
+        configuration = GmailInstallationConfigV1.model_validate(
+            {
+                **base.model_dump(mode="python"),
+                "authorization_mode": GmailAuthorizationModeV1.DOMAIN_WIDE_DELEGATION,
+                "selected_mailboxes": (
+                    GmailMailboxV1(
+                        email_address=MAILBOX,
+                        owner_principal_id="principal:operator@example.invalid",
+                    ),
+                    GmailMailboxV1(
+                        email_address=finance,
+                        owner_principal_id="principal:finance@example.invalid",
+                    ),
+                ),
+            },
+            strict=True,
+        )
+        installation = gmail_acquisition_installation_v1(configuration)
+        state = PostgresAcquisitionState(connection_factory)
+        state.register_installation(installation, now=NOW)
+        for resource in gmail_mailbox_resources_v1(installation, configuration):
+            state.register_resource(resource, now=NOW)
+
+        def worker(mailbox: str) -> GmailGovernedAcquisitionWorker:
+            return GmailGovernedAcquisitionWorker(
+                state=state,
+                mailbox_state=PostgresGmailMailboxState(connection_factory),
+                installation=installation,
+                configuration=configuration,
+                client=GmailReadOnlyClientV1(
+                    configuration,
+                    SourceRuntimeCredentialV1(secret=SecretStr(f"synthetic-{mailbox}")),
+                    credential_mailbox_address=mailbox,
+                    current_configuration=lambda: configuration,
+                ),
+                current_configuration=lambda: configuration,
+                objects=InMemoryRawObjectStore(),
+                broker=InMemoryRawBroker(),
+                owner_id=f"gmail-{mailbox}-worker",
+            )
+
+        receipt = process_gmail_mailbox_cycle_v1(
+            (worker(MAILBOX), worker(finance)), now=NOW, max_mailboxes=2
+        )
+
+    assert type(receipt) is GmailMailboxCycleReceiptV1
+    assert [(item.mailbox_address, item.status) for item in receipt.items] == [
+        (finance, "processed"),
+        (MAILBOX, "failed"),
+    ]
+    assert receipt.processed == 1
+    assert receipt.failed == 1
+
+
+def test_provider_free_cycle_reaches_visible_message_and_attachment_without_think(
+    connection_factory, postgres_database_url: str
+) -> None:
+    responses = [
+        (200, {}, _fixture("profile.json")),
+        (200, {}, _message_page()),
+        (200, {}, _fixture("message_normalization.json")),
+        (200, {}, _fixture("attachment.json")),
+    ]
+    with mock_source(responses) as (base_url, _):
+        worker, _, _, configuration, _, _, custody, broker = _registered_worker(
+            connection_factory, base_url
+        )
+        assert worker.process_one(now=NOW) is not None
+
+    message = next(
+        deserialize_raw_capture_message(raw)
+        for raw in broker.messages
+        if deserialize_raw_capture_message(raw).resource_kind == "gmail_message_bundle"
+    )
+    raw_bundle = custody.read(message.object_key)
+    dossier = normalize_gmail_message_bundle_v1(raw_bundle)
+    parent = adapt_gmail_message_v1(dossier, configuration, revision_order=1)
+    payload = replay_gmail_attachment_payloads_v1(raw_bundle, dossier)[0]
+    child = adapt_gmail_attachment_v1(payload, dossier, parent, configuration, revision_order=1)
+    evidence = EvidenceLedger(connection_factory, clock=FrozenClock(NOW))
+    evidence.register_source(
+        SourceDescriptor(
+            tenant_id=configuration.tenant_id,
+            source_instance_id=configuration.source_instance_id,
+            descriptor_version=1,
+            source_type="gmail",
+            semantic_role="source-grounded mailbox message and attachment occurrences",
+            authority_notes="provider-free exact Gmail custody",
+            freshness_notes="one complete mailbox message revision",
+            revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+        )
+    )
+    registry = ObjectRegistry(connection_factory, evidence, clock=FrozenClock(NOW))
+    grounding = PrincipalContext(
+        tenant_id=configuration.tenant_id,
+        principal_id=PrincipalId(parent.grounding_principal_id),
+        policy_version=1,
+    )
+    parent_receipt = GmailMessageProjectionService(evidence, registry).project(
+        parent, principal=grounding, command_id="gm8-parent-project"
+    )
+    child_receipt = GmailAttachmentProjectionService(evidence, registry).project(
+        child, principal=grounding, command_id="gm8-child-project"
+    )
+    GmailMessageAccessService(evidence).apply_current(
+        parent, configuration, observed_at=NOW, command_id="gm8-parent-access"
+    )
+    GmailAttachmentAccessService(evidence).apply_current(
+        child, configuration, observed_at=NOW, command_id="gm8-child-access"
+    )
+    evidence_ids = frozenset(
+        item.evidence_id
+        for item in (
+            *parent_receipt.document.inserted_evidence,
+            *child_receipt.document.inserted_evidence,
+        )
+    )
+    owner = PrincipalContext(
+        tenant_id=configuration.tenant_id,
+        principal_id=PrincipalId("principal:operator@example.invalid"),
+        policy_version=1,
+    )
+
+    assert (
+        evidence.visible_evidence_ids(configuration.tenant_id, evidence_ids, owner) == evidence_ids
+    )
+    assert (
+        evidence.claim_outbox(
+            configuration.tenant_id, "think-worker", 100, NOW + timedelta(minutes=1)
+        )
+        == ()
+    )
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM evidence.route_outbox WHERE tenant_id=%s",
+            (configuration.tenant_id,),
+        ).fetchone() == (0,)
+        assert connection.execute(
+            "SELECT count(*) FROM evidence.route_readiness WHERE tenant_id=%s",
+            (configuration.tenant_id,),
+        ).fetchone() == (0,)

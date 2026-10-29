@@ -181,6 +181,10 @@ class GmailReadOnlyClientV1:
     def configuration(self) -> GmailInstallationConfigV1:
         return self._configuration
 
+    @property
+    def credential_mailbox_address(self) -> str:
+        return self._credential_mailbox_address
+
     def verify_mailbox(self, mailbox_address: str) -> GmailProfileV1:
         mailbox = self._selected_mailbox(mailbox_address)
         try:
