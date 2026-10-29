@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Telegram TG5-local is complete; no native TDLib runtime, persisted session or provider access
+- Telegram TG6-local is complete; no native TDLib runtime, persisted session or provider access
   exists. The accepted design uses one official TDLib owner per explicitly consenting user account,
   automatic regular-cloud-dialog discovery and one bulk policy review rather than chat-by-chat bot
   invites.
@@ -33,10 +33,14 @@ dated journey entries are append-only and preserve what happened, including mist
   TG5-local now replaces grounding-only visibility with current fail-closed access: DMs are
   account-owner-only after explicit consent, while regular dialogs require an explicit principal
   audience. Disablement, session loss, authority/generation/account mismatch or audience narrowing
-  hides stored Evidence immediately, and stale grants cannot restore it. Equivalent account copies fuse
-  only after per-principal visibility. TG6-local lifecycle convergence is next. Provider access,
-  session persistence, deployed workers, routes, TDLib and every live/model gate remain absent or
-  closed.
+  hides stored Evidence immediately, and stale grants cannot restore it. Equivalent account copies
+  fuse only after per-principal visibility. TG6-local now persists exact immutable/current lifecycle
+  facts independently for message existence/content/relationships/interactions/media, topic state
+  and dialog access/migration/aliases. Same-version/different-content conflicts fail closed; exact
+  deletes and revocations restrict already-stored Evidence, while absence and ambiguous errors are
+  inert. Access can no longer bypass lifecycle state. TG7-local media children and bounded
+  conversation retrieval are next. Provider access, session persistence, deployed workers, routes,
+  TDLib and every live/model gate remain absent or closed.
 - Google Calendar CAL8-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
@@ -24223,3 +24227,43 @@ strict mypy, architecture, reviewed public-contract, release-input and diff gate
 database assertion used an observation older than the
 stored grounding entitlement and correctly failed; the corrected monotonic source-relative times
 pass. No live/provider/model claim is made.
+
+## 2026-10-29 — TG6-local makes exact Telegram lifecycle mandatory at access
+
+TG6 begins with exact message-page and control-update classifiers rather than interpreting missing
+history. Message pages establish independently versioned existence, content, relationship,
+interaction and media facts plus successful dialog access. A separate closed lifecycle-update
+payload carries only provider-typed deletion, topic state, dialog access, migration, alias and media
+changes. Unknown fields, authority drift, unselected dialogs, coordinate mismatch and duplicate
+dimensions fail closed. Collection absence and ambiguous provider errors deliberately emit no fact.
+
+The durable state uses immutable revision rows and one monotonic head per lifecycle dimension.
+Consequently, a reaction cannot overwrite speech, an unavailable media child does not erase its
+parent message, and a basic-group migration preserves the old dialog identity with an explicit
+destination. Equal versions with unequal facts are rejected instead of last-write-wins. Exact
+message/topic deletion and dialog revocation produce a restrictive current snapshot. The Telegram
+access service now requires that snapshot, so a caller cannot bypass an already-observed deletion;
+audience, session and installation authority remain independent additional gates.
+
+Lifecycle accounting:
+
+- Added: one Telegram lifecycle module, strict custodied-control classifier, immutable/current
+  PostgreSQL tables, tenant RLS, connector and access integration tests.
+- Modified: raw-bundle replay now has one internal shared verifier used by message and lifecycle
+  normalization; Telegram public exports, access decision contract, migration/release locks,
+  public-contract snapshot, governing plans and current-position record changed.
+- Superseded: TG5 access without lifecycle evidence is retired. Every Telegram access application
+  now requires an exact current lifecycle snapshot; no optional compatibility bypass remains.
+- Retired or deleted: no old persistence path existed, so no schema or writer was deleted.
+- Preserved: TG1–TG5 authority, custody, canonical documents, Object grounding, current audience
+  restrictions, visible-only fusion, existing historical migrations and Evidence entitlement writer.
+- No change: dependencies, TDLib/session/provider access, workers, media download/interpretation,
+  retrieval expansion, route/readiness release, models and Think.
+- Deferred: TG7-local onward remain named plan boundaries; `todo.md` needs no cleanup item.
+
+Validation: the Telegram lifecycle/access selection passes against disposable
+`pgvector/pgvector:pg16` PostgreSQL. The operation matrix covers raw volatility, edits, independent
+interactions, exact message/topic deletion, dialog revocation/restoration, migration, aliases,
+unavailable media, generation fencing and same-version conflicts. Ruff, strict Telegram/app mypy,
+architecture, public-contract, migration-bundle, wheel/release and diff gates pass. No live,
+provider, route or model claim is made.

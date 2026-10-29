@@ -425,6 +425,7 @@ from fyralis.connectors.telegram import (
     TelegramChatKindV1,
     TelegramDialogAudienceV1,
     TelegramInstallationConfigV1,
+    TelegramMessageLifecycleSnapshotV1,
     telegram_authority_digest_v1,
 )
 from fyralis.connectors.telegram_documents import (
@@ -723,6 +724,7 @@ __all__ = [
     "TelegramDialogAudienceV1",
     "TelegramInstallationConfigV1",
     "TelegramMessageDocumentV1",
+    "TelegramMessageLifecycleSnapshotV1",
     "TrialFileCustody",
     "TrialObservationSpool",
     "TrialObservationSpoolManifestV1",

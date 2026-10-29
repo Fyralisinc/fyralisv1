@@ -13,6 +13,19 @@ from fyralis.connectors.telegram.errors import (
     TelegramMalformedResponse,
     TelegramNormalizationError,
 )
+from fyralis.connectors.telegram.lifecycle import (
+    PostgresTelegramLifecycleState,
+    TelegramLifecycleDimensionV1,
+    TelegramLifecycleMutationV1,
+    TelegramLifecycleResourceV1,
+    TelegramLifecycleStateReceiptV1,
+    TelegramLifecycleStateV1,
+    TelegramMessageLifecycleSnapshotV1,
+    classify_telegram_inert_result_v1,
+    classify_telegram_message_page_v1,
+    normalize_telegram_lifecycle_updates_v1,
+    telegram_acquisition_installation_v1,
+)
 from fyralis.connectors.telegram.normalization import normalize_telegram_raw_page_v1
 from fyralis.connectors.telegram.types import (
     TelegramAccountIdentityV1,
@@ -42,6 +55,7 @@ from fyralis.connectors.telegram.types import (
 )
 
 __all__ = [
+    "PostgresTelegramLifecycleState",
     "TelegramAccountIdentityV1",
     "TelegramAcquisitionClientV1",
     "TelegramAcquisitionError",
@@ -55,7 +69,13 @@ __all__ = [
     "TelegramDialogSelectionResultV1",
     "TelegramDialogV1",
     "TelegramInstallationConfigV1",
+    "TelegramLifecycleDimensionV1",
+    "TelegramLifecycleMutationV1",
+    "TelegramLifecycleResourceV1",
+    "TelegramLifecycleStateReceiptV1",
+    "TelegramLifecycleStateV1",
     "TelegramMalformedResponse",
+    "TelegramMessageLifecycleSnapshotV1",
     "TelegramMessagePageDossierV1",
     "TelegramNormalizationError",
     "TelegramNormalizationLimitsV1",
@@ -71,9 +91,13 @@ __all__ = [
     "capture_telegram_dialog_page_v1",
     "capture_telegram_history_page_v1",
     "capture_telegram_update_batch_v1",
+    "classify_telegram_inert_result_v1",
+    "classify_telegram_message_page_v1",
     "finalize_telegram_installation_v1",
+    "normalize_telegram_lifecycle_updates_v1",
     "normalize_telegram_raw_page_v1",
     "select_telegram_dialogs_v1",
+    "telegram_acquisition_installation_v1",
     "telegram_authority_digest_v1",
     "telegram_process_command_bytes_v1",
 ]

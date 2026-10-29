@@ -30982,6 +30982,136 @@
       "access"
     ]
   },
+  "fyralis.connectors.telegram.lifecycle.TelegramMessageLifecycleSnapshotV1": {
+    "additionalProperties": false,
+    "properties": {
+      "access_state": {
+        "enum": [
+          "active",
+          "restricted"
+        ],
+        "title": "Access State",
+        "type": "string"
+      },
+      "account_user_id": {
+        "minimum": 1,
+        "title": "Account User Id",
+        "type": "integer"
+      },
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "chat_id": {
+        "title": "Chat Id",
+        "type": "integer"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "dialog_state": {
+        "enum": [
+          "active",
+          "revoked",
+          "unknown"
+        ],
+        "title": "Dialog State",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "media_state": {
+        "enum": [
+          "available",
+          "unavailable",
+          "protected",
+          "unknown"
+        ],
+        "title": "Media State",
+        "type": "string"
+      },
+      "message_id": {
+        "minimum": 1,
+        "title": "Message Id",
+        "type": "integer"
+      },
+      "message_state": {
+        "enum": [
+          "active",
+          "deleted",
+          "unknown"
+        ],
+        "title": "Message State",
+        "type": "string"
+      },
+      "migrated_to_chat_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Migrated To Chat Id"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "topic_root_message_id": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Topic Root Message Id"
+      },
+      "topic_state": {
+        "enum": [
+          "active",
+          "closed",
+          "deleted",
+          "unknown",
+          "not_applicable"
+        ],
+        "title": "Topic State",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "authority_digest",
+      "account_user_id",
+      "chat_id",
+      "message_id",
+      "topic_root_message_id",
+      "dialog_state",
+      "message_state",
+      "topic_state",
+      "media_state",
+      "migrated_to_chat_id",
+      "access_state"
+    ]
+  },
   "fyralis.connectors.telegram.types.TelegramDialogAudienceV1": {
     "additionalProperties": false,
     "properties": {

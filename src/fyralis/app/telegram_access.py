@@ -11,6 +11,7 @@ from fyralis.connectors import (
     TelegramChatKindV1,
     TelegramInstallationConfigV1,
     TelegramMessageDocumentV1,
+    TelegramMessageLifecycleSnapshotV1,
     telegram_authority_digest_v1,
 )
 from fyralis.evidence import (
@@ -32,6 +33,7 @@ class TelegramMessageAccessDecisionV1(Contract):
     stored_installation_generation: Annotated[int, Field(ge=1)]
     current_installation_generation: Annotated[int, Field(ge=1)]
     session_state: Literal["authorized", "revoked"]
+    lifecycle_state: Literal["active", "restricted"]
     access_state: Literal["allowed", "revoked"]
     allowed_principal_ids: tuple[PrincipalId, ...]
     current_authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
@@ -89,6 +91,7 @@ class TelegramMessageAccessService:
         configuration: TelegramInstallationConfigV1,
         *,
         session_authorized: bool,
+        lifecycle_snapshot: TelegramMessageLifecycleSnapshotV1,
         observed_at: datetime,
         command_id: str,
     ) -> TelegramMessageAccessReceiptV1:
@@ -102,6 +105,11 @@ class TelegramMessageAccessService:
             raise ValueError("Telegram access command ID cannot be blank")
         if type(session_authorized) is not bool:
             raise TypeError("Telegram session authorization must be an exact boolean")
+        if type(lifecycle_snapshot) is not TelegramMessageLifecycleSnapshotV1:
+            raise TypeError("Telegram lifecycle access requires an exact snapshot contract")
+        lifecycle = TelegramMessageLifecycleSnapshotV1.model_validate(
+            lifecycle_snapshot.model_dump(mode="python"), strict=True
+        )
         occurrence = document.occurrence
         attributes = dict(occurrence.attributes)
         if (
@@ -114,6 +122,27 @@ class TelegramMessageAccessService:
         dialog_kind = selected.get(chat_id)
         audiences = {item.chat_id: item.allowed_principal_ids for item in current.dialog_audiences}
         current_digest = telegram_authority_digest_v1(current)
+        message_id = int(attributes["telegram_message_id"])
+        topic_identity = (
+            None
+            if document.topic_reference_value is None
+            else json.loads(document.topic_reference_value)
+        )
+        topic_root_message_id = None if topic_identity is None else int(topic_identity[3])
+        lifecycle_matches = (
+            lifecycle.tenant_id == occurrence.tenant_id
+            and lifecycle.source_instance_id == occurrence.source_instance_id
+            and lifecycle.connector_installation_id == current.connector_installation_id
+            and lifecycle.installation_generation == current.installation_generation
+            and lifecycle.authority_digest == current_digest
+            and lifecycle.account_user_id == current.expected_account_user_id
+            and lifecycle.chat_id == chat_id
+            and lifecycle.message_id == message_id
+            and lifecycle.topic_root_message_id == topic_root_message_id
+        )
+        if not lifecycle_matches:
+            raise ValueError("Telegram lifecycle snapshot differs from stored message authority")
+        lifecycle_allows = lifecycle.access_state == "active"
         coordinates_match = (
             current.enabled
             and session_authorized
@@ -124,6 +153,7 @@ class TelegramMessageAccessService:
             and current.expected_account_user_id == int(attributes["telegram_account_user_id"])
             and dialog_kind is not None
             and current_digest == document.authority_digest
+            and lifecycle_allows
         )
         principals: tuple[str, ...] = ()
         if coordinates_match and dialog_kind is TelegramChatKindV1.PRIVATE:
@@ -141,6 +171,7 @@ class TelegramMessageAccessService:
             "stored_installation_generation": int(attributes["telegram_installation_generation"]),
             "current_installation_generation": current.installation_generation,
             "session_state": "authorized" if session_authorized else "revoked",
+            "lifecycle_state": lifecycle.access_state,
             "access_state": "allowed" if principals else "revoked",
             "allowed_principal_ids": tuple(sorted(principals)),
             "current_authority_digest": current_digest,

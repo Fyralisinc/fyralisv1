@@ -586,12 +586,20 @@ def _message(
         raise TelegramNormalizationError("normalized message contract is invalid") from error
 
 
-def normalize_telegram_raw_page_v1(
+def _replay_telegram_raw_bundle_v1(
     raw_bundle: bytes,
     configuration: TelegramInstallationConfigV1,
     *,
     limits: TelegramNormalizationLimitsV1 | None = None,
-) -> TelegramMessagePageDossierV1:
+) -> tuple[
+    TelegramNormalizationLimitsV1,
+    TelegramRawPageResponseV1,
+    bytes,
+    int,
+    int,
+    Literal["history", "updates"],
+    str,
+]:
     selected_limits = limits or TelegramNormalizationLimitsV1()
     if len(raw_bundle) > selected_limits.max_raw_bundle_bytes:
         raise TelegramNormalizationError("raw bundle bound exceeded")
@@ -646,6 +654,32 @@ def normalize_telegram_raw_page_v1(
     )
     if hashlib.sha256(provider_raw).hexdigest() != process.provider_payload_sha256:
         raise TelegramNormalizationError("provider payload digest mismatch")
+    return (
+        selected_limits,
+        process,
+        provider_raw,
+        generation,
+        account_user_id,
+        cast(Literal["history", "updates"], custody_kind),
+        authority_digest,
+    )
+
+
+def normalize_telegram_raw_page_v1(
+    raw_bundle: bytes,
+    configuration: TelegramInstallationConfigV1,
+    *,
+    limits: TelegramNormalizationLimitsV1 | None = None,
+) -> TelegramMessagePageDossierV1:
+    (
+        selected_limits,
+        process,
+        provider_raw,
+        generation,
+        account_user_id,
+        custody_kind,
+        authority_digest,
+    ) = _replay_telegram_raw_bundle_v1(raw_bundle, configuration, limits=limits)
     provider = _exact(
         _closed_json(provider_raw, label="provider payload"),
         _PROVIDER_FIELDS,
@@ -696,7 +730,7 @@ def normalize_telegram_raw_page_v1(
             installation_generation=generation,
             authority_digest=authority_digest,
             account_user_id=account_user_id,
-            custody_kind=cast(Literal["history", "updates"], custody_kind),
+            custody_kind=custody_kind,
             request_cursor=process.request_cursor,
             next_cursor=process.next_cursor,
             complete=process.complete,
