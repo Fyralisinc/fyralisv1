@@ -12375,3 +12375,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   temporarily under-granted; no user is over-granted from an unqualified provider fact.
 - Evidence: pure access-policy/digest tests, disposable-PostgreSQL allow/replay/narrow/disconnect/
   generation tests, zero-route assertions, architecture and public contract checks.
+
+## DEC-20261029-469 — Treat signed Fireflies webhooks as ordered wake-ups, not content
+
+- Status: accepted for local/provider-free FF6; durable receiver operation and live delivery remain
+  FF8/FF-live gates.
+- Context: Fireflies retries change the delivery `timestamp`, while a resend after transcript or
+  summary modification carries a stable, monotonic `reprocessed_at`. A webhook contains only event
+  and meeting identity, so promoting it as content or ordering by delivery time would duplicate or
+  regress canonical state.
+- Decision: verify HMAC-SHA256 over exact raw bytes with constant-time comparison before strict JSON
+  parsing. Bind verified events and cursors to full installation authority. Deduplicate initial
+  events by meeting/event identity; order resends only by `reprocessed_at`; coalesce poll and
+  webhook wake-ups by meeting ID. Hydrate through the strict individual transcript query and use
+  dossier semantic digests to classify duplicate, transcript change, analysis-only change, stale
+  work and equal-marker conflict. Ignore `meeting.bot_joined` for canonical ingestion.
+- Consequences: retry-varying timestamps cannot create revisions, poll/webhook overlap cannot cause
+  duplicate planned hydration and a webhook never bypasses provider reads, custody, generation or
+  access checks. FF6 is a pure/source-local core; durable record-before-ack and public HTTPS
+  operation remain explicit later gates.
+- Evidence: digest-locked signed fixtures, substitution/schema tests, retry/resend/cursor tests,
+  poll-overlap and webhook-only hydration tests, semantic revision matrix, architecture and public
+  contract checks.

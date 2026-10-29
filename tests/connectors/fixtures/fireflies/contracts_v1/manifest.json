@@ -4,7 +4,9 @@
     "transcript_full.json": "fbc4c44e927568bef63323e8dd83b68768a9a030d20d2be5d6384e4402c3dcd7",
     "transcripts_page_1.json": "27687e9e0043342cf3754b7520bf5662d86dec2b08f83ca13bc882a1baf49139",
     "transcripts_page_2.json": "b4bd4b11758e19888ea42a9666971bfb10bc0916949b89157daf2d0d97209ba8",
-    "user.json": "c6a446acd81718fc88bc7e1c4078e7eeff2f645c8bee5c3e963a093c55334232"
+    "user.json": "c6a446acd81718fc88bc7e1c4078e7eeff2f645c8bee5c3e963a093c55334232",
+    "webhook_summarized_resend.json": "b85ef93d36fccd7027698da3d1797a28e95728b4277b59d597713aaa28a1215e",
+    "webhook_transcribed.json": "76ef4515e17e0c9be94c06191d7ec522a844d184d88b2cec4467d44ba25dd439"
   },
   "version": "fireflies-contracts-v1"
 }

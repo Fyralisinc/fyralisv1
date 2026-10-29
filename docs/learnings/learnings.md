@@ -7591,3 +7591,14 @@ Future guardrail: convert access only through an authority-bound mapping of exac
 bind the decision to the connector installation and generation, and make unknown or incomplete
 facts unavailable. When an external/public scope cannot be represented exactly, under-grant it and
 leave its live wire qualification explicit rather than expanding it to tenant-wide access.
+
+## LRN-20261029-INGESTION-172 — Delivery time is not source revision time
+
+Fireflies changes a webhook's delivery timestamp on retry, but keeps `reprocessed_at` stable for
+retries of one changed meeting and increases it for later changes. Ordering by the convenient
+top-level timestamp would therefore turn transport attempts into false source revisions.
+
+Future guardrail: verify and retain exact event bytes, deduplicate by authority-bound source event
+identity, and use only a provider-documented change marker for ordering. Treat notifications as
+wake-ups; hydrate exact source state and compare its semantic revision before changing canonical
+content. When no trustworthy change marker exists, do not invent ordering from arrival time.

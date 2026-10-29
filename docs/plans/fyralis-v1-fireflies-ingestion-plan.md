@@ -573,7 +573,7 @@ load is not a deployed throughput claim.
 Each boundary is one reviewable local commit. Tests precede its smallest implementation. FF-live
 and FF-think are separate gates; live source access does not authorize model egress.
 
-Implementation status on 2026-10-29: FF1-local through FF5-local are complete. FF2 activates only
+Implementation status on 2026-10-29: FF1-local through FF6-local are complete. FF2 activates only
 `fyralis.v1.raw.fireflies`; normalized/control/DLQ Fireflies topics remain absent until a boundary
 implements their producers and consumers. FF3 revalidates exact custody and produces a typed
 meeting dossier with bounded transcript sections, separately attributed provider analysis and
@@ -588,6 +588,14 @@ Evidence becomes visible only to mapped principals and is hidden immediately on 
 disconnect or generation change. FF5 still releases no generic route: signed webhook/poll
 convergence, full lifecycle readiness and Think remain later gates. Exact live privacy values and
 the provider's explicit-share shape remain FF-live qualification facts.
+FF6 verifies Webhooks V2 HMAC over exact request bytes before strict parsing, binds each event and
+cursor to complete installation authority, and orders resends by `reprocessed_at` rather than the
+retry-varying delivery timestamp. Poll and webhook wake-ups coalesce into one transcript hydration;
+webhook-only IDs hydrate through the same strict individual query and recover their meeting date
+from its exact response. Hydrated dossier digests—not webhook claims—classify duplicates,
+transcript/analysis changes, stale work and equal-marker conflicts. `meeting.bot_joined` is ignored
+for canonical ingestion. Durable webhook scheduling/acknowledgement and public HTTPS activation
+remain FF8 and FF-live work respectively.
 
 ## 17. Approved architectural defaults
 

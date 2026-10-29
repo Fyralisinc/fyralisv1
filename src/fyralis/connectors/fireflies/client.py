@@ -370,8 +370,31 @@ class FirefliesGraphQLClientV1:
     ) -> FirefliesTranscriptHydrationV1:
         """Fetch one complete, stable-field transcript response for exact raw custody."""
 
+        return self._hydrate_transcript_id(
+            reference.transcript_id,
+            discovered_created_at_milliseconds=reference.created_at_milliseconds,
+        )
+
+    def hydrate_transcript_id(self, transcript_id: str) -> FirefliesTranscriptHydrationV1:
+        """Hydrate an authenticated webhook wake-up and recover its meeting date from the API."""
+
+        if not transcript_id or len(transcript_id) > 4096 or not transcript_id.strip():
+            raise ValueError("Fireflies webhook transcript ID is invalid")
+        return self._hydrate_transcript_id(
+            transcript_id,
+            discovered_created_at_milliseconds=None,
+        )
+
+    def _hydrate_transcript_id(
+        self,
+        transcript_id: str,
+        *,
+        discovered_created_at_milliseconds: int | None,
+    ) -> FirefliesTranscriptHydrationV1:
+        """Fetch and validate one complete transcript by trusted source identity."""
+
         self.verify_principal()
-        variables = {"transcriptId": reference.transcript_id}
+        variables = {"transcriptId": transcript_id}
         response = self._execute_response(
             operation_name="FyralisFirefliesTranscriptV1",
             query=_TRANSCRIPT_QUERY,
@@ -383,13 +406,19 @@ class FirefliesGraphQLClientV1:
             fields=_TRANSCRIPT_FIELDS,
             label="transcript fields",
         )
-        transcript_id = _nonblank_string(item["id"], label="transcript ID")
-        if transcript_id != reference.transcript_id:
+        returned_transcript_id = _nonblank_string(item["id"], label="transcript ID")
+        if returned_transcript_id != transcript_id:
             raise FirefliesMalformedResponse("Fireflies returned a substituted transcript ID")
+        provider_created_at = _epoch_milliseconds(item["date"])
+        if (
+            discovered_created_at_milliseconds is not None
+            and discovered_created_at_milliseconds != provider_created_at
+        ):
+            raise FirefliesMalformedResponse("Fireflies returned a changed transcript date")
         return FirefliesTranscriptHydrationV1(
             installation_generation=self._configuration.installation_generation,
-            transcript_id=transcript_id,
-            discovered_created_at_milliseconds=reference.created_at_milliseconds,
+            transcript_id=returned_transcript_id,
+            discovered_created_at_milliseconds=provider_created_at,
             query_digest=fireflies_transcript_query_digest_v1(),
             variables=variables,
             provider_response=response.raw,

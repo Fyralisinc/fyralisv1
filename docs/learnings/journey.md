@@ -6,13 +6,13 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Fireflies FF5-local is complete. Exact installation- and policy-bound privacy mappings replace
-  the FF4 grounding-only entitlement with current mapped-principal access. Narrowing, disconnect
-  and installation-generation changes immediately hide immutable stored Evidence; unknown privacy,
-  unresolved subjects and incomplete authority fail closed. Public-link scope is deliberately
-  under-granted and never tenant-wide. The boundary still emits no generic route or Think work.
-  Exact live privacy values, explicit-share wire shape, webhooks, live credentials and Think remain
-  later independent gates.
+- Fireflies FF6-local is complete. Exact Webhooks V2 request bytes are HMAC-verified before strict
+  parsing, cursors are installation-authority bound and resends order only by `reprocessed_at`, not
+  retry-varying delivery time. Poll and webhook wake-ups coalesce by meeting ID; webhook-only IDs
+  use the same strict hydration query. Hydrated dossier semantics distinguish transcript changes,
+  analysis-only changes, duplicates, stale revisions and equal-marker conflicts. Webhooks remain
+  wake-ups rather than canonical content, `meeting.bot_joined` is ignored for ingestion and no
+  public endpoint, durable scheduler, live credentials or Think behavior is enabled.
 - C17A3a starts the approved mixed-content Drive completion without changing the proven Docs or
   lifecycle path. Every exact root-inventory member now receives one deterministic content-family
   manifest: Google Doc, Google Sheet, PDF, text, folder, shortcut or explicit unsupported. One
@@ -23024,3 +23024,45 @@ non-green: its run initially reported 160 failures; one inherited stale exact mi
 expectation was corrected and passed narrowly, leaving 159 cached failing nodes in missing retained
 evaluation/script artifacts and frozen historical/environment expectations. The qualified pgvector
 doctor also rejects the disposable image's unqualified extension version. No Fireflies test fails.
+
+## 2026-10-29 — FF6-local converges signed webhook and poll wake-ups
+
+Tests were written first for exact-byte HMAC verification, body/signature substitution, unknown
+fields, initial retries with changed delivery timestamps, monotonic resends, stale delivery,
+authority-generation fencing, poll/webhook overlap, webhook-only hydration, summary-later change,
+transcript reprocessing and equal-marker conflict. Collection initially failed because no webhook
+contracts existed. The smallest source-local core now verifies before parsing, retains exact
+verified bytes, classifies per-meeting/event cursors and emits one deterministic hydration plan.
+
+Review corrected four subtle boundaries before closeout. Webhook cursors now bind the complete
+authority digest in addition to generation. Verified events retain exact bytes and revalidate their
+digest instead of leaving later custody to reconstruct JSON. Finally, a webhook-only meeting can
+hydrate directly by ID and obtains its authoritative meeting date from the strict transcript
+response; poll-discovered hydration now also rejects a contradictory response date. Webhook
+delivery itself never chooses canonical content: only the hydrated dossier's semantic revisions do.
+Webhook settings use a new layered authority digest rather than changing the already-published FF1
+acquisition digest, preserving replay of FF1-FF5 receipts.
+
+Lifecycle accounting:
+
+- Added: one pure Webhooks V2/convergence module, two digest-locked sanitized webhook fixtures,
+  five contract/convergence tests and one webhook-only hydration regression.
+- Modified: installation authority includes webhook enablement/resend/signing-secret reference;
+  the strict GraphQL client supports exact-ID hydration; connector exports, public snapshots,
+  Fireflies/product plans and implementation/decision/learning records advance through FF6.
+- Superseded: no runtime path. Initial poll hydration delegates to the shared strict ID core and
+  additionally verifies its redundant discovered date.
+- Retired or deleted: no code, schema, migration, topic, retained receipt or historical artifact.
+- Preserved: FF1-FF5 acquisition/custody/normalization/Evidence/grounding/access behavior, shared
+  raw custody, canonical Evidence semantics, sole readiness authority and existing Think batching.
+- No change: no public HTTP receiver, webhook database, scheduler, Kafka producer/consumer,
+  provider credentials/data, analysis projection, model call or production deployment was added.
+- Deferred: no new TODO. Durable record-before-ack/recovery remains FF8; HTTPS/provider behavior
+  remains FF-live; both were already explicit plan gates.
+
+Validation: every FF1-FF6 connector test passes (one environment-dependent integration skips), as
+do the disposable-PostgreSQL Fireflies application and exact migration replay tests. Repository
+Ruff lint, scoped formatting, strict mypy across 303 source files, architecture, public contract
+snapshots and diff checks pass. The immediately preceding FF5 complete run remains explicitly
+non-green with 159 cached baseline failures after its migration-count correction; FF6 did not
+repeat that expensive unrelated retained-artifact suite. No failing node is Fireflies-related.

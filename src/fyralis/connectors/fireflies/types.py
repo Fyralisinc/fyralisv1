@@ -63,6 +63,9 @@ class FirefliesInstallationConfigV1(Contract):
     enabled: bool = False
     api_url: NonBlank = "https://api.fireflies.ai"
     credential_reference: EnvironmentSecretReferenceV1
+    webhook_enabled: bool = False
+    webhook_resend_on_change: bool = False
+    webhook_signing_secret_reference: EnvironmentSecretReferenceV1 | None = None
     expected_user_id: NonBlank
     coverage_mode: FirefliesCoverageModeV1
     limits: FirefliesAcquisitionLimitsV1 = FirefliesAcquisitionLimitsV1()
@@ -82,6 +85,14 @@ class FirefliesInstallationConfigV1(Contract):
         if not normalized.strip():
             raise ValueError("Fireflies identity cannot be blank")
         return normalized
+
+    @model_validator(mode="after")
+    def webhook_configuration_is_complete(self) -> FirefliesInstallationConfigV1:
+        if self.webhook_enabled and self.webhook_signing_secret_reference is None:
+            raise ValueError("Fireflies enabled webhook requires a signing-secret reference")
+        if self.webhook_resend_on_change and not self.webhook_enabled:
+            raise ValueError("Fireflies webhook resend requires an enabled webhook")
+        return self
 
 
 def fireflies_authority_digest_v1(configuration: FirefliesInstallationConfigV1) -> str:

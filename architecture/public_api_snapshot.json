@@ -4913,6 +4913,27 @@
       "tenant_id": {
         "title": "Tenant Id",
         "type": "string"
+      },
+      "webhook_enabled": {
+        "default": false,
+        "title": "Webhook Enabled",
+        "type": "boolean"
+      },
+      "webhook_resend_on_change": {
+        "default": false,
+        "title": "Webhook Resend On Change",
+        "type": "boolean"
+      },
+      "webhook_signing_secret_reference": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       }
     },
     "required": [
@@ -6959,6 +6980,586 @@
       "raw_content",
       "previous_section_id",
       "next_section_id"
+    ]
+  },
+  "fyralis.connectors.fireflies.webhooks.FirefliesHydrationPlanItemV1": {
+    "additionalProperties": false,
+    "properties": {
+      "discovered_created_at_milliseconds": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Discovered Created At Milliseconds"
+      },
+      "transcript_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Transcript Id",
+        "type": "string"
+      },
+      "triggers": {
+        "items": {
+          "enum": [
+            "poll",
+            "meeting.transcribed",
+            "meeting.summarized"
+          ],
+          "type": "string"
+        },
+        "title": "Triggers",
+        "type": "array"
+      }
+    },
+    "required": [
+      "transcript_id",
+      "discovered_created_at_milliseconds",
+      "triggers"
+    ]
+  },
+  "fyralis.connectors.fireflies.webhooks.FirefliesMeetingRevisionDecisionV1": {
+    "$defs": {
+      "FirefliesMeetingRevisionHeadV1": {
+        "additionalProperties": false,
+        "properties": {
+          "analysis_revision_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis Revision Digest"
+          },
+          "dossier_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Dossier Digest",
+            "type": "string"
+          },
+          "reprocessed_at_milliseconds": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reprocessed At Milliseconds"
+          },
+          "transcript_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Transcript Id",
+            "type": "string"
+          },
+          "transcript_revision_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Transcript Revision Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transcript_id",
+          "reprocessed_at_milliseconds",
+          "transcript_revision_digest",
+          "analysis_revision_digest",
+          "dossier_digest"
+        ],
+        "title": "FirefliesMeetingRevisionHeadV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "candidate": {
+        "$ref": "#/$defs/FirefliesMeetingRevisionHeadV1"
+      },
+      "current": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/FirefliesMeetingRevisionHeadV1"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "disposition": {
+        "enum": [
+          "new",
+          "duplicate",
+          "stale",
+          "conflict",
+          "transcript_changed",
+          "analysis_changed",
+          "metadata_changed"
+        ],
+        "title": "Disposition",
+        "type": "string"
+      }
+    },
+    "required": [
+      "disposition",
+      "current",
+      "candidate"
+    ]
+  },
+  "fyralis.connectors.fireflies.webhooks.FirefliesMeetingRevisionHeadV1": {
+    "additionalProperties": false,
+    "properties": {
+      "analysis_revision_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Analysis Revision Digest"
+      },
+      "dossier_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Dossier Digest",
+        "type": "string"
+      },
+      "reprocessed_at_milliseconds": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Reprocessed At Milliseconds"
+      },
+      "transcript_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Transcript Id",
+        "type": "string"
+      },
+      "transcript_revision_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Transcript Revision Digest",
+        "type": "string"
+      }
+    },
+    "required": [
+      "transcript_id",
+      "reprocessed_at_milliseconds",
+      "transcript_revision_digest",
+      "analysis_revision_digest",
+      "dossier_digest"
+    ]
+  },
+  "fyralis.connectors.fireflies.webhooks.FirefliesWebhookCursorV1": {
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "event": {
+        "enum": [
+          "meeting.transcribed",
+          "meeting.summarized",
+          "meeting.bot_joined"
+        ],
+        "title": "Event",
+        "type": "string"
+      },
+      "initial_seen": {
+        "title": "Initial Seen",
+        "type": "boolean"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "latest_reprocessed_at_milliseconds": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Latest Reprocessed At Milliseconds"
+      },
+      "meeting_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Meeting Id",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "authority_digest",
+      "event",
+      "meeting_id",
+      "initial_seen",
+      "latest_reprocessed_at_milliseconds"
+    ]
+  },
+  "fyralis.connectors.fireflies.webhooks.FirefliesWebhookDispositionV1": {
+    "$defs": {
+      "FirefliesWebhookCursorV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Authority Digest",
+            "type": "string"
+          },
+          "connector_installation_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "event": {
+            "enum": [
+              "meeting.transcribed",
+              "meeting.summarized",
+              "meeting.bot_joined"
+            ],
+            "title": "Event",
+            "type": "string"
+          },
+          "initial_seen": {
+            "title": "Initial Seen",
+            "type": "boolean"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "latest_reprocessed_at_milliseconds": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Reprocessed At Milliseconds"
+          },
+          "meeting_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "authority_digest",
+          "event",
+          "meeting_id",
+          "initial_seen",
+          "latest_reprocessed_at_milliseconds"
+        ],
+        "title": "FirefliesWebhookCursorV1",
+        "type": "object"
+      },
+      "FirefliesWebhookEventV2": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Authority Digest",
+            "type": "string"
+          },
+          "body_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Body Digest",
+            "type": "string"
+          },
+          "client_reference_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Reference Id"
+          },
+          "connector_installation_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "delivery_timestamp_milliseconds": {
+            "minimum": 0,
+            "title": "Delivery Timestamp Milliseconds",
+            "type": "integer"
+          },
+          "event": {
+            "enum": [
+              "meeting.transcribed",
+              "meeting.summarized",
+              "meeting.bot_joined"
+            ],
+            "title": "Event",
+            "type": "string"
+          },
+          "event_identity_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Event Identity Digest",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "meeting_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "raw_body": {
+            "format": "binary",
+            "title": "Raw Body",
+            "type": "string"
+          },
+          "reprocessed_at_milliseconds": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reprocessed At Milliseconds"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "authority_digest",
+          "event",
+          "meeting_id",
+          "delivery_timestamp_milliseconds",
+          "client_reference_id",
+          "reprocessed_at_milliseconds",
+          "raw_body",
+          "body_digest",
+          "event_identity_digest"
+        ],
+        "title": "FirefliesWebhookEventV2",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "cursor": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/FirefliesWebhookCursorV1"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "disposition": {
+        "enum": [
+          "hydrate",
+          "duplicate",
+          "stale",
+          "ignored"
+        ],
+        "title": "Disposition",
+        "type": "string"
+      },
+      "event": {
+        "$ref": "#/$defs/FirefliesWebhookEventV2"
+      }
+    },
+    "required": [
+      "event",
+      "disposition",
+      "cursor"
+    ]
+  },
+  "fyralis.connectors.fireflies.webhooks.FirefliesWebhookEventV2": {
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "body_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Body Digest",
+        "type": "string"
+      },
+      "client_reference_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Client Reference Id"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "delivery_timestamp_milliseconds": {
+        "minimum": 0,
+        "title": "Delivery Timestamp Milliseconds",
+        "type": "integer"
+      },
+      "event": {
+        "enum": [
+          "meeting.transcribed",
+          "meeting.summarized",
+          "meeting.bot_joined"
+        ],
+        "title": "Event",
+        "type": "string"
+      },
+      "event_identity_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Event Identity Digest",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "meeting_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Meeting Id",
+        "type": "string"
+      },
+      "raw_body": {
+        "format": "binary",
+        "title": "Raw Body",
+        "type": "string"
+      },
+      "reprocessed_at_milliseconds": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Reprocessed At Milliseconds"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "authority_digest",
+      "event",
+      "meeting_id",
+      "delivery_timestamp_milliseconds",
+      "client_reference_id",
+      "reprocessed_at_milliseconds",
+      "raw_body",
+      "body_digest",
+      "event_identity_digest"
     ]
   },
   "fyralis.connectors.fireflies_documents.FirefliesMeetingDocumentV1": {

@@ -143,6 +143,21 @@ def test_full_transcript_hydration_is_exact_bounded_and_omits_volatile_media() -
     assert "apps_preview" not in query
 
 
+def test_webhook_wakeup_hydrates_by_id_and_recovers_provider_meeting_date() -> None:
+    raw_transcript = _fixture("transcript_full.json")
+    with _mock_graphql([_fixture("user.json"), raw_transcript]) as (base_url, requests):
+        configuration = _configuration(base_url)
+        result = _client(configuration).hydrate_transcript_id("meeting-synthetic-001")
+
+    assert result.transcript_id == "meeting-synthetic-001"
+    assert result.discovered_created_at_milliseconds == 1_793_214_000_000
+    assert result.provider_response == raw_transcript
+    assert [request["operationName"] for request in requests] == [
+        "FyralisFirefliesPrincipalV1",
+        "FyralisFirefliesTranscriptV1",
+    ]
+
+
 def test_hydration_rejects_substituted_or_partial_transcript() -> None:
     substituted = _fixture("transcript_full.json").replace(
         b'"id":"meeting-synthetic-001"', b'"id":"meeting-substituted"'
