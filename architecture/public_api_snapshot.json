@@ -30982,6 +30982,228 @@
       "access"
     ]
   },
+  "fyralis.connectors.telegram.types.TelegramDialogAudienceV1": {
+    "additionalProperties": false,
+    "properties": {
+      "allowed_principal_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 100000,
+        "minItems": 1,
+        "title": "Allowed Principal Ids",
+        "type": "array"
+      },
+      "chat_id": {
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "title": "Chat Id",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "chat_id",
+      "allowed_principal_ids"
+    ]
+  },
+  "fyralis.connectors.telegram.types.TelegramInstallationConfigV1": {
+    "$defs": {
+      "EnvironmentSecretReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "variable_name": {
+            "pattern": "^[A-Z][A-Z0-9_]{2,127}$",
+            "title": "Variable Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable_name"
+        ],
+        "title": "EnvironmentSecretReferenceV1",
+        "type": "object"
+      },
+      "TelegramDialogAudienceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_principal_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100000,
+            "minItems": 1,
+            "title": "Allowed Principal Ids",
+            "type": "array"
+          },
+          "chat_id": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "title": "Chat Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "chat_id",
+          "allowed_principal_ids"
+        ],
+        "title": "TelegramDialogAudienceV1",
+        "type": "object"
+      },
+      "TelegramOnboardingLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_dialogs_per_page": {
+            "default": 10000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Dialogs Per Page",
+            "type": "integer"
+          },
+          "max_history_items_per_page": {
+            "default": 1000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max History Items Per Page",
+            "type": "integer"
+          },
+          "max_process_response_bytes": {
+            "default": 8388608,
+            "maximum": 67108864,
+            "minimum": 1024,
+            "title": "Max Process Response Bytes",
+            "type": "integer"
+          },
+          "max_updates_per_batch": {
+            "default": 10000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Updates Per Batch",
+            "type": "integer"
+          }
+        },
+        "title": "TelegramOnboardingLimitsV1",
+        "type": "object"
+      },
+      "TelegramSelectedDialogV1": {
+        "additionalProperties": false,
+        "properties": {
+          "chat_id": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "title": "Chat Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "private",
+              "basic_group",
+              "supergroup",
+              "channel"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chat_id",
+          "kind"
+        ],
+        "title": "TelegramSelectedDialogV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "account_owner_principal_id": {
+        "title": "Account Owner Principal Id",
+        "type": "string"
+      },
+      "api_hash_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "api_id_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "dialog_audiences": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/TelegramDialogAudienceV1"
+        },
+        "maxItems": 100000,
+        "title": "Dialog Audiences",
+        "type": "array"
+      },
+      "direct_message_consent": {
+        "default": false,
+        "title": "Direct Message Consent",
+        "type": "boolean"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "expected_account_user_id": {
+        "maximum": 9007199254740991,
+        "minimum": 1,
+        "title": "Expected Account User Id",
+        "type": "integer"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "limits": {
+        "$ref": "#/$defs/TelegramOnboardingLimitsV1",
+        "default": {
+          "max_dialogs_per_page": 10000,
+          "max_history_items_per_page": 1000,
+          "max_process_response_bytes": 8388608,
+          "max_updates_per_batch": 10000
+        }
+      },
+      "selected_dialogs": {
+        "items": {
+          "$ref": "#/$defs/TelegramSelectedDialogV1"
+        },
+        "maxItems": 100000,
+        "minItems": 1,
+        "title": "Selected Dialogs",
+        "type": "array"
+      },
+      "session_encryption_key_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "api_id_reference",
+      "api_hash_reference",
+      "session_encryption_key_reference",
+      "expected_account_user_id",
+      "account_owner_principal_id",
+      "selected_dialogs"
+    ]
+  },
   "fyralis.connectors.telegram_documents.TelegramActorReferenceV1": {
     "additionalProperties": false,
     "properties": {
@@ -31597,6 +31819,11 @@
         "title": "Authority Digest",
         "type": "string"
       },
+      "duplicate_fusion_key": {
+        "pattern": "^telegram-fusion-v1:[a-f0-9]{64}$",
+        "title": "Duplicate Fusion Key",
+        "type": "string"
+      },
       "grounding_principal_id": {
         "maxLength": 4096,
         "minLength": 1,
@@ -31647,6 +31874,7 @@
       "primary_object_claim",
       "actor_references",
       "grounding_principal_id",
+      "duplicate_fusion_key",
       "semantic_revision_sha256",
       "authority_digest"
     ]

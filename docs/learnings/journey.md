@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Telegram TG4-local is complete; no native TDLib runtime, persisted session or provider access
+- Telegram TG5-local is complete; no native TDLib runtime, persisted session or provider access
   exists. The accepted design uses one official TDLib owner per explicitly consenting user account,
   automatic regular-cloud-dialog discovery and one bulk policy review rather than chat-by-chat bot
   invites.
@@ -30,9 +30,13 @@ dated journey entries are append-only and preserve what happened, including mist
   canonical document through the sole Evidence ledger, grounds every inserted section to the exact
   dialog and optional topic `other` Objects, and retains user/chat/bot/forward/reaction identities
   only as guarded actor assertions. Idempotent durable replay produces no route/readiness work.
-  TG5-local current account/dialog authorization and visible-only multi-account fusion is next.
-  Provider access, session persistence, deployed workers, end-user access, routes, TDLib and every
-  live/model gate remain absent or closed.
+  TG5-local now replaces grounding-only visibility with current fail-closed access: DMs are
+  account-owner-only after explicit consent, while regular dialogs require an explicit principal
+  audience. Disablement, session loss, authority/generation/account mismatch or audience narrowing
+  hides stored Evidence immediately, and stale grants cannot restore it. Equivalent account copies fuse
+  only after per-principal visibility. TG6-local lifecycle convergence is next. Provider access,
+  session persistence, deployed workers, routes, TDLib and every live/model gate remain absent or
+  closed.
 - Google Calendar CAL8-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
@@ -24179,3 +24183,43 @@ remains explicitly non-green because that image lacked the required vector exten
 strict mypy, architecture, reviewed public-contract, release-input and diff gates pass. One expected
 pre-regeneration snapshot mismatch and one stale nonexistent mypy path invocation remain explicitly
 non-green; their corrected commands pass. No live/provider/model claim is made.
+
+## 2026-10-29 — TG5-local makes Telegram access current and visibility-first
+
+TG5 adds explicit per-dialog audience contracts to the complete installation authority. Private
+dialogs cannot carry a configurable broad audience and expose only to the connected account owner
+when direct-message consent is current. Groups, supergroups and channels expose only to the exact
+sorted principal list configured for that selected dialog; an omitted audience fails closed.
+Audience policy participates in the authority digest, so narrowing, disablement, session loss,
+installation or generation replacement and account mismatch revoke already-stored visibility. The existing
+entitlement ledger prevents an older grant from superseding a newer revocation.
+
+Message documents now carry a portable fusion digest computed without account/generation/raw
+delivery coordinates while retaining chat/message and complete normalized semantics. The retrieval
+selector checks each copy through its current Evidence manifest first, then suppresses only equal
+visible copies. A revocation of one account copy neither hides another authorized copy nor leaves
+the revoked copy in a fusion group. No fusion decision grants access.
+
+Lifecycle accounting:
+
+- Added: explicit Telegram dialog audiences, current access decisions/receipts, visibility-first
+  fusion contracts/service and one disposable-database multi-account/DM/revocation test.
+- Modified: installation authority digest, canonical Telegram document fusion metadata, normalized
+  test builders, governing plans, public-contract snapshot and current-position record.
+- Superseded: grounding-only visibility remains only the pre-access staging state and is replaced by
+  the sole existing entitlement writer when TG5 runs; no second access architecture was added.
+- Retired or deleted: nothing. The grounding principal remains required for exact projection, not
+  as end-user access.
+- Preserved: TG1–TG4 authority/custody/normalization/grounding, existing migrations and writers,
+  lifecycle ownership, retrieval implementation, Think batching and historical proof.
+- No change: dependencies, migrations, provider/session/TDLib access, workers, delete/edit lifecycle,
+  media, conversation expansion, routes, models and Think.
+- Deferred: TG6-local onward remain named plan boundaries; `todo.md` needs no cleanup item.
+
+Validation: all 727 connector tests finish in their normal pass or existing environment-skip
+states; the 52-test Telegram/architecture selection passes. Current-access and projection tests
+pass against disposable `pgvector/pgvector:pg16` PostgreSQL and the containers are removed. Ruff,
+strict mypy, architecture, reviewed public-contract, release-input and diff gates pass. The first
+database assertion used an observation older than the
+stored grounding entitlement and correctly failed; the corrected monotonic source-relative times
+pass. No live/provider/model claim is made.

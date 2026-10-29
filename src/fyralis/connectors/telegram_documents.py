@@ -65,6 +65,7 @@ class TelegramMessageDocumentV1(Contract):
     topic_reference_value: Annotated[str, Field(min_length=1, max_length=4096)] | None = None
     actor_references: tuple[TelegramActorReferenceV1, ...]
     grounding_principal_id: Annotated[str, Field(min_length=1, max_length=4096)]
+    duplicate_fusion_key: Annotated[str, Field(pattern=r"^telegram-fusion-v1:[a-f0-9]{64}$")]
     semantic_revision_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
@@ -94,6 +95,7 @@ class TelegramMessageDocumentV1(Contract):
             or self.occurrence.entitlement.tenant_visible
             or self.occurrence.entitlement.allowed_principal_ids != (self.grounding_principal_id,)
             or attributes.get("telegram_authority_digest") != self.authority_digest
+            or attributes.get("telegram_duplicate_fusion_key") != self.duplicate_fusion_key
             or attributes.get("telegram_installation_generation") != str(dialog[0])
             or attributes.get("telegram_account_user_id") != str(dialog[1])
             or attributes.get("telegram_chat_id") != str(dialog[2])
@@ -175,6 +177,7 @@ def adapt_telegram_message_v1(
     )
     blocks = _blocks(message, locator)
     grounding_principal = f"telegram-grounding:{authority_digest}"
+    duplicate_fusion_key = _fusion_key(message)
     attributes = {
         "source_primary_claim_kind": claim.claim_kind,
         "source_primary_object_kind": claim.object_kind,
@@ -185,6 +188,7 @@ def adapt_telegram_message_v1(
         "telegram_authority_digest": authority_digest,
         "telegram_chat_id": str(message.chat_id),
         "telegram_connector_installation_id": authority.connector_installation_id,
+        "telegram_duplicate_fusion_key": duplicate_fusion_key,
         "telegram_installation_generation": str(message.installation_generation),
         "telegram_message_id": str(message.message_id),
         "telegram_topic_reference_namespace": _TOPIC_NAMESPACE if topic_reference else "none",
@@ -232,6 +236,7 @@ def adapt_telegram_message_v1(
         topic_reference_value=topic_reference,
         actor_references=_actors(message),
         grounding_principal_id=grounding_principal,
+        duplicate_fusion_key=duplicate_fusion_key,
         semantic_revision_sha256=message.semantic_revision_sha256,
         authority_digest=authority_digest,
     )
@@ -363,6 +368,25 @@ def _actors(message: TelegramNormalizedMessageV1) -> tuple[TelegramActorReferenc
 
 def _identity(*values: int) -> str:
     return json.dumps(list(values), separators=(",", ":"))
+
+
+def _fusion_key(message: TelegramNormalizedMessageV1) -> str:
+    portable = message.model_dump(
+        mode="json",
+        exclude={
+            "account_user_id",
+            "installation_generation",
+            "raw_revision_sha256",
+            "content_revision_sha256",
+            "relationship_revision_sha256",
+            "interaction_revision_sha256",
+            "semantic_revision_sha256",
+        },
+    )
+    encoded = json.dumps(
+        portable, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode()
+    return f"telegram-fusion-v1:{hashlib.sha256(encoded).hexdigest()}"
 
 
 def _parse_identity(value: str, *, length: int) -> tuple[int, ...]:

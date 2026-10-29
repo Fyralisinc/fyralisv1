@@ -421,6 +421,12 @@ from fyralis.connectors.slack import (
     slack_initial_public_resources_v1,
     verify_slack_event_v1,
 )
+from fyralis.connectors.telegram import (
+    TelegramChatKindV1,
+    TelegramDialogAudienceV1,
+    TelegramInstallationConfigV1,
+    telegram_authority_digest_v1,
+)
 from fyralis.connectors.telegram_documents import (
     TelegramActorReferenceV1,
     TelegramMessageDocumentV1,
@@ -713,6 +719,9 @@ __all__ = [
     "SyntheticDocumentConnector",
     "SyntheticRawEvent",
     "TelegramActorReferenceV1",
+    "TelegramChatKindV1",
+    "TelegramDialogAudienceV1",
+    "TelegramInstallationConfigV1",
     "TelegramMessageDocumentV1",
     "TrialFileCustody",
     "TrialObservationSpool",
@@ -820,6 +829,7 @@ __all__ = [
     "slack_acquisition_installation_v1",
     "slack_incremental_public_resources_v1",
     "slack_initial_public_resources_v1",
+    "telegram_authority_digest_v1",
     "validate_fireflies_api_url",
     "validate_gmail_api_url",
     "validate_google_calendar_api_url",

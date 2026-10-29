@@ -27,22 +27,31 @@ def _canonical(value: object) -> bytes:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
 
 
-def _configuration(*, generation: int = 7) -> TelegramInstallationConfigV1:
+def _configuration(
+    *,
+    generation: int = 7,
+    account_user_id: int = 900000001,
+    source_instance_id: str = "telegram:synthetic",
+    connector_installation_id: str = "telegram-installation-synthetic",
+    dialog_audiences=(),  # type: ignore[no-untyped-def]
+    dialog_kind: TelegramChatKindV1 = TelegramChatKindV1.SUPERGROUP,
+    direct_message_consent: bool = False,
+) -> TelegramInstallationConfigV1:
     secret = EnvironmentSecretReferenceV1
     return TelegramInstallationConfigV1(
         tenant_id="tenant-synthetic",
-        source_instance_id="telegram:synthetic",
-        connector_installation_id="telegram-installation-synthetic",
+        source_instance_id=source_instance_id,
+        connector_installation_id=connector_installation_id,
         installation_generation=generation,
         enabled=True,
         api_id_reference=secret(variable_name="FYRALIS_TELEGRAM_API_ID"),
         api_hash_reference=secret(variable_name="FYRALIS_TELEGRAM_API_HASH"),
         session_encryption_key_reference=secret(variable_name="FYRALIS_TELEGRAM_SESSION_KEY"),
-        expected_account_user_id=900000001,
+        expected_account_user_id=account_user_id,
         account_owner_principal_id="principal:telegram-operator",
-        selected_dialogs=(
-            TelegramSelectedDialogV1(chat_id=-100103, kind=TelegramChatKindV1.SUPERGROUP),
-        ),
+        direct_message_consent=direct_message_consent,
+        selected_dialogs=(TelegramSelectedDialogV1(chat_id=-100103, kind=dialog_kind),),
+        dialog_audiences=dialog_audiences,
     )
 
 
@@ -60,7 +69,7 @@ def _bundle(
     provider = provider if provider is not None else _provider()
     payload = _canonical(provider)
     process = {
-        "account_user_id": 900000001,
+        "account_user_id": configuration.expected_account_user_id,
         "chat_id": -100103 if method == "history_page" else None,
         "chat_ids": [] if method == "history_page" else [-100103],
         "complete": True,
@@ -75,7 +84,7 @@ def _bundle(
     process_raw = _canonical(process)
     return _canonical(
         {
-            "account_user_id": 900000001,
+            "account_user_id": configuration.expected_account_user_id,
             "authority_digest": telegram_authority_digest_v1(configuration),
             "chat_id": -100103 if method == "history_page" else None,
             "complete": True,

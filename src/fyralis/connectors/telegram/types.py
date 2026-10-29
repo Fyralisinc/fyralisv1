@@ -263,6 +263,26 @@ class TelegramSelectedDialogV1(Contract):
         return _chat_id(value)
 
 
+class TelegramDialogAudienceV1(Contract):
+    chat_id: TelegramChatId
+    allowed_principal_ids: Annotated[
+        tuple[PrincipalId, ...], Field(min_length=1, max_length=100_000)
+    ]
+
+    @field_validator("chat_id")
+    @classmethod
+    def chat_identity_is_nonzero(cls, value: int) -> int:
+        return _chat_id(value)
+
+    @field_validator("allowed_principal_ids")
+    @classmethod
+    def principals_are_unique_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        normalized = tuple(_identity(item, label="audience principal") for item in values)
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("Telegram audience principals must be unique")
+        return tuple(sorted(normalized))
+
+
 class TelegramDialogSelectionResultV1(Contract):
     selected_dialogs: tuple[TelegramSelectedDialogV1, ...]
     unsupported_secret_chat_ids: tuple[TelegramChatId, ...]
@@ -337,6 +357,9 @@ class TelegramInstallationConfigV1(Contract):
     selected_dialogs: Annotated[
         tuple[TelegramSelectedDialogV1, ...], Field(min_length=1, max_length=100_000)
     ]
+    dialog_audiences: Annotated[
+        tuple[TelegramDialogAudienceV1, ...], Field(max_length=100_000)
+    ] = ()
     limits: TelegramOnboardingLimitsV1 = TelegramOnboardingLimitsV1()
 
     @field_validator(
@@ -359,12 +382,35 @@ class TelegramInstallationConfigV1(Contract):
             raise ValueError("selected Telegram dialogs must be unique")
         return tuple(sorted(values, key=lambda item: item.chat_id))
 
+    @field_validator("dialog_audiences")
+    @classmethod
+    def dialog_audiences_are_unique_sorted(
+        cls, values: tuple[TelegramDialogAudienceV1, ...]
+    ) -> tuple[TelegramDialogAudienceV1, ...]:
+        identities = tuple(item.chat_id for item in values)
+        if len(identities) != len(set(identities)):
+            raise ValueError("Telegram dialog audiences must be unique")
+        return tuple(sorted(values, key=lambda item: item.chat_id))
+
     @model_validator(mode="after")
     def direct_messages_require_consent(self) -> TelegramInstallationConfigV1:
         if not self.direct_message_consent and any(
             item.kind is TelegramChatKindV1.PRIVATE for item in self.selected_dialogs
         ):
             raise ValueError("Telegram private dialog selection requires direct-message consent")
+        return self
+
+    @model_validator(mode="after")
+    def audiences_match_selected_non_private_dialogs(self) -> TelegramInstallationConfigV1:
+        selected = {item.chat_id: item.kind for item in self.selected_dialogs}
+        for audience in self.dialog_audiences:
+            if (
+                audience.chat_id not in selected
+                or selected[audience.chat_id] is TelegramChatKindV1.PRIVATE
+            ):
+                raise ValueError(
+                    "Telegram dialog audience must target a selected non-private dialog"
+                )
         return self
 
     @model_validator(mode="after")
@@ -411,6 +457,9 @@ def telegram_authority_digest_v1(configuration: TelegramInstallationConfigV1) ->
         "api_id_reference": configuration.api_id_reference.variable_name,
         "connector_installation_id": configuration.connector_installation_id,
         "direct_message_consent": configuration.direct_message_consent,
+        "dialog_audiences": [
+            item.model_dump(mode="json") for item in configuration.dialog_audiences
+        ],
         "enabled": configuration.enabled,
         "expected_account_user_id": configuration.expected_account_user_id,
         "installation_generation": configuration.installation_generation,

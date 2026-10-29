@@ -1,9 +1,9 @@
 # Fyralis V1 Telegram ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** TG0 accepted and TG1–TG4-local provider-free custody, normalization and exact
-  pending-Evidence grounding complete; no TDLib runtime, Telegram provider access, session
-  persistence, end-user entitlement or model route is authorized
+- **Status:** TG0 accepted and TG1–TG5-local provider-free custody, normalization, exact grounding
+  and current authorization complete; no TDLib runtime, Telegram provider access, session
+  persistence, lifecycle convergence or model route is authorized
 - **Target:** regular Telegram cloud chats visible to explicitly connected user accounts, using the
   user-account API through TDLib; provider-free qualification first
 - **Governing product plan:**
@@ -560,7 +560,7 @@ counts. Synthetic throughput is not a provider-rate or production-capacity claim
 | TG2-local — locally complete | Exact dialog inventory/history/update custody through shared raw S3/Kafka | Closed paginated process responses, selected-dialog update filtering, exact bytes, live/backfill overlap, duplicate/partial-publish restart, collision and generation fences pass; only the raw topic is active and no Evidence exists |
 | TG3-local — locally complete | Deterministic message/relationship normalization | Exact custodied selected-message pages replay into bounded stable dossiers preserving typed user/chat authors, edits, UTF-16 entities, replies/topics/forwards/albums/media descriptors, attributed-plus-aggregate reactions, polls, service events and independent content/relationship/interaction/raw revisions. History/live overlap converges semantically without erasing raw lineage; no Evidence exists |
 | TG4-local — locally complete | Canonical message documents, dialog/topic Objects and guarded actors | Internal-only documents persist through the sole Evidence ledger, exact dialog/topic `other` Objects bind every inserted section, typed actor assertions remain guarded, replay is idempotent and route/readiness tables stay empty |
-| TG5-local | Account/dialog consent, audience entitlements and visible-only multi-account fusion | Deselect/DM-consent/session/access/generation narrowing hides stored Evidence; unknown membership fails closed |
+| TG5-local — locally complete | Account/dialog consent, audience entitlements and visible-only multi-account fusion | DMs are account-owner-only after explicit consent; regular dialogs require explicit principal audiences. Missing/disabled/session-revoked/replaced/generation-changed/narrowed authority revokes stored visibility, stale grants cannot restore it, and equivalent account copies fuse only after current visibility filtering |
 | TG6-local | Complete lifecycle convergence | Exact edit/delete/migration/topic/reaction/media/access matrix; absence and ambiguous errors remain inert |
 | TG7-local | Safe media child documents and bounded conversation retrieval | Exact parent lineage, protected/unsupported parked outcomes, reply/topic/neighborhood expansion after visibility |
 | TG8-local | Pinned TDLib adapter, one-account owner process and representative provider-free load | Networkless mock process, ordered update/restart, fair 100-dialog load, resource/secret telemetry; still disabled |
@@ -646,12 +646,12 @@ those later gates.
 - existing retrieval and Think batching; and
 - historical migrations, receipts, fixtures and failed-run artifacts.
 
-### No change through TG4-local
+### No change through TG5-local
 
 The provider-free contract/custody/normalization package, tests and disposable local raw-topic
 manifest are new. Schemas, migrations, runtime dependencies, credentials, provider access, session
-storage, end-user access, routes, retrieval, models and Think are unchanged. TG4 reuses existing
-Evidence/Object schemas and writers without migrations. No deployed worker or concrete
+storage, routes, retrieval expansion, models and Think are unchanged. TG4–TG5 reuse existing
+Evidence/Object/entitlement schemas and writers without migrations. No deployed worker or concrete
 TDLib/Kafka/S3 client is composed by Telegram.
 
 ## 18. Official research sources
