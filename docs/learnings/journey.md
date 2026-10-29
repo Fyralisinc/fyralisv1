@@ -22743,3 +22743,38 @@ disposable PostgreSQL. Repository Ruff lint, strict mypy across 293 source files
 contract snapshots pass; every changed file passes Ruff format. The unrelated repository-wide
 format baseline remains explicitly non-green on 101 pre-existing files. No provider or model
 access occurred.
+
+## 2026-10-29 — C17A3s qualifies representative mixed-content load locally
+
+The existing bounded interpreters now have an opt-in, reproducible provider-free load gate. One
+run normalizes and exactly replays a 120,000-cell Google Sheet response, a 250-page text-bearing
+PDF and a 5,000,000-character Markdown file through exact raw custody; a separate image-only PDF
+replays to the explicit `OCR_REQUIRED` parked outcome. The aggregate result digest is fixed so a
+future parser, ordering or replay change cannot silently inherit this qualification.
+
+The committed content-free receipt records 2,502 milliseconds elapsed and 148,656,128 bytes peak
+RSS on Linux x86_64/Python 3.12.3, inside deliberately conservative local test ceilings of 60
+seconds and 768 MiB. These are observations from one local process, not throughput, concurrency,
+provider, deployment or production-capacity claims.
+
+Lifecycle accounting:
+
+- Added: one ordinary mixed-shape replay test, one opt-in representative load/resource gate and one
+  immutable content-free local qualification receipt.
+- Modified: the execution plan records C17A3s as locally complete.
+- Superseded, retired or deleted: nothing; no production path or contract was replaced.
+- Preserved: the sole active worker/lifecycle architecture, exact custody, canonical projection,
+  grounding, authorization, historical receipts, schemas, migrations and disabled deployment.
+- No change: provider credentials/access, Google API behavior, OCR execution, Object semantics,
+  Think, runtime dependencies, deployed composition or production claims.
+- Deferred: approved live Google qualification, representative remote inventory/concurrency,
+  deployment and production recovery/security gates.
+
+Validation: the ordinary and opt-in 120,000-cell/250-page/5,000,000-character tests pass, including
+deterministic replay, normalized/parked accounting and local elapsed/RSS ceilings. The complete
+Drive-selected run passes 90 tests and skips 96 environment-dependent cases, principally because
+host PostgreSQL is unavailable; C17A3r already owns the disposable-PostgreSQL lifecycle proof and
+this boundary changes no runtime code. Repository-wide Ruff lint, strict mypy across 293 source files,
+architecture, contract snapshot, changed-file format and diff checks pass. The whole-tree formatter
+remains explicitly non-green on 97 unrelated pre-existing files. No provider, credential, model or
+production infrastructure access occurred.
