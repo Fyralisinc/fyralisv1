@@ -1,0 +1,5 @@
+{
+  "status": "incompatible",
+  "reason": "Expected codex-cli 0.165.0-alpha.1.2; received 'codex-cli 0.147.0'. Install npm package @openai/codex@0.165.0-alpha.1.2, or select its executable with --codex.",
+  "model_execution": "not invoked"
+}

@@ -1,0 +1,42 @@
+{
+  "platform": "Linux",
+  "architecture": "x86_64",
+  "version": "codex-cli 0.165.0-alpha.1.2",
+  "requested_features": {
+    "code_mode": true,
+    "code_mode_only": true,
+    "shell_tool": false,
+    "unified_exec": false,
+    "apps": false,
+    "multi_agent": false
+  },
+  "reported_features": {
+    "code_mode": true,
+    "code_mode_only": true,
+    "shell_tool": false,
+    "unified_exec": true,
+    "apps": false,
+    "multi_agent": false
+  },
+  "legacy_flag_limit": {
+    "unified_exec_requested": false,
+    "unified_exec_reported": true,
+    "scope": "reported settings do not qualify host-tool confinement"
+  },
+  "native_exec_help": "accepted",
+  "resume_options": "present",
+  "mcp_configuration_profiles": [
+    "native_search",
+    "learning_result",
+    "learning_pass",
+    "goal_reasoning",
+    "identity_review",
+    "goal_review",
+    "person_goals",
+    "person_goal_review"
+  ],
+  "credentials": "empty temporary CLI home; no model credentials supplied",
+  "model_execution": "not invoked",
+  "scope": "offline startup/configuration only; authenticated inference remains unverified",
+  "status": "startup_configuration_accepted"
+}

@@ -48,3 +48,15 @@ The gate must expose that requested/reported difference, not assert that the fla
 restriction. Shell/app/multi-agent settings are checked separately. No existing launcher flag,
 grant or permission is changed to conceal this result; host-tool confinement remains unqualified
 by a help/configuration-only check.
+
+## Executed position — 2026-10-28
+
+GitHub-hosted Ubuntu/x64 passes the exact pinned CLI startup/configuration gate and five scoped
+native component cases. The existing private `fyralisv1` cloud environment also passes locked
+installation, frontend build, preflight and focused tests. A new empty synthetic PostgreSQL 17.11
+cluster passes stop/start and SQL readiness and is cleanly stopped for publication. Reviewed
+install/start instructions accept baseline descendants, preserve work and allow task-authorized
+coding. The environment is published with original sharing/network/secrets settings preserved.
+Fresh-task restore, account/model networking and authenticated native/app execution remain
+unverified; no product inference or company connection is activated. See the
+[proof, retained resources and record disposition](../reports/cloud-cli-preflight-20261028.md).

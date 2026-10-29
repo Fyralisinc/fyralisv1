@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-10-28 — Private cloud development environment published
+
+Pinned the actual application CLI release on the cloud development branch and executed its
+offline native configuration gate plus five local-tool component cases on Ubuntu/x64. The
+legacy `unified_exec` requested/reported difference stays explicit. Runtime/locks/company data,
+model budgets and pauses are unchanged. The existing private `fyralisv1` environment is published
+after actual-cloud installation/build/preflight/scoped tests and empty local PostgreSQL proof.
+Reviewed startup preserves work and permits task-authorized coding; the synthetic cluster is
+cleanly stopped for publication. Fresh-task restore and authenticated model/tool/application
+execution remain separate. See the
+[proof report](../reports/cloud-cli-preflight-20261028.md).
+
 ## Current position — 2026-10-28 — One explicit cloud development source
 
 Published source checkpoint `9cb20413` on `codex/cloud-consolidated-20261028` from `09154c36` plus the current source/test/fixture
@@ -25368,3 +25380,19 @@ The five focused native cases pass after successful correction/reuse; the separa
 selection retains 250 passes and two inherited CLI assertion failures. The larger native run is
 bounded after 79 passes. All owned test databases are absent. Final metadata/transport receipts
 remain on the same selected branch; raw original work and independent candidates stay preserved.
+
+
+## 2026-10-28 — Verify Linux CLI and publish the private cloud coding environment
+
+Pinned the application-selected CLI release and added one credential-free native startup check
+and bounded branch-scoped Linux workflow. Ubuntu/x64 accepts actual exec/resume/eight MCP
+configurations; five positive/correction/rejection native component cases pass. The legacy
+unified_exec feature discrepancy stays explicit; authentication/confinement is not inferred.
+Continued the existing private Fyralis cloud environment: actual dependencies/build/preflight/
+native checks pass, and an empty local PostgreSQL cluster passes SQL readiness and restart.
+Corrected reusable branch/edit restrictions through scoped checks, stopped the owned empty
+cluster cleanly, reviewed scripts/privacy/network settings and published. No company data,
+product-model call, source/lock change, grant, pause or allowance change. Fresh-task restore and
+a bounded authenticated native/app canary remain separate. Records, compact receipts, resources,
+unchanged inherited failures and missing gates are in the
+[closeout report](../reports/cloud-cli-preflight-20261028.md).

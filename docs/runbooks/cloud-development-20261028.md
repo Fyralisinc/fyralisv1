@@ -7,6 +7,22 @@ test failures remain documented in `docs/reports/cloud-source-baseline-20261028.
 
 ## Prepare a Codex Cloud environment
 
+The existing private `fyralisv1` environment is now published. To code, choose **Work in →
+Cloud → fyralisv1** and start with an instruction to use
+`codex/cloud-consolidated-20261028`. Confirm actual branch/HEAD and preserve dirty work before
+making changes. The prepared source baseline is `a6512fdf`; later documentation/proof commits
+on the branch do not alter its tested runtime. A fresh-task restore has not yet been qualified.
+
+Actual-cloud locked installation, frontend build, offline CLI preflight and five focused native
+cases pass. Python 3.12.14, uv 0.12.23, Node 24.19.0, npm 11.9.0, the pinned CLI and an empty
+PostgreSQL 17.11 development cluster are prepared. Its tested start command is
+`bash /workspace/fyralis-cloud/start-postgres.sh`; startup instructions provide PATH and the
+synthetic-only test DSN. PostgreSQL is cleanly stopped in the published snapshot and uses a
+private Unix socket, no TCP listener. No app/company dataset is imported or backend auto-started.
+See [executed proof and remaining gates](../reports/cloud-cli-preflight-20261028.md).
+
+For a future environment rebuild:
+
 In ChatGPT web or desktop, choose Work in → Cloud → Select environment → Create environment.
 Select the repository and ask setup to check out the branch above before installing its locked
 dependencies. Review the prepared setup and publish it. Check the actual task branch and commit
@@ -37,9 +53,10 @@ installation signal: the inherited broad gate has known failures. The focused Li
 
 ## Authenticate the CLI on the chosen cloud host
 
-Cloud account sign-in and the CLI's own stored login are separate. After the environment is
-prepared, run `codex login --device-auth` in its terminal and complete the displayed sign-in in
-your own browser. Device-code login must be enabled in the account/workspace settings. Never
+After the environment is prepared, check `codex login status` in its terminal. If the CLI is
+not authenticated, run `codex login --device-auth` and complete the displayed sign-in in your
+own browser. Device-code login must be enabled in the account/workspace settings. Cloud account
+access alone does not establish that Fyralis's selected CLI can authenticate. Never
 paste an auth cache into the repository or a setup prompt. The offline GitHub Actions job needs
 no login, model API key or company connection.
 
@@ -49,7 +66,9 @@ The gate checks the pinned executable, real native exec help parsing, required r
 effective feature settings and all distinct native MCP configuration lanes. Existing focused
 tests separately exercise actual local MCP calls, bearer rejection and explicit search broadening.
 These checks establish startup/configuration and local tool components, not an authenticated
-model conversation or complete company workflow.
+model conversation or complete company workflow. Current public networking permits package-manager
+hosts only; authenticated model-service access has not been tested or expanded. Review any precise
+required destinations before changing that policy; do not enable all public access as a default.
 
 The pinned Mac build reports `unified_exec=true` despite `--disable unified_exec`. The receipt
 shows requested and reported settings separately. It does not claim this legacy flag enforces

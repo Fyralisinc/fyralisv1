@@ -1,5 +1,19 @@
 # Current implementation context
 
+## Current position — 2026-10-28 — Private cloud coding environment published
+
+The exact application CLI `0.165.0-alpha.1.2` starts on GitHub-hosted Ubuntu/x64 and accepts the
+actual native exec/resume/MCP configuration. Five focused command/local-MCP cases pass, including
+successful tool reuse and focused-to-broader Search correction. The offline gate uses an empty
+temporary CLI home and no model credentials. The legacy `unified_exec` report remains true despite
+the disable request; host-tool confinement and authenticated inference are not qualified. Runtime
+source, locks, original data, permissions, pauses and model budgets remain unchanged. The existing
+private `fyralisv1` cloud environment is published from this branch after actual-cloud installation,
+build, preflight, scoped tests and empty synthetic PostgreSQL restart/readiness proof. Reusable
+startup permits normal coding and preserves work. Fresh-task restore, CLI authentication/model
+networking and model/tool/app readback remain separate gates. See
+[executed evidence and limits](../reports/cloud-cli-preflight-20261028.md).
+
 ## Current position — 2026-10-28 — Cloud source baseline preserved
 
 The current `codex/company-harness-20261023` source, pending migrations/dependencies, Work/Ask/

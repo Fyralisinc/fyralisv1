@@ -1,0 +1,14 @@
+{
+  "captured_source_paths_checked": 221,
+  "selected_test_files": 68,
+  "selected_named_test_functions": 280,
+  "explicit_exceptions": {
+    "docs/learnings/current.md": "dated publication record added",
+    "docs/learnings/journey.md": "dated publication record added",
+    "docs/learnings/decisions.md": "source selection recorded",
+    "docs/learnings/learnings.md": "actual executable selection lesson recorded",
+    "docs/reports/learning-system-expert-review-20261011.docx": "unrelated artifact preserved in original checkout"
+  },
+  "failures": [],
+  "scope": "exact selected source and assertion presence; not unmerged behavior equivalence or a complete runtime gate"
+}

@@ -1,5 +1,23 @@
 # Engineering learnings
 
+## 2026-10-28 — Check effective CLI settings separately from accepted legacy flags
+
+The exact selected CLI accepts `--disable unified_exec` yet reports that feature true on Mac
+and Linux, even without the code-mode toggles. Help parsing establishes syntax acceptance;
+effective settings and actual authenticated tool behavior are separate evidence. The new offline
+gate records both requested and reported values and leaves confinement unqualified. An empty
+test `CODEX_HOME` must exist before CLI startup. The old PATH executable receives actionable
+pin/selection feedback; correcting the executable completes the same native preflight without
+credentials or inference. Failed probes remain preserved. See the
+[Linux proof](../reports/cloud-cli-preflight-20261028.md).
+
+Reusable environment instructions must distinguish the tested source baseline from a permanent
+commit restriction, and one-time setup constraints from ordinary task authorization. Review
+caught both mistakes before publication. Revised install checks accept descendants and preserve
+dirty/local work; normal startup reports the actual branch and follows authorized coding scope.
+An empty development PostgreSQL cluster is cleanly stopped before snapshotting and restarted
+with a real SQL readiness check in future tasks; published state does not preserve processes.
+
 ## 2026-10-28 — Separate local Git packing from remote publication success
 
 A sampled push spends its time in loose-object `__mmap` under the Documents checkout; distant

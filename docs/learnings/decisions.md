@@ -1,5 +1,17 @@
 # Decision record
 
+## DEC-20261028-CLOUD-CLI — Pin the selected application release; bound the claim
+
+Use npm `@openai/codex@0.165.0-alpha.1.2` for this development environment because it matches
+the application-selected binary and its actual native command/configuration contract. Keep the
+existing Mac selection, launcher and tool/authority policies unchanged. A credential-free Linux
+gate checks startup, effective feature reports and all native MCP lanes; it does not infer actual
+model tool behavior from help or configuration acceptance. Record the legacy `unified_exec`
+requested/reported discrepancy rather than weaken an assertion or claim the flag enforces
+confinement. Authentication, network access and a bounded synthetic native interaction require
+separate review/evidence before connecting company data. See the
+[plan](../plans/cloud-cli-preflight-20261028.md) and [executed report](../reports/cloud-cli-preflight-20261028.md).
+
 ## DEC-20261028-CLOUD-SOURCE — Publish one explicit working-source baseline
 
 Use `09154c36` plus the captured current working source for cloud development, preserving the
