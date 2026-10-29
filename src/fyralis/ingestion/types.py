@@ -142,6 +142,7 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "meeting_is_fireflies_transcript",
         "document_is_gmail_message_occurrence",
         "document_is_gmail_attachment_occurrence",
+        "document_is_google_calendar_event_copy",
     ]
     object_kind: Literal["project", "repository", "document", "meeting", "other"]
     reference_namespace: Literal[
@@ -153,6 +154,7 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "fireflies.transcript.id",
         "gmail.mailbox_message.identity.v1",
         "gmail.mailbox_attachment.identity.v1",
+        "google_calendar.event_copy.identity.v1",
     ]
     reference_value: NonBlank
 
@@ -200,6 +202,13 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
                 or self.relationship != "document_is_gmail_attachment_occurrence"
             ):
                 raise ValueError("Gmail attachment primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "google_calendar.event_copy.identity.v1":
+            if (
+                self.object_kind != "other"
+                or self.relationship != "document_is_google_calendar_event_copy"
+            ):
+                raise ValueError("Google Calendar primary Object claim fields do not match")
             return self
         if self.object_kind != "repository" or self.relationship not in {
             "repository_is_primary_subject",

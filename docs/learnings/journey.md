@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Google Calendar CAL3-local is complete. Each exact
+- Google Calendar CAL4-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
   enforces the exact three read-only scopes, explicit OAuth/DWD mode, credential-subject binding,
@@ -23,7 +23,10 @@ dated journey entries are append-only and preserve what happened, including mist
   with stable content/schedule/participant revisions, UTC-equivalent timed boundaries, exclusive
   all-day dates, strict recurrence/master/exception relationships, sorted guarded actor/Drive
   assertions and no conference join secrets. Only the raw Calendar topic is active. No Calendar
-  Evidence, schema, cursor worker, model or Think path exists yet. CAL4-local is the next
+  Events now become internal-only canonical coordination documents with exact event-copy and
+  recurring-series Objects; guarded people and Drive references create no cross-source identity or
+  access. Document routes remain pending with no generic readiness or Think work. No Calendar
+  end-user access, schema, cursor worker, model or Think path exists yet. CAL5-local is the next
   implementation boundary.
 - Gmail GM8-local is complete for provider-free governed lifecycle/load, while GM6 and GM7 remain
   complete for unfiltered mailbox convergence and attachment documents. The disabled installation
@@ -23708,3 +23711,47 @@ CAL2-to-CAL3 custody composition. Repository Ruff lint, touched-file formatting,
 324 source files, architecture checks, public-contract snapshot and diff hygiene pass. The
 pre-existing broader deployment migration-count mismatch and repository-wide formatting baseline
 remain explicitly non-green and are not represented as CAL3 successes.
+
+## 2026-10-29 — CAL4-local persists exact event and series grounding without access
+
+Tests were written first and failed at import because Calendar had no document adaptation or
+projection. The first database run then found that sibling event and series headings did not both
+survive as context in every normalized section. The document was corrected to carry one trusted
+identity heading with separate event-copy and recurring-series mention spans. Every inserted
+section can now bind both exact source references without sharing a mention or guessing from
+provider prose.
+
+Each selected event becomes one internal-only coordination document whose primary source identity
+binds generation, credential subject, calendar and event ID. Recurring masters and exceptions also
+bind the exact series. Mutable summaries never define Object identity. Organizer, creator and
+non-resource attendee emails remain guarded actor assertions; Drive attachment IDs remain guarded
+references. Projection creates neither Person nor Drive Objects and cannot release generic routes,
+readiness or Think work.
+
+Lifecycle accounting:
+
+- Added: one Calendar document adapter, guarded actor/attachment contracts, one exact projection
+  service, provider-free pure/database tests and DEC-485.
+- Modified: the shared primary-claim vocabulary with one closed Calendar relationship/namespace,
+  connector exports, public contract snapshot and Calendar/product/current-position records.
+- Superseded: nothing. CAL3 dossiers remain the sole semantic input and existing document/Object
+  ledgers remain the sole canonical persistence and binding paths.
+- Retired or deleted: nothing; no temporary compatibility path, schema or historical artifact is
+  removed.
+- Preserved: CAL1-CAL3 provider/custody/normalization behavior, all other connectors, stable
+  Evidence digest semantics, sole readiness authority and existing Think batching.
+- No change: schemas, migrations, topics, lifecycle cursors/workers, credentials/live provider
+  access, end-user access, generic routes, models, deployment or Think.
+- Deferred: CAL5-CAL8 and CAL-live remain named plan gates. They are planned boundaries rather than
+  postponed cleanup, so `todo.md` does not change.
+
+Validation: all 124 selected tests pass, covering the pure adapter, disposable-PostgreSQL
+projection/replay, every prior Calendar boundary, representative existing primary-claim adapters,
+architecture and public contracts. Repository Ruff lint, touched-file formatting, strict mypy
+across 326 source files, architecture, public-contract snapshot and diff hygiene pass. The first
+full gate rejected an Evidence import inside the source-runtime Calendar package; the adapter moved
+to the source-neutral top-level connector document layer and the repeated gate passed. The
+dedicated test container could not initialize because the host filesystem was full; it and its
+newly pulled image were removed, and the proof instead used a uniquely named database created and
+dropped by the test fixture on the existing local development PostgreSQL. The repository-wide
+formatting and broader deployment migration-count baselines remain explicitly non-green.

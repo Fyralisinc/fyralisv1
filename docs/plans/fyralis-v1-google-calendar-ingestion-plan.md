@@ -1,7 +1,7 @@
 # Fyralis V1 Google Calendar ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** CAL3-local is implemented and provider-free qualified; later boundaries remain
+- **Status:** CAL4-local is implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass
 - **Target:** Google Calendar API v3, read-only calendar and event ingestion
 - **Governing product plan:**
@@ -406,7 +406,7 @@ claim.
 | CAL1-local — locally complete | Disabled subject/calendar/event-type contracts and strict read-only client | Exact scopes, subject binding, CalendarList/Events/ACL one-page contracts, pagination/errors against loopback mock |
 | CAL2-local — locally complete | Exact CalendarList, Events and readable-ACL custody | Independent request/response/cursor lineage, restart, duplicate, collision and generation proof through shared S3/Kafka |
 | CAL3-local — locally complete | Deterministic event/series normalization | Time-zone/all-day/recurrence/exception/participant/event-type/secret/limit fixture matrix and stable revisions |
-| CAL4-local | Canonical coordination documents and exact event/series grounding | Durable pending Evidence, exact Objects, guarded actors/attachments, no broad access or Think |
+| CAL4-local — locally complete | Canonical coordination documents and exact event/series grounding | Durable pending Evidence, exact Objects, guarded actors/attachments, no broad access or Think |
 | CAL5-local | Current subject/calendar-copy authorization and visible-only duplicate fusion | Owner/subject default, ACL/visibility narrowing, disconnect/deselection/generation revocation and no stale grants |
 | CAL6-local | CalendarList/Events/ACL convergence and exact lifecycle | Three independent token-expiry resyncs, cancellation/move/access matrix, crash replay and absence ambiguity |
 | CAL7-local | Bounded recurring occurrence and cross-source context retrieval | Exact master/exception view, independently authorized Drive attachment and meeting context, no secret leakage |
@@ -460,6 +460,21 @@ conference type and Drive file identity. Unknown/unselected event types, malform
 recurrence, authority substitution, duplicate identities and configured ceilings fail closed. No
 Evidence, Object, access, cursor or route behavior is added.
 
+CAL4-local turns each selected normalized event copy into one internal-only coordination document.
+The source-grounded primary claim uses a canonical identity over installation generation,
+credential subject, calendar and event ID. Recurring masters and explicit exceptions also carry a
+separate exact series identity. Every canonical section repeats one trusted identity heading with
+distinct event and series mention spans, so existing Object binding can resolve both without
+conflating their namespaces. Both Objects use the existing broad `other` kind; no migration or
+model-layer kind is added.
+
+Organizer, creator and non-resource attendee emails remain sorted guarded actor references rather
+than Person Objects. Calendar Drive IDs remain guarded attachment assertions rather than fetching,
+authorizing or registering Drive documents. Projection admits only its authority-derived grounding
+principal, writes through the existing document/Evidence ledger and leaves the resulting document
+route pending. It creates no generic route, readiness record, access grant, grounding work item,
+model call or Think outbox entry. Current user access remains exclusively CAL5.
+
 ## 14. Replacement and cleanup lifecycle
 
 ### Added by this source
@@ -489,7 +504,7 @@ Evidence, Object, access, cursor or route behavior is added.
 - Gmail/Drive/Fireflies source occurrences and their independent access; and
 - historical migrations, receipts and failed-run artifacts.
 
-### Not added through CAL3
+### Not added through CAL4
 
 No schema, migration, credential, provider access, model call, Think route or production worker is
 added. CAL2 adds only the raw Calendar topic to the source capability registry and disposable local

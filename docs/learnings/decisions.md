@@ -12732,3 +12732,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: immutable normalization fixtures and exact CAL2-to-CAL3 composition cover timed and
   all-day events, recurrence masters/exceptions/cancellations, selected event types, Unicode,
   volatility, attendee states/order, authority fencing, secret omission, collisions and ceilings.
+
+## DEC-20261029-485 — Ground Calendar event copies and recurring series as separate exact Objects
+
+- Status: accepted for local/provider-free CAL4; end-user access and route release remain CAL5 and
+  later gates.
+- Context: one Calendar Evidence section belongs to an exact subject/calendar event copy and may
+  also belong to a recurring series. A provider summary is mutable and sender-controlled, actor
+  emails do not establish Person identity, and a Drive file ID does not establish current Drive
+  authorization. Existing Object binding permits one current resolution per mention span.
+- Decision: make the primary claim an existing `other` Object under the versioned event-copy
+  namespace, with canonical identity over generation, credential subject, calendar and event ID.
+  Register a second existing `other` Object for recurring masters and exceptions under a distinct
+  series namespace. Repeat one trusted heading containing distinct event and series spans in every
+  normalized section, and bind each span by its exact source reference. Preserve people and Drive
+  IDs only as guarded sorted references. Persist with an authority-derived internal grounding
+  principal and leave the document route pending.
+- Consequences: event edits keep stable source identity, exceptions can relate to their master
+  without merging copies, and exact grounding requires no Object-kind or database migration.
+  Calendar projection cannot create Person/Drive Objects, grant end-user access, release a route or
+  reach Think. CAL5 must replace grounding-only visibility using current authority evidence.
+- Evidence: pure adaptation tests and disposable-PostgreSQL projection/replay tests prove canonical
+  identity, dual bindings for every section, guarded references, tenant fencing, internal-only
+  visibility, pending document route and zero generic/readiness/grounding/Think work.

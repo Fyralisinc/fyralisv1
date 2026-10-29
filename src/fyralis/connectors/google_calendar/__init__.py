@@ -50,6 +50,12 @@ from fyralis.connectors.google_calendar.types import (
     google_calendar_authority_digest_v1,
     validate_google_calendar_api_url,
 )
+from fyralis.connectors.google_calendar_documents import (
+    GoogleCalendarActorReferenceV1,
+    GoogleCalendarAttachmentReferenceAssertionV1,
+    GoogleCalendarEventDocumentV1,
+    adapt_google_calendar_event_v1,
+)
 
 __all__ = [
     "GOOGLE_CALENDAR_ACLS_READONLY_SCOPE",
@@ -66,11 +72,14 @@ __all__ = [
     "GoogleCalendarAcquisitionError",
     "GoogleCalendarAcquisitionLimitsV1",
     "GoogleCalendarActorAssertionV1",
+    "GoogleCalendarActorReferenceV1",
+    "GoogleCalendarAttachmentReferenceAssertionV1",
     "GoogleCalendarAttachmentReferenceV1",
     "GoogleCalendarAttendeeAssertionV1",
     "GoogleCalendarAttendeeResponseV1",
     "GoogleCalendarAuthorizationModeV1",
     "GoogleCalendarConferenceMetadataV1",
+    "GoogleCalendarEventDocumentV1",
     "GoogleCalendarEventPageDossierV1",
     "GoogleCalendarEventPageV1",
     "GoogleCalendarEventReferenceV1",
@@ -90,6 +99,7 @@ __all__ = [
     "GoogleCalendarSyncExpired",
     "GoogleCalendarTimeBoundaryV1",
     "GoogleCalendarTimeKindV1",
+    "adapt_google_calendar_event_v1",
     "capture_google_calendar_acl_page_v1",
     "capture_google_calendar_event_page_v1",
     "capture_google_calendar_list_page_v1",
