@@ -52,7 +52,8 @@
         "connector_runtime/009_google_drive_post_promotion_observed_at.sql",
         "connector_runtime/010_google_drive_post_promotion_policy.sql",
         "connector_runtime/011_google_drive_post_promotion_authority_version.sql",
-        "connector_runtime/012_gmail_mailbox_state.sql"
+        "connector_runtime/012_gmail_mailbox_state.sql",
+        "connector_runtime/013_google_calendar_lifecycle.sql"
       ]
     },
     {
@@ -132,7 +133,8 @@
         "security/003_google_drive_lifecycle_journal_rls.sql",
         "security/004_google_drive_lifecycle_successor_rls.sql",
         "security/005_google_drive_post_promotion_work_rls.sql",
-        "security/006_gmail_mailbox_state_rls.sql"
+        "security/006_gmail_mailbox_state_rls.sql",
+        "security/007_google_calendar_lifecycle_rls.sql"
       ]
     }
   ]

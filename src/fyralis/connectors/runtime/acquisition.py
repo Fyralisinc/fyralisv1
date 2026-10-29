@@ -672,6 +672,41 @@ class PostgresAcquisitionState:
             row = self._resource_row(cursor, resource, for_update=False)
             return _cursor_from_row(row)
 
+    def expire_leased_cursor(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        *,
+        now: datetime,
+    ) -> AcquisitionCursorV1:
+        """Invalidate only one exactly leased opaque cursor after typed source expiry."""
+
+        _require_aware(now, "cursor expiry clock")
+        _validate_authority(installation, lease)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, installation, now=now, require_ready=True)
+            row = self._lease_row(cursor, lease, for_update=True)
+            self._assert_lease_row(row, lease, now=now)
+            cursor.execute(
+                """
+                UPDATE connector_runtime.ingestion_resources
+                SET cursor_value = NULL, cursor_version = cursor_version + 1,
+                    cycle_complete = false, next_eligible_at = %s, updated_at = %s
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s
+                RETURNING *
+                """,
+                (now, now, *_lease_key(lease)),
+            )
+            updated = cursor.fetchone()
+            assert updated is not None
+            return _cursor_from_row(updated)
+
     def resource_for_lease(
         self,
         installation: AcquisitionInstallationV1,

@@ -1,7 +1,7 @@
 # Fyralis V1 Google Calendar ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** CAL5-local is implemented and provider-free qualified; later boundaries remain
+- **Status:** CAL6-local is implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass
 - **Target:** Google Calendar API v3, read-only calendar and event ingestion
 - **Governing product plan:**
@@ -408,7 +408,7 @@ claim.
 | CAL3-local — locally complete | Deterministic event/series normalization | Time-zone/all-day/recurrence/exception/participant/event-type/secret/limit fixture matrix and stable revisions |
 | CAL4-local — locally complete | Canonical coordination documents and exact event/series grounding | Durable pending Evidence, exact Objects, guarded actors/attachments, no broad access or Think |
 | CAL5-local — locally complete | Current subject/calendar-copy authorization and visible-only duplicate fusion | Owner/subject default, ACL/visibility narrowing, disconnect/deselection/generation revocation and no stale grants |
-| CAL6-local | CalendarList/Events/ACL convergence and exact lifecycle | Three independent token-expiry resyncs, cancellation/move/access matrix, crash replay and absence ambiguity |
+| CAL6-local — locally complete | CalendarList/Events/ACL convergence and exact lifecycle | Three independent token-expiry resyncs, cancellation/move/access matrix, crash replay and absence ambiguity |
 | CAL7-local | Bounded recurring occurrence and cross-source context retrieval | Exact master/exception view, independently authorized Drive attachment and meeting context, no secret leakage |
 | CAL8-local | Governed lifecycle, watch wake-ups and representative scale | Subject-bound fairness, cursor-preserving notifications, provider-free complete path, load receipt and zero Think routes |
 | CAL-live | Approved live Google Calendar shadow | Exact organization, subjects, selected calendars, OAuth/DWD, scopes, ACL limits, quotas, event types and lifecycle with Think off |
@@ -487,8 +487,23 @@ Canonical copies remain separate. Where an event has one `iCalUID`, a guarded re
 key additionally requires identical content, schedule and participant revisions. Retrieval filters
 every candidate through current principal visibility before grouping and chooses a deterministic
 representative. The key never merges Evidence, Objects, custody or entitlements, and differing copy
-state cannot fuse. Additional ACL-derived principals remain unavailable until CAL6 has a complete
+  state cannot fuse. Additional ACL-derived principals remain unavailable until CAL6 has a complete
 current ACL state; CAL5's owner-only decision is deliberately narrower, not an inferred ACL grant.
+
+CAL6-local now gives CalendarList, Events and ACL separate stable live-resource identities and
+opaque cursors. A typed `410` clears and versions only the exactly leased collection cursor while
+retaining its fencing lease; no other subject, calendar or collection cursor changes. Each
+custodied page is classified at its trusted local cursor version. Immutable revisions and one
+current head per subject/collection/calendar/item make exact replay a no-op, ignore stale work and
+reject same-version/different-content conflicts.
+
+Only explicit provider facts change lifecycle state: CalendarList `deleted=true`, event
+`status=cancelled`, ACL `role=none`, or typed ACL unavailability. Ordinary `403`/`404`, timeout and
+absence create no destructive fact. Event moves remain an exact cancellation in one calendar and
+an independent current copy in another; `iCalUID` does not convert them into one mutation. Current
+access snapshots are fail-closed and bind tenant, source, installation, generation and authority
+digest before they may narrow an entitlement. Group/domain membership and broader ACL-derived
+grants remain unimplemented, as do deployed workers, watch delivery, routes, readiness and Think.
 
 ## 14. Replacement and cleanup lifecycle
 

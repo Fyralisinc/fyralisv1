@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Google Calendar CAL5-local is complete. Each exact
+- Google Calendar CAL6-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
   enforces the exact three read-only scopes, explicit OAuth/DWD mode, credential-subject binding,
@@ -28,9 +28,13 @@ dated journey entries are append-only and preserve what happened, including mist
   access. Document routes remain pending with no generic readiness or Think work. No Calendar
   credential-subject owner now receives current copy access only while the full installation and
   selection authority matches; narrowing immediately hides stored Evidence and stale grants cannot
-  restore it. Equivalent copies may fuse only after visibility filtering. No Calendar ACL-expanded
-  access, schema, cursor worker, model or Think path exists yet. CAL6-local is the next
-  implementation boundary.
+  restore it. Equivalent copies may fuse only after visibility filtering. CalendarList, Events and
+  ACL now have independent stable resource identities and opaque durable cursor state. Typed token
+  expiry resets only the exactly leased collection. Immutable lifecycle revisions classify only
+  exact deleted/cancelled/role-none/ACL-unavailable facts, reject same-version content conflict and
+  ignore absence or ambiguous errors. Authority-bound snapshots can only narrow current owner
+  access; no ACL group/domain expansion is implemented. No deployed Calendar worker, watch
+  delivery, model or Think path exists yet. CAL7-local is the next implementation boundary.
 - Gmail GM8-local is complete for provider-free governed lifecycle/load, while GM6 and GM7 remain
   complete for unfiltered mailbox convergence and attachment documents. The disabled installation
   contract selects exact mailboxes under
@@ -23797,3 +23801,47 @@ Ruff lint, touched-file formatting, strict mypy across 327 source files, archite
 public-contract snapshot and diff hygiene pass. The fixture created and dropped only uniquely named
 databases on local development PostgreSQL, leaving zero test databases. Repository-wide formatting
 and the broader deployment migration-count baseline remain explicitly non-green.
+
+## 2026-10-29 — CAL6-local persists exact lifecycle without inferred deletion
+
+Tests were written first and failed at import because Calendar had no lifecycle contracts or state.
+The smallest implementation gives CalendarList, Events and ACL independent stable resources and
+opaque acquisition cursors. A typed `410` now invalidates only the exactly leased resource cursor,
+increments its local version and retains the fencing lease for a bounded full resync. Other
+collections keep their progress.
+
+Each custodied page's local cursor version orders the exact facts it issues. Immutable revisions
+and one current head per subject/collection/calendar/item make replay idempotent, ignore older
+work and reject equal-version/different-content conflict without pretending ETags are globally
+ordered. Only explicit deleted calendars, cancelled events, `role=none` rules and typed ACL
+unavailability restrict lifecycle state. Moves remain independent cancellation/new-copy facts;
+absence and ordinary errors create no destructive mutation.
+
+Lifecycle accounting:
+
+- Added: exact Calendar lifecycle mutation/state/access-snapshot contracts, three-collection
+  resource derivation, classifiers, immutable/current PostgreSQL state, RLS, isolated token-expiry
+  reset and provider-free lifecycle/access tests.
+- Modified: shared acquisition with one fenced single-resource cursor-expiry primitive; Calendar
+  typed expiry now carries its collection; owner access may consume a full-authority lifecycle
+  snapshot as a restrictive overlay; migration locks, package exports and public contracts advance.
+- Superseded: CAL5's configuration-only owner-access call signature. Every CAL6 access decision now
+  requires one exact current lifecycle snapshot; no compatibility bypass remains. There is still no
+  runtime producer to migrate, and CAL8 must compose the snapshot-producing lifecycle worker.
+- Retired or deleted: nothing. Historical migrations and proof artifacts are preserved.
+- Preserved: CAL1-CAL5 contracts, canonical event copies, Evidence/Object semantics, raw custody,
+  sole readiness authority, all other sources and existing Think batching.
+- No change: live credentials/provider access, normalized/control topics, ACL group/domain grants,
+  watches, deployed workers, generic routes/readiness, models, deployment or Think.
+- Deferred: CAL7 context retrieval, CAL8 worker/watch/load composition and CAL-live remain their
+  named plan gates; these are planned boundaries, not cleanup debt, so `todo.md` is unchanged.
+
+Self-review found and fixed a cross-authority substitution risk before commit: the first lifecycle
+snapshot named only subject/calendar/event. The final contract also binds tenant, source,
+installation, generation and authority digest, and snapshot reads reject stale installation state.
+
+Validation: focused Calendar contracts, lifecycle, access and disposable-PostgreSQL tests pass,
+along with strict source mypy, Ruff, architecture, public-contract snapshot, migration bundle,
+release hash-lock and upgrade-contract tests. The repository migration baseline is now intentionally
+87 and green for the affected release gates. Repository-wide formatting remains a known unrelated
+non-green baseline; no live Google or deployed worker claim is made.

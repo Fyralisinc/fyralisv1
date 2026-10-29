@@ -12779,3 +12779,28 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable-PostgreSQL tests cover owner-only access, actor exclusion, disconnect,
   generation/deselection/installation replacement, stale-grant rejection, visible-only fusion and
   zero generic/readiness/Think work.
+
+## DEC-20261029-487 — Order Calendar lifecycle by custodied local collection versions
+
+- Status: accepted for local/provider-free CAL6; deployed worker composition, live Google behavior
+  and ACL-expanded principals remain later gates.
+- Context: Google exposes three independent opaque sync-token streams but no one globally ordered
+  revision across CalendarList entries, events and ACL rules. ETags are change markers, not a
+  cross-item ordering clock. Absence and ordinary access failures do not establish deletion.
+- Decision: give every selected subject one CalendarList resource and every selected
+  subject/calendar pair separate Events and ACL resources. Use the durable acquisition cursor
+  version of each custodied page as the monotonic lifecycle revision for facts issued by that page.
+  Persist immutable exact item revisions and one current head. Exact replay is a no-op, an older
+  local version is stale, and equal-version/different-content fails closed. Reset only an exactly
+  leased collection after its typed `410`. Treat only CalendarList deletion, event cancellation,
+  ACL `role=none` and typed ACL unavailability as restrictive lifecycle facts; infer nothing from
+  absence, timeout or ordinary `403`/`404`.
+- Consequences: crash replay can reapply issued facts before cursor advancement without inventing
+  provider ordering, event moves remain two independent copy facts and token expiry cannot erase
+  another collection's progress. Lifecycle access snapshots bind tenant, source, installation,
+  generation and authority digest and can only preserve or narrow CAL5 owner visibility. ACL
+  group/domain expansion, watches, route release and Think remain absent.
+- Evidence: provider-free classification and disposable-PostgreSQL tests cover three independent
+  resources, isolated expiry reset, replay/stale/conflict behavior, generation fencing, exact
+  cancellations/moves/calendar removal/ACL narrowing, authority-substitution rejection and zero
+  route release.

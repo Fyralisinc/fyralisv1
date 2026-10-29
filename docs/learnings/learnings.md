@@ -7696,3 +7696,15 @@ continues to drive `history.list` and advances only after custody and classifica
 Future guardrail: separate “work may exist” from “work is complete.” Notification acknowledgement,
 cursor advancement and content custody need independent proof boundaries. Missing acceleration
 must degrade to polling, not data loss.
+
+## LRN-20261029-INGESTION-181 — Restrictive snapshots require full authority coordinates
+
+A lifecycle snapshot identified only by subject, container and item can look internally coherent
+while belonging to another tenant, installation generation or authority digest. Using it in an
+entitlement decision would turn a safe restrictive overlay into a cross-authority substitution
+surface.
+
+Future guardrail: bind every derived access/lifecycle snapshot to tenant, source instance,
+installation, immutable generation and authority digest as well as the source item. Revalidate the
+current installation on reads, not only writes, and reject structurally valid snapshots whose full
+authority differs from the stored occurrence.

@@ -1,6 +1,7 @@
 from fyralis.connectors.runtime.acquisition import (
     AcquisitionCaptureAttemptV1,
     AcquisitionCaptureResultV1,
+    AcquisitionCursorV1,
     AcquisitionInstallationV1,
     AcquisitionLaneV1,
     AcquisitionLeaseV1,
@@ -118,6 +119,7 @@ from fyralis.connectors.runtime.types import (
 __all__ = [
     "AcquisitionCaptureAttemptV1",
     "AcquisitionCaptureResultV1",
+    "AcquisitionCursorV1",
     "AcquisitionInstallationV1",
     "AcquisitionLaneV1",
     "AcquisitionLeaseV1",

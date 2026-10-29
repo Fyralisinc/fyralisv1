@@ -12859,6 +12859,426 @@
       "authority_digest"
     ]
   },
+  "fyralis.connectors.google_calendar.lifecycle.GoogleCalendarEventAccessSnapshotV1": {
+    "additionalProperties": false,
+    "properties": {
+      "access_state": {
+        "enum": [
+          "active",
+          "restricted"
+        ],
+        "title": "Access State",
+        "type": "string"
+      },
+      "acl_collection_state": {
+        "enum": [
+          "active",
+          "unavailable",
+          "unknown"
+        ],
+        "title": "Acl Collection State",
+        "type": "string"
+      },
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "calendar_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Calendar Id",
+        "type": "string"
+      },
+      "calendar_state": {
+        "enum": [
+          "active",
+          "removed",
+          "unknown"
+        ],
+        "title": "Calendar State",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "credential_subject": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Credential Subject",
+        "type": "string"
+      },
+      "event_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Event Id",
+        "type": "string"
+      },
+      "event_state": {
+        "enum": [
+          "active",
+          "cancelled",
+          "unknown"
+        ],
+        "title": "Event State",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "authority_digest",
+      "credential_subject",
+      "calendar_id",
+      "event_id",
+      "calendar_state",
+      "event_state",
+      "acl_collection_state",
+      "access_state"
+    ]
+  },
+  "fyralis.connectors.google_calendar.lifecycle.GoogleCalendarLifecycleMutationV1": {
+    "$defs": {
+      "GoogleCalendarLifecycleCollectionV1": {
+        "enum": [
+          "calendar_list",
+          "events",
+          "acl"
+        ],
+        "title": "GoogleCalendarLifecycleCollectionV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "basis": {
+        "enum": [
+          "custodied_page",
+          "acl_unavailable"
+        ],
+        "title": "Basis",
+        "type": "string"
+      },
+      "calendar_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Calendar Id",
+        "type": "string"
+      },
+      "collection": {
+        "$ref": "#/$defs/GoogleCalendarLifecycleCollectionV1"
+      },
+      "collection_version": {
+        "minimum": 0,
+        "title": "Collection Version",
+        "type": "integer"
+      },
+      "content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Content Digest",
+        "type": "string"
+      },
+      "credential_subject": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Credential Subject",
+        "type": "string"
+      },
+      "item_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Item Id",
+        "type": "string"
+      },
+      "lifecycle_state": {
+        "enum": [
+          "active",
+          "cancelled",
+          "removed",
+          "unavailable"
+        ],
+        "title": "Lifecycle State",
+        "type": "string"
+      }
+    },
+    "required": [
+      "credential_subject",
+      "collection",
+      "calendar_id",
+      "item_id",
+      "collection_version",
+      "lifecycle_state",
+      "basis",
+      "content_digest"
+    ]
+  },
+  "fyralis.connectors.google_calendar.lifecycle.GoogleCalendarLifecycleStateReceiptV1": {
+    "$defs": {
+      "GoogleCalendarLifecycleCollectionV1": {
+        "enum": [
+          "calendar_list",
+          "events",
+          "acl"
+        ],
+        "title": "GoogleCalendarLifecycleCollectionV1",
+        "type": "string"
+      },
+      "GoogleCalendarLifecycleStateV1": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "enum": [
+              "custodied_page",
+              "acl_unavailable"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "calendar_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Calendar Id",
+            "type": "string"
+          },
+          "collection": {
+            "$ref": "#/$defs/GoogleCalendarLifecycleCollectionV1"
+          },
+          "collection_version": {
+            "minimum": 0,
+            "title": "Collection Version",
+            "type": "integer"
+          },
+          "connector_installation_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Digest",
+            "type": "string"
+          },
+          "credential_subject": {
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Credential Subject",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "item_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "lifecycle_state": {
+            "enum": [
+              "active",
+              "cancelled",
+              "removed",
+              "unavailable"
+            ],
+            "title": "Lifecycle State",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "revision_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision Digest",
+            "type": "string"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "credential_subject",
+          "collection",
+          "calendar_id",
+          "item_id",
+          "collection_version",
+          "lifecycle_state",
+          "basis",
+          "content_digest",
+          "revision_digest",
+          "observed_at"
+        ],
+        "title": "GoogleCalendarLifecycleStateV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "changed": {
+        "title": "Changed",
+        "type": "boolean"
+      },
+      "current": {
+        "$ref": "#/$defs/GoogleCalendarLifecycleStateV1"
+      }
+    },
+    "required": [
+      "current",
+      "changed"
+    ]
+  },
+  "fyralis.connectors.google_calendar.lifecycle.GoogleCalendarLifecycleStateV1": {
+    "$defs": {
+      "GoogleCalendarLifecycleCollectionV1": {
+        "enum": [
+          "calendar_list",
+          "events",
+          "acl"
+        ],
+        "title": "GoogleCalendarLifecycleCollectionV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "basis": {
+        "enum": [
+          "custodied_page",
+          "acl_unavailable"
+        ],
+        "title": "Basis",
+        "type": "string"
+      },
+      "calendar_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Calendar Id",
+        "type": "string"
+      },
+      "collection": {
+        "$ref": "#/$defs/GoogleCalendarLifecycleCollectionV1"
+      },
+      "collection_version": {
+        "minimum": 0,
+        "title": "Collection Version",
+        "type": "integer"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Content Digest",
+        "type": "string"
+      },
+      "credential_subject": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Credential Subject",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "item_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Item Id",
+        "type": "string"
+      },
+      "lifecycle_state": {
+        "enum": [
+          "active",
+          "cancelled",
+          "removed",
+          "unavailable"
+        ],
+        "title": "Lifecycle State",
+        "type": "string"
+      },
+      "observed_at": {
+        "format": "date-time",
+        "title": "Observed At",
+        "type": "string"
+      },
+      "revision_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Revision Digest",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "credential_subject",
+      "collection",
+      "calendar_id",
+      "item_id",
+      "collection_version",
+      "lifecycle_state",
+      "basis",
+      "content_digest",
+      "revision_digest",
+      "observed_at"
+    ]
+  },
   "fyralis.connectors.google_calendar.types.GoogleCalendarAclPageV1": {
     "$defs": {
       "GoogleCalendarAclRoleV1": {

@@ -543,9 +543,7 @@ class GoogleCalendarReadOnlyClientV1:
         try:
             return self._http.get(path, query=query)
         except SourceResourceGone as error:
-            raise GoogleCalendarSyncExpired(
-                f"Google Calendar {collection} sync token expired; full resync is required"
-            ) from error
+            raise GoogleCalendarSyncExpired(collection) from error
         except SourceAccessOrExistenceUnknown as error:
             raise GoogleCalendarAccessOrExistenceUnknown(
                 f"Google Calendar {access_error}"

@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator
 
 from fyralis.connectors import (
+    GoogleCalendarEventAccessSnapshotV1,
     GoogleCalendarEventDocumentV1,
     GoogleCalendarInstallationConfigV1,
     google_calendar_authority_digest_v1,
@@ -30,6 +31,7 @@ class GoogleCalendarEventAccessDecisionV1(Contract):
     calendar_id: Annotated[str, Field(min_length=1, max_length=2_048)]
     stored_installation_generation: Annotated[int, Field(ge=1)]
     current_installation_generation: Annotated[int, Field(ge=1)]
+    lifecycle_access_state: Literal["active", "restricted"]
     access_state: Literal["allowed", "revoked"]
     allowed_principal_ids: tuple[PrincipalId, ...]
     current_authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
@@ -84,6 +86,7 @@ class GoogleCalendarEventAccessService:
         adaptation: GoogleCalendarEventDocumentV1,
         configuration: GoogleCalendarInstallationConfigV1,
         *,
+        lifecycle: GoogleCalendarEventAccessSnapshotV1,
         observed_at: datetime,
         command_id: str,
     ) -> GoogleCalendarEventAccessReceiptV1:
@@ -99,6 +102,11 @@ class GoogleCalendarEventAccessService:
         current = GoogleCalendarInstallationConfigV1.model_validate(
             configuration.model_dump(mode="python"), strict=True
         )
+        if type(lifecycle) is not GoogleCalendarEventAccessSnapshotV1:
+            raise TypeError("Google Calendar access requires an exact lifecycle snapshot")
+        lifecycle = GoogleCalendarEventAccessSnapshotV1.model_validate(
+            lifecycle.model_dump(mode="python"), strict=True
+        )
         occurrence = document.occurrence
         attributes = dict(occurrence.attributes)
         if (
@@ -108,6 +116,20 @@ class GoogleCalendarEventAccessService:
             raise ValueError("Google Calendar installation differs from stored source identity")
         subject = attributes["google_calendar_credential_subject"]
         calendar_id = attributes["google_calendar_calendar_id"]
+        event_id = attributes["google_calendar_event_id"]
+        if (
+            lifecycle.tenant_id != occurrence.tenant_id
+            or lifecycle.source_instance_id != occurrence.source_instance_id
+            or lifecycle.connector_installation_id
+            != attributes.get("google_calendar_connector_installation_id")
+            or lifecycle.installation_generation
+            != int(attributes["google_calendar_installation_generation"])
+            or lifecycle.authority_digest != document.authority_digest
+            or lifecycle.credential_subject != subject
+            or lifecycle.calendar_id != calendar_id
+            or lifecycle.event_id != event_id
+        ):
+            raise ValueError("Google Calendar lifecycle snapshot differs from stored event copy")
         selected = {
             item.email_address: (
                 item.owner_principal_id,
@@ -126,6 +148,7 @@ class GoogleCalendarEventAccessService:
             and subject_selection is not None
             and calendar_id in subject_selection[1]
             and current_digest == document.authority_digest
+            and lifecycle.access_state == "active"
         )
         principals = (subject_selection[0],) if allowed and subject_selection is not None else ()
         draft = {
@@ -139,6 +162,7 @@ class GoogleCalendarEventAccessService:
                 attributes["google_calendar_installation_generation"]
             ),
             "current_installation_generation": current.installation_generation,
+            "lifecycle_access_state": lifecycle.access_state,
             "access_state": "allowed" if allowed else "revoked",
             "allowed_principal_ids": principals,
             "current_authority_digest": current_digest,
