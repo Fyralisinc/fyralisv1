@@ -12933,6 +12933,17 @@
         "title": "Calendar Id",
         "type": "string"
       },
+      "credential_subject": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Credential Subject",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
       "next_page_token": {
         "anyOf": [
           {
@@ -12977,6 +12988,8 @@
       }
     },
     "required": [
+      "installation_generation",
+      "credential_subject",
       "raw_response",
       "calendar_id",
       "rules"
@@ -13243,12 +13256,23 @@
         "title": "Collection Updated",
         "type": "string"
       },
+      "credential_subject": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Credential Subject",
+        "type": "string"
+      },
       "events": {
         "items": {
           "$ref": "#/$defs/GoogleCalendarEventReferenceV1"
         },
         "title": "Events",
         "type": "array"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
       },
       "next_page_token": {
         "anyOf": [
@@ -13294,6 +13318,8 @@
       }
     },
     "required": [
+      "installation_generation",
+      "credential_subject",
       "raw_response",
       "calendar_id",
       "access_role",
@@ -13875,12 +13901,23 @@
     },
     "additionalProperties": false,
     "properties": {
+      "credential_subject": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Credential Subject",
+        "type": "string"
+      },
       "entries": {
         "items": {
           "$ref": "#/$defs/GoogleCalendarListEntryV1"
         },
         "title": "Entries",
         "type": "array"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
       },
       "next_page_token": {
         "anyOf": [
@@ -13919,6 +13956,8 @@
       }
     },
     "required": [
+      "installation_generation",
+      "credential_subject",
       "raw_response",
       "entries"
     ]

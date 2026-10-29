@@ -271,7 +271,17 @@ class GoogleCalendarListEntryV1(Contract):
     hidden: bool = False
 
 
-class GoogleCalendarListPageV1(Contract):
+class _GoogleCalendarBoundPageV1(Contract):
+    installation_generation: PositiveInteger
+    credential_subject: Annotated[str, Field(min_length=3, max_length=320)]
+
+    @field_validator("credential_subject")
+    @classmethod
+    def normalize_credential_subject(cls, value: str) -> str:
+        return _email_address(value)
+
+
+class GoogleCalendarListPageV1(_GoogleCalendarBoundPageV1):
     raw_response: bytes
     entries: tuple[GoogleCalendarListEntryV1, ...]
     next_page_token: NonBlank | None = None
@@ -289,7 +299,7 @@ class GoogleCalendarEventReferenceV1(Contract):
     recurring_event_id: NonBlank | None = None
 
 
-class GoogleCalendarEventPageV1(Contract):
+class GoogleCalendarEventPageV1(_GoogleCalendarBoundPageV1):
     raw_response: bytes
     calendar_id: NonBlank
     access_role: GoogleCalendarAccessRoleV1
@@ -317,7 +327,7 @@ class GoogleCalendarAclRuleV1(Contract):
         return self
 
 
-class GoogleCalendarAclPageV1(Contract):
+class GoogleCalendarAclPageV1(_GoogleCalendarBoundPageV1):
     raw_response: bytes
     calendar_id: NonBlank
     rules: tuple[GoogleCalendarAclRuleV1, ...]

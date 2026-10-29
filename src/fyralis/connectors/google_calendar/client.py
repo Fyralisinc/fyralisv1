@@ -269,6 +269,8 @@ class GoogleCalendarReadOnlyClientV1:
         next_page, next_sync = _continuation(payload)
         self._assert_current()
         return GoogleCalendarListPageV1(
+            installation_generation=self._configuration.installation_generation,
+            credential_subject=subject.email_address,
             raw_response=response.raw,
             entries=tuple(entries),
             next_page_token=next_page,
@@ -388,6 +390,8 @@ class GoogleCalendarReadOnlyClientV1:
             ) from error
         self._assert_current()
         return GoogleCalendarEventPageV1(
+            installation_generation=self._configuration.installation_generation,
+            credential_subject=self._credential_subject,
             raw_response=response.raw,
             calendar_id=calendar.calendar_id,
             access_role=access_role,
@@ -476,6 +480,8 @@ class GoogleCalendarReadOnlyClientV1:
         next_page, next_sync = _continuation(payload)
         self._assert_current()
         return GoogleCalendarAclPageV1(
+            installation_generation=self._configuration.installation_generation,
+            credential_subject=self._credential_subject,
             raw_response=response.raw,
             calendar_id=calendar.calendar_id,
             rules=tuple(rules),
@@ -568,6 +574,8 @@ class GoogleCalendarReadOnlyClientV1:
         page_token: str | None,
         sync_token: str | None,
     ) -> None:
+        if page_token is not None and sync_token is not None:
+            raise ValueError("Google Calendar accepts at most one request cursor")
         if page_token is not None:
             query["pageToken"] = GoogleCalendarReadOnlyClientV1._token(page_token, label="page")
         if sync_token is not None:

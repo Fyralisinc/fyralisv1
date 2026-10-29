@@ -18,12 +18,22 @@ from fyralis.connectors.runtime.types import (
 )
 from fyralis.foundation import Contract
 
-_SOURCES = ("fireflies", "github", "gmail", "google_drive", "jira", "notion", "slack")
+_SOURCES = (
+    "fireflies",
+    "github",
+    "gmail",
+    "google_calendar",
+    "google_drive",
+    "jira",
+    "notion",
+    "slack",
+)
 _STAGES = ("raw", "normalized", "control", "dlq")
 _SOURCE_STAGES = {
     "fireflies": frozenset({"raw"}),
     "gmail": frozenset({"raw"}),
     "github": frozenset(_STAGES),
+    "google_calendar": frozenset({"raw"}),
     "google_drive": frozenset(_STAGES),
     "jira": frozenset(_STAGES),
     "notion": frozenset(_STAGES),

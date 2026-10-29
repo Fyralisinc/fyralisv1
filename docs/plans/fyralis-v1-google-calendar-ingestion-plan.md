@@ -1,7 +1,7 @@
 # Fyralis V1 Google Calendar ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** CAL1-local is implemented and provider-free qualified; later boundaries remain
+- **Status:** CAL2-local is implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass
 - **Target:** Google Calendar API v3, read-only calendar and event ingestion
 - **Governing product plan:**
@@ -404,7 +404,7 @@ claim.
 | --- | --- | --- |
 | CAL0 — this plan | Source model, authority, canonical units, operation/access matrix and certification sequence | Documentation and architecture review; no source code |
 | CAL1-local — locally complete | Disabled subject/calendar/event-type contracts and strict read-only client | Exact scopes, subject binding, CalendarList/Events/ACL one-page contracts, pagination/errors against loopback mock |
-| CAL2-local | Exact CalendarList, Events and readable-ACL custody | Independent request/response/cursor lineage, restart, duplicate, collision and generation proof through shared S3/Kafka |
+| CAL2-local — locally complete | Exact CalendarList, Events and readable-ACL custody | Independent request/response/cursor lineage, restart, duplicate, collision and generation proof through shared S3/Kafka |
 | CAL3-local | Deterministic event/series normalization | Time-zone/all-day/recurrence/exception/participant/event-type/secret/limit fixture matrix and stable revisions |
 | CAL4-local | Canonical coordination documents and exact event/series grounding | Durable pending Evidence, exact Objects, guarded actors/attachments, no broad access or Think |
 | CAL5-local | Current subject/calendar-copy authorization and visible-only duplicate fusion | Owner/subject default, ACL/visibility narrowing, disconnect/deselection/generation revocation and no stale grants |
@@ -431,8 +431,17 @@ deleted/hidden authority facts explicitly, keeps recurring events non-expanded, 
 filters, preserves exact response bytes and rejects unknown top-level fields, substituted primary
 identity, duplicate IDs, page overflow, malformed continuation state and configuration changes.
 Each collection has an independent typed `410` full-resync outcome. Event `403`/`404` remains
-ambiguous and ACL denial becomes an explicit unavailable result; neither means deletion. No raw
-custody, normalization, canonical Evidence, cursor persistence, worker or route exists yet.
+ambiguous and ACL denial becomes an explicit unavailable result; neither means deletion.
+
+CAL2-local now seals every acquired CalendarList, Events and readable-ACL page as a deterministic
+`google-calendar-raw-page-v1` bundle through the shared V2 object-store and confirmed-broker
+custody contract. The bundle preserves the exact provider response bytes and their digest while
+binding the installation authority digest, generation, credential subject, collection, selected
+calendar, exact request cursor and exact returned continuation. CalendarList, Events and ACL use
+independent capture identities; an exact duplicate resumes idempotently after a partial publish,
+while the same identity with different bytes conflicts. Only `fyralis.v1.raw.google_calendar` is
+active. Normalized/control/DLQ topics, lifecycle cursor advancement, workers and downstream
+semantics remain absent until their named boundaries.
 
 ## 14. Replacement and cleanup lifecycle
 
@@ -463,11 +472,12 @@ custody, normalization, canonical Evidence, cursor persistence, worker or route 
 - Gmail/Drive/Fireflies source occurrences and their independent access; and
 - historical migrations, receipts and failed-run artifacts.
 
-### Not added in CAL0
+### Not added through CAL2
 
-No runtime code, schema, migration, topic, dependency, credential, provider access, model call,
-Think route or production deployment changes. Later temporary paths must name an owner, removal
-evidence and exact cleanup gate when introduced.
+No schema, migration, credential, provider access, model call, Think route or production worker is
+added. CAL2 adds only the raw Calendar topic to the source capability registry and disposable local
+topic manifest; no consumer or deployed source role is activated. Later temporary paths must name
+an owner, removal evidence and exact cleanup gate when introduced.
 
 ## 15. Deliberately excluded from initial Calendar certification
 

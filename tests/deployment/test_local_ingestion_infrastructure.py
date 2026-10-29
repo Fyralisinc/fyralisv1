@@ -99,6 +99,7 @@ def test_local_topic_manifest_is_complete_unique_and_source_isolated() -> None:
     expected = {f"fyralis.v1.{stage}.{source}" for source in SOURCES for stage in STAGES}
     expected.add("fyralis.v1.raw.fireflies")
     expected.add("fyralis.v1.raw.gmail")
+    expected.add("fyralis.v1.raw.google_calendar")
     assert len(topics) == len(set(topics)) == len(expected)
     assert set(topics) == expected
 

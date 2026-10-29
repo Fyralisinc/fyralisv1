@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Google Calendar CAL1-local is complete. Each exact
+- Google Calendar CAL2-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
   enforces the exact three read-only scopes, explicit OAuth/DWD mode, credential-subject binding,
@@ -16,8 +16,11 @@ dated journey entries are append-only and preserve what happened, including mist
   subject-and-calendar-local event copy, with recurring masters and explicit exceptions preserved
   rather than infinitely expanded. Complete event lifecycle cannot use date/query filters with a
   sync token, so content admission is downstream of exact custody. Access defaults to the
-  credential subject, notifications are wake-ups only, and no Calendar custody/normalization/
-  schema/topic/worker/model or Think path exists yet. CAL2-local is the next implementation
+  credential subject, and notifications are wake-ups only. Each exact CalendarList, Events and
+  readable-ACL page now enters one deterministic authority-bound raw bundle through shared V2
+  custody, with collection-local request/continuation lineage, idempotent partial-publish replay and
+  content-collision rejection. Only the raw Calendar topic is active. No Calendar normalization,
+  schema, cursor worker, model or Think path exists yet. CAL3-local is the next implementation
   boundary.
 - Gmail GM8-local is complete for provider-free governed lifecycle/load, while GM6 and GM7 remain
   complete for unfiltered mailbox convergence and attachment documents. The disabled installation
@@ -23624,3 +23627,43 @@ public-contract tests pass. Repository Ruff lint, touched formatting, full archi
 mypy across 322 source files, fixture digests and diff integrity pass. Runtime/provider/live suites
 are not claimed by CAL1, and the known repository-wide format baseline remains non-green and
 unchanged.
+
+## 2026-10-29 — CAL2-local seals independent Calendar collection pages before cursor state
+
+Tests were written first and failed at import because Calendar had no custody boundary. The
+smallest implementation adds three typed entry points over one shared deterministic raw-page
+bundle. CalendarList, Events and ACL pages retain exact provider bytes while the bundle binds the
+trusted installation authority, generation, credential subject, selected calendar, collection and
+request/response cursor lineage. Page contracts now carry the generation and credential subject
+issued by CAL1, preventing an old or cross-subject page from being relabelled during custody.
+
+The capture identity is the collection-local request position under the existing V2 authority.
+After an object write but before a confirmed broker publish, retrying the same acquired page writes
+no second object and does not reread the provider. Same-position/different-byte capture conflicts.
+Only the raw Calendar topic and disposable local topic declaration are active; custody does not
+advance a lifecycle cursor or create a semantic consumer.
+
+Lifecycle accounting:
+
+- Added: one Calendar custody module, three collection-specific capture functions, raw-only topic,
+  focused exact-byte/replay/collision/fencing tests and DEC-483.
+- Modified: Calendar page contracts now bind generation and credential subject; the strict client
+  issues those fields and rejects simultaneous page/sync cursors before HTTP. Public exports,
+  contract snapshot, local topic manifest and Calendar/product/learning records advance to CAL2.
+- Superseded: no producer or persistence path. CAL1's unsealed exact page becomes the input to the
+  CAL2 custody boundary; CAL1 remains the sole provider HTTP implementation.
+- Retired or deleted: nothing; no compatibility path, schema, migration or historical artifact is
+  removed.
+- Preserved: shared V2 raw custody and all current source, canonical Evidence/Object, readiness,
+  retrieval and Think behavior.
+- No change: normalized/control/DLQ Calendar topics, semantic normalization, lifecycle cursor
+  persistence, workers, credentials/live data, routes, models, Think or deployed source roles.
+- Deferred: CAL3-CAL8 and CAL-live remain their existing plan gates. These are planned boundaries,
+  not temporary compatibility cleanup, so `todo.md` does not change.
+
+Validation: focused Calendar and shared raw-custody/Kafka/S3/local-infrastructure/architecture/
+contract-snapshot gates pass. Repository Ruff lint, touched-file formatting, strict mypy across 323
+source files, architecture, public contracts and diff hygiene pass. The broader deployment set
+still contains the pre-existing migration-count baseline mismatch (tests expect 83 while the
+repository inventory contains 85), so it remains explicitly non-green and is not attributed to
+CAL2. Repository-wide formatting remains non-green on 96 unrelated files.

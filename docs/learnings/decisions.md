@@ -12686,3 +12686,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: strict installation tests, cross-subject pre-I/O denial, immutable CalendarList/Events/
   ACL fixtures, safe error bodies, per-collection `410`, bounded retry, authority-change fencing and
   architecture/public-contract checks.
+
+## DEC-20261029-483 — Custody Calendar collection pages by request position before cursor advancement
+
+- Status: accepted for local/provider-free CAL2; durable lifecycle cursor application remains CAL6.
+- Context: CalendarList, Events and ACL expose independent pagination and sync tokens. Exact provider
+  bytes are needed for deterministic replay, but raw bytes alone do not identify the subject,
+  selected calendar or request position that produced them. Advancing a cursor in the capture
+  boundary would also couple provider progress to semantics that are not implemented yet.
+- Decision: wrap each exact page in one deterministic `google-calendar-raw-page-v1` custody bundle
+  containing the authority digest, generation, credential subject, collection, selected calendar,
+  request page-or-sync token, returned continuation, provider bytes and provider-byte digest. Derive
+  the V2 capture identity from the collection-local request position under the existing installation
+  authority, activate only the raw Calendar topic, and leave cursor persistence to CAL6.
+- Consequences: CalendarList, Events and ACL cannot collide; an exact replay can finish a failed
+  broker publication without refetching, while same-position/different-byte delivery fails closed.
+  Cursor tokens stay inside raw custody rather than logs or broker metadata. No semantic consumer,
+  database state, worker, route or model path exists at CAL2.
+- Evidence: exact-byte recovery, three-collection identity, duplicate/partial-publish replay without
+  provider refetch, collision, mixed-cursor rejection, selected-calendar/subject/generation fencing,
+  raw-only topic and shared S3/Kafka regression tests.

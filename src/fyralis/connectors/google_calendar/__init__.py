@@ -1,4 +1,9 @@
 from fyralis.connectors.google_calendar.client import GoogleCalendarReadOnlyClientV1
+from fyralis.connectors.google_calendar.custody import (
+    capture_google_calendar_acl_page_v1,
+    capture_google_calendar_event_page_v1,
+    capture_google_calendar_list_page_v1,
+)
 from fyralis.connectors.google_calendar.errors import (
     GoogleCalendarAccessOrExistenceUnknown,
     GoogleCalendarAclUnavailable,
@@ -58,6 +63,9 @@ __all__ = [
     "GoogleCalendarSelectedCalendarV1",
     "GoogleCalendarSubjectV1",
     "GoogleCalendarSyncExpired",
+    "capture_google_calendar_acl_page_v1",
+    "capture_google_calendar_event_page_v1",
+    "capture_google_calendar_list_page_v1",
     "google_calendar_authority_digest_v1",
     "validate_google_calendar_api_url",
 ]
