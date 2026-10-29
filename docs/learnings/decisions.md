@@ -12462,3 +12462,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   rules before any live source or route can be claimed.
 - Evidence required: GM1-GM8 sanitized fixtures, disposable custody/PostgreSQL lifecycle tests,
   cross-mailbox access/retrieval tests, representative load and a separately approved live shadow.
+
+## DEC-20261029-473 — Bind every Gmail runtime credential to one mailbox subject
+
+- Status: accepted for local/provider-free GM1; live token issuance remains a GM-live gate.
+- Context: domain-wide delegation authorizes a service account to impersonate approved Workspace
+  users, but each resulting OAuth access token still has one subject. Treating a service-account
+  credential or administrator identity as a reusable organization-wide mailbox token would make a
+  provider-free client shape that cannot operate correctly and obscures the true authority used by
+  every read.
+- Decision: one installation may select multiple approved mailboxes, but each
+  `GmailReadOnlyClientV1` runtime credential is explicitly bound to exactly one selected mailbox.
+  The client rejects every other mailbox before HTTP and verifies the returned Gmail profile email
+  against that binding. User OAuth additionally selects exactly one mailbox. Keep the configured
+  credential value external and render neither it nor provider error bodies.
+- Consequences: a domain-wide worker must mint or load one subject-bound access token per mailbox,
+  and concurrency/rate accounting can remain mailbox-specific. No credential object implies
+  organization-wide content authority. GM-live must prove actual OAuth or domain-wide-delegation
+  issuance and approved subjects; GM1 proves only the closed runtime contract.
+- Evidence: loopback tests for cross-mailbox rejection before HTTP, exact profile matching,
+  disabled behavior, secret redaction and generation changes.

@@ -9386,6 +9386,735 @@
       "source_attributes"
     ]
   },
+  "fyralis.connectors.gmail.types.GmailAcquisitionLimitsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "max_messages": {
+        "default": 1000000,
+        "maximum": 10000000,
+        "minimum": 1,
+        "title": "Max Messages",
+        "type": "integer"
+      },
+      "max_pages": {
+        "default": 10000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Pages",
+        "type": "integer"
+      },
+      "max_requests": {
+        "default": 1100000,
+        "maximum": 10000000,
+        "minimum": 1,
+        "title": "Max Requests",
+        "type": "integer"
+      },
+      "page_size": {
+        "default": 100,
+        "maximum": 500,
+        "minimum": 1,
+        "title": "Page Size",
+        "type": "integer"
+      }
+    },
+    "required": []
+  },
+  "fyralis.connectors.gmail.types.GmailHistoryPageV1": {
+    "$defs": {
+      "GmailHistoryRecordV1": {
+        "additionalProperties": false,
+        "properties": {
+          "history_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "History Id",
+            "type": "string"
+          },
+          "labels_added": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GmailLabelChangeV1"
+            },
+            "title": "Labels Added",
+            "type": "array"
+          },
+          "labels_removed": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GmailLabelChangeV1"
+            },
+            "title": "Labels Removed",
+            "type": "array"
+          },
+          "messages_added": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GmailMessageReferenceV1"
+            },
+            "title": "Messages Added",
+            "type": "array"
+          },
+          "messages_deleted": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GmailMessageReferenceV1"
+            },
+            "title": "Messages Deleted",
+            "type": "array"
+          }
+        },
+        "required": [
+          "history_id"
+        ],
+        "title": "GmailHistoryRecordV1",
+        "type": "object"
+      },
+      "GmailLabelChangeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "label_ids": {
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Label Ids",
+            "type": "array"
+          },
+          "message_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Message Id",
+            "type": "string"
+          },
+          "thread_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Thread Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "thread_id",
+          "label_ids"
+        ],
+        "title": "GmailLabelChangeV1",
+        "type": "object"
+      },
+      "GmailMessageReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "message_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Message Id",
+            "type": "string"
+          },
+          "thread_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Thread Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "thread_id"
+        ],
+        "title": "GmailMessageReferenceV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "history_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "History Id",
+        "type": "string"
+      },
+      "next_page_token": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Next Page Token"
+      },
+      "raw_response": {
+        "format": "binary",
+        "title": "Raw Response",
+        "type": "string"
+      },
+      "records": {
+        "items": {
+          "$ref": "#/$defs/GmailHistoryRecordV1"
+        },
+        "title": "Records",
+        "type": "array"
+      }
+    },
+    "required": [
+      "raw_response",
+      "records",
+      "history_id"
+    ]
+  },
+  "fyralis.connectors.gmail.types.GmailHistoryRecordV1": {
+    "$defs": {
+      "GmailLabelChangeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "label_ids": {
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Label Ids",
+            "type": "array"
+          },
+          "message_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Message Id",
+            "type": "string"
+          },
+          "thread_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Thread Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "thread_id",
+          "label_ids"
+        ],
+        "title": "GmailLabelChangeV1",
+        "type": "object"
+      },
+      "GmailMessageReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "message_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Message Id",
+            "type": "string"
+          },
+          "thread_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Thread Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "thread_id"
+        ],
+        "title": "GmailMessageReferenceV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "history_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "History Id",
+        "type": "string"
+      },
+      "labels_added": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GmailLabelChangeV1"
+        },
+        "title": "Labels Added",
+        "type": "array"
+      },
+      "labels_removed": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GmailLabelChangeV1"
+        },
+        "title": "Labels Removed",
+        "type": "array"
+      },
+      "messages_added": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GmailMessageReferenceV1"
+        },
+        "title": "Messages Added",
+        "type": "array"
+      },
+      "messages_deleted": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GmailMessageReferenceV1"
+        },
+        "title": "Messages Deleted",
+        "type": "array"
+      }
+    },
+    "required": [
+      "history_id"
+    ]
+  },
+  "fyralis.connectors.gmail.types.GmailInstallationConfigV1": {
+    "$defs": {
+      "EnvironmentSecretReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "variable_name": {
+            "pattern": "^[A-Z][A-Z0-9_]{2,127}$",
+            "title": "Variable Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable_name"
+        ],
+        "title": "EnvironmentSecretReferenceV1",
+        "type": "object"
+      },
+      "GmailAcquisitionLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_messages": {
+            "default": 1000000,
+            "maximum": 10000000,
+            "minimum": 1,
+            "title": "Max Messages",
+            "type": "integer"
+          },
+          "max_pages": {
+            "default": 10000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_requests": {
+            "default": 1100000,
+            "maximum": 10000000,
+            "minimum": 1,
+            "title": "Max Requests",
+            "type": "integer"
+          },
+          "page_size": {
+            "default": 100,
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Page Size",
+            "type": "integer"
+          }
+        },
+        "title": "GmailAcquisitionLimitsV1",
+        "type": "object"
+      },
+      "GmailAuthorizationModeV1": {
+        "enum": [
+          "user_oauth",
+          "domain_wide_delegation"
+        ],
+        "title": "GmailAuthorizationModeV1",
+        "type": "string"
+      },
+      "GmailMailboxV1": {
+        "additionalProperties": false,
+        "properties": {
+          "email_address": {
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Email Address",
+            "type": "string"
+          },
+          "owner_principal_id": {
+            "title": "Owner Principal Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email_address",
+          "owner_principal_id"
+        ],
+        "title": "GmailMailboxV1",
+        "type": "object"
+      },
+      "SourceHttpLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_attempts": {
+            "default": 3,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "default": 8388608,
+            "maximum": 67108864,
+            "minimum": 1024,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retry_after_seconds": {
+            "default": 60,
+            "maximum": 300,
+            "minimum": 0,
+            "title": "Max Retry After Seconds",
+            "type": "integer"
+          },
+          "minimum_request_interval_milliseconds": {
+            "default": 0,
+            "maximum": 60000,
+            "minimum": 0,
+            "title": "Minimum Request Interval Milliseconds",
+            "type": "integer"
+          },
+          "request_timeout_seconds": {
+            "default": 30,
+            "maximum": 120,
+            "minimum": 1,
+            "title": "Request Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "title": "SourceHttpLimitsV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "api_url": {
+        "default": "https://gmail.googleapis.com",
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Api Url",
+        "type": "string"
+      },
+      "authorization_mode": {
+        "$ref": "#/$defs/GmailAuthorizationModeV1"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "credential_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "granted_scopes": {
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Granted Scopes",
+        "type": "array"
+      },
+      "http_limits": {
+        "$ref": "#/$defs/SourceHttpLimitsV1",
+        "default": {
+          "max_attempts": 3,
+          "max_response_bytes": 8388608,
+          "max_retry_after_seconds": 60,
+          "minimum_request_interval_milliseconds": 0,
+          "request_timeout_seconds": 30
+        }
+      },
+      "include_spam_trash": {
+        "default": false,
+        "title": "Include Spam Trash",
+        "type": "boolean"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "label_ids": {
+        "default": [],
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "maxItems": 100,
+        "title": "Label Ids",
+        "type": "array"
+      },
+      "limits": {
+        "$ref": "#/$defs/GmailAcquisitionLimitsV1",
+        "default": {
+          "max_messages": 1000000,
+          "max_pages": 10000,
+          "max_requests": 1100000,
+          "page_size": 100
+        }
+      },
+      "query": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Query"
+      },
+      "selected_mailboxes": {
+        "items": {
+          "$ref": "#/$defs/GmailMailboxV1"
+        },
+        "maxItems": 100000,
+        "minItems": 1,
+        "title": "Selected Mailboxes",
+        "type": "array"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "credential_reference",
+      "authorization_mode",
+      "granted_scopes",
+      "selected_mailboxes"
+    ]
+  },
+  "fyralis.connectors.gmail.types.GmailLabelChangeV1": {
+    "additionalProperties": false,
+    "properties": {
+      "label_ids": {
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Label Ids",
+        "type": "array"
+      },
+      "message_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Message Id",
+        "type": "string"
+      },
+      "thread_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Thread Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "message_id",
+      "thread_id",
+      "label_ids"
+    ]
+  },
+  "fyralis.connectors.gmail.types.GmailMailboxV1": {
+    "additionalProperties": false,
+    "properties": {
+      "email_address": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Email Address",
+        "type": "string"
+      },
+      "owner_principal_id": {
+        "title": "Owner Principal Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "email_address",
+      "owner_principal_id"
+    ]
+  },
+  "fyralis.connectors.gmail.types.GmailMessagePageV1": {
+    "$defs": {
+      "GmailMessageReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "message_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Message Id",
+            "type": "string"
+          },
+          "thread_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Thread Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "thread_id"
+        ],
+        "title": "GmailMessageReferenceV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "messages": {
+        "items": {
+          "$ref": "#/$defs/GmailMessageReferenceV1"
+        },
+        "title": "Messages",
+        "type": "array"
+      },
+      "next_page_token": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Next Page Token"
+      },
+      "raw_response": {
+        "format": "binary",
+        "title": "Raw Response",
+        "type": "string"
+      },
+      "result_size_estimate": {
+        "minimum": 0,
+        "title": "Result Size Estimate",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "raw_response",
+      "messages",
+      "result_size_estimate"
+    ]
+  },
+  "fyralis.connectors.gmail.types.GmailMessageReferenceV1": {
+    "additionalProperties": false,
+    "properties": {
+      "message_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Message Id",
+        "type": "string"
+      },
+      "thread_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Thread Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "message_id",
+      "thread_id"
+    ]
+  },
+  "fyralis.connectors.gmail.types.GmailProfileV1": {
+    "additionalProperties": false,
+    "properties": {
+      "email_address": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Email Address",
+        "type": "string"
+      },
+      "history_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "History Id",
+        "type": "string"
+      },
+      "messages_total": {
+        "minimum": 0,
+        "title": "Messages Total",
+        "type": "integer"
+      },
+      "threads_total": {
+        "minimum": 0,
+        "title": "Threads Total",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "email_address",
+      "messages_total",
+      "threads_total",
+      "history_id"
+    ]
+  },
   "fyralis.connectors.google_drive.adapter.GoogleDriveDocumentAdaptationV1": {
     "$defs": {
       "AccessLabel": {

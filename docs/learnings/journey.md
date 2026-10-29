@@ -6,11 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Gmail GM0 is specified as the next selected local source boundary. Its unit is a mailbox-local
-  message occurrence bound to a mailbox-local thread, with separately custodied attachments,
-  exact-history recovery and owner-only default access. Repeated copies may fuse only during
-  authorized retrieval; admin acquisition and message headers never broaden access. No Gmail code,
-  credentials, provider reads, runtime role, route or Think behavior exists yet.
+- Gmail GM1-local is complete. The disabled installation contract selects exact mailboxes under
+  user OAuth or domain-wide delegation with only `gmail.readonly`; each runtime credential is bound
+  to one mailbox subject. The strict loopback client verifies that profile and reads bounded exact
+  message/history pages with increasing cursor semantics and typed expiry. No custody, MIME,
+  Evidence, access release, live provider read, route or Think behavior exists yet.
 - Fireflies FF8-local is complete. Shared fenced acquisition now runs bounded live overlap and
   historical windows, custodies exact transcript-index request/response lineage before cursor
   advancement, resumes after custody without page refetch and never treats inaccessible absence as
@@ -23198,3 +23198,39 @@ Lifecycle accounting:
 Validation: documentation links and repository references were checked, architecture/lint/runtime
 tests are not applicable because GM0 changes no executable surface. Diff integrity and plan-record
 consistency are the commit gate.
+
+## 2026-10-29 — GM1-local proves the read-only mailbox boundary
+
+Tests were written first and initially failed at collection because no Gmail package existed. The
+smallest implementation adds a disabled-by-default installation/mailbox contract and one strict
+read-only client for profile, message-list and history pages. It uses only the exact
+`gmail.readonly` scope, supports repeated label query parameters through the shared HTTP encoder,
+rejects response-field drift and conflicting identities, classifies history `404` as a full-resync
+requirement and never interprets ordinary `403` as deletion.
+
+Self-review caught that a domain-wide-delegated service account does not turn one bearer token into
+organization-wide mailbox authority. The final client binds each runtime credential to one selected
+mailbox, rejects another selected mailbox before HTTP and verifies the returned profile. History
+records must be unique and strictly increasing after the requested cursor. This is a provider-free
+read contract only; no exact content is yet persisted.
+
+Lifecycle accounting:
+
+- Added: Gmail authority/profile/message/history contracts, safe errors, read-only client, three
+  digest-locked sanitized responses and provider-specific architecture fixtures.
+- Modified: shared HTTP query encoding now supports ordered repeated values; public connector
+  exports/snapshot, scoped dependency rules and Gmail/product/learning records advance through GM1.
+- Superseded: no current Gmail path; GM0 prose now has its first executable read boundary.
+- Retired or deleted: nothing.
+- Preserved: every existing connector request encoding, current Evidence/Object/readiness/Think
+  behavior, historical migrations and proof artifacts.
+- No change: source topics, raw custody, schemas, migrations, MIME parsing, Evidence, Objects,
+  authorization, provider credentials/data, runtime roles, model calls and deployment.
+- Deferred: GM2 owns exact message/attachment custody. MIME, canonical projection, history
+  lifecycle, attachment interpretation, representative load and live Google remain GM3-GM8 and
+  GM-live gates already specified in the plan. No additional TODO is required.
+
+Validation: all 55 focused Gmail/shared-HTTP/architecture/public-contract tests pass. Full
+architecture and public-contract scripts, repository Ruff lint, scoped formatting, strict mypy
+across 308 source files and diff integrity pass. The broad-suite status remains the existing
+explicitly non-green retained-artifact baseline and is not relabeled by this source-local boundary.

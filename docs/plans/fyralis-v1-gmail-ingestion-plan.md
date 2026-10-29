@@ -1,8 +1,8 @@
 # Fyralis V1 Gmail ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** selected architecture direction; implementation begins provider-free and remains
-  disabled until its own live and release gates pass
+- **Status:** GM1-local is implemented and provider-free qualified; later boundaries remain
+  disabled until their own local, live and release gates pass
 - **Target:** Gmail API v1, read-only mailbox ingestion
 - **Governing product plan:**
   [`fyralis-v1-product-completion-execution-plan.md`](fyralis-v1-product-completion-execution-plan.md)
@@ -338,6 +338,15 @@ lag. Parser throughput is not deployed or provider capacity.
 Every boundary is a separate local commit. Live access does not authorize model egress. No Gmail
 route is production-claimable before C19/C20 qualifies deployed identities, transport, retention,
 recovery and Google restricted-scope obligations.
+
+Implementation status on 2026-10-29: GM1-local provides a closed disabled-by-default installation
+contract, exact `gmail.readonly` scope, explicit user-OAuth versus domain-wide-delegation mode and
+sorted selected mailboxes. Every runtime credential is bound to one mailbox subject even when one
+installation selects many domain-wide-delegated mailboxes. A loopback-tested read-only client
+strictly verifies that mailbox's profile and reads one bounded message-list or history page with
+exact repeated-label query encoding, closed response fields, increasing history IDs, typed expired
+history and generation rechecks. Exact message/body/attachment custody begins in GM2; GM1 stores no
+provider bytes and creates no Evidence.
 
 ## 14. Replacement and cleanup lifecycle
 

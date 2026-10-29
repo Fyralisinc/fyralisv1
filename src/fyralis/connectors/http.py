@@ -2,7 +2,7 @@ import ipaddress
 import json
 import threading
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import Annotated, Literal
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
@@ -139,7 +139,7 @@ class SourceHttpClient:
         self,
         path: str,
         *,
-        query: Mapping[str, str | int] | None = None,
+        query: Mapping[str, str | int | Sequence[str | int]] | None = None,
     ) -> SourceJsonResponseV1:
         return self._request("GET", path, query=query)
 
@@ -147,7 +147,7 @@ class SourceHttpClient:
         self,
         path: str,
         *,
-        query: Mapping[str, str | int] | None = None,
+        query: Mapping[str, str | int | Sequence[str | int]] | None = None,
     ) -> SourceBinaryResponseV1:
         return self._request_raw("GET", path, query=query, accept="application/octet-stream")
 
@@ -169,7 +169,7 @@ class SourceHttpClient:
         method: str,
         path: str,
         *,
-        query: Mapping[str, str | int] | None = None,
+        query: Mapping[str, str | int | Sequence[str | int]] | None = None,
         body: bytes | None = None,
         extra_headers: Mapping[str, str] | None = None,
     ) -> SourceJsonResponseV1:
@@ -188,7 +188,7 @@ class SourceHttpClient:
         method: str,
         path: str,
         *,
-        query: Mapping[str, str | int] | None = None,
+        query: Mapping[str, str | int | Sequence[str | int]] | None = None,
         body: bytes | None = None,
         extra_headers: Mapping[str, str] | None = None,
         accept: str,
@@ -197,7 +197,7 @@ class SourceHttpClient:
             raise ValueError("source path must be absolute and query-free")
         url = f"{self._base_url}{path}"
         if query:
-            url = f"{url}?{urlencode(query)}"
+            url = f"{url}?{urlencode(query, doseq=True)}"
         headers = {
             "Accept": accept,
             "Authorization": (

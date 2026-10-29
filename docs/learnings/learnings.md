@@ -7625,3 +7625,16 @@ Future guardrail: derive nested payload limits from one documented ceiling or as
 directly. Include at least one representative item that crosses ordinary fixture sizes before
 claiming a source can handle long content. When load exposes a mismatch, fix the smallest incorrect
 contract and retain the load as a regression rather than lowering the workload to make it pass.
+
+## LRN-20261029-INGESTION-175 — Delegated organization authority does not make one bearer token organization-wide
+
+Domain-wide delegation permits a trusted service account to request access on behalf of approved
+mailbox subjects; it does not make one access token valid for every mailbox. A configuration can
+therefore select many mailboxes while each concrete provider request still executes under one
+subject-specific credential.
+
+Future guardrail: bind runtime credentials to the exact provider subject they represent, reject a
+different resource subject before I/O and verify the provider-returned principal/profile. Keep the
+broader installation selection separate from the narrower credential binding. Apply the same rule
+to other delegated APIs rather than interpreting an administrator or service identity as universal
+content authority.
