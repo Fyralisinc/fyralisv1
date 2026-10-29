@@ -421,6 +421,11 @@ from fyralis.connectors.slack import (
     slack_initial_public_resources_v1,
     verify_slack_event_v1,
 )
+from fyralis.connectors.telegram_documents import (
+    TelegramActorReferenceV1,
+    TelegramMessageDocumentV1,
+    adapt_telegram_message_v1,
+)
 
 __all__ = [
     "GMAIL_READONLY_SCOPE",
@@ -707,6 +712,8 @@ __all__ = [
     "SyntheticConnector",
     "SyntheticDocumentConnector",
     "SyntheticRawEvent",
+    "TelegramActorReferenceV1",
+    "TelegramMessageDocumentV1",
     "TrialFileCustody",
     "TrialObservationSpool",
     "TrialObservationSpoolManifestV1",
@@ -722,6 +729,7 @@ __all__ = [
     "adapt_notion_data_source_row_tombstone_v1",
     "adapt_notion_document_capture_v1",
     "adapt_notion_page_tombstone_v1",
+    "adapt_telegram_message_v1",
     "bind_notion_data_source_resource_delivery_v1",
     "bind_notion_resource_delivery_v1",
     "build_notion_attachment_inventory_v1",

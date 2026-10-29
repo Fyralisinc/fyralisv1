@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Telegram TG3-local is complete; no native TDLib runtime, persisted session or provider access
+- Telegram TG4-local is complete; no native TDLib runtime, persisted session or provider access
   exists. The accepted design uses one official TDLib owner per explicitly consenting user account,
   automatic regular-cloud-dialog discovery and one bulk policy review rather than chat-by-chat bot
   invites.
@@ -26,8 +26,12 @@ dated journey entries are append-only and preserve what happened, including mist
   flags. Raw, content, relationship and interaction revisions remain independent, so equivalent
   history/live occurrences converge semantically without erasing raw lineage. Only the raw
   Telegram topic is active in the disposable local manifest. DMs still require explicit consent;
-  secret chats are excluded. TG4-local canonical pending Evidence and exact grounding is next.
-  Provider access, session persistence, deployed workers, Evidence, access, routes, TDLib and every
+  secret chats are excluded. TG4-local now projects each selected occurrence into one internal-only
+  canonical document through the sole Evidence ledger, grounds every inserted section to the exact
+  dialog and optional topic `other` Objects, and retains user/chat/bot/forward/reaction identities
+  only as guarded actor assertions. Idempotent durable replay produces no route/readiness work.
+  TG5-local current account/dialog authorization and visible-only multi-account fusion is next.
+  Provider access, session persistence, deployed workers, end-user access, routes, TDLib and every
   live/model gate remain absent or closed.
 - Google Calendar CAL8-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
@@ -24133,3 +24137,45 @@ release-input and diff-hygiene gates pass. Two earlier combined shell invocation
 non-green because they used nonexistent `--check` and `check_release_inputs.py` spellings; the
 repository's actual snapshot and `check_release.py` commands subsequently pass. No live Telegram,
 native runtime, deployed recovery or production claim is made.
+
+## 2026-10-29 — TG4-local persists Telegram messages without granting product access
+
+TG4 began with failing adapter tests for exact dialog/topic identity, internal-only occurrence
+shape, guarded actor assertions, typed service events and authority/claim substitution. One message
+adaptation now carries the source-grounded `telegram.dialog.identity.v1` primary claim and optional
+exact topic reference. It emits stable source-located blocks for trusted identities, untrusted human
+text, provider-asserted relationships and service state; media remains descriptor-only.
+
+The app-layer projection reuses the sole document Evidence ledger and Object registry. It registers
+only exact dialog/topic `other` Objects, appends the canonical revision, binds every inserted
+section through exact source references and returns guarded user/chat/bot/forward/reaction actor
+assertions without creating Person Objects. The grounding principal is the only temporary reader;
+ordinary tenant access is absent and projection creates no generic route or readiness row.
+The first draft placed document adaptation inside `connectors/telegram`; the architecture gate
+correctly rejected that Evidence dependency. The final adapter lives at the connector composition
+surface and the app imports it only through public `fyralis.connectors`, preserving the scoped
+Telegram package boundary rather than weakening dependency rules.
+
+Lifecycle accounting:
+
+- Added: Telegram canonical document/guarded-actor contracts, one exact projection service, four
+  adapter tests and one disposable-PostgreSQL persistence/grounding test.
+- Modified: the shared primary-Object claim admits one correlated Telegram dialog relationship;
+  Telegram exports, public-contract snapshot, governing plans and current-position record changed.
+- Superseded: nothing. Existing Evidence/Object writers remain sole, and TG1–TG3 authority/custody/
+  normalization paths remain unchanged.
+- Retired or deleted: nothing; no alternate Evidence writer, compatibility path or schema was added.
+- Preserved: existing migrations, connector paths, canonicalization, access/readiness ownership,
+  retrieval, Think batching and historical proof.
+- No change: runtime dependencies, migrations, TDLib/session/provider access, workers, media bytes,
+  end-user entitlements, normalized Kafka, route release, models and Think.
+- Deferred: TG5-local onward are named plan boundaries; `todo.md` needs no new cleanup item.
+
+Validation: all 727 collected connector tests finish in their normal pass or existing
+environment-skip states, and the combined 52-test Telegram/architecture selection passes. The
+durable projection test passes against disposable
+`pgvector/pgvector:pg16` PostgreSQL and the container is removed. The first plain-PostgreSQL attempt
+remains explicitly non-green because that image lacked the required vector extension. Final Ruff,
+strict mypy, architecture, reviewed public-contract, release-input and diff gates pass. One expected
+pre-regeneration snapshot mismatch and one stale nonexistent mypy path invocation remain explicitly
+non-green; their corrected commands pass. No live/provider/model claim is made.
