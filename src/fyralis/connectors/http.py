@@ -31,6 +31,12 @@ class SourceMalformedResponse(SourceHttpError):
     pass
 
 
+class SourceResourceGone(SourceHttpError):
+    """The provider returned HTTP 410 without exposing its response body."""
+
+    status_code = 410
+
+
 class _NoRedirects(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
         return None
@@ -239,6 +245,10 @@ class SourceHttpClient:
                     raise SourceAuthenticationError("source authentication failed") from error
                 if error.code in {403, 404}:
                     raise SourceAccessOrExistenceUnknown(error.code) from error
+                if error.code == 410:
+                    raise SourceResourceGone(
+                        "source resource or cursor is gone (HTTP 410)"
+                    ) from error
                 if error.code == 429:
                     retry_after = error.headers.get("Retry-After")
                     if (

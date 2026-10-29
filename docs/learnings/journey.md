@@ -6,14 +6,19 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Google Calendar CAL0 is accepted as the next provider-free source architecture. Each exact
+- Google Calendar CAL1-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
-  independent Events and readable-ACL synchronization. The canonical unit is a
+  independent Events and readable-ACL synchronization. The disabled installation contract now
+  enforces the exact three read-only scopes, explicit OAuth/DWD mode, credential-subject binding,
+  selected calendars and a closed event-type policy. Strict loopback reads preserve exact
+  CalendarList/Events/ACL bytes, reject field/identity/continuation drift, type each collection's
+  `410` independently and never infer deletion from ambiguous `403`/`404`. The canonical unit is a
   subject-and-calendar-local event copy, with recurring masters and explicit exceptions preserved
   rather than infinitely expanded. Complete event lifecycle cannot use date/query filters with a
   sync token, so content admission is downstream of exact custody. Access defaults to the
-  credential subject, notifications are wake-ups only, and no Calendar runtime/schema/topic/model
-  or Think path exists yet. CAL1-local is the next implementation boundary.
+  credential subject, notifications are wake-ups only, and no Calendar custody/normalization/
+  schema/topic/worker/model or Think path exists yet. CAL2-local is the next implementation
+  boundary.
 - Gmail GM8-local is complete for provider-free governed lifecycle/load, while GM6 and GM7 remain
   complete for unfiltered mailbox convergence and attachment documents. The disabled installation
   contract selects exact mailboxes under
@@ -23578,3 +23583,44 @@ Validation: official provider links and current repository contracts were checke
 are not applicable because CAL0 changes no executable surface. Diff integrity, plan/decision/journey
 consistency and documentation link/reference checks are the commit gate. The known repository-wide
 format baseline remains explicitly non-green and unchanged.
+
+## 2026-10-29 — CAL1-local proves the subject-bound read-only Calendar boundary
+
+Tests were written first and failed at collection because no Calendar package existed. The smallest
+implementation adds a disabled installation/subject/calendar/event-type contract and one strict
+client for bounded CalendarList, Events and ACL pages. The authority uses the three exact read-only
+scopes rather than a broad or write-capable Calendar scope. User OAuth selects one subject;
+domain-wide delegation may select several, but one runtime credential is bound to one subject and
+cannot request another subject before provider I/O.
+
+CalendarList reads include hidden/deleted entries and verify any returned primary calendar against
+the bound subject. Events reads always include deleted facts, keep recurrence unexpanded and send no
+date/query/order filter. ACL denial is typed as unavailable, event `403`/`404` remains ambiguous, and
+each collection maps `410` to its own full-resync outcome. Exact raw response bytes survive the
+one-page boundary, while unknown top-level fields, duplicate identities, page overflow, malformed
+time boundaries, invalid continuation pairs and changed installation authority fail closed.
+
+Lifecycle accounting:
+
+- Added: one Calendar connector package, exact installation/subject/calendar/event/ACL/page
+  contracts, a strict read-only loopback client, three digest-locked fixtures and scoped
+  architecture tests.
+- Modified: the shared source HTTP boundary now exposes body-free HTTP `410` as a typed gone
+  condition; connector exports/public snapshot and Calendar/product/decision/journey records
+  advance through CAL1.
+- Superseded: CAL0's proposed scopes and first executable boundary now have provider-free contract
+  evidence. No runtime producer was superseded.
+- Retired or deleted: nothing.
+- Preserved: every current source, canonical Evidence/Object/readiness/retrieval/Think behavior,
+  historical migrations and proof artifacts.
+- No change: source topics, raw custody, normalization, schemas/migrations, cursor persistence,
+  workers/watch delivery, credentials/live data, routes, models or deployment.
+- Deferred: CAL2 owns exact raw custody; semantic normalization, projection, access, lifecycle,
+  retrieval context and load remain CAL3-CAL8. CAL-live retains real provider facts. These are
+  planned boundaries rather than temporary-path cleanup, so no new TODO is required.
+
+Validation: all focused Calendar, shared-HTTP, Gmail, Fireflies, Drive-client, architecture and
+public-contract tests pass. Repository Ruff lint, touched formatting, full architecture, strict
+mypy across 322 source files, fixture digests and diff integrity pass. Runtime/provider/live suites
+are not claimed by CAL1, and the known repository-wide format baseline remains non-green and
+unchanged.

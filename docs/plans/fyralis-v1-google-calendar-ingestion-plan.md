@@ -1,7 +1,8 @@
 # Fyralis V1 Google Calendar ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** CAL0 architecture direction accepted; no runtime implementation exists yet
+- **Status:** CAL1-local is implemented and provider-free qualified; later boundaries remain
+  disabled until their own local, live and release gates pass
 - **Target:** Google Calendar API v3, read-only calendar and event ingestion
 - **Governing product plan:**
   [`fyralis-v1-product-completion-execution-plan.md`](fyralis-v1-product-completion-execution-plan.md)
@@ -402,7 +403,7 @@ claim.
 | Boundary | Smallest deliverable | Gate |
 | --- | --- | --- |
 | CAL0 — this plan | Source model, authority, canonical units, operation/access matrix and certification sequence | Documentation and architecture review; no source code |
-| CAL1-local | Disabled subject/calendar/event-type contracts and strict read-only client | Exact scopes, subject binding, CalendarList/Events/ACL one-page contracts, pagination/errors against loopback mock |
+| CAL1-local — locally complete | Disabled subject/calendar/event-type contracts and strict read-only client | Exact scopes, subject binding, CalendarList/Events/ACL one-page contracts, pagination/errors against loopback mock |
 | CAL2-local | Exact CalendarList, Events and readable-ACL custody | Independent request/response/cursor lineage, restart, duplicate, collision and generation proof through shared S3/Kafka |
 | CAL3-local | Deterministic event/series normalization | Time-zone/all-day/recurrence/exception/participant/event-type/secret/limit fixture matrix and stable revisions |
 | CAL4-local | Canonical coordination documents and exact event/series grounding | Durable pending Evidence, exact Objects, guarded actors/attachments, no broad access or Think |
@@ -416,6 +417,22 @@ claim.
 Every boundary is a separate local commit. Live Calendar access does not authorize model egress.
 No Calendar route is production-claimable before C19/C20 qualifies deployed identities, transport,
 retention, recovery, notification authentication and Google OAuth obligations.
+
+Implementation status on 2026-10-29: CAL1-local provides a closed disabled-by-default installation
+contract with exact user-OAuth versus domain-wide-delegation mode, sorted selected subjects and
+calendars, and the exact three read-only Events, CalendarList and ACL scopes. User OAuth selects one
+subject; a domain-wide installation may select several, while every runtime credential remains
+bound to exactly one subject. The initial event-type policy admits only default, Gmail-derived,
+focus-time and out-of-office values; working location, birthdays and unknown future types cannot be
+configured.
+
+A strict loopback-tested client reads one bounded CalendarList, Events or ACL page. It requests
+deleted/hidden authority facts explicitly, keeps recurring events non-expanded, uses no date/query
+filters, preserves exact response bytes and rejects unknown top-level fields, substituted primary
+identity, duplicate IDs, page overflow, malformed continuation state and configuration changes.
+Each collection has an independent typed `410` full-resync outcome. Event `403`/`404` remains
+ambiguous and ACL denial becomes an explicit unavailable result; neither means deletion. No raw
+custody, normalization, canonical Evidence, cursor persistence, worker or route exists yet.
 
 ## 14. Replacement and cleanup lifecycle
 

@@ -1,0 +1,8 @@
+{
+  "files": {
+    "acl_page.json": "8df72a6699ed627efec84f4d75d185bd0838a56af11a67e8466cb95c60853e20",
+    "calendar_list_page.json": "648763debdaadc5e53bc280057609334a290e5439f56f7fe55c28bfef836edd6",
+    "events_page.json": "00919d6270a2cbb52e1ab1ab854a5faa62dee39c4f0e369591396b533afbc924"
+  },
+  "schema_version": 1
+}

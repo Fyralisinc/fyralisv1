@@ -12663,3 +12663,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence required: CAL1-CAL8 immutable fixtures, exact raw custody, disposable-PostgreSQL
   lifecycle/access proof, recurring/copy retrieval tests, representative provider-free load and a
   separately approved live shadow.
+
+## DEC-20261029-482 — Bind each Calendar credential to one subject and split least-privilege read scopes
+
+- Status: accepted for local/provider-free CAL1; live OAuth and delegated token issuance remain a
+  CAL-live gate.
+- Context: one installation may select many Workspace subjects and calendars, but one user OAuth or
+  delegated access token represents one exact subject. Events, CalendarList and ACL reads also have
+  distinct least-privilege scopes. A broad Calendar scope or a reusable organization-token fiction
+  would hide both write capability and the actual principal behind each request.
+- Decision: require exactly `calendar.events.readonly`, `calendar.calendarlist.readonly` and
+  `calendar.acls.readonly`, rejecting broad/write scopes. Bind every client credential to one
+  selected subject before HTTP; user OAuth selects exactly one subject while DWD may configure
+  several subject-bound workers. Select calendars explicitly per subject and close the initial
+  event-type set to default, Gmail-derived, focus-time and out-of-office. Treat a substituted
+  primary calendar as an authority failure, ACL denial as narrowing and ordinary event `403`/`404`
+  as ambiguous.
+- Consequences: calendar reads cannot write provider state, cross-subject access fails before I/O,
+  and inability to read an ACL never broadens Fyralis visibility. Live qualification must prove the
+  real OAuth/DWD client, approved subjects/calendars, granted scopes and provider roles. CAL1 adds no
+  credential material, custody, persistence, worker, route or model behavior.
+- Evidence: strict installation tests, cross-subject pre-I/O denial, immutable CalendarList/Events/
+  ACL fixtures, safe error bodies, per-collection `410`, bounded retry, authority-change fencing and
+  architecture/public-contract checks.
