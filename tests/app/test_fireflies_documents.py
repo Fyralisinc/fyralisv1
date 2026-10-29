@@ -1,16 +1,21 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 from psycopg import Connection
 
-from fyralis.app.fireflies_documents import FirefliesMeetingProjectionService
+from fyralis.app.fireflies_documents import (
+    FirefliesMeetingAccessService,
+    FirefliesMeetingProjectionService,
+)
+from fyralis.connectors import derive_fireflies_meeting_access_v1
 from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId
 from fyralis.objects import ObjectKind, ObjectRegistry
-from tests.connectors.test_fireflies_document_adapter import _adapted
+from tests.connectors.test_fireflies_access import _dossier, _policy
+from tests.connectors.test_fireflies_document_adapter import _adapted, _configuration
 
 
 def test_projection_persists_and_exactly_grounds_meeting_but_cannot_route_to_think(
@@ -168,3 +173,100 @@ def test_projection_rejects_tampered_primary_claim_before_writes(
             "SELECT count(*) FROM evidence.document_revisions WHERE tenant_id=%s",
             ("tenant-synthetic",),
         ).fetchone() == (0,)
+
+
+def test_current_access_reveals_then_immediately_hides_stored_evidence(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant,
+) -> None:  # type: ignore[no-untyped-def]
+    evidence = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    evidence.register_source(
+        SourceDescriptor(
+            tenant_id="tenant-synthetic",
+            source_instance_id="fireflies:synthetic",
+            descriptor_version=1,
+            source_type="fireflies",
+            semantic_role="source-grounded meeting transcript",
+            authority_notes="provider-free exact transcript custody",
+            freshness_notes="initial complete transcript revision",
+            revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+        )
+    )
+    adapted = _adapted()
+    projection = FirefliesMeetingProjectionService(
+        evidence,
+        ObjectRegistry(connection_factory, evidence, clock=FrozenClock(instant)),
+    ).project(
+        adapted,
+        principal=PrincipalContext(
+            tenant_id="tenant-synthetic",
+            principal_id=PrincipalId(adapted.grounding_principal_id),
+            policy_version=1,
+        ),
+        command_id="project-fireflies-access-test",
+    )
+    service = FirefliesMeetingAccessService(evidence)
+    configuration = _configuration()
+    policy = _policy(configuration)
+    access_time = datetime(2026, 10, 29, tzinfo=UTC)
+    allowed = derive_fireflies_meeting_access_v1(
+        _dossier(configuration), configuration, policy, observed_at=access_time
+    )
+    first = service.apply(adapted, allowed, command_id="fireflies-access-allowed-v1")
+    replay = service.apply(adapted, allowed, command_id="fireflies-access-allowed-v1")
+    evidence_ids = frozenset(item.evidence_id for item in projection.document.inserted_evidence)
+    operator = PrincipalContext(
+        tenant_id="tenant-synthetic",
+        principal_id=PrincipalId("person-operator"),
+        policy_version=1,
+    )
+    guest = PrincipalContext(
+        tenant_id="tenant-synthetic",
+        principal_id=PrincipalId("person-guest"),
+        policy_version=1,
+    )
+
+    assert replay == first
+    assert evidence.visible_evidence_ids("tenant-synthetic", evidence_ids, operator) == evidence_ids
+    assert evidence.visible_evidence_ids("tenant-synthetic", evidence_ids, guest) == evidence_ids
+
+    owner_only = derive_fireflies_meeting_access_v1(
+        _dossier(configuration, "owner-only-synthetic"),
+        configuration,
+        policy,
+        observed_at=access_time + timedelta(minutes=1),
+    )
+    service.apply(adapted, owner_only, command_id="fireflies-access-owner-v2")
+    assert evidence.visible_evidence_ids("tenant-synthetic", evidence_ids, operator) == evidence_ids
+    assert evidence.visible_evidence_ids("tenant-synthetic", evidence_ids, guest) == frozenset()
+
+    disabled = configuration.model_copy(update={"enabled": False})
+    unavailable = derive_fireflies_meeting_access_v1(
+        _dossier(configuration),
+        disabled,
+        policy,
+        observed_at=access_time + timedelta(minutes=2),
+    )
+    service.apply(adapted, unavailable, command_id="fireflies-access-disconnected-v3")
+    assert evidence.visible_evidence_ids("tenant-synthetic", evidence_ids, operator) == frozenset()
+
+    changed = _configuration(installation_generation=4)
+    generation_changed = derive_fireflies_meeting_access_v1(
+        _dossier(configuration),
+        changed,
+        policy,
+        observed_at=access_time + timedelta(minutes=3),
+    )
+    generation_receipt = service.apply(
+        adapted,
+        generation_changed,
+        command_id="fireflies-access-generation-v4",
+    )
+    assert generation_receipt.decision.reason == "installation_generation_changed"
+    assert evidence.visible_evidence_ids("tenant-synthetic", evidence_ids, operator) == frozenset()
+    assert (
+        evidence.claim_outbox(
+            "tenant-synthetic", "think-worker", 100, instant + timedelta(minutes=4)
+        )
+        == ()
+    )

@@ -9,10 +9,17 @@ from pydantic import Field
 from fyralis.connectors import (
     DocumentNormalizationPolicy,
     FirefliesActorReferenceV1,
+    FirefliesMeetingAccessDecisionV1,
     FirefliesMeetingDocumentV1,
     normalize_document,
 )
-from fyralis.evidence import DocumentIngestReceipt, EvidenceLedger
+from fyralis.evidence import (
+    DocumentEntitlement,
+    DocumentEntitlementReceipt,
+    DocumentIngestReceipt,
+    EntitlementCapability,
+    EvidenceLedger,
+)
 from fyralis.foundation import Contract, ObjectId, PrincipalContext
 from fyralis.objects import (
     BindEvidenceRequest,
@@ -143,6 +150,72 @@ class FirefliesMeetingProjectionService:
             transcript_revision_digest=value.transcript_revision_digest,
             authority_digest=value.authority_digest,
         )
+
+
+class FirefliesMeetingAccessReceiptV1(Contract):
+    entitlement: DocumentEntitlementReceipt
+    decision: FirefliesMeetingAccessDecisionV1
+
+
+class FirefliesMeetingAccessService:
+    """Apply current Fireflies access without releasing a Think route."""
+
+    def __init__(self, evidence: EvidenceLedger) -> None:
+        self._evidence = evidence
+
+    def apply(
+        self,
+        adaptation: FirefliesMeetingDocumentV1,
+        decision: FirefliesMeetingAccessDecisionV1,
+        *,
+        command_id: str,
+    ) -> FirefliesMeetingAccessReceiptV1:
+        if type(adaptation) is not FirefliesMeetingDocumentV1:
+            raise TypeError("Fireflies access requires an exact document adaptation")
+        if type(decision) is not FirefliesMeetingAccessDecisionV1:
+            raise TypeError("Fireflies access requires an exact access decision")
+        if not command_id.strip():
+            raise ValueError("Fireflies access command ID cannot be blank")
+        document = FirefliesMeetingDocumentV1.model_validate(
+            adaptation.model_dump(mode="python"), strict=True
+        )
+        access = FirefliesMeetingAccessDecisionV1.model_validate(
+            decision.model_dump(mode="python"), strict=True
+        )
+        occurrence = document.occurrence
+        attributes = dict(occurrence.attributes)
+        if (
+            access.tenant_id != occurrence.tenant_id
+            or access.source_instance_id != occurrence.source_instance_id
+            or access.connector_installation_id
+            != attributes.get("fireflies_connector_installation_id")
+            or access.transcript_id != document.primary_object_claim.reference_value
+            or access.transcript_revision_digest != document.transcript_revision_digest
+            or (
+                access.access_state == "allowed"
+                and access.authority_digest != document.authority_digest
+            )
+        ):
+            raise ValueError("Fireflies access decision differs from the stored meeting")
+        entitlement = DocumentEntitlement(
+            capability=(
+                EntitlementCapability.FINE_GRAINED
+                if access.access_state == "allowed"
+                else EntitlementCapability.UNAVAILABLE
+            ),
+            tenant_visible=False,
+            allowed_principal_ids=access.allowed_principal_ids,
+            source_acl_version=f"fireflies-access-v1:{access.access_digest}",
+            observed_at=access.observed_at,
+        )
+        receipt = self._evidence.append_document_entitlement(
+            occurrence.tenant_id,
+            occurrence.source_instance_id,
+            occurrence.document_key,
+            entitlement,
+            command_id,
+        )
+        return FirefliesMeetingAccessReceiptV1(entitlement=receipt, decision=access)
 
 
 def _command(kind: str, *parts: str) -> str:

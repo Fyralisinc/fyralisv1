@@ -331,6 +331,15 @@ understands. Unknown privacy modes, unresolved users, incomplete channel members
 response fail closed. Public-link semantics must not become tenant-wide visibility without an
 explicit approved policy.
 
+FF5-local implements this boundary through an installation-bound mapping policy rather than
+guessing provider wire values from human-facing labels. Sanitized fixtures qualify exact synthetic
+privacy values for owner, participant, teammate, teammate-plus-participant and
+teammate-plus-public-link scopes. Public-link scope is deliberately under-granted to mapped
+teammates; it never becomes tenant-wide. The current public GraphQL documentation does not specify
+the raw privacy enum or the `shared_with` response shape, so exact live values and explicit shares
+remain an FF-live qualification requirement. Any unrecognized or incomplete value is unavailable,
+not permissive.
+
 Access is evaluated twice:
 
 1. before a new revision can become current; and
@@ -378,6 +387,9 @@ Therefore:
 | Privacy or sharing narrows | park routes and hide all stored meeting Evidence immediately |
 | Channel membership narrows | recompute only from complete channel authority; otherwise fail closed |
 | Installation coverage narrows | hide out-of-scope meetings without claiming deletion |
+| Installation disabled/disconnected | replace current access with unavailable; retain immutable Evidence |
+| Installation generation changes | fence the prior generation and hide stored Evidence until requalified |
+| Unknown privacy or unresolved subject | fail closed without releasing a route |
 | Token revoked/disconnected | current source authority unavailable; hide routes and stop acquisition |
 | Installation generation changes | fence old work; reacquire under the new generation |
 | Meeting not returned by discovery | no deletion inference |
@@ -561,7 +573,7 @@ load is not a deployed throughput claim.
 Each boundary is one reviewable local commit. Tests precede its smallest implementation. FF-live
 and FF-think are separate gates; live source access does not authorize model egress.
 
-Implementation status on 2026-10-29: FF1-local through FF4-local are complete. FF2 activates only
+Implementation status on 2026-10-29: FF1-local through FF5-local are complete. FF2 activates only
 `fyralis.v1.raw.fireflies`; normalized/control/DLQ Fireflies topics remain absent until a boundary
 implements their producers and consumers. FF3 revalidates exact custody and produces a typed
 meeting dossier with bounded transcript sections, separately attributed provider analysis and
@@ -570,7 +582,12 @@ the shared structural document path, durably stores its sections pending access 
 one exact Meeting Object. Stable actor identifiers remain guarded references rather than automatic
 Person Objects. The grounding-only entitlement is not a provider-access claim: no ordinary company
 principal can see the sections, and no generic route/readiness effect exists before FF5. Expiring
-media URLs, plan-gated analytics and arbitrary AI App output remain excluded.
+media URLs, plan-gated analytics and arbitrary AI App output remain excluded. FF5 replaces that
+internal-only entitlement with an exact installation- and policy-bound current entitlement. Stored
+Evidence becomes visible only to mapped principals and is hidden immediately on narrowing,
+disconnect or generation change. FF5 still releases no generic route: signed webhook/poll
+convergence, full lifecycle readiness and Think remain later gates. Exact live privacy values and
+the provider's explicit-share shape remain FF-live qualification facts.
 
 ## 17. Approved architectural defaults
 

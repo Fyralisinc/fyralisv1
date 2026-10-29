@@ -4347,6 +4347,317 @@
     },
     "required": []
   },
+  "fyralis.connectors.fireflies.access.FirefliesAccessPolicyV1": {
+    "$defs": {
+      "FirefliesPrivacyMappingV1": {
+        "additionalProperties": false,
+        "properties": {
+          "provider_value": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Provider Value",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/$defs/FirefliesPrivacyScopeV1"
+          }
+        },
+        "required": [
+          "provider_value",
+          "scope"
+        ],
+        "title": "FirefliesPrivacyMappingV1",
+        "type": "object"
+      },
+      "FirefliesPrivacyScopeV1": {
+        "enum": [
+          "owner",
+          "participants",
+          "teammates",
+          "teammates_and_participants",
+          "teammates_and_public_link"
+        ],
+        "title": "FirefliesPrivacyScopeV1",
+        "type": "string"
+      },
+      "FirefliesSubjectBindingV1": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Email",
+            "type": "string"
+          },
+          "principal_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Principal Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "principal_id"
+        ],
+        "title": "FirefliesSubjectBindingV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "privacy_mappings": {
+        "items": {
+          "$ref": "#/$defs/FirefliesPrivacyMappingV1"
+        },
+        "title": "Privacy Mappings",
+        "type": "array"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "subject_bindings": {
+        "items": {
+          "$ref": "#/$defs/FirefliesSubjectBindingV1"
+        },
+        "title": "Subject Bindings",
+        "type": "array"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "authority_digest",
+      "privacy_mappings",
+      "subject_bindings"
+    ]
+  },
+  "fyralis.connectors.fireflies.access.FirefliesMeetingAccessDecisionV1": {
+    "$defs": {
+      "FirefliesPrivacyScopeV1": {
+        "enum": [
+          "owner",
+          "participants",
+          "teammates",
+          "teammates_and_participants",
+          "teammates_and_public_link"
+        ],
+        "title": "FirefliesPrivacyScopeV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Access Digest",
+        "type": "string"
+      },
+      "access_state": {
+        "enum": [
+          "allowed",
+          "unavailable"
+        ],
+        "title": "Access State",
+        "type": "string"
+      },
+      "allowed_principal_ids": {
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "title": "Allowed Principal Ids",
+        "type": "array"
+      },
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "observed_at": {
+        "format": "date-time",
+        "title": "Observed At",
+        "type": "string"
+      },
+      "policy_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Policy Digest",
+        "type": "string"
+      },
+      "privacy_scope": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/FirefliesPrivacyScopeV1"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "reason": {
+        "enum": [
+          "mapped",
+          "unknown_privacy",
+          "installation_unavailable",
+          "installation_generation_changed",
+          "no_mapped_subjects",
+          "owner_identity_incomplete"
+        ],
+        "title": "Reason",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "source_privacy_value": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Source Privacy Value"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "tenant_visible": {
+        "const": false,
+        "default": false,
+        "title": "Tenant Visible",
+        "type": "boolean"
+      },
+      "transcript_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Transcript Id",
+        "type": "string"
+      },
+      "transcript_revision_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Transcript Revision Digest",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "transcript_id",
+      "transcript_revision_digest",
+      "installation_generation",
+      "authority_digest",
+      "policy_digest",
+      "source_privacy_value",
+      "privacy_scope",
+      "access_state",
+      "reason",
+      "allowed_principal_ids",
+      "observed_at",
+      "access_digest"
+    ]
+  },
+  "fyralis.connectors.fireflies.access.FirefliesPrivacyMappingV1": {
+    "$defs": {
+      "FirefliesPrivacyScopeV1": {
+        "enum": [
+          "owner",
+          "participants",
+          "teammates",
+          "teammates_and_participants",
+          "teammates_and_public_link"
+        ],
+        "title": "FirefliesPrivacyScopeV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "provider_value": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Provider Value",
+        "type": "string"
+      },
+      "scope": {
+        "$ref": "#/$defs/FirefliesPrivacyScopeV1"
+      }
+    },
+    "required": [
+      "provider_value",
+      "scope"
+    ]
+  },
+  "fyralis.connectors.fireflies.access.FirefliesSubjectBindingV1": {
+    "additionalProperties": false,
+    "properties": {
+      "email": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Email",
+        "type": "string"
+      },
+      "principal_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Principal Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "email",
+      "principal_id"
+    ]
+  },
   "fyralis.connectors.fireflies.types.FirefliesAcquisitionLimitsV1": {
     "additionalProperties": false,
     "properties": {

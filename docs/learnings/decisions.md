@@ -12354,3 +12354,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: pure adaptation tests, fresh disposable-pgvector projection/replay and tamper tests,
   ordinary-principal invisibility assertions, pending-only outbox assertions, architecture and
   public-contract checks.
+
+## DEC-20261029-468 — Map exact Fireflies access values and under-grant unknown reach
+
+- Status: accepted for local/provider-free FF5; live provider values and explicit-share shape
+  remain unqualified.
+- Context: Fireflies documents human-facing privacy choices, but its public GraphQL reference does
+  not specify stable raw privacy values or the `shared_with` response shape. Translating labels into
+  guessed wire enums or treating a public link as tenant-wide would create access the source did
+  not prove.
+- Decision: bind one access policy to tenant, source, connector installation, generation and exact
+  authority digest. Map only configured exact provider values to typed privacy scopes and only
+  exact normalized emails to one-to-one Fyralis principals. Unknown values, unresolved subjects,
+  disabled installations and generation changes become unavailable. Treat public-link scope as
+  mapped teammates only until a separately approved policy can represent external link holders.
+  Update current document entitlements without releasing a generic Think route.
+- Consequences: stored Evidence immediately hides on narrowing or lost authority without changing
+  its canonical bytes. Local fixtures prove conversion semantics but cannot claim live Fireflies
+  enum/share compatibility. Some legitimately authorized external link/share users may be
+  temporarily under-granted; no user is over-granted from an unqualified provider fact.
+- Evidence: pure access-policy/digest tests, disposable-PostgreSQL allow/replay/narrow/disconnect/
+  generation tests, zero-route assertions, architecture and public contract checks.

@@ -7580,3 +7580,14 @@ Future guardrail: when durable projection must precede complete access qualifica
 deterministic internal-only entitlement for the smallest trusted operation, keep all user routes
 pending and require the later access boundary to replace it from complete current source facts.
 Never interpret an internal projection/grounding entitlement as provider-derived visibility.
+
+## LRN-20261029-INGESTION-171 — Human-facing privacy labels are not provider wire contracts
+
+A provider guide can explain who a privacy option intends to include without documenting the raw
+API enum or the shape of explicit-share records. Guessing those values would make a sanitized test
+look complete while live inputs either fail unexpectedly or, worse, grant broader access.
+
+Future guardrail: convert access only through an authority-bound mapping of exact observed values,
+bind the decision to the connector installation and generation, and make unknown or incomplete
+facts unavailable. When an external/public scope cannot be represented exactly, under-grant it and
+leave its live wire qualification explicit rather than expanding it to tenant-wide access.

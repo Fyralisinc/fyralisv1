@@ -6,14 +6,13 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Fireflies FF4-local is complete. Exact FF3 dossiers now adapt to the shared canonical document
-  contract, persist transcript sections as durable pending Evidence and register/bind one typed
-  Meeting Object by exact Fireflies transcript ID. Stable provider IDs/emails become guarded actor
-  references; display names alone never create Person identity. A grounding-only principal permits
-  exact internal binding while ordinary company principals remain unable to see the Evidence, and
-  neither generic routes nor readiness work are produced. Provider analysis remains separate and
-  summary-only changes leave the human transcript document unchanged. Complete Fireflies access
-  conversion, webhooks, live credentials and Think remain outside FF4.
+- Fireflies FF5-local is complete. Exact installation- and policy-bound privacy mappings replace
+  the FF4 grounding-only entitlement with current mapped-principal access. Narrowing, disconnect
+  and installation-generation changes immediately hide immutable stored Evidence; unknown privacy,
+  unresolved subjects and incomplete authority fail closed. Public-link scope is deliberately
+  under-granted and never tenant-wide. The boundary still emits no generic route or Think work.
+  Exact live privacy values, explicit-share wire shape, webhooks, live credentials and Think remain
+  later independent gates.
 - C17A3a starts the approved mixed-content Drive completion without changing the proven Docs or
   lifecycle path. Every exact root-inventory member now receives one deterministic content-family
   manifest: Google Doc, Google Sheet, PDF, text, folder, shortcut or explicit unsupported. One
@@ -22982,3 +22981,46 @@ contract snapshot, release/migration contract tests, scoped Ruff format/lint, st
 checks pass. The complete suite remains explicitly non-green at 118 failures, 1,843 passes and 828
 skips; the failures remain in missing retained evaluation/script artifacts and frozen historical
 expectations, with no Fireflies, Evidence, Object, migration or release-contract failure.
+
+## 2026-10-29 — FF5-local enforces current meeting access without releasing Think
+
+Tests were written first for exact participant mapping, unknown privacy, public-link under-grant,
+policy substitution, disabled installations, generation changes, durable allow/replay, permission
+narrowing and immediate hiding of already-stored Evidence. Their first collection failed because
+no Fireflies access contract existed. The smallest implementation now converts only exact
+installation-bound mappings and one-to-one email/principal bindings into the shared current
+document entitlement. Stored transcript bytes and Evidence remain immutable while their current
+visibility changes.
+
+Review added the connector installation identity to the decision and its digest so tenant/source
+reuse cannot substitute another installation. It also preserved the sole readiness boundary:
+FF5 updates authorization but emits no generic route, even after access becomes allowed. Current
+public provider documentation describes human-facing privacy choices but not the raw GraphQL enum
+or `shared_with` shape, so local code does not invent either. Unknown values fail closed and the
+public-link scope maps only known teammates rather than the whole tenant.
+
+Lifecycle accounting:
+
+- Added: one pure source access-policy/decision module, one application entitlement service,
+  public contract snapshots and pure plus disposable-PostgreSQL tests.
+- Modified: Fireflies/connector exports, the Fireflies operation/status plan, product boundary table,
+  implementation/decision/learning records and the stale FF4 migration-count expectation.
+- Superseded: the FF4 grounding-only current entitlement is replaced by the first accepted FF5
+  access decision; no alternate writer or compatibility branch remains active.
+- Retired or deleted: no schema, migration, historical receipt or source content. No temporary
+  access path was added.
+- Preserved: immutable transcript Evidence, exact Meeting grounding, existing document-entitlement
+  history, sole readiness authority, existing Think batching and all FF1-FF4 behavior.
+- No change: provider HTTP fields, raw custody, Kafka stages, webhook/runtime composition,
+  databases, migrations, provider analysis, model behavior, credentials or production deployment.
+- Deferred: no new TODO. Exact live privacy strings, explicit-share shape and elevated coverage
+  remain the already-defined FF-live qualification gate; FF6 is signed webhook/poll convergence.
+
+Validation: focused pure and disposable-PostgreSQL access tests pass, including replay, narrowing,
+disconnect, generation fencing and zero Think routes. The complete Evidence/Object regression sets
+pass against the same database. Architecture, public contract snapshots, repository Ruff lint,
+scoped formatting, strict mypy and diff checks pass. The complete suite remains explicitly
+non-green: its run initially reported 160 failures; one inherited stale exact migration-count
+expectation was corrected and passed narrowly, leaving 159 cached failing nodes in missing retained
+evaluation/script artifacts and frozen historical/environment expectations. The qualified pgvector
+doctor also rejects the disposable image's unqualified extension version. No Fireflies test fails.

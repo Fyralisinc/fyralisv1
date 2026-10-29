@@ -1,3 +1,11 @@
+from fyralis.connectors.fireflies.access import (
+    FirefliesAccessPolicyV1,
+    FirefliesMeetingAccessDecisionV1,
+    FirefliesPrivacyMappingV1,
+    FirefliesPrivacyScopeV1,
+    FirefliesSubjectBindingV1,
+    derive_fireflies_meeting_access_v1,
+)
 from fyralis.connectors.fireflies.client import (
     FirefliesGraphQLClientV1,
     fireflies_transcript_query_digest_v1,
@@ -37,6 +45,7 @@ from fyralis.connectors.fireflies.types import (
 
 __all__ = [
     "FirefliesAccessOrExistenceUnknown",
+    "FirefliesAccessPolicyV1",
     "FirefliesAcquisitionError",
     "FirefliesAcquisitionLimitsV1",
     "FirefliesActorReferenceV1",
@@ -46,6 +55,7 @@ __all__ = [
     "FirefliesGraphQLError",
     "FirefliesInstallationConfigV1",
     "FirefliesMalformedResponse",
+    "FirefliesMeetingAccessDecisionV1",
     "FirefliesMeetingAttendanceV1",
     "FirefliesMeetingAttendeeV1",
     "FirefliesMeetingDossierV1",
@@ -55,13 +65,17 @@ __all__ = [
     "FirefliesNormalizationError",
     "FirefliesNormalizationLimitsV1",
     "FirefliesPrincipalV1",
+    "FirefliesPrivacyMappingV1",
+    "FirefliesPrivacyScopeV1",
     "FirefliesProviderAnalysisV1",
+    "FirefliesSubjectBindingV1",
     "FirefliesTranscriptCaptureResultV1",
     "FirefliesTranscriptDiscoveryV1",
     "FirefliesTranscriptHydrationV1",
     "FirefliesTranscriptReferenceV1",
     "FirefliesTranscriptSectionV1",
     "capture_fireflies_transcript_v1",
+    "derive_fireflies_meeting_access_v1",
     "fireflies_authority_digest_v1",
     "fireflies_transcript_query_digest_v1",
     "normalize_fireflies_transcript_capture_v1",
