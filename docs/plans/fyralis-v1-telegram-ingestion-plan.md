@@ -1,8 +1,9 @@
 # Fyralis V1 Telegram ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** TG0 accepted and TG1–TG2-local provider-free contracts/raw custody complete; no TDLib
-  runtime, Telegram provider access, session persistence, normalization or model route is authorized
+- **Status:** TG0 accepted and TG1–TG3-local provider-free contracts, raw custody and deterministic
+  message normalization complete; no TDLib runtime, Telegram provider access, session persistence,
+  canonical Evidence or model route is authorized
 - **Target:** regular Telegram cloud chats visible to explicitly connected user accounts, using the
   user-account API through TDLib; provider-free qualification first
 - **Governing product plan:**
@@ -557,7 +558,7 @@ counts. Synthetic throughput is not a provider-rate or production-capacity claim
 | TG0 — accepted | Source/onboarding architecture, semantic model, operation matrix and terms gate | Accepted by the requesting project/change owner on 2026-10-29; no provider or model authority |
 | TG1-local — locally complete | Disabled installation/account authority, authorization-state contracts, strict client port and mock process protocol | QR/code/2FA states, secret omission, exact human account identity, bulk dialog inventory and generation fencing pass against immutable fixtures; no session/runtime dependency |
 | TG2-local — locally complete | Exact dialog inventory/history/update custody through shared raw S3/Kafka | Closed paginated process responses, selected-dialog update filtering, exact bytes, live/backfill overlap, duplicate/partial-publish restart, collision and generation fences pass; only the raw topic is active and no Evidence exists |
-| TG3-local | Deterministic message/relationship normalization | Authors, edits, replies/topics/forwards/albums/reactions/polls/service events, stable split digests and bounds |
+| TG3-local — locally complete | Deterministic message/relationship normalization | Exact custodied selected-message pages replay into bounded stable dossiers preserving typed user/chat authors, edits, UTF-16 entities, replies/topics/forwards/albums/media descriptors, attributed-plus-aggregate reactions, polls, service events and independent content/relationship/interaction/raw revisions. History/live overlap converges semantically without erasing raw lineage; no Evidence exists |
 | TG4-local | Canonical message documents, dialog/topic Objects and guarded actors | Durable pending Evidence/receipt and exact grounding; all routes remain unclaimable |
 | TG5-local | Account/dialog consent, audience entitlements and visible-only multi-account fusion | Deselect/DM-consent/session/access/generation narrowing hides stored Evidence; unknown membership fails closed |
 | TG6-local | Complete lifecycle convergence | Exact edit/delete/migration/topic/reaction/media/access matrix; absence and ambiguous errors remain inert |
@@ -645,12 +646,12 @@ those later gates.
 - existing retrieval and Think batching; and
 - historical migrations, receipts, fixtures and failed-run artifacts.
 
-### No change through TG2-local
+### No change through TG3-local
 
-The provider-free contract/custody package, tests and disposable local raw-topic manifest are new.
-Schemas, migrations, runtime dependencies, credentials, provider access, session storage,
-normalization, Evidence, Objects, access, routes, retrieval, models and Think are unchanged. No
-deployed worker or concrete TDLib/Kafka/S3 client is composed by Telegram.
+The provider-free contract/custody/normalization package, tests and disposable local raw-topic
+manifest are new. Schemas, migrations, runtime dependencies, credentials, provider access, session
+storage, Evidence, Objects, access, routes, retrieval, models and Think are unchanged. No deployed
+worker or concrete TDLib/Kafka/S3 client is composed by Telegram.
 
 ## 18. Official research sources
 

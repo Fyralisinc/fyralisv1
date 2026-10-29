@@ -4,3 +4,7 @@ class TelegramAcquisitionError(Exception):
 
 class TelegramMalformedResponse(TelegramAcquisitionError):
     """The provider-process response did not satisfy the selected closed contract."""
+
+
+class TelegramNormalizationError(TelegramAcquisitionError):
+    """Custodied Telegram bytes cannot be replayed into the closed semantic contract."""

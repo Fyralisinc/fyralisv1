@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Telegram TG2-local is complete; no native TDLib runtime, persisted session or provider access
+- Telegram TG3-local is complete; no native TDLib runtime, persisted session or provider access
   exists. The accepted design uses one official TDLib owner per explicitly consenting user account,
   automatic regular-cloud-dialog discovery and one bulk policy review rather than chat-by-chat bot
   invites.
@@ -19,11 +19,15 @@ dated journey entries are append-only and preserve what happened, including mist
   TG1-local provides closed disabled authority, authorization-state/process contracts, exact
   human-account binding and deterministic bulk regular-dialog selection. TG2-local adds closed
   paginated dialog/history/update responses and exact authority-bound raw custody through the
-  shared S3/Kafka ports. Update batches are rejected unless every declared dialog is selected;
-  live/backfill overlap is preserved rather than deduplicated before normalization. Only the raw
+  shared S3/Kafka ports. Update batches are rejected unless every declared dialog is selected.
+  TG3-local now replays those exact selected bytes into bounded stable message dossiers preserving
+  user/chat authorship, edits, UTF-16 formatted-text ranges, replies, topics, forwards, albums,
+  media descriptors, named-plus-aggregate reactions, polls, service events and protected/TTL
+  flags. Raw, content, relationship and interaction revisions remain independent, so equivalent
+  history/live occurrences converge semantically without erasing raw lineage. Only the raw
   Telegram topic is active in the disposable local manifest. DMs still require explicit consent;
-  secret chats are excluded. TG3-local deterministic message normalization is next. Provider
-  access, session persistence, deployed workers, Evidence, access, routes, TDLib and every
+  secret chats are excluded. TG4-local canonical pending Evidence and exact grounding is next.
+  Provider access, session persistence, deployed workers, Evidence, access, routes, TDLib and every
   live/model gate remain absent or closed.
 - Google Calendar CAL8-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
@@ -24088,3 +24092,44 @@ selection finishes with 75 passes and two existing environment skips. Ruff and t
 pass, strict mypy passes across the five Telegram source files, and standalone architecture/public-
 contract checks pass. No live Telegram, native runtime, deployed recovery or production claim is
 made.
+
+## 2026-10-29 — TG3-local separates Telegram semantics from raw delivery volatility
+
+TG3 began with failing tests and one immutable rich selected-message fixture covering user, bot and
+chat senders, Unicode formatted text, edits, reply/quote and topic relationships, a forwarded
+origin, an album/media descriptor, named-plus-aggregate reactions, an anonymous poll and a typed
+service event. The deterministic replay verifies the TG2 bundle authority, generation, account,
+dialog, cursor and nested byte digests before accepting a closed versioned provider payload.
+
+Each normalized occurrence retains its exact account/chat/message identity and independent raw,
+content, relationship and interaction revisions. Timestamps converge to UTC and text to NFC;
+entity ranges remain provider UTF-16 coordinates and are bounds-checked against the normalized
+text. Forward origins never replace current authorship. Reaction actors are typed provider senders
+because Telegram can expose either users or chats, and partial named attribution remains distinct
+from aggregate totals. Service events cannot masquerade as ordinary message text. Stable sorting
+and a page semantic revision make history/live overlap converge without deleting either raw fact.
+
+Lifecycle accounting:
+
+- Added: one Telegram deterministic normalization module, bounded dossier contracts, one immutable
+  rich fixture and focused normalization/revision/security tests.
+- Modified: Telegram package exports, governing Telegram/product plans and current-position record.
+- Superseded: nothing. TG2 exact raw custody remains the sole Telegram raw writer and TG1 remains the
+  sole installation/selection authority.
+- Retired or deleted: nothing; no compatibility lane, alternate parser or direct Evidence path was
+  introduced.
+- Preserved: every existing connector/runtime path, shared custody, schemas/migrations, canonical
+  Evidence/Object/access/readiness contracts, retrieval, Think batching and historical receipts.
+- No change: dependencies, TDLib/native process, encrypted sessions, provider/network access,
+  PostgreSQL state, workers, media bytes, canonical Evidence, Objects, entitlements, normalized
+  Kafka publication, routes, models and Think.
+- Deferred: TG4-local onward are named plan boundaries rather than postponed cleanup; `todo.md`
+  therefore needs no new item.
+
+Validation: all 723 collected connector tests finish in their passing or existing
+environment-gated skip states. The combined 48-test Telegram/architecture selection passes. Ruff,
+changed-file formatting, strict Telegram-package mypy, standalone architecture, public-contract,
+release-input and diff-hygiene gates pass. Two earlier combined shell invocations remain explicitly
+non-green because they used nonexistent `--check` and `check_release_inputs.py` spellings; the
+repository's actual snapshot and `check_release.py` commands subsequently pass. No live Telegram,
+native runtime, deployed recovery or production claim is made.

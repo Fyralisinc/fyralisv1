@@ -11,7 +11,9 @@ from fyralis.connectors.telegram.custody import (
 from fyralis.connectors.telegram.errors import (
     TelegramAcquisitionError,
     TelegramMalformedResponse,
+    TelegramNormalizationError,
 )
+from fyralis.connectors.telegram.normalization import normalize_telegram_raw_page_v1
 from fyralis.connectors.telegram.types import (
     TelegramAccountIdentityV1,
     TelegramAuthorizationStateKindV1,
@@ -23,6 +25,9 @@ from fyralis.connectors.telegram.types import (
     TelegramDialogSelectionResultV1,
     TelegramDialogV1,
     TelegramInstallationConfigV1,
+    TelegramMessagePageDossierV1,
+    TelegramNormalizationLimitsV1,
+    TelegramNormalizedMessageV1,
     TelegramOnboardingAuthorityV1,
     TelegramOnboardingLimitsV1,
     TelegramProcessCommandV1,
@@ -49,6 +54,10 @@ __all__ = [
     "TelegramDialogV1",
     "TelegramInstallationConfigV1",
     "TelegramMalformedResponse",
+    "TelegramMessagePageDossierV1",
+    "TelegramNormalizationError",
+    "TelegramNormalizationLimitsV1",
+    "TelegramNormalizedMessageV1",
     "TelegramOnboardingAuthorityV1",
     "TelegramOnboardingClientV1",
     "TelegramOnboardingLimitsV1",
@@ -61,6 +70,7 @@ __all__ = [
     "capture_telegram_history_page_v1",
     "capture_telegram_update_batch_v1",
     "finalize_telegram_installation_v1",
+    "normalize_telegram_raw_page_v1",
     "select_telegram_dialogs_v1",
     "telegram_authority_digest_v1",
     "telegram_process_command_bytes_v1",

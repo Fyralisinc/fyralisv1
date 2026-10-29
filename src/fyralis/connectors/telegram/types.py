@@ -611,6 +611,233 @@ class TelegramRawResourcePageV1(Contract):
         return self
 
 
+class TelegramNormalizationLimitsV1(Contract):
+    max_raw_bundle_bytes: Annotated[int, Field(ge=1024, le=67_108_864)] = 16_777_216
+    max_process_response_bytes: Annotated[int, Field(ge=1024, le=67_108_864)] = 8_388_608
+    max_provider_payload_bytes: Annotated[int, Field(ge=1024, le=67_108_864)] = 8_388_608
+    max_messages_per_page: Annotated[int, Field(ge=1, le=100_000)] = 10_000
+    max_text_characters: Annotated[int, Field(ge=1, le=10_000_000)] = 1_000_000
+    max_entities_per_message: Annotated[int, Field(ge=1, le=100_000)] = 10_000
+    max_media_per_message: Annotated[int, Field(ge=1, le=100_000)] = 1_000
+    max_reactions_per_message: Annotated[int, Field(ge=1, le=100_000)] = 10_000
+    max_poll_options: Annotated[int, Field(ge=1, le=10_000)] = 1_000
+
+
+class TelegramSenderV1(Contract):
+    kind: Literal["user", "chat"]
+    provider_id: TelegramChatId
+    is_bot: bool
+    display_name: NonBlank
+    username: NonBlank | None = None
+
+    @field_validator("provider_id")
+    @classmethod
+    def provider_identity_is_nonzero(cls, value: int) -> int:
+        return _chat_id(value)
+
+    @model_validator(mode="after")
+    def bot_state_matches_sender_kind(self) -> TelegramSenderV1:
+        if self.kind == "chat" and self.is_bot:
+            raise ValueError("Telegram chat sender cannot be a bot account")
+        if self.kind == "user" and self.provider_id < 0:
+            raise ValueError("Telegram user sender identity must be positive")
+        return self
+
+
+class TelegramSenderReferenceV1(Contract):
+    kind: Literal["user", "chat"]
+    provider_id: TelegramChatId
+
+    @field_validator("provider_id")
+    @classmethod
+    def provider_identity_is_nonzero(cls, value: int) -> int:
+        return _chat_id(value)
+
+    @model_validator(mode="after")
+    def user_identity_is_positive(self) -> TelegramSenderReferenceV1:
+        if self.kind == "user" and self.provider_id < 0:
+            raise ValueError("Telegram user sender identity must be positive")
+        return self
+
+
+class TelegramTextEntityV1(Contract):
+    kind: Literal[
+        "mention",
+        "text_link",
+        "text_mention",
+        "url",
+        "email",
+        "hashtag",
+        "bot_command",
+        "code",
+        "pre",
+        "bold",
+        "italic",
+        "underline",
+        "strikethrough",
+        "spoiler",
+        "custom_emoji",
+    ]
+    offset_utf16: Annotated[int, Field(ge=0)]
+    length_utf16: PositiveInteger
+    url: Annotated[str, Field(max_length=8192)] | None = None
+    user_id: TelegramUserId | None = None
+
+
+class TelegramReplyV1(Contract):
+    target_message_id: PositiveInteger
+    quoted_text: Annotated[str, Field(max_length=1_000_000)] | None = None
+
+
+class TelegramForwardV1(Contract):
+    kind: Literal["user", "chat", "hidden", "imported"]
+    source_id: TelegramChatId | None = None
+    source_name: Annotated[str, Field(max_length=4096)] | None = None
+    source_message_id: PositiveInteger | None = None
+    sent_at: Annotated[str, Field(max_length=64)] | None = None
+    author_signature: Annotated[str, Field(max_length=4096)] | None = None
+
+    @field_validator("source_id")
+    @classmethod
+    def source_identity_is_nonzero(cls, value: int | None) -> int | None:
+        return None if value is None else _chat_id(value)
+
+    @model_validator(mode="after")
+    def source_identity_matches_kind(self) -> TelegramForwardV1:
+        if self.kind in {"user", "chat"} and self.source_id is None:
+            raise ValueError("Telegram identified forward requires a source identity")
+        if self.kind == "user" and self.source_id is not None and self.source_id < 0:
+            raise ValueError("Telegram forwarded user identity must be positive")
+        return self
+
+
+class TelegramMediaDescriptorV1(Contract):
+    ordinal: Annotated[int, Field(ge=0)]
+    provider_file_id: NonBlank
+    kind: Literal["photo", "video", "document", "audio", "voice", "animation", "sticker"]
+    file_name: Annotated[str, Field(max_length=4096)] | None = None
+    mime_type: Annotated[str, Field(max_length=512)] | None = None
+    size_bytes: Annotated[int, Field(ge=0)] | None = None
+
+
+class TelegramReactionV1(Contract):
+    key: NonBlank
+    total_count: Annotated[int, Field(ge=0)]
+    actor_senders: tuple[TelegramSenderReferenceV1, ...] = ()
+    actors_complete: bool
+
+    @model_validator(mode="after")
+    def known_actors_fit_total(self) -> TelegramReactionV1:
+        if (
+            len(self.actor_senders)
+            != len({(item.kind, item.provider_id) for item in self.actor_senders})
+            or self.actor_senders
+            != tuple(sorted(self.actor_senders, key=lambda item: (item.kind, item.provider_id)))
+            or len(self.actor_senders) > self.total_count
+            or (self.actors_complete and len(self.actor_senders) != self.total_count)
+        ):
+            raise ValueError("Telegram reaction attribution is inconsistent")
+        return self
+
+
+class TelegramPollOptionV1(Contract):
+    option_id: NonBlank
+    text: Annotated[str, Field(max_length=1_000_000)]
+    voter_count: Annotated[int, Field(ge=0)]
+    is_chosen: bool
+
+
+class TelegramPollV1(Contract):
+    poll_id: NonBlank
+    question: Annotated[str, Field(max_length=1_000_000)]
+    total_voter_count: Annotated[int, Field(ge=0)]
+    is_anonymous: bool
+    is_closed: bool
+    options: Annotated[tuple[TelegramPollOptionV1, ...], Field(min_length=1)]
+
+
+class TelegramServiceEventV1(Contract):
+    kind: Literal[
+        "member_added",
+        "member_removed",
+        "title_changed",
+        "photo_changed",
+        "message_pinned",
+        "topic_created",
+        "topic_edited",
+        "topic_closed",
+        "topic_reopened",
+        "other",
+    ]
+    subject_user_ids: tuple[TelegramUserId, ...] = ()
+    target_message_id: PositiveInteger | None = None
+    title: Annotated[str, Field(max_length=4096)] | None = None
+
+    @field_validator("subject_user_ids")
+    @classmethod
+    def subjects_are_unique_and_sorted(cls, values: tuple[int, ...]) -> tuple[int, ...]:
+        if len(values) != len(set(values)) or values != tuple(sorted(values)):
+            raise ValueError("Telegram service subjects must be unique and sorted")
+        return values
+
+
+class TelegramNormalizedMessageV1(Contract):
+    installation_generation: PositiveInteger
+    account_user_id: TelegramUserId
+    chat_id: TelegramChatId
+    message_id: PositiveInteger
+    sender: TelegramSenderV1
+    sent_at: Annotated[str, Field(max_length=64)]
+    edited_at: Annotated[str, Field(max_length=64)] | None = None
+    text: Annotated[str, Field(max_length=10_000_000)]
+    entities: tuple[TelegramTextEntityV1, ...] = ()
+    reply: TelegramReplyV1 | None = None
+    topic_root_message_id: PositiveInteger | None = None
+    forward: TelegramForwardV1 | None = None
+    media: tuple[TelegramMediaDescriptorV1, ...] = ()
+    album_id: NonBlank | None = None
+    reactions: tuple[TelegramReactionV1, ...] = ()
+    poll: TelegramPollV1 | None = None
+    service: TelegramServiceEventV1 | None = None
+    has_protected_content: bool
+    ttl_seconds: Annotated[int, Field(ge=1)] | None = None
+    reply_markup_present: bool
+    raw_revision_sha256: Sha256Hex
+    content_revision_sha256: Sha256Hex
+    relationship_revision_sha256: Sha256Hex
+    interaction_revision_sha256: Sha256Hex
+    semantic_revision_sha256: Sha256Hex
+
+    @field_validator("chat_id")
+    @classmethod
+    def chat_identity_is_nonzero(cls, value: int) -> int:
+        return _chat_id(value)
+
+
+class TelegramMessagePageDossierV1(Contract):
+    installation_generation: PositiveInteger
+    authority_digest: Sha256Hex
+    account_user_id: TelegramUserId
+    custody_kind: Literal["history", "updates"]
+    request_cursor: NonBlank | None
+    next_cursor: NonBlank | None
+    complete: bool
+    messages: tuple[TelegramNormalizedMessageV1, ...]
+    provider_payload_sha256: Sha256Hex
+    semantic_revision_sha256: Sha256Hex
+    raw_bundle_sha256: Sha256Hex
+
+    @field_validator("messages")
+    @classmethod
+    def messages_are_unique_and_sorted(
+        cls, values: tuple[TelegramNormalizedMessageV1, ...]
+    ) -> tuple[TelegramNormalizedMessageV1, ...]:
+        identities = tuple((item.chat_id, item.message_id) for item in values)
+        if len(identities) != len(set(identities)) or identities != tuple(sorted(identities)):
+            raise ValueError("Telegram dossier messages must be unique and sorted")
+        return values
+
+
 def telegram_process_command_bytes_v1(command: TelegramProcessCommandV1) -> bytes:
     payload = command.model_dump(mode="json", exclude_none=True)
     return json.dumps(
