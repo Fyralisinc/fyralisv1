@@ -7613,3 +7613,15 @@ Future guardrail: inspect the exact unit presented to retrieval and models. Repe
 authority label inside every independently selectable derived-content unit, while retaining
 structured lineage for trusted code. Never assume parent metadata accompanies a child chunk unless
 the executable retrieval contract proves it.
+
+## LRN-20261029-INGESTION-174 — Executable load must reconcile configured and contract ceilings
+
+The first representative Fireflies run failed before measuring throughput: normalization allowed an
+8,000-character section while the typed section contract inherited a 4,096-character string limit.
+Every small fixture passed because none crossed the contradictory boundary. The failure was a
+contract inconsistency, not provider scale or machine capacity.
+
+Future guardrail: derive nested payload limits from one documented ceiling or assert their ordering
+directly. Include at least one representative item that crosses ordinary fixture sizes before
+claiming a source can handle long content. When load exposes a mismatch, fix the smallest incorrect
+contract and retain the load as a regression rather than lowering the workload to make it pass.

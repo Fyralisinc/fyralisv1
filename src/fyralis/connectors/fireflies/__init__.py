@@ -9,8 +9,12 @@ from fyralis.connectors.fireflies.access import (
 from fyralis.connectors.fireflies.client import (
     FirefliesGraphQLClientV1,
     fireflies_transcript_query_digest_v1,
+    fireflies_transcripts_query_digest_v1,
 )
-from fyralis.connectors.fireflies.custody import capture_fireflies_transcript_v1
+from fyralis.connectors.fireflies.custody import (
+    accept_fireflies_webhook_v2,
+    capture_fireflies_transcript_v1,
+)
 from fyralis.connectors.fireflies.errors import (
     FirefliesAccessOrExistenceUnknown,
     FirefliesAcquisitionError,
@@ -18,6 +22,12 @@ from fyralis.connectors.fireflies.errors import (
     FirefliesGraphQLError,
     FirefliesMalformedResponse,
     FirefliesNormalizationError,
+)
+from fyralis.connectors.fireflies.governed import (
+    FirefliesGovernedAcquisitionWorker,
+    FirefliesResourceClientV1,
+    fireflies_acquisition_installation_v1,
+    fireflies_poll_resource_v1,
 )
 from fyralis.connectors.fireflies.normalization import normalize_fireflies_transcript_capture_v1
 from fyralis.connectors.fireflies.types import (
@@ -37,8 +47,10 @@ from fyralis.connectors.fireflies.types import (
     FirefliesTranscriptCaptureResultV1,
     FirefliesTranscriptDiscoveryV1,
     FirefliesTranscriptHydrationV1,
+    FirefliesTranscriptPageV1,
     FirefliesTranscriptReferenceV1,
     FirefliesTranscriptSectionV1,
+    FirefliesWebhookCaptureResultV1,
     fireflies_authority_digest_v1,
     validate_fireflies_api_url,
 )
@@ -64,6 +76,7 @@ __all__ = [
     "FirefliesActorReferenceV1",
     "FirefliesAuthenticationError",
     "FirefliesCoverageModeV1",
+    "FirefliesGovernedAcquisitionWorker",
     "FirefliesGraphQLClientV1",
     "FirefliesGraphQLError",
     "FirefliesHydrationPlanItemV1",
@@ -84,21 +97,28 @@ __all__ = [
     "FirefliesPrivacyMappingV1",
     "FirefliesPrivacyScopeV1",
     "FirefliesProviderAnalysisV1",
+    "FirefliesResourceClientV1",
     "FirefliesSubjectBindingV1",
     "FirefliesTranscriptCaptureResultV1",
     "FirefliesTranscriptDiscoveryV1",
     "FirefliesTranscriptHydrationV1",
+    "FirefliesTranscriptPageV1",
     "FirefliesTranscriptReferenceV1",
     "FirefliesTranscriptSectionV1",
+    "FirefliesWebhookCaptureResultV1",
     "FirefliesWebhookCursorV1",
     "FirefliesWebhookDispositionV1",
     "FirefliesWebhookEventV2",
+    "accept_fireflies_webhook_v2",
     "capture_fireflies_transcript_v1",
     "classify_fireflies_meeting_revision_v1",
     "classify_fireflies_webhook_v2",
     "derive_fireflies_meeting_access_v1",
+    "fireflies_acquisition_installation_v1",
     "fireflies_authority_digest_v1",
+    "fireflies_poll_resource_v1",
     "fireflies_transcript_query_digest_v1",
+    "fireflies_transcripts_query_digest_v1",
     "fireflies_webhook_authority_digest_v1",
     "normalize_fireflies_transcript_capture_v1",
     "plan_fireflies_hydrations_v1",

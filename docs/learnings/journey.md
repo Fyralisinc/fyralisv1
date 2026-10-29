@@ -6,13 +6,15 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Fireflies FF7-local is complete. Nonempty processed summary/action-item output becomes a separate
-  provider-analysis document with its own revision, exact transcript-revision lineage and the same
-  Meeting Object grounding. Every independently retrievable section visibly says it is
-  Fireflies-generated and not human speech, so retrieval cannot isolate an unlabeled inferred
-  action item. Current meeting authorization and revocation apply while the human transcript,
-  routing, Think prompts and batching remain unchanged. Full recovery/scale, live credentials and
-  model qualification remain later gates.
+- Fireflies FF8-local is complete. Shared fenced acquisition now runs bounded live overlap and
+  historical windows, custodies exact transcript-index request/response lineage before cursor
+  advancement, resumes after custody without page refetch and never treats inaccessible absence as
+  deletion. Verified webhooks acknowledge only after exact shared raw custody. One provider-free
+  composed test reaches authorized transcript plus separately attributed provider-analysis
+  Evidence with zero Think routes. The content-free 2,000-meeting load records 85,600 sentences,
+  8,165 unique section Evidence revisions, 6.701 seconds and 530,432,000-byte peak RSS; this is local
+  proof, not deployed capacity. Live credentials/provider semantics, public HTTPS/deployed worker
+  composition and model qualification remain later gates.
 - C17A3a starts the approved mixed-content Drive completion without changing the proven Docs or
   lifecycle path. Every exact root-inventory member now receives one deterministic content-family
   manifest: Google Doc, Google Sheet, PDF, text, folder, shortcut or explicit unsupported. One
@@ -23104,3 +23106,60 @@ Repository Ruff lint, scoped formatting, strict mypy across 303 source files, ar
 contract snapshots and diff checks pass. The immediately preceding complete-suite baseline remains
 explicitly non-green with 159 cached unrelated retained-artifact/environment failures; no failing
 node is Fireflies-related, and FF7 does not claim that suite is green.
+
+## 2026-10-29 — FF8-local proves restartable acquisition and representative lifecycle scale
+
+Tests were written first for live-before-backfill fairness, crash after transcript-index custody,
+stable half-open pagination windows, ambiguous absence, webhook record-before-ack, partial broker
+failure, a two-hour worker outage, generation fencing and one complete poll-to-authorized-Evidence
+path with Think off.
+Collection initially failed because no governed Fireflies worker or durable webhook acceptance
+contract existed. The smallest implementation reuses the shared PostgreSQL acquisition state and
+raw S3/Kafka custody rather than introducing a Fireflies scheduler or inbox schema.
+
+Review found that exact list response bytes were not sufficient replay evidence by themselves. The
+worker now custodies a versioned envelope with exact query digest, variables, authority and provider
+bytes before hydrating any member or advancing the cursor. A crash replays this envelope without a
+provider list refetch; transcript hydrations remain individually exact and idempotent. Verified
+webhook bytes use the existing raw topic as the durable wake-up schedule and return acknowledgement
+only after object and broker confirmation. Inaccessible `403`/`404` remains ambiguous and leaves the
+cursor untouched. A later live cycle resumes from the previous durable end minus overlap, so
+outages extend the catch-up window instead of losing meetings outside a fixed lookback.
+
+The first 2,000-meeting load exposed a real mismatch: normalization allowed 8,000-character
+sections but the section type capped content at 4,096. The contract now matches the already-approved
+100,000-character normalization maximum. The rerun processed 85,600 sentences, ten 600-sentence
+meetings and 200 summary-later updates into 2,200 dossier revisions and 8,165 unique section
+Evidence revisions in 6.701 seconds with 530,432,000-byte peak RSS. The committed receipt contains
+only counts, timings and digests and explicitly denies live or production-capacity claims.
+
+Lifecycle accounting:
+
+- Added: one governed Fireflies acquisition worker/client, exact transcript-index custody contract,
+  verified webhook acceptance receipt, provider-free composed lifecycle test, representative-load
+  test and one content-free load receipt.
+- Modified: the GraphQL client exposes one-page exact acquisition and shared parsing; transcript
+  section content now honors the existing 100,000-character configured ceiling; connector exports,
+  public snapshots, Fireflies/product plans and implementation/decision/learning records advance
+  through FF8.
+- Superseded: FF2's direct transcript capture remains the single low-level hydration/custody
+  primitive but is no longer the intended scheduler; the governed worker is the local acquisition
+  composition. No dual custody implementation exists.
+- Retired or deleted: no code, schema, migration, topic, receipt or historical source artifact.
+- Preserved: exact transcript and analysis revisions, current access/revocation, Meeting grounding,
+  shared raw topic, sole readiness authority, existing Think batching and every FF1-FF7 contract.
+- No change: normalized/control/DLQ Fireflies topics, generic route release, model prompts/calls,
+  public HTTPS, provider credentials/data, production deployment and database schema.
+- Deferred: TODO-20261029-097 records public HTTPS, deployed raw-to-document worker/DLQ and exact
+  live tenant/principal/coverage/plan/history/rate/retention qualification for FF-live/C19.
+  FF-think still requires separately approved scope, egress, model and cost.
+
+Validation: all focused FF1-FF8 connector and application tests pass against a disposable pgvector
+PostgreSQL instance; one real S3/Kafka integration remains environment-gated while its in-memory
+exact-custody and partial-publish tests pass. The opt-in 2,000-meeting load passes its deterministic
+digest, 120-second and 1-GiB local ceilings. Repository-wide architecture, contract snapshot, lint,
+format, strict typing and relevant Evidence/Object regressions pass. A complete-suite attempt was
+stopped at 7% after reproducing the known missing
+`artifacts/evaluation/phase9-long-horizon-v3/manifest.json` baseline failure; it is explicitly
+non-green and incomplete, not an FF8 regression. The last completed broad baseline remains 159
+unrelated retained-artifact/environment failures; FF8 does not relabel it green.

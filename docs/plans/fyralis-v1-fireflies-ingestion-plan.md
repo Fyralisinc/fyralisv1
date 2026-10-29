@@ -573,10 +573,13 @@ load is not a deployed throughput claim.
 Each boundary is one reviewable local commit. Tests precede its smallest implementation. FF-live
 and FF-think are separate gates; live source access does not authorize model egress.
 
-Implementation status on 2026-10-29: FF1-local through FF7-local are complete. FF2 activates only
-`fyralis.v1.raw.fireflies`; normalized/control/DLQ Fireflies topics remain absent until a boundary
-implements their producers and consumers. FF3 revalidates exact custody and produces a typed
-meeting dossier with bounded transcript sections, separately attributed provider analysis and
+Implementation status on 2026-10-29: FF1-local through FF8-local are complete. FF2 activates only
+`fyralis.v1.raw.fireflies`; normalized/control/DLQ Fireflies topics remain absent because the local
+document lifecycle replays exact raw custody directly. FF-live/C19 must qualify an operated
+raw-to-document worker plus DLQ/redrive or explicitly approve and prove another durable equivalent
+before deployment; empty speculative topics are not activated. FF3 revalidates exact custody and
+produces a typed meeting dossier with bounded transcript sections, separately attributed provider
+analysis and
 independent transcript/analysis/dossier revisions. FF4 maps only the human transcript revision into
 the shared structural document path, durably stores its sections pending access and binds them to
 one exact Meeting Object. Stable actor identifiers remain guarded references rather than automatic
@@ -586,7 +589,8 @@ media URLs, plan-gated analytics and arbitrary AI App output remain excluded. FF
 internal-only entitlement with an exact installation- and policy-bound current entitlement. Stored
 Evidence becomes visible only to mapped principals and is hidden immediately on narrowing,
 disconnect or generation change. FF5 still releases no generic route: signed webhook/poll
-convergence, full lifecycle readiness and Think remain later gates. Exact live privacy values and
+convergence and restartable local lifecycle remain later gates at that boundary, while Think stays
+separately gated. Exact live privacy values and
 the provider's explicit-share shape remain FF-live qualification facts.
 FF6 verifies Webhooks V2 HMAC over exact request bytes before strict parsing, binds each event and
 cursor to complete installation authority, and orders resends by `reprocessed_at` rather than the
@@ -595,13 +599,32 @@ webhook-only IDs hydrate through the same strict individual query and recover th
 from its exact response. Hydrated dossier digests—not webhook claims—classify duplicates,
 transcript/analysis changes, stale work and equal-marker conflicts. `meeting.bot_joined` is ignored
 for canonical ingestion. Durable webhook scheduling/acknowledgement and public HTTPS activation
-remain FF8 and FF-live work respectively.
+remain FF8 and FF-live work respectively at that boundary; FF8 now supplies the local durable raw
+wake-up while a public receiver remains absent.
 FF7 maps only a nonempty processed provider analysis into its own independently versioned document.
 Every independently retrievable section contains an explicit Fireflies-generated/not-human-speech
 warning, binds its analysis revision to the exact transcript revision it interpreted, and grounds
 to the same Meeting Object without entering the human transcript document. Current meeting access
 applies to the analysis document and revocation hides it immediately. Provider analysis remains a
 retrieval hint; no Think prompt, route, batching or truth-admission behavior changes.
+FF8 places bounded live-overlap and historical windows on the shared PostgreSQL acquisition state,
+retains exact list-query variables plus provider bytes before advancing a cursor, and hydrates every
+discovered meeting through the existing individual-transcript custody path. A crash after list-page
+custody resumes without refetching that page; live work runs before due backfill and backfill runs
+as soon as the live resource is deferred. Exhausted provider failures durably defer the resource
+without moving its cursor, while the bounded shared HTTP client honors valid `Retry-After` values.
+Each later live cycle starts at the previous durable cycle end minus overlap, so a worker outage
+extends the next window instead of silently losing everything older than a fixed lookback. Verified
+webhook bytes are acknowledged only after the shared object-store and raw-broker receipt, and a
+partial broker failure resumes idempotently.
+Provider absence or inaccessible responses leave the cursor unchanged and never create deletion.
+One provider-free composed test reaches separately attributed, currently authorized transcript and
+analysis Evidence while the Think outbox remains empty. A deterministic 2,000-meeting load with
+85,600 sentences, ten 600-sentence meetings and 200 summary-later revisions produced 8,165 unique
+section Evidence revisions in 6.701 seconds with 530,432,000-byte peak RSS on the qualification
+host. This is local proof, not production capacity. Fireflies normalized/control/DLQ topics, a
+public HTTPS receiver and deployed worker composition remain absent; live-provider qualification
+and any Think route/model use remain FF-live and FF-think gates.
 
 ## 17. Approved architectural defaults
 

@@ -5,6 +5,7 @@ import hashlib
 import json
 from collections.abc import Callable
 
+from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.connectors.runtime import (
     RawBroker,
     RawCaptureCommandV2,
@@ -19,7 +20,13 @@ from .types import (
     FirefliesTranscriptCaptureResultV1,
     FirefliesTranscriptHydrationV1,
     FirefliesTranscriptReferenceV1,
+    FirefliesWebhookCaptureResultV1,
     fireflies_authority_digest_v1,
+)
+from .webhooks import (
+    FirefliesWebhookEventV2,
+    fireflies_webhook_authority_digest_v1,
+    verify_fireflies_webhook_v2,
 )
 
 
@@ -58,6 +65,13 @@ class _FirefliesCustodyPage:
             }
         )
         self.raw_digest = hashlib.sha256(self.raw_response).hexdigest()
+
+
+class _FirefliesWebhookPage:
+    def __init__(self, event: FirefliesWebhookEventV2) -> None:
+        self.installation_generation = event.installation_generation
+        self.raw_response = event.raw_body
+        self.raw_digest = event.body_digest
 
 
 def _assert_current_authority(
@@ -105,3 +119,50 @@ def capture_fireflies_transcript_v1(
     )
     receipt = capture_raw_page_v2(command, page, objects=objects, broker=broker)
     return FirefliesTranscriptCaptureResultV1(hydration=hydration, receipt=receipt)
+
+
+def accept_fireflies_webhook_v2(
+    configuration: FirefliesInstallationConfigV1,
+    raw_body: bytes,
+    signature: str,
+    signing_secret: SourceRuntimeCredentialV1,
+    *,
+    current_configuration: Callable[[], FirefliesInstallationConfigV1],
+    objects: RawObjectStore,
+    broker: RawBroker,
+) -> FirefliesWebhookCaptureResultV1:
+    """Verify exact bytes and acknowledge only after shared durable custody."""
+
+    _assert_current_authority(configuration, current_configuration)
+    event = verify_fireflies_webhook_v2(
+        configuration,
+        raw_body,
+        signature,
+        signing_secret,
+    )
+    if event.authority_digest != fireflies_webhook_authority_digest_v1(configuration):
+        raise FirefliesAcquisitionError("Fireflies webhook authority does not match capture")
+    _assert_current_authority(configuration, current_configuration)
+    command = RawCaptureCommandV2(
+        tenant_id=configuration.tenant_id,
+        source_instance_id=configuration.source_instance_id,
+        connector_installation_id=configuration.connector_installation_id,
+        installation_generation=configuration.installation_generation,
+        capture_id=event.body_digest[:32],
+        ingress_kind="fireflies_webhook",
+        resource_kind="fireflies_webhook_v2",
+        resource_id=event.event_identity_digest,
+        stream_name="fyralis.v1.raw.fireflies",
+    )
+    receipt = capture_raw_page_v2(
+        command,
+        _FirefliesWebhookPage(event),
+        objects=objects,
+        broker=broker,
+    )
+    _assert_current_authority(configuration, current_configuration)
+    return FirefliesWebhookCaptureResultV1(
+        event_identity_digest=event.event_identity_digest,
+        body_digest=event.body_digest,
+        receipt=receipt,
+    )

@@ -12415,3 +12415,28 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Repetition adds small index cost but prevents attribution loss under section-level retrieval.
 - Evidence: pure separation/revision/processing tests, disposable-PostgreSQL projection and exact
   Meeting binding, per-section warning assertions, access/revocation and zero-route checks.
+
+## DEC-20261029-471 — Reuse shared acquisition state and make raw custody the webhook ack boundary
+
+- Status: accepted for local/provider-free FF8; public receiver operation and live provider
+  behavior remain FF-live gates.
+- Context: Fireflies needs restartable live overlap, bounded historical windows and durable webhook
+  wake-ups. A Fireflies-only scheduler or inbox table would duplicate existing lease, cursor,
+  concurrency and custody machinery. A list response alone is also insufficient replay evidence
+  unless its exact query window and pagination variables survive with it.
+- Decision: represent Fireflies polling as live and backfill resources in the shared PostgreSQL
+  acquisition state. Custody one versioned transcript-index envelope containing exact query digest,
+  variables, authority and provider bytes before hydrating its members or advancing the cursor.
+  Start each new live cycle at the prior durable cycle end minus overlap, resume a custodied page
+  without provider refetch and yield between pages. Verify webhook HMAC over exact bytes, then
+  acknowledge only after the shared object-store and raw-broker receipt; use the
+  durable raw record as the wake-up schedule rather than adding a provider-specific database.
+  Durably defer exhausted provider failures without moving the cursor; treat inaccessible/absent
+  responses as ambiguous. Keep generic routes and Think disabled.
+- Consequences: live work cannot be blocked by a large backfill, due backfill runs after the live
+  resource defers, partial publication resumes idempotently and a restart retains enough request
+  lineage to replay exactly. A public HTTPS endpoint, deployed consumer composition and live plan/
+  rate/retention facts are still unqualified. No new schema or parallel scheduler exists.
+- Evidence: disposable-PostgreSQL priority/restart/pagination/absence tests, exact index-custody
+  assertions, webhook partial-publish recovery, composed raw-to-authorized-Evidence proof with an
+  empty Think outbox and the content-free 2,000-meeting representative-load receipt.

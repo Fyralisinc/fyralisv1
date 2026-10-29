@@ -16,6 +16,7 @@ from fyralis.connectors.runtime.types import RawCustodyReceiptV2
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=4096, pattern=r"\S")]
+SectionText = Annotated[str, Field(min_length=1, max_length=100_000, pattern=r"\S")]
 PositiveInteger = Annotated[int, Field(ge=1)]
 
 
@@ -125,6 +126,35 @@ class FirefliesTranscriptDiscoveryV1(Contract):
     pages: Annotated[int, Field(ge=1)]
 
 
+class FirefliesTranscriptPageV1(Contract):
+    installation_generation: PositiveInteger
+    from_date: datetime
+    to_date: datetime
+    request_skip: Annotated[int, Field(ge=0)]
+    next_skip: Annotated[int, Field(ge=1)] | None
+    complete: bool
+    transcripts: tuple[FirefliesTranscriptReferenceV1, ...]
+    raw_response: bytes
+    raw_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @field_validator("from_date", "to_date")
+    @classmethod
+    def discovery_date_is_aware(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("Fireflies discovery timestamps must be timezone-aware")
+        return value
+
+    @model_validator(mode="after")
+    def page_is_consistent(self) -> FirefliesTranscriptPageV1:
+        if self.from_date >= self.to_date:
+            raise ValueError("Fireflies discovery window must be strictly ordered")
+        if hashlib.sha256(self.raw_response).hexdigest() != self.raw_digest:
+            raise ValueError("Fireflies discovery raw digest does not match")
+        if self.complete != (self.next_skip is None):
+            raise ValueError("Fireflies discovery completion and cursor disagree")
+        return self
+
+
 class FirefliesTranscriptHydrationV1(Contract):
     installation_generation: PositiveInteger
     transcript_id: NonBlank
@@ -138,6 +168,12 @@ class FirefliesTranscriptHydrationV1(Contract):
 
 class FirefliesTranscriptCaptureResultV1(Contract):
     hydration: FirefliesTranscriptHydrationV1
+    receipt: RawCustodyReceiptV2
+
+
+class FirefliesWebhookCaptureResultV1(Contract):
+    event_identity_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    body_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     receipt: RawCustodyReceiptV2
 
 
@@ -212,7 +248,7 @@ class FirefliesTranscriptSectionV1(Contract):
     start_time_seconds: float = Field(ge=0)
     end_time_seconds: float = Field(ge=0)
     speaker_labels: tuple[str, ...]
-    content: NonBlank
+    content: SectionText
     raw_content: str | None
     previous_section_id: str | None
     next_section_id: str | None
