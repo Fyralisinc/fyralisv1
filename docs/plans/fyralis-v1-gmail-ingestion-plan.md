@@ -1,7 +1,7 @@
 # Fyralis V1 Gmail ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** GM1-local through GM3-local are implemented and provider-free qualified; later boundaries remain
+- **Status:** GM1-local through GM4-local are implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass
 - **Target:** Gmail API v1, read-only mailbox ingestion
 - **Governing product plan:**
@@ -276,8 +276,11 @@ fyralis.connectors.gmail.types/errors
   <- client <- custody
   <- normalization
 
-future, inactive paths:
-normalization <- adapter <- access <- governed
+fyralis.connectors.gmail.types + ingestion/evidence document contracts
+  <- fyralis.connectors.gmail_documents
+  <- fyralis.app.gmail_documents -> sole Evidence/Object stores
+
+future, inactive paths: access <- governed
 
 fyralis.connectors.gmail may depend on:
   fyralis.ingestion contracts/command authority
@@ -352,7 +355,10 @@ walks bounded MIME, prefers plain text inside an alternative, sanitizes HTML wit
 preserves authored/quoted/signature regions and emits separate content, mailbox-state, full
 semantic and raw-custody digests. Raw JSON formatting therefore cannot change message semantics,
 while label/history changes cannot masquerade as body changes. No normalized/control/DLQ Gmail
-topics are active, and no Evidence, Object, access, cursor or Think path consumes the dossier yet.
+topics are active. GM4 converts the dossier into one internal-only message document, persists it
+through the sole canonical Evidence ledger and binds every inserted section to distinct exact
+mailbox-message and mailbox-thread source Objects. Header addresses remain guarded assertions, not
+Person Objects. User access, cursor advancement and Think remain absent.
 
 ## 14. Replacement and cleanup lifecycle
 

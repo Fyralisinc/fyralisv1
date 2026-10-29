@@ -140,6 +140,7 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "document_is_notion_page",
         "document_is_google_drive_file",
         "meeting_is_fireflies_transcript",
+        "document_is_gmail_message_occurrence",
     ]
     object_kind: Literal["project", "repository", "document", "meeting", "other"]
     reference_namespace: Literal[
@@ -149,6 +150,7 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "notion.page.id",
         "google_drive.file.id",
         "fireflies.transcript.id",
+        "gmail.mailbox_message.identity.v1",
     ]
     reference_value: NonBlank
 
@@ -182,6 +184,13 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
                 or self.relationship != "meeting_is_fireflies_transcript"
             ):
                 raise ValueError("Fireflies primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "gmail.mailbox_message.identity.v1":
+            if (
+                self.object_kind != "document"
+                or self.relationship != "document_is_gmail_message_occurrence"
+            ):
+                raise ValueError("Gmail primary Object claim fields do not match")
             return self
         if self.object_kind != "repository" or self.relationship not in {
             "repository_is_primary_subject",

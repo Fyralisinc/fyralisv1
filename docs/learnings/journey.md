@@ -6,14 +6,16 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-10-29
-- Gmail GM3-local is complete. The disabled installation contract selects exact mailboxes under
+- Gmail GM4-local is complete. The disabled installation contract selects exact mailboxes under
   user OAuth or domain-wide delegation with only `gmail.readonly`; each runtime credential is bound
   to one mailbox subject. The strict loopback client verifies that profile and reads bounded exact
   message/history pages with increasing cursor semantics and typed expiry. One full message and all
   issued attachment responses now enter one exact atomic raw S3/Kafka bundle. Replay verifies
   every embedded digest and produces a bounded deterministic dossier with sanitized text/HTML,
   preserved quote/signature regions, attachment content digests and separate content/mailbox/raw
-  revisions. Evidence, access release, live provider read, route and Think behavior remain absent.
+  revisions. One internal-only message document now enters the sole Evidence ledger and grounds to
+  exact mailbox-message and mailbox-thread Objects with no new Object kind or migration. User
+  access release, live provider read, cursor advancement and Think behavior remain absent.
 - Fireflies FF8-local is complete. Shared fenced acquisition now runs bounded live overlap and
   historical windows, custodies exact transcript-index request/response lineage before cursor
   advancement, resumes after custody without page refetch and never treats inaccessible absence as
@@ -23302,3 +23304,38 @@ Lifecycle accounting:
 Validation: focused Gmail contracts/custody/normalization, architecture boundaries and public
 contract snapshots pass. Ruff and strict mypy pass for the changed Gmail surface. Broader suite
 status is reported separately and is never inferred from these focused checks.
+
+## 2026-10-29 — GM4-local persists and exactly grounds Gmail message content
+
+Tests were written first and failed because no Gmail document adapter or projection service
+existed. The smallest implementation converts one verified dossier into the shared
+`DocumentOccurrence`, retains sender-asserted headers, body-role coordinates and attachment
+metadata, and gives only one deterministic internal grounding principal initial visibility.
+
+Disposable PostgreSQL proof first exposed that two Object resolutions cannot reuse one Evidence
+mention span. The corrected document places a trusted thread-identity heading in every normalized
+section: the subject span binds to the exact mailbox-message reference and the distinct thread span
+binds to the exact mailbox-thread reference. Self-review also replaced mutable subject-based Object
+names with stable provider-ID names, preventing ordinary subject edits from conflicting with
+idempotent Object registration. Header emails are returned only as guarded actor references; no
+Person Object is inferred.
+
+Lifecycle accounting:
+
+- Added: Gmail canonical document adaptation, authority digest, guarded actor references, exact
+  message/thread projection service and pure plus disposable-PostgreSQL tests.
+- Modified: the source-grounded primary claim vocabulary, connector exports/public snapshot, Gmail
+  plan, current-position, decision and learning records.
+- Superseded: no runtime path; GM3's dossier now has its first canonical persistence consumer.
+- Retired or deleted: the failed same-span dual-binding approach was removed before commit; no
+  compatibility path remains.
+- Preserved: GM1-GM3 acquisition/custody/normalization, existing Object kinds and migrations, sole
+  Evidence/Object stores, all other providers, retrieval and Think batching.
+- No change: schemas/migrations, deployed composition, normalized/control/DLQ topics, Gmail access,
+  cursors/lifecycle, attachment content interpretation, credentials/live data or model calls.
+- Deferred: GM5 owns mailbox occurrence authorization and duplicate-copy handling; later gates
+  remain unchanged. No new TODO is required.
+
+Validation includes exact adaptation and authority tests plus real migrations and persistence in a
+disposable pgvector/PostgreSQL container, proving replay, two exact Object bindings per inserted
+section, internal-only visibility, pending document routes and zero Think outbox work.

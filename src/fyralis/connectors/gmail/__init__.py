@@ -10,6 +10,7 @@ from fyralis.connectors.gmail.normalization import normalize_gmail_message_bundl
 from fyralis.connectors.gmail.types import (
     GMAIL_READONLY_SCOPE,
     GmailAcquisitionLimitsV1,
+    GmailActorReferenceV1,
     GmailAttachmentDescriptorV1,
     GmailAttachmentHydrationV1,
     GmailAuthorizationModeV1,
@@ -28,13 +29,16 @@ from fyralis.connectors.gmail.types import (
     GmailMessageReferenceV1,
     GmailNormalizationLimitsV1,
     GmailProfileV1,
+    gmail_authority_digest_v1,
     validate_gmail_api_url,
 )
+from fyralis.connectors.gmail_documents import GmailMessageDocumentV1, adapt_gmail_message_v1
 
 __all__ = [
     "GMAIL_READONLY_SCOPE",
     "GmailAcquisitionError",
     "GmailAcquisitionLimitsV1",
+    "GmailActorReferenceV1",
     "GmailAttachmentDescriptorV1",
     "GmailAttachmentHydrationV1",
     "GmailAuthorizationModeV1",
@@ -49,6 +53,7 @@ __all__ = [
     "GmailMailboxV1",
     "GmailMalformedResponse",
     "GmailMessageCaptureResultV1",
+    "GmailMessageDocumentV1",
     "GmailMessageDossierV1",
     "GmailMessageHydrationV1",
     "GmailMessagePageV1",
@@ -57,7 +62,9 @@ __all__ = [
     "GmailNormalizationLimitsV1",
     "GmailProfileV1",
     "GmailReadOnlyClientV1",
+    "adapt_gmail_message_v1",
     "capture_gmail_message_v1",
+    "gmail_authority_digest_v1",
     "normalize_gmail_message_bundle_v1",
     "validate_gmail_api_url",
 ]

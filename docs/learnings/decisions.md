@@ -12523,3 +12523,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: immutable plain/HTML/Unicode/multipart fixtures, provider/outer JSON volatility tests,
   label-only revision separation, digest/substitution/malformed/limit failures and strict public
   contract snapshots.
+
+## DEC-20261029-476 — Ground Gmail message and thread identities without new Object kinds
+
+- Status: accepted for local/provider-free GM4; user access remains a GM5 gate.
+- Context: each message Evidence section belongs to both one mailbox-local message occurrence and
+  one mailbox-local thread. The existing Object registry permits one current resolution per
+  Evidence mention span, and its closed kinds do not include mail-specific values. Adding kinds and
+  a migration is unnecessary for exact source grounding; using the mutable subject as an Object
+  name would also make ordinary edits collide with idempotent registration.
+- Decision: represent the message with existing `document` kind and the thread with existing
+  `other` kind, distinguished by versioned exact source-reference namespaces whose values bind
+  generation, mailbox and provider ID. Put a trusted thread-identity heading in every canonical
+  section so message and thread use distinct mention spans. Use stable provider-ID Object names;
+  retain the sender-controlled subject only as document/Evidence content. Do not create Person
+  Objects from header addresses.
+- Consequences: no migration or model-layer Object-kind expansion is needed, every section grounds
+  exactly to both source Objects and subject changes cannot alter Object identity. Retrieval can
+  expand by exact thread after GM5 authorization. Generic `other` remains intentionally broad in
+  model presentation, while the source namespace retains precise machine semantics.
+- Evidence: pure adapter/claim tests and disposable-PostgreSQL projection proving two registrations,
+  two distinct bindings per section, replay, pending routes, internal-only visibility and no Think.

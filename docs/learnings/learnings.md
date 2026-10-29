@@ -7638,3 +7638,16 @@ different resource subject before I/O and verify the provider-returned principal
 broader installation selection separate from the narrower credential binding. Apply the same rule
 to other delegated APIs rather than interpreting an administrator or service identity as universal
 content authority.
+
+## LRN-20261029-INGESTION-176 — Exact source relationships need stable identities and distinct evidence spans
+
+The first Gmail projection tried to bind the same subject span to both a message Object and a thread
+Object. The registry correctly treated the second resolution as an attempted correction. A second
+self-review found that subject-derived Object names would change under an ordinary edit while the
+source identity and deterministic registration command stayed fixed.
+
+Future guardrail: when one Evidence unit has several exact source relationships, provide a distinct
+trusted textual coordinate for each relationship rather than overwriting one mention resolution.
+Derive Object registration commands and canonical source names from immutable provider identity,
+not mutable content such as titles or subjects. Keep human labels in Evidence and aliases unless a
+separate rename protocol is explicitly qualified.

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import ipaddress
+import json
 import unicodedata
 from enum import StrEnum
 from typing import Annotated, Literal
@@ -168,6 +169,29 @@ class GmailInstallationConfigV1(Contract):
         ):
             raise ValueError("Gmail user OAuth must select exactly one mailbox")
         return self
+
+
+def gmail_authority_digest_v1(configuration: GmailInstallationConfigV1) -> str:
+    basis = {
+        "authorization_mode": configuration.authorization_mode,
+        "connector_installation_id": configuration.connector_installation_id,
+        "granted_scopes": configuration.granted_scopes,
+        "include_spam_trash": configuration.include_spam_trash,
+        "installation_generation": configuration.installation_generation,
+        "label_ids": configuration.label_ids,
+        "query": configuration.query,
+        "selected_mailboxes": [
+            {
+                "email_address": item.email_address,
+                "owner_principal_id": item.owner_principal_id,
+            }
+            for item in configuration.selected_mailboxes
+        ],
+        "source_instance_id": configuration.source_instance_id,
+        "tenant_id": configuration.tenant_id,
+    }
+    raw = json.dumps(basis, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(raw).hexdigest()
 
 
 class GmailProfileV1(Contract):
@@ -355,3 +379,18 @@ class GmailMessageDossierV1(Contract):
     mailbox_state_revision_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     semantic_revision_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     raw_bundle_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
+class GmailActorReferenceV1(Contract):
+    reference_namespace: Literal["gmail.header.email"] = "gmail.header.email"
+    reference_value: Annotated[str, Field(min_length=3, max_length=320)]
+    roles: tuple[Literal["author", "recipient", "reply_to"], ...]
+    display_name: Annotated[str, Field(max_length=1_000)] | None = None
+
+    @model_validator(mode="after")
+    def guarded_header_assertion(self) -> GmailActorReferenceV1:
+        if self.reference_value != _email_address(self.reference_value):
+            raise ValueError("Gmail actor email must be canonical")
+        if not self.roles or tuple(sorted(set(self.roles))) != self.roles:
+            raise ValueError("Gmail actor roles must be unique and sorted")
+        return self
