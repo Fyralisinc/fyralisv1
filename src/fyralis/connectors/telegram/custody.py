@@ -67,6 +67,7 @@ def capture_telegram_dialog_page_v1(
     current_configuration: Callable[[], TelegramInstallationConfigV1],
     objects: RawObjectStore,
     broker: RawBroker,
+    capture_id: str | None = None,
 ) -> RawCustodyReceiptV2:
     if type(page) is not TelegramDialogPageV1:
         raise TypeError("Telegram dialog custody requires a dialog page")
@@ -78,6 +79,7 @@ def capture_telegram_dialog_page_v1(
         current_configuration=current_configuration,
         objects=objects,
         broker=broker,
+        capture_id=capture_id,
     )
 
 
@@ -88,6 +90,7 @@ def capture_telegram_history_page_v1(
     current_configuration: Callable[[], TelegramInstallationConfigV1],
     objects: RawObjectStore,
     broker: RawBroker,
+    capture_id: str | None = None,
 ) -> RawCustodyReceiptV2:
     if (
         type(page) is not TelegramRawResourcePageV1
@@ -102,6 +105,7 @@ def capture_telegram_history_page_v1(
         current_configuration=current_configuration,
         objects=objects,
         broker=broker,
+        capture_id=capture_id,
     )
 
 
@@ -112,6 +116,7 @@ def capture_telegram_update_batch_v1(
     current_configuration: Callable[[], TelegramInstallationConfigV1],
     objects: RawObjectStore,
     broker: RawBroker,
+    capture_id: str | None = None,
 ) -> RawCustodyReceiptV2:
     if (
         type(page) is not TelegramRawResourcePageV1
@@ -126,7 +131,35 @@ def capture_telegram_update_batch_v1(
         current_configuration=current_configuration,
         objects=objects,
         broker=broker,
+        capture_id=capture_id,
     )
+
+
+def telegram_raw_page_bundle_v1(
+    configuration: TelegramInstallationConfigV1,
+    page: TelegramDialogPageV1 | TelegramRawResourcePageV1,
+) -> bytes:
+    """Return the exact authority-bound bytes written by Telegram raw custody."""
+
+    if type(configuration) is not TelegramInstallationConfigV1:
+        raise TypeError("Telegram raw bundle requires an exact installation")
+    current = TelegramInstallationConfigV1.model_validate(
+        configuration.model_dump(mode="python"), strict=True
+    )
+    if type(page) is TelegramDialogPageV1:
+        kind: _CustodyKind = "dialog_inventory"
+        chat_id = None
+    elif type(page) is TelegramRawResourcePageV1:
+        kind = "history" if page.method is TelegramProcessMethodV1.HISTORY_PAGE else "updates"
+        chat_id = page.chat_id
+    else:
+        raise TypeError("Telegram raw bundle requires an exact page")
+    return _TelegramCustodyPage(
+        current,
+        page,
+        custody_kind=kind,
+        chat_id=chat_id,
+    ).raw_response
 
 
 def _capture_page(
@@ -138,6 +171,7 @@ def _capture_page(
     current_configuration: Callable[[], TelegramInstallationConfigV1],
     objects: RawObjectStore,
     broker: RawBroker,
+    capture_id: str | None,
 ) -> RawCustodyReceiptV2:
     if not configuration.enabled:
         raise TelegramAcquisitionError("Telegram connector is disabled")
@@ -169,7 +203,13 @@ def _capture_page(
         "request_cursor": page.request_cursor,
         "resource_id": resource_id,
     }
-    capture_digest = hashlib.sha256(_canonical_bytes(capture_basis)).hexdigest()
+    derived_capture_id = hashlib.sha256(_canonical_bytes(capture_basis)).hexdigest()[:32]
+    if capture_id is not None:
+        if len(capture_id) != 32 or any(
+            character not in "0123456789abcdef" for character in capture_id
+        ):
+            raise ValueError("Telegram capture ID must be SHA-256 prefix hex")
+        derived_capture_id = capture_id
     custody_page = _TelegramCustodyPage(
         configuration,
         page,
@@ -183,7 +223,7 @@ def _capture_page(
             source_instance_id=configuration.source_instance_id,
             connector_installation_id=configuration.connector_installation_id,
             installation_generation=configuration.installation_generation,
-            capture_id=capture_digest[:32],
+            capture_id=derived_capture_id,
             ingress_kind="telegram_process",
             resource_kind={
                 "dialog_inventory": "telegram_dialog_inventory_page",

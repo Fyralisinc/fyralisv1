@@ -12,6 +12,11 @@ from fyralis.connectors.telegram.errors import (
     TelegramAcquisitionError,
     TelegramMalformedResponse,
     TelegramNormalizationError,
+    TelegramProcessRuntimeError,
+)
+from fyralis.connectors.telegram.governed import (
+    TelegramGovernedAcquisitionWorker,
+    telegram_live_resources_v1,
 )
 from fyralis.connectors.telegram.lifecycle import (
     PostgresTelegramLifecycleState,
@@ -27,6 +32,15 @@ from fyralis.connectors.telegram.lifecycle import (
     telegram_acquisition_installation_v1,
 )
 from fyralis.connectors.telegram.normalization import normalize_telegram_raw_page_v1
+from fyralis.connectors.telegram.process import (
+    ProviderFreeTelegramProcessHandshakeV1,
+    ProviderFreeTelegramProcessPinV1,
+    ProviderFreeTelegramProcessTransportV1,
+)
+from fyralis.connectors.telegram.qualification import (
+    ProviderFreeTelegramOwnerQualificationReceiptV1,
+    qualify_provider_free_telegram_owner_v1,
+)
 from fyralis.connectors.telegram.types import (
     TelegramAccountIdentityV1,
     TelegramAuthorizationStateKindV1,
@@ -56,6 +70,10 @@ from fyralis.connectors.telegram.types import (
 
 __all__ = [
     "PostgresTelegramLifecycleState",
+    "ProviderFreeTelegramOwnerQualificationReceiptV1",
+    "ProviderFreeTelegramProcessHandshakeV1",
+    "ProviderFreeTelegramProcessPinV1",
+    "ProviderFreeTelegramProcessTransportV1",
     "TelegramAccountIdentityV1",
     "TelegramAcquisitionClientV1",
     "TelegramAcquisitionError",
@@ -68,6 +86,7 @@ __all__ = [
     "TelegramDialogSelectionPolicyV1",
     "TelegramDialogSelectionResultV1",
     "TelegramDialogV1",
+    "TelegramGovernedAcquisitionWorker",
     "TelegramInstallationConfigV1",
     "TelegramLifecycleDimensionV1",
     "TelegramLifecycleMutationV1",
@@ -85,6 +104,7 @@ __all__ = [
     "TelegramOnboardingLimitsV1",
     "TelegramProcessCommandV1",
     "TelegramProcessMethodV1",
+    "TelegramProcessRuntimeError",
     "TelegramProcessTransportV1",
     "TelegramRawResourcePageV1",
     "TelegramSelectedDialogV1",
@@ -96,8 +116,10 @@ __all__ = [
     "finalize_telegram_installation_v1",
     "normalize_telegram_lifecycle_updates_v1",
     "normalize_telegram_raw_page_v1",
+    "qualify_provider_free_telegram_owner_v1",
     "select_telegram_dialogs_v1",
     "telegram_acquisition_installation_v1",
     "telegram_authority_digest_v1",
+    "telegram_live_resources_v1",
     "telegram_process_command_bytes_v1",
 ]

@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-02
-- Telegram TG7-local is complete; no native TDLib runtime, persisted session or provider access
+- Telegram TG8a-local is complete; no native TDLib runtime, persisted session or provider access
   exists. The accepted design uses one official TDLib owner per explicitly consenting user account,
   automatic regular-cloud-dialog discovery and one bulk policy review rather than chat-by-chat bot
   invites.
@@ -44,9 +44,14 @@ dated journey entries are append-only and preserve what happened, including mist
   OCR-only and over-limit media park without Evidence. A child receives only the exact current
   parent audience, and restrictive parent decisions hide retained children. Reply, topic, album
   and chronological context is bounded and derived only after independent current visibility
-  checks for every message and child. TG8-local's pinned disabled process adapter and
-  provider-free representative load are next. Provider access, session persistence, deployed
-  workers, routes, TDLib and every live/model gate remain absent or closed.
+  checks for every message and child. TG8a-local now proves one digest-pinned network-isolated
+  provider-free process per account, bounded timeout/crash handling, two-process restart and fair
+  100-dialog load telemetry. Its governed worker prioritizes selected update batches, leases
+  dialog history independently, records exact custody before cursor progress and replays a durable
+  post-custody attempt without provider refetch. It deliberately does not derive semantic
+  lifecycle order from independent acquisition cursor versions. TG8b's exact official TDLib
+  source/build dependency is pending named owner approval. Provider access, session persistence,
+  deployed workers, routes and every live/model gate remain absent or closed.
 - Google Calendar CAL8-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
@@ -24315,3 +24320,43 @@ disposable `pgvector/pgvector:pg16` PostgreSQL instance. Architecture, strict ch
 Ruff and regenerated public-contract snapshot checks pass. A first disposable plain PostgreSQL
 attempt remains explicitly non-green because it lacked the repository-required vector extension;
 the pgvector rerun passes. No live/provider/model claim is made.
+
+## 2026-11-02 — TG8a-local qualifies the provider-free owner process and governed restart
+
+TG8a implements only the executable provider-free core that was already authorized. A pinned mock
+executable runs behind a separately pinned bubblewrap network namespace with a minimal synthetic
+environment, strict closed handshake, one line-bounded request protocol, hard startup/exchange and
+response-size ceilings, secret-free errors and explicit process lifecycle. A content-free gate
+uses one process at a time, restarts once across 100 selected dialogs, records request/response,
+RSS and open-file telemetry, and asserts zero provider access, model calls and ready routes. It is
+not an official TDLib or production-capacity qualification.
+
+The governed acquisition worker registers one selected account update resource and one history
+resource per selected dialog. It tries eligible updates first, then relies on shared fair leasing,
+stores exact authority-bound custody and advances the exact prepared cursor intent. A crash after
+custody resumes from verified durable bytes without provider refetch or recomputing the original
+time-dependent eligibility decision. Independent cursor versions remain acquisition fences only;
+no second Telegram lifecycle writer was added.
+
+Lifecycle accounting:
+
+- Added: provider-free process pin/handshake/transport, content-free owner qualification receipt,
+  governed acquisition worker/resources, mock process fixture and process/load/restart tests.
+- Modified: Telegram custody admits a validated governed capture ID so repeated terminal polling
+  cycles cannot collide; package exports and the governing Telegram/product plans changed.
+- Superseded: TG8's former single boundary is split into completed TG8a provider-free work and
+  pending TG8b official native dependency work. No code path was superseded.
+- Retired or deleted: nothing; there was no prior Telegram process owner or governed worker.
+- Preserved: TG1–TG7 authority, exact raw custody, semantic/lifecycle/access writers, safe media,
+  conversation retrieval, historical migrations/receipts and downstream Think batching.
+- No change: schemas/migrations, runtime dependencies, deployed composition, official TDLib,
+  encrypted sessions, provider access, routes, semantic/vector indexes, models and Think.
+- Deferred: TG8b's exact official TDLib source/build/distribution and adapter qualification is
+  recorded in `TODO-20261102-100`; every live/model gate remains separately closed.
+
+Validation: the process/custody/governed selection passes, including digest substitution,
+timeout/crash, 100-dialog restart/load, update-first acquisition, repeated terminal-cycle IDs and
+post-prepare intent reuse and post-custody replay. Database-backed tests use disposable
+`pgvector/pgvector:pg16`. Ruff, strict
+changed-source mypy, architecture, public-contract and release checks pass. No provider, native
+TDLib, production-capacity or model claim is made.

@@ -8,3 +8,7 @@ class TelegramMalformedResponse(TelegramAcquisitionError):
 
 class TelegramNormalizationError(TelegramAcquisitionError):
     """Custodied Telegram bytes cannot be replayed into the closed semantic contract."""
+
+
+class TelegramProcessRuntimeError(TelegramAcquisitionError, RuntimeError):
+    """The provider-free owner process failed without exposing process or credential details."""

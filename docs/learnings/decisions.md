@@ -12915,3 +12915,19 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   custody.
 - Evidence: Telegram API Terms of Service and Content Licensing/AI terms observed on 2026-10-29 and
   linked from the Telegram plan.
+
+## DEC-20261102-493 — Keep Telegram acquisition cursor order separate from semantic lifecycle order
+
+- Status: implemented for TG8a-local; native/provider qualification remains pending.
+- Context: update and history work are independently leased resources with independent cursor
+  versions. Those versions establish custody progress only; comparing them would invent a global
+  provider order that neither the source nor shared acquisition state supplies.
+- Decision: the governed owner prioritizes the update resource, leases dialog history fairly,
+  persists exact custody and advances each resource cursor independently. It does not assign
+  semantic lifecycle versions. The later normalized delivery/lifecycle stage must use exact
+  provider coordinates or its own trusted ordered delivery contract.
+- Consequences: restart can safely replay a custodied page without provider refetch, while an
+  arbitrary history lease cannot overwrite a newer message fact merely because its local cursor
+  version is larger. TG8a adds no competing lifecycle writer or accidental second architecture.
+- Evidence: disposable-PostgreSQL tests cover update-first acquisition, independently leased
+  history, post-custody crash/replay and one-write/one-publish idempotence.

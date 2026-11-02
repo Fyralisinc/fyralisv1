@@ -275,6 +275,50 @@ def test_same_page_identity_with_different_bytes_conflicts() -> None:
         )
 
 
+def test_governed_capture_identity_can_distinguish_repeated_terminal_poll_cycles() -> None:
+    configuration = _configuration()
+    client = TelegramAcquisitionClientV1(
+        configuration,
+        ScriptedTelegramProcess(_fixture("custody_v1/update_batch.json")),
+        current_configuration=lambda: configuration,
+    )
+    page = client.fetch_update_batch(cursor="updates:41")
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
+
+    first = capture_telegram_update_batch_v1(
+        configuration,
+        page,
+        current_configuration=lambda: configuration,
+        objects=objects,
+        broker=broker,
+        capture_id="1" * 32,
+    )
+    second = capture_telegram_update_batch_v1(
+        configuration,
+        page,
+        current_configuration=lambda: configuration,
+        objects=objects,
+        broker=broker,
+        capture_id="2" * 32,
+    )
+
+    assert first.capture_id == "1" * 32
+    assert second.capture_id == "2" * 32
+    assert objects.write_count == 2
+    assert broker.publish_count == 2
+
+    with pytest.raises(ValueError, match="capture ID"):
+        capture_telegram_update_batch_v1(
+            configuration,
+            page,
+            current_configuration=lambda: configuration,
+            objects=objects,
+            broker=broker,
+            capture_id="not-a-sha-prefix",
+        )
+
+
 def test_acquisition_rejects_unselected_chat_substitution_and_generation_change() -> None:
     configuration = _configuration()
     process = ScriptedTelegramProcess(_fixture("custody_v1/history_page_1.json"))

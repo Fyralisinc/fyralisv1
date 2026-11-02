@@ -7757,3 +7757,15 @@ declared dialog identities are all inside current installation authority, then v
 again before raw custody. Preserve the selected exact payload without interpreting it at custody;
 cross-check its internal semantics during deterministic normalization. Never use downstream access
 filtering to justify over-collection upstream.
+
+## LRN-20261102-INGESTION-186 — Resource cursor versions are not a global semantic clock
+
+Independent acquisition resources need local cursor versions for fencing and restart, but those
+numbers describe progress within separate work streams. Sorting or comparing them across an update
+stream and many history streams would fabricate source chronology and could make an older leased
+page appear semantically newer.
+
+Future guardrail: keep acquisition cursor advancement, raw custody and semantic lifecycle ordering
+as distinct contracts. Replay the exact prepared custody intent after a crash instead of
+recomputing time-dependent fields, and assign lifecycle order only from trusted provider facts or a
+separately specified ordered delivery boundary.

@@ -1,9 +1,9 @@
 # Fyralis V1 Telegram ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** TG0 accepted and TG1–TG5-local provider-free custody, normalization, exact grounding
-  and current authorization complete; no TDLib runtime, Telegram provider access, session
-  persistence, lifecycle convergence or model route is authorized
+- **Status:** TG0 accepted and TG1–TG8a-local provider-free contracts, custody, semantics, access,
+  lifecycle, safe media/context and governed owner-process qualification complete; no official
+  TDLib runtime, Telegram provider access, session persistence or model route is authorized
 - **Target:** regular Telegram cloud chats visible to explicitly connected user accounts, using the
   user-account API through TDLib; provider-free qualification first
 - **Governing product plan:**
@@ -534,7 +534,11 @@ Immutable fixtures must cover:
 17. stable semantic bytes despite raw ordering/local-cache volatility;
 18. media child success, protected/unavailable/unsafe/over-limit parked outcomes;
 19. current access checked before retrieval expansion and before model handoff; and
-20. Telegram terms/consent gate keeping every route unclaimable by default.
+20. Telegram terms/consent gate keeping every route unclaimable by default;
+21. one long-lived, digest-pinned, network-isolated provider-free process per account;
+22. updates prioritized before fair independently leased dialog history; and
+23. crash after preparation reusing the original cursor intent, and crash after durable custody
+    replayed from exact stored bytes without provider refetch.
 
 Proof ladder:
 
@@ -566,7 +570,8 @@ counts. Synthetic throughput is not a provider-rate or production-capacity claim
 | TG5-local — locally complete | Account/dialog consent, audience entitlements and visible-only multi-account fusion | DMs are account-owner-only after explicit consent; regular dialogs require explicit principal audiences. Missing/disabled/session-revoked/replaced/generation-changed/narrowed authority revokes stored visibility, stale grants cannot restore it, and equivalent account copies fuse only after current visibility filtering |
 | TG6-local — locally complete | Complete lifecycle convergence | Exact custodied message/control facts persist immutable revisions and monotonic per-dimension heads for edits, deletes, migrations, topic state, reactions, media and access. Same-version/different-content conflicts fail closed; exact restrictive facts hide stored Evidence, while absence and ambiguous errors remain inert |
 | TG7-local — locally complete | Safe media child documents and bounded conversation retrieval | Exact parent/file lineage, protected/unavailable/encrypted/unsupported/empty/OCR/over-limit parked outcomes, separately authorized text/PDF children and bounded reply/topic/album/neighborhood expansion only after current parent/child visibility pass locally; no provider download, route or model behavior |
-| TG8-local | Pinned TDLib adapter, one-account owner process and representative provider-free load | Networkless mock process, ordered update/restart, fair 100-dialog load, resource/secret telemetry; still disabled |
+| TG8a-local — locally complete | Governed one-account owner process and representative provider-free load | A digest-pinned networkless mock process stays long-lived, fails closed on timeout/crash, exercises ordered restart and fair 100-dialog load with resource telemetry, and composes update-first shared custody/cursor recovery. It explicitly proves neither official TDLib nor provider behavior |
+| TG8b-native — pending owner approval | Exact official TDLib source/build/distribution pin and production process adapter | Approve one exact official source commit and Fyralis-owned build/distribution boundary, then prove session encryption, restart, limits and adapter parity without provider access. No third-party prebuilt or implicit native dependency is allowed |
 | TG-test-live | Telegram test-account read qualification | Current terms review plus exact API app/account/dialog/history/rate/session behavior, non-sensitive test content and Think off |
 | TG-company-live | Consented company shadow, only after legal/terms gate | Exact accounts/dialogs/retention/audiences plus counsel-approved continued-consent scope or Telegram exception, parity and revocation, Think off |
 | TG-think | Separately approved bounded model qualification | Exact permitted scope, egress/model/cost cap and quality comparison |
@@ -593,8 +598,9 @@ route.
 The requesting project/change owner approved items 1–6 as the local architectural direction by
 authorizing implementation on 2026-10-29. This does not approve a native TDLib dependency,
 provider access, live capture, participant consent, legal interpretation, semantic/vector indexing,
-model egress or Think. The external terms and consent decision in item 5 remains mandatory before
-those later gates.
+model egress or Think. TG8a proves the topology only with a provider-free mock. The exact native
+TDLib source/build dependency is the separate TG8b owner decision. The external terms and consent
+decision in item 5 remains mandatory before those later gates.
 
 ## 16. Deliberately excluded from initial V1 certification
 
@@ -649,13 +655,14 @@ those later gates.
 - existing retrieval and Think batching; and
 - historical migrations, receipts, fixtures and failed-run artifacts.
 
-### No change through TG5-local
+### No change through TG8a-local
 
-The provider-free contract/custody/normalization package, tests and disposable local raw-topic
-manifest are new. Schemas, migrations, runtime dependencies, credentials, provider access, session
-storage, routes, retrieval expansion, models and Think are unchanged. TG4–TG5 reuse existing
-Evidence/Object/entitlement schemas and writers without migrations. No deployed worker or concrete
-TDLib/Kafka/S3 client is composed by Telegram.
+The provider-free contract/custody/normalization/access/lifecycle/media/process package, tests and
+disposable local raw-topic manifest are new. Schemas, migrations, runtime dependencies,
+credentials, provider access, session storage, routes, semantic/vector indexing, models and Think
+are unchanged. TG4–TG7 reuse existing Evidence/Object/entitlement schemas and writers without
+migrations. TG8a composes only shared acquisition/custody ports in tests; no deployed worker or
+concrete TDLib/Kafka/S3 client is composed by Telegram.
 
 ## 18. Official research sources
 
@@ -674,6 +681,7 @@ TDLib/Kafka/S3 client is composed by Telegram.
 - [Telegram Content Licensing and AI terms](https://telegram.org/tos/content-licensing)
 
 These URLs describe provider behavior and terms observed on 2026-10-29. TG1 freezes a
-library-neutral process contract against sanitized fixtures; TG8 must pin and qualify the exact
-TDLib version it supports. Every live gate must re-check current provider documentation and terms
-before making compatibility or permission claims.
+library-neutral process contract against sanitized fixtures; TG8a qualifies only the provider-free
+owner/process boundary. TG8b must pin and qualify the exact official TDLib source/build it supports.
+Every live gate must re-check current provider documentation and terms before making compatibility
+or permission claims.
